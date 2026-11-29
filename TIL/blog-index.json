@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-11-29T03:00:28.111579+00:00",
+  "generated_at": "2026-11-29T12:00:41.072125+00:00",
   "active_notion_page_count": 46,
   "matched_markdown_count": 46,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 62,
+  "scanned_markdown_count": 73,
   "total_count": 46,
   "posts": [
     {
@@ -17,11 +17,11 @@
       "memo": "URDF와 USD 기반의 로봇 에셋 구조를 이해하고, Mesh Merge Tool을 활용한 최적화부터 UR10e와 그리퍼 구성, 창고 시뮬레이션 환경 구축 및 IK 기반 로봇팔 제어까지 실습합니다.",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
-          "name": "DLI",
+          "name": "Isaac Sim",
           "color": "green"
         }
       ],
@@ -37,11 +37,11 @@
       "memo": "URDF Importer를 활용해 Carter 로봇을 Isaac Sim으로 가져오고, 물리·관절·주행 제어를 설정한 뒤 카메라와 LiDAR를 장착하여 Nova Carter와 비교합니다.",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
-          "name": "DLI",
+          "name": "Isaac Sim",
           "color": "green"
         }
       ],
@@ -57,11 +57,11 @@
       "memo": "로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 센서 데이터를 확인합니다.",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
-          "name": "DLI",
+          "name": "Isaac Sim",
           "color": "green"
         }
       ],
@@ -77,11 +77,11 @@
       "memo": "NVIDIA Isaac Sim에서 4륜 로봇을 직접 제작하고 물리 엔진과 제어기를 활용하여 움직입니다.",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
-          "name": "DLI",
+          "name": "Isaac Sim",
           "color": "green"
         }
       ],
@@ -97,11 +97,11 @@
       "memo": "자율로봇의 기본 원리와 핵심 알고리즘을 학습하고 로보틱스 개발환경을 구축합니다.",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
-          "name": "DLI",
+          "name": "Isaac Sim",
           "color": "green"
         }
       ],
@@ -109,15 +109,15 @@
       "notion_url": "https://app.notion.com/p/DLI-01-Robotics-Foundations-422d9e129df780268df4c40f38b8a032"
     },
     {
-      "path": "TIL/2026/11/2026-11-22_OpneUSD_EP.02_-_OpenUSD의_Stage란_무엇일까요_(What_Is_a_Stage).md",
+      "path": "TIL/2026/11/2026-11-22_OpenUSD_EP.02_-_OpenUSD의_Stage란_무엇일까요_(What_Is_a_Stage).md",
       "date": "2026-11-22",
       "number": 41,
       "created_time": "2026-11-22T03:52:00.000Z",
-      "title": "OpneUSD EP.02 - OpenUSD의 Stage란 무엇일까요? (What Is a Stage?)",
+      "title": "OpenUSD EP.02 - OpenUSD의 Stage란 무엇일까요? (What Is a Stage?)",
       "memo": "OpenUSD Stage, USD Stage, OpenUSD란, NVIDIA Omniverse, Stage란 무엇인가, 3D Scene Graph, Scene Graph, USD Layer, USD Composition, Isaac Sim, 로봇 시뮬레이션, Physical AI, 3D 시뮬레이션",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         },
         {
@@ -126,18 +126,18 @@
         }
       ],
       "notion_page_id": "420d9e129df78066b41fe79f70458698",
-      "notion_url": "https://app.notion.com/p/OpneUSD-EP-02-OpenUSD-Stage-What-Is-a-Stage-420d9e129df78066b41fe79f70458698"
+      "notion_url": "https://app.notion.com/p/OpenUSD-EP-02-OpenUSD-Stage-What-Is-a-Stage-420d9e129df78066b41fe79f70458698"
     },
     {
-      "path": "TIL/2026/11/2026-11-21_OpneUSD_EP.01_-_왜_OpenUSD를_사용해야_할까요_NVIDIA_Omniverse와_3D_시뮬레이션의_핵심_기술.md",
+      "path": "TIL/2026/11/2026-11-21_OpenUSD_EP.01_-_왜_OpenUSD를_사용해야_할까요_NVIDIA_Omniverse와_3D_시뮬레이션의_핵심_기술.md",
       "date": "2026-11-21",
       "number": 40,
       "created_time": "2026-11-22T03:11:00.000Z",
-      "title": "OpneUSD EP.01 - 왜 OpenUSD를 사용해야 할까요? NVIDIA Omniverse와 3D 시뮬레이션의 핵심 기술",
+      "title": "OpenUSD EP.01 - 왜 OpenUSD를 사용해야 할까요? NVIDIA Omniverse와 3D 시뮬레이션의 핵심 기술",
       "memo": "OpenUSD, NVIDIA Omniverse, 3D 시뮬레이션, Physical AI, 디지털 트윈",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         },
         {
@@ -146,18 +146,18 @@
         }
       ],
       "notion_page_id": "420d9e129df780a9bd2dd0d943ef5000",
-      "notion_url": "https://app.notion.com/p/OpneUSD-EP-01-OpenUSD-NVIDIA-Omniverse-3D-420d9e129df780a9bd2dd0d943ef5000"
+      "notion_url": "https://app.notion.com/p/OpenUSD-EP-01-OpenUSD-NVIDIA-Omniverse-3D-420d9e129df780a9bd2dd0d943ef5000"
     },
     {
-      "path": "TIL/2026/11/2026-11-20_ROS_2_Jazzy_기초_정리_개념·생태계부터_Turtlesim_통신_실습까지.md",
+      "path": "TIL/2026/11/2026-11-20_ROS_2_Jazzy_가이드_핵심_아키텍처와_Turtlesim_통신_구조.md",
       "date": "2026-11-20",
       "number": 39,
       "created_time": "2026-11-20T00:06:00.000Z",
-      "title": "ROS 2 Jazzy 기초 정리: 개념·생태계부터 Turtlesim 통신 실습까지",
+      "title": "ROS 2 Jazzy 가이드: 핵심 아키텍처와 Turtlesim 통신 구조",
       "memo": "ROS 2 Jazzy 핵심 개념과 Turtlesim 5대 통신(Node·Topic·Service·Parameter·Action) 정리",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -169,15 +169,15 @@
       "notion_url": "https://app.notion.com/p/ROS-2-Jazzy-Turtlesim-41ed9e129df78011ab7feb62bdba070b"
     },
     {
-      "path": "TIL/2026/11/2026-11-19_C++_왜_알아야_하고,_어떻게_응용할_수_있는가.md",
+      "path": "TIL/2026/11/2026-11-19_로보틱스·AI에서_C++이_필수인_이유와_실무_활용.md",
       "date": "2026-11-19",
       "number": 38,
       "created_time": "2026-11-19T00:05:00.000Z",
-      "title": "C++ 왜 알아야 하고, 어떻게 응용할 수 있는가?",
+      "title": "로보틱스·AI에서 C++이 필수인 이유와 실무 활용",
       "memo": "C++ | 왜 C++을 알아야 할까?",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         },
         {
@@ -186,18 +186,18 @@
         }
       ],
       "notion_page_id": "41dd9e129df78052b1adcd5832eec025",
-      "notion_url": "https://app.notion.com/p/C-41dd9e129df78052b1adcd5832eec025"
+      "notion_url": "https://app.notion.com/p/AI-C-41dd9e129df78052b1adcd5832eec025"
     },
     {
-      "path": "TIL/2026/11/2026-11-19_C++_3일차_(D+29).md",
+      "path": "TIL/2026/11/2026-11-19_C++_#03_표준_라이브러리(STL)_핵심_컨테이너_구조.md",
       "date": "2026-11-19",
       "number": 37,
       "created_time": "2026-11-19T05:40:00.000Z",
-      "title": "C++ 3일차 (D+29)",
+      "title": "C++ #03 | 표준 라이브러리(STL) 핵심 컨테이너 구조",
       "memo": "C++ | 표준 템플릿 라이브러리(STL)의 핵심 컨테이너",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -206,18 +206,18 @@
         }
       ],
       "notion_page_id": "41dd9e129df78022bc91f082e1b1832c",
-      "notion_url": "https://app.notion.com/p/C-3-D-29-41dd9e129df78022bc91f082e1b1832c"
+      "notion_url": "https://app.notion.com/p/C-03-STL-41dd9e129df78022bc91f082e1b1832c"
     },
     {
-      "path": "TIL/2026/11/2026-11-18_C++_2일차_(D+28).md",
+      "path": "TIL/2026/11/2026-11-18_C++_#02_함수와_포인터를_활용한_메모리_제어.md",
       "date": "2026-11-18",
       "number": 36,
       "created_time": "2026-11-18T05:31:00.000Z",
-      "title": "C++ 2일차 (D+28)",
+      "title": "C++ #02 | 함수와 포인터를 활용한 메모리 제어",
       "memo": "C++ | 문자열 처리와 함수·포인터를 통한 메모리 제어",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -226,18 +226,18 @@
         }
       ],
       "notion_page_id": "41cd9e129df780afbfc7d6849f72a393",
-      "notion_url": "https://app.notion.com/p/C-2-D-28-41cd9e129df780afbfc7d6849f72a393"
+      "notion_url": "https://app.notion.com/p/C-02-41cd9e129df780afbfc7d6849f72a393"
     },
     {
-      "path": "TIL/2026/11/2026-11-17_C++_1일차_(D+27).md",
+      "path": "TIL/2026/11/2026-11-17_C++_#01_기본_자료형,_연산자와_제어_흐름_정리.md",
       "date": "2026-11-17",
       "number": 35,
       "created_time": "2026-11-17T00:59:00.000Z",
-      "title": "C++ 1일차 (D+27)",
+      "title": "C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리",
       "memo": "C++ | 입출력, 변수·배열, 연산자, 조건문·반복문",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -246,18 +246,18 @@
         }
       ],
       "notion_page_id": "41bd9e129df780019db6e2dcd82f6e52",
-      "notion_url": "https://app.notion.com/p/C-1-D-27-41bd9e129df780019db6e2dcd82f6e52"
+      "notion_url": "https://app.notion.com/p/C-01-41bd9e129df780019db6e2dcd82f6e52"
     },
     {
-      "path": "TIL/2026/11/2026-11-16_LLM_프로젝트_진행_5일차_(D+26).md",
+      "path": "TIL/2026/11/2026-11-16_[프로젝트]_LLM_기반_에이전트_워크플로우_설계_및_구현.md",
       "date": "2026-11-16",
       "number": 34,
       "created_time": "2026-11-16T07:49:00.000Z",
-      "title": "LLM 프로젝트 진행 5일차 (D+26)",
+      "title": "[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현",
       "memo": "LLM | 최종 프로젝트 진행",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -266,18 +266,18 @@
         }
       ],
       "notion_page_id": "41ad9e129df780ac999de5b0fe351760",
-      "notion_url": "https://app.notion.com/p/LLM-5-D-26-41ad9e129df780ac999de5b0fe351760"
+      "notion_url": "https://app.notion.com/p/LLM-41ad9e129df780ac999de5b0fe351760"
     },
     {
-      "path": "TIL/2026/11/2026-11-15_NVIDIA_USD,_USDA,_USDC,_USDZ의_차이점은_무엇인가.md",
+      "path": "TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_포맷_비교_USD,_USDA,_USDC,_USDZ_차이점.md",
       "date": "2026-11-15",
       "number": 33,
       "created_time": "2026-11-15T11:51:00.000Z",
-      "title": "NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가?",
+      "title": "NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점",
       "memo": "메모 | NVIDIA 기초 EP.02",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         },
         {
@@ -286,18 +286,18 @@
         }
       ],
       "notion_page_id": "419d9e129df78035a681c929e6b93ab9",
-      "notion_url": "https://app.notion.com/p/NVIDIA-USD-USDA-USDC-USDZ-419d9e129df78035a681c929e6b93ab9"
+      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-USD-USDA-USDC-USDZ-419d9e129df78035a681c929e6b93ab9"
     },
     {
-      "path": "TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_는_무엇인가.md",
+      "path": "TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_개요_물리_시뮬레이션과_3D_데이터_표준.md",
       "date": "2026-11-15",
       "number": 32,
       "created_time": "2026-11-15T10:52:00.000Z",
-      "title": "NVIDIA OpenUSD 는 무엇인가?",
+      "title": "NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준",
       "memo": "메모 | NVIDIA 기초 EP.01",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         },
         {
@@ -306,23 +306,23 @@
         }
       ],
       "notion_page_id": "419d9e129df780b9ba8dfb888755bacf",
-      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-419d9e129df780b9ba8dfb888755bacf"
+      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-3D-419d9e129df780b9ba8dfb888755bacf"
     },
     {
-      "path": "TIL/2026/11/2026-11-14_Self-Taught_블로그_개선.md",
+      "path": "TIL/2026/11/2026-11-14_[DevLog]_SSS_Robotics_기술_블로그_UI_및_미디어_연동_개선.md",
       "date": "2026-11-14",
       "number": 31,
       "created_time": "2026-11-15T01:57:00.000Z",
-      "title": "Self-Taught : 블로그 개선",
+      "title": "[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선",
       "memo": "메모 | 메인 페이지 링크 추가, Youtube 영상 업로드",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         }
       ],
       "notion_page_id": "419d9e129df780ec9aa6d54d02bf0d05",
-      "notion_url": "https://app.notion.com/p/Self-Taught-419d9e129df780ec9aa6d54d02bf0d05"
+      "notion_url": "https://app.notion.com/p/DevLog-SSS-Robotics-UI-419d9e129df780ec9aa6d54d02bf0d05"
     },
     {
       "path": "TIL/2026/11/2026-11-13_LLM_RAG_4일차_(D+25).md",
@@ -333,7 +333,7 @@
       "memo": "LLM | MCP",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -353,7 +353,7 @@
       "memo": "LLM | 도구 호출, 외부 API 호출하기, MCP",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -373,7 +373,7 @@
       "memo": "LLM | 멀티모달 프롬프트 이미지 가공",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -393,7 +393,7 @@
       "memo": "LLM | API 호출 후 반응형 챗봇 만들기 진행",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -413,7 +413,7 @@
       "memo": "딥러닝 | 자연어 처리(NLP) 기초와 트랜스포머(Transformer) 아키텍처 흐름 파악",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -433,7 +433,7 @@
       "memo": "메모 | Github page 검색&태그 추가, 페이지 UI 개선, SNS 연동, 등",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         }
       ],
@@ -449,11 +449,11 @@
       "memo": "메모 | 각 업체별 인터뷰 및 앞으로의 방향",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         },
         {
-          "name": "일상",
+          "name": "인사이트",
           "color": "yellow"
         }
       ],
@@ -469,7 +469,7 @@
       "memo": "딥러닝 | 시계열 데이터용 RNN 구조와 장기 기억을 위한 LSTM/GRU",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -489,7 +489,7 @@
       "memo": "딥러닝 | 이미지 처리를 위한 CNN 구조와 주요 비전 모델 이해",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -509,7 +509,7 @@
       "memo": "딥러닝 | 이미지 처리를 위한 CNN 구조와 주요 비전 모델 이해",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -529,7 +529,7 @@
       "memo": "딥러닝 | 딥러닝 기본 원리(역전파)와 PyTorch 텐서 기초 다지기",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -549,7 +549,7 @@
       "memo": "머신러닝 | 타이타닉, 뱅크 프로젝트 진행 및 Pytorch 설치",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -569,7 +569,7 @@
       "memo": "메모 | Notion to Github 연동 작업 진행",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         }
       ],
@@ -585,7 +585,7 @@
       "memo": "메모 | 리눅스, 파이썬, 데이터분석, 머신러닝 복기",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         }
       ],
@@ -601,7 +601,7 @@
       "memo": "메모 | 딥러닝 간단히 탐색",
       "tags": [
         {
-          "name": "자기개발",
+          "name": "리서치",
           "color": "orange"
         }
       ],
@@ -617,7 +617,7 @@
       "memo": "머신러닝 | Unsupervised Learning",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -637,7 +637,7 @@
       "memo": "머신러닝 | Ensemble, Boosting",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -657,7 +657,7 @@
       "memo": "머신러닝 | Naive Bayes, Decision Tree",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -677,7 +677,7 @@
       "memo": "머신러닝 | Logistic Regression, KNN",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -697,7 +697,7 @@
       "memo": "머신러닝 | Maching Learning, Linear Regression",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -717,7 +717,7 @@
       "memo": "데이터분석 | Matplotlib, Seaborn, EDA",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -737,7 +737,7 @@
       "memo": "데이터분석 | Pandas",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -757,7 +757,7 @@
       "memo": "데이터분석 | Numpy",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -777,7 +777,7 @@
       "memo": "파이썬 | 함수 정의, 모듈 활용, 파일 읽고 쓰기, OOP",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -797,7 +797,7 @@
       "memo": "파이썬 | 리스트, 튜플, 딕셔너리, 집합, 반복 가능한 객체 이해",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -817,7 +817,7 @@
       "memo": "파이썬 | 변수, 연산자, 조건문, 반복문 등 기본 문법",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -837,7 +837,7 @@
       "memo": "파이썬 | 변수, 연산자, 조건문, 반복문 등 기본 문법",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -857,7 +857,7 @@
       "memo": "리눅스 | Shell Script, Network",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -877,7 +877,7 @@
       "memo": "리눅스 | 권한, 프로세스, 패키지",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {
@@ -897,7 +897,7 @@
       "memo": "리눅스 | 리눅스 기초",
       "tags": [
         {
-          "name": "교육",
+          "name": "가이드",
           "color": "purple"
         },
         {

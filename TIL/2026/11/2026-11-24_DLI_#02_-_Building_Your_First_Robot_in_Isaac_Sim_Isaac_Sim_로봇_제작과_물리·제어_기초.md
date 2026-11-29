@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 422d9e129df7808f8087f1468f2d3f27 -->
-<!-- notion-last-edited-time: 2026-11-27T13:34:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
 
 # DLI #02 - Building Your First Robot in Isaac Sim | Isaac Sim 로봇 제작과 물리·제어 기초
 

@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 425d9e129df780aa8acae3b613c184fa -->
-<!-- notion-last-edited-time: 2026-11-27T13:52:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
 
 # DLI #05 - Best Practices for Robotics and OpenUSD | 로봇 에셋 구성·최적화와 IK 통합 실습
 

@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 422d9e129df780268df4c40f38b8a032 -->
-<!-- notion-last-edited-time: 2026-11-27T13:20:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
 
 # DLI #01 - Robotics Foundations | 자율로봇의 이해와 핵심 기술
 
