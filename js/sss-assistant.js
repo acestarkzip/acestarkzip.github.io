@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v10";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v11";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -271,11 +271,11 @@
       const list = createElement("div", "sss-assistant-social-links");
       const channels = [
         ["YouTube", "@sssrobotics", "https://www.youtube.com/@sssrobotics"],
+        ["GitHub", "@acestarkzip", "https://github.com/acestarkzip"],
         ["Instagram", "@sssrobotics_global", "https://www.instagram.com/sssrobotics_global/"],
         ["Threads", "@sssrobotics_global", "https://www.threads.net/@sssrobotics_global"],
         ["X", "@sssrobotics", "https://x.com/sssrobotics"],
-        ["TikTok", "@sssrobotics", "https://www.tiktok.com/@sssrobotics"],
-        ["GitHub", "@acestarkzip", "https://github.com/acestarkzip"]
+        ["TikTok", "@sssrobotics", "https://www.tiktok.com/@sssrobotics"]
       ];
       channels.forEach(([name, handle, href]) => {
         const link = createElement("a", "sss-assistant-social-link");
