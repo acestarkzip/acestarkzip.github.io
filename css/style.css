@@ -1765,3 +1765,34 @@ button, input { font: inherit; }
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* ==========================================================
+   SSS ROBOTICS — mobile Contact footer order
+   Show YouTube / GitHub before the brand logo on small screens.
+   ========================================================== */
+@media (max-width: 680px) {
+  .footer-main {
+    align-items: stretch;
+    gap: 21px;
+  }
+
+  .footer-platform-links {
+    order: 1;
+  }
+
+  .footer-brand-block {
+    order: 2;
+    width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-brand {
+    justify-content: center;
+  }
+
+  .footer-caption {
+    text-align: center;
+  }
+}
