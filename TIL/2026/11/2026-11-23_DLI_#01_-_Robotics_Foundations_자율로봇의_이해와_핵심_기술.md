@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 422d9e129df780268df4c40f38b8a032 -->
-<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # DLI #01 - Robotics Foundations | 자율로봇의 이해와 핵심 기술
 
 > - **날짜 :** 2026-11-23
-> - **간단메모 :** 자율로봇의 기본 원리와 핵심 알고리즘을 학습하고 로보틱스 개발환경을 구축합니다.
+> - **간단메모 :** 자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 정리하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DLI-01-Robotics-Foundations-422d9e129df780268df4c40f38b8a032)
 
 ---

@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 41ed9e129df78011ab7feb62bdba070b -->
-<!-- notion-last-edited-time: 2026-11-29T11:52:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # ROS 2 Jazzy 가이드: 핵심 아키텍처와 Turtlesim 통신 구조
 
 > - **날짜 :** 2026-11-20
-> - **간단메모 :** ROS 2 Jazzy 핵심 개념과 Turtlesim 5대 통신(Node·Topic·Service·Parameter·Action) 정리
+> - **간단메모 :** ROS 2 Jazzy의 핵심 아키텍처와 Turtlesim 기반 5대 통신 방식(Node·Topic·Service·Parameter·Action)을 정리합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/ROS-2-Jazzy-Turtlesim-41ed9e129df78011ab7feb62bdba070b)
 
 ---

@@ -6,7 +6,7 @@
     <description>S급 로봇 연구소의 로봇, 인공지능, 시뮬레이션 기술 학습 기록입니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 29 Nov 2026 12:00:43 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 12:36:32 GMT</lastBuildDate>
     <item>
       <title>DLI #05 - Best Practices for Robotics and OpenUSD | 로봇 에셋 구성·최적화와 IK 통합 실습</title>
       <link>https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/</link>
@@ -20,7 +20,7 @@
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-27&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; URDF와 USD 기반의 로봇 에셋 구조를 이해하고, Mesh Merge Tool을 활용한 최적화부터 UR10e와 그리퍼 구성, 창고 시뮬레이션 환경 구축 및 IK 기반 로봇팔 제어까지 실습합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; URDF와 OpenUSD 기반 로봇 에셋 구조를 설계하고, Mesh Merge 최적화부터 UR10e·그리퍼 통합 및 IK 구성까지 다룹니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DLI-05-Best-Practices-for-Robotics-and-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -448,7 +448,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-26&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; URDF Importer를 활용해 Carter 로봇을 Isaac Sim으로 가져오고, 물리·관절·주행 제어를 설정한 뒤 카메라와 LiDAR를 장착하여 Nova Carter와 비교합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; URDF Importer로 Carter 로봇을 Isaac Sim에 임포트하고, 물리·관절·주행 제어와 카메라·LiDAR 센서를 설정합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DLI-04-Ingesting-Robot-Assets-URDF-Carter-424d9e129df780df8a5def6ac34ae47f"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -817,7 +817,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-25&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 센서 데이터를 확인합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 실시간 센서 데이터를 검증합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DLI-03-Robot-Sensors-ROS-2-Integration-ROS-2-422d9e129df780f584bae0693319b79e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -1109,7 +1109,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-24&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; NVIDIA Isaac Sim에서 4륜 로봇을 직접 제작하고 물리 엔진과 제어기를 활용하여 움직입니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DLI-02-Building-Your-First-Robot-in-Isaac-Sim-Isaac-Sim-422d9e129df7808f8087f1468f2d3f27"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -1385,7 +1385,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-23&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 자율로봇의 기본 원리와 핵심 알고리즘을 학습하고 로보틱스 개발환경을 구축합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 정리하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DLI-01-Robotics-Foundations-422d9e129df780268df4c40f38b8a032"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -1796,7 +1796,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-22&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; OpenUSD Stage, USD Stage, OpenUSD란, NVIDIA Omniverse, Stage란 무엇인가, 3D Scene Graph, Scene Graph, USD Layer, USD Composition, Isaac Sim, 로봇 시뮬레이션, Physical AI, 3D 시뮬레이션&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; OpenUSD의 핵심 컨테이너인 Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조를 이해하기 쉽게 정리합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/OpenUSD-EP-02-OpenUSD-Stage-What-Is-a-Stage-420d9e129df78066b41fe79f70458698"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -2063,7 +2063,7 @@ stage = Usd.Stage.Open(&amp;quot;robot_scene.usda&amp;quot;)
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-21&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; OpenUSD, NVIDIA Omniverse, 3D 시뮬레이션, Physical AI, 디지털 트윈&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; Physical AI와 디지털 트윈 시대에 OpenUSD가 3D 시뮬레이션 표준으로 주목받는 이유와 Omniverse 생태계를 살펴봅니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/OpenUSD-EP-01-OpenUSD-NVIDIA-Omniverse-3D-420d9e129df780a9bd2dd0d943ef5000"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -2256,7 +2256,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-20&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; ROS 2 Jazzy 핵심 개념과 Turtlesim 5대 통신(Node·Topic·Service·Parameter·Action) 정리&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; ROS 2 Jazzy의 핵심 아키텍처와 Turtlesim 기반 5대 통신 방식(Node·Topic·Service·Parameter·Action)을 정리합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/ROS-2-Jazzy-Turtlesim-41ed9e129df78011ab7feb62bdba070b"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -2429,7 +2429,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-19&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; C++ | 왜 C++을 알아야 할까?&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 실시간 제어와 고성능 연산이 요구되는 로보틱스·Physical AI 분야에서 C++이 핵심 언어로 쓰이는 이유를 분석합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/AI-C-41dd9e129df78052b1adcd5832eec025"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -2491,7 +2491,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖&lt;/strong&gt;&lt;p style="ma
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-19&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; C++ | 표준 템플릿 라이브러리(STL)의 핵심 컨테이너&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; vector, map 등 C++ 표준 템플릿 라이브러리(STL) 주요 컨테이너의 내부 구조와 효율적인 활용법을 다룹니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/C-03-STL-41dd9e129df78022bc91f082e1b1832c"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -2691,7 +2691,7 @@ if (it != um.end()) {
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-18&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; C++ | 문자열 처리와 함수·포인터를 통한 메모리 제어&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; C++의 문자열 처리 방식과 함수·포인터를 이용한 직접적인 메모리 제어 및 참조 메커니즘을 설명합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/C-02-41cd9e129df780afbfc7d6849f72a393"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -2861,7 +2861,7 @@ void swap(int *a, int *b){
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-17&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; C++ | 입출력, 변수·배열, 연산자, 조건문·반복문&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; C++ 개발을 위한 표준 입출력, 변수·배열 구조와 연산자, 조건문·반복문 기반의 제어 흐름을 정리합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/C-01-41bd9e129df780019db6e2dcd82f6e52"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -3017,7 +3017,7 @@ int main(){
       <link>https://www.sssrobotics.com/posts/41ad9e129df780ac999de5b0fe351760/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/41ad9e129df780ac999de5b0fe351760/</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
-      <description>LLM | 최종 프로젝트 진행</description>
+      <description>LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다.</description>
       <content:encoded>
 
 
@@ -3025,7 +3025,7 @@ int main(){
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-16&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM | 최종 프로젝트 진행&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-41ad9e129df780ac999de5b0fe351760"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -3083,8 +3083,7 @@ int main(){
 &lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/17_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/17_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/18_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/18_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;</content:encoded>
-      <category>가이드</category>
-      <category>LLM</category>
+      <category>프로젝트</category>
     </item>
     <item>
       <title>NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준</title>
@@ -3099,7 +3098,7 @@ int main(){
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-15&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | NVIDIA 기초 EP.01&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 대규모 3D 씬 협업과 물리 시뮬레이션 파이프라인을 지원하는 OpenUSD의 탄생 배경과 핵심 개념을 소개합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/NVIDIA-OpenUSD-3D-419d9e129df780b9ba8dfb888755bacf"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -3345,7 +3344,7 @@ int main(){
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-15&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | NVIDIA 기초 EP.02&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/NVIDIA-OpenUSD-USD-USDA-USDC-USDZ-419d9e129df78035a681c929e6b93ab9"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -3643,7 +3642,7 @@ def Xform &amp;quot;Robot&amp;quot;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-14&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | 메인 페이지 링크 추가, Youtube 영상 업로드&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DevLog-SSS-Robotics-UI-419d9e129df780ec9aa6d54d02bf0d05"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
@@ -3658,7 +3657,7 @@ def Xform &amp;quot;Robot&amp;quot;
       <category>리서치</category>
     </item>
     <item>
-      <title>LLM RAG 4일차 (D+25)</title>
+      <title>LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</title>
       <link>https://www.sssrobotics.com/posts/417d9e129df780e6a078c949a7f94268/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/417d9e129df780e6a078c949a7f94268/</guid>
       <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
@@ -3670,8 +3669,8 @@ def Xform &amp;quot;Robot&amp;quot;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-13&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM | MCP&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-RAG-4-D-25-417d9e129df780e6a078c949a7f94268"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM의 환각을 줄이고 외부 문서를 정확히 참조하도록 돕는 RAG(검색 증강 생성) 파이프라인 구조를 다룹니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-04-RAG-417d9e129df780e6a078c949a7f94268"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -3731,21 +3730,21 @@ def Xform &amp;quot;Robot&amp;quot;
 &lt;/ul&gt;
 &lt;h1 id="notion-heading-417d9e129df780b791acd61551c52cb2" style="scroll-margin-top:112px;"&gt;2. 실습&lt;/h1&gt;
 &lt;h2 id="notion-heading-417d9e129df7802db414f701af8fd910" style="scroll-margin-top:112px;"&gt;A. 환경설정&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/01_A-%ED%99%98%EA%B2%BD%EC%84%A4%EC%A0%95.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/01_A-%ED%99%98%EA%B2%BD%EC%84%A4%EC%A0%95.png" alt="A. 환경설정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/01_A-%ED%99%98%EA%B2%BD%EC%84%A4%EC%A0%95.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/01_A-%ED%99%98%EA%B2%BD%EC%84%A4%EC%A0%95.png" alt="A. 환경설정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-417d9e129df78066bcf5c3e77ac14ea4" style="scroll-margin-top:112px;"&gt;B. OpenAI API Client 구성&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/02_B-OpenAI-API-Client-%EA%B5%AC%EC%84%B1.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/02_B-OpenAI-API-Client-%EA%B5%AC%EC%84%B1.png" alt="B. OpenAI API Client 구성" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/02_B-OpenAI-API-Client-%EA%B5%AC%EC%84%B1.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/02_B-OpenAI-API-Client-%EA%B5%AC%EC%84%B1.png" alt="B. OpenAI API Client 구성" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-417d9e129df780efbf7cf675ccf96e44" style="scroll-margin-top:112px;"&gt;C. Long term Context 방식&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/03_C-Long-term-Context-%EB%B0%A9%EC%8B%9D.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/03_C-Long-term-Context-%EB%B0%A9%EC%8B%9D.png" alt="C. Long term Context 방식" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/03_C-Long-term-Context-%EB%B0%A9%EC%8B%9D.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/03_C-Long-term-Context-%EB%B0%A9%EC%8B%9D.png" alt="C. Long term Context 방식" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-417d9e129df780f681b9cb3a800e68f0" style="scroll-margin-top:112px;"&gt;D. 문서를 전달 후 질문에 답변&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/04_D-%EB%AC%B8%EC%84%9C%EB%A5%BC-%EC%A0%84%EB%8B%AC-%ED%9B%84-%EC%A7%88%EB%AC%B8%EC%97%90-%EB%8B%B5%EB%B3%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_RAG_4%EC%9D%BC%EC%B0%A8_%28D%2B25%29_assets/04_D-%EB%AC%B8%EC%84%9C%EB%A5%BC-%EC%A0%84%EB%8B%AC-%ED%9B%84-%EC%A7%88%EB%AC%B8%EC%97%90-%EB%8B%B5%EB%B3%80.png" alt="D. 문서를 전달 후 질문에 답변" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;</content:encoded>
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/04_D-%EB%AC%B8%EC%84%9C%EB%A5%BC-%EC%A0%84%EB%8B%AC-%ED%9B%84-%EC%A7%88%EB%AC%B8%EC%97%90-%EB%8B%B5%EB%B3%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-13_LLM_%2304_RAG_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%EC%99%80_%EC%99%B8%EB%B6%80_%EC%A7%80%EC%8B%9D_%EA%B2%80%EC%83%89_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/04_D-%EB%AC%B8%EC%84%9C%EB%A5%BC-%EC%A0%84%EB%8B%AC-%ED%9B%84-%EC%A7%88%EB%AC%B8%EC%97%90-%EB%8B%B5%EB%B3%80.png" alt="D. 문서를 전달 후 질문에 답변" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;</content:encoded>
       <category>가이드</category>
       <category>LLM</category>
     </item>
     <item>
-      <title>LLM Tool&amp;MCP 3일차 (D+24)</title>
+      <title>LLM #03 | Tool Calling과 MCP 기반 외부 API 연동</title>
       <link>https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/</guid>
       <pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>
@@ -3757,8 +3756,8 @@ def Xform &amp;quot;Robot&amp;quot;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-12&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM | 도구 호출, 외부 API 호출하기, MCP&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-Tool-MCP-3-D-24-416d9e129df780f8beebcba5eb9c4954"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-03-Tool-Calling-MCP-API-416d9e129df780f8beebcba5eb9c4954"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -3784,10 +3783,10 @@ def Xform &amp;quot;Robot&amp;quot;
 &lt;h1 id="notion-heading-416d9e129df780e0a43cf617acd8c596" style="scroll-margin-top:112px;"&gt;1. Tool&amp;amp;MCP&lt;/h1&gt;
 &lt;h2 id="notion-heading-416d9e129df78020b0a9e8b8e8c2488d" style="scroll-margin-top:112px;"&gt;A. Tool Calling (도구 호출)&lt;/h2&gt;
 &lt;h3 id="notion-heading-416d9e129df780208ac9c44af4f7db51" style="scroll-margin-top:112px;"&gt;a. 주사위 굴리기 문제&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 주사위 굴리기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 주사위 굴리기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h3 id="notion-heading-416d9e129df78096b4ddfd2a059c80f4" style="scroll-margin-top:112px;"&gt;b. 주사위 굴리기 결과&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="b. 주사위 굴리기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="b. 주사위 굴리기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h3 id="notion-heading-416d9e129df7809b9e89c3d8c824db0f" style="scroll-margin-top:112px;"&gt;c. 주사위 굴리기 코드&lt;/h3&gt;
 &lt;details&gt;
@@ -3961,9 +3960,9 @@ if __name__ == &amp;quot;__main__&amp;quot;:
 
 &lt;h2 id="notion-heading-416d9e129df7803fb438cb2f50fd82d3" style="scroll-margin-top:112px;"&gt;B. Requests (외부 API 호출하기)&lt;/h2&gt;
 &lt;h3 id="notion-heading-416d9e129df780dfb6baf158569cd577" style="scroll-margin-top:112px;"&gt;a. 날씨 API 호출하기 문제&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h3 id="notion-heading-416d9e129df7804485b7d579fc488958" style="scroll-margin-top:112px;"&gt;b. 날씨 API 호출하기 코드&lt;/h3&gt;
 &lt;details&gt;
@@ -4027,12 +4026,12 @@ else:
 &lt;/details&gt;
 
 &lt;h3 id="notion-heading-416d9e129df7809d9122f1707395e245" style="scroll-margin-top:112px;"&gt;c. 날씨 API 호출하기 결과&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-416d9e129df780c59da1d3d175f73544" style="scroll-margin-top:112px;"&gt;C. MCP (Model Context Protocol)&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/07_C-MCP-Model-Context-Protocol.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/07_C-MCP-Model-Context-Protocol.png" alt="C. MCP (Model Context Protocol)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/07_C-MCP-Model-Context-Protocol.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/07_C-MCP-Model-Context-Protocol.png" alt="C. MCP (Model Context Protocol)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;p&gt;&lt;strong&gt;MCP(Model Context Protocol)의 개념&lt;/strong&gt;&lt;br&gt;
 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며, 다양한 규격을 하나로 통일했다는 점에서 'AI계의 USB-C'라고 불립니다.&lt;/p&gt;
@@ -4074,11 +4073,11 @@ Tool Calling이 LLM이 외부 도구를 호출하는 '메커니즘(행위)'이�
       <category>LLM</category>
     </item>
     <item>
-      <title>LLM Multimodal 2일차 (D+23)</title>
+      <title>LLM #02 | 멀티모달 프롬프트 설계와 이미지 처리</title>
       <link>https://www.sssrobotics.com/posts/414d9e129df7801ab2e7ce2b5d769b6e/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/414d9e129df7801ab2e7ce2b5d769b6e/</guid>
       <pubDate>Wed, 11 Nov 2026 00:00:00 GMT</pubDate>
-      <description>LLM | 멀티모달 프롬프트 이미지 가공</description>
+      <description>텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다.</description>
       <content:encoded>
 
 
@@ -4086,8 +4085,8 @@ Tool Calling이 LLM이 외부 도구를 호출하는 '메커니즘(행위)'이�
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-11&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM | 멀티모달 프롬프트 이미지 가공&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-Multimodal-2-D-23-414d9e129df7801ab2e7ce2b5d769b6e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-02-414d9e129df7801ab2e7ce2b5d769b6e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -4124,10 +4123,10 @@ Tool Calling이 LLM이 외부 도구를 호출하는 '메커니즘(행위)'이�
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;h1 id="notion-heading-415d9e129df780c0b445c3ebc0eeb7d6" style="scroll-margin-top:112px;"&gt;1. 멀티모달 예제 “Image-to-Text (이미지 투 텍스트)”&lt;/h1&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/01_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC-%EC%98%88%EC%A0%9C-Image-to-Text-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%88%AC-%ED%85%8D%EC%8A%A4.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/01_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC-%EC%98%88%EC%A0%9C-Image-to-Text-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%88%AC-%ED%85%8D%EC%8A%A4.png" alt="1. 멀티모달 예제 “Image-to-Text (이미지 투 텍스트)”" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/01_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC-%EC%98%88%EC%A0%9C-Image-to-Text-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%88%AC-%ED%85%8D%EC%8A%A4.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/01_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC-%EC%98%88%EC%A0%9C-Image-to-Text-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%88%AC-%ED%85%8D%EC%8A%A4.png" alt="1. 멀티모달 예제 “Image-to-Text (이미지 투 텍스트)”" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df780a09cb2cb4f63057a4b" style="scroll-margin-top:112px;"&gt;결과 : API 호출 후 URL 이미지 설명&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/02_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-URL-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%84%A4%EB%AA%85.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/02_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-URL-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%84%A4%EB%AA%85.png" alt="결과 : API 호출 후 URL 이미지 설명" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/02_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-URL-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%84%A4%EB%AA%85.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/02_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-URL-%EC%9D%B4%EB%AF%B8%EC%A7%80-%EC%84%A4%EB%AA%85.png" alt="결과 : API 호출 후 URL 이미지 설명" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df780fca2b7edd926d01300" style="scroll-margin-top:112px;"&gt;코드 : API 호출 후 URL 이미지 설명&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import os
@@ -4179,10 +4178,10 @@ print(response.choices[0].message.content)
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h1 id="notion-heading-415d9e129df7804a868dd245cf609df6" style="scroll-margin-top:112px;"&gt;2. 멀티모달 예제 “Image-to-Text (이미지 투 텍스트)”&lt;/h1&gt;
 &lt;h2 id="notion-heading-415d9e129df7806e9999f18136115316" style="scroll-margin-top:112px;"&gt;예상 : API 호출 후 프롬프트로 출력된 이미지&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/03_%EC%98%88%EC%83%81-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/03_%EC%98%88%EC%83%81-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png" alt="예상 : API 호출 후 프롬프트로 출력된 이미지" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/03_%EC%98%88%EC%83%81-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/03_%EC%98%88%EC%83%81-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png" alt="예상 : API 호출 후 프롬프트로 출력된 이미지" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df780569785c7dbc445fa98" style="scroll-margin-top:112px;"&gt;결과 : API 호출 후 프롬프트로 출력된 이미지&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/04_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/04_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png" alt="결과 : API 호출 후 프롬프트로 출력된 이미지" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/04_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/04_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png" alt="결과 : API 호출 후 프롬프트로 출력된 이미지" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df780dfbe82e6119ebe43fd" style="scroll-margin-top:112px;"&gt;코드 : API 호출 후 프롬프트로 출력된 이미지&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import base64
@@ -4230,7 +4229,7 @@ elif hasattr(image_data, &amp;quot;url&amp;quot;) and image_data.url:
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h1 id="notion-heading-415d9e129df780508094d658a216a53c" style="scroll-margin-top:112px;"&gt;3. 멀티모달 예제 “Image-to-Image (이미지 투 이미지)”&lt;/h1&gt;
 &lt;h2 id="notion-heading-415d9e129df78097963bdd18dd60ab01" style="scroll-margin-top:112px;"&gt;결과 : API 호출 후 프롬프트로 출력된 이미지&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/05_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/05_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png" alt="결과 : API 호출 후 프롬프트로 출력된 이미지" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/05_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/05_%EA%B2%B0%EA%B3%BC-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EB%A1%9C-%EC%B6%9C%EB%A0%A5%EB%90%9C-%EC%9D%B4%EB%AF%B8%EC%A7%80.png" alt="결과 : API 호출 후 프롬프트로 출력된 이미지" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df780b48525f6a2b9639333" style="scroll-margin-top:112px;"&gt;코드 : API 호출 후 프롬프트로 출력된 이미지 투 이미지&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import base64
@@ -4280,7 +4279,7 @@ elif hasattr(image_data, &amp;quot;url&amp;quot;) and image_data.url:
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;
 
 &lt;h2 id="notion-heading-415d9e129df780fa9ccbe7aa07325395" style="scroll-margin-top:112px;"&gt;결과 : 이미지 흑백 전환하기&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/06_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9D%91%EB%B0%B1-%EC%A0%84%ED%99%98%ED%95%98%EA%B8%B0.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/06_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9D%91%EB%B0%B1-%EC%A0%84%ED%99%98%ED%95%98%EA%B8%B0.png" alt="결과 : 이미지 흑백 전환하기" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/06_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9D%91%EB%B0%B1-%EC%A0%84%ED%99%98%ED%95%98%EA%B8%B0.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/06_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9D%91%EB%B0%B1-%EC%A0%84%ED%99%98%ED%95%98%EA%B8%B0.png" alt="결과 : 이미지 흑백 전환하기" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df7806eabdae6fa186a2d15" style="scroll-margin-top:112px;"&gt;코드 : 이미지 흑백 전환하기&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import gradio as gr
@@ -4317,7 +4316,7 @@ demo.launch()
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;
 
 &lt;h2 id="notion-heading-415d9e129df7801c89dcfb7d4c6eeb4f" style="scroll-margin-top:112px;"&gt;결과 : 이미지 회전 적용하기&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/07_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9A%8C%EC%A0%84-%EC%A0%81%EC%9A%A9%ED%95%98%EA%B8%B0.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/07_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9A%8C%EC%A0%84-%EC%A0%81%EC%9A%A9%ED%95%98%EA%B8%B0.png" alt="결과 : 이미지 회전 적용하기" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/07_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9A%8C%EC%A0%84-%EC%A0%81%EC%9A%A9%ED%95%98%EA%B8%B0.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/07_%EA%B2%B0%EA%B3%BC-%EC%9D%B4%EB%AF%B8%EC%A7%80-%ED%9A%8C%EC%A0%84-%EC%A0%81%EC%9A%A9%ED%95%98%EA%B8%B0.png" alt="결과 : 이미지 회전 적용하기" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df78074a611e8087131aa70" style="scroll-margin-top:112px;"&gt;코드 : 이미지 회전 적용하기&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import gradio as gr
@@ -4371,12 +4370,12 @@ demo.launch()
 
 &lt;h2 id="notion-heading-415d9e129df780e6818eea06f78cd397" style="scroll-margin-top:112px;"&gt;결과 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력&lt;/h2&gt;
 &lt;h3 id="notion-heading-415d9e129df78033b28dd51a98022425" style="scroll-margin-top:112px;"&gt;그림판에 손으로 그린 그림&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/08_%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EC%86%90%EC%9C%BC%EB%A1%9C-%EA%B7%B8%EB%A6%B0-%EA%B7%B8%EB%A6%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/08_%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EC%86%90%EC%9C%BC%EB%A1%9C-%EA%B7%B8%EB%A6%B0-%EA%B7%B8%EB%A6%BC.png" alt="그림판에 손으로 그린 그림" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/08_%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EC%86%90%EC%9C%BC%EB%A1%9C-%EA%B7%B8%EB%A6%B0-%EA%B7%B8%EB%A6%BC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/08_%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EC%86%90%EC%9C%BC%EB%A1%9C-%EA%B7%B8%EB%A6%B0-%EA%B7%B8%EB%A6%BC.png" alt="그림판에 손으로 그린 그림" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h3 id="notion-heading-415d9e129df780a49c8ce5a19cbf4df5" style="scroll-margin-top:112px;"&gt;출력된 결과물(gpt-image-1-mini)&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/09_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/09_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png" alt="출력된 결과물(gpt-image-1-mini)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/09_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/09_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png" alt="출력된 결과물(gpt-image-1-mini)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/10_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/10_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png" alt="출력된 결과물(gpt-image-1-mini)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/10_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/10_%EC%B6%9C%EB%A0%A5%EB%90%9C-%EA%B2%B0%EA%B3%BC%EB%AC%BCgpt-image-1-mini.png" alt="출력된 결과물(gpt-image-1-mini)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-415d9e129df7800a82b9d379096312bc" style="scroll-margin-top:112px;"&gt;코드 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import base64
@@ -4497,29 +4496,29 @@ with gr.Blocks(title=&amp;quot;그림판 Artist&amp;quot;) as demo:
 demo.launch()
 &lt;/code&gt;&lt;/pre&gt;
 &lt;h2 id="notion-heading-415d9e129df7807f9184db067e17bb23" style="scroll-margin-top:112px;"&gt;코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/11_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/11_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png" alt="코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/11_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/11_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png" alt="코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/12_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/12_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png" alt="코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/12_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/12_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png" alt="코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/13_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/13_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png" alt="코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/13_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/13_%EC%BD%94%EB%93%9C-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5-GPT-56.png" alt="코드 : 그림판에 그린 손그림을 이미지로 출력 (GPT-5.6 Luna)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h3 id="notion-heading-415d9e129df7803fa021dbb78d5535ea" style="scroll-margin-top:112px;"&gt;번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력&lt;/h3&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/14_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/14_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png" alt="번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/14_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/14_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png" alt="번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/15_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/15_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png" alt="번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/15_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/15_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png" alt="번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/16_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_Multimodal_2%EC%9D%BC%EC%B0%A8_%28D%2B23%29_assets/16_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png" alt="번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/16_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-11_LLM_%2302_%EB%A9%80%ED%8B%B0%EB%AA%A8%EB%8B%AC_%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%99%80_%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%B2%98%EB%A6%AC_assets/16_%EB%B2%88%EC%99%B8-%EA%B7%B8%EB%A6%BC%ED%8C%90%EC%97%90-%EA%B7%B8%EB%A6%B0-%EC%86%90%EA%B7%B8%EB%A6%BC%EC%9D%84-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8%EC%99%80-%EC%9D%B4%EB%AF%B8%EC%A7%80%EB%A1%9C-%EC%B6%9C%EB%A0%A5.png" alt="번외 : 그림판에 그린 손그림을 프롬프트와 이미지로 출력" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;</content:encoded>
       <category>가이드</category>
       <category>LLM</category>
     </item>
     <item>
-      <title>LLM OpenAI API  1일차 (D+22)</title>
+      <title>LLM #01 | OpenAI API 연동과 반응형 챗봇 구현</title>
       <link>https://www.sssrobotics.com/posts/414d9e129df78056bd46dae5123cbef0/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/414d9e129df78056bd46dae5123cbef0/</guid>
       <pubDate>Tue, 10 Nov 2026 00:00:00 GMT</pubDate>
-      <description>LLM | API 호출 후 반응형 챗봇 만들기 진행</description>
+      <description>OpenAI API의 기본 호출 구조와 파라미터 설정을 익히고, 실시간으로 응답하는 반응형 챗봇을 구현합니다.</description>
       <content:encoded>
 
 
@@ -4527,8 +4526,8 @@ demo.launch()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-10&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; LLM | API 호출 후 반응형 챗봇 만들기 진행&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-OpenAI-API-1-D-22-414d9e129df78056bd46dae5123cbef0"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; OpenAI API의 기본 호출 구조와 파라미터 설정을 익히고, 실시간으로 응답하는 반응형 챗봇을 구현합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/LLM-01-OpenAI-API-414d9e129df78056bd46dae5123cbef0"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -4546,22 +4545,22 @@ demo.launch()
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;h1 id="notion-heading-414d9e129df780f598cfd86032fe190c" style="scroll-margin-top:112px;"&gt;📚 1. OpenAI API 메일 수령&lt;/h1&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" alt="📚 1. OpenAI API 메일 수령" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" alt="📚 1. OpenAI API 메일 수령" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-414d9e129df780c5a44ae484573fc99c" style="scroll-margin-top:112px;"&gt;📕 a. API 초대 수락 후 Secret Key 발급&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png" alt="📕 a. API 초대 수락 후 Secret Key 발급" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png" alt="📕 a. API 초대 수락 후 Secret Key 발급" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-414d9e129df780ee882ecf59a0c63355" style="scroll-margin-top:112px;"&gt;📕 b. OpenAI Service Health 체크&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" alt="📕 b. OpenAI Service Health 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" alt="📕 b. OpenAI Service Health 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-414d9e129df7804288dbd331647cb1df" style="scroll-margin-top:112px;"&gt;📕 c. Limits 체크&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png" alt="📕 c. Limits 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png" alt="📕 c. Limits 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-414d9e129df780f092e4cb8d6efcd2d1" style="scroll-margin-top:112px;"&gt;📕 d. 로컬에서 API 호출 후 요청&amp;amp;응답 테스트&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png" alt="📕 d. 로컬에서 API 호출 후 요청&amp;amp;응답 테스트" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png" alt="📕 d. 로컬에서 API 호출 후 요청&amp;amp;응답 테스트" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-414d9e129df780a7a982cdd000bc045c" style="scroll-margin-top:112px;"&gt;📕 e. 비용확인&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png" alt="📕 e. 비용확인" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png" alt="📕 e. 비용확인" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-414d9e129df780f6ad1af2939e047e06" style="scroll-margin-top:112px;"&gt;📕 f. API 호출 후 요청&amp;amp;응답 테스트 코드&lt;/h2&gt;
 &lt;pre&gt;&lt;code class="language-python"&gt;import os
@@ -4752,7 +4751,7 @@ You &amp;gt;&amp;gt;&amp;gt;
       <category>LLM</category>
     </item>
     <item>
-      <title>Python :  Deep Learning 5일차 (D+21)</title>
+      <title>Deep Learning #05 | 자연어 처리(NLP)와 트랜스포머(Transformer) 아키텍처</title>
       <link>https://www.sssrobotics.com/posts/410d9e129df78078b299e80ccee1ba56/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/410d9e129df78078b299e80ccee1ba56/</guid>
       <pubDate>Mon, 09 Nov 2026 00:00:00 GMT</pubDate>
@@ -4764,8 +4763,8 @@ You &amp;gt;&amp;gt;&amp;gt;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-09&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 딥러닝 | 자연어 처리(NLP) 기초와 트랜스포머(Transformer) 아키텍처 흐름 파악&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Deep-Learning-5-D-21-410d9e129df78078b299e80ccee1ba56"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 자연어 처리(NLP)의 핵심 개념과 어텐션(Attention) 기반 트랜스포머(Transformer) 아키텍처의 동작 원리를 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Deep-Learning-05-NLP-Transformer-410d9e129df78078b299e80ccee1ba56"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -4985,14 +4984,14 @@ $$&lt;/p&gt;
 &lt;p&gt;쉽게 말하면, API Key와 같은 비밀 정보를 소스 코드에 직접 적지 않도록 관리하는 도구입니다.&lt;/p&gt;
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;</content:encoded>
       <category>가이드</category>
-      <category>딥러닝</category>
+      <category>DL</category>
     </item>
     <item>
-      <title>Self-Taught : 블로그 개선 (메모 참고)</title>
+      <title>[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현</title>
       <link>https://www.sssrobotics.com/posts/412d9e129df780349b50fee677159e6e/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/412d9e129df780349b50fee677159e6e/</guid>
       <pubDate>Sun, 08 Nov 2026 00:00:00 GMT</pubDate>
-      <description>메모 | Github page 검색&amp;태그 추가, 페이지 UI 개선, SNS 연동, 등</description>
+      <description>GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.</description>
       <content:encoded>
 
 
@@ -5000,8 +4999,8 @@ $$&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-08&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | Github page 검색&amp;amp;태그 추가, 페이지 UI 개선, SNS 연동, 등&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Self-Taught-412d9e129df780349b50fee677159e6e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DevLog-GitHub-Pages-SNS-412d9e129df780349b50fee677159e6e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -5014,16 +5013,16 @@ $$&lt;/p&gt;
 &lt;/ul&gt;
 &lt;h1 id="notion-heading-412d9e129df7804b98e4c306ef52f223" style="scroll-margin-top:112px;"&gt;블로그 개선 작업 : Github banner 업데이트 (링크연동)&lt;/h1&gt;
 &lt;h2 id="notion-heading-412d9e129df780d1b653f1df860cf9ee" style="scroll-margin-top:112px;"&gt;Github pages 변경된 내용&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Github pages 변경된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Github pages 변경된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-412d9e129df7806bb796e5ea84956aec" style="scroll-margin-top:112px;"&gt;Youtube 변경 된 내용&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/02_Youtube-%EB%B3%80%EA%B2%BD-%EB%90%9C-%EB%82%B4%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/02_Youtube-%EB%B3%80%EA%B2%BD-%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Youtube 변경 된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/02_Youtube-%EB%B3%80%EA%B2%BD-%EB%90%9C-%EB%82%B4%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/02_Youtube-%EB%B3%80%EA%B2%BD-%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Youtube 변경 된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;</content:encoded>
       <category>리서치</category>
     </item>
     <item>
-      <title>Self-Taught : 2026 로보월드 방문 후기</title>
+      <title>[현장 리포트] 2026 로보월드 참관기: 로보틱스 기업 인터뷰와 산업 방향</title>
       <link>https://www.sssrobotics.com/posts/411d9e129df78073bcdfc50c0fc2ff35/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/411d9e129df78073bcdfc50c0fc2ff35/</guid>
       <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
@@ -5035,8 +5034,8 @@ $$&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-07&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | 각 업체별 인터뷰 및 앞으로의 방향&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Self-Taught-2026-411d9e129df78073bcdfc50c0fc2ff35"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 2026 로보월드 현장 취재와 주요 로봇 기업 인터뷰를 바탕으로 국내외 로보틱스 기술 동향과 산업 방향을 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/2026-411d9e129df78073bcdfc50c0fc2ff35"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -5394,7 +5393,7 @@ $$&lt;/p&gt;
       <category>인사이트</category>
     </item>
     <item>
-      <title>Python :  Deep Learning 4일차 (D+20)</title>
+      <title>Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조</title>
       <link>https://www.sssrobotics.com/posts/410d9e129df780b3b03eed41d3c9c99d/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/410d9e129df780b3b03eed41d3c9c99d/</guid>
       <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
@@ -5406,8 +5405,8 @@ $$&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-06&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 딥러닝 | 시계열 데이터용 RNN 구조와 장기 기억을 위한 LSTM/GRU&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Deep-Learning-4-D-20-410d9e129df780b3b03eed41d3c9c99d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Deep-Learning-04-RNN-LSTM-GRU-410d9e129df780b3b03eed41d3c9c99d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -5784,10 +5783,10 @@ $$&lt;/p&gt;
 &lt;/ol&gt;
 &lt;p&gt;&lt;strong&gt;최종 목표:&lt;/strong&gt; 순차 데이터가 무엇인지 이해하고, RNN에서 Transformer까지 발전한 이유와 각 모델의 차이를 설명할 수 있어야 한다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>딥러닝</category>
+      <category>DL</category>
     </item>
     <item>
-      <title>Python :  Deep Learning 3일차 (D+19)</title>
+      <title>Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처</title>
       <link>https://www.sssrobotics.com/posts/410d9e129df780bb8df9ce7469c53bd3/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/410d9e129df780bb8df9ce7469c53bd3/</guid>
       <pubDate>Thu, 05 Nov 2026 00:00:00 GMT</pubDate>
@@ -5799,8 +5798,8 @@ $$&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-05&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 딥러닝 | 이미지 처리를 위한 CNN 구조와 주요 비전 모델 이해&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Deep-Learning-3-D-19-410d9e129df780bb8df9ce7469c53bd3"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Deep-Learning-03-CNN-410d9e129df780bb8df9ce7469c53bd3"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -5989,10 +5988,10 @@ for epoch in range(epochs):
 &lt;/ul&gt;
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;</content:encoded>
       <category>가이드</category>
-      <category>딥러닝</category>
+      <category>DL</category>
     </item>
     <item>
-      <title>Python :  Deep Learning 2일차 (D+18)</title>
+      <title>Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리</title>
       <link>https://www.sssrobotics.com/posts/410d9e129df7803ba8b1cd16629d97f4/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/410d9e129df7803ba8b1cd16629d97f4/</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
@@ -6004,8 +6003,8 @@ for epoch in range(epochs):
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-04&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 딥러닝 | 이미지 처리를 위한 CNN 구조와 주요 비전 모델 이해&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Deep-Learning-2-D-18-410d9e129df7803ba8b1cd16629d97f4"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Deep-Learning-02-CNN-410d9e129df7803ba8b1cd16629d97f4"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -6151,10 +6150,10 @@ class CustomMLP(nn.Module):
 &lt;/li&gt;
 &lt;/ul&gt;</content:encoded>
       <category>가이드</category>
-      <category>딥러닝</category>
+      <category>DL</category>
     </item>
     <item>
-      <title>Python :  Deep Learning 1일차 (D+17)</title>
+      <title>Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조</title>
       <link>https://www.sssrobotics.com/posts/40cd9e129df780e5a67de4649b05c6b8/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/40cd9e129df780e5a67de4649b05c6b8/</guid>
       <pubDate>Tue, 03 Nov 2026 00:00:00 GMT</pubDate>
@@ -6166,8 +6165,8 @@ class CustomMLP(nn.Module):
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-03&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 딥러닝 | 딥러닝 기본 원리(역전파)와 PyTorch 텐서 기초 다지기&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Deep-Learning-1-D-17-40cd9e129df780e5a67de4649b05c6b8"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Deep-Learning-01-Backpropagation-PyTorch-40cd9e129df780e5a67de4649b05c6b8"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -6847,10 +6846,10 @@ optimizer.step()
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;최종 목표: 딥러닝의 기본 원리를 이해하고, PyTorch를 활용하여 직접 신경망 모델을 구축하고 학습시킬 수 있는 기초 역량 확보.&lt;/strong&gt;&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>딥러닝</category>
+      <category>DL</category>
     </item>
     <item>
-      <title>Python :  ML 프로젝트 2개 진행 (D+16)</title>
+      <title>[프로젝트] 머신러닝 분류·예측 케이스 스터디(타이타닉·금융) 및 PyTorch 환경 구축</title>
       <link>https://www.sssrobotics.com/posts/40bd9e129df78016aad9f83c8c5d11d6/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/40bd9e129df78016aad9f83c8c5d11d6/</guid>
       <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
@@ -6862,8 +6861,8 @@ optimizer.step()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-02&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 머신러닝 | 타이타닉, 뱅크 프로젝트 진행 및 Pytorch 설치&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-ML-2-D-16-40bd9e129df78016aad9f83c8c5d11d6"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 타이타닉·금융 데이터셋을 활용한 분류·예측 모델링 프로젝트 결과와 PyTorch 딥러닝 개발 환경 구축 과정을 담았습니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/PyTorch-40bd9e129df78016aad9f83c8c5d11d6"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -6881,36 +6880,36 @@ optimizer.step()
 &lt;li&gt;&lt;a href="#notion-heading-40cd9e129df780ed9a41c23050ca9a02"&gt;4. Torch 설치&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h1 id="notion-heading-40cd9e129df7807d9ec9d0aa33054717" style="scroll-margin-top:112px;"&gt;1. 프로젝트 진행 전 참고내용&lt;/h1&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/01_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89-%EC%A0%84-%EC%B0%B8%EA%B3%A0%EB%82%B4%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/01_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89-%EC%A0%84-%EC%B0%B8%EA%B3%A0%EB%82%B4%EC%9A%A9.png" alt="1. 프로젝트 진행 전 참고내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/01_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89-%EC%A0%84-%EC%B0%B8%EA%B3%A0%EB%82%B4%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/01_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89-%EC%A0%84-%EC%B0%B8%EA%B3%A0%EB%82%B4%EC%9A%A9.png" alt="1. 프로젝트 진행 전 참고내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h1 id="notion-heading-40cd9e129df780ad862dc0f754a36496" style="scroll-margin-top:112px;"&gt;2. 타이타닉 생존자 예측 프로젝트 진행&lt;/h1&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/02_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/02_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="2. 타이타닉 생존자 예측 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/02_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/02_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="2. 타이타닉 생존자 예측 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/03_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/03_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="2. 타이타닉 생존자 예측 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/03_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/03_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="2. 타이타닉 생존자 예측 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/04_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/04_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="2. 타이타닉 생존자 예측 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/04_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/04_%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EC%83%9D%EC%A1%B4%EC%9E%90-%EC%98%88%EC%B8%A1-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="2. 타이타닉 생존자 예측 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-40cd9e129df7807fb2a5ce43be37e3c2" style="scroll-margin-top:112px;"&gt;A. 타이타닉 결과 : Logistic Regression (로지스틱 회귀) 사용&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/05_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/05_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png" alt="A. 타이타닉 결과 : Logistic Regression (로지스틱 회귀) 사용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/05_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/05_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png" alt="A. 타이타닉 결과 : Logistic Regression (로지스틱 회귀) 사용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/06_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/06_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png" alt="A. 타이타닉 결과 : Logistic Regression (로지스틱 회귀) 사용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/06_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/06_A-%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89-%EA%B2%B0%EA%B3%BC-Logistic-Regression.png" alt="A. 타이타닉 결과 : Logistic Regression (로지스틱 회귀) 사용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;
 
 &lt;h1 id="notion-heading-40cd9e129df780e19912e337cfa067ee" style="scroll-margin-top:112px;"&gt;3. 뱅크 프로젝트 진행&lt;/h1&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/07_%EB%B1%85%ED%81%AC-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/07_%EB%B1%85%ED%81%AC-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="3. 뱅크 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/07_%EB%B1%85%ED%81%AC-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/07_%EB%B1%85%ED%81%AC-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%A7%84%ED%96%89.png" alt="3. 뱅크 프로젝트 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;h2 id="notion-heading-40cd9e129df78083b6bfc672b95a7897" style="scroll-margin-top:112px;"&gt;A. 작업 진행&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/08_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/08_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png" alt="A. 작업 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/08_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/08_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png" alt="A. 작업 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/09_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/09_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png" alt="A. 작업 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/09_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/09_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png" alt="A. 작업 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/10_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/10_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png" alt="A. 작업 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/10_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/10_A-%EC%9E%91%EC%97%85-%EC%A7%84%ED%96%89.png" alt="A. 작업 진행" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;
 
 &lt;h2 id="notion-heading-40cd9e129df7801ebd66c2ca09ba27a5" style="scroll-margin-top:112px;"&gt;B. 뱅크 결과 : RandomForest 사용&lt;/h2&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/11_B-%EB%B1%85%ED%81%AC-%EA%B2%B0%EA%B3%BC-RandomForest-%EC%82%AC%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/11_B-%EB%B1%85%ED%81%AC-%EA%B2%B0%EA%B3%BC-RandomForest-%EC%82%AC%EC%9A%A9.png" alt="B. 뱅크 결과 : RandomForest 사용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/11_B-%EB%B1%85%ED%81%AC-%EA%B2%B0%EA%B3%BC-RandomForest-%EC%82%AC%EC%9A%A9.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/11_B-%EB%B1%85%ED%81%AC-%EA%B2%B0%EA%B3%BC-RandomForest-%EC%82%AC%EC%9A%A9.png" alt="B. 뱅크 결과 : RandomForest 사용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;
 
@@ -6919,27 +6918,26 @@ optimizer.step()
 &lt;hr&gt;
 &lt;h1 id="notion-heading-40cd9e129df780ed9a41c23050ca9a02" style="scroll-margin-top:112px;"&gt;4. Torch 설치&lt;/h1&gt;
 &lt;p&gt;PyTorch 설치 진행&lt;/p&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/12_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/12_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/12_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/12_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;p&gt;다음 단계: GPU 연결 확인&lt;/p&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/13_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/13_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/13_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/13_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/14_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/14_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/14_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/14_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/15_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/15_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/15_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/15_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/16_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_Python_ML_%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8_2%EA%B0%9C_%EC%A7%84%ED%96%89_%28D%2B16%29_assets/16_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/16_Torch-%EC%84%A4%EC%B9%98.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-02_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D_%EB%B6%84%EB%A5%98%C2%B7%EC%98%88%EC%B8%A1_%EC%BC%80%EC%9D%B4%EC%8A%A4_%EC%8A%A4%ED%84%B0%EB%94%94%28%ED%83%80%EC%9D%B4%ED%83%80%EB%8B%89%C2%B7%EA%B8%88%EC%9C%B5%29_%EB%B0%8F_PyTorch_%ED%99%98%EA%B2%BD_%EA%B5%AC%EC%B6%95_assets/16_Torch-%EC%84%A4%EC%B9%98.png" alt="4. Torch 설치" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;</content:encoded>
-      <category>가이드</category>
-      <category>머신러닝</category>
+      <category>프로젝트</category>
     </item>
     <item>
-      <title>Self-Taught : 블로그 개선 (메모 참고)</title>
+      <title>[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축</title>
       <link>https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/</guid>
       <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
-      <description>메모 | Notion to Github 연동 작업 진행</description>
+      <description>Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.</description>
       <content:encoded>
 
 
@@ -6947,8 +6945,8 @@ optimizer.step()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-11-01&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | Notion to Github 연동 작업 진행&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Self-Taught-40bd9e129df78021b9c3fc931c30a161"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -6956,13 +6954,13 @@ optimizer.step()
 &lt;li&gt;&lt;a href="#notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5"&gt;블로그 개선 작업 : 새로운 동기화 과정&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h1 id="notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" style="scroll-margin-top:112px;"&gt;블로그 개선 작업 : 새로운 동기화 과정&lt;/h1&gt;
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"&gt;&lt;a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"&gt;&lt;img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem;"&gt;&lt;/div&gt;</content:encoded>
       <category>리서치</category>
     </item>
     <item>
-      <title>Self-Taught : 1주차부터 3주차까지 복습</title>
+      <title>AI 개발 기초 핵심 요약 | Linux·Python·데이터 분석·ML 치트시트</title>
       <link>https://www.sssrobotics.com/posts/40ad9e129df780d6a5ecf744d584eec3/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/40ad9e129df780d6a5ecf744d584eec3/</guid>
       <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
@@ -6974,8 +6972,8 @@ optimizer.step()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-31&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | 리눅스, 파이썬, 데이터분석, 머신러닝 복기&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Self-Taught-1-3-40ad9e129df780d6a5ecf744d584eec3"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/AI-Linux-Python-ML-40ad9e129df780d6a5ecf744d584eec3"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -7209,11 +7207,11 @@ optimizer.step()
       <category>리서치</category>
     </item>
     <item>
-      <title>Self-Taught : 4주차 진행될 내용 선행학습</title>
+      <title>Deep Learning 개요 | 딥러닝 핵심 개념과 구조 탐색</title>
       <link>https://www.sssrobotics.com/posts/40ad9e129df7803999f8fc34404d7760/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/40ad9e129df7803999f8fc34404d7760/</guid>
       <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
-      <description>메모 | 딥러닝 간단히 탐색</description>
+      <description>인공신경망의 기본 구조부터 딥러닝 모델이 데이터를 표현하고 추론하는 핵심 메커니즘을 개괄적으로 살펴봅니다.</description>
       <content:encoded>
 
 
@@ -7221,8 +7219,8 @@ optimizer.step()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-31&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 메모 | 딥러닝 간단히 탐색&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Self-Taught-4-40ad9e129df7803999f8fc34404d7760"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 인공신경망의 기본 구조부터 딥러닝 모델이 데이터를 표현하고 추론하는 핵심 메커니즘을 개괄적으로 살펴봅니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Deep-Learning-40ad9e129df7803999f8fc34404d7760"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -7316,7 +7314,7 @@ optimizer.step()
       <category>리서치</category>
     </item>
     <item>
-      <title>Python : Machine Learning 5일차 (D+15)</title>
+      <title>Machine Learning #05 | 비지도 학습(Unsupervised Learning)과 군집화</title>
       <link>https://www.sssrobotics.com/posts/40ad9e129df78071a0caf2b0a5322c6e/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/40ad9e129df78071a0caf2b0a5322c6e/</guid>
       <pubDate>Fri, 30 Oct 2026 00:00:00 GMT</pubDate>
@@ -7328,8 +7326,8 @@ optimizer.step()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-30&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 머신러닝 | Unsupervised Learning&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Machine-Learning-5-D-15-40ad9e129df78071a0caf2b0a5322c6e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 정답 레이블 없이 데이터의 숨겨진 패턴과 구조를 찾아내는 비지도 학습 원리와 대표 군집화 알고리즘을 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Machine-Learning-05-Unsupervised-Learning-40ad9e129df78071a0caf2b0a5322c6e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -7599,10 +7597,10 @@ print(accuracy)
 &lt;/table&gt;
 &lt;p&gt;&lt;strong&gt;🎯 이번 주 핵심:&lt;/strong&gt; 비지도 학습의 군집화와 차원 축소를 이해하고, 타이타닉 데이터를 이용해 머신러닝의 기본 흐름인 &lt;strong&gt;전처리 → 데이터 분리 → 모델 학습 → 예측 → 평가&lt;/strong&gt; 를 익힌다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>머신러닝</category>
+      <category>ML</category>
     </item>
     <item>
-      <title>Python : Machine Learning 4일차 (D+14)</title>
+      <title>Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df78029a25cffd7a8d57ef8/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df78029a25cffd7a8d57ef8/</guid>
       <pubDate>Thu, 29 Oct 2026 00:00:00 GMT</pubDate>
@@ -7614,8 +7612,8 @@ print(accuracy)
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-29&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 머신러닝 | Ensemble, Boosting&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Machine-Learning-4-D-14-409d9e129df78029a25cffd7a8d57ef8"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 여러 모델을 결합해 예측 성능을 높이는 앙상블 기법과 배깅·부스팅 알고리즘의 핵심 차이를 비교합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Machine-Learning-04-Ensemble-Boosting-409d9e129df78029a25cffd7a8d57ef8"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -7904,10 +7902,10 @@ for name, model in models.items():
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Random Forest와 Gradient Boosting의 차이를 이해하고, 여러 앙상블 모델을 학습해 평가 지표로 성능을 비교할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>머신러닝</category>
+      <category>ML</category>
     </item>
     <item>
-      <title>Python : Machine Learning 3일차 (D+13)</title>
+      <title>Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df7802186fee388faa78a68/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df7802186fee388faa78a68/</guid>
       <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
@@ -7919,8 +7917,8 @@ for name, model in models.items():
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-28&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 머신러닝 | Naive Bayes, Decision Tree&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Machine-Learning-3-D-13-409d9e129df7802186fee388faa78a68"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Machine-Learning-03-Naive-Bayes-409d9e129df7802186fee388faa78a68"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -8232,10 +8230,10 @@ print(classification_report(y_test, tree_pred))
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; 나이브 베이즈와 결정 트리의 차이를 이해하고, 교차 검증과 하이퍼파라미터 튜닝으로 분류 모델의 성능을 개선할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>머신러닝</category>
+      <category>ML</category>
     </item>
     <item>
-      <title>Python : Machine Learning 2일차 (D+12)</title>
+      <title>Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df7802dbbe2cb4d97eb412f/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df7802dbbe2cb4d97eb412f/</guid>
       <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
@@ -8247,8 +8245,8 @@ print(classification_report(y_test, tree_pred))
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-27&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 머신러닝 | Logistic Regression, KNN&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Machine-Learning-2-D-12-409d9e129df7802dbbe2cb4d97eb412f"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Machine-Learning-02-Logistic-Regression-KNN-409d9e129df7802dbbe2cb4d97eb412f"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -8582,10 +8580,10 @@ print(classification_report(y_test, y_pred))
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; 로지스틱 회귀와 KNN으로 분류 모델을 만들고, 분류 평가 지표와 특성 스케일링을 활용해 모델 성능을 비교할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>머신러닝</category>
+      <category>ML</category>
     </item>
     <item>
-      <title>Python : Machine Learning 1일차 (D+11)</title>
+      <title>Machine Learning #01 | 머신러닝 핵심 원리와 선형 회귀(Linear Regression)</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df78005bbc6e2ed35c1246d/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df78005bbc6e2ed35c1246d/</guid>
       <pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
@@ -8597,8 +8595,8 @@ print(classification_report(y_test, y_pred))
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-26&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 머신러닝 | Maching Learning, Linear Regression&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-Machine-Learning-1-D-11-409d9e129df78005bbc6e2ed35c1246d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 데이터 기반 예측 모델링의 기본 구조와 손실 함수를 최소화하는 선형 회귀(Linear Regression) 원리를 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Machine-Learning-01-Linear-Regression-409d9e129df78005bbc6e2ed35c1246d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -8837,10 +8835,10 @@ y_pred = model.predict(X)
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; 데이터를 전처리하고 선형 회귀 모델을 학습시킨 뒤, 평가 지표를 사용해 예측 성능을 해석할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>머신러닝</category>
+      <category>ML</category>
     </item>
     <item>
-      <title>Python : 데이터 분석 및 실무 활용 3일차 (D+10)</title>
+      <title>Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df780c6a867f17060d3ef8d/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df780c6a867f17060d3ef8d/</guid>
       <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
@@ -8852,8 +8850,8 @@ y_pred = model.predict(X)
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-23&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 데이터분석 | Matplotlib, Seaborn, EDA&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-3-D-10-409d9e129df780c6a867f17060d3ef8d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; Matplotlib과 Seaborn으로 데이터 분포와 상관관계를 시각화하고, 탐색적 데이터 분석(EDA)으로 인사이트를 도출합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-03-Matplotlib-Seaborn-EDA-409d9e129df780c6a867f17060d3ef8d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -9032,10 +9030,10 @@ df[&amp;quot;category&amp;quot;].value_counts().plot(kind=&amp;quot;bar&amp;quot
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Pandas로 데이터를 정리하고 Matplotlib·Seaborn으로 시각화하여, 실제 데이터에서 패턴과 문제점을 발견할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Python : 데이터 분석 및 실무 활용 2일차 (D+9)</title>
+      <title>Python 데이터 분석 #02 | Pandas 기반 정형 데이터 전처리와 분석</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df780e9bae4ea194a036fb1/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df780e9bae4ea194a036fb1/</guid>
       <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
@@ -9047,8 +9045,8 @@ df[&amp;quot;category&amp;quot;].value_counts().plot(kind=&amp;quot;bar&amp;quot
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-22&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 데이터분석 | Pandas&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-2-D-9-409d9e129df780e9bae4ea194a036fb1"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; Pandas의 DataFrame 구조를 활용해 결측치 처리, 필터링, 그룹화 등 실전 정형 데이터 전처리 과정을 다룹니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-02-Pandas-409d9e129df780e9bae4ea194a036fb1"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -9178,10 +9176,10 @@ print(df.groupby(&amp;quot;team&amp;quot;)[&amp;quot;score&amp;quot;].agg([&amp;
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Pandas로 데이터를 불러오고 정리하며, &lt;code&gt;groupby()&lt;/code&gt;, &lt;code&gt;agg()&lt;/code&gt;, &lt;code&gt;apply()&lt;/code&gt;를 활용해 데이터를 그룹별로 분석할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Python : 데이터 분석 및 실무 활용 1일차 (D+8)</title>
+      <title>Python 데이터 분석 #01 | NumPy 배열 연산과 수치 데이터 처리</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df780de9ff5fcbc31efe7b6/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df780de9ff5fcbc31efe7b6/</guid>
       <pubDate>Wed, 21 Oct 2026 00:00:00 GMT</pubDate>
@@ -9193,8 +9191,8 @@ print(df.groupby(&amp;quot;team&amp;quot;)[&amp;quot;score&amp;quot;].agg([&amp;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-21&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 데이터분석 | Numpy&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-1-D-8-409d9e129df780de9ff5fcbc31efe7b6"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 고속 벡터·행렬 연산을 지원하는 NumPy ndarray의 메모리 구조와 브로드캐스팅 등 핵심 수치 처리 기법을 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-01-NumPy-409d9e129df780de9ff5fcbc31efe7b6"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -9323,10 +9321,10 @@ print(arr.ndim)   # 2
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Google Colab에서 NumPy 배열을 생성하고, 배열의 형태를 확인하며, 기본적인 수치 연산을 수행할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Python : 파이썬 프로그래밍 심화 문법 2일차 (D+7)</title>
+      <title>Python #04 | 함수·모듈 설계, 파일 입출력과 객체지향(OOP)</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df7803f981cf060d66305b6/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df7803f981cf060d66305b6/</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
@@ -9338,8 +9336,8 @@ print(arr.ndim)   # 2
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-20&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 파이썬 | 함수 정의, 모듈 활용, 파일 읽고 쓰기, OOP&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-2-D-7-409d9e129df7803f981cf060d66305b6"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 재사용 가능한 함수·모듈화 전략과 파일 입출력 처리, 클래스 기반 객체지향 프로그래밍(OOP) 설계 원리를 다룹니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-04-OOP-409d9e129df7803f981cf060d66305b6"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -9486,10 +9484,10 @@ robot.move()
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; 클래스를 사용해 객체를 생성하고, 객체지향 프로그래밍의 4가지 핵심 원리를 이해할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Python : 파이썬 프로그래밍 심화 문법 1일차 (D+6)</title>
+      <title>Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df780e4a7a4ebe22c6c69ca/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df780e4a7a4ebe22c6c69ca/</guid>
       <pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
@@ -9501,8 +9499,8 @@ robot.move()
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-19&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 파이썬 | 리스트, 튜플, 딕셔너리, 집합, 반복 가능한 객체 이해&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-1-D-6-409d9e129df780e4a7a4ebe22c6c69ca"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 리스트·튜플·딕셔너리·집합의 특성과 성능 차이를 비교하고, 반복 가능한(Iterable) 객체의 활용법을 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-03-List-Dict-Set-409d9e129df780e4a7a4ebe22c6c69ca"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -9612,10 +9610,10 @@ print(content)
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; 함수를 정의하고 모듈을 활용하며, 파일 입출력을 통해 데이터를 저장하고 불러올 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Python : 파이썬 프로그래밍 기초 문법 2일차 (D+5)</title>
+      <title>Python #02 | 조건문과 반복문을 활용한 제어 흐름 설계</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df78029ae58eb88b17aedcb/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df78029ae58eb88b17aedcb/</guid>
       <pubDate>Fri, 16 Oct 2026 00:00:00 GMT</pubDate>
@@ -9627,8 +9625,8 @@ print(content)
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-16&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 파이썬 | 변수, 연산자, 조건문, 반복문 등 기본 문법&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-2-D-5-409d9e129df78029ae58eb88b17aedcb"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 분기 조건문과 반복문, 흐름 제어 구문을 조합해 효율적인 로직과 알고리즘 구조를 설계하는 방법을 다룹니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-02-409d9e129df78029ae58eb88b17aedcb"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -9827,10 +9825,10 @@ print(numbers)  # {1, 2, 3}
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Python의 주요 자료형과 반복 가능한 객체(Iterable)를 이해하고, 데이터를 효율적으로 저장·조회·처리할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Python : 파이썬 프로그래밍 기초 문법  1일차 (D+4)</title>
+      <title>Python #01 | 변수, 자료형과 연산자 핵심 구조</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df7808c909be8f809f9370e/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df7808c909be8f809f9370e/</guid>
       <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
@@ -9842,8 +9840,8 @@ print(numbers)  # {1, 2, 3}
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-15&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 파이썬 | 변수, 연산자, 조건문, 반복문 등 기본 문법&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-1-D-4-409d9e129df7808c909be8f809f9370e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; Python 코드 작성의 토대가 되는 변수 할당, 기본 자료형 구조와 주요 연산자의 동작 방식을 명확하게 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Python-01-409d9e129df7808c909be8f809f9370e"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -10017,10 +10015,10 @@ while count &amp;lt; 3:
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Python의 기본 자료형과 연산자를 이해하고, 조건문과 반복문을 활용해 간단한 프로그램을 작성할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>파이썬</category>
+      <category>Python</category>
     </item>
     <item>
-      <title>Linux : 리눅스 기초  3일차 (D+3)</title>
+      <title>Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df780f785aae1e834241f93/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df780f785aae1e834241f93/</guid>
       <pubDate>Wed, 14 Oct 2026 00:00:00 GMT</pubDate>
@@ -10032,8 +10030,8 @@ while count &amp;lt; 3:
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-14&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 리눅스 | Shell Script, Network&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Linux-3-D-3-409d9e129df780f785aae1e834241f93"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Linux-03-Shell-Script-409d9e129df780f785aae1e834241f93"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -10233,10 +10231,10 @@ echo &amp;quot;작업 완료&amp;quot;
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Shell Script로 변수·조건문·반복문을 활용하고, 기본적인 네트워크 상태를 확인하며, 반복 작업을 자동화할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>리눅스</category>
+      <category>Linux</category>
     </item>
     <item>
-      <title>Linux : 리눅스 기초 2일차 (D+2)</title>
+      <title>Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df7808994a7e128b104d28c/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df7808994a7e128b104d28c/</guid>
       <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
@@ -10248,8 +10246,8 @@ echo &amp;quot;작업 완료&amp;quot;
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-13&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 리눅스 | 권한, 프로세스, 패키지&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Linux-2-D-2-409d9e129df7808994a7e128b104d28c"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Linux-02-409d9e129df7808994a7e128b104d28c"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -10429,10 +10427,10 @@ git --version
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Linux의 사용자·권한 구조를 이해하고, 프로세스를 확인하며, 필요한 개발 도구를 직접 설치할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>리눅스</category>
+      <category>Linux</category>
     </item>
     <item>
-      <title>Linux : 리눅스 기초 1일차 (D+1)</title>
+      <title>Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</title>
       <link>https://www.sssrobotics.com/posts/409d9e129df7805fb6b1e821c5e22c5d/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/posts/409d9e129df7805fb6b1e821c5e22c5d/</guid>
       <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
@@ -10444,8 +10442,8 @@ git --version
 &lt;blockquote&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;날짜 :&lt;/strong&gt; 2026-10-12&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 리눅스 | 리눅스 기초&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Linux-1-D-1-409d9e129df7805fb6b1e821c5e22c5d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;간단메모 :&lt;/strong&gt; 로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;원본 노션 :&lt;/strong&gt; &lt;a href="https://app.notion.com/p/Linux-01-409d9e129df7805fb6b1e821c5e22c5d"&gt;바로가기 링크&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/blockquote&gt;
 &lt;hr&gt;
@@ -10598,7 +10596,7 @@ sort &amp;lt; names.txt         # 파일 내용을 정렬
 &lt;/ul&gt;
 &lt;p&gt;&lt;strong&gt;🎯 학습 목표:&lt;/strong&gt; Linux 터미널에서 디렉터리 이동, 파일 관리, 검색 및 명령어 입출력을 스스로 수행할 수 있다.&lt;/p&gt;</content:encoded>
       <category>가이드</category>
-      <category>리눅스</category>
+      <category>Linux</category>
     </item>
   </channel>
 </rss>

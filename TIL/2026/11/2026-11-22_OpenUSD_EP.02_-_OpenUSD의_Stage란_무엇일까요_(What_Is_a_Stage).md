@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 420d9e129df78066b41fe79f70458698 -->
-<!-- notion-last-edited-time: 2026-11-29T11:46:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # OpenUSD EP.02 - OpenUSD의 Stage란 무엇일까요? (What Is a Stage?)
 
 > - **날짜 :** 2026-11-22
-> - **간단메모 :** OpenUSD Stage, USD Stage, OpenUSD란, NVIDIA Omniverse, Stage란 무엇인가, 3D Scene Graph, Scene Graph, USD Layer, USD Composition, Isaac Sim, 로봇 시뮬레이션, Physical AI, 3D 시뮬레이션
+> - **간단메모 :** OpenUSD의 핵심 컨테이너인 Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조를 이해하기 쉽게 정리합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/OpenUSD-EP-02-OpenUSD-Stage-What-Is-a-Stage-420d9e129df78066b41fe79f70458698)
 
 ---

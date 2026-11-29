@@ -6,27 +6,27 @@
   <meta name="theme-color" content="#080b09">
     
   
-  <meta name="description" content="메모 | Notion to Github 연동 작업 진행">
+  <meta name="description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="리서치">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급 로봇 연구소">
-  <meta property="og:title" content="Self-Taught : 블로그 개선 (메모 참고) | S급 로봇 연구소">
-  <meta property="og:description" content="메모 | Notion to Github 연동 작업 진행">
+  <meta property="og:title" content="[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축 | S급 로봇 연구소">
+  <meta property="og:description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.">
   <meta property="og:url" content="https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png">
+  <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png">
   <meta property="og:image:alt" content="블로그 개선 작업 : 새로운 동기화 과정">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Self-Taught : 블로그 개선 (메모 참고) | S급 로봇 연구소">
-  <meta name="twitter:description" content="메모 | Notion to Github 연동 작업 진행">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png">
+  <meta name="twitter:title" content="[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축 | S급 로봇 연구소">
+  <meta name="twitter:description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png">
   <meta property="article:published_time" content="2026-11-01">
   <meta property="article:modified_time" content="2026-11-01">
   <meta property="article:section" content="리서치">
   <meta property="article:tag" content="리서치">
-  <title>Self-Taught : 블로그 개선 (메모 참고) | S급 로봇 연구소</title>
+  <title>[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축 | S급 로봇 연구소</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
   
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/"},"headline":"Self-Taught : 블로그 개선 (메모 참고)","description":"메모 | Notion to Github 연동 작업 진행","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-01","dateModified":"2026-11-01","keywords":["리서치"],"articleSection":"리서치"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/"},"headline":"[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축","description":"Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-01","dateModified":"2026-11-01","keywords":["리서치"],"articleSection":"리서치"}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -63,8 +63,8 @@
     <header class="post-header shell">
       <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
       <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
-      <h1 class="article-title" id="article-title">Self-Taught : 블로그 개선 (메모 참고)</h1>
-      <p class="article-path" id="article-path">2026-11-01 · 메모 | Notion to Github 연동 작업 진행</p>
+      <h1 class="article-title" id="article-title">[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축</h1>
+      <p class="article-path" id="article-path">2026-11-01 · Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.</p>
     </header>
 
     <div class="article-layout shell">
@@ -76,8 +76,8 @@
 <blockquote>
 <ul>
 <li><strong>날짜 :</strong> 2026-11-01</li>
-<li><strong>간단메모 :</strong> 메모 | Notion to Github 연동 작업 진행</li>
-<li><strong>원본 노션 :</strong> <a href="https://app.notion.com/p/Self-Taught-40bd9e129df78021b9c3fc931c30a161">바로가기 링크</a></li>
+<li><strong>간단메모 :</strong> Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.</li>
+<li><strong>원본 노션 :</strong> <a href="https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161">바로가기 링크</a></li>
 </ul>
 </blockquote>
 <hr>
@@ -85,7 +85,7 @@
 <li><a href="#notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5">블로그 개선 작업 : 새로운 동기화 과정</a></li>
 </ul>
 <h1 id="notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" style="scroll-margin-top:112px;">블로그 개선 작업 : 새로운 동기화 과정</h1>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_Self-Taught_%EB%B8%94%EB%A1%9C%EA%B7%B8_%EA%B0%9C%EC%84%A0_%28%EB%A9%94%EB%AA%A8_%EC%B0%B8%EA%B3%A0%29_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <div class="notion-spacer" style="height:1.5rem;"></div>
       </article>

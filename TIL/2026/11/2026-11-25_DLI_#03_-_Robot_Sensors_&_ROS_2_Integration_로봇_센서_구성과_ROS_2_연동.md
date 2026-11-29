@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 422d9e129df780f584bae0693319b79e -->
-<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # DLI #03 - Robot Sensors & ROS 2 Integration | 로봇 센서 구성과 ROS 2 연동
 
 > - **날짜 :** 2026-11-25
-> - **간단메모 :** 로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 센서 데이터를 확인합니다.
+> - **간단메모 :** 로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 실시간 센서 데이터를 검증합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DLI-03-Robot-Sensors-ROS-2-Integration-ROS-2-422d9e129df780f584bae0693319b79e)
 
 ---

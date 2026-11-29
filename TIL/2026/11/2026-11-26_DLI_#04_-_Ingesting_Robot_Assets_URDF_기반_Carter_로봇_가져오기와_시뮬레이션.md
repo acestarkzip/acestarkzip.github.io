@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 424d9e129df780df8a5def6ac34ae47f -->
-<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # DLI #04 - Ingesting Robot Assets | URDF 기반 Carter 로봇 가져오기와 시뮬레이션
 
 > - **날짜 :** 2026-11-26
-> - **간단메모 :** URDF Importer를 활용해 Carter 로봇을 Isaac Sim으로 가져오고, 물리·관절·주행 제어를 설정한 뒤 카메라와 LiDAR를 장착하여 Nova Carter와 비교합니다.
+> - **간단메모 :** URDF Importer로 Carter 로봇을 Isaac Sim에 임포트하고, 물리·관절·주행 제어와 카메라·LiDAR 센서를 설정합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DLI-04-Ingesting-Robot-Assets-URDF-Carter-424d9e129df780df8a5def6ac34ae47f)
 
 ---

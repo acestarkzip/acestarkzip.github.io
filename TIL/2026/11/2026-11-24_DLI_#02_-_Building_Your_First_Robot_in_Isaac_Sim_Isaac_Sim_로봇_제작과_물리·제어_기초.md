@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 422d9e129df7808f8087f1468f2d3f27 -->
-<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # DLI #02 - Building Your First Robot in Isaac Sim | Isaac Sim 로봇 제작과 물리·제어 기초
 
 > - **날짜 :** 2026-11-24
-> - **간단메모 :** NVIDIA Isaac Sim에서 4륜 로봇을 직접 제작하고 물리 엔진과 제어기를 활용하여 움직입니다.
+> - **간단메모 :** NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DLI-02-Building-Your-First-Robot-in-Isaac-Sim-Isaac-Sim-422d9e129df7808f8087f1468f2d3f27)
 
 ---

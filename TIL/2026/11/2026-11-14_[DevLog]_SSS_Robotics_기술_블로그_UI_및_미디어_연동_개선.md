@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 419d9e129df780ec9aa6d54d02bf0d05 -->
-<!-- notion-last-edited-time: 2026-11-29T11:53:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:25:00.000Z -->
 
 # [DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선
 
 > - **날짜 :** 2026-11-14
-> - **간단메모 :** 메모 | 메인 페이지 링크 추가, Youtube 영상 업로드
+> - **간단메모 :** 메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DevLog-SSS-Robotics-UI-419d9e129df780ec9aa6d54d02bf0d05)
 
 ---

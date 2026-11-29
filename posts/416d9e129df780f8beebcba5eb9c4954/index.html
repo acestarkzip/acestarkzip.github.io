@@ -12,22 +12,22 @@
   <meta name="keywords" content="가이드, LLM">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급 로봇 연구소">
-  <meta property="og:title" content="LLM Tool&amp;MCP 3일차 (D+24) | S급 로봇 연구소">
+  <meta property="og:title" content="LLM #03 | Tool Calling과 MCP 기반 외부 API 연동 | S급 로봇 연구소">
   <meta property="og:description" content="코드 접어두기 코드 접어두기 MCP(Model Context Protocol)의 개념 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며,">
   <meta property="og:url" content="https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/">
-  <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png">
+  <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png">
   <meta property="og:image:alt" content="a. 주사위 굴리기 문제">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="LLM Tool&amp;MCP 3일차 (D+24) | S급 로봇 연구소">
+  <meta name="twitter:title" content="LLM #03 | Tool Calling과 MCP 기반 외부 API 연동 | S급 로봇 연구소">
   <meta name="twitter:description" content="코드 접어두기 코드 접어두기 MCP(Model Context Protocol)의 개념 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며,">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png">
   <meta property="article:published_time" content="2026-11-12">
   <meta property="article:modified_time" content="2026-11-12">
   <meta property="article:section" content="가이드">
   <meta property="article:tag" content="가이드">
   <meta property="article:tag" content="LLM">
-  <title>LLM Tool&amp;MCP 3일차 (D+24) | S급 로봇 연구소</title>
+  <title>LLM #03 | Tool Calling과 MCP 기반 외부 API 연동 | S급 로봇 연구소</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
   
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/"},"headline":"LLM Tool&MCP 3일차 (D+24)","description":"코드 접어두기 코드 접어두기 MCP(Model Context Protocol)의 개념 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며,","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-12","dateModified":"2026-11-12","keywords":["가이드","LLM"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/416d9e129df780f8beebcba5eb9c4954/"},"headline":"LLM #03 | Tool Calling과 MCP 기반 외부 API 연동","description":"코드 접어두기 코드 접어두기 MCP(Model Context Protocol)의 개념 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며,","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-12","dateModified":"2026-11-12","keywords":["가이드","LLM"],"articleSection":"가이드"}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -64,8 +64,8 @@
     <header class="post-header shell">
       <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
       <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
-      <h1 class="article-title" id="article-title">LLM Tool&amp;MCP 3일차 (D+24)</h1>
-      <p class="article-path" id="article-path">2026-11-12 · LLM | 도구 호출, 외부 API 호출하기, MCP</p>
+      <h1 class="article-title" id="article-title">LLM #03 | Tool Calling과 MCP 기반 외부 API 연동</h1>
+      <p class="article-path" id="article-path">2026-11-12 · LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다.</p>
     </header>
 
     <div class="article-layout shell">
@@ -77,8 +77,8 @@
 <blockquote>
 <ul>
 <li><strong>날짜 :</strong> 2026-11-12</li>
-<li><strong>간단메모 :</strong> LLM | 도구 호출, 외부 API 호출하기, MCP</li>
-<li><strong>원본 노션 :</strong> <a href="https://app.notion.com/p/LLM-Tool-MCP-3-D-24-416d9e129df780f8beebcba5eb9c4954">바로가기 링크</a></li>
+<li><strong>간단메모 :</strong> LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다.</li>
+<li><strong>원본 노션 :</strong> <a href="https://app.notion.com/p/LLM-03-Tool-Calling-MCP-API-416d9e129df780f8beebcba5eb9c4954">바로가기 링크</a></li>
 </ul>
 </blockquote>
 <hr>
@@ -104,10 +104,10 @@
 <h1 id="notion-heading-416d9e129df780e0a43cf617acd8c596" style="scroll-margin-top:112px;">1. Tool&amp;MCP</h1>
 <h2 id="notion-heading-416d9e129df78020b0a9e8b8e8c2488d" style="scroll-margin-top:112px;">A. Tool Calling (도구 호출)</h2>
 <h3 id="notion-heading-416d9e129df780208ac9c44af4f7db51" style="scroll-margin-top:112px;">a. 주사위 굴리기 문제</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 주사위 굴리기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/01_a-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 주사위 굴리기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <h3 id="notion-heading-416d9e129df78096b4ddfd2a059c80f4" style="scroll-margin-top:112px;">b. 주사위 굴리기 결과</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="b. 주사위 굴리기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/02_b-%EC%A3%BC%EC%82%AC%EC%9C%84-%EA%B5%B4%EB%A6%AC%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="b. 주사위 굴리기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <h3 id="notion-heading-416d9e129df7809b9e89c3d8c824db0f" style="scroll-margin-top:112px;">c. 주사위 굴리기 코드</h3>
 <details>
@@ -281,9 +281,9 @@ if __name__ == &quot;__main__&quot;:
 
 <h2 id="notion-heading-416d9e129df7803fb438cb2f50fd82d3" style="scroll-margin-top:112px;">B. Requests (외부 API 호출하기)</h2>
 <h3 id="notion-heading-416d9e129df780dfb6baf158569cd577" style="scroll-margin-top:112px;">a. 날씨 API 호출하기 문제</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/03_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/04_a-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EB%AC%B8%EC%A0%9C.png" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <h3 id="notion-heading-416d9e129df7804485b7d579fc488958" style="scroll-margin-top:112px;">b. 날씨 API 호출하기 코드</h3>
 <details>
@@ -347,12 +347,12 @@ else:
 </details>
 
 <h3 id="notion-heading-416d9e129df7809d9122f1707395e245" style="scroll-margin-top:112px;">c. 날씨 API 호출하기 결과</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/05_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/06_c-%EB%82%A0%EC%94%A8-API-%ED%98%B8%EC%B6%9C%ED%95%98%EA%B8%B0-%EA%B2%B0%EA%B3%BC.png" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <h2 id="notion-heading-416d9e129df780c59da1d3d175f73544" style="scroll-margin-top:112px;">C. MCP (Model Context Protocol)</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/07_C-MCP-Model-Context-Protocol.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_Tool%26MCP_3%EC%9D%BC%EC%B0%A8_%28D%2B24%29_assets/07_C-MCP-Model-Context-Protocol.png" alt="C. MCP (Model Context Protocol)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/07_C-MCP-Model-Context-Protocol.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-12_LLM_%2303_Tool_Calling%EA%B3%BC_MCP_%EA%B8%B0%EB%B0%98_%EC%99%B8%EB%B6%80_API_%EC%97%B0%EB%8F%99_assets/07_C-MCP-Model-Context-Protocol.png" alt="C. MCP (Model Context Protocol)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <p><strong>MCP(Model Context Protocol)의 개념</strong><br>
 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며, 다양한 규격을 하나로 통일했다는 점에서 'AI계의 USB-C'라고 불립니다.</p>

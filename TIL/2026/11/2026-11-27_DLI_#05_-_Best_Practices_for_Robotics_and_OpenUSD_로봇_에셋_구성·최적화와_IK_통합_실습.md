@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 425d9e129df780aa8acae3b613c184fa -->
-<!-- notion-last-edited-time: 2026-11-29T11:47:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # DLI #05 - Best Practices for Robotics and OpenUSD | 로봇 에셋 구성·최적화와 IK 통합 실습
 
 > - **날짜 :** 2026-11-27
-> - **간단메모 :** URDF와 USD 기반의 로봇 에셋 구조를 이해하고, Mesh Merge Tool을 활용한 최적화부터 UR10e와 그리퍼 구성, 창고 시뮬레이션 환경 구축 및 IK 기반 로봇팔 제어까지 실습합니다.
+> - **간단메모 :** URDF와 OpenUSD 기반 로봇 에셋 구조를 설계하고, Mesh Merge 최적화부터 UR10e·그리퍼 통합 및 IK 구성까지 다룹니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DLI-05-Best-Practices-for-Robotics-and-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa)
 
 ---

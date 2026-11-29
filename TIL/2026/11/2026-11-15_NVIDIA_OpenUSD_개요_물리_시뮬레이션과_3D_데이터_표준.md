@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 419d9e129df780b9ba8dfb888755bacf -->
-<!-- notion-last-edited-time: 2026-11-29T11:52:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:25:00.000Z -->
 
 # NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준
 
 > - **날짜 :** 2026-11-15
-> - **간단메모 :** 메모 | NVIDIA 기초 EP.01
+> - **간단메모 :** 대규모 3D 씬 협업과 물리 시뮬레이션 파이프라인을 지원하는 OpenUSD의 탄생 배경과 핵심 개념을 소개합니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/NVIDIA-OpenUSD-3D-419d9e129df780b9ba8dfb888755bacf)
 
 ---

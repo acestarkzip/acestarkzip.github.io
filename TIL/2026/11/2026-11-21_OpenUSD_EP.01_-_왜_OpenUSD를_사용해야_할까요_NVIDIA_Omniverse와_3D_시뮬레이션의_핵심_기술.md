@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 420d9e129df780a9bd2dd0d943ef5000 -->
-<!-- notion-last-edited-time: 2026-11-29T11:46:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T12:24:00.000Z -->
 
 # OpenUSD EP.01 - 왜 OpenUSD를 사용해야 할까요? NVIDIA Omniverse와 3D 시뮬레이션의 핵심 기술
 
 > - **날짜 :** 2026-11-21
-> - **간단메모 :** OpenUSD, NVIDIA Omniverse, 3D 시뮬레이션, Physical AI, 디지털 트윈
+> - **간단메모 :** Physical AI와 디지털 트윈 시대에 OpenUSD가 3D 시뮬레이션 표준으로 주목받는 이유와 Omniverse 생태계를 살펴봅니다.
 > - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/OpenUSD-EP-01-OpenUSD-NVIDIA-Omniverse-3D-420d9e129df780a9bd2dd0d943ef5000)
 
 ---
