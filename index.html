@@ -8,12 +8,12 @@
   <link rel="shortcut icon" href="https://www.sssrobotics.com/favicon.ico">
   <link rel="icon" type="image/png" href="https://www.sssrobotics.com/favicon.png">
   <link rel="apple-touch-icon" href="https://www.sssrobotics.com/favicon.png">
-<meta name="description" content="로봇과 인간이 공존할 미래를 준비합니다.">
+<meta name="description" content="SSS Robotics는 로보틱스 시뮬레이션, OpenUSD, ROS 2 및 Physical AI를 연구하고 구현합니다. 프로젝트, 기술 문서와 실험 결과를 공유합니다.">
   <link rel="canonical" href="https://www.sssrobotics.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="S급 로봇 연구소 | SSS Robotics">
   <meta property="og:title" content="S급 로봇 연구소 | SSS Robotics">
-  <meta property="og:description" content="로봇 시뮬레이션, OpenUSD, NVIDIA Isaac Sim, Physical AI를 연구하고 공유합니다.">
+  <meta property="og:description" content="로보틱스 시뮬레이션, OpenUSD, ROS 2 및 Physical AI 연구와 구현. SSS Robotics의 프로젝트와 기술 기록을 소개합니다.">
   <meta property="og:url" content="https://www.sssrobotics.com/">
     <meta property="og:image" content="https://www.sssrobotics.com/images/og-image.png">
   <meta property="og:image:secure_url" content="https://www.sssrobotics.com/images/og-image.png">
@@ -24,7 +24,7 @@
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="S급 로봇 연구소 | SSS Robotics">
-  <meta name="twitter:description" content="로봇 시뮬레이션, OpenUSD, NVIDIA Isaac Sim, Physical AI를 연구하고 공유합니다.">
+  <meta name="twitter:description" content="로보틱스 시뮬레이션, OpenUSD, ROS 2 및 Physical AI 연구와 구현. SSS Robotics의 프로젝트와 기술 기록을 소개합니다.">
   <meta name="twitter:image" content="https://www.sssrobotics.com/images/og-image.png">
   <!-- SSS Robotics: website and official organization structured data -->
   <script type="application/ld+json">
@@ -36,6 +36,8 @@
         "@id": "https://www.sssrobotics.com/#organization",
         "name": "S급 로봇 연구소",
         "alternateName": "SSS Robotics",
+        "description": "로보틱스 시뮬레이션, OpenUSD, ROS 2 및 Physical AI 기술을 연구하고 구현하는 독립 로보틱스 연구·엔지니어링 브랜드입니다.",
+        "knowsAbout": ["Robotics Simulation", "OpenUSD", "NVIDIA Isaac Sim", "ROS 2", "Physical AI", "Sim-to-Real"],
         "url": "https://www.sssrobotics.com/",
         "logo": {
           "@type": "ImageObject",
@@ -56,6 +58,7 @@
         "@id": "https://www.sssrobotics.com/#website",
         "url": "https://www.sssrobotics.com/",
         "name": "S급 로봇 연구소 | SSS Robotics",
+        "description": "로보틱스 시뮬레이션과 Physical AI 연구·엔지니어링 프로젝트 및 기술 아카이브",
         "inLanguage": "ko-KR",
         "publisher": {
           "@id": "https://www.sssrobotics.com/#organization"
@@ -64,7 +67,7 @@
     ]
   }
   </script>
-  <title>S급 로봇 연구소 - 로봇과 인간이 공존할 미래를 준비합니다.</title>
+  <title>S급 로봇 연구소 | SSS Robotics - Robotics Research & Engineering</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -93,7 +96,9 @@
 
       <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
         <a href="#about">ABOUT</a>
-        <a class="active" href="#blog">BLOG <span class="nav-dot"></span></a>
+        <a href="#domains">DOMAINS</a>
+        <a href="#projects">PROJECTS</a>
+        <a href="#blog">ARCHIVE</a>
         <a href="#contact">CONTACT</a>
       </nav>
     </div>
@@ -102,15 +107,19 @@
   <main>
     <section class="hero shell" id="about" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="status-light"></span> EXPLORING PHYSICAL AI <span class="eyebrow-line"></span> 2026—</p>
-        <h1 id="hero-title">SIMULATE<span class="green">.</span><br>LEARN<span class="green">.</span><br><span class="outline-text">BUILD THE FUTURE.</span></h1>
-        <p class="hero-description">로보틱스 시뮬레이션과 Physical AI를 탐구하며,<br class="desktop-break"> 배우고 실험한 과정을 기록합니다.</p>
-        <div class="hero-tags" aria-label="관심 분야">
+        <p class="eyebrow"><span class="status-light"></span> ROBOTICS RESEARCH & ENGINEERING <span class="eyebrow-line"></span> 2026—</p>
+        <h1 id="hero-title">SIMULATE<span class="green">.</span><br>ENGINEER<span class="green">.</span><br><span class="outline-text">BUILD.</span></h1>
+        <p class="hero-description">로보틱스 시뮬레이션과 Physical AI를 연구하고,<br class="desktop-break"> 실험과 구현을 통해 실제 환경으로 확장합니다.</p>
+        <div class="hero-tags" aria-label="핵심 기술 분야">
           <span>ROBOTICS SIMULATION</span>
           <span>OpenUSD</span>
+          <span>ROS 2</span>
           <span>PHYSICAL AI</span>
         </div>
-        <a class="text-link hero-link" href="#blog">EXPLORE THE BLOG <span aria-hidden="true">↘</span></a>
+        <div class="hero-actions">
+          <a class="text-link hero-link" href="#projects">EXPLORE PROJECTS <span aria-hidden="true">↘</span></a>
+          <a class="text-link hero-link hero-link-secondary" href="#blog">TECHNICAL ARCHIVE <span aria-hidden="true">↘</span></a>
+        </div>
       </div>
 
       <div class="hero-side">
@@ -154,45 +163,107 @@
       </div>
 
       <div class="hero-bottom-line" aria-hidden="true">
-        <span>INDEPENDENT LEARNING LOG</span>
+        <span>INDEPENDENT ROBOTICS RESEARCH</span>
         <span>SEOUL, SOUTH KOREA</span>
         <span>SCROLL TO EXPLORE ↓</span>
       </div>
     </section>
 
-    <section class="focus-section shell" aria-label="현재 관심 분야">
-      <div class="section-kicker"><span>01</span> CURRENT FOCUS</div>
+    <section class="focus-section shell" id="domains" aria-label="기술 연구 분야">
+      <div class="section-kicker"><span>01</span> TECHNICAL DOMAINS</div>
       <div class="focus-grid">
         <article class="focus-card focus-card-main">
           <div class="focus-card-top"><span class="mono-label">01 / SIMULATION</span><span class="card-arrow">↗</span></div>
           <div class="focus-icon icon-cube" aria-hidden="true"><span></span><i></i></div>
           <h2>Robotics<br>Simulation</h2>
-          <p>Virtual environments, robot behavior, and simulation workflows.</p>
+          <p>가상 환경 구성, 로봇 자산 배치, 물리 기반 시뮬레이션과 학습 워크플로.</p>
           <span class="focus-card-foot">ISAAC SIM · ISAAC LAB</span>
         </article>
         <article class="focus-card">
           <div class="focus-card-top"><span class="mono-label">02 / 3D DATA</span><span class="card-arrow">↗</span></div>
           <div class="focus-icon icon-layers" aria-hidden="true"><span></span><span></span><span></span></div>
           <h2>OpenUSD</h2>
-          <p>Scene description, 3D assets, and interoperable workflows.</p>
+          <p>3D 장면 구조, 자산 구성, 데이터 교환 및 OpenUSD 기반 파이프라인.</p>
           <span class="focus-card-foot">SCENE · LAYER · PRIM</span>
         </article>
         <article class="focus-card">
           <div class="focus-card-top"><span class="mono-label">03 / INTELLIGENCE</span><span class="card-arrow">↗</span></div>
           <div class="focus-icon icon-nodes" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
           <h2>Physical AI</h2>
-          <p>Exploring the connection between AI models and the physical world.</p>
+          <p>AI 모델과 물리 세계의 상호작용, 로봇 학습과 Sim-to-Real 접근.</p>
           <span class="focus-card-foot">AI · ROBOTS · REAL WORLD</span>
         </article>
+        <article class="focus-card">
+          <div class="focus-card-top"><span class="mono-label">04 / ROBOT SOFTWARE</span><span class="card-arrow">↗</span></div>
+          <div class="focus-icon icon-nodes" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+          <h2>Robot Software<br>&amp; Control</h2>
+          <p>ROS 2 통신, 센서 데이터, 로봇 제어 소프트웨어의 통합.</p>
+          <span class="focus-card-foot">ROS 2 · SENSORS · CONTROL</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="project-section shell" id="projects" aria-labelledby="projects-title">
+      <div class="project-heading">
+        <div>
+          <div class="section-kicker"><span>02</span> FEATURED TECHNICAL WORK</div>
+          <h2 id="projects-title">ENGINEERING <span class="green">IN ACTION.</span></h2>
+          <p class="section-description">기술을 어떻게 구성하고 실험했는지, 구현 과정과 확인 가능한 결과를 중심으로 공개합니다.</p>
+        </div>
+        <span class="project-heading-note">RESEARCH → IMPLEMENTATION → VALIDATION</span>
+      </div>
+      <div class="project-grid">
+        <article class="project-card project-card-simulation">
+          <div class="project-card-visual" aria-hidden="true">
+            <div class="project-visual-grid"></div><div class="project-visual-orbit"></div><div class="project-visual-core"></div>
+            <span class="project-visual-code">SIM / 001</span>
+          </div>
+          <div class="project-card-content">
+            <div class="project-card-meta"><span>01 / SIMULATION</span><span class="project-status">IN PROGRESS</span></div>
+            <h3>Isaac Sim<br>Robot Simulation</h3>
+            <p>로봇 자산 가져오기, 물리 속성 구성, 가상 환경과 센서 실습을 중심으로 시뮬레이션 워크플로를 정리합니다.</p>
+            <div class="project-tech-tags"><span>NVIDIA ISAAC SIM</span><span>URDF</span><span>USD</span></div>
+          </div>
+        </article>
+        <article class="project-card project-card-ros">
+          <div class="project-card-visual" aria-hidden="true">
+            <div class="project-visual-grid"></div>
+            <div class="project-node node-a"></div><div class="project-node node-b"></div><div class="project-node node-c"></div>
+            <div class="project-node-line line-a"></div><div class="project-node-line line-b"></div><div class="project-node-line line-c"></div>
+            <span class="project-visual-code">ROS / 002</span>
+          </div>
+          <div class="project-card-content">
+            <div class="project-card-meta"><span>02 / ROBOT SOFTWARE</span><span class="project-status project-status-record">TECHNICAL RECORD</span></div>
+            <h3>Robot Sensors<br>&amp; ROS 2 Integration</h3>
+            <p>카메라와 LiDAR 센서 데이터를 ROS 2 및 시각화 도구와 연결하고 통신 흐름을 확인한 실습 기록입니다.</p>
+            <div class="project-tech-tags"><span>ROS 2</span><span>RViz2</span><span>SENSORS</span></div>
+          </div>
+        </article>
+        <article class="project-card project-card-usd">
+          <div class="project-card-visual" aria-hidden="true">
+            <div class="project-visual-grid"></div><div class="project-layer layer-one"></div><div class="project-layer layer-two"></div><div class="project-layer layer-three"></div>
+            <span class="project-visual-code">USD / 003</span>
+          </div>
+          <div class="project-card-content">
+            <div class="project-card-meta"><span>03 / 3D DATA PIPELINE</span><span class="project-status project-status-record">TECHNICAL ARCHIVE</span></div>
+            <h3>OpenUSD<br>Asset Pipeline</h3>
+            <p>Stage, Prim, Layer와 USD 파일 구조를 이해하고 로봇 자산 파이프라인에 적용하는 기술 기록을 축적합니다.</p>
+            <div class="project-tech-tags"><span>OpenUSD</span><span>OMNIVERSE</span><span>3D ASSETS</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="project-section-footer">
+        <p>프로젝트 상태와 설명은 실제 수행 범위 및 공개 가능한 결과에 맞춰 업데이트합니다.</p>
+        <a class="text-link" href="#blog">VIEW TECHNICAL RECORDS <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
     <section class="blog-section shell" id="blog" aria-labelledby="blog-title">
       <div class="section-heading">
         <div>
-          <div class="section-kicker"><span>02</span> KNOWLEDGE ARCHIVE</div>
-          <h2 id="blog-title">LATEST <span class="green">BLOG.</span></h2>
-          <p class="section-description">Learning notes, experiments, and things worth remembering.</p>
+          <div class="section-kicker"><span>03</span> TECHNICAL ARCHIVE</div>
+          <h2 id="blog-title">KNOWLEDGE <span class="green">&amp; DOCUMENTATION.</span></h2>
+          <p class="section-description">기술 문서, 구현 가이드, 실험 결과와 개발 기록을 체계적으로 축적합니다.</p>
         </div>
         <div class="post-counter"><strong id="post-count">—</strong><span>POSTS<br>ARCHIVED</span></div>
       </div>
@@ -209,14 +280,14 @@
         </div>
       </div>
       <div class="blog-toolbar">
-        <span class="toolbar-label"><span class="status-light"></span> RECENT WRITINGS</span>
+        <span class="toolbar-label"><span class="status-light"></span> RECENT TECHNICAL RECORDS</span>
         <span class="toolbar-note">AUTO-SYNCED FROM GITHUB</span>
       </div>
 
       <div class="post-list" id="post-list" aria-live="polite" aria-busy="true">
         <div class="loading-state"><span class="loading-ring" aria-hidden="true"></span><span>게시글을 불러오는 중입니다...</span></div>
       </div>
-      <p class="blog-footnote">Posts are collected automatically from the <code>TIL/</code> directory.</p>
+      <p class="blog-footnote">TECHNICAL ARCHIVE · 자동 동기화된 기술 문서와 실험 기록입니다.</p>
       <div class="blog-actions">
         <a class="view-all-posts" href="./blog.html" aria-label="전체 게시글 보기">
           VIEW ALL POSTS <span aria-hidden="true">↗</span>
@@ -224,13 +295,43 @@
       </div>
     </section>
 
-    <section class="about-strip shell">
-      <div class="section-kicker"><span>03</span> THE JOURNEY</div>
+    <section class="about-strip shell" aria-label="엔지니어링 접근 방식">
+      <div class="section-kicker"><span>04</span> ENGINEERING APPROACH</div>
       <div class="about-strip-content">
-        <h2>Curiosity into<br><span class="green">capability.</span></h2>
-        <p>기록은 배움을 정리하고, 실험은 이해를 깊게 만듭니다.<br>작은 학습을 쌓아 실제 문제를 해결하는 엔지니어로 성장합니다.</p>
+        <h2>From simulation<br>to <span class="green">reality.</span></h2>
+        <p>연구에서 설계로, 설계에서 구현과 검증으로 이어집니다.<br>재현 가능한 실험과 기술 문서를 통해 실제 문제에 적용할 수 있는 지식을 만듭니다.</p>
+        <div class="approach-steps" aria-label="엔지니어링 작업 단계">
+          <span>01 RESEARCH</span><i aria-hidden="true">→</i><span>02 DESIGN</span><i aria-hidden="true">→</i><span>03 IMPLEMENT</span><i aria-hidden="true">→</i><span>04 VALIDATE</span>
+        </div>
       </div>
       <div class="about-strip-mark" aria-hidden="true">S<span>.</span></div>
+    </section>
+
+    <section class="future-section shell" aria-labelledby="future-title">
+      <div class="section-kicker"><span>05</span> FUTURE DIRECTIONS</div>
+      <div class="future-heading">
+        <div>
+          <h2 id="future-title">KNOWLEDGE INTO <span class="green">SOLUTIONS.</span></h2>
+          <p class="section-description">연구와 기술 구현을 바탕으로 교육과 제품·솔루션 영역으로 확장합니다.</p>
+        </div>
+        <span class="future-note">LONG-TERM ROADMAP</span>
+      </div>
+      <div class="future-grid">
+        <article class="future-card">
+          <span class="future-card-index">01 / EDUCATION</span>
+          <div class="future-card-icon" aria-hidden="true">EDU<span>+</span></div>
+          <h3>Technical Education</h3>
+          <p>로봇 시뮬레이션과 Physical AI 분야의 실습 중심 교육 콘텐츠 및 커리큘럼을 준비합니다.</p>
+          <span class="future-card-status">FUTURE DIRECTION</span>
+        </article>
+        <article class="future-card">
+          <span class="future-card-index">02 / PRODUCTS &amp; SOLUTIONS</span>
+          <div class="future-card-icon" aria-hidden="true">SYS<span>+</span></div>
+          <h3>Products &amp; Solutions</h3>
+          <p>실제 문제와 사용자 요구를 바탕으로 로봇 관련 제품과 소프트웨어 솔루션의 가능성을 탐색합니다.</p>
+          <span class="future-card-status">FUTURE DIRECTION</span>
+        </article>
+      </div>
     </section>
   </main>
 
