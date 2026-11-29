@@ -1410,21 +1410,60 @@ button, input { font: inherit; }
   outline: 2px solid var(--green-bright);
   outline-offset: 3px;
 }
-.social-profile-monogram {
+.social-brand-icon {
   display: grid;
   place-items: center;
-  width: 31px;
-  height: 31px;
-  flex: 0 0 31px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   border: 1px solid rgba(154, 230, 0, .36);
-  border-radius: 9px;
+  border-radius: 12px;
   background: rgba(118, 185, 0, .10);
   color: var(--green-bright);
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+.social-brand-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.social-brand-icon--x svg { width: 19px; height: 19px; }
+.social-brand-icon--threads svg { width: 24px; height: 24px; }
+.social-profile-link:hover .social-brand-icon,
+.social-profile-link:focus-visible .social-brand-icon {
+  border-color: rgba(154, 230, 0, .65);
+  background: rgba(118, 185, 0, .18);
+  color: #c2ff42;
+}
+.footer-social-section {
+  margin-top: 30px;
+  padding: 22px 0 25px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.footer-social-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .02em;
+  font-weight: 400;
+  letter-spacing: .12em;
 }
+.social-profile-links-footer {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.social-profile-links-footer .social-profile-link {
+  min-height: 72px;
+  padding: 12px 14px;
+  border-radius: 13px;
+}
+
 .social-profile-copy {
   display: flex;
   flex: 1 1 auto;
@@ -1469,11 +1508,19 @@ button, input { font: inherit; }
     padding: 10px;
     border-radius: 12px;
   }
-  .social-profile-monogram {
-    width: 28px;
-    height: 28px;
-    flex-basis: 28px;
+  .social-brand-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 10px;
   }
+  .social-brand-icon svg { width: 19px; height: 19px; }
+  .social-brand-icon--x svg { width: 17px; height: 17px; }
+  .social-brand-icon--threads svg { width: 21px; height: 21px; }
+  .footer-social-section { margin-top: 24px; padding: 18px 0 20px; }
+  .footer-social-heading { font-size: 9px; }
+  .social-profile-links-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 13px; }
+  .social-profile-links-footer .social-profile-link { min-height: 66px; padding: 10px; }
   .social-profile-copy small {
     font-size: 9px;
   }
@@ -1491,5 +1538,11 @@ button, input { font: inherit; }
   .social-profile-link:hover,
   .social-profile-link:focus-visible {
     transform: none;
+  }
+}
+
+@media (max-width: 900px) and (min-width: 681px) {
+  .social-profile-links-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
