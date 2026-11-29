@@ -283,38 +283,11 @@ button, input { font: inherit; }
 .markdown-body .notion-callout-content > :last-child { margin-bottom: 0; }
 .markdown-body .notion-callout-content p { color: #d0ddcc; }
 .markdown-body .notion-callout-content strong { color: #f2ffe7; }
-/*
-   Notion inline highlights: normalize the painted band across mixed font weights.
-   The exporter wraps adjacent runs of the same background in one shared span.
-   A fixed em-based line-height and vertical padding prevent bold glyph metrics
-   from making the top/bottom edge appear to jump at formatting boundaries.
-*/
-.markdown-body .notion-inline-highlight {
-  display: inline;
-  line-height: 1.65em !important;
-  vertical-align: baseline !important;
-  padding: .12em .16em !important;
-  border-radius: 3px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.markdown-body .notion-inline-highlight *,
-.markdown-body .notion-inline-highlight a,
-.markdown-body .notion-inline-highlight strong,
-.markdown-body .notion-inline-highlight em,
-.markdown-body .notion-inline-highlight code,
-.markdown-body .notion-inline-highlight u,
-.markdown-body .notion-inline-highlight del {
-  line-height: inherit !important;
-  vertical-align: baseline !important;
-}
-.markdown-body .notion-inline-highlight strong {
-  color: #111827 !important;
-}
-
-/* Vivid yellow Notion highlights need dark text, including nested bold text. */
+/* Vivid yellow/green Notion highlights need dark text, including nested bold text. */
 .markdown-body span[style*="#FFE600"] strong,
-.markdown-body span[style*="#ffe600"] strong {
+.markdown-body span[style*="#ffe600"] strong,
+.markdown-body span[style*="#76B900"] strong,
+.markdown-body span[style*="#76b900"] strong {
   color: #111827 !important;
 }
 .markdown-body .notion-callout-content a {
@@ -1401,5 +1374,122 @@ button, input { font: inherit; }
     line-height: 1.5;
     letter-spacing: .09em;
     overflow-wrap: anywhere;
+  }
+}
+
+
+/* ==========================================================
+   SSS ROBOTICS — official social profile links
+   Instagram / Threads / X / TikTok
+   ========================================================== */
+.social-profile-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+  margin-top: 10px;
+}
+.social-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(17, 27, 16, .92), rgba(10, 14, 10, .86));
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.social-profile-link:hover,
+.social-profile-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(154, 230, 0, .48);
+  background: linear-gradient(135deg, rgba(25, 42, 18, .96), rgba(11, 17, 10, .92));
+}
+.social-profile-link:focus-visible {
+  outline: 2px solid var(--green-bright);
+  outline-offset: 3px;
+}
+.social-profile-monogram {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border: 1px solid rgba(154, 230, 0, .36);
+  border-radius: 9px;
+  background: rgba(118, 185, 0, .10);
+  color: var(--green-bright);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.social-profile-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.35;
+}
+.social-profile-copy strong {
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social-profile-copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social-profile-arrow {
+  flex: 0 0 auto;
+  color: var(--green);
+  font-size: 13px;
+  transition: transform .2s ease;
+}
+.social-profile-link:hover .social-profile-arrow {
+  transform: translate(2px, -2px);
+}
+@media (max-width: 680px) {
+  .social-profile-links {
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .social-profile-link {
+    gap: 8px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .social-profile-monogram {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+  .social-profile-copy small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .social-profile-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-profile-link,
+  .social-profile-arrow {
+    transition: none;
+  }
+  .social-profile-link:hover,
+  .social-profile-link:focus-visible {
+    transform: none;
   }
 }
