@@ -1796,3 +1796,19 @@ button, input { font: inherit; }
     flex-basis: 29px;
   }
 }
+
+
+/* SSS Robotics — contemporary header wordmark typography */
+.header-brand .brand-name {
+  font-family: "Pretendard Variable", Pretendard, "Inter", "Noto Sans KR", sans-serif;
+  font-weight: 780;
+  letter-spacing: -.045em;
+  line-height: 1.18;
+  font-synthesis: none;
+}
+.brand-tagline {
+  font-family: "Pretendard Variable", Pretendard, "Inter", "Noto Sans KR", sans-serif;
+  font-weight: 450;
+  letter-spacing: -.02em;
+  font-synthesis: none;
+}
