@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v6";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v10";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -191,7 +191,6 @@
             <span class="sss-assistant-contact-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
-        <div class="sss-assistant-quickbar-head"><span>EXPLORE SSS ROBOTICS</span><span>03 LINKS</span></div>
         <div class="sss-assistant-quickbar" aria-label="블로그 및 공식 채널"></div>
       </section>
       <form class="sss-assistant-composer" autocomplete="off">
@@ -216,8 +215,20 @@
     const footnote = panel.querySelector(".sss-assistant-footnote");
     const questionInput = panel.querySelector("#sss-assistant-question");
 
+    let scrollCorrectionTimer = null;
     function scrollMessages() {
-      messages.scrollTop = messages.scrollHeight;
+      // Wait for the new message, lists and inline links to finish layout before
+      // moving the actual message scroller (not the page) to its latest bottom.
+      window.requestAnimationFrame(() => {
+        messages.scrollTop = messages.scrollHeight;
+        window.requestAnimationFrame(() => {
+          messages.scrollTop = messages.scrollHeight;
+        });
+      });
+      window.clearTimeout(scrollCorrectionTimer);
+      scrollCorrectionTimer = window.setTimeout(() => {
+        messages.scrollTop = messages.scrollHeight;
+      }, 140);
     }
 
     function addMessage(text, who) {
@@ -250,6 +261,7 @@
         link.rel = "noopener noreferrer";
       }
       body.appendChild(link);
+      scrollMessages();
       return link;
     }
 
@@ -277,6 +289,7 @@
         list.appendChild(link);
       });
       body.appendChild(list);
+      scrollMessages();
     }
 
     function addQuickActions() {
@@ -423,6 +436,7 @@
       });
       categoryWrap.appendChild(category);
       const messageField = makeField("문의 내용", "message", "textarea", "질문이나 제안 내용을 자세히 적어주세요", true);
+      messageField.classList.add("sss-assistant-field-message");
 
       const consentLabel = createElement("label", "sss-assistant-consent");
       const consent = document.createElement("input");
@@ -510,6 +524,7 @@
       panel.hidden = false;
       launcher.setAttribute("aria-expanded", "true");
       launcher.classList.add("is-open");
+      root.classList.add("is-open");
       launcherLabel.classList.add("is-hidden");
       // Do not autofocus the composer: opening the assistant should not summon
       // the mobile keyboard before the visitor has read the conversation.
@@ -519,6 +534,7 @@
       panel.hidden = true;
       launcher.setAttribute("aria-expanded", "false");
       launcher.classList.remove("is-open");
+      root.classList.remove("is-open");
     }
 
     contactShortcutButton.addEventListener("click", showContactForm);
