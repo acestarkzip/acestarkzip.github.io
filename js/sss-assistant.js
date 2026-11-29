@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v11";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v12";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -195,7 +195,7 @@
       </section>
       <form class="sss-assistant-composer" autocomplete="off">
         <label class="sss-assistant-sr-only" for="sss-assistant-question">질문 입력</label>
-        <input id="sss-assistant-question" type="text" maxlength="500" placeholder="궁금한 내용을 입력해 주세요" autocomplete="off">
+        <input id="sss-assistant-question" type="text" maxlength="500" placeholder="궁금한 내용을 입력해 주세요" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button type="submit" aria-label="질문 보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-5.8 18-3.5-7.2L3 11.5Z"/><path d="m11.7 13.8 4.2-4.2"/></svg></button>
       </form>
       <div class="sss-assistant-footnote">일반 안내는 FAQ로 답변하며, 상세 문의는 이메일로 전달됩니다.</div>
@@ -214,6 +214,132 @@
     const composer = panel.querySelector(".sss-assistant-composer");
     const footnote = panel.querySelector(".sss-assistant-footnote");
     const questionInput = panel.querySelector("#sss-assistant-question");
+
+    // Mobile virtual keyboards can shrink the visual viewport without changing
+    // the layout viewport (iOS Safari) or resize both (Android Chrome). Keep a
+    // pre-keyboard baseline, resize the assistant against VisualViewport, and
+    // re-scroll the transcript after the keyboard/suggestion row finishes opening.
+    const visualViewport = window.visualViewport || null;
+    const mobileViewportQuery = window.matchMedia("(max-width: 700px)");
+    let viewportReferenceWidth = window.innerWidth;
+    let viewportReferenceHeight = Math.max(window.innerHeight, visualViewport ? visualViewport.height : 0);
+    let activeTextField = false;
+    let keyboardOpen = false;
+    let keyboardPollTimer = null;
+    let blurSettleTimer = null;
+    let lastVisibleHeight = visualViewport ? visualViewport.height : window.innerHeight;
+
+    function getVisibleViewport() {
+      return {
+        height: Math.max(220, visualViewport ? visualViewport.height : window.innerHeight),
+        top: Math.max(0, visualViewport ? visualViewport.offsetTop : 0),
+        width: visualViewport ? visualViewport.width : window.innerWidth
+      };
+    }
+
+    function updateKeyboardLayout() {
+      const visible = getVisibleViewport();
+      const widthChanged = Math.abs(window.innerWidth - viewportReferenceWidth) > 80;
+      if (widthChanged) {
+        viewportReferenceWidth = window.innerWidth;
+        viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+      }
+
+      if (!activeTextField && visible.height > viewportReferenceHeight - 60) {
+        viewportReferenceHeight = Math.max(visible.height, window.innerHeight);
+      }
+
+      root.style.setProperty("--sss-assistant-visible-height", `${visible.height}px`);
+      root.style.setProperty("--sss-assistant-visible-top", `${visible.top}px`);
+
+      const heightDelta = viewportReferenceHeight - visible.height;
+      const layoutDelta = viewportReferenceHeight - window.innerHeight;
+      const shouldShowKeyboardLayout = mobileViewportQuery.matches && activeTextField &&
+        (heightDelta > 105 || layoutDelta > 105 || visible.top > 28);
+
+      if (shouldShowKeyboardLayout) {
+        const wasClosed = !keyboardOpen;
+        keyboardOpen = true;
+        root.classList.add("is-keyboard-open");
+        if (wasClosed) {
+          window.requestAnimationFrame(() => {
+            messages.scrollTop = messages.scrollHeight;
+            window.requestAnimationFrame(() => {
+              messages.scrollTop = messages.scrollHeight;
+            });
+          });
+        }
+      } else if (!activeTextField && visible.height >= viewportReferenceHeight - 70) {
+        keyboardOpen = false;
+        root.classList.remove("is-keyboard-open");
+        viewportReferenceHeight = Math.max(visible.height, window.innerHeight);
+      }
+
+      lastVisibleHeight = visible.height;
+    }
+
+    function startKeyboardViewportWatch() {
+      window.clearTimeout(keyboardPollTimer);
+      const stopAt = Date.now() + 1600;
+      const poll = () => {
+        updateKeyboardLayout();
+        if (Date.now() < stopAt && activeTextField) {
+          keyboardPollTimer = window.setTimeout(poll, 65);
+        }
+      };
+      poll();
+    }
+
+    panel.addEventListener("focusin", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea')) return;
+      activeTextField = true;
+      window.clearTimeout(blurSettleTimer);
+      viewportReferenceHeight = Math.max(viewportReferenceHeight, lastVisibleHeight, window.innerHeight);
+      startKeyboardViewportWatch();
+    });
+
+    panel.addEventListener("focusout", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea')) return;
+      window.setTimeout(() => {
+        const focused = document.activeElement;
+        activeTextField = panel.contains(focused) && focused instanceof HTMLElement &&
+          focused.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea');
+        if (activeTextField) {
+          startKeyboardViewportWatch();
+          return;
+        }
+        window.clearTimeout(keyboardPollTimer);
+        // Let the native keyboard finish its closing animation before restoring
+        // the normal launcher-anchored panel position.
+        const settle = () => {
+          updateKeyboardLayout();
+          if (visualViewport && visualViewport.height < viewportReferenceHeight - 70) {
+            blurSettleTimer = window.setTimeout(settle, 70);
+          } else {
+            keyboardOpen = false;
+            root.classList.remove("is-keyboard-open");
+            viewportReferenceHeight = Math.max(window.innerHeight, visualViewport ? visualViewport.height : 0);
+          }
+        };
+        blurSettleTimer = window.setTimeout(settle, 120);
+      }, 80);
+    });
+
+    if (visualViewport) {
+      visualViewport.addEventListener("resize", updateKeyboardLayout, { passive: true });
+      visualViewport.addEventListener("scroll", updateKeyboardLayout, { passive: true });
+    }
+    window.addEventListener("resize", updateKeyboardLayout, { passive: true });
+    window.addEventListener("orientationchange", () => {
+      window.setTimeout(() => {
+        const visible = getVisibleViewport();
+        viewportReferenceWidth = window.innerWidth;
+        viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+        updateKeyboardLayout();
+      }, 250);
+    }, { passive: true });
 
     let scrollCorrectionTimer = null;
     function scrollMessages() {
@@ -522,6 +648,7 @@
 
     function openPanel() {
       panel.hidden = false;
+      updateKeyboardLayout();
       launcher.setAttribute("aria-expanded", "true");
       launcher.classList.add("is-open");
       root.classList.add("is-open");
@@ -531,6 +658,14 @@
     }
 
     function closePanel() {
+      if (panel.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      activeTextField = false;
+      keyboardOpen = false;
+      root.classList.remove("is-keyboard-open");
+      window.clearTimeout(keyboardPollTimer);
+      window.clearTimeout(blurSettleTimer);
       panel.hidden = true;
       launcher.setAttribute("aria-expanded", "false");
       launcher.classList.remove("is-open");

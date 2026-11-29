@@ -777,3 +777,76 @@
     height: 22px !important;
   }
 }
+/* SSS Robotics Assistant v12 — mobile virtual-keyboard viewport handling.
+   VisualViewport is used as the cross-platform signal because the on-screen
+   keyboard may resize the visual viewport, the layout viewport, or both. */
+.sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+  position: fixed !important;
+  top: calc(var(--sss-assistant-visible-top, 0px) + env(safe-area-inset-top, 0px) + 4px) !important;
+  right: max(8px, env(safe-area-inset-right, 0px)) !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: min(460px, calc(100vw - 16px)) !important;
+  height: max(180px, calc(var(--sss-assistant-visible-height, 100dvh) - 8px)) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  z-index: 99999;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-content {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-messages {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  scroll-padding-bottom: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-composer {
+  flex: 0 0 auto;
+  position: relative;
+  margin-bottom: max(5px, env(safe-area-inset-bottom, 0px));
+  scroll-margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+    top: calc(var(--sss-assistant-visible-top, 0px) + env(safe-area-inset-top, 0px) + 4px) !important;
+    right: max(6px, env(safe-area-inset-right, 0px)) !important;
+    left: max(6px, env(safe-area-inset-left, 0px)) !important;
+    width: auto !important;
+    height: max(180px, calc(var(--sss-assistant-visible-height, 100dvh) - 8px)) !important;
+    border-radius: 16px !important;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-header {
+    min-height: 58px;
+    padding-block: 7px;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-content {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-messages {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 10px;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-composer {
+    margin-inline: 8px;
+    margin-top: 4px;
+    margin-bottom: max(5px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-footnote {
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  }
+}
