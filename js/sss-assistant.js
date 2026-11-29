@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v21";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v22";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -315,18 +315,21 @@
     }
 
     function writeViewportVariables(visible) {
-      // Keep a dedicated safety band above iOS/Android predictive-text rows.
-      // On the first focus, some browsers finish laying out the accessory row
-      // after the initial VisualViewport resize; reserving space prevents the
-      // composer from sitting directly against that moving edge.
-      const keyboardReserve = activeTextField && mobileViewportQuery.matches ? 48 : 0;
-      const panelHeight = Math.max(190, visible.height - keyboardReserve);
+      // Use the current VisualViewport as the single source of truth. Do not
+      // subtract an additional predictive-text reserve: that double-counted
+      // keyboard space and caused the panel to jump too high after reopening.
+      const layoutHeight = window.innerHeight || document.documentElement.clientHeight || visible.height;
+      const usableHeight = activeTextField && mobileViewportQuery.matches
+        ? Math.min(visible.height, layoutHeight)
+        : visible.height;
+      const panelHeight = Math.max(190, usableHeight);
       const panelBottom = visible.top + panelHeight;
       root.style.setProperty("--sss-assistant-visible-height", `${panelHeight}px`);
       root.style.setProperty("--sss-assistant-visible-top", `${visible.top}px`);
       root.style.setProperty("--sss-assistant-visible-left", `${visible.left}px`);
       root.style.setProperty("--sss-assistant-visible-bottom", `${panelBottom}px`);
-      root.style.setProperty("--sss-assistant-keyboard-reserve", `${keyboardReserve}px`);
+      root.style.setProperty("--sss-assistant-keyboard-reserve", "0px");
+      root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
     }
 
     function isEditableField(element) {
@@ -337,26 +340,34 @@
 
     function updateKeyboardLayout() {
       const visible = getVisibleViewport();
+      const layoutHeight = window.innerHeight || document.documentElement.clientHeight || visible.height;
       const widthChanged = Math.abs(window.innerWidth - viewportReferenceWidth) > 80;
       if (widthChanged && !activeTextField) {
         viewportReferenceWidth = window.innerWidth;
-        viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+        viewportReferenceHeight = Math.max(layoutHeight, visible.height);
       }
 
-      if (!activeTextField) {
-        // Do not retain a stale keyboard offset after blur. Safari can keep a
-        // non-zero offsetTop briefly, so wait until its visible height recovers.
-        if (visible.height >= viewportReferenceHeight - 70) {
+      if (activeTextField && mobileViewportQuery.matches) {
+        // Focus arrives before the first keyboard resize on iOS. Do not move
+        // the panel until the visible viewport actually shrinks; this avoids
+        // applying a stale full-screen height on the first keyboard opening.
+        const visualViewportReduced = viewportReferenceHeight - visible.height > 90;
+        const layoutViewportReduced = viewportReferenceHeight - layoutHeight > 90;
+        if (visualViewportReduced || layoutViewportReduced) {
+          keyboardOpen = true;
+          root.classList.add("is-keyboard-open");
+        } else {
+          keyboardOpen = false;
+          root.classList.remove("is-keyboard-open");
+        }
+      } else if (!activeTextField) {
+        const viewportRestored = visible.height >= viewportReferenceHeight - 70 || layoutHeight >= viewportReferenceHeight - 70;
+        if (viewportRestored) {
           keyboardOpen = false;
           root.classList.remove("is-keyboard-open");
           root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
-          viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+          viewportReferenceHeight = Math.max(layoutHeight, visible.height);
         }
-      } else if (mobileViewportQuery.matches) {
-        // Apply the focused layout immediately. The values are refreshed as
-        // Safari/Chrome report intermediate and final keyboard geometry.
-        keyboardOpen = true;
-        root.classList.add("is-keyboard-open");
       }
 
       writeViewportVariables(visible);
@@ -365,45 +376,37 @@
     }
 
     function keepFocusedFieldVisible() {
-      if (!activeTextField || !keyboardOpen || !mobileViewportQuery.matches) return;
+      if (!activeTextField || !mobileViewportQuery.matches) return;
       const visible = getVisibleViewport();
       const target = document.activeElement;
       if (!isEditableField(target) || !panel.contains(target)) return;
 
-      // The composer is outside the transcript scroller; the panel is resized
-      // to the visual viewport so the input itself stays above the keyboard.
-      // For fields in the email form, scroll only that form's own scroller.
+      // Refresh the viewport CSS variables before measuring. This removes stale
+      // dimensions from the previous keyboard cycle before any correction.
+      writeViewportVariables(visible);
+
       if (contactView.contains(target)) {
-        const rect = target.getBoundingClientRect();
-        const topLimit = visible.top + 72;
-        const bottomLimit = visible.bottom - 28;
-        if (rect.bottom > bottomLimit) {
-          contactView.scrollTop += rect.bottom - bottomLimit;
-        } else if (rect.top < topLimit) {
-          contactView.scrollTop -= topLimit - rect.top;
-        }
+        requestAnimationFrame(() => {
+          const rect = target.getBoundingClientRect();
+          const currentViewport = getVisibleViewport();
+          const topLimit = currentViewport.top + 60;
+          const bottomLimit = currentViewport.bottom - 12;
+          if (rect.bottom > bottomLimit) {
+            contactView.scrollTop += rect.bottom - bottomLimit;
+          } else if (rect.top < topLimit) {
+            contactView.scrollTop -= topLimit - rect.top;
+          }
+        });
       } else if (target === questionInput) {
-        // Keep the transcript at the newest message, then verify that the
-        // composer itself remains clear of the predictive/autocomplete row.
+        // The panel now follows the actual visible viewport; no synthetic
+        // 48px reserve or accumulated per-focus offset is needed.
         messages.scrollTop = messages.scrollHeight;
-        composer.style.scrollMarginBottom = "64px";
-        const composerRect = composer.getBoundingClientRect();
-        const safeBottom = visible.bottom - 48;
-        if (composerRect.bottom > safeBottom) {
-          const extra = Math.min(96, composerRect.bottom - safeBottom + 12);
-          root.style.setProperty("--sss-assistant-keyboard-extra-reserve", `${extra}px`);
-        } else {
-          root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
-        }
       }
 
-      // iOS may scroll the layout viewport on the first focus even though the
-      // assistant is fixed. Restore the page to the exact position captured
-      // when the panel opened; only the assistant's own transcript may scroll.
+      // Restore only the page behind the fixed assistant, never its own scroller.
       if (assistantScrollSnapshot && Math.abs((window.scrollY || 0) - assistantScrollSnapshot.y) > 2) {
         window.scrollTo(assistantScrollSnapshot.x, assistantScrollSnapshot.y);
       }
-      writeViewportVariables(visible);
     }
 
     function queueFocusedFieldCorrection() {
@@ -459,6 +462,8 @@
         );
       }
       activeTextField = true;
+      keyboardOpen = false;
+      root.classList.remove("is-keyboard-open");
       root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
       window.clearTimeout(blurSettleTimer);
       updateKeyboardLayout();

@@ -1281,7 +1281,7 @@
 
 /* SSS Robotics Assistant v18 — first-focus keyboard safety, nested inquiry history and paced responses. */
 .sss-assistant-root.is-keyboard-open .sss-assistant-panel {
-  height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - var(--sss-assistant-keyboard-extra-reserve, 0px))) !important;
+  height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - 4px)) !important;
   max-height: none !important;
 }
 .sss-assistant-root.is-keyboard-open .sss-assistant-composer {
@@ -1312,7 +1312,7 @@
 }
 @media (max-width: 700px) {
   .sss-assistant-root.is-keyboard-open .sss-assistant-panel {
-    height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - var(--sss-assistant-keyboard-extra-reserve, 0px))) !important;
+    height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - 4px)) !important;
   }
   .sss-assistant-root.is-keyboard-open .sss-assistant-composer {
     margin-bottom: max(10px, env(safe-area-inset-bottom, 0px));
@@ -1398,4 +1398,15 @@
     transition: none !important;
     transform: none !important;
   }
+}
+
+
+/* SSS Robotics Assistant v22 — one authoritative visual viewport measurement. */
+.sss-assistant-root.is-keyboard-open .sss-assistant-composer {
+  margin-bottom: 6px !important;
+}
+.sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+  bottom: auto !important;
+  top: calc(var(--sss-assistant-visible-top, 0px) + 2px) !important;
+  height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - 4px)) !important;
 }
