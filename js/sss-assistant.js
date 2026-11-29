@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v12";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v13";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -215,146 +215,222 @@
     const footnote = panel.querySelector(".sss-assistant-footnote");
     const questionInput = panel.querySelector("#sss-assistant-question");
 
-    // Mobile virtual keyboards can shrink the visual viewport without changing
-    // the layout viewport (iOS Safari) or resize both (Android Chrome). Keep a
-    // pre-keyboard baseline, resize the assistant against VisualViewport, and
-    // re-scroll the transcript after the keyboard/suggestion row finishes opening.
+    // v13: Keep the assistant's composer above the on-screen keyboard.
+    // iOS Safari may report the VisualViewport resize only after the keyboard
+    // animation (and its predictive-text row) has finished. Android may resize
+    // only the visual viewport. We therefore combine focus state, VisualViewport
+    // events, and a short stability poll instead of relying on one early resize.
     const visualViewport = window.visualViewport || null;
     const mobileViewportQuery = window.matchMedia("(max-width: 700px)");
     let viewportReferenceWidth = window.innerWidth;
-    let viewportReferenceHeight = Math.max(window.innerHeight, visualViewport ? visualViewport.height : 0);
+    let viewportReferenceHeight = Math.max(
+      window.innerHeight,
+      document.documentElement.clientHeight || 0,
+      visualViewport ? visualViewport.height : 0
+    );
     let activeTextField = false;
     let keyboardOpen = false;
     let keyboardPollTimer = null;
     let blurSettleTimer = null;
+    let keyboardFocusStartedAt = 0;
     let lastVisibleHeight = visualViewport ? visualViewport.height : window.innerHeight;
+    let lastViewportSignature = "";
+    let stableViewportSamples = 0;
+    let focusedCorrectionFrame = 0;
 
     function getVisibleViewport() {
-      return {
-        height: Math.max(220, visualViewport ? visualViewport.height : window.innerHeight),
-        top: Math.max(0, visualViewport ? visualViewport.offsetTop : 0),
-        width: visualViewport ? visualViewport.width : window.innerWidth
-      };
+      const vv = visualViewport;
+      const height = vv && Number.isFinite(vv.height) && vv.height > 0
+        ? vv.height
+        : (window.innerHeight || document.documentElement.clientHeight || 1);
+      const top = vv && Number.isFinite(vv.offsetTop) ? Math.max(0, vv.offsetTop) : 0;
+      const left = vv && Number.isFinite(vv.offsetLeft) ? Math.max(0, vv.offsetLeft) : 0;
+      return { height, top, left, bottom: top + height, width: vv ? vv.width : window.innerWidth };
+    }
+
+    function writeViewportVariables(visible) {
+      root.style.setProperty("--sss-assistant-visible-height", `${visible.height}px`);
+      root.style.setProperty("--sss-assistant-visible-top", `${visible.top}px`);
+      root.style.setProperty("--sss-assistant-visible-left", `${visible.left}px`);
+      root.style.setProperty("--sss-assistant-visible-bottom", `${visible.bottom}px`);
+    }
+
+    function isEditableField(element) {
+      return element instanceof HTMLElement && element.matches(
+        'input:not([type="checkbox"]):not([type="hidden"]):not([type="submit"]), textarea'
+      );
     }
 
     function updateKeyboardLayout() {
       const visible = getVisibleViewport();
       const widthChanged = Math.abs(window.innerWidth - viewportReferenceWidth) > 80;
-      if (widthChanged) {
+      if (widthChanged && !activeTextField) {
         viewportReferenceWidth = window.innerWidth;
         viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
       }
 
-      if (!activeTextField && visible.height > viewportReferenceHeight - 60) {
-        viewportReferenceHeight = Math.max(visible.height, window.innerHeight);
-      }
-
-      root.style.setProperty("--sss-assistant-visible-height", `${visible.height}px`);
-      root.style.setProperty("--sss-assistant-visible-top", `${visible.top}px`);
-
-      const heightDelta = viewportReferenceHeight - visible.height;
-      const layoutDelta = viewportReferenceHeight - window.innerHeight;
-      const shouldShowKeyboardLayout = mobileViewportQuery.matches && activeTextField &&
-        (heightDelta > 105 || layoutDelta > 105 || visible.top > 28);
-
-      if (shouldShowKeyboardLayout) {
-        const wasClosed = !keyboardOpen;
+      if (!activeTextField) {
+        // Do not retain a stale keyboard offset after blur. Safari can keep a
+        // non-zero offsetTop briefly, so wait until its visible height recovers.
+        if (visible.height >= viewportReferenceHeight - 70) {
+          keyboardOpen = false;
+          root.classList.remove("is-keyboard-open");
+          viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+        }
+      } else if (mobileViewportQuery.matches) {
+        // Apply the focused layout immediately. The values are refreshed as
+        // Safari/Chrome report intermediate and final keyboard geometry.
         keyboardOpen = true;
         root.classList.add("is-keyboard-open");
-        if (wasClosed) {
-          window.requestAnimationFrame(() => {
-            messages.scrollTop = messages.scrollHeight;
-            window.requestAnimationFrame(() => {
-              messages.scrollTop = messages.scrollHeight;
-            });
-          });
-        }
-      } else if (!activeTextField && visible.height >= viewportReferenceHeight - 70) {
-        keyboardOpen = false;
-        root.classList.remove("is-keyboard-open");
-        viewportReferenceHeight = Math.max(visible.height, window.innerHeight);
       }
 
+      writeViewportVariables(visible);
       lastVisibleHeight = visible.height;
+      return visible;
+    }
+
+    function keepFocusedFieldVisible() {
+      if (!activeTextField || !keyboardOpen || !mobileViewportQuery.matches) return;
+      const visible = getVisibleViewport();
+      const target = document.activeElement;
+      if (!isEditableField(target) || !panel.contains(target)) return;
+
+      // The composer is outside the transcript scroller; the panel is resized
+      // to the visual viewport so the input itself stays above the keyboard.
+      // For fields in the email form, scroll only that form's own scroller.
+      if (contactView.contains(target)) {
+        const rect = target.getBoundingClientRect();
+        const topLimit = visible.top + 72;
+        const bottomLimit = visible.bottom - 18;
+        if (rect.bottom > bottomLimit) {
+          contactView.scrollTop += rect.bottom - bottomLimit;
+        } else if (rect.top < topLimit) {
+          contactView.scrollTop -= topLimit - rect.top;
+        }
+      }
+
+      // The browser's predictive/autofill strip may settle a little later than
+      // the keyboard. Keep a fresh viewport measurement and the message history
+      // in the expected position after each geometry update.
+      writeViewportVariables(visible);
+    }
+
+    function queueFocusedFieldCorrection() {
+      if (focusedCorrectionFrame) return;
+      focusedCorrectionFrame = window.requestAnimationFrame(() => {
+        focusedCorrectionFrame = 0;
+        updateKeyboardLayout();
+        keepFocusedFieldVisible();
+      });
     }
 
     function startKeyboardViewportWatch() {
       window.clearTimeout(keyboardPollTimer);
-      const stopAt = Date.now() + 1600;
+      keyboardFocusStartedAt = Date.now();
+      lastViewportSignature = "";
+      stableViewportSamples = 0;
+      const startedAt = Date.now();
+      const maxWatchDuration = 6000;
+
       const poll = () => {
-        updateKeyboardLayout();
-        if (Date.now() < stopAt && activeTextField) {
-          keyboardPollTimer = window.setTimeout(poll, 65);
+        const visible = updateKeyboardLayout();
+        keepFocusedFieldVisible();
+        const signature = [
+          Math.round(visible.height),
+          Math.round(visible.top),
+          Math.round(visible.left),
+          Math.round(window.innerHeight)
+        ].join(":");
+        if (signature === lastViewportSignature) stableViewportSamples += 1;
+        else stableViewportSamples = 0;
+        lastViewportSignature = signature;
+
+        const elapsed = Date.now() - startedAt;
+        // Poll for at least 2.2 seconds to cover delayed iOS Safari viewport
+        // updates; stop earlier only after a stable final geometry is observed.
+        const stableLongEnough = elapsed >= 2200 && stableViewportSamples >= 8;
+        const reachedLimit = elapsed >= maxWatchDuration;
+        if (activeTextField && !stableLongEnough && !reachedLimit) {
+          keyboardPollTimer = window.setTimeout(poll, 80);
         }
       };
       poll();
     }
 
     panel.addEventListener("focusin", (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement) || !target.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea')) return;
+      if (!isEditableField(event.target)) return;
+      if (!activeTextField) {
+        viewportReferenceHeight = Math.max(
+          window.innerHeight,
+          document.documentElement.clientHeight || 0,
+          visualViewport ? visualViewport.height : 0,
+          lastVisibleHeight
+        );
+      }
       activeTextField = true;
       window.clearTimeout(blurSettleTimer);
-      viewportReferenceHeight = Math.max(viewportReferenceHeight, lastVisibleHeight, window.innerHeight);
+      updateKeyboardLayout();
       startKeyboardViewportWatch();
     });
 
     panel.addEventListener("focusout", (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement) || !target.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea')) return;
+      if (!isEditableField(event.target)) return;
       window.setTimeout(() => {
         const focused = document.activeElement;
-        activeTextField = panel.contains(focused) && focused instanceof HTMLElement &&
-          focused.matches('input:not([type="checkbox"]):not([type="hidden"]), textarea');
+        activeTextField = panel.contains(focused) && isEditableField(focused);
         if (activeTextField) {
           startKeyboardViewportWatch();
           return;
         }
         window.clearTimeout(keyboardPollTimer);
-        // Let the native keyboard finish its closing animation before restoring
-        // the normal launcher-anchored panel position.
+        const settleStarted = Date.now();
         const settle = () => {
-          updateKeyboardLayout();
-          if (visualViewport && visualViewport.height < viewportReferenceHeight - 70) {
-            blurSettleTimer = window.setTimeout(settle, 70);
-          } else {
-            keyboardOpen = false;
-            root.classList.remove("is-keyboard-open");
-            viewportReferenceHeight = Math.max(window.innerHeight, visualViewport ? visualViewport.height : 0);
+          const visible = updateKeyboardLayout();
+          const viewportRestored = visible.height >= viewportReferenceHeight - 70;
+          if (!viewportRestored && Date.now() - settleStarted < 2600) {
+            blurSettleTimer = window.setTimeout(settle, 90);
+            return;
           }
+          activeTextField = false;
+          keyboardOpen = false;
+          root.classList.remove("is-keyboard-open");
+          viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+          writeViewportVariables({ ...visible, top: 0, bottom: visible.height });
         };
-        blurSettleTimer = window.setTimeout(settle, 120);
+        blurSettleTimer = window.setTimeout(settle, 100);
       }, 80);
     });
 
     if (visualViewport) {
-      visualViewport.addEventListener("resize", updateKeyboardLayout, { passive: true });
-      visualViewport.addEventListener("scroll", updateKeyboardLayout, { passive: true });
+      visualViewport.addEventListener("resize", queueFocusedFieldCorrection, { passive: true });
+      visualViewport.addEventListener("scroll", queueFocusedFieldCorrection, { passive: true });
+      if ("onscrollend" in visualViewport) {
+        visualViewport.addEventListener("scrollend", queueFocusedFieldCorrection, { passive: true });
+      }
     }
-    window.addEventListener("resize", updateKeyboardLayout, { passive: true });
+    window.addEventListener("resize", queueFocusedFieldCorrection, { passive: true });
     window.addEventListener("orientationchange", () => {
       window.setTimeout(() => {
         const visible = getVisibleViewport();
         viewportReferenceWidth = window.innerWidth;
-        viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
-        updateKeyboardLayout();
-      }, 250);
+        if (!activeTextField) viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
+        queueFocusedFieldCorrection();
+      }, 300);
     }, { passive: true });
 
     let scrollCorrectionTimer = null;
     function scrollMessages() {
-      // Wait for the new message, lists and inline links to finish layout before
-      // moving the actual message scroller (not the page) to its latest bottom.
-      window.requestAnimationFrame(() => {
+      // Wait for message/link layout and any in-progress keyboard resize before
+      // positioning the transcript. Never scroll the document behind the panel.
+      const alignTranscript = () => {
         messages.scrollTop = messages.scrollHeight;
-        window.requestAnimationFrame(() => {
-          messages.scrollTop = messages.scrollHeight;
-        });
+      };
+      window.requestAnimationFrame(() => {
+        alignTranscript();
+        window.requestAnimationFrame(alignTranscript);
       });
       window.clearTimeout(scrollCorrectionTimer);
-      scrollCorrectionTimer = window.setTimeout(() => {
-        messages.scrollTop = messages.scrollHeight;
-      }, 140);
+      scrollCorrectionTimer = window.setTimeout(alignTranscript, keyboardOpen ? 260 : 140);
     }
 
     function addMessage(text, who) {
@@ -664,6 +740,8 @@
       activeTextField = false;
       keyboardOpen = false;
       root.classList.remove("is-keyboard-open");
+      root.style.setProperty("--sss-assistant-visible-top", "0px");
+      root.style.setProperty("--sss-assistant-visible-height", `${window.innerHeight}px`);
       window.clearTimeout(keyboardPollTimer);
       window.clearTimeout(blurSettleTimer);
       panel.hidden = true;

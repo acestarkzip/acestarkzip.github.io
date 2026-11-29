@@ -850,3 +850,104 @@
     padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+/* SSS Robotics Assistant v13 — wait for the final mobile keyboard geometry and
+   keep the composer above both the keyboard and its predictive/autofill row. */
+.sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+  position: fixed !important;
+  top: calc(var(--sss-assistant-visible-top, 0px) + 2px) !important;
+  right: max(6px, env(safe-area-inset-right, 0px)) !important;
+  bottom: auto !important;
+  left: max(6px, env(safe-area-inset-left, 0px)) !important;
+  width: auto !important;
+  height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - 4px)) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-tools,
+.sss-assistant-root.is-keyboard-open .sss-assistant-footnote {
+  display: none !important;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-header {
+  flex: 0 0 auto;
+  min-height: 54px;
+  padding-block: 6px;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-content {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-messages {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  padding-block: 8px;
+  scroll-padding-block: 18px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-composer {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  min-height: 54px;
+  margin: 4px 10px max(8px, env(safe-area-inset-bottom, 0px));
+  scroll-margin-block: 16px;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-composer input {
+  min-height: 38px;
+  line-height: 1.35;
+  font-size: 16px; /* Prevent iOS Safari auto-zoom on focus. */
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-contact-view {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  scroll-padding-block: 78px 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-contact-form {
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+}
+
+.sss-assistant-root.is-keyboard-open .sss-assistant-contact-form input:focus,
+.sss-assistant-root.is-keyboard-open .sss-assistant-contact-form textarea:focus,
+.sss-assistant-root.is-keyboard-open .sss-assistant-contact-form select:focus {
+  scroll-margin-block: 80px 28px;
+}
+
+@media (max-width: 700px) {
+  .sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+    border-radius: 15px !important;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-brand-mark img {
+    width: 29px;
+    height: 29px;
+  }
+
+  .sss-assistant-root.is-keyboard-open .sss-assistant-close {
+    width: 30px;
+    height: 30px;
+  }
+}
