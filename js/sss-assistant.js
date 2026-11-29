@@ -19,49 +19,49 @@
       id: "about",
       label: "연구소 소개",
       keywords: ["연구소", "소개", "sss robotics", "sssrobotics", "무엇", "누구", "어떤 곳"],
-      answer: "S급 로봇 연구소는 로봇 시뮬레이션과 Physical AI를 탐구하고, 학습·실험·프로젝트 과정을 기록하는 기술 연구 공간입니다. OpenUSD, NVIDIA Isaac Sim·Isaac Lab, ROS 2를 중심으로 콘텐츠를 공유합니다."
+      answer: "S급 로봇 연구소는 로봇 시뮬레이션과 Physical AI를 탐구하고, 학습·실험·프로젝트 과정을 기록하는 기술 연구 공간입니다.\n\n주요 탐구 분야\n• NVIDIA Isaac Sim · Isaac Lab\n• OpenUSD · ROS 2\n• Physical AI · Sim-to-Real\n\n실습과 프로젝트 과정을 블로그에 기록합니다."
     },
     {
       id: "isaac",
       label: "Isaac Sim / Lab",
       keywords: ["isaac", "아이작", "시뮬레이션", "시뮬", "강화학습", "로봇 학습"],
-      answer: "NVIDIA Isaac Sim은 로봇과 센서, 가상 환경을 시뮬레이션하는 데 활용하고, Isaac Lab은 시뮬레이션 기반 로봇 학습과 강화학습 실험에 활용합니다. 실제 실습 과정과 시행착오는 블로그에 기록하고 있습니다."
+      answer: "NVIDIA Isaac Sim\n로봇, 센서, 가상 환경을 구성하고 물리 기반 시뮬레이션을 수행하는 플랫폼입니다.\n\nIsaac Lab\n시뮬레이션 환경에서 로봇 학습과 강화학습 실험을 진행할 때 활용합니다.\n\n실제 실습 과정과 시행착오는 블로그에 기록하고 있습니다."
     },
     {
       id: "usd",
       label: "OpenUSD",
       keywords: ["openusd", "usd", "usda", "usdc", "usdz", "3d", "씬", "레이어"],
-      answer: "OpenUSD는 3D 장면과 자산을 구성하고 교환하기 위한 개방형 기술 생태계입니다. S급 로봇 연구소에서는 USD 구조, 파일 형식, Stage·Prim·Layer, Omniverse 연계 등을 학습 노트로 다룹니다."
+      answer: "OpenUSD는 3D 장면과 자산을 구성하고 교환하기 위한 개방형 기술 생태계입니다.\n\n주요 학습 주제\n• USD · USDA · USDC · USDZ\n• Stage · Prim · Layer\n• Omniverse 연계와 활용\n\n관련 개념과 실습을 학습 노트로 정리합니다."
     },
     {
       id: "ros",
       label: "ROS 2",
       keywords: ["ros", "ros2", "ros 2", "로스", "토픽", "노드", "센서"],
-      answer: "ROS 2는 로봇 소프트웨어 구성 요소가 메시지를 주고받고 센서·제어 기능을 연결하도록 돕는 로봇 미들웨어입니다. 관련 실습과 시뮬레이션 연동 내용을 블로그에서 확인하실 수 있습니다."
+      answer: "ROS 2는 로봇 소프트웨어 구성 요소가 메시지를 주고받고 센서·제어 기능을 연결하도록 돕는 로봇 미들웨어입니다.\n\n핵심 구성 요소\n• Node · Topic · Service · Action\n• 센서 데이터와 제어 명령 연결\n• 시뮬레이터와 실제 로봇 연동\n\n관련 실습 기록은 블로그에서 확인하실 수 있습니다."
     },
     {
       id: "physical-ai",
       label: "Physical AI",
       keywords: ["physical ai", "피지컬 ai", "피지컬", "sim2real", "sim-to-real", "월드 모델", "vla"],
-      answer: "Physical AI는 AI가 물리 세계를 인식하고, 추론하며, 로봇과 같은 물리 시스템을 통해 행동하도록 만드는 분야입니다. 시뮬레이션, 로봇 학습, 실제 로봇 적용과 연결되는 주제를 다룹니다."
+      answer: "Physical AI는 AI가 물리 세계를 인식하고 추론하며, 로봇과 같은 물리 시스템을 통해 행동하도록 만드는 분야입니다.\n\n연구와 연결되는 주제\n• 시뮬레이션 기반 로봇 학습\n• VLA와 World Model\n• Sim-to-Real 및 실제 로봇 적용\n\n관련 학습과 실험 과정을 계속 기록하고 있습니다."
     },
     {
       id: "blog",
       label: "블로그 / 학습 기록",
       keywords: ["블로그", "게시글", "글", "학습", "기록", "자료", "콘텐츠", "노트"],
-      answer: "상단 메뉴의 BLOG 또는 홈페이지의 'EXPLORE THE BLOG'를 누르면 전체 학습 기록을 볼 수 있습니다. OpenUSD, 로봇 시뮬레이션, ROS 2, Physical AI 관련 실습과 프로젝트 기록을 정리하고 있습니다."
+      answer: "전체 학습 기록은 상단 메뉴의 BLOG에서 확인하실 수 있습니다.\n\n블로그에서 다루는 내용\n• OpenUSD와 3D 데이터\n• NVIDIA Isaac Sim · Isaac Lab\n• ROS 2와 로봇 제어\n• Physical AI와 프로젝트 기록\n\n학습한 내용과 실습 과정을 꾸준히 업데이트합니다."
     },
     {
       id: "collab",
       label: "협업 / 프로젝트",
       keywords: ["협업", "제휴", "프로젝트", "같이", "함께", "파트너", "강연", "교육", "의뢰"],
-      answer: "기술 협업, 프로젝트 제안, 콘텐츠·교육 관련 문의를 환영합니다. 문의 남기기를 선택해 성함, 회신 이메일, 문의 내용을 보내주시면 확인 후 회신드리겠습니다."
+      answer: "기술 협업, 프로젝트 제안, 콘텐츠·교육 관련 문의를 환영합니다.\n\n문의 양식에 아래 내용을 남겨주세요.\n• 성함과 회신받을 이메일\n• 문의 유형\n• 제안 또는 문의 내용\n\n내용을 확인한 뒤 입력하신 이메일로 회신드리겠습니다."
     }
   ];
 
-  const QUICK_ACTIONS = ["연구소 소개", "Isaac Sim / Lab", "OpenUSD", "ROS 2", "Physical AI", "협업 문의"];
+  const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v1";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v6";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -104,6 +104,51 @@
     return element;
   }
 
+  function renderMessageBody(container, text) {
+    const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+    let paragraph = [];
+    let list = null;
+
+    function flushParagraph() {
+      if (!paragraph.length) return;
+      const p = createElement("p", "", "");
+      paragraph.forEach((line, index) => {
+        if (index) p.appendChild(document.createElement("br"));
+        p.appendChild(document.createTextNode(line));
+      });
+      container.appendChild(p);
+      paragraph = [];
+    }
+
+    function flushList() {
+      if (list) {
+        container.appendChild(list);
+        list = null;
+      }
+    }
+
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushParagraph();
+        flushList();
+        return;
+      }
+      const bullet = trimmed.match(/^[•·–-]\s+(.+)$/);
+      if (bullet) {
+        flushParagraph();
+        if (!list) list = createElement("ul", "sss-assistant-message-list");
+        list.appendChild(createElement("li", "", bullet[1]));
+      } else {
+        flushList();
+        paragraph.push(line);
+      }
+    });
+
+    flushParagraph();
+    flushList();
+  }
+
   function boot() {
     if (!document.body || document.getElementById(ROOT_ID)) return;
     addStylesheet();
@@ -130,7 +175,7 @@
         <div class="sss-assistant-brand-mark"><img src="/images/sss-robotics-logo.png" alt=""></div>
         <div class="sss-assistant-header-copy">
           <div class="sss-assistant-brand-title">SSS ROBOTICS <span>ASSISTANT</span></div>
-          <div class="sss-assistant-status"><i aria-hidden="true"></i> FAQ · CONTACT</div>
+          <div class="sss-assistant-status"><i aria-hidden="true"></i><span>ROBOTICS KNOWLEDGE DESK</span></div>
         </div>
         <button type="button" class="sss-assistant-close" aria-label="문의창 닫기">×</button>
       </header>
@@ -138,7 +183,17 @@
         <div class="sss-assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
         <div class="sss-assistant-contact-view" hidden></div>
       </div>
-      <div class="sss-assistant-quickbar" aria-label="자주 묻는 질문"></div>
+      <section class="sss-assistant-tools" aria-label="문의 및 사이트 탐색">
+        <div class="sss-assistant-contact-shortcut">
+          <button type="button" class="sss-assistant-contact-cta" aria-label="이메일 문의 양식 열기">
+            <span class="sss-assistant-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/></svg></span>
+            <span class="sss-assistant-contact-copy"><strong>EMAIL INQUIRY</strong><small>Collaboration · Technical questions · Other</small></span>
+            <span class="sss-assistant-contact-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div class="sss-assistant-quickbar-head"><span>EXPLORE SSS ROBOTICS</span><span>03 LINKS</span></div>
+        <div class="sss-assistant-quickbar" aria-label="블로그 및 공식 채널"></div>
+      </section>
       <form class="sss-assistant-composer" autocomplete="off">
         <label class="sss-assistant-sr-only" for="sss-assistant-question">질문 입력</label>
         <input id="sss-assistant-question" type="text" maxlength="500" placeholder="궁금한 내용을 입력해 주세요" autocomplete="off">
@@ -153,8 +208,12 @@
     const closeButton = panel.querySelector(".sss-assistant-close");
     const messages = panel.querySelector(".sss-assistant-messages");
     const contactView = panel.querySelector(".sss-assistant-contact-view");
+    const tools = panel.querySelector(".sss-assistant-tools");
     const quickbar = panel.querySelector(".sss-assistant-quickbar");
+    const contactShortcut = panel.querySelector(".sss-assistant-contact-shortcut");
+    const contactShortcutButton = panel.querySelector(".sss-assistant-contact-cta");
     const composer = panel.querySelector(".sss-assistant-composer");
+    const footnote = panel.querySelector(".sss-assistant-footnote");
     const questionInput = panel.querySelector("#sss-assistant-question");
 
     function scrollMessages() {
@@ -171,11 +230,53 @@
         avatar.appendChild(image);
         row.appendChild(avatar);
       }
-      const bubble = createElement("div", "sss-assistant-bubble", text);
+      const bubble = createElement("div", "sss-assistant-bubble");
+      const meta = createElement("div", "sss-assistant-message-meta", who === "bot" ? "SSS ROBOTICS" : "YOU");
+      const body = createElement("div", "sss-assistant-message-text");
+      renderMessageBody(body, text);
+      bubble.append(meta, body);
       row.appendChild(bubble);
       messages.appendChild(row);
       scrollMessages();
       return row;
+    }
+
+    function appendMessageLink(row, label, href, external = false) {
+      const body = row.querySelector(".sss-assistant-message-text");
+      const link = createElement("a", "sss-assistant-inline-link", label);
+      link.href = href;
+      if (external) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      body.appendChild(link);
+      return link;
+    }
+
+    function addSocialLinks() {
+      const row = addMessage("S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.", "bot");
+      const body = row.querySelector(".sss-assistant-message-text");
+      const list = createElement("div", "sss-assistant-social-links");
+      const channels = [
+        ["YouTube", "@sssrobotics", "https://www.youtube.com/@sssrobotics"],
+        ["Instagram", "@sssrobotics_global", "https://www.instagram.com/sssrobotics_global/"],
+        ["Threads", "@sssrobotics_global", "https://www.threads.net/@sssrobotics_global"],
+        ["X", "@sssrobotics", "https://x.com/sssrobotics"],
+        ["TikTok", "@sssrobotics", "https://www.tiktok.com/@sssrobotics"],
+        ["GitHub", "@acestarkzip", "https://github.com/acestarkzip"]
+      ];
+      channels.forEach(([name, handle, href]) => {
+        const link = createElement("a", "sss-assistant-social-link");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const title = createElement("strong", "", name);
+        const account = createElement("span", "", handle);
+        const arrow = createElement("span", "sss-assistant-social-arrow", "↗");
+        link.append(title, account, arrow);
+        list.appendChild(link);
+      });
+      body.appendChild(list);
     }
 
     function addQuickActions() {
@@ -184,49 +285,70 @@
         const button = createElement("button", "sss-assistant-chip", label);
         button.type = "button";
         button.addEventListener("click", () => {
-          if (label === "협업 문의") {
-            addMessage(label, "user");
-            addMessage("협업이나 프로젝트에 관한 문의를 남기실 수 있도록 문의 양식을 열겠습니다.", "bot");
-            showContactForm();
+          addMessage(label, "user");
+          if (label === "BLOG INTRO") {
+            const row = addMessage(
+              "S급 로봇 연구소 블로그는 로봇 시뮬레이션과 Physical AI를 공부하고 실험한 과정을 모아두는 기술 기록 공간입니다.\n\n주요 콘텐츠\n• NVIDIA Isaac Sim · Isaac Lab\n• OpenUSD와 3D 데이터\n• ROS 2, 로봇 제어, Sim-to-Real\n\n실습 노트와 프로젝트 기록을 꾸준히 업데이트합니다.",
+              "bot"
+            );
+            appendMessageLink(row, "블로그 둘러보기 ↗", "/blog.html");
             return;
           }
-          ask(label);
+          if (label === "BLOG PURPOSE") {
+            const row = addMessage(
+              "배운 기술을 단순히 정리하는 데서 멈추지 않고, 직접 환경을 구성하고 실험하며 이해하는 것이 블로그의 목적입니다.\n\n기록하는 이유\n• 학습과 실습 과정을 다시 재현할 수 있도록 남기기\n• 시뮬레이션과 실제 로봇의 연결 과정을 탐구하기\n• 시행착오와 해결 방법을 공유해 함께 성장하기\n\n로봇과 인간이 공존할 미래를 준비하는 것이 SSS Robotics의 방향입니다.",
+              "bot"
+            );
+            appendMessageLink(row, "학습 기록 확인하기 ↗", "/blog.html");
+            return;
+          }
+          if (label === "SOCIAL CHANNELS") {
+            addSocialLinks();
+          }
         });
         quickbar.appendChild(button);
       });
-      const contactButton = createElement("button", "sss-assistant-chip is-contact", "✉ 문의 남기기");
-      contactButton.type = "button";
-      contactButton.addEventListener("click", () => {
-        addMessage("문의 남기기", "user");
-        showContactForm();
-      });
-      quickbar.appendChild(contactButton);
+    }
+
+    function isContactIntent(question) {
+      const query = normalize(question);
+      const contactTerms = [
+        "이메일", "메일", "문의", "문의하기", "문의남기기", "메일보내기",
+        "메시지보내기", "연락하기", "상담신청", "contact", "getintouch"
+      ];
+      return contactTerms.some((term) => query.includes(normalize(term)));
     }
 
     function ask(question) {
       const cleanQuestion = String(question || "").trim();
       if (!cleanQuestion) return;
       addMessage(cleanQuestion, "user");
+
+      // Direct contact phrases such as "이메일" open the inquiry form instead of a generic FAQ reply.
+      if (isContactIntent(cleanQuestion)) {
+        showContactForm();
+        return;
+      }
+
       const answer = findAnswer(cleanQuestion);
       if (answer) {
+        // FAQ answers stay concise; the dedicated email contact button is always visible below the chips.
         addMessage(answer.answer, "bot");
-        if (answer.id === "collab") {
-          addMessage("문의 내용을 이메일로 남기시겠어요? 아래 '문의 남기기'를 눌러주세요.", "bot");
-        } else {
-          addMessage("더 구체적인 답변이나 협업 문의가 필요하시면 '문의 남기기'를 이용해 주세요.", "bot");
-        }
       } else {
-        addMessage("질문을 확인했습니다. 현재 이 도우미는 연구소 소개와 주요 기술 주제에 대한 FAQ를 안내합니다. 개별 오류나 상세한 기술 질문은 문의 양식에 남겨주시면 확인 후 답변드리겠습니다.", "bot");
+        addMessage("아직 준비된 FAQ에서 답을 찾지 못했습니다.\n\n상세한 기술 질문이나 협업 제안은 아래 이메일 문의 버튼으로 보내주시면 확인 후 회신드리겠습니다.", "bot");
       }
     }
 
     function showWelcome() {
       messages.replaceChildren();
-      addMessage("안녕하세요! S급 로봇 연구소입니다. 🤖\n로봇 시뮬레이션, OpenUSD, Physical AI 관련 안내를 도와드릴게요. 궁금한 주제를 선택하거나 질문을 입력해 주세요.", "bot");
+      addMessage("안녕하세요. S급 로봇 연구소입니다. 🤖\n\n로봇 시뮬레이션과 Physical AI에 관한 기본 안내를 도와드립니다.\n아래 관심 분야를 선택하거나 궁금한 점을 편하게 입력해 주세요.", "bot");
       contactView.hidden = true;
       messages.hidden = false;
       composer.hidden = false;
+      tools.hidden = false;
       quickbar.hidden = false;
+      contactShortcut.hidden = false;
+      footnote.hidden = false;
       addQuickActions();
     }
 
@@ -251,7 +373,10 @@
     function showContactForm() {
       messages.hidden = true;
       composer.hidden = true;
+      tools.hidden = true;
       quickbar.hidden = true;
+      contactShortcut.hidden = true;
+      footnote.hidden = true;
       contactView.hidden = false;
       contactView.replaceChildren();
 
@@ -262,8 +387,11 @@
         contactView.hidden = true;
         messages.hidden = false;
         composer.hidden = false;
+        tools.hidden = false;
         quickbar.hidden = false;
-        questionInput.focus();
+        contactShortcut.hidden = false;
+        footnote.hidden = false;
+        // Return to the conversation without opening the mobile keyboard.
       });
       top.appendChild(back);
       contactView.appendChild(top);
@@ -327,6 +455,7 @@
 
       form.append(nameField, emailField, categoryWrap, messageField, consentLabel, honeypot, notice, submit);
       contactView.appendChild(form);
+      contactView.scrollTop = 0;
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -382,7 +511,8 @@
       launcher.setAttribute("aria-expanded", "true");
       launcher.classList.add("is-open");
       launcherLabel.classList.add("is-hidden");
-      questionInput.focus();
+      // Do not autofocus the composer: opening the assistant should not summon
+      // the mobile keyboard before the visitor has read the conversation.
     }
 
     function closePanel() {
@@ -391,6 +521,7 @@
       launcher.classList.remove("is-open");
     }
 
+    contactShortcutButton.addEventListener("click", showContactForm);
     launcher.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
     closeButton.addEventListener("click", closePanel);
     document.addEventListener("keydown", (event) => {
