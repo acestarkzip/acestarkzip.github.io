@@ -28,7 +28,10 @@ def inject(path: Path) -> bool:
         updated, count = re.subn(r"</head\s*>", SCRIPT_TAGS + "\n</head>", original, count=1, flags=re.I)
     if count != 1:
         raise RuntimeError(f"Could not find a safe insertion point in {path.relative_to(ROOT)}")
-    path.write_text(updated, encoding="utf-8", newline="")
+    # Path.write_text() does not accept ``newline`` on some Python versions.
+    # Use Path.open() for consistent UTF-8 output with newline translation disabled.
+    with path.open("w", encoding="utf-8", newline="") as file:
+        file.write(updated)
     return True
 
 
