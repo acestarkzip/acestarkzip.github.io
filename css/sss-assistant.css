@@ -951,3 +951,329 @@
     height: 30px;
   }
 }
+
+
+/* SSS Robotics Assistant v14 — natural conversation, panel transitions and browser Back handling. */
+.sss-assistant-panel.is-opening {
+  animation: sss-assistant-panel-open-v14 .28s cubic-bezier(.18,.82,.22,1) both !important;
+}
+.sss-assistant-panel.is-closing {
+  animation: sss-assistant-panel-close-v14 .2s cubic-bezier(.4,0,.8,.3) both !important;
+  pointer-events: none !important;
+}
+@keyframes sss-assistant-panel-open-v14 {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.965); filter: blur(3px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+@keyframes sss-assistant-panel-close-v14 {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translate3d(0, 12px, 0) scale(.975); filter: blur(2px); }
+}
+.sss-assistant-message-row.is-entering {
+  animation: sss-assistant-message-in-v14 .24s cubic-bezier(.2,.75,.2,1) both;
+}
+@keyframes sss-assistant-message-in-v14 {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sss-assistant-thinking-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 3px 0;
+  color: #a5b69d;
+}
+.sss-assistant-thinking-indicator::before {
+  content: "답변을 정리하고 있어요";
+  margin-right: 4px;
+  font-size: .92em;
+  letter-spacing: -.02em;
+}
+.sss-assistant-thinking-indicator i {
+  width: 5px;
+  height: 5px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #9be33b;
+  opacity: .35;
+  animation: sss-assistant-thinking-dot-v14 1s ease-in-out infinite;
+}
+.sss-assistant-thinking-indicator i:nth-child(2) { animation-delay: .14s; }
+.sss-assistant-thinking-indicator i:nth-child(3) { animation-delay: .28s; }
+@keyframes sss-assistant-thinking-dot-v14 {
+  0%, 60%, 100% { transform: translateY(0); opacity: .32; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.sss-assistant-message-row.is-thinking .sss-assistant-bubble {
+  min-height: 46px;
+  padding-block: 12px;
+}
+.sss-assistant-root.is-closing .sss-assistant-launcher {
+  pointer-events: none;
+}
+.sss-assistant-composer input,
+.sss-assistant-contact-form input,
+.sss-assistant-contact-form textarea {
+  autocorrect: off;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sss-assistant-panel.is-opening,
+  .sss-assistant-panel.is-closing,
+  .sss-assistant-message-row.is-entering,
+  .sss-assistant-thinking-indicator i {
+    animation: none !important;
+  }
+  .sss-assistant-panel.is-opening,
+  .sss-assistant-panel.is-closing { transition: none !important; }
+}
+
+
+/* SSS Robotics Assistant v15 — restrained panel motion.
+   Use one transition system (not layered keyframe animations) so the panel
+   position is settled before it fades/slides into view. */
+.sss-assistant-panel {
+  animation: none !important;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 14px, 0);
+  transform-origin: bottom right;
+  transition:
+    opacity 220ms ease-out,
+    transform 280ms cubic-bezier(.22, .72, .22, 1);
+  will-change: opacity, transform;
+}
+.sss-assistant-panel.is-opening {
+  animation: none !important;
+}
+.sss-assistant-panel.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+.sss-assistant-panel.is-closing {
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(0, 9px, 0);
+  pointer-events: none !important;
+}
+.sss-assistant-root.is-closing .sss-assistant-launcher {
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .sss-assistant-panel {
+    transform: translate3d(0, 12px, 0);
+    transform-origin: bottom center;
+    transition:
+      opacity 200ms ease-out,
+      transform 260ms cubic-bezier(.22, .72, .22, 1);
+  }
+  .sss-assistant-panel.is-visible { transform: translate3d(0, 0, 0); }
+  .sss-assistant-panel.is-closing { transform: translate3d(0, 8px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sss-assistant-panel,
+  .sss-assistant-panel.is-visible,
+  .sss-assistant-panel.is-closing {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* SSS Robotics Assistant v16 — hinged digital-document unfolding motion.
+   The panel begins as a folded sheet at its bottom edge and accelerates into
+   the fully open position. Closing follows the same path in reverse. */
+.sss-assistant-panel {
+  animation: none !important;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: 50% 100%;
+  transform: perspective(1150px) rotateX(-68deg) scaleY(.58) translate3d(0, 24px, 0);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    transform 780ms cubic-bezier(.62, .02, .88, .42),
+    opacity 610ms cubic-bezier(.62, .02, .88, .42),
+    visibility 0s linear 780ms;
+  will-change: transform, opacity;
+}
+.sss-assistant-panel.is-opening {
+  animation: none !important;
+  visibility: visible;
+  opacity: .04;
+  transform: perspective(1150px) rotateX(-68deg) scaleY(.58) translate3d(0, 24px, 0);
+  pointer-events: none;
+}
+.sss-assistant-panel.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: perspective(1150px) rotateX(0deg) scaleY(1) translate3d(0, 0, 0);
+  pointer-events: auto;
+  transition:
+    transform 780ms cubic-bezier(.62, .02, .88, .42),
+    opacity 610ms cubic-bezier(.62, .02, .88, .42),
+    visibility 0s;
+}
+.sss-assistant-panel.is-closing {
+  visibility: visible;
+  opacity: 0;
+  transform: perspective(1150px) rotateX(-68deg) scaleY(.58) translate3d(0, 24px, 0);
+  pointer-events: none !important;
+  transition:
+    transform 780ms cubic-bezier(.62, .02, .88, .42),
+    opacity 610ms cubic-bezier(.62, .02, .88, .42),
+    visibility 0s linear 780ms;
+}
+@media (max-width: 600px) {
+  .sss-assistant-panel,
+  .sss-assistant-panel.is-opening,
+  .sss-assistant-panel.is-visible,
+  .sss-assistant-panel.is-closing {
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+  }
+  .sss-assistant-panel {
+    transform: perspective(950px) rotateX(-64deg) scaleY(.62) translate3d(0, 19px, 0);
+    transition:
+      transform 720ms cubic-bezier(.62, .02, .88, .42),
+      opacity 560ms cubic-bezier(.62, .02, .88, .42),
+      visibility 0s linear 720ms;
+  }
+  .sss-assistant-panel.is-opening {
+    transform: perspective(950px) rotateX(-64deg) scaleY(.62) translate3d(0, 19px, 0);
+  }
+  .sss-assistant-panel.is-visible {
+    transform: perspective(950px) rotateX(0deg) scaleY(1) translate3d(0, 0, 0);
+    transition:
+      transform 720ms cubic-bezier(.62, .02, .88, .42),
+      opacity 560ms cubic-bezier(.62, .02, .88, .42),
+      visibility 0s;
+  }
+  .sss-assistant-panel.is-closing {
+    transform: perspective(950px) rotateX(-64deg) scaleY(.62) translate3d(0, 19px, 0);
+    transition:
+      transform 720ms cubic-bezier(.62, .02, .88, .42),
+      opacity 560ms cubic-bezier(.62, .02, .88, .42),
+      visibility 0s linear 720ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sss-assistant-panel,
+  .sss-assistant-panel.is-opening,
+  .sss-assistant-panel.is-visible,
+  .sss-assistant-panel.is-closing {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1;
+  }
+  .sss-assistant-panel:not(.is-visible):not(.is-opening) { visibility: hidden; }
+}
+
+
+/* SSS Robotics Assistant v17 — snappy, modern panel motion and idle invitation.
+   Replaces the slow 3D fold with a concise fade/scale/slide transition. */
+.sss-assistant-panel,
+.sss-assistant-panel.is-opening,
+.sss-assistant-panel.is-visible,
+.sss-assistant-panel.is-closing {
+  animation: none !important;
+  transform-origin: bottom right;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  will-change: opacity, transform, filter;
+  transition:
+    opacity 210ms ease-out,
+    transform 260ms cubic-bezier(.16, 1, .3, 1),
+    filter 210ms ease-out,
+    visibility 0s linear 260ms;
+}
+.sss-assistant-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 16px, 0) scale(.965);
+  filter: blur(4px);
+  pointer-events: none;
+}
+.sss-assistant-panel.is-opening {
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(0, 16px, 0) scale(.965);
+  filter: blur(4px);
+  pointer-events: none;
+  transition: none !important;
+}
+.sss-assistant-panel.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+  pointer-events: auto;
+  transition:
+    opacity 210ms ease-out,
+    transform 260ms cubic-bezier(.16, 1, .3, 1),
+    filter 210ms ease-out,
+    visibility 0s;
+}
+.sss-assistant-panel.is-closing {
+  opacity: 0;
+  visibility: visible;
+  transform: translate3d(0, 10px, 0) scale(.975);
+  filter: blur(2px);
+  pointer-events: none !important;
+  transition:
+    opacity 170ms cubic-bezier(.4, 0, 1, 1),
+    transform 220ms cubic-bezier(.4, 0, 1, 1),
+    filter 170ms ease-in,
+    visibility 0s linear 230ms;
+}
+.sss-assistant-root.is-closing .sss-assistant-launcher {
+  pointer-events: none;
+}
+.sss-assistant-launcher-label {
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(.2, .8, .2, 1),
+    visibility 0s linear;
+}
+.sss-assistant-launcher-label.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(8px, 0, 0) scale(.97);
+}
+@media (max-width: 600px) {
+  .sss-assistant-panel,
+  .sss-assistant-panel.is-opening,
+  .sss-assistant-panel.is-visible,
+  .sss-assistant-panel.is-closing {
+    transform-origin: 50% 100%;
+  }
+  .sss-assistant-panel {
+    transform: translate3d(0, 14px, 0) scale(.975);
+  }
+  .sss-assistant-panel.is-opening {
+    transform: translate3d(0, 14px, 0) scale(.975);
+  }
+  .sss-assistant-panel.is-visible {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .sss-assistant-panel.is-closing {
+    transform: translate3d(0, 9px, 0) scale(.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sss-assistant-panel,
+  .sss-assistant-panel.is-opening,
+  .sss-assistant-panel.is-visible,
+  .sss-assistant-panel.is-closing,
+  .sss-assistant-launcher-label,
+  .sss-assistant-launcher-label.is-hidden {
+    transition: none !important;
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

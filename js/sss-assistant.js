@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v13";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v17";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -214,6 +214,9 @@
     const composer = panel.querySelector(".sss-assistant-composer");
     const footnote = panel.querySelector(".sss-assistant-footnote");
     const questionInput = panel.querySelector("#sss-assistant-question");
+    questionInput.setAttribute("inputmode", "text");
+    questionInput.setAttribute("data-1p-ignore", "true");
+    questionInput.setAttribute("data-lpignore", "true");
 
     // v13: Keep the assistant's composer above the on-screen keyboard.
     // iOS Safari may report the VisualViewport resize only after the keyboard
@@ -237,6 +240,15 @@
     let lastViewportSignature = "";
     let stableViewportSamples = 0;
     let focusedCorrectionFrame = 0;
+    let panelCloseTimer = null;
+    let assistantHistoryEntry = false;
+    let ignoreAssistantPopstate = false;
+    let assistantScrollSnapshot = null;
+    let previousScrollRestoration = null;
+    let scrollRestoreTimer = null;
+    let scrollRestoreToken = 0;
+    let launcherHintTimer = null;
+    let pendingTypingTimers = new Set();
 
     function getVisibleViewport() {
       const vv = visualViewport;
@@ -301,12 +313,17 @@
       if (contactView.contains(target)) {
         const rect = target.getBoundingClientRect();
         const topLimit = visible.top + 72;
-        const bottomLimit = visible.bottom - 18;
+        const bottomLimit = visible.bottom - 28;
         if (rect.bottom > bottomLimit) {
           contactView.scrollTop += rect.bottom - bottomLimit;
         } else if (rect.top < topLimit) {
           contactView.scrollTop -= topLimit - rect.top;
         }
+      } else if (target === questionInput) {
+        // Reserve the lower edge for the keyboard's predictive/autocomplete
+        // toolbar and keep the newest transcript item visible above composer.
+        messages.scrollTop = messages.scrollHeight;
+        composer.style.scrollMarginBottom = "52px";
       }
 
       // The browser's predictive/autofill strip may settle a little later than
@@ -330,7 +347,7 @@
       lastViewportSignature = "";
       stableViewportSamples = 0;
       const startedAt = Date.now();
-      const maxWatchDuration = 6000;
+      const maxWatchDuration = 8000;
 
       const poll = () => {
         const visible = updateKeyboardLayout();
@@ -348,7 +365,7 @@
         const elapsed = Date.now() - startedAt;
         // Poll for at least 2.2 seconds to cover delayed iOS Safari viewport
         // updates; stop earlier only after a stable final geometry is observed.
-        const stableLongEnough = elapsed >= 2200 && stableViewportSamples >= 8;
+        const stableLongEnough = elapsed >= 3200 && stableViewportSamples >= 18;
         const reachedLimit = elapsed >= maxWatchDuration;
         if (activeTextField && !stableLongEnough && !reachedLimit) {
           keyboardPollTimer = window.setTimeout(poll, 80);
@@ -371,6 +388,15 @@
       window.clearTimeout(blurSettleTimer);
       updateKeyboardLayout();
       startKeyboardViewportWatch();
+      // iOS may update the predictive-text row after its first viewport event.
+      // Re-measure at several points during the keyboard's settle animation.
+      [260, 560, 980, 1500, 2200].forEach((delay) => {
+        window.setTimeout(() => {
+          if (!activeTextField || !panel.contains(document.activeElement)) return;
+          updateKeyboardLayout();
+          keepFocusedFieldVisible();
+        }, delay);
+      });
     });
 
     panel.addEventListener("focusout", (event) => {
@@ -434,7 +460,7 @@
     }
 
     function addMessage(text, who) {
-      const row = createElement("div", `sss-assistant-message-row is-${who}`);
+      const row = createElement("div", `sss-assistant-message-row is-${who} is-entering`);
       if (who === "bot") {
         const avatar = createElement("div", "sss-assistant-mini-logo");
         const image = document.createElement("img");
@@ -454,6 +480,43 @@
       return row;
     }
 
+    function addThinkingMessage() {
+      const row = addMessage("", "bot");
+      row.classList.add("is-thinking");
+      const body = row.querySelector(".sss-assistant-message-text");
+      const indicator = createElement("span", "sss-assistant-thinking-indicator");
+      indicator.setAttribute("role", "status");
+      indicator.setAttribute("aria-label", "답변을 준비하고 있습니다");
+      indicator.innerHTML = '<i></i><i></i><i></i>';
+      body.appendChild(indicator);
+      scrollMessages();
+      return row;
+    }
+
+    function resolveThinkingMessage(row, text) {
+      if (!row || !row.isConnected) return row;
+      const body = row.querySelector(".sss-assistant-message-text");
+      if (!body) return row;
+      body.replaceChildren();
+      renderMessageBody(body, text);
+      row.classList.remove("is-thinking");
+      scrollMessages();
+      return row;
+    }
+
+    function respondWithThinking(question, answer, afterResolve) {
+      addMessage(question, "user");
+      const thinkingRow = addThinkingMessage();
+      const delay = 520 + Math.floor(Math.random() * 260);
+      const timer = window.setTimeout(() => {
+        pendingTypingTimers.delete(timer);
+        const answerRow = resolveThinkingMessage(thinkingRow, answer);
+        if (typeof afterResolve === "function") afterResolve(answerRow);
+      }, delay);
+      pendingTypingTimers.add(timer);
+      return thinkingRow;
+    }
+
     function appendMessageLink(row, label, href, external = false) {
       const body = row.querySelector(".sss-assistant-message-text");
       const link = createElement("a", "sss-assistant-inline-link", label);
@@ -467,8 +530,8 @@
       return link;
     }
 
-    function addSocialLinks() {
-      const row = addMessage("S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.", "bot");
+    function addSocialLinks(existingRow = null) {
+      const row = existingRow || addMessage("S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.", "bot");
       const body = row.querySelector(".sss-assistant-message-text");
       const list = createElement("div", "sss-assistant-social-links");
       const channels = [
@@ -500,25 +563,31 @@
         const button = createElement("button", "sss-assistant-chip", label);
         button.type = "button";
         button.addEventListener("click", () => {
-          addMessage(label, "user");
+          button.disabled = true;
+          window.setTimeout(() => { button.disabled = false; }, 900);
+
           if (label === "BLOG INTRO") {
-            const row = addMessage(
+            respondWithThinking(
+              label,
               "S급 로봇 연구소 블로그는 로봇 시뮬레이션과 Physical AI를 공부하고 실험한 과정을 모아두는 기술 기록 공간입니다.\n\n주요 콘텐츠\n• NVIDIA Isaac Sim · Isaac Lab\n• OpenUSD와 3D 데이터\n• ROS 2, 로봇 제어, Sim-to-Real\n\n실습 노트와 프로젝트 기록을 꾸준히 업데이트합니다.",
-              "bot"
+              (row) => appendMessageLink(row, "블로그 둘러보기 ↗", "/blog.html")
             );
-            appendMessageLink(row, "블로그 둘러보기 ↗", "/blog.html");
             return;
           }
           if (label === "BLOG PURPOSE") {
-            const row = addMessage(
+            respondWithThinking(
+              label,
               "배운 기술을 단순히 정리하는 데서 멈추지 않고, 직접 환경을 구성하고 실험하며 이해하는 것이 블로그의 목적입니다.\n\n기록하는 이유\n• 학습과 실습 과정을 다시 재현할 수 있도록 남기기\n• 시뮬레이션과 실제 로봇의 연결 과정을 탐구하기\n• 시행착오와 해결 방법을 공유해 함께 성장하기\n\n로봇과 인간이 공존할 미래를 준비하는 것이 SSS Robotics의 방향입니다.",
-              "bot"
+              (row) => appendMessageLink(row, "학습 기록 확인하기 ↗", "/blog.html")
             );
-            appendMessageLink(row, "학습 기록 확인하기 ↗", "/blog.html");
             return;
           }
           if (label === "SOCIAL CHANNELS") {
-            addSocialLinks();
+            respondWithThinking(
+              label,
+              "S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.",
+              (row) => addSocialLinks(row)
+            );
           }
         });
         quickbar.appendChild(button);
@@ -537,21 +606,18 @@
     function ask(question) {
       const cleanQuestion = String(question || "").trim();
       if (!cleanQuestion) return;
-      addMessage(cleanQuestion, "user");
 
-      // Direct contact phrases such as "이메일" open the inquiry form instead of a generic FAQ reply.
       if (isContactIntent(cleanQuestion)) {
+        addMessage(cleanQuestion, "user");
         showContactForm();
         return;
       }
 
       const answer = findAnswer(cleanQuestion);
-      if (answer) {
-        // FAQ answers stay concise; the dedicated email contact button is always visible below the chips.
-        addMessage(answer.answer, "bot");
-      } else {
-        addMessage("아직 준비된 FAQ에서 답을 찾지 못했습니다.\n\n상세한 기술 질문이나 협업 제안은 아래 이메일 문의 버튼으로 보내주시면 확인 후 회신드리겠습니다.", "bot");
-      }
+      const response = answer
+        ? answer.answer
+        : "아직 준비된 FAQ에서 답을 찾지 못했습니다.\n\n상세한 기술 질문이나 협업 제안은 아래 이메일 문의 버튼으로 보내주시면 확인 후 회신드리겠습니다.";
+      respondWithThinking(cleanQuestion, response);
     }
 
     function showWelcome() {
@@ -573,6 +639,12 @@
       const input = inputType === "textarea" ? document.createElement("textarea") : document.createElement("input");
       input.name = inputName;
       input.placeholder = placeholder || "";
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("autocorrect", "off");
+      input.setAttribute("autocapitalize", "none");
+      input.setAttribute("spellcheck", "false");
+      input.setAttribute("data-1p-ignore", "true");
+      input.setAttribute("data-lpignore", "true");
       if (inputType !== "textarea") input.type = inputType;
       if (required) input.required = true;
       if (inputType === "textarea") {
@@ -624,6 +696,7 @@
       const category = document.createElement("select");
       category.name = "category";
       category.required = true;
+      category.setAttribute("autocomplete", "off");
       [
         ["", "문의 유형을 선택해 주세요"],
         ["기술 질문", "기술 질문"],
@@ -722,18 +795,124 @@
       });
     }
 
-    function openPanel() {
-      panel.hidden = false;
-      updateKeyboardLayout();
-      launcher.setAttribute("aria-expanded", "true");
-      launcher.classList.add("is-open");
-      root.classList.add("is-open");
+    const LAUNCHER_HINT_IDLE_MS = 3000;
+
+    function hideLauncherHint() {
+      window.clearTimeout(launcherHintTimer);
       launcherLabel.classList.add("is-hidden");
-      // Do not autofocus the composer: opening the assistant should not summon
-      // the mobile keyboard before the visitor has read the conversation.
     }
 
-    function closePanel() {
+    function scheduleLauncherHint() {
+      window.clearTimeout(launcherHintTimer);
+      launcherLabel.classList.add("is-hidden");
+      if (!panel.hidden || document.hidden) return;
+      launcherHintTimer = window.setTimeout(() => {
+        if (panel.hidden && !document.hidden && !root.classList.contains("is-open")) {
+          launcherLabel.classList.remove("is-hidden");
+        }
+      }, LAUNCHER_HINT_IDLE_MS);
+    }
+
+    function handlePageActivity() {
+      if (panel.hidden) scheduleLauncherHint();
+      else hideLauncherHint();
+    }
+
+    function captureAssistantPagePosition() {
+      window.clearTimeout(scrollRestoreTimer);
+      scrollRestoreTimer = null;
+      scrollRestoreToken += 1;
+      // Preserve the original browser setting if the panel is reopened before
+      // a previous close has completed its deferred scroll restoration.
+      if (!assistantScrollSnapshot) {
+        previousScrollRestoration = "scrollRestoration" in history ? history.scrollRestoration : null;
+      }
+      assistantScrollSnapshot = { x: window.scrollX || 0, y: window.scrollY || 0 };
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    }
+
+    function restoreAssistantPagePosition() {
+      if (!assistantScrollSnapshot) return;
+      const snapshot = { ...assistantScrollSnapshot };
+      const token = ++scrollRestoreToken;
+      const restore = () => window.scrollTo(snapshot.x, snapshot.y);
+      window.requestAnimationFrame(() => {
+        if (token !== scrollRestoreToken) return;
+        restore();
+        window.requestAnimationFrame(() => {
+          if (token === scrollRestoreToken) restore();
+        });
+      });
+      window.clearTimeout(scrollRestoreTimer);
+      scrollRestoreTimer = window.setTimeout(() => {
+        if (token !== scrollRestoreToken) return;
+        restore();
+        if (previousScrollRestoration && "scrollRestoration" in history) {
+          history.scrollRestoration = previousScrollRestoration;
+        }
+        assistantScrollSnapshot = null;
+        previousScrollRestoration = null;
+        scrollRestoreTimer = null;
+      }, 360);
+    }
+
+    function pushAssistantHistoryEntry() {
+      if (assistantHistoryEntry) return;
+      try {
+        captureAssistantPagePosition();
+        const currentState = history.state && typeof history.state === "object" ? history.state : {};
+        history.pushState({ ...currentState, __sssAssistantPanelOpen: true }, "", window.location.href);
+        assistantHistoryEntry = true;
+      } catch (error) {
+        // History interception is optional; restore the browser setting if it fails.
+        assistantHistoryEntry = false;
+        restoreAssistantPagePosition();
+      }
+    }
+
+    function finishPanelClose() {
+      window.clearTimeout(panelCloseTimer);
+      panel.hidden = true;
+      panel.classList.remove("is-closing", "is-opening", "is-visible");
+      root.classList.remove("is-open", "is-closing");
+      launcher.setAttribute("aria-expanded", "false");
+      launcher.classList.remove("is-open");
+      restoreAssistantPagePosition();
+      scheduleLauncherHint();
+    }
+
+    function openPanel() {
+      window.clearTimeout(panelCloseTimer);
+      if (!panel.hidden && !panel.classList.contains("is-closing")) return;
+
+      // Establish the final open geometry while the panel is still visually
+      // hidden. This prevents the panel from jumping as its height/bottom and
+      // the launcher size change at the same time as the entrance motion.
+      panel.hidden = false;
+      panel.classList.remove("is-closing", "is-opening", "is-visible");
+      root.classList.remove("is-closing");
+      root.classList.add("is-open");
+      launcher.setAttribute("aria-expanded", "true");
+      launcher.classList.add("is-open");
+      hideLauncherHint();
+      updateKeyboardLayout();
+      pushAssistantHistoryEntry();
+
+      // v17: Paint the compact entrance state first, then transition to the
+      // settled panel on the next frame for a crisp, single-pass motion.
+      panel.classList.add("is-opening");
+      void panel.offsetHeight;
+      window.requestAnimationFrame(() => {
+        if (!panel.hidden && !panel.classList.contains("is-closing")) {
+          panel.classList.remove("is-opening");
+          panel.classList.add("is-visible");
+        }
+      });
+      // No autofocus: the mobile keyboard stays closed until the visitor taps.
+    }
+
+    function closePanel(options = {}) {
+      if (panel.hidden || panel.classList.contains("is-closing")) return;
       if (panel.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
       }
@@ -744,11 +923,51 @@
       root.style.setProperty("--sss-assistant-visible-height", `${window.innerHeight}px`);
       window.clearTimeout(keyboardPollTimer);
       window.clearTimeout(blurSettleTimer);
-      panel.hidden = true;
-      launcher.setAttribute("aria-expanded", "false");
-      launcher.classList.remove("is-open");
-      root.classList.remove("is-open");
+      if (assistantHistoryEntry && !options.fromPopState) {
+        assistantHistoryEntry = false;
+        ignoreAssistantPopstate = true;
+        // Remove only the temporary same-page history entry added when opening.
+        history.back();
+        window.setTimeout(() => { ignoreAssistantPopstate = false; }, 1200);
+      }
+
+      // v17: Keep the panel mounted until the compact exit transition completes.
+      panel.classList.remove("is-opening", "is-visible");
+      panel.classList.add("is-closing");
+      root.classList.add("is-closing");
+      window.clearTimeout(panelCloseTimer);
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      panelCloseTimer = window.setTimeout(finishPanelClose, reduceMotion ? 40 : 310);
     }
+
+    panel.addEventListener("transitionend", (event) => {
+      if (event.target === panel && event.propertyName === "transform" && panel.classList.contains("is-closing")) {
+        finishPanelClose();
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      if (ignoreAssistantPopstate) {
+        ignoreAssistantPopstate = false;
+        return;
+      }
+      if (assistantHistoryEntry && !panel.hidden) {
+        assistantHistoryEntry = false;
+        // Browsers may try to restore the previous entry's saved scroll after
+        // popstate. Keep manual restoration active and pin the page to the
+        // position captured immediately before the assistant was opened.
+        restoreAssistantPagePosition();
+        closePanel({ fromPopState: true });
+      }
+    });
+
+    ["scroll", "wheel", "touchstart", "pointerdown", "keydown"].forEach((eventName) => {
+      window.addEventListener(eventName, handlePageActivity, { passive: eventName !== "keydown", capture: true });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hideLauncherHint();
+      else if (panel.hidden) scheduleLauncherHint();
+    });
 
     contactShortcutButton.addEventListener("click", showContactForm);
     launcher.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
