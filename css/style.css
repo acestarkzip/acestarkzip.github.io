@@ -1939,3 +1939,41 @@ button, input { font: inherit; }
     line-height: 1.65;
   }
 }
+
+
+/* SSS Robotics responsive visual proof refinement v1.2 */
+.visual-label.label-top { top: 29px; left: 29px; }
+.visual-label.label-bottom { right: 29px; bottom: 54px; }
+.visual-coordinates {
+  position: absolute; z-index: 6; right: 28px; bottom: 23px; left: 28px;
+  display: flex; justify-content: space-between; gap: 12px;
+  padding-top: 10px; border-top: 1px solid rgba(166,190,160,.18);
+  color: rgba(181,207,170,.62); font: 8px/1.4 var(--mono); letter-spacing: .08em;
+}
+.visual-coordinates span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.visual-coordinates strong { color: rgba(220,235,211,.88); font-weight: 500; }
+.visual-coordinate { display: none; }
+
+/* Dedicated terminal/control glyph for domain 04. */
+.icon-control { width: 46px; height: 46px; border: 1px solid rgba(118,185,0,.75); border-radius: 4px; }
+.icon-control::before { position: absolute; top: 7px; right: 7px; left: 7px; height: 1px; content: ""; background: rgba(118,185,0,.55); }
+.icon-control::after { position: absolute; top: 15px; left: 9px; width: 6px; height: 6px; content: ""; border-right: 1px solid var(--green-bright); border-bottom: 1px solid var(--green-bright); transform: rotate(-45deg); }
+.icon-control span { position: absolute; left: 20px; width: 16px; height: 1px; background: rgba(154,230,0,.75); }
+.icon-control span:nth-child(1) { top: 18px; }
+.icon-control span:nth-child(2) { top: 26px; left: 9px; width: 26px; opacity: .7; }
+.icon-control span:nth-child(3) { top: 34px; left: 9px; width: 18px; opacity: .5; }
+.icon-control i { position: absolute; right: 8px; bottom: 7px; width: 4px; height: 4px; background: var(--green-bright); box-shadow: 0 0 8px rgba(154,230,0,.7); }
+
+/* Repository photo is a temporary visual asset; swap src when real proof is ready. */
+.project-card-visual-image { background: #090e0a; }
+.project-card-visual-image::after { position: absolute; inset: 0; z-index: 1; content: ""; background: linear-gradient(180deg, rgba(4,8,5,.03) 35%, rgba(4,8,5,.54) 100%); pointer-events: none; }
+.project-card-visual-image img { display: block; width: 100%; height: 100%; min-height: inherit; object-fit: cover; object-position: center; filter: saturate(.82) contrast(1.04); }
+.project-card-visual-image .project-visual-code { z-index: 2; right: 12px; bottom: 10px; padding: 5px 7px; border: 1px solid rgba(154,230,0,.24); background: rgba(5,10,6,.72); color: #d8e8ce; font-size: 7px; }
+@media (max-width: 680px) {
+  .visual-label.label-bottom { right: 22px; bottom: 62px; }
+  .visual-label.label-top { top: 23px; left: 23px; }
+  .visual-coordinates { right: 22px; bottom: 19px; left: 22px; gap: 8px; font-size: 7px; }
+  .visual-coordinates span { gap: 5px; }
+  .project-card-visual-image { height: 145px; min-height: 0; }
+}
+@media (max-width: 360px) { .visual-coordinates { right: 17px; left: 17px; font-size: 6px; } .visual-label.label-bottom { right: 17px; } }
