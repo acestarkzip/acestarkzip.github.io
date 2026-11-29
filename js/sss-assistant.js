@@ -61,7 +61,7 @@
 
   const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v17";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v21";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -70,6 +70,51 @@
     link.rel = "stylesheet";
     link.href = CSS_HREF;
     document.head.appendChild(link);
+  }
+
+  // Hide the launcher invitation synchronously before the asynchronously loaded
+  // stylesheet can paint. This prevents a one-frame flash on the first visit.
+  function addLauncherHintCriticalStyles() {
+    const criticalStyleId = "sss-assistant-hint-critical-style";
+    if (document.getElementById(criticalStyleId)) return;
+    const style = document.createElement("style");
+    style.id = criticalStyleId;
+    style.textContent = `
+      #${ROOT_ID} .sss-assistant-launcher-label {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translate3d(16px, 7px, 0) scale(.955) !important;
+        transform-origin: right center;
+        pointer-events: none !important;
+        transition: opacity 1500ms cubic-bezier(.16, 1, .3, 1),
+                    transform 1650ms cubic-bezier(.16, 1, .3, 1),
+                    visibility 0s linear 0s !important;
+        will-change: opacity, transform;
+      }
+      #${ROOT_ID} .sss-assistant-launcher-label:not(.is-hidden) {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translate3d(0, 0, 0) scale(1) !important;
+        transition: opacity 1650ms cubic-bezier(.16, 1, .3, 1),
+                    transform 1750ms cubic-bezier(.16, 1, .3, 1),
+                    visibility 0s linear 0s !important;
+      }
+      #${ROOT_ID} .sss-assistant-launcher-label.is-hidden {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translate3d(12px, 5px, 0) scale(.97) !important;
+        transition: opacity 1100ms cubic-bezier(.4, 0, .2, 1),
+                    transform 1200ms cubic-bezier(.4, 0, .2, 1),
+                    visibility 0s linear 1250ms !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #${ROOT_ID} .sss-assistant-launcher-label,
+        #${ROOT_ID} .sss-assistant-launcher-label.is-hidden {
+          transition: none !important; transform: none !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
   }
 
   function normalize(value) {
@@ -152,6 +197,7 @@
   function boot() {
     if (!document.body || document.getElementById(ROOT_ID)) return;
     addStylesheet();
+    addLauncherHintCriticalStyles();
 
     const root = createElement("div", "sss-assistant-root");
     root.id = ROOT_ID;
@@ -163,7 +209,7 @@
     launcher.setAttribute("aria-controls", "sss-assistant-panel");
     launcher.innerHTML = '<span class="sss-assistant-launcher-halo" aria-hidden="true"></span><img src="/images/sss-robotics-logo.png" alt="" class="sss-assistant-launcher-logo"><span class="sss-assistant-launcher-dot" aria-hidden="true"></span>';
 
-    const launcherLabel = createElement("span", "sss-assistant-launcher-label", "궁금한 점이 있나요?");
+    const launcherLabel = createElement("span", "sss-assistant-launcher-label is-hidden", "궁금한 점이 있나요?");
     launcherLabel.setAttribute("aria-hidden", "true");
 
     const panel = createElement("section", "sss-assistant-panel");
@@ -215,6 +261,12 @@
     const footnote = panel.querySelector(".sss-assistant-footnote");
     const questionInput = panel.querySelector("#sss-assistant-question");
     questionInput.setAttribute("inputmode", "text");
+    questionInput.setAttribute("autocomplete", "off");
+    questionInput.setAttribute("autocorrect", "off");
+    questionInput.setAttribute("autocapitalize", "off");
+    questionInput.setAttribute("spellcheck", "false");
+    questionInput.setAttribute("enterkeyhint", "send");
+    questionInput.setAttribute("data-form-type", "other");
     questionInput.setAttribute("data-1p-ignore", "true");
     questionInput.setAttribute("data-lpignore", "true");
 
@@ -242,7 +294,9 @@
     let focusedCorrectionFrame = 0;
     let panelCloseTimer = null;
     let assistantHistoryEntry = false;
-    let ignoreAssistantPopstate = false;
+    let assistantContactHistoryEntry = false;
+    let ignoredPopstateEvents = 0;
+    let pendingResetConversation = false;
     let assistantScrollSnapshot = null;
     let previousScrollRestoration = null;
     let scrollRestoreTimer = null;
@@ -261,10 +315,18 @@
     }
 
     function writeViewportVariables(visible) {
-      root.style.setProperty("--sss-assistant-visible-height", `${visible.height}px`);
+      // Keep a dedicated safety band above iOS/Android predictive-text rows.
+      // On the first focus, some browsers finish laying out the accessory row
+      // after the initial VisualViewport resize; reserving space prevents the
+      // composer from sitting directly against that moving edge.
+      const keyboardReserve = activeTextField && mobileViewportQuery.matches ? 48 : 0;
+      const panelHeight = Math.max(190, visible.height - keyboardReserve);
+      const panelBottom = visible.top + panelHeight;
+      root.style.setProperty("--sss-assistant-visible-height", `${panelHeight}px`);
       root.style.setProperty("--sss-assistant-visible-top", `${visible.top}px`);
       root.style.setProperty("--sss-assistant-visible-left", `${visible.left}px`);
-      root.style.setProperty("--sss-assistant-visible-bottom", `${visible.bottom}px`);
+      root.style.setProperty("--sss-assistant-visible-bottom", `${panelBottom}px`);
+      root.style.setProperty("--sss-assistant-keyboard-reserve", `${keyboardReserve}px`);
     }
 
     function isEditableField(element) {
@@ -287,6 +349,7 @@
         if (visible.height >= viewportReferenceHeight - 70) {
           keyboardOpen = false;
           root.classList.remove("is-keyboard-open");
+          root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
           viewportReferenceHeight = Math.max(window.innerHeight, visible.height);
         }
       } else if (mobileViewportQuery.matches) {
@@ -320,15 +383,26 @@
           contactView.scrollTop -= topLimit - rect.top;
         }
       } else if (target === questionInput) {
-        // Reserve the lower edge for the keyboard's predictive/autocomplete
-        // toolbar and keep the newest transcript item visible above composer.
+        // Keep the transcript at the newest message, then verify that the
+        // composer itself remains clear of the predictive/autocomplete row.
         messages.scrollTop = messages.scrollHeight;
-        composer.style.scrollMarginBottom = "52px";
+        composer.style.scrollMarginBottom = "64px";
+        const composerRect = composer.getBoundingClientRect();
+        const safeBottom = visible.bottom - 48;
+        if (composerRect.bottom > safeBottom) {
+          const extra = Math.min(96, composerRect.bottom - safeBottom + 12);
+          root.style.setProperty("--sss-assistant-keyboard-extra-reserve", `${extra}px`);
+        } else {
+          root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
+        }
       }
 
-      // The browser's predictive/autofill strip may settle a little later than
-      // the keyboard. Keep a fresh viewport measurement and the message history
-      // in the expected position after each geometry update.
+      // iOS may scroll the layout viewport on the first focus even though the
+      // assistant is fixed. Restore the page to the exact position captured
+      // when the panel opened; only the assistant's own transcript may scroll.
+      if (assistantScrollSnapshot && Math.abs((window.scrollY || 0) - assistantScrollSnapshot.y) > 2) {
+        window.scrollTo(assistantScrollSnapshot.x, assistantScrollSnapshot.y);
+      }
       writeViewportVariables(visible);
     }
 
@@ -347,7 +421,7 @@
       lastViewportSignature = "";
       stableViewportSamples = 0;
       const startedAt = Date.now();
-      const maxWatchDuration = 8000;
+      const maxWatchDuration = 10000;
 
       const poll = () => {
         const visible = updateKeyboardLayout();
@@ -365,10 +439,10 @@
         const elapsed = Date.now() - startedAt;
         // Poll for at least 2.2 seconds to cover delayed iOS Safari viewport
         // updates; stop earlier only after a stable final geometry is observed.
-        const stableLongEnough = elapsed >= 3200 && stableViewportSamples >= 18;
+        const stableLongEnough = elapsed >= 4200 && stableViewportSamples >= 24;
         const reachedLimit = elapsed >= maxWatchDuration;
         if (activeTextField && !stableLongEnough && !reachedLimit) {
-          keyboardPollTimer = window.setTimeout(poll, 80);
+          keyboardPollTimer = window.setTimeout(poll, 60);
         }
       };
       poll();
@@ -385,12 +459,13 @@
         );
       }
       activeTextField = true;
+      root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
       window.clearTimeout(blurSettleTimer);
       updateKeyboardLayout();
       startKeyboardViewportWatch();
       // iOS may update the predictive-text row after its first viewport event.
       // Re-measure at several points during the keyboard's settle animation.
-      [260, 560, 980, 1500, 2200].forEach((delay) => {
+      [80, 180, 320, 520, 800, 1150, 1600, 2200, 3000, 4200, 5600].forEach((delay) => {
         window.setTimeout(() => {
           if (!activeTextField || !panel.contains(document.activeElement)) return;
           updateKeyboardLayout();
@@ -435,6 +510,15 @@
       }
     }
     window.addEventListener("resize", queueFocusedFieldCorrection, { passive: true });
+    window.addEventListener("scroll", queueFocusedFieldCorrection, { passive: true, capture: true });
+    panel.addEventListener("input", (event) => {
+      if (!isEditableField(event.target)) return;
+      queueFocusedFieldCorrection();
+      window.setTimeout(() => {
+        updateKeyboardLayout();
+        keepFocusedFieldVisible();
+      }, 90);
+    }, true);
     window.addEventListener("orientationchange", () => {
       window.setTimeout(() => {
         const visible = getVisibleViewport();
@@ -505,16 +589,24 @@
     }
 
     function respondWithThinking(question, answer, afterResolve) {
+      // Give the visitor's message a clear visual lead before the assistant
+      // reacts. The thinking bubble is a separate later event, not simultaneous.
       addMessage(question, "user");
-      const thinkingRow = addThinkingMessage();
-      const delay = 520 + Math.floor(Math.random() * 260);
-      const timer = window.setTimeout(() => {
-        pendingTypingTimers.delete(timer);
-        const answerRow = resolveThinkingMessage(thinkingRow, answer);
-        if (typeof afterResolve === "function") afterResolve(answerRow);
-      }, delay);
-      pendingTypingTimers.add(timer);
-      return thinkingRow;
+      let thinkingRow = null;
+      const reactionPause = 300 + Math.floor(Math.random() * 140);
+      const reactionTimer = window.setTimeout(() => {
+        pendingTypingTimers.delete(reactionTimer);
+        thinkingRow = addThinkingMessage();
+        const thinkingPause = 720 + Math.floor(Math.random() * 430);
+        const answerTimer = window.setTimeout(() => {
+          pendingTypingTimers.delete(answerTimer);
+          const answerRow = resolveThinkingMessage(thinkingRow, answer);
+          if (typeof afterResolve === "function") afterResolve(answerRow);
+        }, thinkingPause);
+        pendingTypingTimers.add(answerTimer);
+      }, reactionPause);
+      pendingTypingTimers.add(reactionTimer);
+      return null;
     }
 
     function appendMessageLink(row, label, href, external = false) {
@@ -657,7 +749,53 @@
       return wrapper;
     }
 
-    function showContactForm() {
+    function showConversationView() {
+      if (isEditableField(document.activeElement) && panel.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      contactView.hidden = true;
+      messages.hidden = false;
+      composer.hidden = false;
+      tools.hidden = false;
+      quickbar.hidden = false;
+      contactShortcut.hidden = false;
+      footnote.hidden = false;
+      activeTextField = false;
+      keyboardOpen = false;
+      root.classList.remove("is-keyboard-open");
+      root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
+      updateKeyboardLayout();
+      scrollMessages();
+    }
+
+    function returnToConversation(options = {}) {
+      if (options.reset) pendingResetConversation = true;
+      if (assistantContactHistoryEntry && !options.fromPopState) {
+        history.back();
+        return;
+      }
+      assistantContactHistoryEntry = false;
+      if (pendingResetConversation) {
+        pendingResetConversation = false;
+        showWelcome();
+        return;
+      }
+      showConversationView();
+    }
+
+    function pushContactHistoryEntry() {
+      if (assistantContactHistoryEntry) return;
+      try {
+        const state = history.state && typeof history.state === "object" ? history.state : {};
+        history.pushState({ ...state, __sssAssistantPanelOpen: true, __sssAssistantContactOpen: true }, "", window.location.href);
+        assistantContactHistoryEntry = true;
+      } catch (error) {
+        assistantContactHistoryEntry = false;
+      }
+    }
+
+    function showContactForm(options = {}) {
+      if (!options.fromPopState) pushContactHistoryEntry();
       messages.hidden = true;
       composer.hidden = true;
       tools.hidden = true;
@@ -670,16 +808,7 @@
       const top = createElement("div", "sss-assistant-contact-top");
       const back = createElement("button", "sss-assistant-back", "← 대화로 돌아가기");
       back.type = "button";
-      back.addEventListener("click", () => {
-        contactView.hidden = true;
-        messages.hidden = false;
-        composer.hidden = false;
-        tools.hidden = false;
-        quickbar.hidden = false;
-        contactShortcut.hidden = false;
-        footnote.hidden = false;
-        // Return to the conversation without opening the mobile keyboard.
-      });
+      back.addEventListener("click", () => returnToConversation());
       top.appendChild(back);
       contactView.appendChild(top);
 
@@ -783,7 +912,7 @@
           success.appendChild(createElement("p", "", "문의해 주셔서 감사합니다. 확인 후 입력하신 이메일로 회신드리겠습니다."));
           const backToChat = createElement("button", "sss-assistant-submit", "대화로 돌아가기");
           backToChat.type = "button";
-          backToChat.addEventListener("click", () => showWelcome());
+          backToChat.addEventListener("click", () => returnToConversation({ reset: true }));
           success.appendChild(backToChat);
           form.appendChild(success);
         } catch (error) {
@@ -919,16 +1048,23 @@
       activeTextField = false;
       keyboardOpen = false;
       root.classList.remove("is-keyboard-open");
+      root.style.setProperty("--sss-assistant-keyboard-extra-reserve", "0px");
       root.style.setProperty("--sss-assistant-visible-top", "0px");
       root.style.setProperty("--sss-assistant-visible-height", `${window.innerHeight}px`);
       window.clearTimeout(keyboardPollTimer);
       window.clearTimeout(blurSettleTimer);
-      if (assistantHistoryEntry && !options.fromPopState) {
+      if (!options.fromPopState && (assistantHistoryEntry || assistantContactHistoryEntry)) {
+        const entriesToRemove = (assistantHistoryEntry ? 1 : 0) + (assistantContactHistoryEntry ? 1 : 0);
         assistantHistoryEntry = false;
-        ignoreAssistantPopstate = true;
-        // Remove only the temporary same-page history entry added when opening.
-        history.back();
-        window.setTimeout(() => { ignoreAssistantPopstate = false; }, 1200);
+        assistantContactHistoryEntry = false;
+        // If the inquiry view is open, remove both its nested entry and the
+        // assistant entry so the next Back action belongs to the page again.
+        if (entriesToRemove > 0) {
+          // history.go(-N) emits one popstate for the destination entry,
+          // even when it skips multiple same-page assistant entries.
+          ignoredPopstateEvents += 1;
+          history.go(-entriesToRemove);
+        }
       }
 
       // v17: Keep the panel mounted until the compact exit transition completes.
@@ -947,15 +1083,24 @@
     });
 
     window.addEventListener("popstate", () => {
-      if (ignoreAssistantPopstate) {
-        ignoreAssistantPopstate = false;
+      if (ignoredPopstateEvents > 0) {
+        ignoredPopstateEvents -= 1;
+        return;
+      }
+      if (assistantContactHistoryEntry && !panel.hidden) {
+        // First Back from the inquiry form returns to the existing conversation
+        // without closing the assistant or navigating away from the page.
+        assistantContactHistoryEntry = false;
+        if (pendingResetConversation) {
+          pendingResetConversation = false;
+          showWelcome();
+        } else {
+          showConversationView();
+        }
         return;
       }
       if (assistantHistoryEntry && !panel.hidden) {
         assistantHistoryEntry = false;
-        // Browsers may try to restore the previous entry's saved scroll after
-        // popstate. Keep manual restoration active and pin the page to the
-        // position captured immediately before the assistant was opened.
         restoreAssistantPagePosition();
         closePanel({ fromPopState: true });
       }
@@ -984,6 +1129,8 @@
     });
 
     showWelcome();
+    // Start with the invitation hidden, then reveal it after the initial idle delay.
+    scheduleLauncherHint();
   }
 
   if (document.readyState === "loading") {

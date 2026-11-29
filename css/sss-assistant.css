@@ -1277,3 +1277,125 @@
     transform: none !important;
   }
 }
+
+
+/* SSS Robotics Assistant v18 — first-focus keyboard safety, nested inquiry history and paced responses. */
+.sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+  height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - var(--sss-assistant-keyboard-extra-reserve, 0px))) !important;
+  max-height: none !important;
+}
+.sss-assistant-root.is-keyboard-open .sss-assistant-composer {
+  margin-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: 2px;
+}
+.sss-assistant-root.is-keyboard-open .sss-assistant-composer input {
+  min-width: 0;
+  font-size: 16px !important;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+.sss-assistant-root.is-keyboard-open .sss-assistant-messages {
+  scroll-padding-bottom: 24px;
+  padding-bottom: 14px;
+}
+.sss-assistant-root.is-keyboard-open .sss-assistant-contact-view {
+  scroll-padding-block: 92px 48px;
+}
+.sss-assistant-message-row.is-user.is-entering .sss-assistant-bubble {
+  animation-delay: 0ms;
+}
+.sss-assistant-message-row.is-thinking {
+  min-height: 42px;
+}
+.sss-assistant-thinking-indicator {
+  min-height: 24px;
+}
+@media (max-width: 700px) {
+  .sss-assistant-root.is-keyboard-open .sss-assistant-panel {
+    height: max(190px, calc(var(--sss-assistant-visible-height, 100dvh) - var(--sss-assistant-keyboard-extra-reserve, 0px))) !important;
+  }
+  .sss-assistant-root.is-keyboard-open .sss-assistant-composer {
+    margin-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* SSS Robotics Assistant v19 — softer launcher invitation bubble transitions.
+   Only the small prompt bubble changes; panel and chat animations remain untouched. */
+.sss-assistant-launcher-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: right center;
+  will-change: opacity, transform;
+  transition:
+    opacity 520ms cubic-bezier(.22, 1, .36, 1),
+    transform 560ms cubic-bezier(.22, 1, .36, 1),
+    visibility 0s linear 0s;
+}
+.sss-assistant-launcher-label.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(12px, 3px, 0) scale(.965);
+  pointer-events: none;
+  transition:
+    opacity 460ms cubic-bezier(.4, 0, .2, 1),
+    transform 500ms cubic-bezier(.4, 0, .2, 1),
+    visibility 0s linear 500ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sss-assistant-launcher-label,
+  .sss-assistant-launcher-label.is-hidden {
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+
+/* SSS Robotics Assistant v21 — no initial flash; slow, gentle prompt reveal on all screens. */
+.sss-assistant-launcher-label {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(16px, 7px, 0) scale(.955);
+  transform-origin: right center;
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition:
+    opacity 1650ms cubic-bezier(.16, 1, .3, 1),
+    transform 1750ms cubic-bezier(.16, 1, .3, 1),
+    visibility 0s linear 0s;
+}
+.sss-assistant-launcher-label.is-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translate3d(12px, 5px, 0) scale(.97) !important;
+  pointer-events: none !important;
+  transition:
+    opacity 1100ms cubic-bezier(.4, 0, .2, 1),
+    transform 1200ms cubic-bezier(.4, 0, .2, 1),
+    visibility 0s linear 1250ms !important;
+}
+.sss-assistant-launcher-label:not(.is-hidden) {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 1650ms cubic-bezier(.16, 1, .3, 1),
+    transform 1750ms cubic-bezier(.16, 1, .3, 1),
+    visibility 0s linear 0s;
+}
+@media (max-width: 600px) {
+  .sss-assistant-launcher-label { display: flex !important; }
+}
+@media (max-width: 380px) {
+  .sss-assistant-launcher-label { display: flex !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sss-assistant-launcher-label,
+  .sss-assistant-launcher-label.is-hidden {
+    transition: none !important;
+    transform: none !important;
+  }
+}
