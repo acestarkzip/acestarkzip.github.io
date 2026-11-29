@@ -19,7 +19,13 @@
       id: "about",
       label: "연구소 소개",
       keywords: ["연구소", "소개", "sss robotics", "sssrobotics", "무엇", "누구", "어떤 곳"],
-      answer: "S급 로봇 연구소는 로봇 시뮬레이션과 Physical AI를 탐구하고, 학습·실험·프로젝트 과정을 기록하는 기술 연구 공간입니다.\n\n주요 탐구 분야\n• NVIDIA Isaac Sim · Isaac Lab\n• OpenUSD · ROS 2\n• Physical AI · Sim-to-Real\n\n실습과 프로젝트 과정을 블로그에 기록합니다."
+      answer: "SSS ROBOTICS\nS급 로봇 연구소는 로봇 시뮬레이션과 Physical AI 기술을 연구하고, 실제 구현과 검증 과정을 축적하는 기술 아카이브입니다.\n\n주요 연구 분야\n• NVIDIA Isaac Sim · Isaac Lab 기반 시뮬레이션\n• OpenUSD 및 3D 데이터 파이프라인\n• ROS 2, 로봇 제어 및 Sim-to-Real 구현\n\n현장 중심의 기술 노트와 프로젝트 결과물을 꾸준히 공개합니다."
+    },
+    {
+      id: "purpose",
+      label: "운영 목적",
+      keywords: ["운영 목적", "목적", "기록하는 이유", "연구 방향", "운영 방향"],
+      answer: "SSS ROBOTICS\n이론을 정리하는 데서 멈추지 않고, 직접 환경을 설계하고 실험으로 검증해 재현 가능한 기술로 만드는 것이 목표입니다.\n\n기록하는 이유\n• 시뮬레이션부터 제어까지 재현 가능한 파이프라인 구축\n• 가상 환경과 실제 로봇을 잇는 Sim-to-Real 기술 검증\n• 실전 트러블슈팅과 해결 과정을 축적해 실질적인 기술 가이드 제공\n\n로봇과 인간이 공존할 미래를 기술로 앞당기는 것이 SSS Robotics의 방향입니다."
     },
     {
       id: "isaac",
@@ -59,9 +65,9 @@
     }
   ];
 
-  const QUICK_ACTIONS = ["BLOG INTRO", "BLOG PURPOSE", "SOCIAL CHANNELS"];
+  const QUICK_ACTIONS = ["연구소 소개", "운영 목적", "공식 채널"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v22";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v25";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -86,8 +92,8 @@
         transform: translate3d(16px, 7px, 0) scale(.955) !important;
         transform-origin: right center;
         pointer-events: none !important;
-        transition: opacity 1500ms cubic-bezier(.16, 1, .3, 1),
-                    transform 1650ms cubic-bezier(.16, 1, .3, 1),
+        transition: opacity 2800ms cubic-bezier(.4, 0, .2, 1) 120ms,
+                    transform 3100ms cubic-bezier(.4, 0, .2, 1) 80ms,
                     visibility 0s linear 0s !important;
         will-change: opacity, transform;
       }
@@ -95,8 +101,8 @@
         opacity: 1 !important;
         visibility: visible !important;
         transform: translate3d(0, 0, 0) scale(1) !important;
-        transition: opacity 1650ms cubic-bezier(.16, 1, .3, 1),
-                    transform 1750ms cubic-bezier(.16, 1, .3, 1),
+        transition: opacity 2800ms cubic-bezier(.4, 0, .2, 1) 120ms,
+                    transform 3100ms cubic-bezier(.4, 0, .2, 1) 80ms,
                     visibility 0s linear 0s !important;
       }
       #${ROOT_ID} .sss-assistant-launcher-label.is-hidden {
@@ -179,6 +185,18 @@
         flushList();
         return;
       }
+      if (trimmed === "SSS ROBOTICS") {
+        flushParagraph();
+        flushList();
+        container.appendChild(createElement("div", "sss-assistant-message-kicker", trimmed));
+        return;
+      }
+      if (trimmed === "주요 연구 분야" || trimmed === "기록하는 이유") {
+        flushParagraph();
+        flushList();
+        container.appendChild(createElement("div", "sss-assistant-message-subheading", trimmed));
+        return;
+      }
       const bullet = trimmed.match(/^[•·–-]\s+(.+)$/);
       if (bullet) {
         flushParagraph();
@@ -231,9 +249,9 @@
       </div>
       <section class="sss-assistant-tools" aria-label="문의 및 사이트 탐색">
         <div class="sss-assistant-contact-shortcut">
-          <button type="button" class="sss-assistant-contact-cta" aria-label="이메일 문의 양식 열기">
+          <button type="button" class="sss-assistant-contact-cta" aria-label="직접 문의하기 양식 열기">
             <span class="sss-assistant-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/></svg></span>
-            <span class="sss-assistant-contact-copy"><strong>EMAIL INQUIRY</strong><small>Collaboration · Technical questions · Other</small></span>
+            <span class="sss-assistant-contact-copy"><strong>직접 문의하기</strong><small>협업 · 기술 질문 · 기타 문의</small></span>
             <span class="sss-assistant-contact-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
@@ -244,7 +262,7 @@
         <input id="sss-assistant-question" type="text" maxlength="500" placeholder="궁금한 내용을 입력해 주세요" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button type="submit" aria-label="질문 보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-5.8 18-3.5-7.2L3 11.5Z"/><path d="m11.7 13.8 4.2-4.2"/></svg></button>
       </form>
-      <div class="sss-assistant-footnote">일반 안내는 FAQ로 답변하며, 상세 문의는 이메일로 전달됩니다.</div>
+      <div class="sss-assistant-footnote">일반 질문은 즉시 답변해 드리며, 상세 문의는 이메일로 연결됩니다.</div>
     `;
 
     root.append(launcherLabel, launcher, panel);
@@ -663,23 +681,23 @@
           button.disabled = true;
           window.setTimeout(() => { button.disabled = false; }, 900);
 
-          if (label === "BLOG INTRO") {
+          if (label === "연구소 소개") {
             respondWithThinking(
               label,
-              "S급 로봇 연구소 블로그는 로봇 시뮬레이션과 Physical AI를 공부하고 실험한 과정을 모아두는 기술 기록 공간입니다.\n\n주요 콘텐츠\n• NVIDIA Isaac Sim · Isaac Lab\n• OpenUSD와 3D 데이터\n• ROS 2, 로봇 제어, Sim-to-Real\n\n실습 노트와 프로젝트 기록을 꾸준히 업데이트합니다.",
-              (row) => appendMessageLink(row, "블로그 둘러보기 ↗", "/blog.html")
+              "SSS ROBOTICS\nS급 로봇 연구소는 로봇 시뮬레이션과 Physical AI 기술을 연구하고, 실제 구현과 검증 과정을 축적하는 기술 아카이브입니다.\n\n주요 연구 분야\n• NVIDIA Isaac Sim · Isaac Lab 기반 시뮬레이션\n• OpenUSD 및 3D 데이터 파이프라인\n• ROS 2, 로봇 제어 및 Sim-to-Real 구현\n\n현장 중심의 기술 노트와 프로젝트 결과물을 꾸준히 공개합니다.",
+              (row) => appendMessageLink(row, "기술 아카이브 보기 ↗", "/index.html")
             );
             return;
           }
-          if (label === "BLOG PURPOSE") {
+          if (label === "운영 목적") {
             respondWithThinking(
               label,
-              "배운 기술을 단순히 정리하는 데서 멈추지 않고, 직접 환경을 구성하고 실험하며 이해하는 것이 블로그의 목적입니다.\n\n기록하는 이유\n• 학습과 실습 과정을 다시 재현할 수 있도록 남기기\n• 시뮬레이션과 실제 로봇의 연결 과정을 탐구하기\n• 시행착오와 해결 방법을 공유해 함께 성장하기\n\n로봇과 인간이 공존할 미래를 준비하는 것이 SSS Robotics의 방향입니다.",
-              (row) => appendMessageLink(row, "학습 기록 확인하기 ↗", "/blog.html")
+              "SSS ROBOTICS\n이론을 정리하는 데서 멈추지 않고, 직접 환경을 설계하고 실험으로 검증해 재현 가능한 기술로 만드는 것이 목표입니다.\n\n기록하는 이유\n• 시뮬레이션부터 제어까지 재현 가능한 파이프라인 구축\n• 가상 환경과 실제 로봇을 잇는 Sim-to-Real 기술 검증\n• 실전 트러블슈팅과 해결 과정을 축적해 실질적인 기술 가이드 제공\n\n로봇과 인간이 공존할 미래를 기술로 앞당기는 것이 SSS Robotics의 방향입니다.",
+              (row) => appendMessageLink(row, "프로젝트 기록 보기 ↗", "/blog.html")
             );
             return;
           }
-          if (label === "SOCIAL CHANNELS") {
+          if (label === "공식 채널") {
             respondWithThinking(
               label,
               "S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.",
@@ -929,7 +947,7 @@
       });
     }
 
-    const LAUNCHER_HINT_IDLE_MS = 3000;
+    const LAUNCHER_HINT_IDLE_MS = 3000; // Keep the calm idle pause; the reveal itself now takes about 3 seconds.
 
     function hideLauncherHint() {
       window.clearTimeout(launcherHintTimer);
