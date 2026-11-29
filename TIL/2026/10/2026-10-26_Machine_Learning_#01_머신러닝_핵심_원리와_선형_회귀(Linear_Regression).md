@@ -5,8 +5,7 @@
 # Machine Learning #01 | 머신러닝 핵심 원리와 선형 회귀(Linear Regression)
 
 > - **날짜 :** 2026-10-26
-> - **간단메모 :** 데이터 기반 예측 모델링의 기본 구조와 손실 함수를 최소화하는 선형 회귀(Linear Regression) 원리를 정리합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Machine-Learning-01-Linear-Regression-409d9e129df78005bbc6e2ed35c1246d)
+> - **내용 :** 데이터 기반 예측 모델링의 기본 구조와 손실 함수를 최소화하는 선형 회귀(Linear Regression) 원리를 정리합니다.
 
 ---
 

@@ -5,8 +5,7 @@
 # Machine Learning #05 | 비지도 학습(Unsupervised Learning)과 군집화
 
 > - **날짜 :** 2026-10-30
-> - **간단메모 :** 정답 레이블 없이 데이터의 숨겨진 패턴과 구조를 찾아내는 비지도 학습 원리와 대표 군집화 알고리즘을 정리합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Machine-Learning-05-Unsupervised-Learning-40ad9e129df78071a0caf2b0a5322c6e)
+> - **내용 :** 정답 레이블 없이 데이터의 숨겨진 패턴과 구조를 찾아내는 비지도 학습 원리와 대표 군집화 알고리즘을 정리합니다.
 
 ---
 

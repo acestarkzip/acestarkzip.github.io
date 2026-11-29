@@ -5,8 +5,7 @@
 # Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조
 
 > - **날짜 :** 2026-11-06
-> - **간단메모 :** 순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Deep-Learning-04-RNN-LSTM-GRU-410d9e129df780b3b03eed41d3c9c99d)
+> - **내용 :** 순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다.
 
 ---
 

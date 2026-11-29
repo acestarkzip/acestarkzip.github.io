@@ -5,8 +5,7 @@
 # NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점
 
 > - **날짜 :** 2026-11-15
-> - **간단메모 :** OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/NVIDIA-OpenUSD-USD-USDA-USDC-USDZ-419d9e129df78035a681c929e6b93ab9)
+> - **내용 :** OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다.
 
 ---
 

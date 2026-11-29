@@ -5,8 +5,7 @@
 # Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리
 
 > - **날짜 :** 2026-11-04
-> - **간단메모 :** 이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Deep-Learning-02-CNN-410d9e129df7803ba8b1cd16629d97f4)
+> - **내용 :** 이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.
 
 ---
 

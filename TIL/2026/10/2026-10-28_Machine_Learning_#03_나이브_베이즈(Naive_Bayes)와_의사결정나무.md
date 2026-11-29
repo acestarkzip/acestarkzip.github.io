@@ -5,8 +5,7 @@
 # Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무
 
 > - **날짜 :** 2026-10-28
-> - **간단메모 :** 확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Machine-Learning-03-Naive-Bayes-409d9e129df7802186fee388faa78a68)
+> - **내용 :** 확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다.
 
 ---
 

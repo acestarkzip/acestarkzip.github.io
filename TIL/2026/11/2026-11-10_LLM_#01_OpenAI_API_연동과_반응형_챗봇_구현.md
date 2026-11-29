@@ -1,12 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 414d9e129df78056bd46dae5123cbef0 -->
-<!-- notion-last-edited-time: 2026-11-29T12:26:00.000Z -->
+<!-- notion-last-edited-time: 2026-11-29T14:09:00.000Z -->
 
 # LLM #01 | OpenAI API 연동과 반응형 챗봇 구현
 
 > - **날짜 :** 2026-11-10
-> - **간단메모 :** OpenAI API의 기본 호출 구조와 파라미터 설정을 익히고, 실시간으로 응답하는 반응형 챗봇을 구현합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/LLM-01-OpenAI-API-414d9e129df78056bd46dae5123cbef0)
+> - **내용 :** OpenAI API의 호출 구조와 핵심 파라미터 설정을 다루고, 실시간으로 응답하는 반응형 챗봇을 구현합니다.
 
 ---
 

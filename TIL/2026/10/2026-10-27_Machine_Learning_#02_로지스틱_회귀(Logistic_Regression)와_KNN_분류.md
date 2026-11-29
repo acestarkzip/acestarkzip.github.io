@@ -5,8 +5,7 @@
 # Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류
 
 > - **날짜 :** 2026-10-27
-> - **간단메모 :** 이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Machine-Learning-02-Logistic-Regression-KNN-409d9e129df7802dbbe2cb4d97eb412f)
+> - **내용 :** 이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다.
 
 ---
 

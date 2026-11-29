@@ -5,8 +5,7 @@
 # Deep Learning #05 | 자연어 처리(NLP)와 트랜스포머(Transformer) 아키텍처
 
 > - **날짜 :** 2026-11-09
-> - **간단메모 :** 자연어 처리(NLP)의 핵심 개념과 어텐션(Attention) 기반 트랜스포머(Transformer) 아키텍처의 동작 원리를 정리합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Deep-Learning-05-NLP-Transformer-410d9e129df78078b299e80ccee1ba56)
+> - **내용 :** 자연어 처리(NLP)의 핵심 개념과 어텐션(Attention) 기반 트랜스포머(Transformer) 아키텍처의 동작 원리를 정리합니다.
 
 ---
 

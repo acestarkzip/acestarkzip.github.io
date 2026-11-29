@@ -5,8 +5,7 @@
 # [DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축
 
 > - **날짜 :** 2026-11-01
-> - **간단메모 :** Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161)
+> - **내용 :** Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.
 
 ---
 

@@ -5,8 +5,7 @@
 # Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA
 
 > - **날짜 :** 2026-10-23
-> - **간단메모 :** Matplotlib과 Seaborn으로 데이터 분포와 상관관계를 시각화하고, 탐색적 데이터 분석(EDA)으로 인사이트를 도출합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Python-03-Matplotlib-Seaborn-EDA-409d9e129df780c6a867f17060d3ef8d)
+> - **내용 :** Matplotlib과 Seaborn으로 데이터 분포와 상관관계를 시각화하고, 탐색적 데이터 분석(EDA)으로 인사이트를 도출합니다.
 
 ---
 

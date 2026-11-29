@@ -1,19 +1,19 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-11-29T12:36:31.129043+00:00",
+  "generated_at": "2026-11-29T16:02:18.444768+00:00",
   "active_notion_page_count": 46,
   "matched_markdown_count": 46,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 103,
+  "scanned_markdown_count": 115,
   "total_count": 46,
   "posts": [
     {
-      "path": "TIL/2026/11/2026-11-27_DLI_#05_-_Best_Practices_for_Robotics_and_OpenUSD_로봇_에셋_구성·최적화와_IK_통합_실습.md",
+      "path": "TIL/2026/11/2026-11-27_Isaac_Sim_#05_OpenUSD_기반_로봇_에셋_최적화와_IK_통합.md",
       "date": "2026-11-27",
       "number": 46,
       "created_time": "2026-11-27T13:08:00.000Z",
-      "title": "DLI #05 - Best Practices for Robotics and OpenUSD | 로봇 에셋 구성·최적화와 IK 통합 실습",
+      "title": "Isaac Sim #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합",
       "memo": "URDF와 OpenUSD 기반 로봇 에셋 구조를 설계하고, Mesh Merge 최적화부터 UR10e·그리퍼 통합 및 IK 구성까지 다룹니다.",
       "tags": [
         {
@@ -26,14 +26,14 @@
         }
       ],
       "notion_page_id": "425d9e129df780aa8acae3b613c184fa",
-      "notion_url": "https://app.notion.com/p/DLI-05-Best-Practices-for-Robotics-and-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-05-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa"
     },
     {
-      "path": "TIL/2026/11/2026-11-26_DLI_#04_-_Ingesting_Robot_Assets_URDF_기반_Carter_로봇_가져오기와_시뮬레이션.md",
+      "path": "TIL/2026/11/2026-11-26_Isaac_Sim_#04_URDF_기반_모바일_로봇(Carter)_임포트와_시뮬레이션.md",
       "date": "2026-11-26",
       "number": 45,
       "created_time": "2026-11-26T01:35:00.000Z",
-      "title": "DLI #04 - Ingesting Robot Assets | URDF 기반 Carter 로봇 가져오기와 시뮬레이션",
+      "title": "Isaac Sim #04 | URDF 기반 모바일 로봇(Carter) 임포트와 시뮬레이션",
       "memo": "URDF Importer로 Carter 로봇을 Isaac Sim에 임포트하고, 물리·관절·주행 제어와 카메라·LiDAR 센서를 설정합니다.",
       "tags": [
         {
@@ -46,14 +46,14 @@
         }
       ],
       "notion_page_id": "424d9e129df780df8a5def6ac34ae47f",
-      "notion_url": "https://app.notion.com/p/DLI-04-Ingesting-Robot-Assets-URDF-Carter-424d9e129df780df8a5def6ac34ae47f"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-04-URDF-Carter-424d9e129df780df8a5def6ac34ae47f"
     },
     {
-      "path": "TIL/2026/11/2026-11-25_DLI_#03_-_Robot_Sensors_&_ROS_2_Integration_로봇_센서_구성과_ROS_2_연동.md",
+      "path": "TIL/2026/11/2026-11-25_Isaac_Sim_#03_카메라·LiDAR_센서_구성과_ROS_2_실시간_연동.md",
       "date": "2026-11-25",
       "number": 44,
       "created_time": "2026-11-24T23:38:00.000Z",
-      "title": "DLI #03 - Robot Sensors & ROS 2 Integration | 로봇 센서 구성과 ROS 2 연동",
+      "title": "Isaac Sim #03 | 카메라·LiDAR 센서 구성과 ROS 2 실시간 연동",
       "memo": "로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 실시간 센서 데이터를 검증합니다.",
       "tags": [
         {
@@ -66,14 +66,14 @@
         }
       ],
       "notion_page_id": "422d9e129df780f584bae0693319b79e",
-      "notion_url": "https://app.notion.com/p/DLI-03-Robot-Sensors-ROS-2-Integration-ROS-2-422d9e129df780f584bae0693319b79e"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-03-LiDAR-ROS-2-422d9e129df780f584bae0693319b79e"
     },
     {
-      "path": "TIL/2026/11/2026-11-24_DLI_#02_-_Building_Your_First_Robot_in_Isaac_Sim_Isaac_Sim_로봇_제작과_물리·제어_기초.md",
+      "path": "TIL/2026/11/2026-11-24_Isaac_Sim_#02_커스텀_4륜_로봇_모델링과_물리·제어_파이프라인.md",
       "date": "2026-11-24",
       "number": 43,
       "created_time": "2026-11-24T23:36:00.000Z",
-      "title": "DLI #02 - Building Your First Robot in Isaac Sim | Isaac Sim 로봇 제작과 물리·제어 기초",
+      "title": "Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인",
       "memo": "NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다.",
       "tags": [
         {
@@ -86,15 +86,15 @@
         }
       ],
       "notion_page_id": "422d9e129df7808f8087f1468f2d3f27",
-      "notion_url": "https://app.notion.com/p/DLI-02-Building-Your-First-Robot-in-Isaac-Sim-Isaac-Sim-422d9e129df7808f8087f1468f2d3f27"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-02-4-422d9e129df7808f8087f1468f2d3f27"
     },
     {
-      "path": "TIL/2026/11/2026-11-23_DLI_#01_-_Robotics_Foundations_자율로봇의_이해와_핵심_기술.md",
+      "path": "TIL/2026/11/2026-11-23_Isaac_Sim_#01_자율로봇_아키텍처와_시뮬레이션_환경_구축.md",
       "date": "2026-11-23",
       "number": 42,
       "created_time": "2026-11-24T23:35:00.000Z",
-      "title": "DLI #01 - Robotics Foundations | 자율로봇의 이해와 핵심 기술",
-      "memo": "자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 정리하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다.",
+      "title": "Isaac Sim #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축",
+      "memo": "자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 분석하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -106,14 +106,14 @@
         }
       ],
       "notion_page_id": "422d9e129df780268df4c40f38b8a032",
-      "notion_url": "https://app.notion.com/p/DLI-01-Robotics-Foundations-422d9e129df780268df4c40f38b8a032"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-01-422d9e129df780268df4c40f38b8a032"
     },
     {
-      "path": "TIL/2026/11/2026-11-22_OpenUSD_EP.02_-_OpenUSD의_Stage란_무엇일까요_(What_Is_a_Stage).md",
+      "path": "TIL/2026/11/2026-11-22_OpenUSD_#02_Stage의_역할과_3D_씬_그래프(Scene_Graph)_계층_구조.md",
       "date": "2026-11-22",
       "number": 41,
       "created_time": "2026-11-22T03:52:00.000Z",
-      "title": "OpenUSD EP.02 - OpenUSD의 Stage란 무엇일까요? (What Is a Stage?)",
+      "title": "OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조",
       "memo": "OpenUSD의 핵심 컨테이너인 Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조를 이해하기 쉽게 정리합니다.",
       "tags": [
         {
@@ -126,14 +126,14 @@
         }
       ],
       "notion_page_id": "420d9e129df78066b41fe79f70458698",
-      "notion_url": "https://app.notion.com/p/OpenUSD-EP-02-OpenUSD-Stage-What-Is-a-Stage-420d9e129df78066b41fe79f70458698"
+      "notion_url": "https://app.notion.com/p/OpenUSD-02-Stage-3D-Scene-Graph-420d9e129df78066b41fe79f70458698"
     },
     {
-      "path": "TIL/2026/11/2026-11-21_OpenUSD_EP.01_-_왜_OpenUSD를_사용해야_할까요_NVIDIA_Omniverse와_3D_시뮬레이션의_핵심_기술.md",
+      "path": "TIL/2026/11/2026-11-21_OpenUSD_#01_Physical_AI_시대의_OpenUSD_도입_배경과_Omniverse_생태계.md",
       "date": "2026-11-21",
       "number": 40,
       "created_time": "2026-11-22T03:11:00.000Z",
-      "title": "OpenUSD EP.01 - 왜 OpenUSD를 사용해야 할까요? NVIDIA Omniverse와 3D 시뮬레이션의 핵심 기술",
+      "title": "OpenUSD #01 | Physical AI 시대의 OpenUSD 도입 배경과 Omniverse 생태계",
       "memo": "Physical AI와 디지털 트윈 시대에 OpenUSD가 3D 시뮬레이션 표준으로 주목받는 이유와 Omniverse 생태계를 살펴봅니다.",
       "tags": [
         {
@@ -146,14 +146,14 @@
         }
       ],
       "notion_page_id": "420d9e129df780a9bd2dd0d943ef5000",
-      "notion_url": "https://app.notion.com/p/OpenUSD-EP-01-OpenUSD-NVIDIA-Omniverse-3D-420d9e129df780a9bd2dd0d943ef5000"
+      "notion_url": "https://app.notion.com/p/OpenUSD-01-Physical-AI-OpenUSD-Omniverse-420d9e129df780a9bd2dd0d943ef5000"
     },
     {
-      "path": "TIL/2026/11/2026-11-20_ROS_2_Jazzy_가이드_핵심_아키텍처와_Turtlesim_통신_구조.md",
+      "path": "TIL/2026/11/2026-11-20_ROS_2_#01_Jazzy_핵심_아키텍처와_5대_통신_구조.md",
       "date": "2026-11-20",
       "number": 39,
       "created_time": "2026-11-20T00:06:00.000Z",
-      "title": "ROS 2 Jazzy 가이드: 핵심 아키텍처와 Turtlesim 통신 구조",
+      "title": "ROS 2 #01 | Jazzy 핵심 아키텍처와 5대 통신 구조",
       "memo": "ROS 2 Jazzy의 핵심 아키텍처와 Turtlesim 기반 5대 통신 방식(Node·Topic·Service·Parameter·Action)을 정리합니다.",
       "tags": [
         {
@@ -166,7 +166,7 @@
         }
       ],
       "notion_page_id": "41ed9e129df78011ab7feb62bdba070b",
-      "notion_url": "https://app.notion.com/p/ROS-2-Jazzy-Turtlesim-41ed9e129df78011ab7feb62bdba070b"
+      "notion_url": "https://app.notion.com/p/ROS-2-01-Jazzy-5-41ed9e129df78011ab7feb62bdba070b"
     },
     {
       "path": "TIL/2026/11/2026-11-19_로보틱스·AI에서_C++이_필수인_이유와_실무_활용.md",
@@ -229,11 +229,11 @@
       "notion_url": "https://app.notion.com/p/C-02-41cd9e129df780afbfc7d6849f72a393"
     },
     {
-      "path": "TIL/2026/11/2026-11-17_C++_#01_기본_자료형,_연산자와_제어_흐름_정리.md",
+      "path": "TIL/2026/11/2026-11-17_C++_#01_기본_자료형,_연산자와_제어_흐름_구조.md",
       "date": "2026-11-17",
       "number": 35,
       "created_time": "2026-11-17T00:59:00.000Z",
-      "title": "C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리",
+      "title": "C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조",
       "memo": "C++ 개발을 위한 표준 입출력, 변수·배열 구조와 연산자, 조건문·반복문 기반의 제어 흐름을 정리합니다.",
       "tags": [
         {
@@ -386,7 +386,7 @@
       "number": 27,
       "created_time": "2026-11-10T00:02:00.000Z",
       "title": "LLM #01 | OpenAI API 연동과 반응형 챗봇 구현",
-      "memo": "OpenAI API의 기본 호출 구조와 파라미터 설정을 익히고, 실시간으로 응답하는 반응형 챗봇을 구현합니다.",
+      "memo": "OpenAI API의 호출 구조와 핵심 파라미터 설정을 다루고, 실시간으로 응답하는 반응형 챗봇을 구현합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -437,11 +437,11 @@
       "notion_url": "https://app.notion.com/p/DevLog-GitHub-Pages-SNS-412d9e129df780349b50fee677159e6e"
     },
     {
-      "path": "TIL/2026/11/2026-11-07_[현장_리포트]_2026_로보월드_참관기_로보틱스_기업_인터뷰와_산업_방향.md",
+      "path": "TIL/2026/11/2026-11-07_[현장_리포트]_2026_로보월드_국내외_로보틱스_기업_인터뷰와_산업_동향.md",
       "date": "2026-11-07",
       "number": 24,
       "created_time": "2026-11-07T09:26:00.000Z",
-      "title": "[현장 리포트] 2026 로보월드 참관기: 로보틱스 기업 인터뷰와 산업 방향",
+      "title": "[현장 리포트] 2026 로보월드: 국내외 로보틱스 기업 인터뷰와 산업 동향",
       "memo": "2026 로보월드 현장 취재와 주요 로봇 기업 인터뷰를 바탕으로 국내외 로보틱스 기술 동향과 산업 방향을 정리합니다.",
       "tags": [
         {
@@ -537,12 +537,12 @@
       "notion_url": "https://app.notion.com/p/Deep-Learning-01-Backpropagation-PyTorch-40cd9e129df780e5a67de4649b05c6b8"
     },
     {
-      "path": "TIL/2026/11/2026-11-02_[프로젝트]_머신러닝_분류·예측_케이스_스터디(타이타닉·금융)_및_PyTorch_환경_구축.md",
+      "path": "TIL/2026/11/2026-11-02_[프로젝트]_정형_데이터_기반_분류·예측_모델링_케이스_스터디.md",
       "date": "2026-11-02",
       "number": 19,
       "created_time": "2026-11-01T23:49:00.000Z",
-      "title": "[프로젝트] 머신러닝 분류·예측 케이스 스터디(타이타닉·금융) 및 PyTorch 환경 구축",
-      "memo": "타이타닉·금융 데이터셋을 활용한 분류·예측 모델링 프로젝트 결과와 PyTorch 딥러닝 개발 환경 구축 과정을 담았습니다.",
+      "title": "[프로젝트] 정형 데이터 기반 분류·예측 모델링 케이스 스터디",
+      "memo": "금융·정형 데이터셋을 활용한 분류·예측 모델링 검증 결과와 PyTorch 딥러닝 기반 워크플로우를 다룹니다.",
       "tags": [
         {
           "name": "프로젝트",
@@ -550,7 +550,7 @@
         }
       ],
       "notion_page_id": "40bd9e129df78016aad9f83c8c5d11d6",
-      "notion_url": "https://app.notion.com/p/PyTorch-40bd9e129df78016aad9f83c8c5d11d6"
+      "notion_url": "https://app.notion.com/p/40bd9e129df78016aad9f83c8c5d11d6"
     },
     {
       "path": "TIL/2026/11/2026-11-01_[DevLog]_Notion-to-GitHub_자동_퍼블리싱_파이프라인_구축.md",
@@ -569,11 +569,11 @@
       "notion_url": "https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161"
     },
     {
-      "path": "TIL/2026/10/2026-10-31_AI_개발_기초_핵심_요약_Linux·Python·데이터_분석·ML_치트시트.md",
+      "path": "TIL/2026/10/2026-10-31_AI·로보틱스_엔지니어링_핵심_레퍼런스_Linux·Python·ML.md",
       "date": "2026-10-31",
       "number": 17,
       "created_time": "2026-10-31T04:29:00.000Z",
-      "title": "AI 개발 기초 핵심 요약 | Linux·Python·데이터 분석·ML 치트시트",
+      "title": "AI·로보틱스 엔지니어링 핵심 레퍼런스 | Linux·Python·ML",
       "memo": "AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다.",
       "tags": [
         {

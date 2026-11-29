@@ -5,8 +5,7 @@
 # Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조
 
 > - **날짜 :** 2026-11-03
-> - **간단메모 :** 신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/Deep-Learning-01-Backpropagation-PyTorch-40cd9e129df780e5a67de4649b05c6b8)
+> - **내용 :** 신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다.
 
 ---
 

@@ -5,8 +5,7 @@
 # [DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현
 
 > - **날짜 :** 2026-11-08
-> - **간단메모 :** GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/DevLog-GitHub-Pages-SNS-412d9e129df780349b50fee677159e6e)
+> - **내용 :** GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.
 
 ---
 

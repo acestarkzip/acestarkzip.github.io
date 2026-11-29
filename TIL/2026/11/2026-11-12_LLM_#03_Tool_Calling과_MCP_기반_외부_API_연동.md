@@ -5,8 +5,7 @@
 # LLM #03 | Tool Calling과 MCP 기반 외부 API 연동
 
 > - **날짜 :** 2026-11-12
-> - **간단메모 :** LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다.
-> - **원본 노션 :** [바로가기 링크](https://app.notion.com/p/LLM-03-Tool-Calling-MCP-API-416d9e129df780f8beebcba5eb9c4954)
+> - **내용 :** LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다.
 
 ---
 

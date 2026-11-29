@@ -6,20 +6,22 @@
   <meta name="theme-color" content="#080b09">
     
   
+  
+  
   <meta name="description" content="💡 한 줄 요약: C++ 개발 환경(VS Code, MSYS2 컴파일러) 구축부터 입출력, 변수·배열, 연산자, 조건문·반복문까지 핵심 기초 문법 - C++ 특징: 기계어로 직접 컴파일되어 실행 속도가 매우 빠르며, 하드웨어(메모리 등)에 직접 접근할 수 있는 고성능">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/41bd9e129df780019db6e2dcd82f6e52/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="가이드, C++">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급 로봇 연구소">
-  <meta property="og:title" content="C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리 | S급 로봇 연구소">
+  <meta property="og:title" content="C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조 | S급 로봇 연구소">
   <meta property="og:description" content="💡 한 줄 요약: C++ 개발 환경(VS Code, MSYS2 컴파일러) 구축부터 입출력, 변수·배열, 연산자, 조건문·반복문까지 핵심 기초 문법 - C++ 특징: 기계어로 직접 컴파일되어 실행 속도가 매우 빠르며, 하드웨어(메모리 등)에 직접 접근할 수 있는 고성능">
   <meta property="og:url" content="https://www.sssrobotics.com/posts/41bd9e129df780019db6e2dcd82f6e52/">
   <meta property="og:image" content="https://www.sssrobotics.com/images/sss-robotics-logo.png">
-  <meta property="og:image:alt" content="C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리 - S급 로봇 연구소">
+  <meta property="og:image:alt" content="C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조 - S급 로봇 연구소">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리 | S급 로봇 연구소">
+  <meta name="twitter:title" content="C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조 | S급 로봇 연구소">
   <meta name="twitter:description" content="💡 한 줄 요약: C++ 개발 환경(VS Code, MSYS2 컴파일러) 구축부터 입출력, 변수·배열, 연산자, 조건문·반복문까지 핵심 기초 문법 - C++ 특징: 기계어로 직접 컴파일되어 실행 속도가 매우 빠르며, 하드웨어(메모리 등)에 직접 접근할 수 있는 고성능">
   <meta name="twitter:image" content="https://www.sssrobotics.com/images/sss-robotics-logo.png">
   <meta property="article:published_time" content="2026-11-17">
@@ -27,15 +29,15 @@
   <meta property="article:section" content="가이드">
   <meta property="article:tag" content="가이드">
   <meta property="article:tag" content="C++">
-  <title>C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리 | S급 로봇 연구소</title>
+  <title>C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조 | S급 로봇 연구소</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261122-highlight-linebox-v5">
+<link rel="stylesheet" href="/css/style.css?v=20261122-green-highlight-icon-v3">
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
   
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/41bd9e129df780019db6e2dcd82f6e52/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/41bd9e129df780019db6e2dcd82f6e52/"},"headline":"C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리","description":"💡 한 줄 요약: C++ 개발 환경(VS Code, MSYS2 컴파일러) 구축부터 입출력, 변수·배열, 연산자, 조건문·반복문까지 핵심 기초 문법 - C++ 특징: 기계어로 직접 컴파일되어 실행 속도가 매우 빠르며, 하드웨어(메모리 등)에 직접 접근할 수 있는 고성능","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-17","dateModified":"2026-11-17","keywords":["가이드","C++"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/41bd9e129df780019db6e2dcd82f6e52/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/41bd9e129df780019db6e2dcd82f6e52/"},"headline":"C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조","description":"💡 한 줄 요약: C++ 개발 환경(VS Code, MSYS2 컴파일러) 구축부터 입출력, 변수·배열, 연산자, 조건문·반복문까지 핵심 기초 문법 - C++ 특징: 기계어로 직접 컴파일되어 실행 속도가 매우 빠르며, 하드웨어(메모리 등)에 직접 접근할 수 있는 고성능","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-17","dateModified":"2026-11-17","keywords":["가이드","C++"],"articleSection":"가이드"}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -64,7 +66,7 @@
     <header class="post-header shell">
       <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
       <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
-      <h1 class="article-title" id="article-title">C++ #01 | 기본 자료형, 연산자와 제어 흐름 정리</h1>
+      <h1 class="article-title" id="article-title">C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조</h1>
       <p class="article-path" id="article-path">2026-11-17 · C++ 개발을 위한 표준 입출력, 변수·배열 구조와 연산자, 조건문·반복문 기반의 제어 흐름을 정리합니다.</p>
     </header>
 
@@ -77,8 +79,7 @@
 <blockquote>
 <ul>
 <li><strong>날짜 :</strong> 2026-11-17</li>
-<li><strong>간단메모 :</strong> C++ 개발을 위한 표준 입출력, 변수·배열 구조와 연산자, 조건문·반복문 기반의 제어 흐름을 정리합니다.</li>
-<li><strong>원본 노션 :</strong> <a href="https://app.notion.com/p/C-01-41bd9e129df780019db6e2dcd82f6e52">바로가기 링크</a></li>
+<li><strong>내용 :</strong> C++ 개발을 위한 표준 입출력, 변수·배열 구조와 연산자, 조건문·반복문 기반의 제어 흐름을 정리합니다.</li>
 </ul>
 </blockquote>
 <hr>
@@ -229,7 +230,7 @@ int main(){
       <aside class="article-aside">
         <span class="aside-label">S급 로봇 연구소 / BLOG</span>
         <div class="aside-rule"></div>
-        <p class="aside-note">공부한 내용과 실험 과정, 문제를 해결하며 배운 것들을 기록합니다.</p>
+        <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
         <a class="text-link" href="/blog.html">ALL POSTS <span aria-hidden="true">↗</span></a>
       </aside>
@@ -239,7 +240,5 @@ int main(){
   <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급 로봇 연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
-  <script src="/js/sss-assistant-config.js?v=20261129-v1" defer></script>
-  <script src="/js/sss-assistant.js?v=20261129-v23" defer></script>
 </body>
 </html>
