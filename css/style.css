@@ -164,8 +164,7 @@ button, input { font: inherit; }
 .about-strip-mark { position: absolute; right: 5%; bottom: -100px; color: rgba(118,185,0,.055); font-size: 290px; font-weight: 800; line-height: 1; letter-spacing: -.13em; pointer-events: none; }
 .about-strip-mark span { color: rgba(118,185,0,.14); }
 .site-footer { padding-top: 31px; padding-bottom: 25px; border-top: 1px solid var(--line-strong); }
-.footer-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px;
-  margin-top: 24px; }
+.footer-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .footer-brand .brand-logo { height: 24px; max-width: 82px; }
 .footer-caption { margin: 12px 0 0; color: var(--muted-2); font-size: 8px; letter-spacing: .08em; }
 .github-link { display: inline-flex; align-items: center; gap: 13px; padding: 9px 0; color: #b5c1b1; font-size: 9px; letter-spacing: .1em; transition: color .2s ease; }
@@ -1438,7 +1437,7 @@ button, input { font: inherit; }
   color: #c2ff42;
 }
 .footer-social-section {
-  margin-top: 0;
+  margin-top: 30px;
   padding: 22px 0 25px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
@@ -1545,5 +1544,224 @@ button, input { font: inherit; }
 @media (max-width: 900px) and (min-width: 681px) {
   .social-profile-links-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ==========================================================
+   SSS ROBOTICS — simplified Contact footer + featured channels
+   Keep the social cards first; brand, YouTube and GitHub follow.
+   Use spacing instead of repeated horizontal rules.
+   ========================================================== */
+.site-footer {
+  padding-top: 30px;
+  padding-bottom: 25px;
+  border-top: 0;
+}
+.footer-social-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.footer-social-heading {
+  margin: 0 0 14px;
+}
+.social-profile-links-footer {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 0;
+}
+.social-profile-links-footer .social-profile-link {
+  min-height: 70px;
+  padding: 12px 14px;
+}
+.footer-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  margin-top: 30px;
+  padding-top: 0;
+  border-top: 0;
+}
+.footer-brand-block {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+.footer-brand .footer-logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex: 0 0 42px;
+}
+.footer-brand .brand-name {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.footer-caption {
+  margin: 0;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .025em;
+}
+.footer-platform-links {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.footer-platform-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 158px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(16, 23, 17, .58);
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.footer-platform-link:hover,
+.footer-platform-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(154, 230, 0, .48);
+  background: rgba(20, 30, 21, .86);
+}
+.footer-platform-link:focus-visible {
+  outline: 2px solid var(--green-bright);
+  outline-offset: 3px;
+}
+.footer-platform-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border: 1px solid rgba(154, 230, 0, .32);
+  border-radius: 9px;
+  background: rgba(118, 185, 0, .09);
+  color: var(--green-bright);
+}
+.footer-platform-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.footer-platform-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+.footer-platform-copy strong {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+.footer-platform-copy small {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.footer-platform-arrow {
+  color: var(--green);
+  font-size: 13px;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+  color: var(--muted-2);
+  font-size: 8px;
+  letter-spacing: .08em;
+}
+@media (max-width: 900px) {
+  .social-profile-links-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-main {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 680px) {
+  .site-footer {
+    padding-top: 24px;
+    padding-bottom: 20px;
+  }
+  .social-profile-links-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .social-profile-links-footer .social-profile-link {
+    min-height: 64px;
+    padding: 9px;
+  }
+  .footer-main {
+    flex-direction: column;
+    gap: 17px;
+    margin-top: 22px;
+    padding-top: 17px;
+  }
+  .footer-brand .footer-logo {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+  .footer-platform-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .footer-platform-link {
+    min-width: 0;
+    min-height: 50px;
+    padding: 7px 9px;
+    gap: 7px;
+  }
+  .footer-platform-icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+  .footer-platform-copy strong {
+    font-size: 8px;
+  }
+  .footer-platform-copy small {
+    font-size: 9px;
+  }
+  .footer-bottom {
+    flex-wrap: wrap;
+    margin-top: 18px;
+    font-size: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .social-profile-links-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-platform-links {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
