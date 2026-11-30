@@ -54,7 +54,7 @@ jobs:
           declare -A unique_urls=()
 
           # A manual run, or a sitemap-only change, submits the full current sitemap.
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]] || printf '%s\\n' "${changed[@]}" | grep -qx 'sitemap.xml'; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]] || printf '%s\n' "${changed[@]}" | grep -qx 'sitemap.xml'; then
             python - <<'PYTHON' > sitemap-urls.txt
           import xml.etree.ElementTree as ET
           root = ET.parse("sitemap.xml").getroot()
@@ -91,14 +91,14 @@ jobs:
             done
           fi
 
-          urls="$(printf '%s\\n' "${!unique_urls[@]}" | sed '/^$/d' | sort -u)"
+          urls="$(printf '%s\n' "${!unique_urls[@]}" | sed '/^$/d' | sort -u)"
           if [[ -z "$urls" ]]; then
             echo "No changed public pages to submit."
             echo "has_urls=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          printf '%s\\n' "$urls" > changed-urls.txt
+          printf '%s\n' "$urls" > changed-urls.txt
           echo "has_urls=true" >> "$GITHUB_OUTPUT"
           echo "URL count: $(wc -l < changed-urls.txt)"
           cat changed-urls.txt
@@ -111,7 +111,7 @@ jobs:
         run: |
           set -euo pipefail
           sleep 30
-          url_list="$(jq -R -s 'split("\\n") | map(select(length > 0))' changed-urls.txt)"
+          url_list="$(jq -R -s 'split("\n") | map(select(length > 0))' changed-urls.txt)"
           payload="$(jq -n \
             --arg host "www.sssrobotics.com" \
             --arg key "$INDEXNOW_KEY" \
