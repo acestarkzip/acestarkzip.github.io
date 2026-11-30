@@ -9,6 +9,7 @@ on:
       - "blog.html"
       - "posts/**"
       - "TIL/blog-index.json"
+      - "sitemap.xml"
       - ".github/workflows/indexnow.yml"
   workflow_dispatch:
 
@@ -52,7 +53,8 @@ jobs:
 
           declare -A unique_urls=()
 
-          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+          # A manual run, or a sitemap-only change, submits the full current sitemap.
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]] || printf '%s\\n' "${changed[@]}" | grep -qx 'sitemap.xml'; then
             python - <<'PYTHON' > sitemap-urls.txt
           import xml.etree.ElementTree as ET
           root = ET.parse("sitemap.xml").getroot()
