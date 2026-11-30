@@ -2046,3 +2046,79 @@ button, input { font: inherit; }
   }
 }
 
+
+
+/* SEO article discovery: related technical documents */
+.related-posts {
+  margin: 64px 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.related-posts-heading { margin-bottom: 16px; }
+.related-posts-kicker {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+.related-posts-heading h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  font-size: 21px;
+}
+.related-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.related-post-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 42px 16px 16px;
+  border: 1px solid rgba(118,185,0,.20);
+  border-radius: 12px;
+  background: rgba(118,185,0,.035);
+  color: inherit;
+  text-decoration: none !important;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.related-post-card:hover {
+  border-color: rgba(154,230,0,.55);
+  background: rgba(118,185,0,.075);
+  transform: translateY(-2px);
+}
+.related-post-date {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.related-post-title {
+  color: #e6ece3;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.related-post-summary {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.related-post-arrow {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--green-bright);
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .related-posts { margin-top: 46px; }
+  .related-posts-grid { grid-template-columns: 1fr; }
+  .related-post-card { padding: 14px 38px 14px 14px; }
+}
