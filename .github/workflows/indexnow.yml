@@ -1,0 +1,137 @@
+name: IndexNow URL notifications
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "blog.html"
+      - "posts/**"
+      - "TIL/blog-index.json"
+      - ".github/workflows/indexnow.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-main
+  cancel-in-progress: false
+
+jobs:
+  submit-changed-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Collect changed public URLs
+        id: urls
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          before="$BEFORE_SHA"
+          after="$AFTER_SHA"
+          if [[ -z "$before" || "$before" =~ ^0+$ ]] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            before="$(git rev-parse "${after}^" 2>/dev/null || true)"
+          fi
+
+          if [[ -n "$before" ]]; then
+            mapfile -t changed < <(git diff --name-only "$before" "$after")
+          else
+            mapfile -t changed < <(git ls-tree -r --name-only "$after")
+          fi
+
+          declare -A unique_urls=()
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            python - <<'PYTHON' > sitemap-urls.txt
+          import xml.etree.ElementTree as ET
+          root = ET.parse("sitemap.xml").getroot()
+          for element in root.iter():
+              if element.tag.endswith("}loc") and element.text:
+                  url = element.text.strip()
+                  if url.startswith("https://www.sssrobotics.com/"):
+                      print(url)
+          PYTHON
+            while IFS= read -r url; do
+              [[ -n "$url" ]] && unique_urls["$url"]=1
+            done < sitemap-urls.txt
+          else
+            for file in "${changed[@]}"; do
+              case "$file" in
+                index.html)
+                  unique_urls["https://www.sssrobotics.com/"]=1
+                  ;;
+                blog.html)
+                  unique_urls["https://www.sssrobotics.com/blog.html"]=1
+                  ;;
+                posts/*/index.html)
+                  slug="$(cut -d '/' -f 2 <<< "$file")"
+                  if [[ "$slug" =~ ^[0-9a-fA-F-]{32,36}$ ]]; then
+                    unique_urls["https://www.sssrobotics.com/posts/$slug/"]=1
+                    unique_urls["https://www.sssrobotics.com/blog.html"]=1
+                  fi
+                  ;;
+                TIL/blog-index.json)
+                  unique_urls["https://www.sssrobotics.com/"]=1
+                  unique_urls["https://www.sssrobotics.com/blog.html"]=1
+                  ;;
+              esac
+            done
+          fi
+
+          urls="$(printf '%s\\n' "${!unique_urls[@]}" | sed '/^$/d' | sort -u)"
+          if [[ -z "$urls" ]]; then
+            echo "No changed public pages to submit."
+            echo "has_urls=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          printf '%s\\n' "$urls" > changed-urls.txt
+          echo "has_urls=true" >> "$GITHUB_OUTPUT"
+          echo "URL count: $(wc -l < changed-urls.txt)"
+          cat changed-urls.txt
+
+      - name: Notify IndexNow
+        if: steps.urls.outputs.has_urls == 'true'
+        env:
+          INDEXNOW_KEY: "535bbddda8bbcc69a71ad9e0884e8963"
+        shell: bash
+        run: |
+          set -euo pipefail
+          sleep 30
+          url_list="$(jq -R -s 'split("\\n") | map(select(length > 0))' changed-urls.txt)"
+          payload="$(jq -n \
+            --arg host "www.sssrobotics.com" \
+            --arg key "$INDEXNOW_KEY" \
+            --arg keyLocation "https://www.sssrobotics.com/$INDEXNOW_KEY.txt" \
+            --argjson urlList "$url_list" \
+            '{host:$host,key:$key,keyLocation:$keyLocation,urlList:$urlList}')"
+
+          for attempt in 1 2 3; do
+            status="$(curl --silent --show-error \
+              --output indexnow-response.txt \
+              --write-out '%{http_code}' \
+              --request POST "https://api.indexnow.org/indexnow" \
+              --header 'Content-Type: application/json; charset=utf-8' \
+              --data "$payload" || true)"
+
+            echo "IndexNow HTTP status (attempt $attempt): $status"
+            if [[ "$status" == "200" || "$status" == "202" ]]; then
+              echo "IndexNow accepted the URL notification request."
+              exit 0
+            fi
+            if [[ "$attempt" -lt 3 ]]; then sleep 30; fi
+          done
+
+          echo "::warning::IndexNow did not confirm submission. Check the public key file and try again."
+          cat indexnow-response.txt || true
