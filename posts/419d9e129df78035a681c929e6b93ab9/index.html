@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- SSS_ROBOTICS_GENERATED_SEO_PAGE -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -8,21 +9,21 @@
   
   
   
-  <meta name="description" content="• Youtube : https://www.youtube.com/@sssrobotics 📌 안녕하세요, ‘S급 로봇 연구소’ 입니다. 오늘의 주제는 [ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가? ] 입니다.">
+  <meta name="description" content="OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/419d9e129df78035a681c929e6b93ab9/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="리서치, OpenUSD">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급 로봇 연구소">
   <meta property="og:title" content="NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점 | S급 로봇 연구소">
-  <meta property="og:description" content="• Youtube : https://www.youtube.com/@sssrobotics 📌 안녕하세요, ‘S급 로봇 연구소’ 입니다. 오늘의 주제는 [ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가? ] 입니다.">
+  <meta property="og:description" content="OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다">
   <meta property="og:url" content="https://www.sssrobotics.com/posts/419d9e129df78035a681c929e6b93ab9/">
   <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/01_NVIDIA-OpenUSD-%ED%8F%AC%EB%A7%B7-%EB%B9%84%EA%B5%90-USD-USDA.png">
   <meta property="og:image:alt" content="NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점 | S급 로봇 연구소">
-  <meta name="twitter:description" content="• Youtube : https://www.youtube.com/@sssrobotics 📌 안녕하세요, ‘S급 로봇 연구소’ 입니다. 오늘의 주제는 [ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가? ] 입니다.">
+  <meta name="twitter:description" content="OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/01_NVIDIA-OpenUSD-%ED%8F%AC%EB%A7%B7-%EB%B9%84%EA%B5%90-USD-USDA.png">
   <meta property="article:published_time" content="2026-11-15">
   <meta property="article:modified_time" content="2026-11-15">
@@ -37,7 +38,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
   
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/419d9e129df78035a681c929e6b93ab9/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/419d9e129df78035a681c929e6b93ab9/"},"headline":"NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점","description":"• Youtube : https://www.youtube.com/@sssrobotics 📌 안녕하세요, ‘S급 로봇 연구소’ 입니다. 오늘의 주제는 [ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가? ] 입니다.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/01_NVIDIA-OpenUSD-%ED%8F%AC%EB%A7%B7-%EB%B9%84%EA%B5%90-USD-USDA.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-15","dateModified":"2026-11-15","keywords":["리서치","OpenUSD"],"articleSection":"리서치"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/419d9e129df78035a681c929e6b93ab9/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/419d9e129df78035a681c929e6b93ab9/"},"headline":"NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점","description":"OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/01_NVIDIA-OpenUSD-%ED%8F%AC%EB%A7%B7-%EB%B9%84%EA%B5%90-USD-USDA.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-15","dateModified":"2026-11-15","keywords":["리서치","OpenUSD"],"articleSection":"리서치"}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">

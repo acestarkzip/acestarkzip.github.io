@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- SSS_ROBOTICS_GENERATED_SEO_PAGE -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -8,21 +9,21 @@
   
   
   
-  <meta name="description" content="• Youtube : 📌 안녕하세요! S급 로봇 연구소(SSS Robotics)입니다. 🤖 오늘은 NVIDIA Isaac Sim을 활용하여 가상의 로봇을 직접 제작하는 첫 번째 단계입니다.">
+  <meta name="description" content="NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="가이드, Isaac Sim">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급 로봇 연구소">
   <meta property="og:title" content="Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인 | S급 로봇 연구소">
-  <meta property="og:description" content="• Youtube : 📌 안녕하세요! S급 로봇 연구소(SSS Robotics)입니다. 🤖 오늘은 NVIDIA Isaac Sim을 활용하여 가상의 로봇을 직접 제작하는 첫 번째 단계입니다.">
+  <meta property="og:description" content="NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다">
   <meta property="og:url" content="https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/">
   <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-24_Isaac_Sim_%2302_%EC%BB%A4%EC%8A%A4%ED%85%80_4%EB%A5%9C_%EB%A1%9C%EB%B4%87_%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC_%EB%AC%BC%EB%A6%AC%C2%B7%EC%A0%9C%EC%96%B4_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/01_Isaac-Sim-02-%EC%BB%A4%EC%8A%A4%ED%85%80-4%EB%A5%9C-%EB%A1%9C%EB%B4%87-%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC-%EB%AC%BC%EB%A6%AC.png">
   <meta property="og:image:alt" content="Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인 | S급 로봇 연구소">
-  <meta name="twitter:description" content="• Youtube : 📌 안녕하세요! S급 로봇 연구소(SSS Robotics)입니다. 🤖 오늘은 NVIDIA Isaac Sim을 활용하여 가상의 로봇을 직접 제작하는 첫 번째 단계입니다.">
+  <meta name="twitter:description" content="NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-24_Isaac_Sim_%2302_%EC%BB%A4%EC%8A%A4%ED%85%80_4%EB%A5%9C_%EB%A1%9C%EB%B4%87_%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC_%EB%AC%BC%EB%A6%AC%C2%B7%EC%A0%9C%EC%96%B4_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/01_Isaac-Sim-02-%EC%BB%A4%EC%8A%A4%ED%85%80-4%EB%A5%9C-%EB%A1%9C%EB%B4%87-%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC-%EB%AC%BC%EB%A6%AC.png">
   <meta property="article:published_time" content="2026-11-24">
   <meta property="article:modified_time" content="2026-11-24">
@@ -37,7 +38,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
   
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/"},"headline":"Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인","description":"• Youtube : 📌 안녕하세요! S급 로봇 연구소(SSS Robotics)입니다. 🤖 오늘은 NVIDIA Isaac Sim을 활용하여 가상의 로봇을 직접 제작하는 첫 번째 단계입니다.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-24_Isaac_Sim_%2302_%EC%BB%A4%EC%8A%A4%ED%85%80_4%EB%A5%9C_%EB%A1%9C%EB%B4%87_%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC_%EB%AC%BC%EB%A6%AC%C2%B7%EC%A0%9C%EC%96%B4_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/01_Isaac-Sim-02-%EC%BB%A4%EC%8A%A4%ED%85%80-4%EB%A5%9C-%EB%A1%9C%EB%B4%87-%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC-%EB%AC%BC%EB%A6%AC.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-24","dateModified":"2026-11-24","keywords":["가이드","Isaac Sim"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/"},"headline":"Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인","description":"NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-24_Isaac_Sim_%2302_%EC%BB%A4%EC%8A%A4%ED%85%80_4%EB%A5%9C_%EB%A1%9C%EB%B4%87_%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC_%EB%AC%BC%EB%A6%AC%C2%B7%EC%A0%9C%EC%96%B4_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_assets/01_Isaac-Sim-02-%EC%BB%A4%EC%8A%A4%ED%85%80-4%EB%A5%9C-%EB%A1%9C%EB%B4%87-%EB%AA%A8%EB%8D%B8%EB%A7%81%EA%B3%BC-%EB%AC%BC%EB%A6%AC.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-24","dateModified":"2026-11-24","keywords":["가이드","Isaac Sim"],"articleSection":"가이드"}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">

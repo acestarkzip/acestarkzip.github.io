@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- SSS_ROBOTICS_GENERATED_SEO_PAGE -->
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -8,21 +9,21 @@
   
   
   
-  <meta name="description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.">
+  <meta name="description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="리서치">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급 로봇 연구소">
   <meta property="og:title" content="[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축 | S급 로봇 연구소">
-  <meta property="og:description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.">
+  <meta property="og:description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다">
   <meta property="og:url" content="https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/">
   <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png">
   <meta property="og:image:alt" content="블로그 개선 작업 : 새로운 동기화 과정">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축 | S급 로봇 연구소">
-  <meta name="twitter:description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.">
+  <meta name="twitter:description" content="Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png">
   <meta property="article:published_time" content="2026-11-01">
   <meta property="article:modified_time" content="2026-11-01">
@@ -36,7 +37,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
   
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/"},"headline":"[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축","description":"Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-01","dateModified":"2026-11-01","keywords":["리서치"],"articleSection":"리서치"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/40bd9e129df78021b9c3fc931c30a161/"},"headline":"[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축","description":"Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-01_%5BDevLog%5D_Notion-to-GitHub_%EC%9E%90%EB%8F%99_%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1_%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8_%EA%B5%AC%EC%B6%95_assets/01_%EB%B8%94%EB%A1%9C%EA%B7%B8-%EA%B0%9C%EC%84%A0-%EC%9E%91%EC%97%85-%EC%83%88%EB%A1%9C%EC%9A%B4-%EB%8F%99%EA%B8%B0%ED%99%94-%EA%B3%BC%EC%A0%95.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-01","dateModified":"2026-11-01","keywords":["리서치"],"articleSection":"리서치"}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">

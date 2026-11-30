@@ -1,12 +1,12 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-11-29T18:40:08.778235+00:00",
-  "active_notion_page_count": 46,
-  "matched_markdown_count": 46,
+  "generated_at": "2026-11-30T02:10:13.651245+00:00",
+  "active_notion_page_count": 47,
+  "matched_markdown_count": 47,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 115,
-  "total_count": 46,
+  "scanned_markdown_count": 116,
+  "total_count": 47,
   "posts": [
     {
       "path": "TIL/2026/11/2026-11-27_Isaac_Sim_#05_OpenUSD_기반_로봇_에셋_최적화와_IK_통합.md",
@@ -899,6 +899,17 @@
       ],
       "notion_page_id": "409d9e129df7805fb6b1e821c5e22c5d",
       "notion_url": "https://app.notion.com/p/Linux-01-409d9e129df7805fb6b1e821c5e22c5d"
+    },
+    {
+      "path": "TIL/2026/11/2026-11-30_[임시]_진행내용.md",
+      "date": "2026-11-30",
+      "number": null,
+      "created_time": "2026-11-30T00:19:00.000Z",
+      "title": "[임시] 진행내용",
+      "memo": "",
+      "tags": [],
+      "notion_page_id": "428d9e129df7806bbe30e3b3f6492e59",
+      "notion_url": "https://app.notion.com/p/428d9e129df7806bbe30e3b3f6492e59"
     }
   ]
 }
