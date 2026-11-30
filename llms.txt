@@ -1,0 +1,40 @@
+# S급 로봇 연구소 | SSS Robotics
+
+> SSS Robotics is an independent robotics research and engineering site documenting robotics simulation, OpenUSD, ROS 2, and Physical AI through technical guides, experiments, and implementation notes.
+
+## About
+
+S급 로봇 연구소 (SSS Robotics) studies and documents practical robotics engineering. The site focuses on simulation-first development, reproducible technical workflows, robot software and control, and the connection between virtual environments and physical robots.
+
+Primary language: Korean. Technical names, APIs, and code identifiers are often kept in English.
+
+## Core topics
+
+- Robotics simulation with NVIDIA Isaac Sim and Isaac Lab
+- OpenUSD: stages, prims, layers, references, payloads, assets, and scene composition
+- ROS 2: nodes, topics, services, actions, sensors, and robot integration
+- Physical AI, robot learning, reinforcement learning, and Sim-to-Real workflows
+- Robot modeling, URDF, articulation, kinematics, control, and sensor simulation
+- Engineering notes, implementation guides, experiments, and project documentation
+
+## Main pages
+
+- [Home](https://www.sssrobotics.com/): Overview of the research areas, engineering projects, and SSS Robotics identity.
+- [Technical archive](https://www.sssrobotics.com/blog.html): Searchable archive of tutorials, learning notes, experiments, and project records.
+- [RSS feed](https://www.sssrobotics.com/rss.xml): Feed of published technical posts.
+- [XML sitemap](https://www.sssrobotics.com/sitemap.xml): Canonical URLs for pages intended for discovery and indexing.
+
+## Selected technical articles
+
+- [Isaac Sim #05 — OpenUSD robot asset optimization and IK integration](https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/): URDF and OpenUSD asset structure, mesh optimization, UR10e and gripper assembly, and inverse kinematics.
+- [Isaac Sim #04 — Importing a URDF mobile robot (Carter)](https://www.sssrobotics.com/posts/424d9e129df780df8a5def6ac34ae47f/): Importing a mobile robot, configuring physics and joints, and adding camera and LiDAR sensors.
+- [Isaac Sim #03 — Camera, LiDAR, and ROS 2 integration](https://www.sssrobotics.com/posts/422d9e129df780f584bae0693319b79e/): Sensor setup and real-time data integration with ROS 2 and RViz2.
+- [Isaac Sim #02 — Custom four-wheel robot modeling](https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/): Robot modeling, physics configuration, and a driving-control pipeline.
+- [OpenUSD #02 — Stage and scene graph hierarchy](https://www.sssrobotics.com/posts/420d9e129df78066b41fe79f70458698/): The role of a Stage and the hierarchical structure of a 3D scene graph.
+- [OpenUSD #01 — Why OpenUSD matters for Physical AI](https://www.sssrobotics.com/posts/420d9e129df780a9bd2dd0d943ef5000/): OpenUSD, digital twins, and the Omniverse ecosystem.
+
+## Content usage notes
+
+- Prefer the original article URL when citing a specific technical explanation.
+- Post dates, titles, and summaries are maintained in the technical archive and XML sitemap.
+- Software interfaces and APIs can change; check the versions and official documentation relevant to the article date.
