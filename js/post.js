@@ -36,6 +36,60 @@
     return !segments.some((segment) => segment === ".." || segment === "." || segment === "");
   }
 
+  async function redirectLegacyPost() {
+    if (!filePath || !safeFilePath(filePath)) return false;
+
+    try {
+      const response = await fetch("/TIL/blog-index.json?v=" + Date.now(), {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      if (!response.ok) return false;
+
+      const data = await response.json();
+      if (!data || !Array.isArray(data.posts)) return false;
+
+      const requestedPath = filePath.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
+      const match = data.posts.find((item) =>
+        String(item.path || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase() === requestedPath
+      );
+      if (!match || !match.notion_page_id) return false;
+
+      const pageId = String(match.notion_page_id).replace(/-/g, "").toLowerCase();
+      if (!/^[0-9a-f]{32}$/.test(pageId)) return false;
+
+      const canonicalUrl = new URL("/posts/" + pageId + "/", window.location.origin);
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.append(canonical);
+      }
+      canonical.href = canonicalUrl.href;
+
+      const articleTitle = String(match.title || "게시글") + " | S급 로봇 연구소";
+      document.title = articleTitle;
+      const description = String(match.memo || "").trim();
+      if (description) {
+        let metaDescription = document.querySelector('meta[name="description"]');
+        if (!metaDescription) {
+          metaDescription = document.createElement("meta");
+          metaDescription.name = "description";
+          document.head.append(metaDescription);
+        }
+        metaDescription.content = description;
+      }
+
+      // GitHub Pages cannot issue per-query HTTP 301 rules. Keep old URLs usable
+      // and move matched Markdown query URLs to their static canonical pages.
+      window.location.replace(canonicalUrl.href);
+      return true;
+    } catch (error) {
+      console.warn("Legacy post URL could not be mapped to a static article:", error);
+      return false;
+    }
+  }
+
   function cleanTitle(value) {
     return value
       .replace(/<[^>]*>/g, "")
@@ -329,6 +383,8 @@
   }
 
   async function loadPost() {
+    if (await redirectLegacyPost()) return;
+
     if (!safeFilePath(filePath)) {
       showError("올바른 게시글 주소가 아닙니다. 블로그 목록에서 게시글을 선택해 주세요.");
       return;
