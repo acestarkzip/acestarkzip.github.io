@@ -3032,3 +3032,80 @@ button, input { font: inherit; }
     gap: 8px;
   }
 }
+
+/* HERO NAV + PORTRAIT CARD SCALE v7
+   Improve desktop navigation hierarchy and rebalance portrait showcase sizing. */
+@media (min-width: 901px) {
+  .site-header .primary-nav {
+    gap: clamp(20px, 2vw, 29px);
+  }
+
+  .site-header .primary-nav a {
+    color: #c1cdbd;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .085em;
+  }
+
+  .site-header .primary-nav a:hover,
+  .site-header .primary-nav a:focus-visible,
+  .site-header .primary-nav a.active {
+    color: var(--green-bright);
+  }
+}
+
+@media (min-width: 681px) and (max-width: 900px) {
+  .site-header .primary-nav {
+    gap: 14px;
+  }
+
+  .site-header .primary-nav a {
+    color: #bdc9b8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+}
+
+/* Portrait: the technical showcase must support, not overpower, the main statement. */
+@media (orientation: portrait) and (min-width: 901px) {
+  .hero-side {
+    width: min(100%, 660px);
+    max-width: 660px;
+    margin-inline: auto;
+  }
+
+  .hero-side .hero-visual {
+    width: 100%;
+    aspect-ratio: 2.55 / 1;
+  }
+
+  .hero-social-section,
+  .hero-social-links,
+  .social-banner-link {
+    width: 100%;
+    max-width: 660px;
+  }
+
+  .hero-social-links {
+    gap: 9px;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 681px) and (max-width: 900px) {
+  .hero-side {
+    width: min(100%, 620px);
+    max-width: 620px;
+  }
+
+  .hero-side .hero-visual {
+    aspect-ratio: 2.5 / 1;
+  }
+
+  .hero-social-section,
+  .hero-social-links,
+  .social-banner-link {
+    width: 100%;
+    max-width: 620px;
+  }
+}
