@@ -2409,3 +2409,227 @@ button, input { font: inherit; }
     font-size: 7px;
   }
 }
+
+
+/* SSS Robotics mobile polish: Korean copy, legibility and channel cards. */
+/* Keep the Korean introduction readable without manual line breaks. */
+.hero-description {
+  max-width: 640px;
+  color: #b6c2b2;
+  line-height: 1.85;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-wrap: pretty;
+}
+
+/* Improve the contrast and size of supporting technical labels. */
+.eyebrow {
+  color: #aeb9a9;
+}
+.hero-tags span {
+  color: #b8c4b4;
+  font-size: 9px;
+}
+.visual-label > span,
+.visual-index {
+  color: rgba(207, 222, 198, .76);
+  font-size: 9px;
+}
+.visual-coordinates {
+  color: rgba(198, 218, 186, .78);
+  font-size: 9px;
+}
+.hero-bottom-line {
+  color: #9ba995;
+  font-size: 9px;
+}
+.hero-social-heading {
+  color: #b3c0ac;
+  font-size: 10px;
+}
+
+/* Featured channel banners become consistent cards with clear destinations. */
+.hero-social-section {
+  margin-top: 20px;
+}
+.hero-social-heading {
+  margin-bottom: 12px;
+}
+.hero-social-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.social-banner-link {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(118, 185, 0, .25);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(16, 27, 16, .96), rgba(7, 12, 8, .98));
+  line-height: 1.45;
+  box-shadow: none;
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.social-banner-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2032 / 420;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: none;
+}
+.social-banner-caption {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 14px;
+  width: 100%;
+  padding: 10px 14px 12px;
+  border-top: 1px solid rgba(118, 185, 0, .16);
+  background: rgba(8, 13, 9, .92);
+  line-height: 1.5;
+}
+.social-banner-caption strong {
+  flex: 0 0 auto;
+  color: var(--green-bright);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .14em;
+}
+.social-banner-caption > span {
+  min-width: 0;
+  color: #b8c5b2;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.social-banner-link:hover,
+.social-banner-link:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(154, 230, 0, .62);
+  background: linear-gradient(145deg, rgba(20, 34, 18, .98), rgba(7, 12, 8, .98));
+  filter: none;
+}
+.social-banner-link:focus-visible {
+  outline: 2px solid var(--green-bright);
+  outline-offset: 4px;
+}
+
+/* Brand lockup: the logo carries the Korean name; the wordmark identifies the
+   English brand, avoiding a repeated Korean brand name in the header. */
+.header-brand .brand-name {
+  letter-spacing: -.025em;
+}
+.brand-tagline {
+  color: #aab6a5;
+}
+
+/* Mobile refinements */
+@media (max-width: 680px) {
+  .eyebrow {
+    margin-bottom: 23px;
+    gap: 8px;
+    font-size: 9px;
+    letter-spacing: .085em;
+  }
+  .eyebrow-line {
+    width: 22px;
+  }
+  .hero-description {
+    max-width: 100%;
+    margin-top: 22px;
+    color: #bac5b6;
+    font-size: 13px;
+    line-height: 1.85;
+    letter-spacing: -.015em;
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
+  .hero-tags {
+    gap: 8px;
+    margin-top: 21px;
+  }
+  .hero-tags span {
+    padding: 8px 10px;
+    font-size: 9px;
+    line-height: 1.35;
+  }
+  .hero-actions {
+    gap: 0 18px;
+  }
+  .hero-actions .hero-link {
+    margin-top: 25px;
+    font-size: 10px;
+  }
+  .visual-label > span,
+  .visual-index {
+    font-size: 9px;
+  }
+  .visual-coordinates {
+    font-size: 8px;
+    line-height: 1.5;
+  }
+  .hero-bottom-line {
+    font-size: 8px;
+    letter-spacing: .08em;
+  }
+  .hero-social-section {
+    margin-top: 18px;
+  }
+  .hero-social-heading {
+    margin: 0 0 11px 3px;
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+  .hero-social-links {
+    gap: 10px;
+  }
+  .social-banner-link {
+    border-radius: 12px;
+  }
+  .social-banner-caption {
+    gap: 4px 10px;
+    padding: 9px 11px 10px;
+  }
+  .social-banner-caption strong {
+    font-size: 9px;
+  }
+  .social-banner-caption > span {
+    font-size: 11px;
+  }
+  .header-brand .brand-name {
+    font-size: 21px;
+    letter-spacing: -.025em;
+  }
+  .brand-tagline {
+    max-width: 190px;
+    font-size: 9px;
+  }
+}
+
+/* On very narrow phones, maintain legibility without forcing English labels
+   or Korean words to break in the middle. */
+@media (max-width: 380px) {
+  .hero-description {
+    font-size: 12.5px;
+  }
+  .hero-tags span {
+    padding-inline: 8px;
+    font-size: 8px;
+  }
+  .social-banner-caption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .header-brand .brand-name {
+    font-size: 19px;
+  }
+}
