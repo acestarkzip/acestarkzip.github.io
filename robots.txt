@@ -15,8 +15,11 @@ Allow: /
 User-agent: ClaudeBot
 Disallow: /
 
-# Perplexity search crawler.
+# Perplexity search crawler and user-requested page retrieval.
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 # Apple search crawler; block the separate model-training usage token.
