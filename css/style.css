@@ -2124,31 +2124,7 @@ button, input { font: inherit; }
 }
 
 
-/* SEO: Korean-first homepage heading and visible article breadcrumb. */
-.hero h1.hero-seo-title {
-  font-size: clamp(40px, 4.8vw, 62px);
-  line-height: 1.08;
-  letter-spacing: -.075em;
-  word-break: keep-all;
-}
-.hero-seo-brand { display: block; }
-.hero-seo-keywords {
-  display: inline-block;
-  margin-top: 13px;
-  color: #c5d1c0;
-  font-size: clamp(27px, 3.15vw, 40px);
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -.06em;
-}
-.hero-manifesto {
-  margin: 23px 0 0;
-  color: var(--green-bright);
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: .13em;
-}
+/* SEO: Visible article breadcrumb. */
 .article-breadcrumb { margin: 0 0 22px; }
 .article-breadcrumb ol {
   display: flex;
@@ -2176,13 +2152,6 @@ button, input { font: inherit; }
   color: #b8c5b2;
   overflow-wrap: anywhere;
 }
-@media (max-width: 900px) {
-  .hero h1.hero-seo-title { font-size: clamp(40px, 5.2vw, 58px); }
-  .hero-seo-keywords { font-size: clamp(27px, 3.5vw, 36px); }
-}
 @media (max-width: 680px) {
-  .hero h1.hero-seo-title { font-size: clamp(40px, 11vw, 56px); }
-  .hero-seo-keywords { font-size: clamp(27px, 7vw, 34px); }
-  .hero-manifesto { margin-top: 19px; font-size: 9px; }
   .article-breadcrumb { margin-bottom: 18px; }
 }
