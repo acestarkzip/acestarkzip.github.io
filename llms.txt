@@ -38,6 +38,16 @@ SSS Robotics is an independent robotics research and engineering site documentin
 
 Core topics include NVIDIA Isaac Sim, Isaac Lab, OpenUSD, ROS 2, Physical AI, robot learning, reinforcement learning, URDF, kinematics, sensor simulation, and Sim-to-Real workflows.
 
+## English edition
+
+- [English homepage](https://www.sssrobotics.com/en/): SSS Robotics overview, robotics simulation, and Physical AI
+- [English technical library](https://www.sssrobotics.com/en/articles/): selected English engineering articles
+- [Isaac Sim #03 — Robot Sensors, LiDAR, and ROS 2 Integration](https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/)
+- [Isaac Sim #04 — Importing and Simulating the Carter Mobile Robot with URDF](https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/)
+- [Isaac Sim #05 — OpenUSD Robot Asset Optimization and Inverse Kinematics](https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/)
+- [OpenUSD #01 — OpenUSD for Physical AI and the Omniverse Ecosystem](https://www.sssrobotics.com/en/articles/openusd-01-physical-ai-omniverse/)
+- [OpenUSD #02 — Stage and Scene Graph Hierarchy](https://www.sssrobotics.com/en/articles/openusd-02-stage-scene-graph/)
+
 ## Content and citation notes
 
 - Prefer the canonical article URL when citing a specific technical explanation.
