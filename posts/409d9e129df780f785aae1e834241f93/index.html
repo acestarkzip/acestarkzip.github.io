@@ -34,11 +34,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261122-green-highlight-icon-v3">
-  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
+<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
   
+<script src="/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/409d9e129df780f785aae1e834241f93/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/409d9e129df780f785aae1e834241f93/"},"headline":"Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정","description":"반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-10-14","dateModified":"2026-10-14","keywords":["가이드","Linux"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정"}]}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -59,12 +61,20 @@
         <a href="/#about">ABOUT</a>
         <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
         <a href="/#contact">CONTACT</a>
+        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
       </nav>
     </div>
   </header>
 
   <main>
     <header class="post-header shell">
+      <nav class="article-breadcrumb" aria-label="탐색경로">
+        <ol>
+          <li><a href="/">홈</a></li>
+          <li><a href="/blog.html">기술 아카이브</a></li>
+          <li aria-current="page" id="article-breadcrumb-current">Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</li>
+        </ol>
+      </nav>
       <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
       <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</h1>
@@ -85,32 +95,32 @@
 </blockquote>
 <hr>
 <ul>
-<li><a href="#notion-heading-40ad9e129df780468cfbd1b65a7259dc">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
-<li><a href="#notion-heading-40ad9e129df780f7a830d0265e37a4ec">📕 C. Linux Shell Script, Network (2026.10.14 Wed)</a><ul>
-<li><a href="#notion-heading-40ad9e129df7801c8c2cd21a23269f9e">📃 a. Shell Script (쉘 스크립트)</a></li>
-<li><a href="#notion-heading-40ad9e129df78066ac5ad1fba7c38522">📃 b. Variable (변수)</a></li>
-<li><a href="#notion-heading-40ad9e129df7804b8d88dfea692767b0">📃 c. Conditional (조건문)</a></li>
-<li><a href="#notion-heading-40ad9e129df780979e93f26e2ff89e1d">📃 d. Loop (반복문)</a></li>
-<li><a href="#notion-heading-40ad9e129df78076ba9bc2b34349e070">📃 e. Network (네트워크)</a></li>
-<li><a href="#notion-heading-40ad9e129df7809aa6d3f2523f601c46">📃 f. CRUD (Create, Read, Update, Delete)</a></li>
-<li><a href="#notion-heading-40ad9e129df78094a41af61f1df3406e">📃 g. Automation (자동화)</a></li>
-<li><a href="#notion-heading-40ad9e129df7807782fece89320be079">💡 핵심 요약</a></li>
+<li><a href="#notion-heading-40ad9e129df780468cfbd1b65a7259dc" rel="noopener noreferrer">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
+<li><a href="#notion-heading-40ad9e129df780f7a830d0265e37a4ec" rel="noopener noreferrer">📕 C. Linux Shell Script, Network (2026.10.14 Wed)</a><ul>
+<li><a href="#notion-heading-40ad9e129df7801c8c2cd21a23269f9e" rel="noopener noreferrer">📃 a. Shell Script (쉘 스크립트)</a></li>
+<li><a href="#notion-heading-40ad9e129df78066ac5ad1fba7c38522" rel="noopener noreferrer">📃 b. Variable (변수)</a></li>
+<li><a href="#notion-heading-40ad9e129df7804b8d88dfea692767b0" rel="noopener noreferrer">📃 c. Conditional (조건문)</a></li>
+<li><a href="#notion-heading-40ad9e129df780979e93f26e2ff89e1d" rel="noopener noreferrer">📃 d. Loop (반복문)</a></li>
+<li><a href="#notion-heading-40ad9e129df78076ba9bc2b34349e070" rel="noopener noreferrer">📃 e. Network (네트워크)</a></li>
+<li><a href="#notion-heading-40ad9e129df7809aa6d3f2523f601c46" rel="noopener noreferrer">📃 f. CRUD (Create, Read, Update, Delete)</a></li>
+<li><a href="#notion-heading-40ad9e129df78094a41af61f1df3406e" rel="noopener noreferrer">📃 g. Automation (자동화)</a></li>
+<li><a href="#notion-heading-40ad9e129df7807782fece89320be079" rel="noopener noreferrer">💡 핵심 요약</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-40ad9e129df780468cfbd1b65a7259dc" style="scroll-margin-top:112px;">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
+<h2 id="notion-heading-40ad9e129df780468cfbd1b65a7259dc" style="scroll-margin-top:112px">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
 <p><strong>Total : 3 days</strong></p>
-<h3 id="notion-heading-40ad9e129df780f7a830d0265e37a4ec" style="scroll-margin-top:112px;">📕 C. Linux Shell Script, Network (2026.10.14 Wed)</h3>
-<h4 id="notion-heading-40ad9e129df7801c8c2cd21a23269f9e" style="scroll-margin-top:112px;">📃 a. Shell Script (쉘 스크립트)</h4>
+<h3 id="notion-heading-40ad9e129df780f7a830d0265e37a4ec" style="scroll-margin-top:112px">📕 C. Linux Shell Script, Network (2026.10.14 Wed)</h3>
+<h4 id="notion-heading-40ad9e129df7801c8c2cd21a23269f9e" style="scroll-margin-top:112px">📃 a. Shell Script (쉘 스크립트)</h4>
 <ul>
 <li><strong>Shell</strong> : 사용자가 입력한 명령어를 해석하고 실행하는 프로그램</li>
 <li><strong>Shell Script</strong> : 여러 명령어를 파일에 작성하여 순서대로 실행하는 스크립트</li>
 <li>반복 작업을 자동화하고 시스템 관리에 활용</li>
 </ul>
 <pre><code class="language-text">#!/bin/bash
-echo &quot;Hello, Linux!&quot;
+echo "Hello, Linux!"
 pwd
 ls
 </code></pre>
@@ -122,29 +132,29 @@ ls
 <pre><code class="language-text">chmod +x script.sh
 ./script.sh
 </code></pre>
-<h4 id="notion-heading-40ad9e129df78066ac5ad1fba7c38522" style="scroll-margin-top:112px;">📃 b. Variable (변수)</h4>
+<h4 id="notion-heading-40ad9e129df78066ac5ad1fba7c38522" style="scroll-margin-top:112px">📃 b. Variable (변수)</h4>
 <ul>
 <li><strong>변수</strong> : 데이터나 값을 저장하는 이름</li>
 <li>Bash에서는 <code>변수명=값</code> 형태로 선언하며, <code>=</code> 앞뒤에 공백을 넣지 않음</li>
 <li><code>$변수명</code> 또는 <code>${변수명}</code>으로 값을 사용</li>
 </ul>
-<pre><code class="language-text">name=&quot;Robot&quot;
-echo &quot;$name&quot;
+<pre><code class="language-text">name="Robot"
+echo "$name"
 </code></pre>
 <ul>
 <li><code>name="Robot"</code> : 변수에 값 저장</li>
 <li><code>echo "$name"</code> : 변수 값 출력</li>
 <li><code>$?</code> : 직전 명령어의 종료 상태 확인 (<code>0</code>은 일반적으로 성공)</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df7804b8d88dfea692767b0" style="scroll-margin-top:112px;">📃 c. Conditional (조건문)</h4>
+<h4 id="notion-heading-40ad9e129df7804b8d88dfea692767b0" style="scroll-margin-top:112px">📃 c. Conditional (조건문)</h4>
 <ul>
 <li><strong>조건문</strong> : 조건에 따라 서로 다른 명령어를 실행하는 구조</li>
 <li>Bash에서는 <code>if</code>, <code>elif</code>, <code>else</code> 사용</li>
 </ul>
-<pre><code class="language-text">if [ &quot;$1&quot; -gt 10 ]; then
-    echo &quot;10보다 큽니다.&quot;
+<pre><code class="language-text">if [ "$1" -gt 10 ]; then
+    echo "10보다 큽니다."
 else
-    echo &quot;10 이하입니다.&quot;
+    echo "10 이하입니다."
 fi
 </code></pre>
 <ul>
@@ -152,23 +162,23 @@ fi
 <li><code>gt</code> : 숫자가 크다는 의미</li>
 <li><code>fi</code> : <code>if</code> 문 종료</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df780979e93f26e2ff89e1d" style="scroll-margin-top:112px;">📃 d. Loop (반복문)</h4>
+<h4 id="notion-heading-40ad9e129df780979e93f26e2ff89e1d" style="scroll-margin-top:112px">📃 d. Loop (반복문)</h4>
 <ul>
 <li><strong>반복문</strong> : 같은 작업을 여러 번 실행하는 구조</li>
 <li><code>for</code> : 정해진 대상이나 범위를 반복</li>
 <li><code>while</code> : 조건이 참인 동안 반복</li>
 </ul>
 <pre><code class="language-text">for i in 1 2 3; do
-    echo &quot;$i&quot;
+    echo "$i"
 done
 </code></pre>
 <pre><code class="language-text">count=1
-while [ &quot;$count&quot; -le 3 ]; do
-    echo &quot;$count&quot;
+while [ "$count" -le 3 ]; do
+    echo "$count"
     count=$((count + 1))
 done
 </code></pre>
-<h4 id="notion-heading-40ad9e129df78076ba9bc2b34349e070" style="scroll-margin-top:112px;">📃 e. Network (네트워크)</h4>
+<h4 id="notion-heading-40ad9e129df78076ba9bc2b34349e070" style="scroll-margin-top:112px">📃 e. Network (네트워크)</h4>
 <ul>
 <li><strong>Network</strong> : 컴퓨터와 장치가 데이터를 주고받는 연결 구조</li>
 <li><strong>IP Address</strong> : 네트워크에서 장치를 식별하는 주소</li>
@@ -209,7 +219,7 @@ done
 ping -c 4 google.com
 curl -I https://www.google.com
 </code></pre>
-<h4 id="notion-heading-40ad9e129df7809aa6d3f2523f601c46" style="scroll-margin-top:112px;">📃 f. CRUD (Create, Read, Update, Delete)</h4>
+<h4 id="notion-heading-40ad9e129df7809aa6d3f2523f601c46" style="scroll-margin-top:112px">📃 f. CRUD (Create, Read, Update, Delete)</h4>
 <ul>
 <li><strong>CRUD</strong> : 데이터를 생성·조회·수정·삭제하는 기본 작업</li>
 <li>파일 관리, 데이터베이스, API 등에서 널리 사용되는 개념</li>
@@ -246,16 +256,16 @@ curl -I https://www.google.com
 </tbody>
 </table>
 <p>※ CRUD의 일반적인 약자는 <strong>Create, Read, Update, Delete</strong>입니다. 강의 목차의 <code>Undo</code>는 일반적으로 <code>Update</code>를 의미하는 것으로 보입니다.</p>
-<h4 id="notion-heading-40ad9e129df78094a41af61f1df3406e" style="scroll-margin-top:112px;">📃 g. Automation (자동화)</h4>
+<h4 id="notion-heading-40ad9e129df78094a41af61f1df3406e" style="scroll-margin-top:112px">📃 g. Automation (자동화)</h4>
 <ul>
 <li><strong>Automation</strong> : 반복적인 작업을 자동으로 실행하도록 구성하는 것</li>
 <li>Shell Script와 반복문을 활용해 여러 명령어를 한 번에 실행 가능</li>
 <li><code>cron</code> : 특정 시간이나 주기에 맞춰 작업을 실행하는 스케줄러</li>
 </ul>
 <pre><code class="language-text">#!/bin/bash
-echo &quot;작업 시작: $(date)&quot;
+echo "작업 시작: $(date)"
 mkdir -p logs
-echo &quot;작업 완료&quot;
+echo "작업 완료"
 </code></pre>
 <ul>
 <li><code>$(date)</code> : 현재 날짜와 시간을 명령어 결과로 삽입</li>
@@ -269,7 +279,7 @@ echo &quot;작업 완료&quot;
 <li>개발 환경 초기 설정</li>
 </ul>
 <hr>
-<h4 id="notion-heading-40ad9e129df7807782fece89320be079" style="scroll-margin-top:112px;">💡 핵심 요약</h4>
+<h4 id="notion-heading-40ad9e129df7807782fece89320be079" style="scroll-margin-top:112px">💡 핵심 요약</h4>
 <ul>
 <li><strong>Shell Script</strong> : 여러 Linux 명령어를 하나의 파일로 실행</li>
 <li><strong>Variable</strong> : 데이터 저장 및 재사용</li>

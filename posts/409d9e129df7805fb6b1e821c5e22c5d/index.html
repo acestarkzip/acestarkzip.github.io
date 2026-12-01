@@ -34,11 +34,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261122-green-highlight-icon-v3">
-  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
+<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
   
+<script src="/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/409d9e129df7805fb6b1e821c5e22c5d/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/409d9e129df7805fb6b1e821c5e22c5d/"},"headline":"Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어","description":"로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-10-12","dateModified":"2026-10-12","keywords":["가이드","Linux"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어"}]}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -59,12 +61,20 @@
         <a href="/#about">ABOUT</a>
         <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
         <a href="/#contact">CONTACT</a>
+        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
       </nav>
     </div>
   </header>
 
   <main>
     <header class="post-header shell">
+      <nav class="article-breadcrumb" aria-label="탐색경로">
+        <ol>
+          <li><a href="/">홈</a></li>
+          <li><a href="/blog.html">기술 아카이브</a></li>
+          <li aria-current="page" id="article-breadcrumb-current">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</li>
+        </ol>
+      </nav>
       <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
       <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</h1>
@@ -85,37 +95,37 @@
 </blockquote>
 <hr>
 <ul>
-<li><a href="#notion-heading-40ad9e129df7803a9510d11d344c9053">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
-<li><a href="#notion-heading-40ad9e129df780c3ac01f2bfe9c999d0">📕 A. Linux 기초 (2026.10.12 Mon)</a><ul>
-<li><a href="#notion-heading-40ad9e129df7806ca8bce5081f775626">📃 a. Linux &amp; Ubuntu (리눅스 소개)</a></li>
-<li><a href="#notion-heading-40ad9e129df78051a789c4f1dbe373a4">📃 b. WSL2 (우분투 설치)</a></li>
-<li><a href="#notion-heading-40ad9e129df7801582b4f86afa445b38">📃 c. Directory Commands (폴더 이동 명령어)</a></li>
-<li><a href="#notion-heading-40ad9e129df7809cb721cff7474785bc">📃 d. File Commands (파일 생성 및 관리)</a></li>
-<li><a href="#notion-heading-40ad9e129df7803d9dc1e0a02de499ae">📃 e. File Edit Commands (파일 수정 명령어)</a></li>
-<li><a href="#notion-heading-40ad9e129df7804c9142e5e086a67935">📃 f. Search Commands (검색 명령어)</a></li>
-<li><a href="#notion-heading-40ad9e129df78003a884dd2283ac96eb">📃 g. Pipe and Redirection (파이프와 리디렉션)</a></li>
-<li><a href="#notion-heading-40ad9e129df78089a4b7f6d303b0acb1">💡 핵심 요약</a></li>
+<li><a href="#notion-heading-40ad9e129df7803a9510d11d344c9053" rel="noopener noreferrer">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
+<li><a href="#notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" rel="noopener noreferrer">📕 A. Linux 기초 (2026.10.12 Mon)</a><ul>
+<li><a href="#notion-heading-40ad9e129df7806ca8bce5081f775626" rel="noopener noreferrer">📃 a. Linux &amp; Ubuntu (리눅스 소개)</a></li>
+<li><a href="#notion-heading-40ad9e129df78051a789c4f1dbe373a4" rel="noopener noreferrer">📃 b. WSL2 (우분투 설치)</a></li>
+<li><a href="#notion-heading-40ad9e129df7801582b4f86afa445b38" rel="noopener noreferrer">📃 c. Directory Commands (폴더 이동 명령어)</a></li>
+<li><a href="#notion-heading-40ad9e129df7809cb721cff7474785bc" rel="noopener noreferrer">📃 d. File Commands (파일 생성 및 관리)</a></li>
+<li><a href="#notion-heading-40ad9e129df7803d9dc1e0a02de499ae" rel="noopener noreferrer">📃 e. File Edit Commands (파일 수정 명령어)</a></li>
+<li><a href="#notion-heading-40ad9e129df7804c9142e5e086a67935" rel="noopener noreferrer">📃 f. Search Commands (검색 명령어)</a></li>
+<li><a href="#notion-heading-40ad9e129df78003a884dd2283ac96eb" rel="noopener noreferrer">📃 g. Pipe and Redirection (파이프와 리디렉션)</a></li>
+<li><a href="#notion-heading-40ad9e129df78089a4b7f6d303b0acb1" rel="noopener noreferrer">💡 핵심 요약</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-40ad9e129df7803a9510d11d344c9053" style="scroll-margin-top:112px;">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
+<h2 id="notion-heading-40ad9e129df7803a9510d11d344c9053" style="scroll-margin-top:112px">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
 <p><strong>Total : 3 days</strong></p>
-<h3 id="notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" style="scroll-margin-top:112px;">📕 A. Linux 기초 (2026.10.12 Mon)</h3>
-<h4 id="notion-heading-40ad9e129df7806ca8bce5081f775626" style="scroll-margin-top:112px;">📃 a. Linux &amp; Ubuntu (리눅스 소개)</h4>
+<h3 id="notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" style="scroll-margin-top:112px">📕 A. Linux 기초 (2026.10.12 Mon)</h3>
+<h4 id="notion-heading-40ad9e129df7806ca8bce5081f775626" style="scroll-margin-top:112px">📃 a. Linux &amp; Ubuntu (리눅스 소개)</h4>
 <ul>
 <li><strong>Linux</strong> : 서버, 클라우드, 로봇 등 다양한 환경에서 사용되는 오픈소스 운영체제 커널</li>
 <li><strong>Ubuntu</strong> : Linux 커널을 기반으로 만들어진 운영체제 배포판</li>
 <li><strong>Terminal</strong> : 명령어를 입력하여 시스템을 제어하는 인터페이스</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df78051a789c4f1dbe373a4" style="scroll-margin-top:112px;">📃 b. WSL2 (우분투 설치)</h4>
+<h4 id="notion-heading-40ad9e129df78051a789c4f1dbe373a4" style="scroll-margin-top:112px">📃 b. WSL2 (우분투 설치)</h4>
 <ul>
 <li><strong>WSL2</strong> : Windows에서 Linux 환경을 실행할 수 있도록 지원하는 기능</li>
 <li>Windows를 유지하면서 Ubuntu의 개발 환경을 사용할 수 있음</li>
 <li><strong>활용</strong> : Python 개발, ROS 2 학습, 리눅스 명령어 실습</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df7801582b4f86afa445b38" style="scroll-margin-top:112px;">📃 c. Directory Commands (폴더 이동 명령어)</h4>
+<h4 id="notion-heading-40ad9e129df7801582b4f86afa445b38" style="scroll-margin-top:112px">📃 c. Directory Commands (폴더 이동 명령어)</h4>
 <table>
 <thead>
 <tr>
@@ -150,7 +160,7 @@
 </tr>
 </tbody>
 </table>
-<h4 id="notion-heading-40ad9e129df7809cb721cff7474785bc" style="scroll-margin-top:112px;">📃 d. File Commands (파일 생성 및 관리)</h4>
+<h4 id="notion-heading-40ad9e129df7809cb721cff7474785bc" style="scroll-margin-top:112px">📃 d. File Commands (파일 생성 및 관리)</h4>
 <table>
 <thead>
 <tr>
@@ -181,14 +191,14 @@
 </tr>
 </tbody>
 </table>
-<h4 id="notion-heading-40ad9e129df7803d9dc1e0a02de499ae" style="scroll-margin-top:112px;">📃 e. File Edit Commands (파일 수정 명령어)</h4>
+<h4 id="notion-heading-40ad9e129df7803d9dc1e0a02de499ae" style="scroll-margin-top:112px">📃 e. File Edit Commands (파일 수정 명령어)</h4>
 <ul>
 <li><code>nano file.txt</code> : 터미널에서 파일 편집</li>
 <li><code>vim file.txt</code> : Vim 편집기로 파일 수정</li>
 <li><code>cat &gt; file.txt</code> : 파일에 내용을 입력하고 저장</li>
 <li><code>cat &gt;&gt; file.txt</code> : 기존 파일 내용 뒤에 추가</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df7804c9142e5e086a67935" style="scroll-margin-top:112px;">📃 f. Search Commands (검색 명령어)</h4>
+<h4 id="notion-heading-40ad9e129df7804c9142e5e086a67935" style="scroll-margin-top:112px">📃 f. Search Commands (검색 명령어)</h4>
 <table>
 <thead>
 <tr>
@@ -211,19 +221,19 @@
 </tr>
 </tbody>
 </table>
-<h4 id="notion-heading-40ad9e129df78003a884dd2283ac96eb" style="scroll-margin-top:112px;">📃 g. Pipe and Redirection (파이프와 리디렉션)</h4>
+<h4 id="notion-heading-40ad9e129df78003a884dd2283ac96eb" style="scroll-margin-top:112px">📃 g. Pipe and Redirection (파이프와 리디렉션)</h4>
 <ul>
 <li><strong>Pipe (</strong><code>|</code><strong>)</strong> : 앞 명령어의 결과를 뒤 명령어의 입력으로 전달</li>
 <li><strong>Redirection (</strong><code>&gt;</code><strong>, </strong><code>&gt;&gt;</code><strong>)</strong> : 명령어의 결과를 파일에 저장하거나 추가</li>
 <li><strong>Input Redirection (</strong><code>&lt;</code><strong>)</strong> : 파일 내용을 명령어의 입력으로 전달</li>
 </ul>
-<pre><code class="language-text">ls | grep &quot;.py&quot;          # Python 파일 검색
+<pre><code class="language-text">ls | grep ".py"          # Python 파일 검색
 ls &gt; list.txt            # 결과를 파일에 저장 (기존 내용 덮어쓰기)
 ls &gt;&gt; list.txt           # 기존 파일에 결과 추가
 sort &lt; names.txt         # 파일 내용을 정렬
 </code></pre>
 <hr>
-<h4 id="notion-heading-40ad9e129df78089a4b7f6d303b0acb1" style="scroll-margin-top:112px;">💡 핵심 요약</h4>
+<h4 id="notion-heading-40ad9e129df78089a4b7f6d303b0acb1" style="scroll-margin-top:112px">💡 핵심 요약</h4>
 <ul>
 <li><strong>Linux</strong> : 명령어 기반 시스템 환경의 기본 이해</li>
 <li><strong>WSL2 + Ubuntu</strong> : Windows에서 Linux 개발 환경 구축</li>

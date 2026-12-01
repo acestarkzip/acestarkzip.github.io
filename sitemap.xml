@@ -7,6 +7,34 @@
     <loc>https://www.sssrobotics.com/blog.html</loc>
   </url>
   <url>
+    <loc>https://www.sssrobotics.com/en/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/articles/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/articles/openusd-01-physical-ai-omniverse/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/articles/openusd-02-stage-scene-graph/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
     <loc>https://www.sssrobotics.com/posts/409d9e129df78005bbc6e2ed35c1246d/</loc>
     <lastmod>2026-10-26</lastmod>
   </url>
@@ -189,33 +217,5 @@
   <url>
     <loc>https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/</loc>
     <lastmod>2026-11-27</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/articles/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/articles/openusd-01-physical-ai-omniverse/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/articles/openusd-02-stage-scene-graph/</loc>
-    <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>

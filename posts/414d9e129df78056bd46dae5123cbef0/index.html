@@ -34,11 +34,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261122-green-highlight-icon-v3">
-  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
+<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
   
+<script src="/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/414d9e129df78056bd46dae5123cbef0/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/414d9e129df78056bd46dae5123cbef0/"},"headline":"LLM #01 | OpenAI API 연동과 반응형 챗봇 구현","description":"OpenAI API의 호출 구조와 핵심 파라미터 설정을 다루고, 실시간으로 응답하는 반응형 챗봇을 구현합니다","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-10","dateModified":"2026-11-10","keywords":["가이드","LLM"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"LLM #01 | OpenAI API 연동과 반응형 챗봇 구현"}]}</script>
   <!-- SSS Robotics official favicon: use one stable site-wide icon -->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
@@ -59,12 +61,20 @@
         <a href="/#about">ABOUT</a>
         <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
         <a href="/#contact">CONTACT</a>
+        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
       </nav>
     </div>
   </header>
 
   <main>
     <header class="post-header shell">
+      <nav class="article-breadcrumb" aria-label="탐색경로">
+        <ol>
+          <li><a href="/">홈</a></li>
+          <li><a href="/blog.html">기술 아카이브</a></li>
+          <li aria-current="page" id="article-breadcrumb-current">LLM #01 | OpenAI API 연동과 반응형 챗봇 구현</li>
+        </ol>
+      </nav>
       <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
       <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">LLM #01 | OpenAI API 연동과 반응형 챗봇 구현</h1>
@@ -85,37 +95,37 @@
 </blockquote>
 <hr>
 <ul>
-<li><a href="#notion-heading-414d9e129df780f598cfd86032fe190c">📚 1. OpenAI API 메일 수령</a><ul>
-<li><a href="#notion-heading-414d9e129df780c5a44ae484573fc99c">📕 a. API 초대 수락 후 Secret Key 발급</a></li>
-<li><a href="#notion-heading-414d9e129df780ee882ecf59a0c63355">📕 b. OpenAI Service Health 체크</a></li>
-<li><a href="#notion-heading-414d9e129df7804288dbd331647cb1df">📕 c. Limits 체크</a></li>
-<li><a href="#notion-heading-414d9e129df780f092e4cb8d6efcd2d1">📕 d. 로컬에서 API 호출 후 요청&amp;응답 테스트</a></li>
-<li><a href="#notion-heading-414d9e129df780a7a982cdd000bc045c">📕 e. 비용확인</a></li>
-<li><a href="#notion-heading-414d9e129df780f6ad1af2939e047e06">📕 f. API 호출 후 요청&amp;응답 테스트 코드</a></li>
-<li><a href="#notion-heading-414d9e129df7804f8553da545079b769">📕 g. API 호출 후 실시간 요청&amp;응답 코드</a></li>
-<li><a href="#notion-heading-414d9e129df780a2b8a1fd382b17499a">📕 h. API 호출 후 실시간 요청&amp;응답 결과</a></li>
+<li><a href="#notion-heading-414d9e129df780f598cfd86032fe190c" rel="noopener noreferrer">📚 1. OpenAI API 메일 수령</a><ul>
+<li><a href="#notion-heading-414d9e129df780c5a44ae484573fc99c" rel="noopener noreferrer">📕 a. API 초대 수락 후 Secret Key 발급</a></li>
+<li><a href="#notion-heading-414d9e129df780ee882ecf59a0c63355" rel="noopener noreferrer">📕 b. OpenAI Service Health 체크</a></li>
+<li><a href="#notion-heading-414d9e129df7804288dbd331647cb1df" rel="noopener noreferrer">📕 c. Limits 체크</a></li>
+<li><a href="#notion-heading-414d9e129df780f092e4cb8d6efcd2d1" rel="noopener noreferrer">📕 d. 로컬에서 API 호출 후 요청&amp;응답 테스트</a></li>
+<li><a href="#notion-heading-414d9e129df780a7a982cdd000bc045c" rel="noopener noreferrer">📕 e. 비용확인</a></li>
+<li><a href="#notion-heading-414d9e129df780f6ad1af2939e047e06" rel="noopener noreferrer">📕 f. API 호출 후 요청&amp;응답 테스트 코드</a></li>
+<li><a href="#notion-heading-414d9e129df7804f8553da545079b769" rel="noopener noreferrer">📕 g. API 호출 후 실시간 요청&amp;응답 코드</a></li>
+<li><a href="#notion-heading-414d9e129df780a2b8a1fd382b17499a" rel="noopener noreferrer">📕 h. API 호출 후 실시간 요청&amp;응답 결과</a></li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-414d9e129df780f598cfd86032fe190c" style="scroll-margin-top:112px;">📚 1. OpenAI API 메일 수령</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" alt="📚 1. OpenAI API 메일 수령" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<h2 id="notion-heading-414d9e129df780f598cfd86032fe190c" style="scroll-margin-top:112px">📚 1. OpenAI API 메일 수령</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" alt="📚 1. OpenAI API 메일 수령" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
 
-<h3 id="notion-heading-414d9e129df780c5a44ae484573fc99c" style="scroll-margin-top:112px;">📕 a. API 초대 수락 후 Secret Key 발급</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png" alt="📕 a. API 초대 수락 후 Secret Key 발급" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<h3 id="notion-heading-414d9e129df780c5a44ae484573fc99c" style="scroll-margin-top:112px">📕 a. API 초대 수락 후 Secret Key 발급</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/02_a-API-%EC%B4%88%EB%8C%80-%EC%88%98%EB%9D%BD-%ED%9B%84-Secret-Key-%EB%B0%9C%EA%B8%89.png" alt="📕 a. API 초대 수락 후 Secret Key 발급" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
 
-<h3 id="notion-heading-414d9e129df780ee882ecf59a0c63355" style="scroll-margin-top:112px;">📕 b. OpenAI Service Health 체크</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" alt="📕 b. OpenAI Service Health 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<h3 id="notion-heading-414d9e129df780ee882ecf59a0c63355" style="scroll-margin-top:112px">📕 b. OpenAI Service Health 체크</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" alt="📕 b. OpenAI Service Health 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
 
-<h3 id="notion-heading-414d9e129df7804288dbd331647cb1df" style="scroll-margin-top:112px;">📕 c. Limits 체크</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png" alt="📕 c. Limits 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<h3 id="notion-heading-414d9e129df7804288dbd331647cb1df" style="scroll-margin-top:112px">📕 c. Limits 체크</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/04_c-Limits-%EC%B2%B4%ED%81%AC.png" alt="📕 c. Limits 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
 
-<h3 id="notion-heading-414d9e129df780f092e4cb8d6efcd2d1" style="scroll-margin-top:112px;">📕 d. 로컬에서 API 호출 후 요청&amp;응답 테스트</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png" alt="📕 d. 로컬에서 API 호출 후 요청&amp;응답 테스트" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<h3 id="notion-heading-414d9e129df780f092e4cb8d6efcd2d1" style="scroll-margin-top:112px">📕 d. 로컬에서 API 호출 후 요청&amp;응답 테스트</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/05_d-%EB%A1%9C%EC%BB%AC%EC%97%90%EC%84%9C-API-%ED%98%B8%EC%B6%9C-%ED%9B%84-%EC%9A%94%EC%B2%AD%EC%9D%91%EB%8B%B5-%ED%85%8C%EC%8A%A4%ED%8A%B8.png" alt="📕 d. 로컬에서 API 호출 후 요청&amp;응답 테스트" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
 
-<h3 id="notion-heading-414d9e129df780a7a982cdd000bc045c" style="scroll-margin-top:112px;">📕 e. 비용확인</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png" alt="📕 e. 비용확인" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<h3 id="notion-heading-414d9e129df780a7a982cdd000bc045c" style="scroll-margin-top:112px">📕 e. 비용확인</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/06_e-%EB%B9%84%EC%9A%A9%ED%99%95%EC%9D%B8.png" alt="📕 e. 비용확인" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
 
-<h3 id="notion-heading-414d9e129df780f6ad1af2939e047e06" style="scroll-margin-top:112px;">📕 f. API 호출 후 요청&amp;응답 테스트 코드</h3>
+<h3 id="notion-heading-414d9e129df780f6ad1af2939e047e06" style="scroll-margin-top:112px">📕 f. API 호출 후 요청&amp;응답 테스트 코드</h3>
 <pre><code class="language-python">import os
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -124,26 +134,26 @@ from openai import OpenAI
 load_dotenv()
 
 # 2. API KEY 가져오기
-api_key = os.getenv(&quot;OPENAI_API_KEY&quot;)
+api_key = os.getenv("OPENAI_API_KEY")
 
 # API KEY 확인
 if not api_key:
-    raise ValueError(&quot;OPENAI_API_KEY가 설정되지 않았습니다.&quot;)
+    raise ValueError("OPENAI_API_KEY가 설정되지 않았습니다.")
 
 # 3. OpenAI 클라이언트 생성
 client = OpenAI(api_key=api_key)
 
 # 공통 지침
-instructions = &quot;&quot;&quot;
+instructions = """
 너는 교수님이다.
 모든 대답은 신중하고 자세하게 설명해야 한다.
 전문적인 용어는 초보자도 이해할 수 있도록 설명한다.
-&quot;&quot;&quot;
+"""
 
 # 4. 첫 번째 Responses API 호출
 response1 = client.responses.create(
-    model=&quot;gpt-4o-mini&quot;,
-    input=&quot;NVIDIA가 왜 로봇 분야로 기술을 발전하고 있는지 얘기해줘.&quot;,
+    model="gpt-4o-mini",
+    input="NVIDIA가 왜 로봇 분야로 기술을 발전하고 있는지 얘기해줘.",
     instructions=instructions,
     temperature=1,
     store=True
@@ -151,28 +161,28 @@ response1 = client.responses.create(
 
 # 5. 두 번째 Responses API 호출
 response2 = client.responses.create(
-    model=&quot;gpt-4o-mini&quot;,
-    input=&quot;그렇다면 NVIDIA가 로봇 분야로 진출하면 미래에는 어떤 결과가 있을지 얘기해줘.&quot;,
+    model="gpt-4o-mini",
+    input="그렇다면 NVIDIA가 로봇 분야로 진출하면 미래에는 어떤 결과가 있을지 얘기해줘.",
     instructions=instructions,
     previous_response_id=response1.id,
     store=True
 )
 
 # 6. 응답 출력
-print(&quot;=&quot; * 50)
-print(&quot;첫 번째 질문&quot;)
+print("=" * 50)
+print("첫 번째 질문")
 print(response1.output_text)
 
-print(&quot;=&quot; * 50)
-print(&quot;두 번째 질문&quot;)
+print("=" * 50)
+print("두 번째 질문")
 print(response2.output_text)
 
 # 7. 응답 ID 확인
-print(&quot;=&quot; * 50)
-print(&quot;첫 번째 Response ID:&quot;, response1.id)
-print(&quot;두 번째 Response ID:&quot;, response2.id)
+print("=" * 50)
+print("첫 번째 Response ID:", response1.id)
+print("두 번째 Response ID:", response2.id)
 </code></pre>
-<h3 id="notion-heading-414d9e129df7804f8553da545079b769" style="scroll-margin-top:112px;">📕 g. API 호출 후 실시간 요청&amp;응답 코드</h3>
+<h3 id="notion-heading-414d9e129df7804f8553da545079b769" style="scroll-margin-top:112px">📕 g. API 호출 후 실시간 요청&amp;응답 코드</h3>
 <pre><code class="language-python">
 import os
 from dotenv import load_dotenv
@@ -182,47 +192,47 @@ from openai import OpenAI
 load_dotenv()
 
 # 2. API KEY 가져오기
-api_key = os.getenv(&quot;OPENAI_API_KEY&quot;)
+api_key = os.getenv("OPENAI_API_KEY")
 
 if not api_key:
-    raise ValueError(&quot;OPENAI_API_KEY가 설정되지 않았습니다.&quot;)
+    raise ValueError("OPENAI_API_KEY가 설정되지 않았습니다.")
 
 # 3. OpenAI 클라이언트 생성
 client = OpenAI(api_key=api_key)
 
 # 4. 공통 지침
-instructions = &quot;&quot;&quot;
+instructions = """
 너는 교수님이다.
 모든 대답은 신중하고 자세하게 설명해야 한다.
 전문적인 용어는 초보자도 이해할 수 있도록 설명한다.
-&quot;&quot;&quot;
+"""
 
 # 이전 대화 ID 저장
 previous_response_id = None
 
-print(&quot;GPT 스트리밍 채팅을 시작합니다.&quot;)
-print(&quot;종료하려면 exit를 입력하세요.&quot;)
-print(&quot;=&quot; * 50)
+print("GPT 스트리밍 채팅을 시작합니다.")
+print("종료하려면 exit를 입력하세요.")
+print("=" * 50)
 
 # 5. 대화 반복
 while True:
 
-    user_input = input(&quot;\nYou &gt;&gt;&gt; &quot;)
+    user_input = input("\nYou &gt;&gt;&gt; ")
 
     # 종료 명령어
-    if user_input.lower() in [&quot;exit&quot;, &quot;quit&quot;]:
-        print(&quot;채팅을 종료합니다.&quot;)
+    if user_input.lower() in ["exit", "quit"]:
+        print("채팅을 종료합니다.")
         break
 
     # 빈 질문 방지
     if not user_input.strip():
         continue
 
-    print(&quot;\nGPT &gt;&gt;&gt; &quot;, end=&quot;&quot;, flush=True)
+    print("\nGPT &gt;&gt;&gt; ", end="", flush=True)
 
     # 6. Streaming API 호출
     with client.responses.stream(
-        model=&quot;gpt-4o-mini&quot;,
+        model="gpt-4o-mini",
         input=user_input,
         instructions=instructions,
         previous_response_id=previous_response_id,
@@ -233,8 +243,8 @@ while True:
         # 실시간 응답 출력
         for event in stream:
 
-            if event.type == &quot;response.output_text.delta&quot;:
-                print(event.delta, end=&quot;&quot;, flush=True)
+            if event.type == "response.output_text.delta":
+                print(event.delta, end="", flush=True)
 
         # 최종 응답 가져오기
         response = stream.get_final_response()
@@ -245,7 +255,7 @@ while True:
     print()
 
 </code></pre>
-<h3 id="notion-heading-414d9e129df780a2b8a1fd382b17499a" style="scroll-margin-top:112px;">📕 h. API 호출 후 실시간 요청&amp;응답 결과</h3>
+<h3 id="notion-heading-414d9e129df780a2b8a1fd382b17499a" style="scroll-margin-top:112px">📕 h. API 호출 후 실시간 요청&amp;응답 결과</h3>
 <pre><code class="language-text">GPT 스트리밍 채팅을 시작합니다.
 종료하려면 exit를 입력하세요.
 ==================================================
@@ -299,7 +309,7 @@ You &gt;&gt;&gt;
 
 
 </code></pre>
-<div class="notion-spacer" style="height:1.5rem;"></div><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/414d9e129df7801ab2e7ce2b5d769b6e/"><span class="related-post-date">2026-11-11</span><span class="related-post-title">LLM #02 | 멀티모달 프롬프트 설계와 이미지 처리</span><span class="related-post-summary">텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/416d9e129df780f8beebcba5eb9c4954/"><span class="related-post-date">2026-11-12</span><span class="related-post-title">LLM #03 | Tool Calling과 MCP 기반 외부 API 연동</span><span class="related-post-summary">LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/417d9e129df780e6a078c949a7f94268/"><span class="related-post-date">2026-11-13</span><span class="related-post-title">LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</span><span class="related-post-summary">LLM의 환각을 줄이고 외부 문서를 정확히 참조하도록 돕는 RAG(검색 증강 생성) 파이프라인 구조를 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="notion-spacer" style="height:1.5rem"></div><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/414d9e129df7801ab2e7ce2b5d769b6e/"><span class="related-post-date">2026-11-11</span><span class="related-post-title">LLM #02 | 멀티모달 프롬프트 설계와 이미지 처리</span><span class="related-post-summary">텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/416d9e129df780f8beebcba5eb9c4954/"><span class="related-post-date">2026-11-12</span><span class="related-post-title">LLM #03 | Tool Calling과 MCP 기반 외부 API 연동</span><span class="related-post-summary">LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/417d9e129df780e6a078c949a7f94268/"><span class="related-post-date">2026-11-13</span><span class="related-post-title">LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</span><span class="related-post-summary">LLM의 환각을 줄이고 외부 문서를 정확히 참조하도록 돕는 RAG(검색 증강 생성) 파이프라인 구조를 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급 로봇 연구소 / BLOG</span>
