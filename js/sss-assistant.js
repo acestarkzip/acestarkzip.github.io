@@ -219,6 +219,8 @@
 
     const root = createElement("div", "sss-assistant-root");
     root.id = ROOT_ID;
+    // Keep dynamic FAQ and welcome copy out of search-result snippets.
+    root.setAttribute("data-nosnippet", "");
 
     const launcher = createElement("button", "sss-assistant-launcher");
     launcher.type = "button";
