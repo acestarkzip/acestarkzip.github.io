@@ -32,19 +32,24 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
-  // Small-screen navigation.
+  // Small-screen navigation. Keep accessible labels in the current page language.
   if (menuButton && nav) {
+    const isEnglish = document.documentElement.lang.toLowerCase().startsWith("en");
+    const menuLabels = isEnglish
+      ? { open: "Open menu", close: "Close menu" }
+      : { open: "메뉴 열기", close: "메뉴 닫기" };
+
     menuButton.addEventListener("click", () => {
       const expanded = menuButton.getAttribute("aria-expanded") === "true";
       menuButton.setAttribute("aria-expanded", String(!expanded));
-      menuButton.setAttribute("aria-label", expanded ? "메뉴 열기" : "메뉴 닫기");
+      menuButton.setAttribute("aria-label", expanded ? menuLabels.open : menuLabels.close);
       nav.classList.toggle("is-open", !expanded);
     });
     nav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
         nav.classList.remove("is-open");
         menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "메뉴 열기");
+        menuButton.setAttribute("aria-label", menuLabels.open);
       });
     });
   }
