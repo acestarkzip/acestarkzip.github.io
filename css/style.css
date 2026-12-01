@@ -2738,118 +2738,42 @@ button, input { font: inherit; }
   .en-article-figure { padding: 8px; margin: 20px 0; }
 }
 
-/* HERO BALANCE + NAV LEGIBILITY 2026-12-01
-   Keep mobile navigation unchanged; refine desktop header and equalize the hero columns. */
-@media (min-width: 901px) {
+/* HERO GRID v4 — reserve a wider left column and align both columns top/bottom.
+   Tablet/mobile use a single shared-width stack to avoid cramped asymmetric columns. */
+@media (min-width: 1024px) {
   .primary-nav {
     gap: clamp(16px, 1.9vw, 27px);
     margin-right: clamp(0px, 1vw, 16px);
   }
+
   .primary-nav a {
     font-size: clamp(11px, .92vw, 12px);
     font-weight: 500;
     letter-spacing: .075em;
   }
-}
 
-@media (min-width: 1051px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(30px, 3vw, 40px);
-    align-items: stretch;
-  }
-
-  /* The copy column now spans the same top-to-bottom grid track as the right cards. */
-  .hero-copy {
-    display: flex;
-    min-width: 0;
-    min-height: 100%;
-    flex-direction: column;
-    align-self: stretch;
-    padding: 0;
-  }
-
-  .hero-copy .eyebrow {
-    gap: 12px;
-    margin: 0 0 27px;
-    font-size: 11px;
-    letter-spacing: .10em;
-  }
-
-  .hero h1 {
-    font-size: clamp(64px, 6.9vw, 94px);
-    line-height: .98;
-  }
-
-  .hero-description {
-    max-width: 610px;
-    margin-top: 27px;
-    font-size: 16px;
-    line-height: 1.9;
-  }
-
-  .hero-tags {
-    gap: 9px;
-    margin-top: 25px;
-  }
-
-  .hero-tags span {
-    padding: 9px 11px;
-    font-size: 10px;
-  }
-
-  /* Anchor the action links to the lower edge to use the full column height. */
-  .hero-actions {
-    gap: 14px 26px;
-    margin-top: auto;
-    padding-top: 38px;
-  }
-
-  .hero-actions .hero-link {
-    margin-top: 0;
-    padding-bottom: 10px;
-    font-size: 11px;
-  }
-
-  .hero-side {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    flex-direction: column;
-    align-self: stretch;
-  }
-
-  .hero-side .hero-visual {
-    width: 100%;
-    max-width: none;
-  }
-
-  .hero-social-section {
-    margin-top: 20px;
-  }
-}
-
-/* HERO GRID CORRECTION v3 — equal columns on desktop, one shared-width stack on mobile/tablet.
-   The copy and right-hand showcase share the same grid row, start line and end line. */
-@media (min-width: 901px) {
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(32px, 3.2vw, 48px);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+    column-gap: clamp(42px, 4vw, 64px);
     align-items: stretch;
-    min-height: clamp(740px, 62vw, 850px);
+    min-height: clamp(700px, 58vw, 820px);
     padding-top: 48px;
     padding-bottom: 78px;
   }
 
+  .hero-copy,
+  .hero-side {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    align-self: stretch;
+  }
+
   .hero-copy {
     display: flex;
-    width: 100%;
     max-width: none;
-    min-width: 0;
-    min-height: 100%;
     flex-direction: column;
-    align-self: stretch;
     padding: 0;
   }
 
@@ -2883,29 +2807,32 @@ button, input { font: inherit; }
     font-size: 9px;
   }
 
+  /* CTA and social cards share the same bottom alignment. */
   .hero-actions {
-    gap: 12px 22px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(12px, 1.4vw, 22px);
     margin-top: auto;
-    padding-top: 30px;
+    padding-top: 28px;
   }
 
   .hero-actions .hero-link {
     margin-top: 0;
     padding-bottom: 9px;
     font-size: 10px;
+    white-space: nowrap;
   }
 
   .hero-side {
     display: flex;
-    width: 100%;
     max-width: none;
-    min-width: 0;
     flex-direction: column;
-    align-self: stretch;
     justify-self: stretch;
   }
 
   .hero-side .hero-visual {
+    flex: 0 0 auto;
     width: 100%;
     max-width: none;
     margin: 0;
@@ -2929,8 +2856,8 @@ button, input { font: inherit; }
   }
 }
 
-/* Tablet and mobile: stack in one column instead of allowing the right cards to intrude into the left column. */
-@media (max-width: 900px) {
+/* Below desktop: use one common content edge for the intro and the card stack. */
+@media (max-width: 1023px) {
   .hero {
     display: flex;
     min-height: 0;
@@ -2938,7 +2865,7 @@ button, input { font: inherit; }
     align-items: stretch;
     gap: 0;
     padding-top: 42px;
-    padding-bottom: 84px;
+    padding-bottom: 76px;
   }
 
   .hero-copy {
@@ -2950,6 +2877,25 @@ button, input { font: inherit; }
     padding: 0;
   }
 
+  .hero h1 {
+    font-size: clamp(54px, 8vw, 76px);
+  }
+
+  .hero-description {
+    max-width: 720px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 30px;
+  }
+
+  .hero-actions .hero-link {
+    margin-top: 0;
+  }
+
   .hero-side {
     display: block;
     width: 100%;
@@ -2957,14 +2903,14 @@ button, input { font: inherit; }
     min-width: 0;
     align-self: stretch;
     justify-self: stretch;
-    margin: 0;
+    margin: 42px 0 0;
   }
 
   .hero-side .hero-visual {
     display: block;
     width: 100%;
     max-width: none;
-    margin: 38px 0 0;
+    margin: 0;
     aspect-ratio: 2.18 / 1;
   }
 
@@ -2982,15 +2928,30 @@ button, input { font: inherit; }
 @media (max-width: 680px) {
   .hero {
     padding-top: 36px;
-    padding-bottom: 76px;
+    padding-bottom: 68px;
+  }
+
+  .hero h1 {
+    font-size: clamp(48px, 12.7vw, 70px);
+  }
+
+  .hero-description {
+    font-size: 13px;
+  }
+
+  .hero-side {
+    margin-top: 34px;
   }
 
   .hero-side .hero-visual {
-    margin-top: 32px;
     aspect-ratio: 2 / 1;
   }
 
   .hero-social-section {
     margin-top: 16px;
+  }
+
+  .hero-actions {
+    gap: 12px 18px;
   }
 }
