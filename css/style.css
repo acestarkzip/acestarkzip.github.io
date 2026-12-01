@@ -2828,3 +2828,169 @@ button, input { font: inherit; }
     margin-top: 20px;
   }
 }
+
+/* HERO GRID CORRECTION v3 — equal columns on desktop, one shared-width stack on mobile/tablet.
+   The copy and right-hand showcase share the same grid row, start line and end line. */
+@media (min-width: 901px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 3.2vw, 48px);
+    align-items: stretch;
+    min-height: clamp(740px, 62vw, 850px);
+    padding-top: 48px;
+    padding-bottom: 78px;
+  }
+
+  .hero-copy {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 100%;
+    flex-direction: column;
+    align-self: stretch;
+    padding: 0;
+  }
+
+  .hero-copy .eyebrow {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 25px;
+    font-size: 10px;
+    letter-spacing: .085em;
+  }
+
+  .hero h1 {
+    font-size: clamp(56px, 6.1vw, 84px);
+    line-height: .99;
+  }
+
+  .hero-description {
+    max-width: 100%;
+    margin-top: 25px;
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .hero-tags {
+    gap: 8px;
+    margin-top: 23px;
+  }
+
+  .hero-tags span {
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+
+  .hero-actions {
+    gap: 12px 22px;
+    margin-top: auto;
+    padding-top: 30px;
+  }
+
+  .hero-actions .hero-link {
+    margin-top: 0;
+    padding-bottom: 9px;
+    font-size: 10px;
+  }
+
+  .hero-side {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    flex-direction: column;
+    align-self: stretch;
+    justify-self: stretch;
+  }
+
+  .hero-side .hero-visual {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    aspect-ratio: 2.18 / 1;
+  }
+
+  .hero-social-section {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 18px;
+  }
+
+  .hero-social-links {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .social-banner-link,
+  .social-banner-link img {
+    width: 100%;
+  }
+}
+
+/* Tablet and mobile: stack in one column instead of allowing the right cards to intrude into the left column. */
+@media (max-width: 900px) {
+  .hero {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-top: 42px;
+    padding-bottom: 84px;
+  }
+
+  .hero-copy {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    align-self: stretch;
+    padding: 0;
+  }
+
+  .hero-side {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    align-self: stretch;
+    justify-self: stretch;
+    margin: 0;
+  }
+
+  .hero-side .hero-visual {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 38px 0 0;
+    aspect-ratio: 2.18 / 1;
+  }
+
+  .hero-social-section {
+    width: 100%;
+    margin-top: 18px;
+    padding-top: 0;
+  }
+
+  .hero-social-links {
+    width: 100%;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero {
+    padding-top: 36px;
+    padding-bottom: 76px;
+  }
+
+  .hero-side .hero-visual {
+    margin-top: 32px;
+    aspect-ratio: 2 / 1;
+  }
+
+  .hero-social-section {
+    margin-top: 16px;
+  }
+}
