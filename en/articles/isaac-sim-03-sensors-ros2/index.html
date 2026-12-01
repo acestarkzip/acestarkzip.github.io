@@ -62,7 +62,7 @@
       
 <h2>Overview</h2>
 <p>This exercise extends a mobile robot with perception sensors and connects the simulated sensor outputs to ROS 2. The workflow covers the sensor mount, an RGB camera, a rotating 2D PhysX LiDAR, ROS 2 message publishing through OmniGraph, and visualization in RViz2.</p>
-<figure class="en-article-figure"><img src="IMAGE" alt="Isaac Sim sensor integration exercise" loading="lazy"><figcaption>Sensor mounting and integration workflow in Isaac Sim</figcaption></figure>
+<figure class="en-article-figure"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png" alt="Isaac Sim sensor integration exercise" loading="lazy"><figcaption>Sensor mounting and integration workflow in Isaac Sim</figcaption></figure>
 <h2>1. Build a sensor mount</h2>
 <p>Create an Xform named <code>Front_Sensor</code> near the front of the SimpleRobot. Use a Fixed Joint to attach the sensor assembly to the robot body, then create a <code>Sensor_Mount</code> beneath it. The mount keeps the camera and other sensors at a consistent position and orientation as the robot moves.</p>
 <ul><li><strong>Front_Sensor:</strong> a parent container for the sensor assembly.</li><li><strong>Fixed Joint:</strong> secures the sensor structure to the robot body.</li><li><strong>Sensor_Mount:</strong> the structure on which the camera and sensors are installed.</li></ul>
