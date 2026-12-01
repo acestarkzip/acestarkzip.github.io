@@ -39,7 +39,7 @@
   }
 
   function normalizePageId(value) {
-    const pageId = String(value || "").replace(/-/g, "").toLowerCase();
+        String(value || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
     return /^[0-9a-f]{32}$/.test(pageId) ? pageId : "";
   }
 
@@ -53,7 +53,7 @@
     if (!response.ok) return "";
 
     const markdown = await response.text();
-    const match = markdown.match(/<!--\\s*notion-page-id:\\s*([0-9a-f-]{32,36})\\s*-->/i);
+    const match = markdown.match(/<!--\s*notion-page-id:\s*([0-9a-f-]{32,36})\s*-->/i);
     return match ? normalizePageId(match[1]) : "";
   }
 
@@ -71,7 +71,7 @@
       if (!data || !Array.isArray(data.posts)) return false;
 
       const normalizePath = (value) =>
-        String(value || "").replace(/\\/g, "/").replace(/^\\/+/, "").toLowerCase();
+        String(value || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
       const requestedPath = normalizePath(filePath);
       let match = data.posts.find((item) => normalizePath(item.path) === requestedPath);
 
