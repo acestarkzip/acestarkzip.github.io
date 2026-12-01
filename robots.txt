@@ -1,9 +1,32 @@
+# OpenAI: allow ChatGPT Search; opt out of foundation-model training.
 User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: GPTBot
 Disallow: /
 
+# Anthropic: allow Claude Search and user-requested page retrieval; opt out of training crawl.
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+# Perplexity search crawler.
+User-agent: PerplexityBot
+Allow: /
+
+# Apple search crawler; block the separate model-training usage token.
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+# All other crawlers, including Googlebot and Bingbot.
 User-agent: *
 Allow: /
 
