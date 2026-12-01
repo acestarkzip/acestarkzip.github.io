@@ -62,7 +62,7 @@
       
 <h2>Overview</h2>
 <p>This exercise moves from a mobile robot to a robot arm. It uses ROS 2 <code>robot_description</code> to import a UR10e, optimizes a Robotiq gripper asset with the Mesh Merge Tool, attaches the gripper with Robot Assembler, and uses inverse kinematics (IK) to move the arm toward a target.</p>
-<figure class="en-article-figure"><img src="IMAGE" alt="UR10e robot arm and gripper asset workflow" loading="lazy"><figcaption>Robot asset optimization and arm integration exercise</figcaption></figure>
+<figure class="en-article-figure"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-27_Isaac_Sim_%2305_OpenUSD_%EA%B8%B0%EB%B0%98_%EB%A1%9C%EB%B4%87_%EC%97%90%EC%85%8B_%EC%B5%9C%EC%A0%81%ED%99%94%EC%99%80_IK_%ED%86%B5%ED%95%A9_assets/01_Isaac-Sim-05-OpenUSD-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%97%90%EC%85%8B.png" alt="UR10e robot arm and gripper asset workflow" loading="lazy"><figcaption>Robot asset optimization and arm integration exercise</figcaption></figure>
 <h2>1. Organize robot assets with OpenUSD</h2>
 <h3>URDF and USD serve different roles</h3>
 <p>URDF describes robot links, joints, mass, inertia, and geometry. USD represents 3D scenes, objects, physical properties, materials, and relationships between assets. A robot defined in URDF can be converted to USD for use in Isaac Sim.</p>
