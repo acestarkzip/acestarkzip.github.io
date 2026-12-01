@@ -2737,3 +2737,94 @@ button, input { font: inherit; }
   .en-markdown h3 { font-size: 17px; }
   .en-article-figure { padding: 8px; margin: 20px 0; }
 }
+
+/* HERO BALANCE + NAV LEGIBILITY 2026-12-01
+   Keep mobile navigation unchanged; refine desktop header and equalize the hero columns. */
+@media (min-width: 901px) {
+  .primary-nav {
+    gap: clamp(16px, 1.9vw, 27px);
+    margin-right: clamp(0px, 1vw, 16px);
+  }
+  .primary-nav a {
+    font-size: clamp(11px, .92vw, 12px);
+    font-weight: 500;
+    letter-spacing: .075em;
+  }
+}
+
+@media (min-width: 1051px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(30px, 3vw, 40px);
+    align-items: stretch;
+  }
+
+  /* The copy column now spans the same top-to-bottom grid track as the right cards. */
+  .hero-copy {
+    display: flex;
+    min-width: 0;
+    min-height: 100%;
+    flex-direction: column;
+    align-self: stretch;
+    padding: 0;
+  }
+
+  .hero-copy .eyebrow {
+    gap: 12px;
+    margin: 0 0 27px;
+    font-size: 11px;
+    letter-spacing: .10em;
+  }
+
+  .hero h1 {
+    font-size: clamp(64px, 6.9vw, 94px);
+    line-height: .98;
+  }
+
+  .hero-description {
+    max-width: 610px;
+    margin-top: 27px;
+    font-size: 16px;
+    line-height: 1.9;
+  }
+
+  .hero-tags {
+    gap: 9px;
+    margin-top: 25px;
+  }
+
+  .hero-tags span {
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+
+  /* Anchor the action links to the lower edge to use the full column height. */
+  .hero-actions {
+    gap: 14px 26px;
+    margin-top: auto;
+    padding-top: 38px;
+  }
+
+  .hero-actions .hero-link {
+    margin-top: 0;
+    padding-bottom: 10px;
+    font-size: 11px;
+  }
+
+  .hero-side {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .hero-side .hero-visual {
+    width: 100%;
+    max-width: none;
+  }
+
+  .hero-social-section {
+    margin-top: 20px;
+  }
+}
