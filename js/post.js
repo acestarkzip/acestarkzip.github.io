@@ -39,7 +39,7 @@
   }
 
   function normalizePageId(value) {
-        String(value || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
+    const pageId = String(value || "").replace(/-/g, "").toLowerCase();
     return /^[0-9a-f]{32}$/.test(pageId) ? pageId : "";
   }
 
