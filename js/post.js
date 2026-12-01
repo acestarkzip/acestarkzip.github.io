@@ -31,9 +31,30 @@
   }
 
   function safeFilePath(value) {
-    if (!value || !value.startsWith("TIL/") || !value.toLowerCase().endsWith(".md")) return false;
-    const segments = value.split("/");
+    if (!value) return false;
+    const normalized = String(value).replace(/\\/g, "/");
+    if (!normalized.startsWith("TIL/") || !normalized.toLowerCase().endsWith(".md")) return false;
+    const segments = normalized.split("/");
     return !segments.some((segment) => segment === ".." || segment === "." || segment === "");
+  }
+
+  function normalizePageId(value) {
+    const pageId = String(value || "").replace(/-/g, "").toLowerCase();
+    return /^[0-9a-f]{32}$/.test(pageId) ? pageId : "";
+  }
+
+  async function getPageIdFromLegacyMarkdown() {
+    const encodedPath = String(filePath).replace(/\\/g, "/").split("/").map(encodeURIComponent).join("/");
+    const rawUrl = `https://raw.githubusercontent.com/${REPOSITORY.owner}/${REPOSITORY.name}/${REPOSITORY.branch}/${encodedPath}`;
+    const response = await fetch(rawUrl, {
+      headers: { Accept: "text/plain" },
+      cache: "force-cache"
+    });
+    if (!response.ok) return "";
+
+    const markdown = await response.text();
+    const match = markdown.match(/<!--\\s*notion-page-id:\\s*([0-9a-f-]{32,36})\\s*-->/i);
+    return match ? normalizePageId(match[1]) : "";
   }
 
   async function redirectLegacyPost() {
@@ -49,14 +70,22 @@
       const data = await response.json();
       if (!data || !Array.isArray(data.posts)) return false;
 
-      const requestedPath = filePath.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
-      const match = data.posts.find((item) =>
-        String(item.path || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase() === requestedPath
-      );
-      if (!match || !match.notion_page_id) return false;
+      const normalizePath = (value) =>
+        String(value || "").replace(/\\/g, "/").replace(/^\\/+/, "").toLowerCase();
+      const requestedPath = normalizePath(filePath);
+      let match = data.posts.find((item) => normalizePath(item.path) === requestedPath);
 
-      const pageId = String(match.notion_page_id).replace(/-/g, "").toLowerCase();
-      if (!/^[0-9a-f]{32}$/.test(pageId)) return false;
+      // Older Notion exports may retain the original Markdown filename after the
+      // public archive has moved to a cleaner title. Recover its stable page ID
+      // from the managed Markdown metadata, then resolve the current archive entry.
+      let pageId = normalizePageId(match && match.notion_page_id);
+      if (!pageId) {
+        pageId = await getPageIdFromLegacyMarkdown();
+        if (pageId) {
+          match = data.posts.find((item) => normalizePageId(item.notion_page_id) === pageId);
+        }
+      }
+      if (!pageId || !match) return false;
 
       const canonicalUrl = new URL("/posts/" + pageId + "/", window.location.origin);
       let canonical = document.querySelector('link[rel="canonical"]');
@@ -81,7 +110,7 @@
       }
 
       // GitHub Pages cannot issue per-query HTTP 301 rules. Keep old URLs usable
-      // and move matched Markdown query URLs to their static canonical pages.
+      // and move legacy Markdown query URLs to their current static canonical pages.
       window.location.replace(canonicalUrl.href);
       return true;
     } catch (error) {
