@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<title>Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics | SSS Robotics</title>
+<meta name="description" content="Structure robot assets with OpenUSD, optimize gripper meshes, import a UR10e from ROS 2, attach a gripper, and test inverse kinematics in Isaac Sim.">
+<link rel="canonical" href="https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/">
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SSS Robotics">
+<meta property="og:title" content="Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics | SSS Robotics">
+<meta property="og:description" content="Structure robot assets with OpenUSD, optimize gripper meshes, import a UR10e from ROS 2, attach a gripper, and test inverse kinematics in Isaac Sim.">
+<meta property="og:url" content="https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/">
+<meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-27_Isaac_Sim_%2305_OpenUSD_%EA%B8%B0%EB%B0%98_%EB%A1%9C%EB%B4%87_%EC%97%90%EC%85%8B_%EC%B5%9C%EC%A0%81%ED%99%94%EC%99%80_IK_%ED%86%B5%ED%95%A9_assets/01_Isaac-Sim-05-OpenUSD-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%97%90%EC%85%8B.png">
+<meta property="og:image:alt" content="OpenUSD robot asset optimization and inverse kinematics in Isaac Sim">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics | SSS Robotics">
+<meta name="twitter:description" content="Structure robot assets with OpenUSD, optimize gripper meshes, import a UR10e from ROS 2, attach a gripper, and test inverse kinematics in Isaac Sim.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-27_Isaac_Sim_%2305_OpenUSD_%EA%B8%B0%EB%B0%98_%EB%A1%9C%EB%B4%87_%EC%97%90%EC%85%8B_%EC%B5%9C%EC%A0%81%ED%99%94%EC%99%80_IK_%ED%86%B5%ED%95%A9_assets/01_Isaac-Sim-05-OpenUSD-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%97%90%EC%85%8B.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../../css/style.css?v=20261201-en-release-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/"},"headline":"Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics","description":"Structure robot assets with OpenUSD, optimize gripper meshes, import a UR10e from ROS 2, attach a gripper, and test inverse kinematics in Isaac Sim.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-27_Isaac_Sim_%2305_OpenUSD_%EA%B8%B0%EB%B0%98_%EB%A1%9C%EB%B4%87_%EC%97%90%EC%85%8B_%EC%B5%9C%EC%A0%81%ED%99%94%EC%99%80_IK_%ED%86%B5%ED%95%A9_assets/01_Isaac-Sim-05-OpenUSD-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%97%90%EC%85%8B.png"],"datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Library","item":"https://www.sssrobotics.com/en/articles/"},{"@type":"ListItem","position":3,"name":"Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics"}]}</script>
+</head>
+<body class="post-page en-page">
+<div class="site-noise" aria-hidden="true"></div>
+
+<header class="site-header"><div class="header-inner shell">
+  <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home">
+    <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="SSS Robotics logo" width="90" height="90">
+    <span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span>
+  </a>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
+    <a href="/en/#domains">DOMAINS</a>
+    <a href="/en/#projects">PROJECTS</a>
+    <a class="active" href="/en/articles/">TECHNICAL LIBRARY</a>
+    <a href="/en/#contact">CONTACT</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/" lang="ko" aria-label="한국어 페이지">KO</a>
+  </nav>
+</div></header>
+<main>
+  <header class="post-header shell">
+    <nav class="article-breadcrumb" aria-label="Breadcrumb"><ol>
+      <li><a href="/en/">Home</a></li><li><a href="/en/articles/">Technical Library</a></li><li aria-current="page">Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics</li>
+    </ol></nav>
+    <a class="back-link" href="/en/articles/"><span aria-hidden="true">←</span> BACK TO TECHNICAL LIBRARY</a>
+    <div class="article-meta"><span class="category">ISAAC SIM / OPENUSD / IK</span><time datetime="2026-12-01">ENGLISH EDITION · DEC 1, 2026</time></div>
+    <h1 class="article-title">Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics</h1>
+    <p class="article-path">Original Korean edition: 2026-11-27 · English edition published: December 1, 2026</p>
+  </header>
+  <div class="article-layout shell">
+    <article class="markdown-body en-markdown">
+      
+<h2>Overview</h2>
+<p>This exercise moves from a mobile robot to a robot arm. It uses ROS 2 <code>robot_description</code> to import a UR10e, optimizes a Robotiq gripper asset with the Mesh Merge Tool, attaches the gripper with Robot Assembler, and uses inverse kinematics (IK) to move the arm toward a target.</p>
+<figure class="en-article-figure"><img src="IMAGE" alt="UR10e robot arm and gripper asset workflow" loading="lazy"><figcaption>Robot asset optimization and arm integration exercise</figcaption></figure>
+<h2>1. Organize robot assets with OpenUSD</h2>
+<h3>URDF and USD serve different roles</h3>
+<p>URDF describes robot links, joints, mass, inertia, and geometry. USD represents 3D scenes, objects, physical properties, materials, and relationships between assets. A robot defined in URDF can be converted to USD for use in Isaac Sim.</p>
+<h3>Joint types</h3>
+<ul><li><strong>Revolute:</strong> a rotational joint with a limited range.</li><li><strong>Continuous:</strong> a rotational joint without a fixed range limit.</li><li><strong>Prismatic:</strong> a joint that moves linearly.</li><li><strong>Fixed:</strong> a rigid connection between two parts.</li><li><strong>Mimic:</strong> a joint that follows the motion of another joint.</li></ul>
+<h3>Separate assets by function</h3>
+<p>The exercise organizes a robot asset into functional areas:</p>
+<ul><li><strong>Base:</strong> appearance and mesh data.</li><li><strong>Physics:</strong> colliders and physical properties.</li><li><strong>Robot:</strong> joints and control-related information.</li><li><strong>Sensor:</strong> sensor-related data.</li></ul>
+<p>OpenUSD Variants can store alternative configurations in one asset. For example, a gripper can be represented in both attached and unattached states, or with optional sensor and physics configurations.</p>
+<h2>2. Optimize the gripper with Mesh Merge Tool</h2>
+<p>CAD imports can contain many separate meshes within a single component. A large number of meshes can increase rendering and collision-processing overhead. Mesh Merge Tool combines selected meshes to simplify an asset.</p>
+<ol><li>Open <code>robotiq_2f_140_base.usd</code>.</li><li>Open <strong>Tools &gt; Robotics &gt; Asset Editors &gt; Mesh Merge Tool</strong>.</li><li>Select the <code>right_inner_finger</code> mesh.</li><li>Review its Submeshes, Geometry Subsets, and Materials.</li><li>Enable <code>Combine Materials</code>.</li><li>Run <strong>MERGE</strong> to combine the selected mesh geometry.</li></ol>
+<p>Place the merged mesh back into the finger structure, adjust its position, and remove redundant original meshes. The exercise combines two finger meshes into one.</p>
+<h3>Configure collision geometry and verify the result</h3>
+<p>Merging meshes does not automatically complete the collision setup. Select the new mesh and set <strong>Property &gt; Physics &gt; Collider &gt; Approximation</strong> to <code>Convex Hull</code>. Reopen the optimized gripper and check its collider and joints.</p>
+<p>Set <code>finger_joint</code> Target Position to <code>35</code> and verify that the finger moves. If the other finger follows the same motion, the Mimic joint is working as expected.</p>
+<h2>3. Import the UR10e from ROS 2</h2>
+<p>In ROS 2, <code>robot_state_publisher</code> manages the robot description information. Isaac Sim can use the ROS 2 robot description to create the virtual robot.</p>
+<ol><li>Clone the Universal Robots ROS 2 Description repository.</li><li>Build the package with <code>colcon build</code>.</li><li>Source the workspace with <code>source install/setup.bash</code>.</li><li>Launch the robot description node with <code>ur_type:=ur10e</code>.</li><li>Use <code>ros2 node list</code> to verify that the node is running.</li></ol>
+<p>In Isaac Sim, select <strong>File &gt; Import from ROS2 URDF Node</strong>. The exercise uses:</p>
+<ul><li><strong>Links:</strong> Static Base</li><li><strong>Joint Configuration:</strong> Natural Frequency</li><li><strong>Joint Target:</strong> Position</li><li><strong>Natural Frequency:</strong> 300 for all six joints</li></ul>
+<h2>4. Attach the gripper with Robot Assembler</h2>
+<p>Robot Assembler connects separate robot assets. The exercise uses <code>ur.usd</code> for the arm and <code>robotiq_2f_140.usd</code> for the gripper.</p>
+<ul><li><strong>Base Robot:</strong> <code>/ur</code></li><li><strong>Attach Robot:</strong> <code>/ur/robotiq_2f_140</code></li><li><strong>Base Robot Attach Point:</strong> <code>wrist_3_link</code></li><li><strong>Attach Robot Attach Point:</strong> <code>robotiq_arg2f_base_link</code></li><li><strong>Assembly Namespace:</strong> <code>ee_link</code></li></ul>
+<p>After assembly, check that the gripper is connected to the robot wrist. A Variant can then switch between <code>None</code> (no gripper attached) and <code>robotiq_2f_140</code> (gripper attached).</p>
+<h2>5. Assemble a warehouse simulation scene</h2>
+<p>The exercise builds a warehouse scene with the following assets:</p>
+<ul><li><strong>Small Warehouse Digital Twin:</strong> the warehouse environment.</li><li><strong>Sortbot Housing:</strong> the support structure for the robot task.</li><li><strong>UR10e + Gripper:</strong> the robot arm that performs the task.</li><li><strong>Toolbox:</strong> the object to be picked up.</li></ul>
+<p>OpenUSD offers more than one way to bring external assets into a scene:</p>
+<ul><li><strong>Reference:</strong> adds an external USD asset to the current scene by reference.</li><li><strong>Payload:</strong> allows an external asset to be loaded when needed.</li></ul>
+<h2>6. Control the arm with inverse kinematics</h2>
+<p>Inverse Kinematics (IK) calculates the joint values needed for a robot's end effector to reach a target position.</p>
+<ol><li>Place <code>TargetCube</code> at the desired target position.</li><li>The Lula IK Solver calculates joint angles that can reach the target.</li><li>The Articulation Controller sends the calculated joint values to the robot.</li><li>The UR10e arm moves toward the target.</li></ol>
+<p>The exercise uses the provided <code>follow_target_example.py</code> script after closing Isaac Sim. IK calculates joint positions for the target, but it does not automatically resolve collisions with surrounding obstacles. Collision checking and path planning remain separate considerations.</p>
+<h2>Key takeaways</h2>
+<ul><li>URDF and USD describe different aspects of a robot and its simulation scene.</li><li>Mesh Merge Tool can reduce mesh count; the merged geometry still needs appropriate collision setup.</li><li>ROS 2 <code>robot_description</code> can be used to import the UR10e into Isaac Sim.</li><li>Robot Assembler attaches the gripper, while Variants manage alternative configurations.</li><li>IK computes joint values for a target but does not by itself plan a collision-free path.</li></ul>
+<h2>References</h2>
+<ul><li>NVIDIA — Best Practices for Robotics and OpenUSD</li><li>NVIDIA Isaac Sim Documentation</li><li>Universal Robots — ROS 2 Description</li><li>ROS 2 Documentation</li></ul>
+      <div class="en-source-note"><strong>Original Korean article</strong><p>Isaac Sim #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합</p><a href="https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/">Read the Korean edition ↗</a></div>
+    </article>
+    <aside class="article-aside">
+      <span class="aside-label">SSS ROBOTICS / TECHNICAL LIBRARY</span>
+      <div class="aside-rule"></div>
+      <p class="aside-note">Engineering notes on robotics simulation, OpenUSD, ROS 2, and Physical AI.</p>
+      <div class="aside-rule"></div>
+      <a class="text-link" href="/en/articles/">ALL TECHNICAL ARTICLES <span aria-hidden="true">↗</span></a>
+      <div class="aside-rule"></div>
+      <a class="text-link" href="https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/">KOREAN EDITION <span aria-hidden="true">↗</span></a>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer shell"><div class="footer-bottom"><span>© 2026 SSS Robotics</span><span>SIMULATE. ENGINEER. BUILD.</span></div></footer>
+</body></html>
