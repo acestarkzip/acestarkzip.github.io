@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-01T10:47:43.701044+00:00",
+  "generated_at": "2026-12-01T13:37:14.322568+00:00",
   "active_notion_page_count": 46,
   "matched_markdown_count": 46,
   "missing_markdown_count": 0,
