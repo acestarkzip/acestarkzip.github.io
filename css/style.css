@@ -2158,311 +2158,65 @@ button, input { font: inherit; }
 
 
 /* MOBILE POLISH 2026-12-01: readable intro, brand lockup and channel cards */
-/* 1) Header: the logo already carries the Korean brand name.
-   Pair it with the English wordmark to avoid repeating the same phrase. */
-.header-brand {
-  min-width: 0;
-}
-.header-brand .brand-copy {
-  min-width: 0;
-}
+/* Header lockup: Korean mark + English wordmark, without repeating the same name. */
+.header-brand { min-width: 0; }
+.header-brand .brand-copy { min-width: 0; }
 .header-brand .brand-name {
   font-family: "Pretendard Variable", Pretendard, "Inter", "Noto Sans KR", sans-serif;
   font-size: 24px;
   font-weight: 780;
-  letter-spacing: -.045em;
+  letter-spacing: -.025em;
   line-height: 1.15;
   white-space: nowrap;
 }
 .header-brand .brand-tagline {
-  color: #aeb9aa;
+  color: #aab6a5;
   font-size: 10px;
   line-height: 1.45;
   letter-spacing: -.025em;
 }
 
-/* 2) Korean copy: natural wrapping at spaces; no forced break after a comma. */
+/* Korean intro: natural wrapping at spaces; preserve the original sentence. */
 .hero-description {
   max-width: 640px;
   color: #b7c2b4;
   font-size: 14px;
   line-height: 1.9;
   word-break: keep-all;
-  overflow-wrap: break-word;
-  text-wrap: pretty;
-}
-
-/* Supporting labels remain secondary, but should be legible on a phone. */
-.eyebrow {
-  color: #aebba8;
-}
-.hero-social-heading {
-  color: #aebba8;
-  font-size: 10px;
-}
-.visual-label > span,
-.visual-index {
-  color: rgba(195, 210, 187, .78);
-  font-size: 9px;
-}
-.visual-label strong {
-  color: #edf4e9;
-  font-size: 11px;
-}
-.visual-coordinates {
-  color: rgba(195, 210, 187, .78);
-  font-size: 8px;
-}
-.visual-coordinates strong {
-  color: #e0ebd9;
-}
-
-/* 3) Featured channels: retain the original banner art and add a clear
-   caption row so each link's destination is understandable at a glance. */
-.hero-social-links {
-  align-items: stretch;
-  gap: 12px;
-}
-.social-banner-link {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid rgba(154, 230, 0, .16);
-  border-radius: 14px;
-  background: linear-gradient(145deg, rgba(16, 27, 15, .82), rgba(7, 12, 8, .96));
-  line-height: normal;
-  text-decoration: none;
-  transition: border-color .22s ease, transform .22s ease, background .22s ease;
-}
-.social-banner-link img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2032 / 420;
-  object-fit: contain;
-  border: 0;
-  border-radius: 0;
-}
-.social-banner-caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-  padding: 10px 13px 11px;
-  border-top: 1px solid rgba(154, 230, 0, .12);
-  background: rgba(5, 10, 6, .58);
-}
-.social-banner-caption strong {
-  flex: 0 0 auto;
-  color: var(--green-bright);
-  font: 600 9px/1.4 var(--mono);
-  letter-spacing: .14em;
-}
-.social-banner-caption > span {
-  min-width: 0;
-  color: #b5c0b1;
-  font-size: 10px;
-  line-height: 1.5;
-  text-align: right;
-  word-break: keep-all;
-}
-.social-banner-link:hover,
-.social-banner-link:focus-visible {
-  border-color: rgba(154, 230, 0, .48);
-  background: linear-gradient(145deg, rgba(20, 34, 17, .94), rgba(7, 12, 8, .98));
-  transform: translateY(-2px);
-  filter: none;
-}
-.social-banner-link:focus-visible {
-  outline: 2px solid var(--green-bright);
-  outline-offset: 4px;
-}
-
-@media (max-width: 900px) {
-  .header-brand .brand-name { font-size: 22px; }
-  .header-brand .brand-tagline { font-size: 9.5px; }
-}
-
-@media (max-width: 680px) {
-  .header-inner {
-    min-height: 84px;
-    gap: 10px;
-  }
-  .header-brand {
-    flex: 1 1 auto;
-    gap: 10px;
-  }
-  .header-brand .brand-logo {
-    flex: 0 0 70px !important;
-    width: 70px !important;
-    height: 70px !important;
-    min-width: 70px !important;
-    min-height: 70px !important;
-    max-width: 70px !important;
-    max-height: 70px !important;
-  }
-  .header-brand .brand-copy {
-    gap: 4px;
-  }
-  .header-brand .brand-name {
-    font-size: clamp(17px, 5vw, 20px);
-    letter-spacing: -.04em;
-  }
-  .header-brand .brand-tagline {
-    max-width: 100%;
-    color: #aeb9aa;
-    font-size: 9px;
-    line-height: 1.4;
-    white-space: normal;
-  }
-  .hero-description {
-    max-width: 100%;
-    margin-top: 24px;
-    color: #bdc8ba;
-    font-size: 13px;
-    line-height: 1.9;
-    word-break: keep-all;
-    overflow-wrap: break-word;
-    text-wrap: pretty;
-  }
-  .eyebrow {
-    gap: 8px;
-    font-size: 8.5px;
-    letter-spacing: .10em;
-  }
-  .hero-tags {
-    gap: 7px;
-    margin-top: 21px;
-  }
-  .hero-tags span {
-    padding: 7px 9px;
-    font-size: 8.5px;
-  }
-  .hero-social-section {
-    margin-top: 18px;
-  }
-  .hero-social-heading {
-    margin: 0 0 10px 3px;
-    font-size: 9px;
-    letter-spacing: .11em;
-  }
-  .hero-social-links {
-    gap: 10px;
-  }
-  .social-banner-link,
-  .social-banner-link img {
-    border-radius: 12px;
-  }
-  .social-banner-caption {
-    align-items: flex-start;
-    gap: 5px 10px;
-    padding: 9px 11px 10px;
-  }
-  .social-banner-caption strong {
-    font-size: 9px;
-  }
-  .social-banner-caption > span {
-    font-size: 9px;
-    line-height: 1.45;
-  }
-  .visual-label > span,
-  .visual-index {
-    font-size: 8px;
-  }
-  .visual-label strong {
-    font-size: 10px;
-  }
-  .visual-coordinates {
-    font-size: 8px;
-  }
-  .hero-actions {
-    row-gap: 8px;
-  }
-}
-
-@media (max-width: 380px) {
-  .header-brand .brand-logo {
-    flex-basis: 64px !important;
-    width: 64px !important;
-    height: 64px !important;
-    min-width: 64px !important;
-    min-height: 64px !important;
-    max-width: 64px !important;
-    max-height: 64px !important;
-  }
-  .header-brand .brand-name { font-size: 17px; }
-  .header-brand .brand-tagline { font-size: 8px; }
-  .social-banner-caption {
-    display: block;
-  }
-  .social-banner-caption > span {
-    display: block;
-    margin-top: 3px;
-    text-align: left;
-  }
-  .visual-label > span,
-  .visual-index,
-  .visual-coordinates {
-    font-size: 7px;
-  }
-}
-
-
-/* SSS Robotics mobile polish: Korean copy, legibility and channel cards. */
-/* Keep the Korean introduction readable without manual line breaks. */
-.hero-description {
-  max-width: 640px;
-  color: #b6c2b2;
-  line-height: 1.85;
-  word-break: keep-all;
   overflow-wrap: normal;
   text-wrap: pretty;
 }
 
-/* Improve the contrast and size of supporting technical labels. */
-.eyebrow {
-  color: #aeb9a9;
-}
-.hero-tags span {
-  color: #b8c4b4;
-  font-size: 9px;
-}
+/* Improve secondary technical labels without competing with the hero title. */
+.eyebrow { color: #aeb9a9; }
+.hero-tags span { color: #b8c4b4; font-size: 9px; }
 .visual-label > span,
 .visual-index {
   color: rgba(207, 222, 198, .76);
   font-size: 9px;
 }
+.visual-label strong { color: #edf4e9; font-size: 11px; }
 .visual-coordinates {
   color: rgba(198, 218, 186, .78);
   font-size: 9px;
 }
-.hero-bottom-line {
-  color: #9ba995;
-  font-size: 9px;
-}
-.hero-social-heading {
-  color: #b3c0ac;
-  font-size: 10px;
-}
+.visual-coordinates strong { color: #e0ebd9; }
+.hero-bottom-line { color: #9ba995; font-size: 9px; }
+.hero-social-heading { color: #b3c0ac; font-size: 10px; }
 
-/* Featured channel banners become consistent cards with clear destinations. */
-.hero-social-section {
-  margin-top: 20px;
-}
-.hero-social-heading {
-  margin-bottom: 12px;
-}
+/* Featured channels: consistent cards, original banners and clear link purposes. */
+.hero-social-section { margin-top: 20px; }
+.hero-social-heading { margin-bottom: 12px; }
 .hero-social-links {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   gap: 12px;
 }
 .social-banner-link {
   box-sizing: border-box;
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -2470,6 +2224,7 @@ button, input { font: inherit; }
   border-radius: 14px;
   background: linear-gradient(145deg, rgba(16, 27, 16, .96), rgba(7, 12, 8, .98));
   line-height: 1.45;
+  text-decoration: none;
   box-shadow: none;
   transition: transform .2s ease, border-color .2s ease, background .2s ease;
 }
@@ -2509,6 +2264,7 @@ button, input { font: inherit; }
   color: #b8c5b2;
   font-size: 11px;
   line-height: 1.55;
+  word-break: keep-all;
 }
 .social-banner-link:hover,
 .social-banner-link:focus-visible {
@@ -2522,25 +2278,34 @@ button, input { font: inherit; }
   outline-offset: 4px;
 }
 
-/* Brand lockup: the logo carries the Korean name; the wordmark identifies the
-   English brand, avoiding a repeated Korean brand name in the header. */
-.header-brand .brand-name {
-  letter-spacing: -.025em;
-}
-.brand-tagline {
-  color: #aab6a5;
-}
-
 /* Mobile refinements */
+@media (max-width: 900px) {
+  .header-brand .brand-name { font-size: 22px; }
+  .header-brand .brand-tagline { font-size: 9.5px; }
+}
 @media (max-width: 680px) {
-  .eyebrow {
-    margin-bottom: 23px;
-    gap: 8px;
-    font-size: 9px;
-    letter-spacing: .085em;
+  .header-inner { min-height: 84px; gap: 10px; }
+  .header-brand { flex: 1 1 auto; gap: 10px; }
+  .header-brand .brand-logo {
+    flex: 0 0 70px !important;
+    width: 70px !important;
+    height: 70px !important;
+    min-width: 70px !important;
+    min-height: 70px !important;
+    max-width: 70px !important;
+    max-height: 70px !important;
   }
-  .eyebrow-line {
-    width: 22px;
+  .header-brand .brand-copy { gap: 4px; }
+  .header-brand .brand-name {
+    font-size: clamp(17px, 5vw, 20px);
+    letter-spacing: -.04em;
+  }
+  .header-brand .brand-tagline {
+    max-width: 100%;
+    color: #aeb9aa;
+    font-size: 9px;
+    line-height: 1.4;
+    white-space: normal;
   }
   .hero-description {
     max-width: 100%;
@@ -2551,85 +2316,59 @@ button, input { font: inherit; }
     letter-spacing: -.015em;
     word-break: keep-all;
     overflow-wrap: normal;
+    text-wrap: pretty;
   }
-  .hero-tags {
+  .eyebrow {
+    margin-bottom: 23px;
     gap: 8px;
-    margin-top: 21px;
+    font-size: 9px;
+    letter-spacing: .085em;
   }
+  .eyebrow-line { width: 22px; }
+  .hero-tags { gap: 8px; margin-top: 21px; }
   .hero-tags span {
     padding: 8px 10px;
     font-size: 9px;
     line-height: 1.35;
   }
-  .hero-actions {
-    gap: 0 18px;
-  }
-  .hero-actions .hero-link {
-    margin-top: 25px;
-    font-size: 10px;
-  }
+  .hero-actions { gap: 0 18px; row-gap: 8px; }
+  .hero-actions .hero-link { margin-top: 25px; font-size: 10px; }
   .visual-label > span,
-  .visual-index {
-    font-size: 9px;
-  }
-  .visual-coordinates {
-    font-size: 8px;
-    line-height: 1.5;
-  }
-  .hero-bottom-line {
-    font-size: 8px;
-    letter-spacing: .08em;
-  }
-  .hero-social-section {
-    margin-top: 18px;
-  }
+  .visual-index { font-size: 9px; }
+  .visual-label strong { font-size: 10px; }
+  .visual-coordinates { font-size: 8px; line-height: 1.5; }
+  .hero-bottom-line { font-size: 8px; letter-spacing: .08em; }
+  .hero-social-section { margin-top: 18px; }
   .hero-social-heading {
     margin: 0 0 11px 3px;
     font-size: 10px;
     letter-spacing: .1em;
   }
-  .hero-social-links {
-    gap: 10px;
-  }
-  .social-banner-link {
-    border-radius: 12px;
-  }
-  .social-banner-caption {
-    gap: 4px 10px;
-    padding: 9px 11px 10px;
-  }
-  .social-banner-caption strong {
-    font-size: 9px;
-  }
-  .social-banner-caption > span {
-    font-size: 11px;
-  }
-  .header-brand .brand-name {
-    font-size: 21px;
-    letter-spacing: -.025em;
-  }
-  .brand-tagline {
-    max-width: 190px;
-    font-size: 9px;
-  }
+  .hero-social-links { gap: 10px; }
+  .social-banner-link { border-radius: 12px; }
+  .social-banner-caption { gap: 4px 10px; padding: 9px 11px 10px; }
+  .social-banner-caption strong { font-size: 9px; }
+  .social-banner-caption > span { font-size: 11px; }
+  .header-brand .brand-name { font-size: 21px; letter-spacing: -.025em; }
+  .brand-tagline { max-width: 190px; font-size: 9px; }
 }
-
-/* On very narrow phones, maintain legibility without forcing English labels
-   or Korean words to break in the middle. */
 @media (max-width: 380px) {
-  .hero-description {
-    font-size: 12.5px;
+  .header-brand .brand-logo {
+    flex-basis: 64px !important;
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    max-width: 64px !important;
+    max-height: 64px !important;
   }
-  .hero-tags span {
-    padding-inline: 8px;
-    font-size: 8px;
-  }
+  .header-brand .brand-name { font-size: 19px; }
+  .header-brand .brand-tagline { font-size: 8px; }
+  .hero-description { font-size: 12.5px; }
+  .hero-tags span { padding-inline: 8px; font-size: 8px; }
   .social-banner-caption {
     align-items: flex-start;
     flex-direction: column;
     gap: 3px;
-  }
-  .header-brand .brand-name {
-    font-size: 19px;
   }
 }
