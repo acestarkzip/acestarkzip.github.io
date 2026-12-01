@@ -3109,3 +3109,123 @@ button, input { font: inherit; }
     max-width: 620px;
   }
 }
+
+/* HERO EDGE ALIGNMENT v8
+   Portrait: intro and showcase share the same outer edges.
+   Landscape: header navigation and right-side showcase share the same grid column. */
+
+/* Portrait/tablet stack — align the media stack to the exact same shell width as the copy. */
+@media (orientation: portrait) and (min-width: 681px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-copy,
+  .hero-side {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-inline: 0;
+  }
+
+  .hero-side {
+    align-self: stretch;
+    margin-top: 36px;
+  }
+
+  .hero-side .hero-visual,
+  .hero-social-section,
+  .hero-social-links,
+  .social-banner-link {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Landscape desktop — use the same two-column grid for header navigation and hero content. */
+@media (orientation: landscape) and (min-width: 901px) {
+  .site-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    column-gap: clamp(32px, 3vw, 48px);
+    justify-content: initial;
+  }
+
+  .site-header .header-brand {
+    min-width: 0;
+    justify-self: start;
+  }
+
+  .site-header .primary-nav {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    justify-self: stretch;
+    gap: clamp(8px, 1.1vw, 15px);
+    margin: 0;
+  }
+
+  .site-header .primary-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    column-gap: clamp(32px, 3vw, 48px);
+  }
+
+  .hero-side {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    justify-self: stretch;
+    margin: 0;
+  }
+
+  .hero-side .hero-visual,
+  .hero-social-section,
+  .hero-social-links,
+  .social-banner-link {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Landscape tablets — keep a shared shell edge when the header is not wide enough for a 2-column header grid. */
+@media (orientation: landscape) and (min-width: 681px) and (max-width: 900px) {
+  .hero {
+    width: min(var(--shell), calc(100% - 64px));
+  }
+
+  .hero-copy,
+  .hero-side {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .hero-side {
+    margin-top: 34px;
+  }
+
+  .hero-side .hero-visual,
+  .hero-social-section,
+  .hero-social-links,
+  .social-banner-link {
+    width: 100%;
+    max-width: none;
+  }
+
+  .site-header .header-inner {
+    justify-content: space-between;
+  }
+
+  .site-header .primary-nav {
+    gap: clamp(8px, 1.4vw, 14px);
+    margin: 0;
+  }
+}
