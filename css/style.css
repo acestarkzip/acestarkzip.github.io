@@ -2374,3 +2374,70 @@ button, input { font: inherit; }
 }
 
 
+
+
+/* DESKTOP HERO BALANCE 2026-12-01: equal visual weight for copy and technical showcase. */
+@media (min-width: 1051px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: clamp(30px, 3vw, 46px);
+    align-items: center;
+    min-height: 850px;
+    padding-top: 52px;
+    padding-bottom: 80px;
+  }
+  .hero-copy {
+    width: 100%;
+    max-width: 640px;
+    min-width: 0;
+    align-self: center;
+  }
+  .hero h1 {
+    font-size: clamp(58px, 6.25vw, 92px);
+  }
+  .hero-description {
+    max-width: 590px;
+    font-size: 15px;
+    line-height: 1.85;
+  }
+  .hero-side {
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+    justify-self: stretch;
+  }
+  .hero-side .hero-visual {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 2.18 / 1;
+  }
+  .hero-social-section {
+    margin-top: 20px;
+  }
+  .hero-social-links {
+    gap: 10px;
+  }
+}
+
+/* Tablet landscape: retain the technical showcase while giving copy enough room. */
+@media (min-width: 681px) and (max-width: 1050px) {
+  .hero {
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+    column-gap: clamp(18px, 2.2vw, 26px);
+    align-items: center;
+  }
+  .hero-copy {
+    align-self: center;
+    min-width: 0;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 5.4vw, 62px);
+  }
+  .hero-side {
+    max-width: none;
+    justify-self: stretch;
+  }
+  .hero-side .hero-visual {
+    aspect-ratio: 2.18 / 1;
+  }
+}
