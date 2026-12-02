@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/isaac-sim-02-4-model-control-guide/">
@@ -89,84 +91,72 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
-<ul>
-<li><strong>날짜 :</strong> 2026-11-24</li>
-<li><strong>내용 :</strong> NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다.</li>
-</ul>
-</blockquote>
-<hr>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-01-9002a00ee54c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-01-9002a00ee54c.webp" alt="Isaac Sim 02 커스텀 4륜 로봇 모델링과 물리" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="631" height="203" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-01-9002a00ee54c-480.webp 479w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-01-9002a00ee54c.webp 631w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
-<p><strong>• Youtube :</strong><br>
-<a href="https://www.youtube.com/@sssrobotics" rel="noopener noreferrer"><u>https://www.youtube.com/@sssrobotics</u></a></p>
+
 <div class="notion-spacer" style="height:1.5rem"></div>
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-02-00e7d6c3382b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-02-00e7d6c3382b.webp" alt="Isaac Sim 02 커스텀 4륜 로봇 모델링과 물리" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="821" height="297" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-02-00e7d6c3382b-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-02-00e7d6c3382b-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-02-00e7d6c3382b.webp 821w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><span class="notion-callout-icon">📌</span><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><strong>안녕하세요!<br>
-S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35rem 0 0.75rem;line-height:1.55">오늘은 NVIDIA Isaac Sim을 활용하여 가상의 로봇을 직접 제작하는 첫 번째 단계입니다.</p>
+<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><p style="margin:0.35rem 0 0.75rem;line-height:1.55">이 문서에서는 NVIDIA Isaac Sim을 활용하여 가상의 로봇을 직접 제작하는 첫 번째 단계입니다.</p>
 <p style="margin:0.35rem 0 0.75rem;line-height:1.55">Isaac Sim의 화면 구성과 물리 엔진의 기본 원리를 이해하고, 기본 도형을 활용하여 로봇의 몸체와 바퀴, 관절을 직접 구성합니다.</p>
-<p style="margin:0.35rem 0 0.75rem;line-height:1.55">마지막으로 Differential Controller와 OmniGraph를 활용하여 로봇을 움직이는 과정까지 알아보겠습니다.</p>
+<p style="margin:0.35rem 0 0.75rem;line-height:1.55">마지막으로 Differential Controller와 OmniGraph를 활용하여 로봇을 움직이는 과정까지 살펴봅니다.</p>
 </div></div></div>
 
 <hr>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89.webp" alt="Isaac Sim 02 커스텀 4륜 로봇 모델링과 물리" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1902" height="396" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-03-73cabf648e89.webp 1902w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h2 id="notion-heading-423d9e129df7805d99e5ee4e0d01a190" style="scroll-margin-top:112px">📚 목차 (Contents)</h2>
+<h2 id="notion-heading-423d9e129df7805d99e5ee4e0d01a190" style="scroll-margin-top:112px">목차</h2>
 <ul>
-<li><a href="#notion-heading-423d9e129df7805d99e5ee4e0d01a190" rel="noopener noreferrer">📚 목차 (Contents)</a></li>
-<li><a href="#notion-heading-423d9e129df7800d8047fd54890f67aa" rel="noopener noreferrer">📖 오늘의 진행 내용 (Today's Topics)</a><ul>
-<li><a href="#notion-heading-423d9e129df780caa5dde6694b43ae03" rel="noopener noreferrer">📕 1. NVIDIA Isaac Sim 시작하기</a><ul>
-<li><a href="#notion-heading-423d9e129df7803abfaad3ac5657abe9" rel="noopener noreferrer">📄 1-1. Isaac Sim이란?</a></li>
-<li><a href="#notion-heading-423d9e129df780e28ab9cffdb39ca39f" rel="noopener noreferrer">📄 1-2. 공식 교육 목표</a></li>
+<li><a href="#notion-heading-423d9e129df7805d99e5ee4e0d01a190" rel="noopener noreferrer">목차</a></li>
+<li><a href="#notion-heading-423d9e129df7800d8047fd54890f67aa" rel="noopener noreferrer">주요 내용</a><ul>
+<li><a href="#notion-heading-423d9e129df780caa5dde6694b43ae03" rel="noopener noreferrer">1. NVIDIA Isaac Sim 시작하기</a><ul>
+<li><a href="#notion-heading-423d9e129df7803abfaad3ac5657abe9" rel="noopener noreferrer">1-1. Isaac Sim이란?</a></li>
+<li><a href="#notion-heading-423d9e129df780e28ab9cffdb39ca39f" rel="noopener noreferrer">1-2. 공식 교육 목표</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df780508c58e9bfc722a426" rel="noopener noreferrer">📕 2. Isaac Sim 화면 구성 및 기본 조작</a><ul>
-<li><a href="#notion-heading-423d9e129df780779060effc519b67e1" rel="noopener noreferrer">📄 2-1. 주요 인터페이스</a></li>
-<li><a href="#notion-heading-423d9e129df780288c17d0c028bb51da" rel="noopener noreferrer">📄 2-2. Stage, Prim, Xform 이해</a></li>
-<li><a href="#notion-heading-423d9e129df7809287ade32c3d336cbc" rel="noopener noreferrer">📄 2-3. 좌표계와 Viewport 조작</a></li>
+<li><a href="#notion-heading-423d9e129df780508c58e9bfc722a426" rel="noopener noreferrer">2. Isaac Sim 화면 구성 및 기본 조작</a><ul>
+<li><a href="#notion-heading-423d9e129df780779060effc519b67e1" rel="noopener noreferrer">2-1. 주요 인터페이스</a></li>
+<li><a href="#notion-heading-423d9e129df780288c17d0c028bb51da" rel="noopener noreferrer">2-2. Stage, Prim, Xform 이해</a></li>
+<li><a href="#notion-heading-423d9e129df7809287ade32c3d336cbc" rel="noopener noreferrer">2-3. 좌표계와 Viewport 조작</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df78011adbeebb9db9e0d14" rel="noopener noreferrer">📕 3. Physics 기초와 물리 엔진 이해</a><ul>
-<li><a href="#notion-heading-423d9e129df780c7b736d759b74c4e8e" rel="noopener noreferrer">📄 3-1. 물리 시뮬레이션의 기본 구성요소</a></li>
-<li><a href="#notion-heading-423d9e129df7806aa998eeae0320f846" rel="noopener noreferrer">📄 3-2. Cube 낙하 실습</a></li>
+<li><a href="#notion-heading-423d9e129df78011adbeebb9db9e0d14" rel="noopener noreferrer">3. Physics 기초와 물리 엔진 이해</a><ul>
+<li><a href="#notion-heading-423d9e129df780c7b736d759b74c4e8e" rel="noopener noreferrer">3-1. 물리 시뮬레이션의 기본 구성요소</a></li>
+<li><a href="#notion-heading-423d9e129df7806aa998eeae0320f846" rel="noopener noreferrer">3-2. Cube 낙하 실습</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df7801f8f78f2ce2e2caf67" rel="noopener noreferrer">📕 4. 기본 도형으로 로봇 제작하기</a><ul>
-<li><a href="#notion-heading-423d9e129df780e5bde3d04a8523d0c0" rel="noopener noreferrer">📄 4-1. 로봇 몸체 구성</a></li>
-<li><a href="#notion-heading-423d9e129df780759885d8245924c564" rel="noopener noreferrer">📄 4-2. 바퀴 구성</a></li>
-<li><a href="#notion-heading-423d9e129df78034aac2e933b9bdd370" rel="noopener noreferrer">📄 4-3. Revolute Joint 설정</a></li>
-<li><a href="#notion-heading-423d9e129df780c89792d90c96fb7b76" rel="noopener noreferrer">📄 4-4. Angular Drive 설정</a></li>
+<li><a href="#notion-heading-423d9e129df7801f8f78f2ce2e2caf67" rel="noopener noreferrer">4. 기본 도형으로 로봇 제작하기</a><ul>
+<li><a href="#notion-heading-423d9e129df780e5bde3d04a8523d0c0" rel="noopener noreferrer">4-1. 로봇 몸체 구성</a></li>
+<li><a href="#notion-heading-423d9e129df780759885d8245924c564" rel="noopener noreferrer">4-2. 바퀴 구성</a></li>
+<li><a href="#notion-heading-423d9e129df78034aac2e933b9bdd370" rel="noopener noreferrer">4-3. Revolute Joint 설정</a></li>
+<li><a href="#notion-heading-423d9e129df780c89792d90c96fb7b76" rel="noopener noreferrer">4-4. Angular Drive 설정</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df7805ea178e814b7f891a6" rel="noopener noreferrer">📕 5. Articulation Root와 Differential Controller</a><ul>
-<li><a href="#notion-heading-423d9e129df78075aa12d16de5d41ec0" rel="noopener noreferrer">📄 5-1. Articulation Root란?</a></li>
-<li><a href="#notion-heading-423d9e129df780b5b846d838e5749cf8" rel="noopener noreferrer">📄 5-2. Differential Controller란?</a></li>
+<li><a href="#notion-heading-423d9e129df7805ea178e814b7f891a6" rel="noopener noreferrer">5. Articulation Root와 Differential Controller</a><ul>
+<li><a href="#notion-heading-423d9e129df78075aa12d16de5d41ec0" rel="noopener noreferrer">5-1. Articulation Root란?</a></li>
+<li><a href="#notion-heading-423d9e129df780b5b846d838e5749cf8" rel="noopener noreferrer">5-2. Differential Controller란?</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df78074b44cfe04b4eec253" rel="noopener noreferrer">📕 6. OmniGraph를 활용한 로봇 조종</a><ul>
-<li><a href="#notion-heading-423d9e129df780779f75de620ffc0a98" rel="noopener noreferrer">📄 6-1. OmniGraph란?</a></li>
-<li><a href="#notion-heading-423d9e129df780e0bc7eccd752f947ef" rel="noopener noreferrer">📄 6-2. 키보드 조종 실습</a></li>
+<li><a href="#notion-heading-423d9e129df78074b44cfe04b4eec253" rel="noopener noreferrer">6. OmniGraph를 활용한 로봇 조종</a><ul>
+<li><a href="#notion-heading-423d9e129df780779f75de620ffc0a98" rel="noopener noreferrer">6-1. OmniGraph란?</a></li>
+<li><a href="#notion-heading-423d9e129df780e0bc7eccd752f947ef" rel="noopener noreferrer">6-2. 키보드 조종 실습</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df780468071fc3439a070c8" rel="noopener noreferrer">📕 7. Isaac Sim 5.1 주요 설정 주의사항</a></li>
+<li><a href="#notion-heading-423d9e129df780468071fc3439a070c8" rel="noopener noreferrer">7. Isaac Sim 5.1 주요 설정 주의사항</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-423d9e129df7800aa39ccf026df04d19" rel="noopener noreferrer">📜&nbsp;회고 및 다음 과제 (Retropective&amp;Next Steps)</a></li>
-<li><a href="#notion-heading-423d9e129df780709940ca03bfb1cbb8" rel="noopener noreferrer">👥&nbsp;참고 문헌 (References)</a></li>
-<li><a href="#notion-heading-423d9e129df780d985c4ce2cfbf35d63" rel="noopener noreferrer">📨&nbsp;문의하기 (Contact us)</a></li>
+<li><a href="#notion-heading-423d9e129df7800aa39ccf026df04d19" rel="noopener noreferrer">&nbsp;결과 및 후속 과제 (Retropective&amp;Next Steps)</a></li>
+<li><a href="#notion-heading-423d9e129df780709940ca03bfb1cbb8" rel="noopener noreferrer">&nbsp;참고 자료</a></li>
+<li><a href="#notion-heading-423d9e129df780d985c4ce2cfbf35d63" rel="noopener noreferrer">&nbsp;문의</a></li>
 </ul>
 <hr>
-<h2 id="notion-heading-423d9e129df7800d8047fd54890f67aa" style="scroll-margin-top:112px">📖 오늘의 진행 내용 (Today's Topics)</h2>
-<h3 id="notion-heading-423d9e129df780caa5dde6694b43ae03" style="scroll-margin-top:112px">📕 1. NVIDIA Isaac Sim 시작하기</h3>
-<h4 id="notion-heading-423d9e129df7803abfaad3ac5657abe9" style="scroll-margin-top:112px">📄 1-1. Isaac Sim이란?</h4>
+<h2 id="notion-heading-423d9e129df7800d8047fd54890f67aa" style="scroll-margin-top:112px">주요 내용</h2>
+<h3 id="notion-heading-423d9e129df780caa5dde6694b43ae03" style="scroll-margin-top:112px">1. NVIDIA Isaac Sim 시작하기</h3>
+<h4 id="notion-heading-423d9e129df7803abfaad3ac5657abe9" style="scroll-margin-top:112px">1-1. Isaac Sim이란?</h4>
 <p>NVIDIA Isaac Sim은 로봇의 동작과 물리적 환경을 가상 공간에서 구현하고 검증할 수 있는 로봇 시뮬레이션 플랫폼입니다.</p>
 <p>로봇의 형태와 관절, 센서 및 주변 환경을 구성하고 실제 물리 법칙을 적용하여 다양한 상황을 테스트할 수 있습니다.</p>
-<h4 id="notion-heading-423d9e129df780e28ab9cffdb39ca39f" style="scroll-margin-top:112px">📄 1-2. 공식 교육 목표</h4>
+<h4 id="notion-heading-423d9e129df780e28ab9cffdb39ca39f" style="scroll-margin-top:112px">1-2. 공식 교육 목표</h4>
 <p>이번 실습의 핵심 목표는 다음과 같습니다.</p>
 <ul>
 <li>Isaac Sim의 인터페이스와 기본 조작 방법을 이해합니다.</li>
@@ -175,8 +165,8 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <li>OmniGraph를 활용하여 로봇을 조종합니다.</li>
 </ul>
 <hr>
-<h3 id="notion-heading-423d9e129df780508c58e9bfc722a426" style="scroll-margin-top:112px">📕 2. Isaac Sim 화면 구성 및 기본 조작</h3>
-<h4 id="notion-heading-423d9e129df780779060effc519b67e1" style="scroll-margin-top:112px">📄 2-1. 주요 인터페이스</h4>
+<h3 id="notion-heading-423d9e129df780508c58e9bfc722a426" style="scroll-margin-top:112px">2. Isaac Sim 화면 구성 및 기본 조작</h3>
+<h4 id="notion-heading-423d9e129df780779060effc519b67e1" style="scroll-margin-top:112px">2-1. 주요 인터페이스</h4>
 <p>Isaac Sim은 여러 영역으로 구성되어 있으며, 각각의 기능을 이해하는 것이 중요합니다.</p>
 <ul>
 <li>Viewport: 3D 장면을 확인하고 편집하는 공간입니다.</li>
@@ -184,19 +174,19 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <li>Property: 선택한 객체의 위치, 회전, 크기 및 물리 속성을 설정합니다.</li>
 <li>Content: 로봇과 환경 등의 에셋을 확인합니다.</li>
 </ul>
-<h4 id="notion-heading-423d9e129df780288c17d0c028bb51da" style="scroll-margin-top:112px">📄 2-2. Stage, Prim, Xform 이해</h4>
+<h4 id="notion-heading-423d9e129df780288c17d0c028bb51da" style="scroll-margin-top:112px">2-2. Stage, Prim, Xform 이해</h4>
 <p>Isaac Sim의 장면은 OpenUSD 기반으로 구성됩니다.</p>
 <ul>
 <li>Stage: 전체 3D 장면을 의미합니다.</li>
 <li>Prim: 장면을 구성하는 개별 객체입니다.</li>
 <li>Xform: 위치, 회전, 크기 정보를 관리하는 객체로, 여러 객체를 계층 구조로 묶을 때 활용합니다.</li>
 </ul>
-<h4 id="notion-heading-423d9e129df7809287ade32c3d336cbc" style="scroll-margin-top:112px">📄 2-3. 좌표계와 Viewport 조작</h4>
+<h4 id="notion-heading-423d9e129df7809287ade32c3d336cbc" style="scroll-margin-top:112px">2-3. 좌표계와 Viewport 조작</h4>
 <p>Isaac Sim은 미터(m)를 기본 단위로 사용하며 Z축이 위쪽 방향입니다.</p>
 <p>마우스와 키보드를 활용하여 3D 공간을 이동하고 객체를 다양한 각도에서 확인할 수 있습니다.</p>
 <hr>
-<h3 id="notion-heading-423d9e129df78011adbeebb9db9e0d14" style="scroll-margin-top:112px">📕 3. Physics 기초와 물리 엔진 이해</h3>
-<h4 id="notion-heading-423d9e129df780c7b736d759b74c4e8e" style="scroll-margin-top:112px">📄 3-1. 물리 시뮬레이션의 기본 구성요소</h4>
+<h3 id="notion-heading-423d9e129df78011adbeebb9db9e0d14" style="scroll-margin-top:112px">3. Physics 기초와 물리 엔진 이해</h3>
+<h4 id="notion-heading-423d9e129df780c7b736d759b74c4e8e" style="scroll-margin-top:112px">3-1. 물리 시뮬레이션의 기본 구성요소</h4>
 <p>로봇과 물체가 실제 물리 법칙에 따라 움직이려면 다음 요소가 필요합니다.</p>
 <ul>
 <li>Physics Scene: 중력 등 물리 시뮬레이션 환경을 설정합니다.</li>
@@ -204,7 +194,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <li>Collider: 물체 간 충돌을 계산할 수 있도록 설정합니다.</li>
 <li>Ground Plane: 물체가 떨어지지 않도록 바닥을 구성합니다.</li>
 </ul>
-<h4 id="notion-heading-423d9e129df7806aa998eeae0320f846" style="scroll-margin-top:112px">📄 3-2. Cube 낙하 실습</h4>
+<h4 id="notion-heading-423d9e129df7806aa998eeae0320f846" style="scroll-margin-top:112px">3-2. Cube 낙하 실습</h4>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620.webp" alt="3-2. Cube 낙하 실습" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1171" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620-768.webp 767w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-04-b0c307a0c620.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <p>기본 Cube를 생성하고 물리 속성을 적용하여 중력에 따른 움직임을 확인합니다.</p>
@@ -213,18 +203,18 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8.webp" alt="3-2. Cube 낙하 실습" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1163" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-05-7833d84a68e8.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <hr>
-<h3 id="notion-heading-423d9e129df7801f8f78f2ce2e2caf67" style="scroll-margin-top:112px">📕 4. 기본 도형으로 로봇 제작하기</h3>
-<h4 id="notion-heading-423d9e129df780e5bde3d04a8523d0c0" style="scroll-margin-top:112px">📄 4-1. 로봇 몸체 구성</h4>
+<h3 id="notion-heading-423d9e129df7801f8f78f2ce2e2caf67" style="scroll-margin-top:112px">4. 기본 도형으로 로봇 제작하기</h3>
+<h4 id="notion-heading-423d9e129df780e5bde3d04a8523d0c0" style="scroll-margin-top:112px">4-1. 로봇 몸체 구성</h4>
 <p>기본 Cube를 활용하여 로봇의 섀시(Chassis)를 제작합니다.</p>
 <p>Xform 객체를 생성하고 이름을 SimpleRobot으로 변경한 뒤, 몸체와 바퀴를 하나의 계층 구조로 구성합니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b.webp" alt="4-1. 로봇 몸체 구성" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1165" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b-960.webp 959w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-06-341ba6e52b8b.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h4 id="notion-heading-423d9e129df780759885d8245924c564" style="scroll-margin-top:112px">📄 4-2. 바퀴 구성</h4>
+<h4 id="notion-heading-423d9e129df780759885d8245924c564" style="scroll-margin-top:112px">4-2. 바퀴 구성</h4>
 <p>원기둥(Cylinder)을 활용하여 로봇의 바퀴 4개를 제작합니다.</p>
 <p>각 바퀴의 위치와 크기를 설정하고 물리적 충돌 속성을 적용합니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6.webp" alt="4-2. 바퀴 구성" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1161" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6-768.webp 767w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6-960.webp 959w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-07-44243df1e7f6.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h4 id="notion-heading-423d9e129df78034aac2e933b9bdd370" style="scroll-margin-top:112px">📄 4-3. Revolute Joint 설정</h4>
+<h4 id="notion-heading-423d9e129df78034aac2e933b9bdd370" style="scroll-margin-top:112px">4-3. Revolute Joint 설정</h4>
 <p>Revolute Joint는 두 강체가 특정 축을 중심으로 회전할 수 있도록 연결하는 관절입니다.</p>
 <ul>
 <li>Body 0: 로봇 몸체</li>
@@ -232,7 +222,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <li>Axis: 바퀴의 회전축(Y축)</li>
 </ul>
 <p>관절을 구성하면 바퀴가 몸체에 연결된 상태에서 회전할 수 있습니다.</p>
-<h4 id="notion-heading-423d9e129df780c89792d90c96fb7b76" style="scroll-margin-top:112px">📄 4-4. Angular Drive 설정</h4>
+<h4 id="notion-heading-423d9e129df780c89792d90c96fb7b76" style="scroll-margin-top:112px">4-4. Angular Drive 설정</h4>
 <p>Angular Drive는 관절의 회전 속도를 제어하는 기능입니다.</p>
 <p>뒷바퀴에 Angular Drive를 적용하고 목표 회전 속도를 설정하여 로봇의 전진과 회전을 확인합니다.</p>
 <ul>
@@ -240,11 +230,11 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <li>좌우 바퀴가 반대 방향으로 회전하면 회전합니다.</li>
 </ul>
 <hr>
-<h3 id="notion-heading-423d9e129df7805ea178e814b7f891a6" style="scroll-margin-top:112px">📕 5. Articulation Root와 Differential Controller</h3>
-<h4 id="notion-heading-423d9e129df78075aa12d16de5d41ec0" style="scroll-margin-top:112px">📄 5-1. Articulation Root란?</h4>
+<h3 id="notion-heading-423d9e129df7805ea178e814b7f891a6" style="scroll-margin-top:112px">5. Articulation Root와 Differential Controller</h3>
+<h4 id="notion-heading-423d9e129df78075aa12d16de5d41ec0" style="scroll-margin-top:112px">5-1. Articulation Root란?</h4>
 <p>Articulation Root는 관절로 연결된 여러 강체를 하나의 로봇 구조로 관리하기 위한 설정입니다.</p>
 <p>이를 통해 물리 엔진이 관절 관계를 고려하여 로봇을 계산하고 제어기가 각 관절을 식별할 수 있습니다.</p>
-<h4 id="notion-heading-423d9e129df780b5b846d838e5749cf8" style="scroll-margin-top:112px">📄 5-2. Differential Controller란?</h4>
+<h4 id="notion-heading-423d9e129df780b5b846d838e5749cf8" style="scroll-margin-top:112px">5-2. Differential Controller란?</h4>
 <p>Differential Controller는 로봇의 선속도와 각속도를 좌우 바퀴의 회전 속도로 변환하는 제어기입니다.</p>
 <p>1일차에 학습한 차동구동 기구학을 Isaac Sim에서 실제로 적용하는 단계입니다.</p>
 <p>주요 설정값은 다음과 같습니다.</p>
@@ -257,11 +247,11 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d.webp" alt="5-2. Differential Controller란?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1159" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-08-64fe1f98a23d.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <hr>
-<h3 id="notion-heading-423d9e129df78074b44cfe04b4eec253" style="scroll-margin-top:112px">📕 6. OmniGraph를 활용한 로봇 조종</h3>
-<h4 id="notion-heading-423d9e129df780779f75de620ffc0a98" style="scroll-margin-top:112px">📄 6-1. OmniGraph란?</h4>
+<h3 id="notion-heading-423d9e129df78074b44cfe04b4eec253" style="scroll-margin-top:112px">6. OmniGraph를 활용한 로봇 조종</h3>
+<h4 id="notion-heading-423d9e129df780779f75de620ffc0a98" style="scroll-margin-top:112px">6-1. OmniGraph란?</h4>
 <p>OmniGraph는 노드(Node)를 연결하여 데이터 흐름과 실행 순서를 구성하는 비주얼 스크립팅 도구입니다.</p>
 <p>이번 실습에서는 Differential Controller와 관절 제어 노드를 연결하여 로봇의 움직임을 구현합니다.</p>
-<h4 id="notion-heading-423d9e129df780e0bc7eccd752f947ef" style="scroll-margin-top:112px">📄 6-2. 키보드 조종 실습</h4>
+<h4 id="notion-heading-423d9e129df780e0bc7eccd752f947ef" style="scroll-margin-top:112px">6-2. 키보드 조종 실습</h4>
 <p>WASD 키 입력을 활용하여 로봇을 직접 움직입니다.</p>
 <ul>
 <li>W: 전진</li>
@@ -273,7 +263,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8.webp" alt="6-2. 키보드 조종 실습" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1168" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-09-ba4cc1ce64f8.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <hr>
-<h3 id="notion-heading-423d9e129df780468071fc3439a070c8" style="scroll-margin-top:112px">📕 7. Isaac Sim 5.1 주요 설정 주의사항</h3>
+<h3 id="notion-heading-423d9e129df780468071fc3439a070c8" style="scroll-margin-top:112px">7. Isaac Sim 5.1 주요 설정 주의사항</h3>
 <p>공식 교육 자료는 Isaac Sim 4.5 및 ROS 2 Humble을 기준으로 작성되었으므로, 이번 실습 환경인 Isaac Sim 5.1과 ROS 2 Jazzy에서는 일부 설정을 다르게 적용합니다.</p>
 <ul>
 <li>Differential Controller의 Right Joint Name과 Left Joint Name에 지정하는 관절 이름을 서로 바꿔 입력합니다.</li>
@@ -283,10 +273,10 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <div class="notion-spacer" style="height:1.5rem"></div>
 
 <hr>
-<h2 id="notion-heading-423d9e129df7800aa39ccf026df04d19" style="scroll-margin-top:112px">📜&nbsp;회고 및 다음 과제 (Retropective&amp;Next Steps)</h2>
+<h2 id="notion-heading-423d9e129df7800aa39ccf026df04d19" style="scroll-margin-top:112px">&nbsp;결과 및 후속 과제 (Retropective&amp;Next Steps)</h2>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681.webp" alt="회고 및 다음 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1794" height="365" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681-768.webp 767w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681-960.webp 958w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-10-9e7c78c28681.webp 1794w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<p><strong>💡 오늘 배운 핵심 내용</strong></p>
+<p><strong>오늘 배운 핵심 내용</strong></p>
 <ul>
 <li>Isaac Sim은 로봇의 물리적 움직임을 가상 환경에서 구현하고 검증하는 플랫폼입니다.</li>
 <li>Stage와 Prim, Xform은 3D 장면을 구성하는 기본 요소입니다.</li>
@@ -295,13 +285,13 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <li>Articulation Root는 관절로 연결된 로봇 구조를 통합적으로 관리합니다.</li>
 <li>Differential Controller와 OmniGraph를 활용하면 키보드 입력으로 로봇을 조종할 수 있습니다.</li>
 </ul>
-<p><strong>📝 추가 실습 과제</strong></p>
+<p><strong>추가 실습 과제</strong></p>
 <ul>
 <li>Physics Scene의 중력 방향을 변경하면 물체의 움직임이 어떻게 달라지는지 확인합니다.</li>
 <li>좌우 바퀴의 회전 속도를 다르게 설정하여 주행 방향을 비교합니다.</li>
 <li>Differential Controller의 선속도와 각속도를 변경하여 로봇의 움직임을 확인합니다.</li>
 </ul>
-<p><strong>🚀 다음 시간 (수요일)</strong></p>
+<p><strong>다음 시간 (수요일)</strong></p>
 <p><strong>Sensors and ROS 2 Integration</strong></p>
 <p>다음 시간에는 직접 제작한 로봇에 RGB 카메라와 2D LiDAR 센서를 장착합니다.</p>
 <ul>
@@ -316,7 +306,7 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <div class="notion-spacer" style="height:1.5rem"></div>
 
 <hr>
-<h2 id="notion-heading-423d9e129df780709940ca03bfb1cbb8" style="scroll-margin-top:112px">👥&nbsp;참고 문헌 (References)</h2>
+<h2 id="notion-heading-423d9e129df780709940ca03bfb1cbb8" style="scroll-margin-top:112px">&nbsp;참고 자료</h2>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9.webp" alt="참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1900" height="396" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9-768.webp 768w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9-1440.webp 1439w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-11-de1da192fda9.webp 1900w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <ol>
@@ -340,13 +330,12 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:0.35
 <div class="notion-spacer" style="height:1.5rem"></div>
 
 <hr>
-<h2 id="notion-heading-423d9e129df780d985c4ce2cfbf35d63" style="scroll-margin-top:112px">📨&nbsp;문의하기 (Contact us)</h2>
+<h2 id="notion-heading-423d9e129df780d985c4ce2cfbf35d63" style="scroll-margin-top:112px">&nbsp;문의</h2>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1908" height="393" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6-768.webp 767w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6-960.webp 960w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6-1440.webp 1440w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-12-deba741002e6.webp 1908w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-13-0bcd3b413f06.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-13-0bcd3b413f06.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="715" height="119" srcset="https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-13-0bcd3b413f06-480.webp 480w, https://www.sssrobotics.com/images/articles/isaac-sim-02-4-model-control-guide/image-13-0bcd3b413f06.webp 715w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><ul style="list-style-position:outside;margin:0.5rem 0 0.75rem"><li style="margin:0.3rem 0;line-height:1.5"><strong>Youtube : </strong><br>
-<a href="https://www.youtube.com/@sssrobotics" rel="noopener noreferrer">https://www.youtube.com/@sssrobotics</a></li><li style="margin:0.3rem 0;line-height:1.5"><strong>Blog : </strong><br>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><ul style="list-style-position:outside;margin:0.5rem 0 0.75rem"><li style="margin:0.3rem 0;line-height:1.5"></li><li style="margin:0.3rem 0;line-height:1.5"><strong>Blog : </strong><br>
 <a href="https://www.sssrobotics.com/" rel="noopener noreferrer">https://www.sssrobotics.com</a></li></ul>
 </blockquote>
 

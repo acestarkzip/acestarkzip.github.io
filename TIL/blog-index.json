@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-02T07:54:39.904455+00:00",
+  "generated_at": "2026-12-02T12:25:06.713483+00:00",
   "active_notion_page_count": 46,
   "matched_markdown_count": 46,
   "missing_markdown_count": 0,
@@ -585,8 +585,8 @@
       "date": "2026-11-01",
       "number": 18,
       "created_time": "2026-11-01T02:42:00.000Z",
-      "title": "[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축",
-      "memo": "Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다.",
+      "title": "[DevLog] 기술 문서 자동 퍼블리싱 파이프라인 구축: Notion–GitHub 연동",
+      "memo": "원본 기술 문서를 Markdown으로 변환하고 GitHub Pages 정적 페이지로 배포하는 자동화 구조와 안전한 동기화 절차를 정리합니다.",
       "tags": [
         {
           "name": "리서치",

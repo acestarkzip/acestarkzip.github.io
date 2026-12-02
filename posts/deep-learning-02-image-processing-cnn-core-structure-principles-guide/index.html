@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/deep-learning-02-image-processing-cnn-core-structure-principles-guide/">
@@ -89,35 +91,25 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
 <ul>
-<li><strong>날짜 :</strong> 2026-11-04</li>
-<li><strong>내용 :</strong> 이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.</li>
-</ul>
-</blockquote>
-<hr>
-<ul>
-<li><a href="#notion-heading-410d9e129df78072be2ef0776b6441e2" rel="noopener noreferrer">📚 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days</a><ul>
-<li><a href="#notion-heading-410d9e129df780359571fe97e5434f6f" rel="noopener noreferrer">📕 B. Deep Learning Advanced (2026.11.04 Wed)</a><ul>
-<li><a href="#notion-heading-410d9e129df7801e9230eeed8f28c1c1" rel="noopener noreferrer">📃 a. PyTorch – torch.nn</a></li>
-<li><a href="#notion-heading-410d9e129df780018859c5de5d25fb65" rel="noopener noreferrer">📃 b. nn.Module 활용법</a></li>
-<li><a href="#notion-heading-410d9e129df780628e7ec201711488fa" rel="noopener noreferrer">📃 c. Data Loading</a></li>
-<li><a href="#notion-heading-410d9e129df7807a86f0ea4117666af5" rel="noopener noreferrer">📃 d. Optimizer</a></li>
-<li><a href="#notion-heading-410d9e129df78050acfccbaf8bdf263a" rel="noopener noreferrer">📃 e. Normalization (정규화)</a></li>
-<li><a href="#notion-heading-410d9e129df780709e69cfec805d9f15" rel="noopener noreferrer">📃 f. Regularization (규제) 및 과적합 방지</a></li>
-<li><a href="#notion-heading-410d9e129df780a29cabd9462056dc6c" rel="noopener noreferrer">📃 f. Weight Initialization (가중치 초기화)</a></li>
+<li><a href="#notion-heading-410d9e129df78072be2ef0776b6441e2" rel="noopener noreferrer">4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days</a><ul>
+<li><a href="#notion-heading-410d9e129df780359571fe97e5434f6f" rel="noopener noreferrer">B. Deep Learning Advanced (2026.11.04 Wed)</a><ul>
+<li><a href="#notion-heading-410d9e129df7801e9230eeed8f28c1c1" rel="noopener noreferrer">a. PyTorch – torch.nn</a></li>
+<li><a href="#notion-heading-410d9e129df780018859c5de5d25fb65" rel="noopener noreferrer">b. nn.Module 활용법</a></li>
+<li><a href="#notion-heading-410d9e129df780628e7ec201711488fa" rel="noopener noreferrer">c. Data Loading</a></li>
+<li><a href="#notion-heading-410d9e129df7807a86f0ea4117666af5" rel="noopener noreferrer">d. Optimizer</a></li>
+<li><a href="#notion-heading-410d9e129df78050acfccbaf8bdf263a" rel="noopener noreferrer">e. Normalization (정규화)</a></li>
+<li><a href="#notion-heading-410d9e129df780709e69cfec805d9f15" rel="noopener noreferrer">f. Regularization (규제) 및 과적합 방지</a></li>
+<li><a href="#notion-heading-410d9e129df780a29cabd9462056dc6c" rel="noopener noreferrer">f. Weight Initialization (가중치 초기화)</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-410d9e129df78072be2ef0776b6441e2" style="scroll-margin-top:112px">📚 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days</h2>
-<h3 id="notion-heading-410d9e129df780359571fe97e5434f6f" style="scroll-margin-top:112px">📕 B. Deep Learning Advanced (2026.11.04 Wed)</h3>
-<h4 id="notion-heading-410d9e129df7801e9230eeed8f28c1c1" style="scroll-margin-top:112px">📃 a. PyTorch – torch.nn</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">💡 <strong>핵심 개념:</strong> 딥러닝 모델을 구축하는 데 필요한 모든 기본 구성 요소(Layer, 활성화 함수, 손실 함수 등)를 제공하는 PyTorch의 핵심 모듈입니다.</p></blockquote>
+<h2 id="notion-heading-410d9e129df78072be2ef0776b6441e2" style="scroll-margin-top:112px">4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days</h2>
+<h3 id="notion-heading-410d9e129df780359571fe97e5434f6f" style="scroll-margin-top:112px">B. Deep Learning Advanced (2026.11.04 Wed)</h3>
+<h4 id="notion-heading-410d9e129df7801e9230eeed8f28c1c1" style="scroll-margin-top:112px">a. PyTorch – torch.nn</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>핵심 개념:</strong> 딥러닝 모델을 구축하는 데 필요한 모든 기본 구성 요소(Layer, 활성화 함수, 손실 함수 등)를 제공하는 PyTorch의 핵심 모듈입니다.</p></blockquote>
 
 <ul>
 <li><strong>주요 특징</strong><ul>
@@ -132,8 +124,8 @@
 </ul>
 </li>
 </ul>
-<h4 id="notion-heading-410d9e129df780018859c5de5d25fb65" style="scroll-margin-top:112px">📃 b. nn.Module 활용법</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">🛠️ <strong>구조:</strong> PyTorch에서 모든 신경망 모델의 <strong>기본(Base) 클래스</strong>입니다. 사용자 정의 모델을 만들 때 반드시 이 클래스를 상속받아야 합니다.</p></blockquote>
+<h4 id="notion-heading-410d9e129df780018859c5de5d25fb65" style="scroll-margin-top:112px">b. nn.Module 활용법</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>구조:</strong> PyTorch에서 모든 신경망 모델의 <strong>기본(Base) 클래스</strong>입니다. 사용자 정의 모델을 만들 때 반드시 이 클래스를 상속받아야 합니다.</p></blockquote>
 
 <ul>
 <li><strong>모델 정의의 2가지 필수 메서드</strong><ol>
@@ -141,7 +133,7 @@
 <li><code>forward(self, x)</code>: 입력 데이터 <code>x</code>가 모델을 통과하며 연산되는 과정(순전파)을 정의합니다.</li>
 </ol>
 </li>
-<li>💻 <strong>구현 예시:</strong>Python</li>
+<li><strong>구현 예시:</strong>Python</li>
 </ul>
 <pre><code class="language-python">import torch.nn as nn
 import torch.nn.functional as F
@@ -157,8 +149,8 @@ class CustomMLP(nn.Module):
         x = self.fc2(x)         # 출력층 통과
         return x
 </code></pre>
-<h4 id="notion-heading-410d9e129df780628e7ec201711488fa" style="scroll-margin-top:112px">📃 c. Data Loading</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">📦 <strong>개념:</strong> 대용량의 데이터를 메모리에 효율적으로 적재하고, 모델에 병렬로 공급하기 위한 파이프라인 구축 과정입니다.</p></blockquote>
+<h4 id="notion-heading-410d9e129df780628e7ec201711488fa" style="scroll-margin-top:112px">c. Data Loading</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>개념:</strong> 대용량의 데이터를 메모리에 효율적으로 적재하고, 모델에 병렬로 공급하기 위한 파이프라인 구축 과정입니다.</p></blockquote>
 
 <ul>
 <li><strong>1. Dataset (</strong><code>torch.utils.data.Dataset</code><strong>)</strong><ul>
@@ -177,8 +169,8 @@ class CustomMLP(nn.Module):
 </ul>
 </li>
 </ul>
-<h4 id="notion-heading-410d9e129df7807a86f0ea4117666af5" style="scroll-margin-top:112px">📃 d. Optimizer</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">⚙️ <strong>개념:</strong> 오차(Loss)를 줄이기 위해 역전파(Backpropagation)를 통해 계산된 기울기(Gradient)를 바탕으로 <strong>가중치를 어떻게 업데이트할지 결정하는 알고리즘</strong>입니다.</p></blockquote>
+<h4 id="notion-heading-410d9e129df7807a86f0ea4117666af5" style="scroll-margin-top:112px">d. Optimizer</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>개념:</strong> 오차(Loss)를 줄이기 위해 역전파(Backpropagation)를 통해 계산된 기울기(Gradient)를 바탕으로 <strong>가중치를 어떻게 업데이트할지 결정하는 알고리즘</strong>입니다.</p></blockquote>
 
 <ul>
 <li><strong>주요 Optimizer 알고리즘</strong><ul>
@@ -193,8 +185,8 @@ class CustomMLP(nn.Module):
 </ol>
 </li>
 </ul>
-<h4 id="notion-heading-410d9e129df78050acfccbaf8bdf263a" style="scroll-margin-top:112px">📃 e. Normalization (정규화)</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">⚖️ <strong>개념:</strong> 신경망 내부 레이어의 입력 데이터 분포가 학습 진행에 따라 계속 변하는 현상(Internal Covariate Shift)을 방지하여 학습을 안정화하고 속도를 높이는 기법입니다.</p></blockquote>
+<h4 id="notion-heading-410d9e129df78050acfccbaf8bdf263a" style="scroll-margin-top:112px">e. Normalization (정규화)</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>개념:</strong> 신경망 내부 레이어의 입력 데이터 분포가 학습 진행에 따라 계속 변하는 현상(Internal Covariate Shift)을 방지하여 학습을 안정화하고 속도를 높이는 기법입니다.</p></blockquote>
 
 <ul>
 <li><strong>Batch Normalization (배치 정규화)</strong><ul>
@@ -205,8 +197,8 @@ class CustomMLP(nn.Module):
 </ul>
 </li>
 </ul>
-<h4 id="notion-heading-410d9e129df780709e69cfec805d9f15" style="scroll-margin-top:112px">📃 f. Regularization (규제) 및 과적합 방지</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">🛡️ <strong>개념:</strong> 모델이 훈련 데이터에만 과도하게 맞춰져 새로운 데이터에 대한 예측력이 떨어지는 <strong>과적합(Overfitting)을 방지</strong>하는 일반화(Generalization) 기법들입니다.</p></blockquote>
+<h4 id="notion-heading-410d9e129df780709e69cfec805d9f15" style="scroll-margin-top:112px">f. Regularization (규제) 및 과적합 방지</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>개념:</strong> 모델이 훈련 데이터에만 과도하게 맞춰져 새로운 데이터에 대한 예측력이 떨어지는 <strong>과적합(Overfitting)을 방지</strong>하는 일반화(Generalization) 기법들입니다.</p></blockquote>
 
 <ul>
 <li><strong>1. L2 Regularization (Weight Decay / 가중치 감소)</strong><ul>
@@ -224,8 +216,8 @@ class CustomMLP(nn.Module):
 </ul>
 </li>
 </ul>
-<h4 id="notion-heading-410d9e129df780a29cabd9462056dc6c" style="scroll-margin-top:112px">📃 f. Weight Initialization (가중치 초기화)</h4>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem">🎲 <strong>개념:</strong> 딥러닝 모델 학습을 시작할 때, <strong>가중치(Weight)의 초깃값을 어떻게 설정하느냐에 따라 기울기 소실(Vanishing)이나 폭발(Exploding)을 방지</strong>하고 학습 성공 여부가 결정됩니다. (초기 가중치를 0으로 설정하면 모든 뉴런이 똑같이 업데이트되므로 절대 안 됩니다.)</p></blockquote>
+<h4 id="notion-heading-410d9e129df780a29cabd9462056dc6c" style="scroll-margin-top:112px">f. Weight Initialization (가중치 초기화)</h4>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>개념:</strong> 딥러닝 모델 학습을 시작할 때, <strong>가중치(Weight)의 초깃값을 어떻게 설정하느냐에 따라 기울기 소실(Vanishing)이나 폭발(Exploding)을 방지</strong>하고 학습 성공 여부가 결정됩니다. (초기 가중치를 0으로 설정하면 모든 뉴런이 똑같이 업데이트되므로 절대 안 됩니다.)</p></blockquote>
 
 <ul>
 <li><strong>1. Xavier (Glorot) Initialization</strong><ul>

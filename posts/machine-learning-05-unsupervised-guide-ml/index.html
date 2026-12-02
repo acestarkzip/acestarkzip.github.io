@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="정답 레이블 없이 데이터의 숨겨진 패턴과 구조를 찾아내는 비지도 학습 원리와 대표 군집화 알고리즘을 정리합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/machine-learning-05-unsupervised-guide-ml/">
@@ -89,27 +91,17 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
 <ul>
-<li><strong>날짜 :</strong> 2026-10-30</li>
-<li><strong>내용 :</strong> 정답 레이블 없이 데이터의 숨겨진 패턴과 구조를 찾아내는 비지도 학습 원리와 대표 군집화 알고리즘을 정리합니다.</li>
-</ul>
-</blockquote>
-<hr>
-<ul>
-<li><a href="#notion-heading-40ad9e129df7805ab498fa1290c2915e" rel="noopener noreferrer">📚 3주차 Python Machine Learning</a><ul>
-<li><a href="#notion-heading-40ad9e129df78055819ef3730cd6caa0" rel="noopener noreferrer">📕 E. Unsupervised Learning (2026.10.30 Fri)</a><ul>
-<li><a href="#notion-heading-40ad9e129df7809cb3accef0a516be7c" rel="noopener noreferrer">📃 a. Unsupervised Learning (비지도 학습)</a></li>
-<li><a href="#notion-heading-40ad9e129df78070812ef237ff11a7fa" rel="noopener noreferrer">📃 b. Clustering (군집화)</a></li>
-<li><a href="#notion-heading-40ad9e129df780678982e6d6ada7180e" rel="noopener noreferrer">📃 c. Dimensionality Reduction (차원 축소)</a></li>
-<li><a href="#notion-heading-40ad9e129df7802380eff86dd47aeab2" rel="noopener noreferrer">📃 d. Project (프로젝트)</a></li>
+<li><a href="#notion-heading-40ad9e129df7805ab498fa1290c2915e" rel="noopener noreferrer">3주차 Python Machine Learning</a><ul>
+<li><a href="#notion-heading-40ad9e129df78055819ef3730cd6caa0" rel="noopener noreferrer">E. Unsupervised Learning (2026.10.30 Fri)</a><ul>
+<li><a href="#notion-heading-40ad9e129df7809cb3accef0a516be7c" rel="noopener noreferrer">a. Unsupervised Learning (비지도 학습)</a></li>
+<li><a href="#notion-heading-40ad9e129df78070812ef237ff11a7fa" rel="noopener noreferrer">b. Clustering (군집화)</a></li>
+<li><a href="#notion-heading-40ad9e129df780678982e6d6ada7180e" rel="noopener noreferrer">c. Dimensionality Reduction (차원 축소)</a></li>
+<li><a href="#notion-heading-40ad9e129df7802380eff86dd47aeab2" rel="noopener noreferrer">d. Project (프로젝트)</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-40ad9e129df7801cb268eccd985e4d9e" rel="noopener noreferrer">📕 F. Project (2026.10.30 Fri)</a><ul>
-<li><a href="#notion-heading-40ad9e129df78097aceee8debd222bf6" rel="noopener noreferrer">📃 a. 실습 (타이타닉 생존자)</a></li>
+<li><a href="#notion-heading-40ad9e129df7801cb268eccd985e4d9e" rel="noopener noreferrer">F. Project (2026.10.30 Fri)</a><ul>
+<li><a href="#notion-heading-40ad9e129df78097aceee8debd222bf6" rel="noopener noreferrer">a. 실습 (타이타닉 생존자)</a></li>
 <li><a href="#notion-heading-40ad9e129df780c88db5f0eef69644ba" rel="noopener noreferrer">1. 데이터 확인</a></li>
 <li><a href="#notion-heading-40ad9e129df780a79a90d9e1260bb4f7" rel="noopener noreferrer">2. 결측치 처리</a></li>
 <li><a href="#notion-heading-40ad9e129df7801aba67cf2425876bc5" rel="noopener noreferrer">3. 독립변수와 종속변수 분리</a></li>
@@ -118,14 +110,14 @@
 <li><a href="#notion-heading-40ad9e129df78065b3abc6067053e059" rel="noopener noreferrer">6. 모델 평가</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-40ad9e129df780ebb98ee1ba1cec18dd" rel="noopener noreferrer">📝 핵심 복습</a></li>
+<li><a href="#notion-heading-40ad9e129df780ebb98ee1ba1cec18dd" rel="noopener noreferrer">핵심 복습</a></li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-40ad9e129df7805ab498fa1290c2915e" style="scroll-margin-top:112px">📚 3주차 Python Machine Learning</h2>
-<p>📅 2026.10.26 (Mon) ~ 2026.10.30 (Fri) | Total : 5 days</p>
-<h3 id="notion-heading-40ad9e129df78055819ef3730cd6caa0" style="scroll-margin-top:112px">📕 E. Unsupervised Learning (2026.10.30 Fri)</h3>
-<h4 id="notion-heading-40ad9e129df7809cb3accef0a516be7c" style="scroll-margin-top:112px">📃 a. Unsupervised Learning (비지도 학습)</h4>
+<h2 id="notion-heading-40ad9e129df7805ab498fa1290c2915e" style="scroll-margin-top:112px">3주차 Python Machine Learning</h2>
+<p>2026.10.26 (Mon) ~ 2026.10.30 (Fri) | Total : 5 days</p>
+<h3 id="notion-heading-40ad9e129df78055819ef3730cd6caa0" style="scroll-margin-top:112px">E. Unsupervised Learning (2026.10.30 Fri)</h3>
+<h4 id="notion-heading-40ad9e129df7809cb3accef0a516be7c" style="scroll-margin-top:112px">a. Unsupervised Learning (비지도 학습)</h4>
 <p><strong>정답이 없는 데이터에서 패턴이나 특징을 찾아내는 머신러닝</strong></p>
 <table>
 <thead>
@@ -157,7 +149,7 @@
 <li><strong>Clustering (군집화)</strong> : 비슷한 데이터끼리 그룹화</li>
 <li><strong>Dimensionality Reduction (차원 축소)</strong> : 데이터의 특성 수를 줄임</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df78070812ef237ff11a7fa" style="scroll-margin-top:112px">📃 b. Clustering (군집화)</h4>
+<h4 id="notion-heading-40ad9e129df78070812ef237ff11a7fa" style="scroll-margin-top:112px">b. Clustering (군집화)</h4>
 <p><strong>비슷한 특성을 가진 데이터끼리 그룹으로 묶는 방법</strong></p>
 <p>대표 알고리즘:</p>
 <table>
@@ -189,8 +181,8 @@ df['cluster'] = model.fit_predict(X_scaled)
 <li><code>fit_predict()</code> : 학습 후 각 데이터의 군집 번호 반환</li>
 <li><code>X_scaled</code> : 스케일링한 입력 데이터</li>
 </ul>
-<p>💡 <strong>주의:</strong> K-Means처럼 거리를 사용하는 알고리즘은 <code>StandardScaler</code> 등을 이용한 데이터 스케일링이 중요하다.</p>
-<h4 id="notion-heading-40ad9e129df780678982e6d6ada7180e" style="scroll-margin-top:112px">📃 c. Dimensionality Reduction (차원 축소)</h4>
+<p><strong>주의:</strong> K-Means처럼 거리를 사용하는 알고리즘은 <code>StandardScaler</code> 등을 이용한 데이터 스케일링이 중요하다.</p>
+<h4 id="notion-heading-40ad9e129df780678982e6d6ada7180e" style="scroll-margin-top:112px">c. Dimensionality Reduction (차원 축소)</h4>
 <p><strong>데이터의 특성 수를 줄여 데이터 분석과 시각화를 쉽게 만드는 방법</strong></p>
 <p>대표 알고리즘: <strong>PCA (Principal Component Analysis, 주성분 분석)</strong></p>
 <ul>
@@ -211,12 +203,12 @@ print(pca.explained_variance_ratio_)
 <li><code>fit_transform()</code> : 학습 후 데이터를 변환</li>
 <li><code>explained_variance_ratio_</code> : 각 주성분이 설명하는 분산의 비율</li>
 </ul>
-<p>💡 <strong>쉽게 기억하기</strong></p>
+<p><strong>쉽게 기억하기</strong></p>
 <ul>
 <li>Clustering = 비슷한 데이터끼리 묶기</li>
 <li>PCA = 여러 특성을 적은 수의 특성으로 압축하기</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df7802380eff86dd47aeab2" style="scroll-margin-top:112px">📃 d. Project (프로젝트)</h4>
+<h4 id="notion-heading-40ad9e129df7802380eff86dd47aeab2" style="scroll-margin-top:112px">d. Project (프로젝트)</h4>
 <p><strong>비지도 학습 프로젝트 기본 순서</strong></p>
 <ol>
 <li>데이터 수집 및 탐색</li>
@@ -232,8 +224,8 @@ print(pca.explained_variance_ratio_)
 <li><code>Explained Variance Ratio</code> : PCA의 주성분이 설명하는 분산의 비율</li>
 </ul>
 <hr>
-<h3 id="notion-heading-40ad9e129df7801cb268eccd985e4d9e" style="scroll-margin-top:112px">📕 F. Project (2026.10.30 Fri)</h3>
-<h4 id="notion-heading-40ad9e129df78097aceee8debd222bf6" style="scroll-margin-top:112px">📃 a. 실습 (타이타닉 생존자)</h4>
+<h3 id="notion-heading-40ad9e129df7801cb268eccd985e4d9e" style="scroll-margin-top:112px">F. Project (2026.10.30 Fri)</h3>
+<h4 id="notion-heading-40ad9e129df78097aceee8debd222bf6" style="scroll-margin-top:112px">a. 실습 (타이타닉 생존자)</h4>
 <p><strong>승객 정보를 이용해 생존 여부를 예측하는 머신러닝 프로젝트</strong></p>
 <ul>
 <li>학습 유형: <strong>지도 학습 (Supervised Learning)</strong></li>
@@ -308,7 +300,7 @@ print(accuracy)
 <li>추가 지표: <code>Precision</code>, <code>Recall</code>, <code>F1-score</code></li>
 </ul>
 <hr>
-<h3 id="notion-heading-40ad9e129df780ebb98ee1ba1cec18dd" style="scroll-margin-top:112px">📝 핵심 복습</h3>
+<h3 id="notion-heading-40ad9e129df780ebb98ee1ba1cec18dd" style="scroll-margin-top:112px">핵심 복습</h3>
 <table>
 <thead>
 <tr>
@@ -363,7 +355,7 @@ print(accuracy)
 </tr>
 </tbody>
 </table>
-<p><strong>🎯 이번 주 핵심:</strong> 비지도 학습의 군집화와 차원 축소를 이해하고, 타이타닉 데이터를 이용해 머신러닝의 기본 흐름인 <strong>전처리 → 데이터 분리 → 모델 학습 → 예측 → 평가</strong> 를 익힌다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/"><span class="related-post-date">2026-10-29</span><span class="related-post-title">Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘</span><span class="related-post-summary">여러 모델을 결합해 예측 성능을 높이는 앙상블 기법과 배깅·부스팅 알고리즘의 핵심 차이를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-03-naive-bayes-guide-ml/"><span class="related-post-date">2026-10-28</span><span class="related-post-title">Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무</span><span class="related-post-summary">확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/"><span class="related-post-date">2026-10-27</span><span class="related-post-title">Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류</span><span class="related-post-summary">이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<p><strong>이번 주 핵심:</strong> 비지도 학습의 군집화와 차원 축소를 이해하고, 타이타닉 데이터를 이용해 머신러닝의 기본 흐름인 <strong>전처리 → 데이터 분리 → 모델 학습 → 예측 → 평가</strong> 를 익힌다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/"><span class="related-post-date">2026-10-29</span><span class="related-post-title">Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘</span><span class="related-post-summary">여러 모델을 결합해 예측 성능을 높이는 앙상블 기법과 배깅·부스팅 알고리즘의 핵심 차이를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-03-naive-bayes-guide-ml/"><span class="related-post-date">2026-10-28</span><span class="related-post-title">Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무</span><span class="related-post-summary">확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/"><span class="related-post-date">2026-10-27</span><span class="related-post-title">Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류</span><span class="related-post-summary">이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급 로봇 연구소 / BLOG</span>

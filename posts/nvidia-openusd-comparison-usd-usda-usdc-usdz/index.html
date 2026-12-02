@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/">
@@ -89,88 +91,77 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
-<ul>
-<li><strong>날짜 :</strong> 2026-11-15</li>
-<li><strong>내용 :</strong> OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다.</li>
-</ul>
-</blockquote>
-<hr>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp" alt="NVIDIA OpenUSD 포맷 비교 USD USDA" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="631" height="203" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp 631w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
 <p>• Youtube : <a href="https://www.youtube.com/@sssrobotics" rel="noopener noreferrer"><u>https://www.youtube.com/@sssrobotics</u></a></p>
-<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><span class="notion-callout-icon">📌</span><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><strong>안녕하세요, ‘S급 로봇 연구소’ 입니다.<br>
-오늘의 주제는 [   NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가?   ] 입니다.</strong><p style="margin:0.35rem 0 0.75rem;line-height:1.55"><strong><br>
-</strong><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"><strong>오늘의 핵심 세 가지</strong></span><strong> :</strong></p>
+<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><strong>안녕하세요, ‘S급 로봇 연구소’ 입니다.<br>
+오늘의 주제는 [ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가? ] 입니다.</strong><p style="margin:0.35rem 0 0.75rem;line-height:1.55"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"><strong>오늘의 핵심 세 가지</strong></span><strong> :</strong></p>
 <ol style="list-style-position:outside;margin:0.5rem 0 0.75rem"><li style="margin:0.3rem 0;line-height:1.5"><strong>USD</strong> : 3D 장면과 데이터를 표현하고 관리하는 기본 기술입니다.</li><li style="margin:0.3rem 0;line-height:1.5"><strong>USDA / USDC</strong> : USD 데이터를 저장하는 두 가지 방식으로, 하나는 텍스트이고 다른 하나는 바이너리입니다.</li><li style="margin:0.3rem 0;line-height:1.5"><strong>USDZ</strong> : 3D 모델과 텍스처 등의 관련 파일을 하나로 묶어 전달하는 패키지 형식입니다.</li></ol>
 </div></div></div>
 
 <hr>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp" alt="NVIDIA OpenUSD 포맷 비교 USD USDA" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1902" height="396" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-768.webp 768w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-960.webp 960w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-1440.webp 1440w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp 1902w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h2 id="notion-heading-419d9e129df78027b503f253253da711" style="scroll-margin-top:112px">📚 목차 (Contents)</h2>
+<h2 id="notion-heading-419d9e129df78027b503f253253da711" style="scroll-margin-top:112px">목차</h2>
 <ul>
-<li><a href="#notion-heading-419d9e129df78027b503f253253da711" rel="noopener noreferrer">📚 목차 (Contents)</a></li>
-<li><a href="#notion-heading-419d9e129df780d9970add42d0606752" rel="noopener noreferrer">📖 오늘의 진행 내용 (Today's Topics)</a><ul>
-<li><a href="#notion-heading-419d9e129df780b49123ca8bb6b6f379" rel="noopener noreferrer">📕 1. USD란 무엇인가?</a><ul>
-<li><a href="#notion-heading-419d9e129df7809eb96adbfd2179db04" rel="noopener noreferrer">📄 1-1. USD의 기본 개념</a><ul>
-<li><a href="#notion-heading-419d9e129df7807c844df27191ffe6a8" rel="noopener noreferrer">✏️ 1-1-1. USD가 중요한 이유</a></li>
+<li><a href="#notion-heading-419d9e129df78027b503f253253da711" rel="noopener noreferrer">목차</a></li>
+<li><a href="#notion-heading-419d9e129df780d9970add42d0606752" rel="noopener noreferrer">주요 내용</a><ul>
+<li><a href="#notion-heading-419d9e129df780b49123ca8bb6b6f379" rel="noopener noreferrer">1. USD란 무엇인가?</a><ul>
+<li><a href="#notion-heading-419d9e129df7809eb96adbfd2179db04" rel="noopener noreferrer">1-1. USD의 기본 개념</a><ul>
+<li><a href="#notion-heading-419d9e129df7807c844df27191ffe6a8" rel="noopener noreferrer">1-1-1. USD가 중요한 이유</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-419d9e129df78005b581e432079a7490" rel="noopener noreferrer">📕 2. USDA란 무엇인가?</a><ul>
-<li><a href="#notion-heading-419d9e129df7809a92e8e91985e0648e" rel="noopener noreferrer">📄 2-1. 사람이 읽을 수 있는 텍스트 형식</a><ul>
-<li><a href="#notion-heading-419d9e129df7809b82c5c90e5e19f0d2" rel="noopener noreferrer">✏️ 2-1-1. USDA의 특징</a></li>
+<li><a href="#notion-heading-419d9e129df78005b581e432079a7490" rel="noopener noreferrer">2. USDA란 무엇인가?</a><ul>
+<li><a href="#notion-heading-419d9e129df7809a92e8e91985e0648e" rel="noopener noreferrer">2-1. 사람이 읽을 수 있는 텍스트 형식</a><ul>
+<li><a href="#notion-heading-419d9e129df7809b82c5c90e5e19f0d2" rel="noopener noreferrer">2-1-1. USDA의 특징</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-419d9e129df7809bbf97f57781b63263" rel="noopener noreferrer">📕 3. USDC란 무엇인가?</a><ul>
-<li><a href="#notion-heading-419d9e129df7809fbff3eeb5d1fce8f1" rel="noopener noreferrer">📄 3-1. 컴퓨터가 효율적으로 읽는 바이너리 형식</a><ul>
-<li><a href="#notion-heading-419d9e129df7802285def0f4011bddcc" rel="noopener noreferrer">✏️ 3-1-1. USDC의 특징</a></li>
+<li><a href="#notion-heading-419d9e129df7809bbf97f57781b63263" rel="noopener noreferrer">3. USDC란 무엇인가?</a><ul>
+<li><a href="#notion-heading-419d9e129df7809fbff3eeb5d1fce8f1" rel="noopener noreferrer">3-1. 컴퓨터가 효율적으로 읽는 바이너리 형식</a><ul>
+<li><a href="#notion-heading-419d9e129df7802285def0f4011bddcc" rel="noopener noreferrer">3-1-1. USDC의 특징</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-419d9e129df780989675f16a28a64ef9" rel="noopener noreferrer">📕 4. USDZ란 무엇인가?</a><ul>
-<li><a href="#notion-heading-419d9e129df7802f90f8f1345c4708fc" rel="noopener noreferrer">📄 4-1. 여러 3D 파일을 하나로 묶는 패키지 형식</a><ul>
-<li><a href="#notion-heading-419d9e129df7803f8c64ee92dc6c3d54" rel="noopener noreferrer">✏️ 4-1-1. USDZ의 특징</a></li>
+<li><a href="#notion-heading-419d9e129df780989675f16a28a64ef9" rel="noopener noreferrer">4. USDZ란 무엇인가?</a><ul>
+<li><a href="#notion-heading-419d9e129df7802f90f8f1345c4708fc" rel="noopener noreferrer">4-1. 여러 3D 파일을 하나로 묶는 패키지 형식</a><ul>
+<li><a href="#notion-heading-419d9e129df7803f8c64ee92dc6c3d54" rel="noopener noreferrer">4-1-1. USDZ의 특징</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-419d9e129df78042a787c63549598662" rel="noopener noreferrer">📕 5. USD, USDA, USDC, USDZ 차이점 비교</a><ul>
-<li><a href="#notion-heading-419d9e129df780919e8be14d911f9cb9" rel="noopener noreferrer">📄 5-1. 한눈에 비교하기</a><ul>
-<li><a href="#notion-heading-419d9e129df780e6bd4bc069b6beff51" rel="noopener noreferrer">✏️ 5-1-1. 어떤 형식을 선택해야 할까?</a></li>
+<li><a href="#notion-heading-419d9e129df78042a787c63549598662" rel="noopener noreferrer">5. USD, USDA, USDC, USDZ 차이점 비교</a><ul>
+<li><a href="#notion-heading-419d9e129df780919e8be14d911f9cb9" rel="noopener noreferrer">5-1. 한눈에 비교하기</a><ul>
+<li><a href="#notion-heading-419d9e129df780e6bd4bc069b6beff51" rel="noopener noreferrer">5-1-1. 어떤 형식을 선택해야 할까?</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-419d9e129df7807d8830ce5f530ed6be" rel="noopener noreferrer">📕 6. NVIDIA Isaac Sim에서는 어떻게 활용할까?</a><ul>
-<li><a href="#notion-heading-419d9e129df78061873dc0d895f9b864" rel="noopener noreferrer">📄 6-1. 로봇 시뮬레이션과 USD</a><ul>
-<li><a href="#notion-heading-419d9e129df780a9a5f9c95a1fcb6eeb" rel="noopener noreferrer">✏️ 6-1-1. 실제 활용 예시</a></li>
+<li><a href="#notion-heading-419d9e129df7807d8830ce5f530ed6be" rel="noopener noreferrer">6. NVIDIA Isaac Sim에서는 어떻게 활용할까?</a><ul>
+<li><a href="#notion-heading-419d9e129df78061873dc0d895f9b864" rel="noopener noreferrer">6-1. 로봇 시뮬레이션과 USD</a><ul>
+<li><a href="#notion-heading-419d9e129df780a9a5f9c95a1fcb6eeb" rel="noopener noreferrer">6-1-1. 실제 활용 예시</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-419d9e129df78084ab36cad56b651c6b" rel="noopener noreferrer">📜 회고 및 다음 과제 (Retrospective &amp; Next Steps)</a><br>
-        - <a href="#notion-heading-419d9e129df780da9856dd5f4aa84b66" rel="noopener noreferrer">📝 오늘 배운 내용 정리</a><br>
-        - <a href="#notion-heading-419d9e129df780b4b032e4ac93712d69" rel="noopener noreferrer">🎯 다음 과제</a></li>
-<li><a href="#notion-heading-419d9e129df7802396efc6da4d7cee54" rel="noopener noreferrer">👥 참고 문헌 (References)</a></li>
-<li><a href="#notion-heading-419d9e129df780bfb551f523b42b8d5a" rel="noopener noreferrer">📨&nbsp;문의하기 (Contact us)</a></li>
+<li><a href="#notion-heading-419d9e129df78084ab36cad56b651c6b" rel="noopener noreferrer">결과 및 후속 과제 (Retrospective &amp; Next Steps)</a><br>
+ - <a href="#notion-heading-419d9e129df780da9856dd5f4aa84b66" rel="noopener noreferrer">오늘 배운 내용 정리</a><br>
+ - <a href="#notion-heading-419d9e129df780b4b032e4ac93712d69" rel="noopener noreferrer">다음 과제</a></li>
+<li><a href="#notion-heading-419d9e129df7802396efc6da4d7cee54" rel="noopener noreferrer">참고 자료</a></li>
+<li><a href="#notion-heading-419d9e129df780bfb551f523b42b8d5a" rel="noopener noreferrer">&nbsp;문의</a></li>
 </ul>
 <hr>
-<h2 id="notion-heading-419d9e129df780d9970add42d0606752" style="scroll-margin-top:112px">📖 오늘의 진행 내용 (Today's Topics)</h2>
+<h2 id="notion-heading-419d9e129df780d9970add42d0606752" style="scroll-margin-top:112px">주요 내용</h2>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp" alt="오늘의 진행 내용 (Today&#x27;s Topics)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="943" height="260" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319-768.webp 768w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp 943w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h3 id="notion-heading-419d9e129df780b49123ca8bb6b6f379" style="scroll-margin-top:112px">📕 1. USD란 무엇인가?</h3>
-<h4 id="notion-heading-419d9e129df7809eb96adbfd2179db04" style="scroll-margin-top:112px">📄 1-1. USD의 기본 개념</h4>
+<h3 id="notion-heading-419d9e129df780b49123ca8bb6b6f379" style="scroll-margin-top:112px">1. USD란 무엇인가?</h3>
+<h4 id="notion-heading-419d9e129df7809eb96adbfd2179db04" style="scroll-margin-top:112px">1-1. USD의 기본 개념</h4>
 <p><strong>USD (Universal Scene Description)</strong> 는 3D 장면과 데이터를 표현하고 관리하기 위한 기술입니다.</p>
 <p>쉽게 말하면, 3D 세상을 구성하는 여러 가지 정보를 하나의 구조로 관리할 수 있도록 도와주는 기술입니다.</p>
 <p>예를 들어 로봇이 있는 가상 공간을 만든다고 가정해 보겠습니다.</p>
@@ -182,15 +173,15 @@
 <li>각 물체의 재질과 색상</li>
 </ul>
 <p>이러한 정보를 USD를 통해 하나의 3D 장면으로 구성하고 관리할 수 있습니다.</p>
-<h5 id="notion-heading-419d9e129df7807c844df27191ffe6a8" style="scroll-margin-top:112px">✏️ 1-1-1. USD가 중요한 이유</h5>
+<h5 id="notion-heading-419d9e129df7807c844df27191ffe6a8" style="scroll-margin-top:112px">1-1-1. USD가 중요한 이유</h5>
 <p>기존에는 3D 모델이나 장면을 여러 파일로 나누어 관리해야 하는 경우가 많았습니다.</p>
 <p>하지만 USD를 사용하면 여러 데이터를 연결하고 조합하여 하나의 장면으로 관리할 수 있습니다.</p>
 <p>특히 여러 개발자가 같은 3D 프로젝트를 함께 작업하거나, 복잡한 시뮬레이션 환경을 구성할 때 유용합니다.</p>
 <p><strong>핵심:</strong> USD는 단순한 3D 파일이 아니라 3D 데이터를 구성하고 연결하는 시스템입니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp" alt="1-1-1. USD가 중요한 이유" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="939" height="263" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8-480.webp 478w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8-768.webp 768w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp 939w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h3 id="notion-heading-419d9e129df78005b581e432079a7490" style="scroll-margin-top:112px">📕 2. USDA란 무엇인가?</h3>
-<h4 id="notion-heading-419d9e129df7809a92e8e91985e0648e" style="scroll-margin-top:112px">📄 2-1. 사람이 읽을 수 있는 텍스트 형식</h4>
+<h3 id="notion-heading-419d9e129df78005b581e432079a7490" style="scroll-margin-top:112px">2. USDA란 무엇인가?</h3>
+<h4 id="notion-heading-419d9e129df7809a92e8e91985e0648e" style="scroll-margin-top:112px">2-1. 사람이 읽을 수 있는 텍스트 형식</h4>
 <p><strong>USDA (Universal Scene Description ASCII)</strong> 는 USD 데이터를 일반 텍스트 형태로 저장하는 방식입니다.</p>
 <p>쉽게 말하면 메모장이나 VS Code로 파일을 열었을 때 내부 내용을 직접 읽을 수 있는 형식입니다.</p>
 <p>예를 들어 다음과 같은 내용을 확인할 수 있습니다.</p>
@@ -205,7 +196,7 @@ def Xform "Robot"
 }
 </code></pre>
 <p>위 코드는 Robot이라는 그룹 안에 Body라는 큐브를 만드는 간단한 USD 표현입니다.</p>
-<h5 id="notion-heading-419d9e129df7809b82c5c90e5e19f0d2" style="scroll-margin-top:112px">✏️ 2-1-1. USDA의 특징</h5>
+<h5 id="notion-heading-419d9e129df7809b82c5c90e5e19f0d2" style="scroll-margin-top:112px">2-1-1. USDA의 특징</h5>
 <ul>
 <li>사람이 직접 내용을 읽고 수정할 수 있습니다.</li>
 <li>데이터 구조를 확인하거나 오류를 분석하기 좋습니다.</li>
@@ -215,11 +206,11 @@ def Xform "Robot"
 <p><strong>핵심:</strong> USDA는 사람이 읽고 수정하기 편리한 텍스트 형식입니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp" alt="2-1-1. USDA의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="889" height="246" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6-768.webp 768w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp 889w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h3 id="notion-heading-419d9e129df7809bbf97f57781b63263" style="scroll-margin-top:112px">📕 3. USDC란 무엇인가?</h3>
-<h4 id="notion-heading-419d9e129df7809fbff3eeb5d1fce8f1" style="scroll-margin-top:112px">📄 3-1. 컴퓨터가 효율적으로 읽는 바이너리 형식</h4>
+<h3 id="notion-heading-419d9e129df7809bbf97f57781b63263" style="scroll-margin-top:112px">3. USDC란 무엇인가?</h3>
+<h4 id="notion-heading-419d9e129df7809fbff3eeb5d1fce8f1" style="scroll-margin-top:112px">3-1. 컴퓨터가 효율적으로 읽는 바이너리 형식</h4>
 <p><strong>USDC (Universal Scene Description Crate)</strong> 는 USD 데이터를 바이너리 형태로 저장하는 방식입니다.</p>
 <p>쉽게 말하면 사람이 직접 읽기 어려운 대신 컴퓨터가 효율적으로 데이터를 읽고 처리할 수 있도록 만든 형식입니다.</p>
-<h5 id="notion-heading-419d9e129df7802285def0f4011bddcc" style="scroll-margin-top:112px">✏️ 3-1-1. USDC의 특징</h5>
+<h5 id="notion-heading-419d9e129df7802285def0f4011bddcc" style="scroll-margin-top:112px">3-1-1. USDC의 특징</h5>
 <ul>
 <li>USDA보다 일반적으로 파일 크기가 작습니다.</li>
 <li>대용량 3D 데이터 처리에 효율적입니다.</li>
@@ -230,8 +221,8 @@ def Xform "Robot"
 <p><strong>핵심:</strong> USDC는 대용량 3D 데이터를 효율적으로 저장하고 읽기 위한 바이너리 형식입니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp" alt="3-1-1. USDC의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="893" height="244" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513-768.webp 768w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp 893w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h3 id="notion-heading-419d9e129df780989675f16a28a64ef9" style="scroll-margin-top:112px">📕 4. USDZ란 무엇인가?</h3>
-<h4 id="notion-heading-419d9e129df7802f90f8f1345c4708fc" style="scroll-margin-top:112px">📄 4-1. 여러 3D 파일을 하나로 묶는 패키지 형식</h4>
+<h3 id="notion-heading-419d9e129df780989675f16a28a64ef9" style="scroll-margin-top:112px">4. USDZ란 무엇인가?</h3>
+<h4 id="notion-heading-419d9e129df7802f90f8f1345c4708fc" style="scroll-margin-top:112px">4-1. 여러 3D 파일을 하나로 묶는 패키지 형식</h4>
 <p><strong>USDZ (Universal Scene Description Zip)</strong> 는 USD 파일과 관련된 여러 리소스를 하나의 패키지로 묶는 형식입니다.</p>
 <p>쉽게 말하면 3D 모델을 다른 사람에게 전달할 때 필요한 파일들을 하나의 상자에 담는 것과 같습니다.</p>
 <p>예를 들어 로봇 3D 모델을 다른 컴퓨터로 전달한다고 가정해 보겠습니다.</p>
@@ -243,7 +234,7 @@ def Xform "Robot"
 <li>기타 관련 리소스</li>
 </ul>
 <p>이러한 파일들을 USDZ 패키지 하나로 묶어 전달할 수 있습니다.</p>
-<h5 id="notion-heading-419d9e129df7803f8c64ee92dc6c3d54" style="scroll-margin-top:112px">✏️ 4-1-1. USDZ의 특징</h5>
+<h5 id="notion-heading-419d9e129df7803f8c64ee92dc6c3d54" style="scroll-margin-top:112px">4-1-1. USDZ의 특징</h5>
 <ul>
 <li>여러 관련 리소스를 하나의 파일로 묶을 수 있습니다.</li>
 <li>별도의 파일을 하나씩 전달할 필요가 줄어듭니다.</li>
@@ -253,8 +244,8 @@ def Xform "Robot"
 <p><strong>핵심:</strong> USDZ는 3D 콘텐츠를 하나로 묶어 전달하기 위한 패키지 형식입니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp" alt="4-1-1. USDZ의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="890" height="246" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f-768.webp 767w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp 890w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h3 id="notion-heading-419d9e129df78042a787c63549598662" style="scroll-margin-top:112px">📕 5. USD, USDA, USDC, USDZ 차이점 비교</h3>
-<h4 id="notion-heading-419d9e129df780919e8be14d911f9cb9" style="scroll-margin-top:112px">📄 5-1. 한눈에 비교하기</h4>
+<h3 id="notion-heading-419d9e129df78042a787c63549598662" style="scroll-margin-top:112px">5. USD, USDA, USDC, USDZ 차이점 비교</h3>
+<h4 id="notion-heading-419d9e129df780919e8be14d911f9cb9" style="scroll-margin-top:112px">5-1. 한눈에 비교하기</h4>
 <table>
 <thead>
 <tr>
@@ -291,7 +282,7 @@ def Xform "Robot"
 </tr>
 </tbody>
 </table>
-<h5 id="notion-heading-419d9e129df780e6bd4bc069b6beff51" style="scroll-margin-top:112px">✏️ 5-1-1. 어떤 형식을 선택해야 할까?</h5>
+<h5 id="notion-heading-419d9e129df780e6bd4bc069b6beff51" style="scroll-margin-top:112px">5-1-1. 어떤 형식을 선택해야 할까?</h5>
 <p>상황에 따라 적절한 형식을 선택하면 됩니다.</p>
 <ul>
 <li><strong>USD:</strong> 일반적인 USD 작업 및 데이터 관리</li>
@@ -302,11 +293,11 @@ def Xform "Robot"
 <p>※ 참고로 <code>.usd</code> 확장자는 텍스트 형식과 바이너리 형식 모두 사용할 수 있습니다. 따라서 확장자만 보고 내부 저장 방식을 판단하면 안 됩니다.</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp" alt="5-1-1. 어떤 형식을 선택해야 할까?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="890" height="247" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7-768.webp 767w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp 890w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h3 id="notion-heading-419d9e129df7807d8830ce5f530ed6be" style="scroll-margin-top:112px">📕 6. NVIDIA Isaac Sim에서는 어떻게 활용할까?</h3>
-<h4 id="notion-heading-419d9e129df78061873dc0d895f9b864" style="scroll-margin-top:112px">📄 6-1. 로봇 시뮬레이션과 USD</h4>
+<h3 id="notion-heading-419d9e129df7807d8830ce5f530ed6be" style="scroll-margin-top:112px">6. NVIDIA Isaac Sim에서는 어떻게 활용할까?</h3>
+<h4 id="notion-heading-419d9e129df78061873dc0d895f9b864" style="scroll-margin-top:112px">6-1. 로봇 시뮬레이션과 USD</h4>
 <p><strong>NVIDIA Isaac Sim</strong> 은 OpenUSD를 기반으로 로봇과 가상 환경을 구성하고 시뮬레이션할 수 있는 플랫폼입니다.</p>
 <p>예를 들어 가상 공간에 로봇을 배치하고 주변 환경을 구성할 때 USD 데이터를 활용할 수 있습니다.</p>
-<h5 id="notion-heading-419d9e129df780a9a5f9c95a1fcb6eeb" style="scroll-margin-top:112px">✏️ 6-1-1. 실제 활용 예시</h5>
+<h5 id="notion-heading-419d9e129df780a9a5f9c95a1fcb6eeb" style="scroll-margin-top:112px">6-1-1. 실제 활용 예시</h5>
 <ol>
 <li>USDA를 사용하여 간단한 로봇 구조와 장면을 확인합니다.</li>
 <li>USDC를 활용하여 복잡한 3D 데이터를 효율적으로 관리합니다.</li>
@@ -320,13 +311,13 @@ def Xform "Robot"
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp" alt="6-1-1. 실제 활용 예시" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1794" height="365" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-768.webp 767w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-960.webp 958w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-1440.webp 1440w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp 1794w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h2 id="notion-heading-419d9e129df78084ab36cad56b651c6b" style="scroll-margin-top:112px">📜 회고 및 다음 과제 (Retrospective &amp; Next Steps)</h2>
+<h2 id="notion-heading-419d9e129df78084ab36cad56b651c6b" style="scroll-margin-top:112px">결과 및 후속 과제 (Retrospective &amp; Next Steps)</h2>
 <hr>
-<h4 id="notion-heading-419d9e129df780da9856dd5f4aa84b66" style="scroll-margin-top:112px">📝 오늘 배운 내용 정리</h4>
-<p>오늘은 NVIDIA Omniverse와 Isaac Sim에서 활용되는 OpenUSD의 주요 파일 형식 네 가지를 살펴보았습니다.</p>
+<h4 id="notion-heading-419d9e129df780da9856dd5f4aa84b66" style="scroll-margin-top:112px">오늘 배운 내용 정리</h4>
+<p>이 문서에서는 NVIDIA Omniverse와 Isaac Sim에서 활용되는 OpenUSD의 주요 파일 형식 네 가지를 살펴보았습니다.</p>
 <p>처음에는 확장자만 달라 보일 수 있지만, 각각 저장 방식과 활용 목적에 차이가 있다는 것을 알 수 있었습니다.</p>
 <p>특히 USDA는 사람이 읽기 편하고, USDC는 컴퓨터가 효율적으로 처리하기 좋으며, USDZ는 여러 리소스를 하나로 묶어 전달하는 데 유용하다는 점이 중요합니다.</p>
-<h4 id="notion-heading-419d9e129df780b4b032e4ac93712d69" style="scroll-margin-top:112px">🎯 다음 과제</h4>
+<h4 id="notion-heading-419d9e129df780b4b032e4ac93712d69" style="scroll-margin-top:112px">다음 과제</h4>
 <ul>
 <li>[ ] USDA 파일을 VS Code로 열어 내부 구조 확인하기</li>
 <li>[ ] USDA와 USDC 파일의 차이 직접 비교하기</li>
@@ -339,7 +330,7 @@ def Xform "Robot"
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp" alt="다음 과제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1900" height="396" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-768.webp 768w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-960.webp 960w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-1440.webp 1439w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp 1900w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h2 id="notion-heading-419d9e129df7802396efc6da4d7cee54" style="scroll-margin-top:112px">👥 참고 문헌 (References)</h2>
+<h2 id="notion-heading-419d9e129df7802396efc6da4d7cee54" style="scroll-margin-top:112px">참고 자료</h2>
 <hr>
 <ol>
 <li>
@@ -365,7 +356,7 @@ def Xform "Robot"
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp" alt="참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1908" height="393" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-768.webp 767w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-960.webp 960w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-1440.webp 1440w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp 1908w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<h2 id="notion-heading-419d9e129df780bfb551f523b42b8d5a" style="scroll-margin-top:112px">📨&nbsp;문의하기 (Contact us)</h2>
+<h2 id="notion-heading-419d9e129df780bfb551f523b42b8d5a" style="scroll-margin-top:112px">&nbsp;문의</h2>
 <hr>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="715" height="119" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp 715w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 

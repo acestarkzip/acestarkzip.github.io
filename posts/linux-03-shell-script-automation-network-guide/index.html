@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/linux-03-shell-script-automation-network-guide/">
@@ -89,36 +91,26 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
 <ul>
-<li><strong>날짜 :</strong> 2026-10-14</li>
-<li><strong>내용 :</strong> 반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다.</li>
-</ul>
-</blockquote>
-<hr>
-<ul>
-<li><a href="#notion-heading-40ad9e129df780468cfbd1b65a7259dc" rel="noopener noreferrer">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
-<li><a href="#notion-heading-40ad9e129df780f7a830d0265e37a4ec" rel="noopener noreferrer">📕 C. Linux Shell Script, Network (2026.10.14 Wed)</a><ul>
-<li><a href="#notion-heading-40ad9e129df7801c8c2cd21a23269f9e" rel="noopener noreferrer">📃 a. Shell Script (쉘 스크립트)</a></li>
-<li><a href="#notion-heading-40ad9e129df78066ac5ad1fba7c38522" rel="noopener noreferrer">📃 b. Variable (변수)</a></li>
-<li><a href="#notion-heading-40ad9e129df7804b8d88dfea692767b0" rel="noopener noreferrer">📃 c. Conditional (조건문)</a></li>
-<li><a href="#notion-heading-40ad9e129df780979e93f26e2ff89e1d" rel="noopener noreferrer">📃 d. Loop (반복문)</a></li>
-<li><a href="#notion-heading-40ad9e129df78076ba9bc2b34349e070" rel="noopener noreferrer">📃 e. Network (네트워크)</a></li>
-<li><a href="#notion-heading-40ad9e129df7809aa6d3f2523f601c46" rel="noopener noreferrer">📃 f. CRUD (Create, Read, Update, Delete)</a></li>
-<li><a href="#notion-heading-40ad9e129df78094a41af61f1df3406e" rel="noopener noreferrer">📃 g. Automation (자동화)</a></li>
-<li><a href="#notion-heading-40ad9e129df7807782fece89320be079" rel="noopener noreferrer">💡 핵심 요약</a></li>
+<li><a href="#notion-heading-40ad9e129df780468cfbd1b65a7259dc" rel="noopener noreferrer">1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
+<li><a href="#notion-heading-40ad9e129df780f7a830d0265e37a4ec" rel="noopener noreferrer">C. Linux Shell Script, Network (2026.10.14 Wed)</a><ul>
+<li><a href="#notion-heading-40ad9e129df7801c8c2cd21a23269f9e" rel="noopener noreferrer">a. Shell Script (쉘 스크립트)</a></li>
+<li><a href="#notion-heading-40ad9e129df78066ac5ad1fba7c38522" rel="noopener noreferrer">b. Variable (변수)</a></li>
+<li><a href="#notion-heading-40ad9e129df7804b8d88dfea692767b0" rel="noopener noreferrer">c. Conditional (조건문)</a></li>
+<li><a href="#notion-heading-40ad9e129df780979e93f26e2ff89e1d" rel="noopener noreferrer">d. Loop (반복문)</a></li>
+<li><a href="#notion-heading-40ad9e129df78076ba9bc2b34349e070" rel="noopener noreferrer">e. Network (네트워크)</a></li>
+<li><a href="#notion-heading-40ad9e129df7809aa6d3f2523f601c46" rel="noopener noreferrer">f. CRUD (Create, Read, Update, Delete)</a></li>
+<li><a href="#notion-heading-40ad9e129df78094a41af61f1df3406e" rel="noopener noreferrer">g. Automation (자동화)</a></li>
+<li><a href="#notion-heading-40ad9e129df7807782fece89320be079" rel="noopener noreferrer">핵심 요약</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-40ad9e129df780468cfbd1b65a7259dc" style="scroll-margin-top:112px">📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
+<h2 id="notion-heading-40ad9e129df780468cfbd1b65a7259dc" style="scroll-margin-top:112px">1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
 <p><strong>Total : 3 days</strong></p>
-<h3 id="notion-heading-40ad9e129df780f7a830d0265e37a4ec" style="scroll-margin-top:112px">📕 C. Linux Shell Script, Network (2026.10.14 Wed)</h3>
-<h4 id="notion-heading-40ad9e129df7801c8c2cd21a23269f9e" style="scroll-margin-top:112px">📃 a. Shell Script (쉘 스크립트)</h4>
+<h3 id="notion-heading-40ad9e129df780f7a830d0265e37a4ec" style="scroll-margin-top:112px">C. Linux Shell Script, Network (2026.10.14 Wed)</h3>
+<h4 id="notion-heading-40ad9e129df7801c8c2cd21a23269f9e" style="scroll-margin-top:112px">a. Shell Script (쉘 스크립트)</h4>
 <ul>
 <li><strong>Shell</strong> : 사용자가 입력한 명령어를 해석하고 실행하는 프로그램</li>
 <li><strong>Shell Script</strong> : 여러 명령어를 파일에 작성하여 순서대로 실행하는 스크립트</li>
@@ -137,7 +129,7 @@ ls
 <pre><code class="language-text">chmod +x script.sh
 ./script.sh
 </code></pre>
-<h4 id="notion-heading-40ad9e129df78066ac5ad1fba7c38522" style="scroll-margin-top:112px">📃 b. Variable (변수)</h4>
+<h4 id="notion-heading-40ad9e129df78066ac5ad1fba7c38522" style="scroll-margin-top:112px">b. Variable (변수)</h4>
 <ul>
 <li><strong>변수</strong> : 데이터나 값을 저장하는 이름</li>
 <li>Bash에서는 <code>변수명=값</code> 형태로 선언하며, <code>=</code> 앞뒤에 공백을 넣지 않음</li>
@@ -151,7 +143,7 @@ echo "$name"
 <li><code>echo "$name"</code> : 변수 값 출력</li>
 <li><code>$?</code> : 직전 명령어의 종료 상태 확인 (<code>0</code>은 일반적으로 성공)</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df7804b8d88dfea692767b0" style="scroll-margin-top:112px">📃 c. Conditional (조건문)</h4>
+<h4 id="notion-heading-40ad9e129df7804b8d88dfea692767b0" style="scroll-margin-top:112px">c. Conditional (조건문)</h4>
 <ul>
 <li><strong>조건문</strong> : 조건에 따라 서로 다른 명령어를 실행하는 구조</li>
 <li>Bash에서는 <code>if</code>, <code>elif</code>, <code>else</code> 사용</li>
@@ -167,7 +159,7 @@ fi
 <li><code>gt</code> : 숫자가 크다는 의미</li>
 <li><code>fi</code> : <code>if</code> 문 종료</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df780979e93f26e2ff89e1d" style="scroll-margin-top:112px">📃 d. Loop (반복문)</h4>
+<h4 id="notion-heading-40ad9e129df780979e93f26e2ff89e1d" style="scroll-margin-top:112px">d. Loop (반복문)</h4>
 <ul>
 <li><strong>반복문</strong> : 같은 작업을 여러 번 실행하는 구조</li>
 <li><code>for</code> : 정해진 대상이나 범위를 반복</li>
@@ -183,7 +175,7 @@ while [ "$count" -le 3 ]; do
     count=$((count + 1))
 done
 </code></pre>
-<h4 id="notion-heading-40ad9e129df78076ba9bc2b34349e070" style="scroll-margin-top:112px">📃 e. Network (네트워크)</h4>
+<h4 id="notion-heading-40ad9e129df78076ba9bc2b34349e070" style="scroll-margin-top:112px">e. Network (네트워크)</h4>
 <ul>
 <li><strong>Network</strong> : 컴퓨터와 장치가 데이터를 주고받는 연결 구조</li>
 <li><strong>IP Address</strong> : 네트워크에서 장치를 식별하는 주소</li>
@@ -224,7 +216,7 @@ done
 ping -c 4 google.com
 curl -I https://www.google.com
 </code></pre>
-<h4 id="notion-heading-40ad9e129df7809aa6d3f2523f601c46" style="scroll-margin-top:112px">📃 f. CRUD (Create, Read, Update, Delete)</h4>
+<h4 id="notion-heading-40ad9e129df7809aa6d3f2523f601c46" style="scroll-margin-top:112px">f. CRUD (Create, Read, Update, Delete)</h4>
 <ul>
 <li><strong>CRUD</strong> : 데이터를 생성·조회·수정·삭제하는 기본 작업</li>
 <li>파일 관리, 데이터베이스, API 등에서 널리 사용되는 개념</li>
@@ -261,7 +253,7 @@ curl -I https://www.google.com
 </tbody>
 </table>
 <p>※ CRUD의 일반적인 약자는 <strong>Create, Read, Update, Delete</strong>입니다. 강의 목차의 <code>Undo</code>는 일반적으로 <code>Update</code>를 의미하는 것으로 보입니다.</p>
-<h4 id="notion-heading-40ad9e129df78094a41af61f1df3406e" style="scroll-margin-top:112px">📃 g. Automation (자동화)</h4>
+<h4 id="notion-heading-40ad9e129df78094a41af61f1df3406e" style="scroll-margin-top:112px">g. Automation (자동화)</h4>
 <ul>
 <li><strong>Automation</strong> : 반복적인 작업을 자동으로 실행하도록 구성하는 것</li>
 <li>Shell Script와 반복문을 활용해 여러 명령어를 한 번에 실행 가능</li>
@@ -276,7 +268,7 @@ echo "작업 완료"
 <li><code>$(date)</code> : 현재 날짜와 시간을 명령어 결과로 삽입</li>
 <li><code>mkdir -p logs</code> : <code>logs</code> 폴더가 없으면 생성</li>
 </ul>
-<p><strong>💡 활용 예시</strong></p>
+<p><strong>활용 예시</strong></p>
 <ul>
 <li>로그 파일 정리</li>
 <li>시스템 상태 점검</li>
@@ -284,7 +276,7 @@ echo "작업 완료"
 <li>개발 환경 초기 설정</li>
 </ul>
 <hr>
-<h4 id="notion-heading-40ad9e129df7807782fece89320be079" style="scroll-margin-top:112px">💡 핵심 요약</h4>
+<h4 id="notion-heading-40ad9e129df7807782fece89320be079" style="scroll-margin-top:112px">핵심 요약</h4>
 <ul>
 <li><strong>Shell Script</strong> : 여러 Linux 명령어를 하나의 파일로 실행</li>
 <li><strong>Variable</strong> : 데이터 저장 및 재사용</li>
@@ -293,7 +285,7 @@ echo "작업 완료"
 <li><strong>CRUD</strong> : 데이터 생성·조회·수정·삭제</li>
 <li><strong>Automation</strong> : 스크립트와 스케줄러를 활용한 반복 작업 자동화</li>
 </ul>
-<p><strong>🎯 학습 목표:</strong> Shell Script로 변수·조건문·반복문을 활용하고, 기본적인 네트워크 상태를 확인하며, 반복 작업을 자동화할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/linux-02-file-permissions-process-control-guide/"><span class="related-post-date">2026-10-13</span><span class="related-post-title">Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</span><span class="related-post-summary">리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/linux-01-development-environment-architecture-fundamentals-guide/"><span class="related-post-date">2026-10-12</span><span class="related-post-title">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</span><span class="related-post-summary">로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/ai-robotics-core-linux-python-ml/"><span class="related-post-date">2026-10-31</span><span class="related-post-title">AI·로보틱스 엔지니어링 핵심 레퍼런스 | Linux·Python·ML</span><span class="related-post-summary">AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<p><strong>학습 목표:</strong> Shell Script로 변수·조건문·반복문을 활용하고, 기본적인 네트워크 상태를 확인하며, 반복 작업을 자동화할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/linux-02-file-permissions-process-control-guide/"><span class="related-post-date">2026-10-13</span><span class="related-post-title">Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</span><span class="related-post-summary">리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/linux-01-development-environment-architecture-fundamentals-guide/"><span class="related-post-date">2026-10-12</span><span class="related-post-title">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</span><span class="related-post-summary">로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/ai-robotics-core-linux-python-ml/"><span class="related-post-date">2026-10-31</span><span class="related-post-title">AI·로보틱스 엔지니어링 핵심 레퍼런스 | Linux·Python·ML</span><span class="related-post-summary">AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급 로봇 연구소 / BLOG</span>

@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="데이터 기반 예측 모델링의 기본 구조와 손실 함수를 최소화하는 선형 회귀(Linear Regression) 원리를 정리합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/machine-learning-01-core-principles-linear-regression-guide-ml/">
@@ -89,35 +91,25 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
 <ul>
-<li><strong>날짜 :</strong> 2026-10-26</li>
-<li><strong>내용 :</strong> 데이터 기반 예측 모델링의 기본 구조와 손실 함수를 최소화하는 선형 회귀(Linear Regression) 원리를 정리합니다.</li>
-</ul>
-</blockquote>
-<hr>
-<ul>
-<li><a href="#notion-heading-40ad9e129df780ed8fe5ffadb4269dd2" rel="noopener noreferrer">📚 3주차 Python Machine Learning</a><ul>
-<li><a href="#notion-heading-40ad9e129df780ad8532f03150143f9f" rel="noopener noreferrer">📕 A. Machine Learning, Linear Regression (2026.10.26 Mon)</a><ul>
-<li><a href="#notion-heading-40ad9e129df78094b208e8fe757c805d" rel="noopener noreferrer">📃 a. Machine Learning (머신러닝)</a></li>
-<li><a href="#notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3" rel="noopener noreferrer">📃 b. Linear Regression (선형 회귀)</a></li>
-<li><a href="#notion-heading-40ad9e129df780b5839fe72b7406641c" rel="noopener noreferrer">📃 c. Error Metrics (에러 지표, 평가 지표)</a></li>
-<li><a href="#notion-heading-40ad9e129df780b39056e6eec8437c24" rel="noopener noreferrer">📃 d. scikit-learn (사이킷런)</a></li>
-<li><a href="#notion-heading-40ad9e129df78081b22bd3248ddcc3b0" rel="noopener noreferrer">📃 e. Multiple Linear Regression (다중 선형 회귀)</a></li>
-<li><a href="#notion-heading-40ad9e129df780ebb6ceda3621719bc7" rel="noopener noreferrer">📃 f. Project (프로젝트)</a></li>
+<li><a href="#notion-heading-40ad9e129df780ed8fe5ffadb4269dd2" rel="noopener noreferrer">3주차 Python Machine Learning</a><ul>
+<li><a href="#notion-heading-40ad9e129df780ad8532f03150143f9f" rel="noopener noreferrer">A. Machine Learning, Linear Regression (2026.10.26 Mon)</a><ul>
+<li><a href="#notion-heading-40ad9e129df78094b208e8fe757c805d" rel="noopener noreferrer">a. Machine Learning (머신러닝)</a></li>
+<li><a href="#notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3" rel="noopener noreferrer">b. Linear Regression (선형 회귀)</a></li>
+<li><a href="#notion-heading-40ad9e129df780b5839fe72b7406641c" rel="noopener noreferrer">c. Error Metrics (에러 지표, 평가 지표)</a></li>
+<li><a href="#notion-heading-40ad9e129df780b39056e6eec8437c24" rel="noopener noreferrer">d. scikit-learn (사이킷런)</a></li>
+<li><a href="#notion-heading-40ad9e129df78081b22bd3248ddcc3b0" rel="noopener noreferrer">e. Multiple Linear Regression (다중 선형 회귀)</a></li>
+<li><a href="#notion-heading-40ad9e129df780ebb6ceda3621719bc7" rel="noopener noreferrer">f. Project (프로젝트)</a></li>
 </ul>
 </li>
-<li><a href="#notion-heading-40ad9e129df78020b309c4daafb911f1" rel="noopener noreferrer">✅ 핵심 요약</a></li>
+<li><a href="#notion-heading-40ad9e129df78020b309c4daafb911f1" rel="noopener noreferrer">핵심 요약</a></li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-40ad9e129df780ed8fe5ffadb4269dd2" style="scroll-margin-top:112px">📚 3주차 Python Machine Learning</h2>
+<h2 id="notion-heading-40ad9e129df780ed8fe5ffadb4269dd2" style="scroll-margin-top:112px">3주차 Python Machine Learning</h2>
 <p><strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong></p>
-<h3 id="notion-heading-40ad9e129df780ad8532f03150143f9f" style="scroll-margin-top:112px">📕 A. Machine Learning, Linear Regression (2026.10.26 Mon)</h3>
-<h4 id="notion-heading-40ad9e129df78094b208e8fe757c805d" style="scroll-margin-top:112px">📃 a. Machine Learning (머신러닝)</h4>
+<h3 id="notion-heading-40ad9e129df780ad8532f03150143f9f" style="scroll-margin-top:112px">A. Machine Learning, Linear Regression (2026.10.26 Mon)</h3>
+<h4 id="notion-heading-40ad9e129df78094b208e8fe757c805d" style="scroll-margin-top:112px">a. Machine Learning (머신러닝)</h4>
 <p><strong>머신러닝(Machine Learning)</strong> 은 데이터를 학습하여 새로운 데이터의 결과를 예측하는 기술이다.</p>
 <ul>
 <li><strong>데이터(Data)</strong>: 모델이 학습하는 자료</li>
@@ -146,7 +138,7 @@
 <li>예측 및 성능 평가</li>
 <li>모델 개선</li>
 </ol>
-<h4 id="notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3" style="scroll-margin-top:112px">📃 b. Linear Regression (선형 회귀)</h4>
+<h4 id="notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3" style="scroll-margin-top:112px">b. Linear Regression (선형 회귀)</h4>
 <p><strong>선형 회귀(Linear Regression)</strong> 는 입력값과 결과값 사이의 선형 관계를 학습하여 연속적인 값을 예측하는 회귀 모델이다.</p>
 <p>예: 공부 시간으로 시험 점수 예측, 주택 면적으로 집값 예측</p>
 <p><strong>단순 선형 회귀 공식</strong></p>
@@ -163,7 +155,7 @@
 <li><strong>예측값(ŷ)</strong>: 모델이 계산한 값</li>
 <li><strong>잔차(Residual)</strong>: 실제값과 예측값의 차이</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df780b5839fe72b7406641c" style="scroll-margin-top:112px">📃 c. Error Metrics (에러 지표, 평가 지표)</h4>
+<h4 id="notion-heading-40ad9e129df780b5839fe72b7406641c" style="scroll-margin-top:112px">c. Error Metrics (에러 지표, 평가 지표)</h4>
 <p>회귀 모델이 얼마나 정확하게 예측하는지 평가하는 지표이다.</p>
 <table>
 <thead>
@@ -202,7 +194,7 @@
 <li>R² Score는 일반적으로 <strong>1에 가까울수록 좋다</strong>.</li>
 <li>R²가 음수라면 테스트 데이터에서 평균값만 예측하는 기준 모델보다 성능이 나쁠 수 있다.</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df780b39056e6eec8437c24" style="scroll-margin-top:112px">📃 d. scikit-learn (사이킷런)</h4>
+<h4 id="notion-heading-40ad9e129df780b39056e6eec8437c24" style="scroll-margin-top:112px">d. scikit-learn (사이킷런)</h4>
 <p><strong>scikit-learn</strong> 은 Python에서 머신러닝 모델을 만들고 학습·예측·평가할 때 사용하는 라이브러리이다.</p>
 <p>주요 기능:</p>
 <ul>
@@ -249,7 +241,7 @@ print("R²:", r2_score(y_test, y_pred))
 <li><code>fit()</code>: 모델 학습</li>
 <li><code>predict()</code>: 학습한 모델로 예측</li>
 </ul>
-<h4 id="notion-heading-40ad9e129df78081b22bd3248ddcc3b0" style="scroll-margin-top:112px">📃 e. Multiple Linear Regression (다중 선형 회귀)</h4>
+<h4 id="notion-heading-40ad9e129df78081b22bd3248ddcc3b0" style="scroll-margin-top:112px">e. Multiple Linear Regression (다중 선형 회귀)</h4>
 <p><strong>다중 선형 회귀</strong> 는 여러 개의 입력 특성을 사용하여 하나의 연속적인 값을 예측하는 모델이다.</p>
 <p>예: 집값을 예측할 때 면적, 방 개수, 건물 연식 등을 함께 사용한다.</p>
 <p><strong>공식</strong></p>
@@ -299,7 +291,7 @@ y_pred = model.predict(X)
 </tr>
 </tbody>
 </table>
-<h4 id="notion-heading-40ad9e129df780ebb6ceda3621719bc7" style="scroll-margin-top:112px">📃 f. Project (프로젝트)</h4>
+<h4 id="notion-heading-40ad9e129df780ebb6ceda3621719bc7" style="scroll-margin-top:112px">f. Project (프로젝트)</h4>
 <p>머신러닝 프로젝트는 실제 데이터를 이용해 모델을 만들고 성능을 평가하는 과정이다.</p>
 <p><strong>기본 진행 순서</strong></p>
 <ol>
@@ -322,7 +314,7 @@ y_pred = model.predict(X)
 <li>학습 데이터 성능만 좋고 테스트 데이터 성능이 나쁘다면 과적합 가능성을 의심한다.</li>
 </ul>
 <hr>
-<h3 id="notion-heading-40ad9e129df78020b309c4daafb911f1" style="scroll-margin-top:112px">✅ 핵심 요약</h3>
+<h3 id="notion-heading-40ad9e129df78020b309c4daafb911f1" style="scroll-margin-top:112px">핵심 요약</h3>
 <ul>
 <li>머신러닝은 데이터에서 패턴을 학습하여 예측하는 기술이다.</li>
 <li>회귀는 연속적인 값을 예측하고, 분류는 범주를 예측한다.</li>
@@ -332,7 +324,7 @@ y_pred = model.predict(X)
 <li>단순 선형 회귀는 입력 특성 1개, 다중 선형 회귀는 여러 개를 사용한다.</li>
 <li>모델을 평가할 때는 학습 데이터와 테스트 데이터를 구분해야 한다.</li>
 </ul>
-<p><strong>🎯 학습 목표:</strong> 데이터를 전처리하고 선형 회귀 모델을 학습시킨 뒤, 평가 지표를 사용해 예측 성능을 해석할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/"><span class="related-post-date">2026-10-27</span><span class="related-post-title">Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류</span><span class="related-post-summary">이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-03-naive-bayes-guide-ml/"><span class="related-post-date">2026-10-28</span><span class="related-post-title">Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무</span><span class="related-post-summary">확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/"><span class="related-post-date">2026-10-29</span><span class="related-post-title">Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘</span><span class="related-post-summary">여러 모델을 결합해 예측 성능을 높이는 앙상블 기법과 배깅·부스팅 알고리즘의 핵심 차이를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<p><strong>학습 목표:</strong> 데이터를 전처리하고 선형 회귀 모델을 학습시킨 뒤, 평가 지표를 사용해 예측 성능을 해석할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/"><span class="related-post-date">2026-10-27</span><span class="related-post-title">Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류</span><span class="related-post-summary">이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-03-naive-bayes-guide-ml/"><span class="related-post-date">2026-10-28</span><span class="related-post-title">Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무</span><span class="related-post-summary">확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/"><span class="related-post-date">2026-10-29</span><span class="related-post-title">Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘</span><span class="related-post-summary">여러 모델을 결합해 예측 성능을 높이는 앙상블 기법과 배깅·부스팅 알고리즘의 핵심 차이를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급 로봇 연구소 / BLOG</span>

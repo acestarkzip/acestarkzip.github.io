@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
     <meta name="description" content="텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/llm-02-design-image-processing-guide/">
@@ -89,16 +91,6 @@
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
-
-
-
-<blockquote>
-<ul>
-<li><strong>날짜 :</strong> 2026-11-11</li>
-<li><strong>내용 :</strong> 텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다.</li>
-</ul>
-</blockquote>
-<hr>
 <ul>
 <li><a href="#notion-heading-415d9e129df780c0b445c3ebc0eeb7d6" rel="noopener noreferrer">1. 멀티모달 예제 “Image-to-Text (이미지 투 텍스트)”</a><ul>
 <li><a href="#notion-heading-415d9e129df780a09cb2cb4f63057a4b" rel="noopener noreferrer">결과 : API 호출 후 URL 이미지 설명</a></li>
