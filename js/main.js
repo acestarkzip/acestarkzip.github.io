@@ -32,6 +32,13 @@
   let homeArchiveActivated = IS_ARCHIVE_PAGE;
   let homeArchiveObserver = null;
   let postsLoadStarted = false;
+  // blog.html is generated with all current post anchors. Preserve that server-rendered
+  // list until the visitor actually changes search, tag, or sort state.
+  let staticArchiveIntact = IS_ARCHIVE_PAGE && Boolean(list && list.querySelector("a.post-item"));
+
+  if (staticArchiveIntact && count) {
+    count.textContent = String(list.querySelectorAll("a.post-item").length).padStart(2, "0");
+  }
 
   if (year) year.textContent = String(new Date().getFullYear());
 
@@ -297,8 +304,23 @@
   }
 
   function renderPosts(posts, totalCount = posts.length) {
-    list.replaceChildren();
     if (count) count.textContent = String(totalCount).padStart(2, "0");
+
+    // The default archive order is already present in crawlable HTML. Reusing it
+    // avoids rebuilding 46 rows during the initial mobile render and LCP window.
+    if (
+      staticArchiveIntact &&
+      IS_ARCHIVE_PAGE &&
+      currentSort === "newest" &&
+      selectedTags.size === 0 &&
+      !searchQuery
+    ) {
+      list.setAttribute("aria-busy", "false");
+      return;
+    }
+
+    staticArchiveIntact = false;
+    list.replaceChildren();
 
     if (posts.length === 0) {
       const empty = document.createElement("div");
@@ -369,9 +391,12 @@
   }
 
   function showError(message) {
-    // Keep the build-time homepage links visible when the client-side index request fails.
-    // Successful API loads still replace this fallback through renderPosts().
-    if (list.querySelector(".home-static-fallback")) {
+    // Keep build-time links visible when the canonical index request fails.
+    // The archive and homepage already contain crawlable static article anchors.
+    if (list.querySelector(".home-static-fallback") || (staticArchiveIntact && list.querySelector("a.post-item"))) {
+      if (count && staticArchiveIntact) {
+        count.textContent = String(list.querySelectorAll("a.post-item").length).padStart(2, "0");
+      }
       list.setAttribute("aria-busy", "false");
       return;
     }
