@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-02T13:30:00.331045+00:00",
+  "generated_at": "2026-12-02T17:24:59.221047+00:00",
   "active_notion_page_count": 46,
   "matched_markdown_count": 46,
   "missing_markdown_count": 0,
@@ -181,7 +181,7 @@
       "date": "2026-11-19",
       "number": 38,
       "created_time": "2026-11-19T00:05:00.000Z",
-      "title": "로보틱스·AI에서 C++이 필수인 이유와 실무 활용",
+      "title": "로보틱스·AI 개발에서 C++의 역할과 실무 활용",
       "memo": "실시간 제어와 고성능 연산이 요구되는 로보틱스·Physical AI 분야에서 C++이 핵심 언어로 쓰이는 이유를 분석합니다.",
       "tags": [
         {
@@ -202,7 +202,7 @@
       "date": "2026-11-19",
       "number": 37,
       "created_time": "2026-11-19T05:40:00.000Z",
-      "title": "C++ #03 | 표준 라이브러리(STL) 핵심 컨테이너 구조",
+      "title": "C++ #03 | 표준 라이브러리(STL) 컨테이너와 반복자",
       "memo": "vector, map 등 C++ 표준 템플릿 라이브러리(STL) 주요 컨테이너의 내부 구조와 효율적인 활용법을 다룹니다.",
       "tags": [
         {
@@ -223,7 +223,7 @@
       "date": "2026-11-18",
       "number": 36,
       "created_time": "2026-11-18T05:31:00.000Z",
-      "title": "C++ #02 | 함수와 포인터를 활용한 메모리 제어",
+      "title": "C++ #02 | 함수·포인터와 메모리 관리",
       "memo": "C++의 문자열 처리 방식과 함수·포인터를 이용한 직접적인 메모리 제어 및 참조 메커니즘을 설명합니다.",
       "tags": [
         {
@@ -265,7 +265,7 @@
       "date": "2026-11-16",
       "number": 34,
       "created_time": "2026-11-16T07:49:00.000Z",
-      "title": "[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현",
+      "title": "Physical AI 로봇 프로젝트: 작업환경 위험도 분석 및 음성 기반 작업 계획",
       "memo": "LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다.",
       "tags": [
         {
@@ -274,7 +274,7 @@
         }
       ],
       "notion_page_id": "41ad9e129df780ac999de5b0fe351760",
-      "notion_url": "https://app.notion.com/p/LLM-41ad9e129df780ac999de5b0fe351760",
+      "notion_url": "https://app.notion.com/p/Physical-AI-41ad9e129df780ac999de5b0fe351760",
       "seo_slug": "project-llm-design-implementation"
     },
     {
@@ -362,7 +362,7 @@
       "date": "2026-11-12",
       "number": 29,
       "created_time": "2026-11-12T02:46:00.000Z",
-      "title": "LLM #03 | Tool Calling과 MCP 기반 외부 API 연동",
+      "title": "LLM #03 | Tool Calling과 MCP 기반 외부 도구·API 연동",
       "memo": "LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다.",
       "tags": [
         {
@@ -383,7 +383,7 @@
       "date": "2026-11-11",
       "number": 28,
       "created_time": "2026-11-10T23:39:00.000Z",
-      "title": "LLM #02 | 멀티모달 프롬프트 설계와 이미지 처리",
+      "title": "LLM #02 | 멀티모달 입력 이해와 이미지 생성·편집",
       "memo": "텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다.",
       "tags": [
         {
@@ -568,7 +568,7 @@
       "date": "2026-11-02",
       "number": 19,
       "created_time": "2026-11-01T23:49:00.000Z",
-      "title": "[프로젝트] 정형 데이터 기반 분류·예측 모델링 케이스 스터디",
+      "title": "정형 데이터 분류·예측 실습 | Titanic 및 Bank Marketing 사례",
       "memo": "금융·정형 데이터셋을 활용한 분류·예측 모델링 검증 결과와 PyTorch 딥러닝 기반 워크플로우를 다룹니다.",
       "tags": [
         {
@@ -577,7 +577,7 @@
         }
       ],
       "notion_page_id": "40bd9e129df78016aad9f83c8c5d11d6",
-      "notion_url": "https://app.notion.com/p/40bd9e129df78016aad9f83c8c5d11d6",
+      "notion_url": "https://app.notion.com/p/Titanic-Bank-Marketing-40bd9e129df78016aad9f83c8c5d11d6",
       "seo_slug": "project-data-classification-prediction-model"
     },
     {
@@ -602,7 +602,7 @@
       "date": "2026-10-31",
       "number": 17,
       "created_time": "2026-10-31T04:29:00.000Z",
-      "title": "AI·로보틱스 엔지니어링 핵심 레퍼런스 | Linux·Python·ML",
+      "title": "AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML",
       "memo": "AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다.",
       "tags": [
         {
@@ -619,7 +619,7 @@
       "date": "2026-10-31",
       "number": 16,
       "created_time": "2026-10-31T06:36:00.000Z",
-      "title": "Deep Learning 개요 | 딥러닝 핵심 개념과 구조 탐색",
+      "title": "딥러닝 학습 로드맵 및 주간 실습 기록",
       "memo": "인공신경망의 기본 구조부터 딥러닝 모델이 데이터를 표현하고 추론하는 핵심 메커니즘을 개괄적으로 살펴봅니다.",
       "tags": [
         {
@@ -628,7 +628,7 @@
         }
       ],
       "notion_page_id": "40ad9e129df7803999f8fc34404d7760",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-40ad9e129df7803999f8fc34404d7760",
+      "notion_url": "https://app.notion.com/p/40ad9e129df7803999f8fc34404d7760",
       "seo_slug": "deep-learning-overview-core-structure"
     },
     {
