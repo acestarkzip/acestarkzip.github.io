@@ -3656,3 +3656,44 @@ html {
   html { scroll-behavior: auto; }
   .domain-art img { transition: none; }
 }
+
+/* SSS Robotics section typography system · 2026-12-02
+   A shared type scale for sections 01–05 in both language versions.
+   The brand hero and card-level headings retain their own hierarchy. */
+:root {
+  --section-title-size: clamp(30px, 4.1vw, 48px);
+}
+
+.focus-section-title,
+.en-domains h2,
+.project-heading h2,
+.en-projects h2,
+.section-heading h2,
+.en-library-preview h2,
+.about-strip-content h2,
+.future-heading h2,
+.en-contact h2 {
+  font-size: var(--section-title-size);
+  font-weight: 760;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+}
+
+@media (max-width: 680px) {
+  :root {
+    --section-title-size: clamp(28px, 7vw, 36px);
+  }
+
+  .focus-section-title,
+  .en-domains h2,
+  .project-heading h2,
+  .en-projects h2,
+  .section-heading h2,
+  .en-library-preview h2,
+  .about-strip-content h2,
+  .future-heading h2,
+  .en-contact h2 {
+    line-height: 1.1;
+    letter-spacing: -.05em;
+  }
+}
