@@ -84,17 +84,9 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="./css/style.css?v=20261202-performance-v1" as="style">
 <link rel="stylesheet" href="./css/style.css?v=20261202-performance-v1">
-  <script src="./js/main.js" defer></script>
-</head>
+  </head>
 <body>
   <div class="site-noise" aria-hidden="true"></div>
   <div class="top-progress" aria-hidden="true"></div>
@@ -456,7 +448,65 @@
       <span>© <span id="current-year">2026</span> S급 로봇 연구소</span>
     </div>
   </footer>
-  <script src="/js/sss-assistant-config.js?v=20261129-v1" defer></script>
-  <script src="/js/sss-assistant.js?v=20261201-seo-v24" defer></script>
+  <script>
+  (() => {
+    "use strict";
+
+    const scheduleAfterPaint = (callback) => {
+      const raf = window.requestAnimationFrame
+        ? window.requestAnimationFrame.bind(window)
+        : (fn) => window.setTimeout(fn, 16);
+      raf(() => raf(callback));
+    };
+
+    const scheduleIdle = (callback, timeout) => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(callback, { timeout });
+      } else {
+        callback();
+      }
+    };
+
+    const addStylesheet = (href) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      document.head.appendChild(link);
+    };
+
+    const addScript = (src, onload) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+      document.body.appendChild(script);
+    };
+
+    scheduleAfterPaint(() => {
+      // Let the static hero and crawlable post links paint before loading web fonts.
+      window.setTimeout(() => {
+        scheduleIdle(() => {
+          addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+          addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+        }, 1400);
+      }, 900);
+
+      // Navigation is initialized by main.js; its homepage post enhancement is
+      // independently deferred until the archive section approaches the viewport.
+      window.setTimeout(() => {
+        scheduleIdle(() => addScript("./js/main.js"), 1600);
+      }, 2200);
+
+      // The floating assistant is non-critical to the first viewport.
+      window.setTimeout(() => {
+        scheduleIdle(() => {
+          addScript("/js/sss-assistant-config.js?v=20261129-v1", () => {
+            addScript("/js/sss-assistant.js?v=20261201-seo-v24");
+          });
+        }, 1800);
+      }, 3800);
+    });
+  })();
+  </script>
 </body>
 </html>
