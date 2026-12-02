@@ -3243,3 +3243,181 @@ button, input { font: inherit; }
     contain-intrinsic-size: auto 108px;
   }
 }
+
+
+/* SSS Robotics visual refinement · 2026-12-02
+   Center the English archive grid, reduce unused vertical space,
+   and give each engineering domain its own consistent technical illustration. */
+.domain-art {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 88px;
+  margin: 12px 0 2px;
+  overflow: hidden;
+  color: var(--green-bright);
+}
+.domain-art svg {
+  display: block;
+  width: min(100%, 220px);
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 14px rgba(118,185,0,.08));
+}
+.focus-section {
+  padding-top: 30px;
+  padding-bottom: 72px;
+}
+.focus-card {
+  min-height: 252px;
+  padding: 18px 19px 48px;
+}
+.focus-card .domain-art {
+  height: 82px;
+  margin: 9px 0 1px;
+}
+.focus-card h2 {
+  min-height: 0;
+  margin: 7px 0 6px;
+  line-height: 1.16;
+}
+.focus-card p {
+  max-width: 100%;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+.focus-card-foot {
+  right: 19px;
+  bottom: 15px;
+  left: 19px;
+  padding-top: 9px;
+}
+.en-domain-grid {
+  gap: 10px;
+  margin-top: 22px;
+}
+.en-domain-card {
+  min-height: 0;
+  padding: 17px 17px 18px;
+}
+.en-domain-card .domain-art {
+  height: 78px;
+  margin: 9px 0 0;
+}
+.en-domain-card h3 {
+  margin: 8px 0 7px;
+  font-size: 19px;
+}
+.en-domain-card p {
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+/* English Technical Library: align with the site shell and use the available width. */
+.en-library-hero.shell {
+  padding-top: 66px;
+  padding-bottom: 30px;
+}
+.en-library-hero h1 {
+  margin-top: 15px;
+  font-size: clamp(42px, 6.2vw, 74px);
+}
+.en-library-hero > p {
+  max-width: 720px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.68;
+}
+.en-library-count {
+  margin-top: 16px;
+}
+.en-library-grid.shell {
+  display: grid;
+  width: min(var(--shell), calc(100% - 64px));
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding: 26px 0 68px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 13px;
+}
+.en-article-card {
+  min-height: 222px;
+  padding: 19px 18px 17px;
+  border-radius: 4px;
+}
+.en-article-card h2,
+.en-article-card h3 {
+  margin: 14px 0 8px;
+  font-size: clamp(17px, 1.45vw, 20px);
+  line-height: 1.27;
+}
+.en-article-card p {
+  font-size: 11.5px;
+  line-height: 1.68;
+}
+.en-card-link {
+  padding-top: 15px;
+}
+
+@media (max-width: 1050px) {
+  .en-library-grid.shell {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .focus-card {
+    min-height: 244px;
+  }
+}
+@media (max-width: 680px) {
+  .focus-section {
+    padding-top: 24px;
+    padding-bottom: 62px;
+  }
+  .focus-card {
+    min-height: 0;
+    padding: 16px 18px 46px;
+  }
+  .focus-card .domain-art {
+    height: 74px;
+    margin-top: 7px;
+  }
+  .focus-card h2 {
+    min-height: 0;
+    margin-top: 6px;
+    margin-bottom: 5px;
+  }
+  .en-domain-card {
+    padding: 15px 16px 16px;
+  }
+  .en-domain-card .domain-art {
+    height: 72px;
+  }
+  .en-library-hero.shell {
+    padding-top: 48px;
+    padding-bottom: 24px;
+  }
+  .en-library-hero h1 {
+    font-size: clamp(38px, 11vw, 56px);
+  }
+  .en-library-hero > p {
+    margin-top: 13px;
+    font-size: 12.5px;
+  }
+  .en-library-grid.shell {
+    width: calc(100% - 32px);
+    padding-top: 18px;
+    padding-bottom: 54px;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .en-article-card {
+    min-height: 0;
+    padding: 17px 16px 15px;
+  }
+  .en-article-card h2,
+  .en-article-card h3 {
+    margin-top: 11px;
+    font-size: 18px;
+  }
+}
