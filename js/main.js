@@ -378,7 +378,7 @@
     const data = await response.json();
     if (!data || !Array.isArray(data.posts)) throw new Error("blog-index.json 형식이 올바르지 않습니다.");
     if (data.source_of_truth !== "notion_database") {
-      throw new Error("blog-index.json이 Notion 기준 색인이 아닙니다. GitHub Actions에서 최신 Workflow를 실행해 주세요.");
+      throw new Error("기술 아카이브 색인 데이터가 올바르지 않습니다. 잠시 후 다시 시도해 주세요.");
     }
 
     // An empty authoritative index is intentional: it means there are currently
