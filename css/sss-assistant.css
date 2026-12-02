@@ -1463,3 +1463,42 @@
   letter-spacing: -.01em;
   margin: 1px 0 -3px;
 }
+
+
+/* NEXUS assistant identity refinement · 2026-12-02 */
+.sss-assistant-header {
+  min-height: 74px;
+  padding: 11px 15px;
+}
+.sss-assistant-brand-title {
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.sss-assistant-brand-title span {
+  display: inline-block;
+  margin-left: 7px;
+  color: var(--sss-accent);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: .12em;
+  vertical-align: 2px;
+}
+.sss-assistant-status {
+  margin-top: 5px;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+@media (max-width: 700px) {
+  .sss-assistant-header {
+    min-height: 66px;
+    padding: 9px 12px;
+  }
+  .sss-assistant-brand-title {
+    font-size: 13px;
+  }
+  .sss-assistant-brand-title span {
+    margin-left: 5px;
+    font-size: 7px;
+  }
+}
