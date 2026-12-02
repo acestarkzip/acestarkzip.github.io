@@ -1,5 +1,5 @@
 name: Lighthouse Performance Audit
-# Homepage intent-driven index loading verification: 2026-12-02
+# Archive and static article mobile optimization verification: 2026-12-02
 
 on:
   push:
