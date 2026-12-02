@@ -23,8 +23,6 @@
 
 # 📚 1. OpenAI API 메일 수령
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png"><img src="./2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" alt="📚 1. OpenAI API 메일 수령" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
-
 <a name="notion-heading-414d9e129df780c5a44ae484573fc99c"></a>
 
 ## 📕 a. API 초대 수락 후 Secret Key 발급
@@ -34,8 +32,6 @@
 <a name="notion-heading-414d9e129df780ee882ecf59a0c63355"></a>
 
 ## 📕 b. OpenAI Service Health 체크
-
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png"><img src="./2026-11-10_LLM_%2301_OpenAI_API_%EC%97%B0%EB%8F%99%EA%B3%BC_%EB%B0%98%EC%9D%91%ED%98%95_%EC%B1%97%EB%B4%87_%EA%B5%AC%ED%98%84_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" alt="📕 b. OpenAI Service Health 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <a name="notion-heading-414d9e129df7804288dbd331647cb1df"></a>
 

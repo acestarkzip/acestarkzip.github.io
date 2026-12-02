@@ -21,8 +21,6 @@
 
 ## Github pages 변경된 내용
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png"><img src="./2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Github pages 변경된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
-
 <a name="notion-heading-412d9e129df7806bb796e5ea84956aec"></a>
 
 ## Youtube 변경 된 내용
