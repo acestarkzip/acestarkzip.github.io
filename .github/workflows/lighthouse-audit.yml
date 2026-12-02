@@ -1,5 +1,5 @@
 name: Lighthouse Performance Audit
-# Repeat archive and static article mobile verification: 2026-12-02
+# Post-paint archive and 768px article image verification: 2026-12-02
 
 on:
   push:
