@@ -107,6 +107,8 @@ button, input { font: inherit; }
 .section-kicker { display: flex; align-items: center; gap: 13px; color: var(--muted); font-size: 9px; letter-spacing: .13em; }
 .section-kicker span { color: var(--green); }
 .focus-section { padding-top: 45px; padding-bottom: 116px; }
+.focus-section-title { margin: 17px 0 0; color: var(--text); font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -.045em; }
+.focus-section-intro { max-width: 740px; margin: 14px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
 .focus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 22px; }
 .focus-card { position: relative; min-height: 286px; padding: 23px 23px 21px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(145deg, rgba(18,27,18,.88), rgba(10,15,11,.92)); transition: border-color .25s ease, transform .25s ease, background .25s ease; }
 .focus-card:hover { transform: translateY(-4px); border-color: rgba(118,185,0,.48); background: linear-gradient(145deg, rgba(22,36,18,.95), rgba(10,15,11,.96)); }
