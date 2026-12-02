@@ -3858,3 +3858,59 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .site-header .primary-nav.is-open { animation: none; }
 }
+
+
+/* Mobile navigation detail correction · 2026-12-03
+   Geometrically center the close glyph and use complete language names. */
+@media (max-width: 680px) {
+  .site-header .menu-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+
+  .site-header .menu-toggle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 19px;
+    height: 2px;
+    margin: 0;
+    border: 0;
+    border-radius: 2px;
+    transform-origin: center;
+  }
+
+  .site-header .menu-toggle[aria-expanded="false"] span:first-child {
+    transform: translate(-50%, calc(-50% - 4px));
+  }
+
+  .site-header .menu-toggle[aria-expanded="false"] span:last-child {
+    transform: translate(-50%, calc(-50% + 4px));
+  }
+
+  .site-header .menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .site-header .menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  .site-header .primary-nav .language-switch {
+    min-width: 126px;
+    min-height: 44px;
+    padding-inline: 19px;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: .09em;
+    white-space: nowrap;
+  }
+
+  .site-header .primary-nav .language-switch::after {
+    margin-left: 14px;
+    font-size: 15px;
+  }
+}
