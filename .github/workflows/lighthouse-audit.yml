@@ -1,4 +1,5 @@
 name: Lighthouse Performance Audit
+# Post-optimization verification: 2026-12-02
 
 on:
   push:
