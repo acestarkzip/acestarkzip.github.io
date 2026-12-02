@@ -240,7 +240,7 @@
       <header class="sss-assistant-header">
         <div class="sss-assistant-brand-mark"><img src="/images/optimized/sss-robotics-logo-96.webp" alt=""></div>
         <div class="sss-assistant-header-copy">
-          <div class="sss-assistant-brand-title">SSS ROBOTICS <span>ASSISTANT</span></div>
+          <div class="sss-assistant-brand-title">SSS ROBOTICS</div>
           <div class="sss-assistant-status"><i aria-hidden="true"></i><span>RESEARCH KNOWLEDGE DESK</span></div>
         </div>
         <button type="button" class="sss-assistant-close" aria-label="Assistant 닫기">×</button>
