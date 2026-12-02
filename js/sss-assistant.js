@@ -67,7 +67,7 @@
 
   const QUICK_ACTIONS = ["연구소 소개", "운영 목적", "공식 채널"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261202-nexus-v26";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261202-assistant-v27";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -185,10 +185,10 @@
         flushList();
         return;
       }
-      if (trimmed === "SSS ROBOTICS") {
+      // Brand identity is already visible in the header; suppress legacy answer kickers.
+      if (trimmed.toUpperCase() === "SSS ROBOTICS") {
         flushParagraph();
         flushList();
-        container.appendChild(createElement("div", "sss-assistant-message-kicker", trimmed));
         return;
       }
       if (trimmed === "주요 연구 분야" || trimmed === "기록하는 이유") {
@@ -224,7 +224,7 @@
 
     const launcher = createElement("button", "sss-assistant-launcher");
     launcher.type = "button";
-    launcher.setAttribute("aria-label", "NEXUS 연구 안내 열기");
+    launcher.setAttribute("aria-label", "SSS Robotics Assistant 열기");
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "sss-assistant-panel");
     launcher.innerHTML = '<span class="sss-assistant-launcher-halo" aria-hidden="true"></span><img src="/images/optimized/sss-robotics-logo-96.webp" alt="" class="sss-assistant-launcher-logo"><span class="sss-assistant-launcher-dot" aria-hidden="true"></span>';
@@ -234,16 +234,16 @@
 
     const panel = createElement("section", "sss-assistant-panel");
     panel.id = "sss-assistant-panel";
-    panel.setAttribute("aria-label", "NEXUS by SSS Robotics — research knowledge guide");
+    panel.setAttribute("aria-label", "SSS Robotics Assistant — research knowledge guide");
     panel.hidden = true;
     panel.innerHTML = `
       <header class="sss-assistant-header">
         <div class="sss-assistant-brand-mark"><img src="/images/optimized/sss-robotics-logo-96.webp" alt=""></div>
         <div class="sss-assistant-header-copy">
-          <div class="sss-assistant-brand-title">NEXUS <span>BY SSS ROBOTICS</span></div>
+          <div class="sss-assistant-brand-title">SSS ROBOTICS <span>ASSISTANT</span></div>
           <div class="sss-assistant-status"><i aria-hidden="true"></i><span>RESEARCH KNOWLEDGE DESK</span></div>
         </div>
-        <button type="button" class="sss-assistant-close" aria-label="NEXUS 닫기">×</button>
+        <button type="button" class="sss-assistant-close" aria-label="Assistant 닫기">×</button>
       </header>
       <div class="sss-assistant-content">
         <div class="sss-assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
@@ -579,7 +579,7 @@
         row.appendChild(avatar);
       }
       const bubble = createElement("div", "sss-assistant-bubble");
-      const meta = createElement("div", "sss-assistant-message-meta", who === "bot" ? "SSS ROBOTICS" : "YOU");
+      const meta = createElement("div", "sss-assistant-message-meta", who === "bot" ? "ASSISTANT" : "YOU");
       const body = createElement("div", "sss-assistant-message-text");
       renderMessageBody(body, text);
       bubble.append(meta, body);
