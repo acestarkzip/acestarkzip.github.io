@@ -11,7 +11,7 @@
   const CACHE_DURATION = 30 * 1000;
   const MAX_HOME_POSTS = 5;
   const IS_ARCHIVE_PAGE = document.body.classList.contains("archive-page");
-  const CACHE_KEY = `acestarkzip-blog-posts-v11-readable-seo-slugs-${IS_ARCHIVE_PAGE ? "archive" : "home"}`;
+  const CACHE_KEY = `acestarkzip-blog-posts-v12-static-home-post-fallback-${IS_ARCHIVE_PAGE ? "archive" : "home"}`;
 
   const list = document.getElementById("post-list");
   const count = document.getElementById("post-count");
@@ -330,6 +330,12 @@
   });
 
   function showError(message) {
+    // Keep the build-time homepage links visible when the client-side index request fails.
+    // Successful API loads still replace this fallback through renderPosts().
+    if (list.querySelector(".home-static-fallback")) {
+      list.setAttribute("aria-busy", "false");
+      return;
+    }
     list.replaceChildren();
     const error = document.createElement("div");
     error.className = "error-state";
