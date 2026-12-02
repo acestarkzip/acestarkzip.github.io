@@ -3697,3 +3697,164 @@ html {
     letter-spacing: -.05em;
   }
 }
+
+
+/* SSS Robotics mobile navigation refresh · 2026-12-03
+   Opaque, high-contrast navigation panel with clear hierarchy and compact language control. */
+@media (max-width: 680px) {
+  .site-header {
+    isolation: isolate;
+  }
+
+  .site-header .header-inner {
+    position: relative;
+  }
+
+  .site-header .menu-toggle {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    gap: 6px;
+    border: 1px solid rgba(154, 230, 0, .48);
+    border-radius: 5px;
+    background: linear-gradient(145deg, rgba(118,185,0,.12), rgba(118,185,0,.035));
+    box-shadow: 0 0 18px rgba(118,185,0,.08), inset 0 1px 0 rgba(255,255,255,.05);
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+
+  .site-header .menu-toggle span {
+    width: 17px;
+    height: 2px;
+    border-radius: 2px;
+    background: #eaf4e5;
+  }
+
+  .site-header .menu-toggle[aria-expanded="true"] {
+    border-color: var(--green-bright);
+    background: rgba(118,185,0,.16);
+    box-shadow: 0 0 22px rgba(118,185,0,.18);
+  }
+
+  .site-header .primary-nav {
+    position: absolute;
+    top: 100%;
+    right: auto;
+    left: 50%;
+    display: none;
+    width: 100vw;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 18px 22px max(24px, env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid rgba(154,230,0,.22);
+    border-bottom: 1px solid rgba(154,230,0,.22);
+    background: #080b09;
+    box-shadow: 0 22px 42px rgba(0,0,0,.62);
+    transform: translateX(-50%);
+    isolation: isolate;
+    z-index: 25;
+  }
+
+  .site-header .primary-nav.is-open {
+    display: flex;
+    animation: sss-nav-enter .22s ease-out both;
+  }
+
+  .site-header .primary-nav a {
+    position: relative;
+    display: flex;
+    min-height: 66px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 0 5px;
+    border-bottom: 1px solid rgba(190,210,180,.13);
+    color: #e3eade;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color .18s ease, padding .18s ease, border-color .18s ease;
+  }
+
+  .site-header .primary-nav a::after {
+    content: "↗";
+    color: rgba(154,230,0,.72);
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0;
+    transition: transform .18s ease, color .18s ease;
+  }
+
+  .site-header .primary-nav a:hover,
+  .site-header .primary-nav a:focus-visible,
+  .site-header .primary-nav a.active {
+    padding-left: 11px;
+    border-bottom-color: rgba(154,230,0,.38);
+    color: var(--green-bright);
+    outline: none;
+  }
+
+  .site-header .primary-nav a:hover::after,
+  .site-header .primary-nav a:focus-visible::after {
+    color: var(--green-bright);
+    transform: translate(3px,-3px);
+  }
+
+  .site-header .primary-nav a:not(.language-switch)::before {
+    content: "0" counter(sss-mobile-nav);
+    counter-increment: sss-mobile-nav;
+    min-width: 25px;
+    color: rgba(154,230,0,.68);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+
+  .site-header .primary-nav {
+    counter-reset: sss-mobile-nav;
+  }
+
+  .site-header .primary-nav .language-switch {
+    display: inline-flex !important;
+    width: fit-content;
+    min-width: 76px;
+    min-height: 40px;
+    align-self: flex-start;
+    justify-content: center;
+    margin-top: 20px;
+    padding: 0 18px;
+    border: 1px solid rgba(154,230,0,.5);
+    border-radius: 4px;
+    background: rgba(118,185,0,.09);
+    color: var(--green-bright) !important;
+    font-size: 11px;
+    letter-spacing: .16em;
+  }
+
+  .site-header .primary-nav .language-switch::before {
+    content: none;
+  }
+
+  .site-header .primary-nav .language-switch::after {
+    content: "→";
+    margin-left: 10px;
+    color: var(--green-bright);
+    font-size: 14px;
+  }
+}
+
+@keyframes sss-nav-enter {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .primary-nav.is-open { animation: none; }
+}
