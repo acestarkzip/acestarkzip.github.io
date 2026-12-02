@@ -42,8 +42,9 @@ jobs:
           import subprocess
           import sys
 
-          ROOTS = (Path("TIL"), Path("Temp"))
-          IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
+          TEXT_ROOTS = (Path("TIL"), Path("Temp"))
+          IMAGE_ROOTS = (Path("TIL"), Path("Temp"), Path("images/articles"))
+          IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
           TEXT_EXTENSIONS = {".md", ".markdown", ".json", ".txt"}
 
           PATTERNS = {
@@ -67,7 +68,7 @@ jobs:
 
           # Inspect textual material first. Only file paths and pattern categories
           # are reported; matched strings are never printed or uploaded.
-          for root in ROOTS:
+          for root in TEXT_ROOTS:
               if not root.is_dir():
                   continue
               for path in root.rglob("*"):
@@ -82,9 +83,9 @@ jobs:
                   if categories:
                       findings[path.as_posix()].update(categories)
 
-          # OCR source screenshots only (PNG/JPEG). Duplicate image blobs are
-          # processed once, then findings are attributed to every duplicate path.
-          for root in ROOTS:
+          # OCR source screenshots and generated public article assets (PNG/JPEG/WebP).
+          # Duplicate image blobs are processed once, then findings are attributed to every duplicate path.
+          for root in IMAGE_ROOTS:
               if not root.is_dir():
                   continue
               for path in root.rglob("*"):
@@ -112,7 +113,7 @@ jobs:
                       findings[image_path].update(categories)
 
           print(f"Text files scanned: {scanned_text}")
-          print(f"Unique source screenshots OCR-scanned: {scanned_images}")
+          print(f"Unique source and public article images OCR-scanned: {scanned_images}")
           print(f"Files with possible personal-data/credential patterns: {len(findings)}")
           if findings:
               print("Review these files manually (matched values are intentionally redacted):")
