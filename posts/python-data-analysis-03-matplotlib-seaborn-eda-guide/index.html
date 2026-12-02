@@ -42,7 +42,7 @@
   
   
   
-<script src="/js/main.js" defer></script>
+
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/python-data-analysis-03-matplotlib-seaborn-eda-guide/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/python-data-analysis-03-matplotlib-seaborn-eda-guide/"},"headline":"Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA","description":"Matplotlib과 Seaborn으로 데이터 분포와 상관관계를 시각화하고, 탐색적 데이터 분석(EDA)으로 인사이트를 도출합니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-10-23","dateModified":"2026-10-23","keywords":["가이드","Python"],"articleSection":"가이드"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA"}]}</script>
   <!-- SSS Robotics optimized, multi-resolution favicon set -->
@@ -287,5 +287,18 @@ df["category"].value_counts().plot(kind="bar")
   <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급 로봇 연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
+<script>
+(() => {
+  const schedule = window.requestAnimationFrame
+    ? window.requestAnimationFrame.bind(window)
+    : (callback) => window.setTimeout(callback, 16);
+  schedule(() => schedule(() => window.setTimeout(() => {
+    const script = document.createElement("script");
+    script.src = "/js/main.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, 140)));
+})();
+</script>
 </body>
 </html>

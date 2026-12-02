@@ -41,7 +41,7 @@
   
   
   
-<script src="/js/main.js" defer></script>
+
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/devlog-notion-github/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/devlog-notion-github/"},"headline":"[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축","description":"Notion에 작성한 기술 문서를 GitHub Pages 블로그로 자동 동기화·배포하는 워크플로우 구축 과정을 공유합니다","image":["https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-01","dateModified":"2026-11-01","keywords":["리서치"],"articleSection":"리서치"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"[DevLog] Notion-to-GitHub 자동 퍼블리싱 파이프라인 구축"}]}</script>
   <!-- SSS Robotics optimized, multi-resolution favicon set -->
@@ -102,7 +102,7 @@
 <li><a href="#notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" rel="noopener noreferrer">블로그 개선 작업 : 새로운 동기화 과정</a></li>
 </ul>
 <h2 id="notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" style="scroll-margin-top:112px">블로그 개선 작업 : 새로운 동기화 과정</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1340" height="1164" srcset="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp 1340w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1340" height="1164" srcset="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp 1340w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
 <div class="notion-spacer" style="height:1.5rem"></div>
       </article>
@@ -119,5 +119,18 @@
   <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급 로봇 연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
+<script>
+(() => {
+  const schedule = window.requestAnimationFrame
+    ? window.requestAnimationFrame.bind(window)
+    : (callback) => window.setTimeout(callback, 16);
+  schedule(() => schedule(() => window.setTimeout(() => {
+    const script = document.createElement("script");
+    script.src = "/js/main.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, 140)));
+})();
+</script>
 </body>
 </html>
