@@ -126,7 +126,7 @@ jobs:
               "## Public archive privacy audit",
               "",
               f"- Text files scanned: **{scanned_text}**",
-              f"- Unique PNG/JPEG screenshots OCR-scanned: **{scanned_images}**",
+              f"- Unique PNG/JPEG/WebP source and public images OCR-scanned: **{scanned_images}**",
               f"- Files with possible matches: **{len(findings)}**",
               "",
               "Matched values are not printed or uploaded. OCR and regular expressions can miss sensitive information and can produce false positives.",
