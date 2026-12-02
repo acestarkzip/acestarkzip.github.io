@@ -227,7 +227,7 @@
     launcher.setAttribute("aria-label", "SSS Robotics 문의 도우미 열기");
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "sss-assistant-panel");
-    launcher.innerHTML = '<span class="sss-assistant-launcher-halo" aria-hidden="true"></span><img src="/images/sss-robotics-logo.png" alt="" class="sss-assistant-launcher-logo"><span class="sss-assistant-launcher-dot" aria-hidden="true"></span>';
+    launcher.innerHTML = '<span class="sss-assistant-launcher-halo" aria-hidden="true"></span><img src="/images/optimized/sss-robotics-logo-96.webp" alt="" class="sss-assistant-launcher-logo"><span class="sss-assistant-launcher-dot" aria-hidden="true"></span>';
 
     const launcherLabel = createElement("span", "sss-assistant-launcher-label is-hidden", "궁금한 점이 있나요?");
     launcherLabel.setAttribute("aria-hidden", "true");
@@ -238,7 +238,7 @@
     panel.hidden = true;
     panel.innerHTML = `
       <header class="sss-assistant-header">
-        <div class="sss-assistant-brand-mark"><img src="/images/sss-robotics-logo.png" alt=""></div>
+        <div class="sss-assistant-brand-mark"><img src="/images/optimized/sss-robotics-logo-96.webp" alt=""></div>
         <div class="sss-assistant-header-copy">
           <div class="sss-assistant-brand-title">SSS ROBOTICS <span>ASSISTANT</span></div>
           <div class="sss-assistant-status"><i aria-hidden="true"></i><span>ROBOTICS KNOWLEDGE DESK</span></div>
@@ -573,7 +573,7 @@
       if (who === "bot") {
         const avatar = createElement("div", "sss-assistant-mini-logo");
         const image = document.createElement("img");
-        image.src = "/images/sss-robotics-logo.png";
+        image.src = "/images/optimized/sss-robotics-logo-96.webp";
         image.alt = "";
         avatar.appendChild(image);
         row.appendChild(avatar);
