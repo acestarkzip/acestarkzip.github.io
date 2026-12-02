@@ -3421,3 +3421,100 @@ button, input { font: inherit; }
     font-size: 18px;
   }
 }
+
+
+/* SSS Robotics domain visual system v3 · immersive 3D glass artwork */
+.domain-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 116px;
+  margin: 11px 0 9px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(135,188,111,.16);
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at 52% 47%, rgba(96,178,79,.15), transparent 54%),
+    radial-gradient(ellipse at 90% 0%, rgba(52,163,139,.08), transparent 46%),
+    linear-gradient(145deg, rgba(20,37,25,.9), rgba(7,14,10,.96));
+  box-shadow: inset 0 1px 0 rgba(230,255,215,.035), 0 8px 24px rgba(0,0,0,.18);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.domain-art::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  opacity: .55;
+  background-image:
+    linear-gradient(rgba(132,183,112,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(132,183,112,.07) 1px, transparent 1px);
+  background-size: 19px 19px;
+  mask-image: radial-gradient(ellipse at center, #000 10%, transparent 84%);
+}
+.domain-art::after {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  content: "";
+  background: #c5ff80;
+  box-shadow: 0 0 12px 3px rgba(164,255,91,.35);
+}
+.domain-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,.28));
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), filter .35s ease;
+}
+.focus-card:hover .domain-art,
+.en-domain-card:hover .domain-art {
+  border-color: rgba(165,236,106,.43);
+  box-shadow: inset 0 1px 0 rgba(230,255,215,.07), 0 10px 30px rgba(30,100,42,.14);
+}
+.focus-card:hover .domain-art svg,
+.en-domain-card:hover .domain-art svg {
+  transform: scale(1.035) translateY(-1px);
+  filter: drop-shadow(0 8px 15px rgba(114,222,91,.13));
+}
+.focus-card {
+  min-height: 286px;
+  padding: 18px 18px 47px;
+}
+.focus-card .domain-art {
+  height: 112px;
+  margin: 10px 0 8px;
+}
+.focus-card h2 {
+  min-height: 0;
+  margin: 7px 0 6px;
+  line-height: 1.14;
+}
+.focus-card p { font-size: 10.5px; line-height: 1.62; }
+.focus-card-foot {
+  right: 18px;
+  bottom: 14px;
+  left: 18px;
+  padding-top: 8px;
+}
+.en-domain-card { padding: 15px 15px 16px; min-height: 0; }
+.en-domain-card .domain-art { height: 106px; margin: 9px 0 8px; }
+.en-domain-card h3 { margin: 7px 0 6px; font-size: 19px; }
+.en-domain-card p { font-size: 11px; line-height: 1.62; }
+@media (max-width: 1050px) {
+  .focus-card { min-height: 274px; }
+}
+@media (max-width: 680px) {
+  .focus-card { min-height: 0; padding: 15px 16px 44px; }
+  .focus-card .domain-art { height: 108px; margin: 7px 0 7px; }
+  .focus-card h2 { min-height: 0; margin-top: 6px; margin-bottom: 5px; }
+  .en-domain-card { padding: 13px 14px 14px; }
+  .en-domain-card .domain-art { height: 102px; }
+}
