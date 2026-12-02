@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09">
 <title>Isaac Sim #04 | Carter URDF Import & Simulation | SSS Robotics</title>
 <meta name="description" content="Import the Carter mobile robot from URDF, configure its articulation and differential controller, and add RGB camera and LiDAR sensors in Isaac Sim.">
@@ -14,13 +16,13 @@
 <meta property="og:title" content="Isaac Sim #04 | Carter URDF Import & Simulation | SSS Robotics">
 <meta property="og:description" content="Import the Carter mobile robot from URDF, configure its articulation and differential controller, and add RGB camera and LiDAR sensors in Isaac Sim.">
 <meta property="og:url" content="https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/">
-<meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-26_Isaac_Sim_%2304_URDF_%EA%B8%B0%EB%B0%98_%EB%AA%A8%EB%B0%94%EC%9D%BC_%EB%A1%9C%EB%B4%87%28Carter%29_%EC%9E%84%ED%8F%AC%ED%8A%B8%EC%99%80_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98_assets/01_Isaac-Sim-04-URDF-%EA%B8%B0%EB%B0%98-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EB%A1%9C%EB%B4%87Car.png">
+<meta property="og:image" content="https://www.sssrobotics.com/images/articles/isaac-sim-04-urdf-carter-simulation-guide/image-01-9002a00ee54c.webp">
 <meta property="og:image:alt" content="Carter mobile robot imported into Isaac Sim">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Isaac Sim #04 | Carter URDF Import & Simulation | SSS Robotics">
 <meta name="twitter:description" content="Import the Carter mobile robot from URDF, configure its articulation and differential controller, and add RGB camera and LiDAR sensors in Isaac Sim.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-26_Isaac_Sim_%2304_URDF_%EA%B8%B0%EB%B0%98_%EB%AA%A8%EB%B0%94%EC%9D%BC_%EB%A1%9C%EB%B4%87%28Carter%29_%EC%9E%84%ED%8F%AC%ED%8A%B8%EC%99%80_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98_assets/01_Isaac-Sim-04-URDF-%EA%B8%B0%EB%B0%98-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EB%A1%9C%EB%B4%87Car.png">
+<meta name="twitter:image" content="https://www.sssrobotics.com/images/articles/isaac-sim-04-urdf-carter-simulation-guide/image-01-9002a00ee54c.webp">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -33,7 +35,7 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="../../../css/style.css?v=20261202-performance-v1" as="style">
 <link rel="stylesheet" href="../../../css/style.css?v=20261202-performance-v1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/"},"headline":"Isaac Sim #04 | Importing and Simulating the Carter Mobile Robot with URDF","description":"Import the Carter mobile robot from URDF, configure its articulation and differential controller, and add RGB camera and LiDAR sensors in Isaac Sim.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-26_Isaac_Sim_%2304_URDF_%EA%B8%B0%EB%B0%98_%EB%AA%A8%EB%B0%94%EC%9D%BC_%EB%A1%9C%EB%B4%87%28Carter%29_%EC%9E%84%ED%8F%AC%ED%8A%B8%EC%99%80_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98_assets/01_Isaac-Sim-04-URDF-%EA%B8%B0%EB%B0%98-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EB%A1%9C%EB%B4%87Car.png"],"datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/"},"headline":"Isaac Sim #04 | Importing and Simulating the Carter Mobile Robot with URDF","description":"Import the Carter mobile robot from URDF, configure its articulation and differential controller, and add RGB camera and LiDAR sensors in Isaac Sim.","image":["https://www.sssrobotics.com/images/articles/isaac-sim-04-urdf-carter-simulation-guide/image-01-9002a00ee54c.webp"],"datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Library","item":"https://www.sssrobotics.com/en/articles/"},{"@type":"ListItem","position":3,"name":"Isaac Sim #04 | Importing and Simulating the Carter Mobile Robot with URDF"}]}</script>
 <script src="/js/main.js" defer></script>
 </head>
@@ -69,7 +71,7 @@
       
 <h2>Overview</h2>
 <p>This exercise uses the URDF Importer to bring NVIDIA's Carter mobile robot into Isaac Sim. It then checks the imported articulation, prepares a simulation floor, configures differential-drive control, and adds an RGB camera and a 2D LiDAR.</p>
-<figure class="en-article-figure"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-26_Isaac_Sim_%2304_URDF_%EA%B8%B0%EB%B0%98_%EB%AA%A8%EB%B0%94%EC%9D%BC_%EB%A1%9C%EB%B4%87%28Carter%29_%EC%9E%84%ED%8F%AC%ED%8A%B8%EC%99%80_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98_assets/01_Isaac-Sim-04-URDF-%EA%B8%B0%EB%B0%98-%EB%AA%A8%EB%B0%94%EC%9D%BC-%EB%A1%9C%EB%B4%87Car.png" alt="Carter mobile robot in Isaac Sim" loading="lazy"><figcaption>Carter robot model used in the URDF import exercise</figcaption></figure>
+<figure class="en-article-figure"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-04-urdf-carter-simulation-guide/image-01-9002a00ee54c.webp" alt="Carter mobile robot in Isaac Sim" width="631" height="203" loading="eager" decoding="async" fetchpriority="high"><figcaption>Carter robot model used in the URDF import exercise</figcaption></figure>
 <h2>1. Understand the URDF robot structure</h2>
 <p>URDF (Unified Robot Description Format) is an XML-based robot description file that represents a robot's physical structure and components. Its main elements include:</p>
 <ul><li><strong>Link:</strong> an individual rigid component of the robot.</li><li><strong>Joint:</strong> a connection that defines the relationship between links.</li><li><strong>Visual:</strong> geometry used to represent the robot's appearance.</li><li><strong>Collision:</strong> geometry used for collision calculations.</li><li><strong>Inertial:</strong> mass and inertia properties.</li></ul>
