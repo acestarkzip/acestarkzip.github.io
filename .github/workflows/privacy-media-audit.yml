@@ -97,7 +97,7 @@ jobs:
                   # The full-size WebP is checked. Responsive -480/-768/-960/-1440
                   # variants are generated from that exact image and are redundant
                   # for OCR review, so skip them to keep the audit efficient.
-                  if root == Path("images/articles") and re.search(r"-\\d{3,4}\\.webp$", path.name, re.I):
+                  if root == Path("images/articles") and re.search(r"-\d{3,4}\.webp$", path.name, re.I):
                       continue
                   try:
                       digest = sha256(path.read_bytes()).hexdigest()
