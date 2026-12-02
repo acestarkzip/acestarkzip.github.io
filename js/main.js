@@ -11,7 +11,7 @@
   const CACHE_DURATION = 30 * 1000;
   const MAX_HOME_POSTS = 5;
   const IS_ARCHIVE_PAGE = document.body.classList.contains("archive-page");
-  const CACHE_KEY = `acestarkzip-blog-posts-v10-home-limit-5-${IS_ARCHIVE_PAGE ? "archive" : "home"}`;
+  const CACHE_KEY = `acestarkzip-blog-posts-v11-readable-seo-slugs-${IS_ARCHIVE_PAGE ? "archive" : "home"}`;
 
   const list = document.getElementById("post-list");
   const count = document.getElementById("post-count");
@@ -92,7 +92,7 @@
     if (value.includes("machine learning") || value.includes("ensemble") || value.includes("boosting")) return "MACHINE LEARNING";
     if (value.includes("github") || value.includes("git")) return "DEVELOPMENT";
     if (value.includes("linux") || value.includes("server") || value.includes("infra")) return "INFRASTRUCTURE";
-    return "LEARNING NOTE";
+    return "TECHNICAL NOTE";
   }
 
   function toPost(item) {
@@ -229,10 +229,13 @@
   function createPostElement(post) {
     const link = document.createElement("a");
     link.className = "post-item";
-    link.href = post.notionPageId
-      ? `./posts/${post.notionPageId.replace(/-/g, "").toLowerCase()}/`
-      : `./post.html?file=${encodeURIComponent(post.path)}`;
-    link.setAttribute("aria-label", `${post.title}, ${formatDate(post.date)}${post.memo ? `, 간단메모: ${post.memo}` : ""} 게시글 읽기`);
+    const hasReadableSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.seoSlug || "");
+    link.href = hasReadableSlug
+      ? `./posts/${post.seoSlug}/`
+      : post.notionPageId
+        ? `./posts/${post.notionPageId.replace(/-/g, "").toLowerCase()}/`
+        : `./post.html?file=${encodeURIComponent(post.path)}`;
+    link.setAttribute("aria-label", `${post.title}, ${formatDate(post.date)}${post.memo ? `, 요약: ${post.memo}` : ""} 게시글 읽기`);
 
     const number = document.createElement("span");
     number.className = "post-number";
@@ -281,7 +284,7 @@
     if (posts.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "아직 공개할 학습 기록이 없습니다. 새로운 TIL이 올라오면 여기에 표시됩니다.";
+      empty.textContent = "현재 공개된 기술 문서가 없습니다. 새 기술 문서가 등록되면 이곳에 표시됩니다.";
       list.append(empty);
       list.setAttribute("aria-busy", "false");
       return;
@@ -339,7 +342,7 @@
     repoLink.href = `https://github.com/${REPOSITORY.owner}/${REPOSITORY.name}/tree/${REPOSITORY.branch}/${REPOSITORY.directory}`;
     repoLink.target = "_blank";
     repoLink.rel = "noopener noreferrer";
-    repoLink.textContent = "GITHUB에서 TIL 보기 ↗";
+    repoLink.textContent = "GITHUB 기술 저장소 보기 ↗";
     error.append(title, detail, repoLink);
     list.append(error);
     list.setAttribute("aria-busy", "false");
@@ -359,7 +362,8 @@
       memo: String(item.memo || "").trim(),
       tags: Array.isArray(item.tags) ? item.tags.map((tag) => ({ name: String(tag && tag.name || "").trim(), color: String(tag && tag.color || "default") })).filter((tag) => tag.name) : [],
       category: getCategory(title),
-      notionPageId: String(item.notion_page_id || "")
+      notionPageId: String(item.notion_page_id || ""),
+      seoSlug: String(item.seo_slug || "")
     };
   }
 
