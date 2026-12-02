@@ -8,6 +8,19 @@
   };
 
   const params = new URLSearchParams(window.location.search);
+
+  // Parse untrusted Markdown into an inert document. Sanitize the serialized
+  // fragment before it is ever inserted into the live page.
+  function parseHtmlFragment(markup) {
+    return new DOMParser().parseFromString(String(markup || ""), "text/html").body;
+  }
+
+  function sanitizeMarkdownHtml(markup) {
+    return window.DOMPurify.sanitize(String(markup || ""), {
+      USE_PROFILES: { html: true },
+      ADD_ATTR: ["target", "rel", "id"]
+    });
+  }
   const filePath = params.get("file");
   const titleElement = document.getElementById("article-title");
   const dateElement = document.getElementById("article-date");
@@ -212,8 +225,7 @@
   // Some static exporters/sanitizers strip the `name` attribute, which leaves
   // TOC links pointing at IDs that no longer exist.
   function promoteNotionHeadingAnchors(markdownHtml) {
-    const wrapper = document.createElement("div");
-    wrapper.innerHTML = markdownHtml;
+    const wrapper = parseHtmlFragment(markdownHtml);
 
     wrapper.querySelectorAll('a[name^="notion-heading-"]').forEach((anchor) => {
       const anchorId = anchor.getAttribute("name") || "";
@@ -350,39 +362,57 @@
   }
 
   function resolveMarkdownLinks(markdownHtml, markdownPath) {
-    const wrapper = document.createElement("div");
-    wrapper.innerHTML = markdownHtml;
+    const wrapper = parseHtmlFragment(markdownHtml);
     const siteRoot = new URL("./", window.location.href);
     const markdownUrl = new URL(markdownPath.split("/").map(encodeURIComponent).join("/"), siteRoot);
 
     wrapper.querySelectorAll("img[src], a[href]").forEach((element) => {
       const attribute = element.tagName === "IMG" ? "src" : "href";
       const original = element.getAttribute(attribute);
-      if (!original || /^(?:https?:|mailto:|tel:|data:|blob:|#|\/\/)/i.test(original)) {
-        if (element.tagName === "A" && /^https?:\/\//i.test(original || "")) {
+      if (!original) return;
+
+      // Keep only explicitly supported external schemes. Dangerous or
+      // unnecessary schemes (javascript:, data:, blob:, file:, etc.) are removed.
+      if (/^(?:https?:|mailto:|tel:|#)/i.test(original)) {
+        if (element.tagName === "A" && /^https?:\/\//i.test(original)) {
           element.target = "_blank";
           element.rel = "noopener noreferrer";
         }
         return;
       }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(original) || original.startsWith("//")) {
+        element.removeAttribute(attribute);
+        return;
+      }
 
       try {
         const resolved = new URL(original, markdownUrl);
-        if (element.tagName === "A" && resolved.pathname.toLowerCase().endsWith(".md")) {
-          const relativePath = decodeURIComponent(resolved.pathname.replace(siteRoot.pathname, "").replace(/^\//, ""));
+        const isLocalMarkdownLink =
+          element.tagName === "A" &&
+          resolved.origin === window.location.origin &&
+          resolved.pathname.toLowerCase().endsWith(".md");
+
+        if (isLocalMarkdownLink) {
+          const relativePath = decodeURIComponent(
+            resolved.pathname.replace(siteRoot.pathname, "").replace(/^\//, "")
+          );
           element.href = `./post.html?file=${encodeURIComponent(relativePath)}`;
         } else {
           element.setAttribute(attribute, resolved.href);
-          if (element.tagName === "A") {
+          if (element.tagName === "A" && resolved.origin !== window.location.origin) {
             element.target = "_blank";
             element.rel = "noopener noreferrer";
           }
         }
       } catch (error) {
+        element.removeAttribute(attribute);
         console.warn("Could not resolve Markdown URL:", original, error);
       }
     });
-    return wrapper;
+
+    // URL normalization above changes DOM attributes. Re-sanitize after those
+    // changes so no later transformation can reintroduce an unsafe URL.
+    return parseHtmlFragment(sanitizeMarkdownHtml(wrapper.innerHTML));
   }
 
   // Static article pages are generated at /posts/<notion-page-id>/ and
@@ -444,13 +474,9 @@
       // Convert legacy Notion anchors before sanitization so the sanitizer
       // cannot discard the only copy of each TOC target.
       const anchoredHtml = promoteNotionHeadingAnchors(parsed);
-      const normalizedHtml = document.createElement("div");
-      normalizedHtml.innerHTML = anchoredHtml;
+      const normalizedHtml = parseHtmlFragment(anchoredHtml);
       normalizeTableOfContents(normalizedHtml);
-      const safeHtml = window.DOMPurify.sanitize(normalizedHtml.innerHTML, {
-        USE_PROFILES: { html: true },
-        ADD_ATTR: ["target", "rel", "id"]
-      });
+      const safeHtml = sanitizeMarkdownHtml(normalizedHtml.innerHTML);
       const content = resolveMarkdownLinks(safeHtml, filePath);
 
       // Use the first Markdown H1 as the visible page title when one exists.

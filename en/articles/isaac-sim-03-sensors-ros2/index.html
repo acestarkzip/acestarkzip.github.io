@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09">
 <title>Isaac Sim #03 | Sensors & ROS 2 Integration | SSS Robotics</title>
 <meta name="description" content="Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.">
@@ -14,13 +16,13 @@
 <meta property="og:title" content="Isaac Sim #03 | Sensors & ROS 2 Integration | SSS Robotics">
 <meta property="og:description" content="Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.">
 <meta property="og:url" content="https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/">
-<meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png">
+<meta property="og:image" content="https://www.sssrobotics.com/images/articles/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/image-01-9002a00ee54c.webp">
 <meta property="og:image:alt" content="Isaac Sim robot sensor setup with camera and LiDAR">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Isaac Sim #03 | Sensors & ROS 2 Integration | SSS Robotics">
 <meta name="twitter:description" content="Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png">
+<meta name="twitter:image" content="https://www.sssrobotics.com/images/articles/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/image-01-9002a00ee54c.webp">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -33,7 +35,7 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="../../../css/style.css?v=20261202-performance-v1" as="style">
 <link rel="stylesheet" href="../../../css/style.css?v=20261202-performance-v1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/"},"headline":"Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration","description":"Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png"],"datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/"},"headline":"Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration","description":"Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.","image":["https://www.sssrobotics.com/images/articles/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/image-01-9002a00ee54c.webp"],"datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Library","item":"https://www.sssrobotics.com/en/articles/"},{"@type":"ListItem","position":3,"name":"Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration"}]}</script>
 <script src="/js/main.js" defer></script>
 </head>
@@ -69,7 +71,7 @@
       
 <h2>Overview</h2>
 <p>This exercise extends a mobile robot with perception sensors and connects the simulated sensor outputs to ROS 2. The workflow covers the sensor mount, an RGB camera, a rotating 2D PhysX LiDAR, ROS 2 message publishing through OmniGraph, and visualization in RViz2.</p>
-<figure class="en-article-figure"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png" alt="Isaac Sim sensor integration exercise" loading="lazy"><figcaption>Sensor mounting and integration workflow in Isaac Sim</figcaption></figure>
+<figure class="en-article-figure"><img src="https://www.sssrobotics.com/images/articles/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/image-01-9002a00ee54c.webp" alt="Isaac Sim sensor integration exercise" width="631" height="203" loading="eager" decoding="async" fetchpriority="high"><figcaption>Sensor mounting and integration workflow in Isaac Sim</figcaption></figure>
 <h2>1. Build a sensor mount</h2>
 <p>Create an Xform named <code>Front_Sensor</code> near the front of the SimpleRobot. Use a Fixed Joint to attach the sensor assembly to the robot body, then create a <code>Sensor_Mount</code> beneath it. The mount keeps the camera and other sensors at a consistent position and orientation as the robot moves.</p>
 <ul><li><strong>Front_Sensor:</strong> a parent container for the sensor assembly.</li><li><strong>Fixed Joint:</strong> secures the sensor structure to the robot body.</li><li><strong>Sensor_Mount:</strong> the structure on which the camera and sensors are installed.</li></ul>
