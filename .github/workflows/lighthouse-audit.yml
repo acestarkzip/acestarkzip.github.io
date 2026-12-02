@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   audit:
-    name: \${{ matrix.name }}
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -64,9 +64,9 @@ jobs:
       - name: Run Lighthouse measurement
         shell: bash
         env:
-          TARGET_URL: \${{ matrix.url }}
-          FORM_FACTOR: \${{ matrix.mode }}
-          REPORT_NAME: \${{ matrix.name }}
+          TARGET_URL: ${{ matrix.url }}
+          FORM_FACTOR: ${{ matrix.mode }}
+          REPORT_NAME: ${{ matrix.name }}
         run: |
           set -euo pipefail
           mkdir -p lighthouse-reports
@@ -132,7 +132,7 @@ jobs:
       - name: Upload Lighthouse HTML and JSON reports
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-\${{ matrix.name }}
+          name: lighthouse-${{ matrix.name }}
           path: lighthouse-reports/
           if-no-files-found: error
           retention-days: 30
