@@ -5,10 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b09">
   <!-- SSS Robotics official favicon -->
-  <link rel="shortcut icon" href="https://www.sssrobotics.com/favicon.ico">
-  <link rel="icon" type="image/png" href="https://www.sssrobotics.com/favicon.png">
-  <link rel="apple-touch-icon" href="https://www.sssrobotics.com/favicon.png">
-<meta name="description" content="NVIDIA Isaac Sim·OpenUSD·ROS 2 기반 로봇 시뮬레이션과 Physical AI를 연구·구현합니다.">
+  <meta name="description" content="NVIDIA Isaac Sim·OpenUSD·ROS 2 기반 로봇 시뮬레이션과 Physical AI를 연구·구현합니다.">
   <link rel="canonical" href="https://www.sssrobotics.com/">
   <link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/">
   <link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/">
@@ -84,12 +81,18 @@
 
   </script>
   <title>SSS Robotics | S급 로봇 연구소</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="./css/style.css?v=20261201-hero-alignment-v8">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<link rel="preload" href="./css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="./css/style.css?v=20261202-performance-v1">
   <script src="./js/main.js" defer></script>
 </head>
 <body>
@@ -99,7 +102,7 @@
   <header class="site-header">
     <div class="header-inner shell">
       <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
-        <img class="brand-logo" src="./images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo.webp" alt="S급 로봇 연구소 로고" width="90" height="90">
         <span class="brand-copy">
           <span class="brand-name">S급 로봇 연구소</span>
           <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
@@ -164,8 +167,10 @@
             <a class="social-banner-link" href="https://www.youtube.com/@sssrobotics"
                target="_blank" rel="noopener noreferrer"
                aria-label="YouTube: SSS Robotics의 로봇 시뮬레이션 및 Physical AI 기술 영상">
-              <img src="./images/sssrobotics_youtube_banner_trimmed.png"
-                   alt="SSS Robotics 공식 YouTube 채널 배너" width="2032" height="420" loading="lazy" decoding="async">
+              <img src="/images/optimized/sssrobotics_youtube_banner-640.webp"
+                   srcset="/images/optimized/sssrobotics_youtube_banner-640.webp 640w, /images/optimized/sssrobotics_youtube_banner-1280.webp 1280w"
+                   sizes="(max-width: 900px) calc(100vw - 40px), 660px"
+                   alt="SSS Robotics 공식 YouTube 채널 배너" width="1280" height="264" loading="lazy" decoding="async">
               <span class="social-banner-caption">
                 <strong>YOUTUBE</strong>
                 <span>로봇 시뮬레이션 · Physical AI 기술 영상</span>
@@ -174,8 +179,10 @@
             <a class="social-banner-link" href="https://github.com/acestarkzip"
                target="_blank" rel="noopener noreferrer"
                aria-label="GitHub: SSS Robotics의 프로젝트 소스 코드와 기술 구현 기록">
-              <img src="./images/sssrobotics_github_banner_trimmed.png"
-                   alt="SSS Robotics 공식 GitHub 프로필 배너" width="2032" height="420" loading="lazy" decoding="async">
+              <img src="/images/optimized/sssrobotics_github_banner-640.webp"
+                   srcset="/images/optimized/sssrobotics_github_banner-640.webp 640w, /images/optimized/sssrobotics_github_banner-1280.webp 1280w"
+                   sizes="(max-width: 900px) calc(100vw - 40px), 660px"
+                   alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="264" loading="lazy" decoding="async">
               <span class="social-banner-caption">
                 <strong>GITHUB</strong>
                 <span>프로젝트 소스 코드 · 기술 구현 기록</span>
@@ -437,7 +444,7 @@
     <div class="footer-main">
       <div class="footer-brand-block">
         <a class="brand footer-brand" href="/" aria-label="S급 로봇 연구소 홈">
-          <img class="footer-logo" src="./images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="42" height="42">
+          <img class="footer-logo" src="/images/optimized/sss-robotics-logo.webp" alt="S급 로봇 연구소 로고" width="42" height="42">
           <span class="footer-brand-copy">
             <span class="brand-name">S급 로봇 연구소</span>
             <span class="footer-caption">로봇과 인간이 공존할 미래를 준비합니다.</span>

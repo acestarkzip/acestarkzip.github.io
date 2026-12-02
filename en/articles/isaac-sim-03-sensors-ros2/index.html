@@ -21,12 +21,18 @@
 <meta name="twitter:title" content="Isaac Sim #03 | Sensors & ROS 2 Integration | SSS Robotics">
 <meta name="twitter:description" content="Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../../../css/style.css?v=20261201-en-release-v2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<link rel="preload" href="../../../css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="../../../css/style.css?v=20261202-performance-v1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/"},"headline":"Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration","description":"Configure RGB cameras and PhysX LiDAR in Isaac Sim, publish sensor data through the ROS 2 Bridge, and inspect it in RViz2.","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-25_Isaac_Sim_%2303_%EC%B9%B4%EB%A9%94%EB%9D%BC%C2%B7LiDAR_%EC%84%BC%EC%84%9C_%EA%B5%AC%EC%84%B1%EA%B3%BC_ROS_2_%EC%8B%A4%EC%8B%9C%EA%B0%84_%EC%97%B0%EB%8F%99_assets/01_Isaac-Sim-03-%EC%B9%B4%EB%A9%94%EB%9D%BCLiDAR-%EC%84%BC%EC%84%9C-%EA%B5%AC%EC%84%B1%EA%B3%BC-R.png"],"datePublished":"2026-12-01","dateModified":"2026-12-01","inLanguage":"en","author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Library","item":"https://www.sssrobotics.com/en/articles/"},{"@type":"ListItem","position":3,"name":"Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration"}]}</script>
 <script src="/js/main.js" defer></script>
@@ -36,7 +42,7 @@
 
 <header class="site-header"><div class="header-inner shell">
   <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home">
-    <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="SSS Robotics logo" width="90" height="90">
+    <img class="brand-logo" src="/images/optimized/sss-robotics-logo.webp" alt="SSS Robotics logo" width="90" height="90">
     <span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span>
   </a>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
