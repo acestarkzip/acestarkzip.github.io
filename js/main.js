@@ -29,6 +29,8 @@
   let loadedTotalCount = 0;
   let postsReady = false;
   let currentSort = "newest";
+  let homeArchiveActivated = IS_ARCHIVE_PAGE;
+  let homeArchiveObserver = null;
 
   if (year) year.textContent = String(new Date().getFullYear());
 
@@ -180,6 +182,19 @@
     return Array.from(tags.values()).sort((a, b) => a.name.localeCompare(b.name, "ko"));
   }
 
+  function activateHomeArchive() {
+    if (homeArchiveActivated || IS_ARCHIVE_PAGE) return;
+    homeArchiveActivated = true;
+    if (homeArchiveObserver) {
+      homeArchiveObserver.disconnect();
+      homeArchiveObserver = null;
+    }
+    if (postsReady) {
+      renderTagFilters();
+      renderSortedPosts();
+    }
+  }
+
   function renderTagFilters() {
     if (!tagFilterList) return;
     tagFilterList.replaceChildren();
@@ -318,8 +333,16 @@
     renderSortedPosts();
   }
 
-  if (searchInput) searchInput.addEventListener("input", () => { searchQuery = searchInput.value || ""; renderSortedPosts(); });
+  if (searchInput) {
+    searchInput.addEventListener("focus", activateHomeArchive, { once: true });
+    searchInput.addEventListener("input", () => {
+      activateHomeArchive();
+      searchQuery = searchInput.value || "";
+      renderSortedPosts();
+    });
+  }
   if (tagReset) tagReset.addEventListener("click", () => {
+    activateHomeArchive();
     selectedTags.clear(); searchQuery = ""; if (searchInput) searchInput.value = "";
     renderTagFilters(); renderSortedPosts();
   });
@@ -328,6 +351,18 @@
   sortButtons.forEach((button) => {
     button.addEventListener("click", () => setSortOrder(button.dataset.sort));
   });
+
+  if (!IS_ARCHIVE_PAGE && tagFilterList) {
+    const blogSection = document.getElementById("blog");
+    if ("IntersectionObserver" in window && blogSection) {
+      homeArchiveObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) activateHomeArchive();
+      }, { rootMargin: "480px 0px" });
+      homeArchiveObserver.observe(blogSection);
+    } else {
+      window.setTimeout(activateHomeArchive, 2600);
+    }
+  }
 
   function showError(message) {
     // Keep the build-time homepage links visible when the client-side index request fails.
@@ -443,8 +478,10 @@
         loadedPosts = cached.posts;
         loadedTotalCount = Number.isFinite(cached.totalCount) ? cached.totalCount : cached.posts.length;
         postsReady = true;
-        renderTagFilters();
-        renderSortedPosts();
+        if (IS_ARCHIVE_PAGE || homeArchiveActivated) {
+          renderTagFilters();
+          renderSortedPosts();
+        }
         return;
       }
     } catch (_) {
@@ -459,7 +496,7 @@
       loadedPosts = result.posts;
       loadedTotalCount = result.totalCount;
       postsReady = true;
-      renderTagFilters();
+      if (IS_ARCHIVE_PAGE || homeArchiveActivated) renderTagFilters();
 
       try {
         sessionStorage.setItem(
@@ -469,7 +506,7 @@
       } catch (_) {
         // Storage may be disabled; the page still works without caching.
       }
-      renderSortedPosts();
+      if (IS_ARCHIVE_PAGE || homeArchiveActivated) renderSortedPosts();
     } catch (error) {
       console.error("Blog post loading failed:", error);
       showError(error instanceof Error ? error.message : "네트워크 연결을 확인해 주세요.");
