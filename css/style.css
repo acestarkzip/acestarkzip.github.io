@@ -3229,3 +3229,17 @@ button, input { font: inherit; }
     margin: 0;
   }
 }
+
+/* ARCHIVE MOBILE PERFORMANCE
+   Keep the server-rendered article list while allowing offscreen rows to skip
+   layout and paint until they approach the viewport. Intrinsic sizing preserves
+   the existing scroll geometry while those rows are skipped. */
+.archive-blog-section .post-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100px;
+}
+@media (max-width: 680px) {
+  .archive-blog-section .post-item {
+    contain-intrinsic-size: auto 108px;
+  }
+}
