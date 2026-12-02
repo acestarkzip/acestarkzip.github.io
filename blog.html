@@ -169,7 +169,32 @@
       <span>© <span id="current-year">2026</span> S급 로봇 연구소</span>
     </div>
   </footer>
-  <script src="/js/sss-assistant-config.js?v=20261129-v1" defer></script>
-  <script src="/js/sss-assistant.js?v=20261201-seo-v24" defer></script>
+  <script>
+  (() => {
+    "use strict";
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (callback) => window.setTimeout(callback, 16);
+    const loadAssistant = () => {
+      const config = document.createElement("script");
+      config.src = "/js/sss-assistant-config.js?v=20261129-v1";
+      config.async = true;
+      config.addEventListener("load", () => {
+        const assistant = document.createElement("script");
+        assistant.src = "/js/sss-assistant.js?v=20261201-seo-v24";
+        assistant.async = true;
+        document.body.appendChild(assistant);
+      }, { once: true });
+      document.body.appendChild(config);
+    };
+    raf(() => raf(() => window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(loadAssistant, { timeout: 2200 });
+      } else {
+        loadAssistant();
+      }
+    }, 3600)));
+  })();
+  </script>
 </body>
 </html>
