@@ -1,0 +1,141 @@
+name: Public archive privacy audit
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "17 11 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-archive-privacy-audit
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan Markdown and source screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      - name: Install OCR engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends tesseract-ocr tesseract-ocr-kor
+
+      - name: Scan source text and screenshots without exposing matched values
+        shell: bash
+        run: |
+          python - <<'PY'
+          from collections import defaultdict
+          from hashlib import sha256
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          ROOTS = (Path("TIL"), Path("Temp"))
+          IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg"}
+          TEXT_EXTENSIONS = {".md", ".markdown", ".json", ".txt"}
+
+          PATTERNS = {
+              "email-like": re.compile(r"\\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]+\\.[A-Z]{2,63}\\b", re.I),
+              "phone-like": re.compile(r"\\b(?:\\+82[- ]?)?(?:0?1[016789]|02|0[3-6][1-5])[- ]?\\d{3,4}[- ]?\\d{4}\\b"),
+              "resident-id-like": re.compile(r"\\b\\d{6}[- ]?[1-4]\\d{6}\\b"),
+              "OpenAI-key-like": re.compile(r"\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b"),
+              "GitHub-token-like": re.compile(r"\\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b"),
+              "Notion-token-like": re.compile(r"\\bntn_[A-Za-z0-9]{20,}\\b"),
+              "AWS-key-like": re.compile(r"\\bAKIA[0-9A-Z]{16}\\b"),
+              "Google-key-like": re.compile(r"\\bAIza[0-9A-Za-z_-]{30,}\\b"),
+          }
+
+          findings = defaultdict(set)
+          scanned_text = 0
+          scanned_images = 0
+          image_hashes = {}
+
+          def detect(text):
+              return {label for label, pattern in PATTERNS.items() if pattern.search(text or "")}
+
+          # Inspect textual material first. Only file paths and pattern categories
+          # are reported; matched strings are never printed or uploaded.
+          for root in ROOTS:
+              if not root.is_dir():
+                  continue
+              for path in root.rglob("*"):
+                  if not path.is_file() or path.suffix.lower() not in TEXT_EXTENSIONS:
+                      continue
+                  try:
+                      content = path.read_text(encoding="utf-8", errors="replace")
+                  except OSError:
+                      continue
+                  scanned_text += 1
+                  categories = detect(content)
+                  if categories:
+                      findings[path.as_posix()].update(categories)
+
+          # OCR source screenshots only (PNG/JPEG). Duplicate image blobs are
+          # processed once, then findings are attributed to every duplicate path.
+          for root in ROOTS:
+              if not root.is_dir():
+                  continue
+              for path in root.rglob("*"):
+                  if not path.is_file() or path.suffix.lower() not in IMAGE_EXTENSIONS:
+                      continue
+                  try:
+                      digest = sha256(path.read_bytes()).hexdigest()
+                  except OSError:
+                      continue
+                  image_hashes.setdefault(digest, []).append(path.as_posix())
+
+          for digest, duplicate_paths in image_hashes.items():
+              representative = duplicate_paths[0]
+              completed = subprocess.run(
+                  ["tesseract", representative, "stdout", "-l", "eng+kor", "--psm", "11"],
+                  check=False,
+                  capture_output=True,
+                  text=True,
+                  errors="replace",
+              )
+              scanned_images += 1
+              categories = detect(completed.stdout)
+              if categories:
+                  for image_path in duplicate_paths:
+                      findings[image_path].update(categories)
+
+          print(f"Text files scanned: {scanned_text}")
+          print(f"Unique source screenshots OCR-scanned: {scanned_images}")
+          print(f"Files with possible personal-data/credential patterns: {len(findings)}")
+          if findings:
+              print("Review these files manually (matched values are intentionally redacted):")
+              for path in sorted(findings):
+                  print(f"- {path}: {', '.join(sorted(findings[path]))}")
+          else:
+              print("No configured pattern was detected. OCR is not exhaustive; manual review remains necessary.")
+
+          summary = [
+              "## Public archive privacy audit",
+              "",
+              f"- Text files scanned: **{scanned_text}**",
+              f"- Unique PNG/JPEG screenshots OCR-scanned: **{scanned_images}**",
+              f"- Files with possible matches: **{len(findings)}**",
+              "",
+              "Matched values are not printed or uploaded. OCR and regular expressions can miss sensitive information and can produce false positives.",
+          ]
+          if findings:
+              summary.extend(["", "### Files requiring manual review"])
+              summary.extend(
+                  f"- `{path}` — {', '.join(sorted(findings[path]))}"
+                  for path in sorted(findings)
+              )
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\\n".join(summary) + "\\n")
+          PY
