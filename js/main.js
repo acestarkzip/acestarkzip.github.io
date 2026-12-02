@@ -31,6 +31,7 @@
   let currentSort = "newest";
   let homeArchiveActivated = IS_ARCHIVE_PAGE;
   let homeArchiveObserver = null;
+  let postsLoadStarted = false;
 
   if (year) year.textContent = String(new Date().getFullYear());
 
@@ -192,6 +193,9 @@
     if (postsReady) {
       renderTagFilters();
       renderSortedPosts();
+    } else if (!postsLoadStarted) {
+      postsLoadStarted = true;
+      loadPosts();
     }
   }
 
@@ -513,5 +517,10 @@
     }
   }
 
-  loadPosts();
+  // The homepage already contains five static, crawlable post links.
+  // Fetch the full Notion index only when users approach or interact with the archive.
+  if (IS_ARCHIVE_PAGE) {
+    postsLoadStarted = true;
+    loadPosts();
+  }
 })();
