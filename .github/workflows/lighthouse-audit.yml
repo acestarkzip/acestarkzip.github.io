@@ -1,5 +1,5 @@
 name: Lighthouse Performance Audit
-# Archive and static article mobile optimization verification: 2026-12-02
+# Repeat archive and static article mobile verification: 2026-12-02
 
 on:
   push:
