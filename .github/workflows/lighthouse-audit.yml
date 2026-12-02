@@ -1,5 +1,5 @@
 name: Lighthouse Performance Audit
-# Post-paint archive and 768px article image verification: 2026-12-02
+# Post-paint archive and deferred web-font deployment verification: 2026-12-02
 
 on:
   push:
