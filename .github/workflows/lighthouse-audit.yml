@@ -1,5 +1,5 @@
 name: Lighthouse Performance Audit
-# Final post-optimization verification: 2026-12-02
+# Homepage first-paint follow-up verification: 2026-12-02
 
 on:
   push:
