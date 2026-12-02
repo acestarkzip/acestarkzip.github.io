@@ -20,18 +20,37 @@ permissions:
 
 concurrency:
   group: lighthouse-pages-audit
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   audit:
-    name: Lighthouse mobile and desktop audit
+    name: \${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: homepage-mobile
+            url: https://www.sssrobotics.com/
+            mode: mobile
+          - name: homepage-desktop
+            url: https://www.sssrobotics.com/
+            mode: desktop
+          - name: archive-mobile
+            url: https://www.sssrobotics.com/blog.html
+            mode: mobile
+          - name: archive-desktop
+            url: https://www.sssrobotics.com/blog.html
+            mode: desktop
+          - name: isaac-sim-05-mobile
+            url: https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/
+            mode: mobile
+          - name: isaac-sim-05-desktop
+            url: https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/
+            mode: desktop
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Set up Lighthouse and Chrome
         shell: bash
         run: |
@@ -41,44 +60,34 @@ jobs:
           google-chrome --version
           npm install --global lighthouse@12
 
-      - name: Run six Lighthouse measurements
+      - name: Run Lighthouse measurement
         shell: bash
+        env:
+          TARGET_URL: \${{ matrix.url }}
+          FORM_FACTOR: \${{ matrix.mode }}
+          REPORT_NAME: \${{ matrix.name }}
         run: |
           set -euo pipefail
           mkdir -p lighthouse-reports
-
-          run_case() {
-            local name="$1"
-            local url="$2"
-            local mode="$3"
-            local output="lighthouse-reports/$name-$mode"
-
-            echo "::group::$name ($mode)"
-            if [[ "$mode" == "desktop" ]]; then
-              lighthouse "$url" \
-                --preset=desktop \
-                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
-                --output=json \
-                --output=html \
-                --output-path="$output" \
-                --quiet
-            else
-              lighthouse "$url" \
-                --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
-                --output=json \
-                --output=html \
-                --output-path="$output" \
-                --quiet
-            fi
-            echo "::endgroup::"
-          }
-
-          run_case "homepage" "https://www.sssrobotics.com/" "mobile"
-          run_case "homepage" "https://www.sssrobotics.com/" "desktop"
-          run_case "archive" "https://www.sssrobotics.com/blog.html" "mobile"
-          run_case "archive" "https://www.sssrobotics.com/blog.html" "desktop"
-          run_case "isaac-sim-05" "https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/" "mobile"
-          run_case "isaac-sim-05" "https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/" "desktop"
+          OUTPUT="lighthouse-reports/$REPORT_NAME"
+          if [[ "$FORM_FACTOR" == "desktop" ]]; then
+            lighthouse "$TARGET_URL" \
+              --preset=desktop \
+              --only-categories=performance \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --output=json \
+              --output=html \
+              --output-path="$OUTPUT" \
+              --quiet
+          else
+            lighthouse "$TARGET_URL" \
+              --only-categories=performance \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --output=json \
+              --output=html \
+              --output-path="$OUTPUT" \
+              --quiet
+          fi
 
       - name: Create performance summary
         shell: bash
@@ -86,46 +95,34 @@ jobs:
           node <<'NODE'
           const fs = require("fs");
           const path = require("path");
-          const dir = "lighthouse-reports";
-          const files = fs.readdirSync(dir).filter(name => name.endsWith(".report.json")).sort();
-          const rows = [];
-
+          const reportFile = fs.readdirSync("lighthouse-reports").find(name => name.endsWith(".report.json"));
+          if (!reportFile) throw new Error("Lighthouse JSON report was not generated");
+          const report = JSON.parse(fs.readFileSync(path.join("lighthouse-reports", reportFile), "utf8"));
+          const audits = report.audits || {};
+          const score = report.categories?.performance?.score;
           const ms = value => value == null ? "—" : (value / 1000).toFixed(2) + " s";
           const num = value => value == null ? "—" : Number(value).toFixed(3);
-
-          for (const file of files) {
-            const report = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
-            const audits = report.audits || {};
-            const score = report.categories?.performance?.score;
-            const pageCrux = report.loadingExperience;
-            const originCrux = report.originLoadingExperience;
-
-            rows.push({
-              file,
-              score: score == null ? "—" : Math.round(score * 100),
-              fcp: ms(audits["first-contentful-paint"]?.numericValue),
-              lcp: ms(audits["largest-contentful-paint"]?.numericValue),
-              tbt: ms(audits["total-blocking-time"]?.numericValue),
-              cls: num(audits["cumulative-layout-shift"]?.numericValue),
-              si: ms(audits["speed-index"]?.numericValue),
-              pageCrux: pageCrux?.overall_category || "Unavailable",
-              originCrux: originCrux?.overall_category || "Unavailable"
-            });
-          }
-
+          const pageCrux = report.loadingExperience?.overall_category || "Unavailable";
+          const originCrux = report.originLoadingExperience?.overall_category || "Unavailable";
+          const line = "| " + reportFile.replace(".report.json", "") +
+            " | " + (score == null ? "—" : Math.round(score * 100)) +
+            " | " + ms(audits["first-contentful-paint"]?.numericValue) +
+            " | " + ms(audits["largest-contentful-paint"]?.numericValue) +
+            " | " + ms(audits["total-blocking-time"]?.numericValue) +
+            " | " + num(audits["cumulative-layout-shift"]?.numericValue) +
+            " | " + ms(audits["speed-index"]?.numericValue) +
+            " | " + pageCrux + " | " + originCrux + " |";
           const header = "| Page / mode | Performance | FCP | LCP | TBT | CLS | Speed Index | Page CrUX | Origin CrUX |";
-          const divider = "|---|---:|---:|---:|---:|---:|---:|---|---|";
-          const lines = rows.map(r =>
-            "| " + r.file.replace(".report.json", "") + " | " + r.score + " | " + r.fcp + " | " + r.lcp + " | " + r.tbt + " | " + r.cls + " | " + r.si + " | " + r.pageCrux + " | " + r.originCrux + " |"
-          );
-          const note = [
+          const summary = [
+            "# Lighthouse performance result",
             "",
-            "Lab metrics are Lighthouse measurements from this GitHub Actions runner. CrUX columns report field-data availability/category when Google has sufficient eligible data; they are not substitutes for per-URL Search Console data.",
+            header,
+            "|---|---:|---:|---:|---:|---:|---:|---|---|",
+            line,
             "",
-            "Lighthouse lab TBT is not Core Web Vitals INP. INP is evaluated from field data when available.",
+            "TBT is a lab diagnostic, not INP. INP is a field metric and is shown only when CrUX data is available.",
             ""
-          ];
-          const summary = [ "# SSS Robotics — Lighthouse Performance Audit", "", header, divider, ...lines, ...note ].join("\n");
+          ].join("\n");
           fs.writeFileSync("lighthouse-reports/SUMMARY.md", summary);
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
           console.log(summary);
@@ -134,7 +131,7 @@ jobs:
       - name: Upload Lighthouse HTML and JSON reports
         uses: actions/upload-artifact@v4
         with:
-          name: sssrobotics-lighthouse-six-reports
+          name: lighthouse-\${{ matrix.name }}
           path: lighthouse-reports/
           if-no-files-found: error
           retention-days: 30
