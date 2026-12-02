@@ -473,8 +473,13 @@
 
     const addStylesheet = (href) => {
       const link = document.createElement("link");
-      link.rel = "stylesheet";
+      link.rel = "preload";
+      link.as = "style";
       link.href = href;
+      link.addEventListener("load", () => {
+        link.rel = "stylesheet";
+        link.removeAttribute("as");
+      }, { once: true });
       document.head.appendChild(link);
     };
 
