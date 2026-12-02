@@ -19,13 +19,13 @@
       id: "about",
       label: "연구소 소개",
       keywords: ["연구소", "소개", "sss robotics", "sssrobotics", "무엇", "누구", "어떤 곳"],
-      answer: "SSS ROBOTICS\nS급 로봇 연구소는 로봇 시뮬레이션과 Physical AI 기술을 연구하고, 실제 구현과 검증 과정을 축적하는 기술 아카이브입니다.\n\n주요 연구 분야\n• NVIDIA Isaac Sim · Isaac Lab 기반 시뮬레이션\n• OpenUSD 및 3D 데이터 파이프라인\n• ROS 2, 로봇 제어 및 Sim-to-Real 구현\n\n현장 중심의 기술 노트와 프로젝트 결과물을 꾸준히 공개합니다."
+      answer: "S급 로봇 연구소는 로봇 시뮬레이션과 Physical AI 기술을 연구하고, 실제 구현과 검증 과정을 축적하는 기술 아카이브입니다.\n\n주요 연구 분야\n• NVIDIA Isaac Sim · Isaac Lab 기반 시뮬레이션\n• OpenUSD 및 3D 데이터 파이프라인\n• ROS 2, 로봇 제어 및 Sim-to-Real 구현\n\n현장 중심의 기술 노트와 프로젝트 결과물을 꾸준히 공개합니다."
     },
     {
       id: "purpose",
       label: "운영 목적",
       keywords: ["운영 목적", "목적", "기록하는 이유", "연구 방향", "운영 방향"],
-      answer: "SSS ROBOTICS\n이론을 정리하는 데서 멈추지 않고, 직접 환경을 설계하고 실험으로 검증해 재현 가능한 기술로 만드는 것이 목표입니다.\n\n기록하는 이유\n• 시뮬레이션부터 제어까지 재현 가능한 파이프라인 구축\n• 가상 환경과 실제 로봇을 잇는 Sim-to-Real 기술 검증\n• 실전 트러블슈팅과 해결 과정을 축적해 실질적인 기술 가이드 제공\n\n로봇과 인간이 공존할 미래를 기술로 앞당기는 것이 SSS Robotics의 방향입니다."
+      answer: "이론을 정리하는 데서 멈추지 않고, 직접 환경을 설계하고 실험으로 검증해 재현 가능한 기술로 만드는 것이 목표입니다.\n\n기록하는 이유\n• 시뮬레이션부터 제어까지 재현 가능한 파이프라인 구축\n• 가상 환경과 실제 로봇을 잇는 Sim-to-Real 기술 검증\n• 실전 트러블슈팅과 해결 과정을 축적해 실질적인 기술 가이드 제공\n\n로봇과 인간이 공존할 미래를 기술로 앞당기는 것이 SSS Robotics의 방향입니다."
     },
     {
       id: "isaac",
@@ -67,7 +67,7 @@
 
   const QUICK_ACTIONS = ["연구소 소개", "운영 목적", "공식 채널"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261129-v25";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261202-nexus-v26";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -224,7 +224,7 @@
 
     const launcher = createElement("button", "sss-assistant-launcher");
     launcher.type = "button";
-    launcher.setAttribute("aria-label", "SSS Robotics 문의 도우미 열기");
+    launcher.setAttribute("aria-label", "NEXUS 연구 안내 열기");
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "sss-assistant-panel");
     launcher.innerHTML = '<span class="sss-assistant-launcher-halo" aria-hidden="true"></span><img src="/images/optimized/sss-robotics-logo-96.webp" alt="" class="sss-assistant-launcher-logo"><span class="sss-assistant-launcher-dot" aria-hidden="true"></span>';
@@ -234,16 +234,16 @@
 
     const panel = createElement("section", "sss-assistant-panel");
     panel.id = "sss-assistant-panel";
-    panel.setAttribute("aria-label", "SSS Robotics FAQ 및 문의창");
+    panel.setAttribute("aria-label", "NEXUS by SSS Robotics — research knowledge guide");
     panel.hidden = true;
     panel.innerHTML = `
       <header class="sss-assistant-header">
         <div class="sss-assistant-brand-mark"><img src="/images/optimized/sss-robotics-logo-96.webp" alt=""></div>
         <div class="sss-assistant-header-copy">
-          <div class="sss-assistant-brand-title">SSS ROBOTICS <span>ASSISTANT</span></div>
-          <div class="sss-assistant-status"><i aria-hidden="true"></i><span>ROBOTICS KNOWLEDGE DESK</span></div>
+          <div class="sss-assistant-brand-title">NEXUS <span>BY SSS ROBOTICS</span></div>
+          <div class="sss-assistant-status"><i aria-hidden="true"></i><span>RESEARCH KNOWLEDGE DESK</span></div>
         </div>
-        <button type="button" class="sss-assistant-close" aria-label="문의창 닫기">×</button>
+        <button type="button" class="sss-assistant-close" aria-label="NEXUS 닫기">×</button>
       </header>
       <div class="sss-assistant-content">
         <div class="sss-assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
