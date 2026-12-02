@@ -30,12 +30,12 @@
   
 
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+
+
+
+
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
 <link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
@@ -308,6 +308,48 @@ for epoch in range(epochs):
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
 })();
 </script>
 </body>
