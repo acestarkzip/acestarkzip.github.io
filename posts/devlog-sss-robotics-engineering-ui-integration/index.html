@@ -5,11 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b09">
-    
-  
-  
-  
-  <meta name="description" content="메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다">
+    <meta name="description" content="메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/devlog-sss-robotics-engineering-ui-integration/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="리서치">
@@ -30,26 +26,35 @@
   <meta property="article:section" content="리서치">
   <meta property="article:tag" content="리서치">
   <title>[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선 | S급 로봇 연구소</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
   
 <script src="/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/devlog-sss-robotics-engineering-ui-integration/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/devlog-sss-robotics-engineering-ui-integration/"},"headline":"[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선","description":"메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다","image":["https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-14","dateModified":"2026-11-14","keywords":["리서치"],"articleSection":"리서치"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선"}]}</script>
-  <!-- SSS Robotics official favicon: use one stable site-wide icon -->
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
+  <!-- SSS Robotics optimized, multi-resolution favicon set -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 </head>
 <body class="post-page">
   <div class="site-noise" aria-hidden="true"></div>
   <header class="site-header">
     <div class="header-inner shell">
       <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
-        <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo.webp" alt="S급 로봇 연구소 로고" width="90" height="90">
         <span class="brand-copy">
           <span class="brand-name">S급 로봇 연구소</span>
           <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
@@ -95,9 +100,9 @@
 <hr>
 <div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><span class="notion-callout-icon">💡</span><div class="notion-callout-content" style="box-sizing:border-box;width:100%">메인 페이지 링크 추가, Youtube 영상 업로드</div></div></div>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" alt="DevLog SSS Robotics 기술 블로그 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1035" decoding="async" loading="eager" fetchpriority="high"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" alt="DevLog SSS Robotics 기술 블로그 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1035" srcset="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-1440.webp 1440w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" alt="DevLog SSS Robotics 기술 블로그 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1113" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" alt="DevLog SSS Robotics 기술 블로그 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1113" srcset="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-960.webp 959w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-1440.webp 1440w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <div class="notion-spacer" style="height:1.5rem"></div>
       </article>

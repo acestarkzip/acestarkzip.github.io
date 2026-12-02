@@ -5,11 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b09">
-    
-  
-  
-  
-  <meta name="description" content="LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다">
+    <meta name="description" content="LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/llm-03-tool-calling-mcp-api-integration-guide/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="가이드, LLM">
@@ -31,26 +27,35 @@
   <meta property="article:tag" content="가이드">
   <meta property="article:tag" content="LLM">
   <title>LLM #03 | Tool Calling과 MCP 기반 외부 API 연동 | S급 로봇 연구소</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
   
 <script src="/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/llm-03-tool-calling-mcp-api-integration-guide/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/llm-03-tool-calling-mcp-api-integration-guide/"},"headline":"LLM #03 | Tool Calling과 MCP 기반 외부 API 연동","description":"LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다","image":["https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944.webp"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-12","dateModified":"2026-11-12","keywords":["가이드","LLM"],"articleSection":"가이드"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"LLM #03 | Tool Calling과 MCP 기반 외부 API 연동"}]}</script>
-  <!-- SSS Robotics official favicon: use one stable site-wide icon -->
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
+  <!-- SSS Robotics optimized, multi-resolution favicon set -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 </head>
 <body class="post-page">
   <div class="site-noise" aria-hidden="true"></div>
   <header class="site-header">
     <div class="header-inner shell">
       <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
-        <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo.webp" alt="S급 로봇 연구소 로고" width="90" height="90">
         <span class="brand-copy">
           <span class="brand-name">S급 로봇 연구소</span>
           <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
@@ -116,10 +121,10 @@
 <h2 id="notion-heading-416d9e129df780e0a43cf617acd8c596" style="scroll-margin-top:112px">1. Tool&amp;MCP</h2>
 <h3 id="notion-heading-416d9e129df78020b0a9e8b8e8c2488d" style="scroll-margin-top:112px">A. Tool Calling (도구 호출)</h3>
 <h4 id="notion-heading-416d9e129df780208ac9c44af4f7db51" style="scroll-margin-top:112px">a. 주사위 굴리기 문제</h4>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944.webp" alt="a. 주사위 굴리기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1200" height="663" decoding="async" loading="eager" fetchpriority="high"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944.webp" alt="a. 주사위 굴리기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1200" height="663" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-01-8bfe0f255944.webp 1200w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
 <h4 id="notion-heading-416d9e129df78096b4ddfd2a059c80f4" style="scroll-margin-top:112px">b. 주사위 굴리기 결과</h4>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969.webp" alt="b. 주사위 굴리기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="882" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969.webp" alt="b. 주사위 굴리기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="882" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969-480.webp 479w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969-960.webp 960w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-02-c88355c02969.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h4 id="notion-heading-416d9e129df7809b9e89c3d8c824db0f" style="scroll-margin-top:112px">c. 주사위 굴리기 코드</h4>
 <details>
@@ -293,9 +298,9 @@ if __name__ == "__main__":
 
 <h3 id="notion-heading-416d9e129df7803fb438cb2f50fd82d3" style="scroll-margin-top:112px">B. Requests (외부 API 호출하기)</h3>
 <h4 id="notion-heading-416d9e129df780dfb6baf158569cd577" style="scroll-margin-top:112px">a. 날씨 API 호출하기 문제</h4>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af.webp" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1227" height="573" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af.webp" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1227" height="573" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-03-1a49dbb432af.webp 1227w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022.webp" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1202" height="674" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022.webp" alt="a. 날씨 API 호출하기 문제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1202" height="674" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-04-8b0ff596b022.webp 1202w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h4 id="notion-heading-416d9e129df7804485b7d579fc488958" style="scroll-margin-top:112px">b. 날씨 API 호출하기 코드</h4>
 <details>
@@ -359,12 +364,12 @@ else:
 </details>
 
 <h4 id="notion-heading-416d9e129df7809d9122f1707395e245" style="scroll-margin-top:112px">c. 날씨 API 호출하기 결과</h4>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-05-1c5fe12fe9be.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-05-1c5fe12fe9be.webp" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="783" height="129" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-05-1c5fe12fe9be.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-05-1c5fe12fe9be.webp" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="783" height="129" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-05-1c5fe12fe9be-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-05-1c5fe12fe9be.webp 783w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b.webp" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="985" height="334" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b.webp" alt="c. 날씨 API 호출하기 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="985" height="334" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b-960.webp 960w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-06-d45083f8393b.webp 985w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-416d9e129df780c59da1d3d175f73544" style="scroll-margin-top:112px">C. MCP (Model Context Protocol)</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45.webp" alt="C. MCP (Model Context Protocol)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1209" height="680" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45.webp" alt="C. MCP (Model Context Protocol)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1209" height="680" srcset="https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45-960.webp 960w, https://www.sssrobotics.com/images/articles/llm-03-tool-calling-mcp-api-integration-guide/image-07-64bb92316a45.webp 1209w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <p><strong>MCP(Model Context Protocol)의 개념</strong><br>
 인공지능(LLM)이 구글 드라이브, 슬랙, 코드 저장소 등 외부 세계와 소통할 수 있도록 연결 방식을 하나로 통일한 연결 표준 규격입니다. 2024년 말 Anthropic이 공개했으며, 다양한 규격을 하나로 통일했다는 점에서 'AI계의 USB-C'라고 불립니다.</p>

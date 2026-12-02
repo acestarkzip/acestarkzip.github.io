@@ -5,11 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b09">
-    
-  
-  
-  
-  <meta name="description" content="OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다">
+    <meta name="description" content="OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/">
   <meta name="author" content="S급 로봇 연구소">
   <meta name="keywords" content="리서치, OpenUSD">
@@ -31,26 +27,35 @@
   <meta property="article:tag" content="리서치">
   <meta property="article:tag" content="OpenUSD">
   <title>NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점 | S급 로봇 연구소</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
   
 <script src="/js/main.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/"},"headline":"NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점","description":"OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다","image":["https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-15","dateModified":"2026-11-15","keywords":["리서치","OpenUSD"],"articleSection":"리서치"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점"}]}</script>
-  <!-- SSS Robotics official favicon: use one stable site-wide icon -->
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
+  <!-- SSS Robotics optimized, multi-resolution favicon set -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 </head>
 <body class="post-page">
   <div class="site-noise" aria-hidden="true"></div>
   <header class="site-header">
     <div class="header-inner shell">
       <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
-        <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo.webp" alt="S급 로봇 연구소 로고" width="90" height="90">
         <span class="brand-copy">
           <span class="brand-name">S급 로봇 연구소</span>
           <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
@@ -94,7 +99,7 @@
 </ul>
 </blockquote>
 <hr>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp" alt="NVIDIA OpenUSD 포맷 비교 USD USDA" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="631" height="203" decoding="async" loading="eager" fetchpriority="high"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp" alt="NVIDIA OpenUSD 포맷 비교 USD USDA" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="631" height="203" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-01-9002a00ee54c.webp 631w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
 <p>• Youtube : <a href="https://www.youtube.com/@sssrobotics" rel="noopener noreferrer"><u>https://www.youtube.com/@sssrobotics</u></a></p>
 <div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><span class="notion-callout-icon">📌</span><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><strong>안녕하세요, ‘S급 로봇 연구소’ 입니다.<br>
@@ -104,7 +109,7 @@
 </div></div></div>
 
 <hr>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp" alt="NVIDIA OpenUSD 포맷 비교 USD USDA" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1902" height="396" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp" alt="NVIDIA OpenUSD 포맷 비교 USD USDA" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1902" height="396" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-960.webp 960w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89-1440.webp 1440w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-02-73cabf648e89.webp 1902w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h2 id="notion-heading-419d9e129df78027b503f253253da711" style="scroll-margin-top:112px">📚 목차 (Contents)</h2>
 <ul>
@@ -162,7 +167,7 @@
 </ul>
 <hr>
 <h2 id="notion-heading-419d9e129df780d9970add42d0606752" style="scroll-margin-top:112px">📖 오늘의 진행 내용 (Today's Topics)</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp" alt="오늘의 진행 내용 (Today&#x27;s Topics)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="943" height="260" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp" alt="오늘의 진행 내용 (Today&#x27;s Topics)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="943" height="260" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-03-3420d7e6b319.webp 943w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-419d9e129df780b49123ca8bb6b6f379" style="scroll-margin-top:112px">📕 1. USD란 무엇인가?</h3>
 <h4 id="notion-heading-419d9e129df7809eb96adbfd2179db04" style="scroll-margin-top:112px">📄 1-1. USD의 기본 개념</h4>
@@ -182,7 +187,7 @@
 <p>하지만 USD를 사용하면 여러 데이터를 연결하고 조합하여 하나의 장면으로 관리할 수 있습니다.</p>
 <p>특히 여러 개발자가 같은 3D 프로젝트를 함께 작업하거나, 복잡한 시뮬레이션 환경을 구성할 때 유용합니다.</p>
 <p><strong>핵심:</strong> USD는 단순한 3D 파일이 아니라 3D 데이터를 구성하고 연결하는 시스템입니다.</p>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp" alt="1-1-1. USD가 중요한 이유" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="939" height="263" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp" alt="1-1-1. USD가 중요한 이유" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="939" height="263" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8-480.webp 478w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-04-fa91012b02f8.webp 939w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-419d9e129df78005b581e432079a7490" style="scroll-margin-top:112px">📕 2. USDA란 무엇인가?</h3>
 <h4 id="notion-heading-419d9e129df7809a92e8e91985e0648e" style="scroll-margin-top:112px">📄 2-1. 사람이 읽을 수 있는 텍스트 형식</h4>
@@ -208,7 +213,7 @@ def Xform "Robot"
 <li>데이터가 많아지면 파일 크기가 커지고 읽는 속도가 느려질 수 있습니다.</li>
 </ul>
 <p><strong>핵심:</strong> USDA는 사람이 읽고 수정하기 편리한 텍스트 형식입니다.</p>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp" alt="2-1-1. USDA의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="889" height="246" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp" alt="2-1-1. USDA의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="889" height="246" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-05-9903240dfbd6.webp 889w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-419d9e129df7809bbf97f57781b63263" style="scroll-margin-top:112px">📕 3. USDC란 무엇인가?</h3>
 <h4 id="notion-heading-419d9e129df7809fbff3eeb5d1fce8f1" style="scroll-margin-top:112px">📄 3-1. 컴퓨터가 효율적으로 읽는 바이너리 형식</h4>
@@ -223,7 +228,7 @@ def Xform "Robot"
 </ul>
 <p>예를 들어 복잡한 로봇 모델이나 대규모 시뮬레이션 환경을 관리할 때 유용합니다.</p>
 <p><strong>핵심:</strong> USDC는 대용량 3D 데이터를 효율적으로 저장하고 읽기 위한 바이너리 형식입니다.</p>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp" alt="3-1-1. USDC의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="893" height="244" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp" alt="3-1-1. USDC의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="893" height="244" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-06-98347f54a513.webp 893w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-419d9e129df780989675f16a28a64ef9" style="scroll-margin-top:112px">📕 4. USDZ란 무엇인가?</h3>
 <h4 id="notion-heading-419d9e129df7802f90f8f1345c4708fc" style="scroll-margin-top:112px">📄 4-1. 여러 3D 파일을 하나로 묶는 패키지 형식</h4>
@@ -246,7 +251,7 @@ def Xform "Robot"
 <li>일반적인 USD 작업 파일처럼 내부 데이터를 직접 편집하는 용도로는 적합하지 않습니다.</li>
 </ul>
 <p><strong>핵심:</strong> USDZ는 3D 콘텐츠를 하나로 묶어 전달하기 위한 패키지 형식입니다.</p>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp" alt="4-1-1. USDZ의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="890" height="246" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp" alt="4-1-1. USDZ의 특징" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="890" height="246" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-07-5215a10c6b7f.webp 890w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-419d9e129df78042a787c63549598662" style="scroll-margin-top:112px">📕 5. USD, USDA, USDC, USDZ 차이점 비교</h3>
 <h4 id="notion-heading-419d9e129df780919e8be14d911f9cb9" style="scroll-margin-top:112px">📄 5-1. 한눈에 비교하기</h4>
@@ -295,7 +300,7 @@ def Xform "Robot"
 <li><strong>USDZ:</strong> 완성된 3D 콘텐츠를 다른 사람에게 전달할 때</li>
 </ul>
 <p>※ 참고로 <code>.usd</code> 확장자는 텍스트 형식과 바이너리 형식 모두 사용할 수 있습니다. 따라서 확장자만 보고 내부 저장 방식을 판단하면 안 됩니다.</p>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp" alt="5-1-1. 어떤 형식을 선택해야 할까?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="890" height="247" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp" alt="5-1-1. 어떤 형식을 선택해야 할까?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="890" height="247" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7-480.webp 479w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-08-72c61119edf7.webp 890w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-419d9e129df7807d8830ce5f530ed6be" style="scroll-margin-top:112px">📕 6. NVIDIA Isaac Sim에서는 어떻게 활용할까?</h3>
 <h4 id="notion-heading-419d9e129df78061873dc0d895f9b864" style="scroll-margin-top:112px">📄 6-1. 로봇 시뮬레이션과 USD</h4>
@@ -313,7 +318,7 @@ def Xform "Robot"
 
 <div class="notion-spacer" style="height:1.5rem"></div>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp" alt="6-1-1. 실제 활용 예시" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1794" height="365" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp" alt="6-1-1. 실제 활용 예시" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1794" height="365" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-960.webp 958w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681-1440.webp 1440w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-09-9e7c78c28681.webp 1794w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h2 id="notion-heading-419d9e129df78084ab36cad56b651c6b" style="scroll-margin-top:112px">📜 회고 및 다음 과제 (Retrospective &amp; Next Steps)</h2>
 <hr>
@@ -332,7 +337,7 @@ def Xform "Robot"
 
 <div class="notion-spacer" style="height:1.5rem"></div>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp" alt="다음 과제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1900" height="396" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp" alt="다음 과제" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1900" height="396" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-960.webp 960w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9-1440.webp 1439w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-10-de1da192fda9.webp 1900w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h2 id="notion-heading-419d9e129df7802396efc6da4d7cee54" style="scroll-margin-top:112px">👥 참고 문헌 (References)</h2>
 <hr>
@@ -358,11 +363,11 @@ def Xform "Robot"
 
 <div class="notion-spacer" style="height:1.5rem"></div>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp" alt="참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1908" height="393" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp" alt="참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1908" height="393" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-960.webp 960w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6-1440.webp 1440w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-11-deba741002e6.webp 1908w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h2 id="notion-heading-419d9e129df780bfb551f523b42b8d5a" style="scroll-margin-top:112px">📨&nbsp;문의하기 (Contact us)</h2>
 <hr>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="715" height="119" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="715" height="119" srcset="https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06-480.webp 480w, https://www.sssrobotics.com/images/articles/nvidia-openusd-comparison-usd-usda-usdc-usdz/image-12-0bcd3b413f06.webp 715w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><ul style="list-style-position:outside;margin:0.5rem 0 0.75rem"><li style="margin:0.3rem 0;line-height:1.5">Youtube : <a href="https://www.youtube.com/@sssrobotics" rel="noopener noreferrer">https://www.youtube.com/@sssrobotics</a></li><li style="margin:0.3rem 0;line-height:1.5">Blog : <a href="https://www.sssrobotics.com/" rel="noopener noreferrer">https://www.sssrobotics.com</a></li></ul>
 </blockquote>
