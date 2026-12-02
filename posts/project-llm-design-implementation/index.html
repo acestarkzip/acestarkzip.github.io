@@ -1,0 +1,164 @@
+<!doctype html>
+<!-- SSS_ROBOTICS_GENERATED_SEO_PAGE -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b09">
+    
+  
+  
+  
+  <meta name="description" content="LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다">
+  <link rel="canonical" href="https://www.sssrobotics.com/posts/project-llm-design-implementation/">
+  <meta name="author" content="S급 로봇 연구소">
+  <meta name="keywords" content="프로젝트">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="S급 로봇 연구소">
+  <meta property="og:title" content="[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현 | S급 로봇 연구소">
+  <meta property="og:description" content="LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다">
+  <meta property="og:url" content="https://www.sssrobotics.com/posts/project-llm-design-implementation/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/01_AI-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%99%98%EA%B2%BD-%EC%95%88%EC%A0%84-%EC%9C%84%ED%97%98%EB%8F%84-%EB%B6%84%EC%84%9D-%EC%8B%9C%EC%8A%A4%ED%85%9C.png">
+  <meta property="og:image:alt" content="1. AI 기반 로봇 작업 환경 안전 위험도 분석 시스템">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현 | S급 로봇 연구소">
+  <meta name="twitter:description" content="LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/01_AI-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%99%98%EA%B2%BD-%EC%95%88%EC%A0%84-%EC%9C%84%ED%97%98%EB%8F%84-%EB%B6%84%EC%84%9D-%EC%8B%9C%EC%8A%A4%ED%85%9C.png">
+  <meta property="article:published_time" content="2026-11-16">
+  <meta property="article:modified_time" content="2026-11-16">
+  <meta property="article:section" content="프로젝트">
+  <meta property="article:tag" content="프로젝트">
+  <title>[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현 | S급 로봇 연구소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
+  
+<script src="/js/main.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/project-llm-design-implementation/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/project-llm-design-implementation/"},"headline":"[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현","description":"LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/01_AI-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%99%98%EA%B2%BD-%EC%95%88%EC%A0%84-%EC%9C%84%ED%97%98%EB%8F%84-%EB%B6%84%EC%84%9D-%EC%8B%9C%EC%8A%A4%ED%85%9C.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-16","dateModified":"2026-11-16","keywords":["프로젝트"],"articleSection":"프로젝트"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현"}]}</script>
+  <!-- SSS Robotics official favicon: use one stable site-wide icon -->
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+</head>
+<body class="post-page">
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
+        <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급 로봇 연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" aria-label="주 메뉴">
+        <a href="/#about">ABOUT</a>
+        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
+        <a href="/#contact">CONTACT</a>
+        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="post-header shell">
+      <nav class="article-breadcrumb" aria-label="탐색경로">
+        <ol>
+          <li><a href="/">홈</a></li>
+          <li><a href="/blog.html">기술 아카이브</a></li>
+          <li aria-current="page" id="article-breadcrumb-current">[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현</li>
+        </ol>
+      </nav>
+      <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
+      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <h1 class="article-title" id="article-title">[프로젝트] LLM 기반 에이전트 워크플로우 설계 및 구현</h1>
+      <p class="article-path" id="article-path">2026-11-16 · LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다.</p>
+    </header>
+
+    <div class="article-layout shell">
+      <article class="markdown-body" id="markdown-content" aria-live="polite">
+        
+
+
+
+<blockquote>
+<ul>
+<li><strong>날짜 :</strong> 2026-11-16</li>
+<li><strong>내용 :</strong> LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다.</li>
+</ul>
+</blockquote>
+<hr>
+<ul>
+<li><a href="#notion-heading-41ad9e129df780b4a4b7ecbff5f3d41b" rel="noopener noreferrer">1. AI 기반 로봇 작업 환경 안전 위험도 분석 시스템</a><ul>
+<li><a href="#notion-heading-41ad9e129df7804f896cffdb412c93fd" rel="noopener noreferrer">재부팅 진행시</a></li>
+<li><a href="#notion-heading-41ad9e129df7800eb553c8e7a76df9b6" rel="noopener noreferrer">실행화면</a></li>
+</ul>
+</li>
+<li><a href="#notion-heading-41ad9e129df78058a006d2fba63e14bf" rel="noopener noreferrer">2. 음성 기반 필드 로봇 작업 플래너</a><ul>
+<li><a href="#notion-heading-41ad9e129df78051a688cef03b3d81c5" rel="noopener noreferrer">재부팅 진행시</a></li>
+<li><a href="#notion-heading-41ad9e129df7801c83afd36d4421e431" rel="noopener noreferrer">실행화면</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="notion-heading-41ad9e129df780b4a4b7ecbff5f3d41b" style="scroll-margin-top:112px">1. AI 기반 로봇 작업 환경 안전 위험도 분석 시스템</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/01_AI-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%99%98%EA%B2%BD-%EC%95%88%EC%A0%84-%EC%9C%84%ED%97%98%EB%8F%84-%EB%B6%84%EC%84%9D-%EC%8B%9C%EC%8A%A4%ED%85%9C.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/01_AI-%EA%B8%B0%EB%B0%98-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%99%98%EA%B2%BD-%EC%95%88%EC%A0%84-%EC%9C%84%ED%97%98%EB%8F%84-%EB%B6%84%EC%84%9D-%EC%8B%9C%EC%8A%A4%ED%85%9C.png" alt="1. AI 기반 로봇 작업 환경 안전 위험도 분석 시스템" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<h3 id="notion-heading-41ad9e129df7804f896cffdb412c93fd" style="scroll-margin-top:112px">재부팅 진행시</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/02_%EC%9E%AC%EB%B6%80%ED%8C%85-%EC%A7%84%ED%96%89%EC%8B%9C.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/02_%EC%9E%AC%EB%B6%80%ED%8C%85-%EC%A7%84%ED%96%89%EC%8B%9C.png" alt="재부팅 진행시" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/03_%EC%9E%AC%EB%B6%80%ED%8C%85-%EC%A7%84%ED%96%89%EC%8B%9C.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/03_%EC%9E%AC%EB%B6%80%ED%8C%85-%EC%A7%84%ED%96%89%EC%8B%9C.png" alt="재부팅 진행시" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<h3 id="notion-heading-41ad9e129df7800eb553c8e7a76df9b6" style="scroll-margin-top:112px">실행화면</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/04_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/04_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/05_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/05_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/06_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/06_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/07_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/07_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/08_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/08_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/09_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/09_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/10_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/10_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/11_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/11_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/12_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/12_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<h2 id="notion-heading-41ad9e129df78058a006d2fba63e14bf" style="scroll-margin-top:112px">2. 음성 기반 필드 로봇 작업 플래너</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/13_%EC%9D%8C%EC%84%B1-%EA%B8%B0%EB%B0%98-%ED%95%84%EB%93%9C-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%94%8C%EB%9E%98%EB%84%88.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/13_%EC%9D%8C%EC%84%B1-%EA%B8%B0%EB%B0%98-%ED%95%84%EB%93%9C-%EB%A1%9C%EB%B4%87-%EC%9E%91%EC%97%85-%ED%94%8C%EB%9E%98%EB%84%88.png" alt="2. 음성 기반 필드 로봇 작업 플래너" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<h3 id="notion-heading-41ad9e129df78051a688cef03b3d81c5" style="scroll-margin-top:112px">재부팅 진행시</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/14_%EC%9E%AC%EB%B6%80%ED%8C%85-%EC%A7%84%ED%96%89%EC%8B%9C.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/14_%EC%9E%AC%EB%B6%80%ED%8C%85-%EC%A7%84%ED%96%89%EC%8B%9C.png" alt="재부팅 진행시" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<h3 id="notion-heading-41ad9e129df7801c83afd36d4421e431" style="scroll-margin-top:112px">실행화면</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/15_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/15_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/16_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/16_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/17_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/17_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/18_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-16_%5B%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D_LLM_%EA%B8%B0%EB%B0%98_%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8_%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C%EC%9A%B0_%EC%84%A4%EA%B3%84_%EB%B0%8F_%EA%B5%AC%ED%98%84_assets/18_%EC%8B%A4%ED%96%89%ED%99%94%EB%A9%B4.png" alt="실행화면" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/posts/llm-04-rag-architecture-guide/"><span class="related-post-date">2026-11-13</span><span class="related-post-title">LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</span><span class="related-post-summary">LLM의 환각을 줄이고 외부 문서를 정확히 참조하도록 돕는 RAG(검색 증강 생성) 파이프라인 구조를 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/llm-03-tool-calling-mcp-api-integration-guide/"><span class="related-post-date">2026-11-12</span><span class="related-post-title">LLM #03 | Tool Calling과 MCP 기반 외부 API 연동</span><span class="related-post-summary">LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/posts/llm-02-design-image-processing-guide/"><span class="related-post-date">2026-11-11</span><span class="related-post-title">LLM #02 | 멀티모달 프롬프트 설계와 이미지 처리</span><span class="related-post-summary">텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+      </article>
+      <aside class="article-aside">
+        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <div class="aside-rule"></div>
+        <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
+        <div class="aside-rule"></div>
+        <a class="text-link" href="/blog.html">ALL POSTS <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급 로봇 연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+</body>
+</html>

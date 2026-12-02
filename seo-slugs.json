@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "strategy": "stable-notion-page-id-to-readable-url",
+  "pages": {
+    "409d9e129df78005bbc6e2ed35c1246d": {
+      "ko": "machine-learning-01-core-principles-linear-regression-guide-ml"
+    },
+    "409d9e129df7802186fee388faa78a68": {
+      "ko": "machine-learning-03-naive-bayes-guide-ml"
+    },
+    "409d9e129df78029a25cffd7a8d57ef8": {
+      "ko": "machine-learning-04-ensemble-boosting-algorithm-guide-ml"
+    },
+    "409d9e129df78029ae58eb88b17aedcb": {
+      "ko": "python-02-conditionals-loops-application-control-design-guide"
+    },
+    "409d9e129df7802dbbe2cb4d97eb412f": {
+      "ko": "machine-learning-02-logistic-regression-knn-classification-guide-ml"
+    },
+    "409d9e129df7803f981cf060d66305b6": {
+      "ko": "python-04-functions-design-file-object-oop-guide"
+    },
+    "409d9e129df7805fb6b1e821c5e22c5d": {
+      "ko": "linux-01-development-environment-architecture-fundamentals-guide"
+    },
+    "409d9e129df7808994a7e128b104d28c": {
+      "ko": "linux-02-file-permissions-process-control-guide"
+    },
+    "409d9e129df7808c909be8f809f9370e": {
+      "ko": "python-01-data-types-computing-core-structure-guide"
+    },
+    "409d9e129df780c6a867f17060d3ef8d": {
+      "ko": "python-data-analysis-03-matplotlib-seaborn-eda-guide"
+    },
+    "409d9e129df780de9ff5fcbc31efe7b6": {
+      "ko": "python-data-analysis-01-numpy-computing-processing-guide"
+    },
+    "409d9e129df780e4a7a4ebe22c6c69ca": {
+      "ko": "python-03-core-structure-list-dict-set-object-guide"
+    },
+    "409d9e129df780e9bae4ea194a036fb1": {
+      "ko": "python-data-analysis-02-pandas-processing-guide"
+    },
+    "409d9e129df780f785aae1e834241f93": {
+      "ko": "linux-03-shell-script-automation-network-guide"
+    },
+    "40ad9e129df7803999f8fc34404d7760": {
+      "ko": "deep-learning-overview-core-structure"
+    },
+    "40ad9e129df78071a0caf2b0a5322c6e": {
+      "ko": "machine-learning-05-unsupervised-guide-ml"
+    },
+    "40ad9e129df780d6a5ecf744d584eec3": {
+      "ko": "ai-robotics-core-linux-python-ml"
+    },
+    "40bd9e129df78016aad9f83c8c5d11d6": {
+      "ko": "project-data-classification-prediction-model"
+    },
+    "40bd9e129df78021b9c3fc931c30a161": {
+      "ko": "devlog-notion-github"
+    },
+    "40cd9e129df780e5a67de4649b05c6b8": {
+      "ko": "deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl"
+    },
+    "410d9e129df7803ba8b1cd16629d97f4": {
+      "ko": "deep-learning-02-image-processing-cnn-core-structure-principles-guide"
+    },
+    "410d9e129df78078b299e80ccee1ba56": {
+      "ko": "deep-learning-05-processing-nlp-transformer-architecture-guide-dl"
+    },
+    "410d9e129df780b3b03eed41d3c9c99d": {
+      "ko": "deep-learning-04-data-processing-rnn-lstm-gru-structure-guide"
+    },
+    "410d9e129df780bb8df9ce7469c53bd3": {
+      "ko": "deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide"
+    },
+    "411d9e129df78073bcdfc50c0fc2ff35": {
+      "ko": "field-report-2026-robotics-trends"
+    },
+    "412d9e129df780349b50fee677159e6e": {
+      "ko": "devlog-github-pages-sns-integration-implementation"
+    },
+    "414d9e129df7801ab2e7ce2b5d769b6e": {
+      "ko": "llm-02-design-image-processing-guide"
+    },
+    "414d9e129df78056bd46dae5123cbef0": {
+      "ko": "llm-01-openai-api-integration-implementation-guide"
+    },
+    "416d9e129df780f8beebcba5eb9c4954": {
+      "ko": "llm-03-tool-calling-mcp-api-integration-guide"
+    },
+    "417d9e129df780e6a078c949a7f94268": {
+      "ko": "llm-04-rag-architecture-guide"
+    },
+    "419d9e129df78035a681c929e6b93ab9": {
+      "ko": "nvidia-openusd-comparison-usd-usda-usdc-usdz"
+    },
+    "419d9e129df780b9ba8dfb888755bacf": {
+      "ko": "nvidia-openusd-overview-simulation-3d-data-standard"
+    },
+    "419d9e129df780ec9aa6d54d02bf0d05": {
+      "ko": "devlog-sss-robotics-engineering-ui-integration"
+    },
+    "41ad9e129df780ac999de5b0fe351760": {
+      "ko": "project-llm-design-implementation"
+    },
+    "41bd9e129df780019db6e2dcd82f6e52": {
+      "ko": "cpp-01-fundamentals-data-types-computing-control-structure-guide"
+    },
+    "41cd9e129df780afbfc7d6849f72a393": {
+      "ko": "cpp-02-functions-pointers-application-memory-control-guide"
+    },
+    "41dd9e129df78022bc91f082e1b1832c": {
+      "ko": "cpp-03-standard-library-stl-core-container-structure-guide"
+    },
+    "41dd9e129df78052b1adcd5832eec025": {
+      "ko": "robotics-ai-cpp-practical-application"
+    },
+    "41ed9e129df78011ab7feb62bdba070b": {
+      "ko": "ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros"
+    },
+    "420d9e129df78066b41fe79f70458698": {
+      "ko": "openusd-02-stage-3d-scene-graph-hierarchy-structure",
+      "en": "/en/articles/openusd-02-stage-scene-graph/"
+    },
+    "420d9e129df780a9bd2dd0d943ef5000": {
+      "ko": "openusd-01-physical-ai-omniverse",
+      "en": "/en/articles/openusd-01-physical-ai-omniverse/"
+    },
+    "422d9e129df780268df4c40f38b8a032": {
+      "ko": "isaac-sim-01-architecture-simulation-environment-guide"
+    },
+    "422d9e129df7808f8087f1468f2d3f27": {
+      "ko": "isaac-sim-02-4-model-control-guide"
+    },
+    "422d9e129df780f584bae0693319b79e": {
+      "ko": "isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time",
+      "en": "/en/articles/isaac-sim-03-sensors-ros2/"
+    },
+    "424d9e129df780df8a5def6ac34ae47f": {
+      "ko": "isaac-sim-04-urdf-carter-simulation-guide",
+      "en": "/en/articles/isaac-sim-04-urdf-carter-import/"
+    },
+    "425d9e129df780aa8acae3b613c184fa": {
+      "ko": "isaac-sim-05-openusd-assets-optimization-ik-guide",
+      "en": "/en/articles/isaac-sim-05-openusd-robot-assets-ik/"
+    }
+  }
+}

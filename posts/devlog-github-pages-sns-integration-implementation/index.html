@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- SSS_ROBOTICS_GENERATED_SEO_PAGE -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b09">
+    
+  
+  
+  
+  <meta name="description" content="GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다">
+  <link rel="canonical" href="https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/">
+  <meta name="author" content="S급 로봇 연구소">
+  <meta name="keywords" content="리서치">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="S급 로봇 연구소">
+  <meta property="og:title" content="[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현 | S급 로봇 연구소">
+  <meta property="og:description" content="GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다">
+  <meta property="og:url" content="https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png">
+  <meta property="og:image:alt" content="Github pages 변경된 내용">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현 | S급 로봇 연구소">
+  <meta name="twitter:description" content="GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png">
+  <meta property="article:published_time" content="2026-11-08">
+  <meta property="article:modified_time" content="2026-11-08">
+  <meta property="article:section" content="리서치">
+  <meta property="article:tag" content="리서치">
+  <title>[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현 | S급 로봇 연구소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=20261201-bilingual-v1">
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" defer></script>
+  
+<script src="/js/main.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/"},"headline":"[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현","description":"GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다","image":["https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급 로봇 연구소","logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-08","dateModified":"2026-11-08","keywords":["리서치"],"articleSection":"리서치"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/blog.html"},{"@type":"ListItem","position":3,"name":"[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현"}]}</script>
+  <!-- SSS Robotics official favicon: use one stable site-wide icon -->
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+</head>
+<body class="post-page">
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
+        <img class="brand-logo" src="/images/sss-robotics-logo.png" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급 로봇 연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" aria-label="주 메뉴">
+        <a href="/#about">ABOUT</a>
+        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
+        <a href="/#contact">CONTACT</a>
+        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="post-header shell">
+      <nav class="article-breadcrumb" aria-label="탐색경로">
+        <ol>
+          <li><a href="/">홈</a></li>
+          <li><a href="/blog.html">기술 아카이브</a></li>
+          <li aria-current="page" id="article-breadcrumb-current">[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현</li>
+        </ol>
+      </nav>
+      <a class="back-link" href="/blog.html"><span aria-hidden="true">←</span> BACK TO BLOG</a>
+      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <h1 class="article-title" id="article-title">[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현</h1>
+      <p class="article-path" id="article-path">2026-11-08 · GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.</p>
+    </header>
+
+    <div class="article-layout shell">
+      <article class="markdown-body" id="markdown-content" aria-live="polite">
+        
+
+
+
+<blockquote>
+<ul>
+<li><strong>날짜 :</strong> 2026-11-08</li>
+<li><strong>내용 :</strong> GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.</li>
+</ul>
+</blockquote>
+<hr>
+<ul>
+<li><a href="#notion-heading-412d9e129df7804b98e4c306ef52f223" rel="noopener noreferrer">블로그 개선 작업 : Github banner 업데이트 (링크연동)</a><ul>
+<li><a href="#notion-heading-412d9e129df780d1b653f1df860cf9ee" rel="noopener noreferrer">Github pages 변경된 내용</a></li>
+<li><a href="#notion-heading-412d9e129df7806bb796e5ea84956aec" rel="noopener noreferrer">Youtube 변경 된 내용</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="notion-heading-412d9e129df7804b98e4c306ef52f223" style="scroll-margin-top:112px">블로그 개선 작업 : Github banner 업데이트 (링크연동)</h2>
+<h3 id="notion-heading-412d9e129df780d1b653f1df860cf9ee" style="scroll-margin-top:112px">Github pages 변경된 내용</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/01_Github-pages-%EB%B3%80%EA%B2%BD%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Github pages 변경된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<h3 id="notion-heading-412d9e129df7806bb796e5ea84956aec" style="scroll-margin-top:112px">Youtube 변경 된 내용</h3>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/02_Youtube-%EB%B3%80%EA%B2%BD-%EB%90%9C-%EB%82%B4%EC%9A%A9.png" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-08_%5BDevLog%5D_GitHub_Pages_%EA%B2%80%EC%83%89%C2%B7%ED%83%9C%EA%B7%B8_%ED%95%84%ED%84%B0_%EB%B0%8F_SNS_%EC%97%B0%EB%8F%99_%EA%B5%AC%ED%98%84_assets/02_Youtube-%EB%B3%80%EA%B2%BD-%EB%90%9C-%EB%82%B4%EC%9A%A9.png" alt="Youtube 변경 된 내용" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px"></a></p>
+
+<div class="notion-spacer" style="height:1.5rem"></div>
+      </article>
+      <aside class="article-aside">
+        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <div class="aside-rule"></div>
+        <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
+        <div class="aside-rule"></div>
+        <a class="text-link" href="/blog.html">ALL POSTS <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급 로봇 연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+</body>
+</html>

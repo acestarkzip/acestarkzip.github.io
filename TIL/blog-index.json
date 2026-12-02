@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-01T13:37:14.322568+00:00",
+  "generated_at": "2026-12-02T03:11:21.800324+00:00",
   "active_notion_page_count": 46,
   "matched_markdown_count": 46,
   "missing_markdown_count": 0,
@@ -26,7 +26,8 @@
         }
       ],
       "notion_page_id": "425d9e129df780aa8acae3b613c184fa",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-05-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-05-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa",
+      "seo_slug": "isaac-sim-05-openusd-assets-optimization-ik-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-26_Isaac_Sim_#04_URDF_기반_모바일_로봇(Carter)_임포트와_시뮬레이션.md",
@@ -46,7 +47,8 @@
         }
       ],
       "notion_page_id": "424d9e129df780df8a5def6ac34ae47f",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-04-URDF-Carter-424d9e129df780df8a5def6ac34ae47f"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-04-URDF-Carter-424d9e129df780df8a5def6ac34ae47f",
+      "seo_slug": "isaac-sim-04-urdf-carter-simulation-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-25_Isaac_Sim_#03_카메라·LiDAR_센서_구성과_ROS_2_실시간_연동.md",
@@ -66,7 +68,8 @@
         }
       ],
       "notion_page_id": "422d9e129df780f584bae0693319b79e",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-03-LiDAR-ROS-2-422d9e129df780f584bae0693319b79e"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-03-LiDAR-ROS-2-422d9e129df780f584bae0693319b79e",
+      "seo_slug": "isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time"
     },
     {
       "path": "TIL/2026/11/2026-11-24_Isaac_Sim_#02_커스텀_4륜_로봇_모델링과_물리·제어_파이프라인.md",
@@ -86,7 +89,8 @@
         }
       ],
       "notion_page_id": "422d9e129df7808f8087f1468f2d3f27",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-02-4-422d9e129df7808f8087f1468f2d3f27"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-02-4-422d9e129df7808f8087f1468f2d3f27",
+      "seo_slug": "isaac-sim-02-4-model-control-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-23_Isaac_Sim_#01_자율로봇_아키텍처와_시뮬레이션_환경_구축.md",
@@ -106,7 +110,8 @@
         }
       ],
       "notion_page_id": "422d9e129df780268df4c40f38b8a032",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-01-422d9e129df780268df4c40f38b8a032"
+      "notion_url": "https://app.notion.com/p/Isaac-Sim-01-422d9e129df780268df4c40f38b8a032",
+      "seo_slug": "isaac-sim-01-architecture-simulation-environment-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-22_OpenUSD_#02_Stage의_역할과_3D_씬_그래프(Scene_Graph)_계층_구조.md",
@@ -126,7 +131,8 @@
         }
       ],
       "notion_page_id": "420d9e129df78066b41fe79f70458698",
-      "notion_url": "https://app.notion.com/p/OpenUSD-02-Stage-3D-Scene-Graph-420d9e129df78066b41fe79f70458698"
+      "notion_url": "https://app.notion.com/p/OpenUSD-02-Stage-3D-Scene-Graph-420d9e129df78066b41fe79f70458698",
+      "seo_slug": "openusd-02-stage-3d-scene-graph-hierarchy-structure"
     },
     {
       "path": "TIL/2026/11/2026-11-21_OpenUSD_#01_Physical_AI_시대의_OpenUSD_도입_배경과_Omniverse_생태계.md",
@@ -146,7 +152,8 @@
         }
       ],
       "notion_page_id": "420d9e129df780a9bd2dd0d943ef5000",
-      "notion_url": "https://app.notion.com/p/OpenUSD-01-Physical-AI-OpenUSD-Omniverse-420d9e129df780a9bd2dd0d943ef5000"
+      "notion_url": "https://app.notion.com/p/OpenUSD-01-Physical-AI-OpenUSD-Omniverse-420d9e129df780a9bd2dd0d943ef5000",
+      "seo_slug": "openusd-01-physical-ai-omniverse"
     },
     {
       "path": "TIL/2026/11/2026-11-20_ROS_2_#01_Jazzy_핵심_아키텍처와_5대_통신_구조.md",
@@ -166,7 +173,8 @@
         }
       ],
       "notion_page_id": "41ed9e129df78011ab7feb62bdba070b",
-      "notion_url": "https://app.notion.com/p/ROS-2-01-Jazzy-5-41ed9e129df78011ab7feb62bdba070b"
+      "notion_url": "https://app.notion.com/p/ROS-2-01-Jazzy-5-41ed9e129df78011ab7feb62bdba070b",
+      "seo_slug": "ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros"
     },
     {
       "path": "TIL/2026/11/2026-11-19_로보틱스·AI에서_C++이_필수인_이유와_실무_활용.md",
@@ -186,7 +194,8 @@
         }
       ],
       "notion_page_id": "41dd9e129df78052b1adcd5832eec025",
-      "notion_url": "https://app.notion.com/p/AI-C-41dd9e129df78052b1adcd5832eec025"
+      "notion_url": "https://app.notion.com/p/AI-C-41dd9e129df78052b1adcd5832eec025",
+      "seo_slug": "robotics-ai-cpp-practical-application"
     },
     {
       "path": "TIL/2026/11/2026-11-19_C++_#03_표준_라이브러리(STL)_핵심_컨테이너_구조.md",
@@ -206,7 +215,8 @@
         }
       ],
       "notion_page_id": "41dd9e129df78022bc91f082e1b1832c",
-      "notion_url": "https://app.notion.com/p/C-03-STL-41dd9e129df78022bc91f082e1b1832c"
+      "notion_url": "https://app.notion.com/p/C-03-STL-41dd9e129df78022bc91f082e1b1832c",
+      "seo_slug": "cpp-03-standard-library-stl-core-container-structure-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-18_C++_#02_함수와_포인터를_활용한_메모리_제어.md",
@@ -226,7 +236,8 @@
         }
       ],
       "notion_page_id": "41cd9e129df780afbfc7d6849f72a393",
-      "notion_url": "https://app.notion.com/p/C-02-41cd9e129df780afbfc7d6849f72a393"
+      "notion_url": "https://app.notion.com/p/C-02-41cd9e129df780afbfc7d6849f72a393",
+      "seo_slug": "cpp-02-functions-pointers-application-memory-control-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-17_C++_#01_기본_자료형,_연산자와_제어_흐름_구조.md",
@@ -246,7 +257,8 @@
         }
       ],
       "notion_page_id": "41bd9e129df780019db6e2dcd82f6e52",
-      "notion_url": "https://app.notion.com/p/C-01-41bd9e129df780019db6e2dcd82f6e52"
+      "notion_url": "https://app.notion.com/p/C-01-41bd9e129df780019db6e2dcd82f6e52",
+      "seo_slug": "cpp-01-fundamentals-data-types-computing-control-structure-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-16_[프로젝트]_LLM_기반_에이전트_워크플로우_설계_및_구현.md",
@@ -262,7 +274,8 @@
         }
       ],
       "notion_page_id": "41ad9e129df780ac999de5b0fe351760",
-      "notion_url": "https://app.notion.com/p/LLM-41ad9e129df780ac999de5b0fe351760"
+      "notion_url": "https://app.notion.com/p/LLM-41ad9e129df780ac999de5b0fe351760",
+      "seo_slug": "project-llm-design-implementation"
     },
     {
       "path": "TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_포맷_비교_USD,_USDA,_USDC,_USDZ_차이점.md",
@@ -282,7 +295,8 @@
         }
       ],
       "notion_page_id": "419d9e129df78035a681c929e6b93ab9",
-      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-USD-USDA-USDC-USDZ-419d9e129df78035a681c929e6b93ab9"
+      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-USD-USDA-USDC-USDZ-419d9e129df78035a681c929e6b93ab9",
+      "seo_slug": "nvidia-openusd-comparison-usd-usda-usdc-usdz"
     },
     {
       "path": "TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_개요_물리_시뮬레이션과_3D_데이터_표준.md",
@@ -302,7 +316,8 @@
         }
       ],
       "notion_page_id": "419d9e129df780b9ba8dfb888755bacf",
-      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-3D-419d9e129df780b9ba8dfb888755bacf"
+      "notion_url": "https://app.notion.com/p/NVIDIA-OpenUSD-3D-419d9e129df780b9ba8dfb888755bacf",
+      "seo_slug": "nvidia-openusd-overview-simulation-3d-data-standard"
     },
     {
       "path": "TIL/2026/11/2026-11-14_[DevLog]_SSS_Robotics_기술_블로그_UI_및_미디어_연동_개선.md",
@@ -318,7 +333,8 @@
         }
       ],
       "notion_page_id": "419d9e129df780ec9aa6d54d02bf0d05",
-      "notion_url": "https://app.notion.com/p/DevLog-SSS-Robotics-UI-419d9e129df780ec9aa6d54d02bf0d05"
+      "notion_url": "https://app.notion.com/p/DevLog-SSS-Robotics-UI-419d9e129df780ec9aa6d54d02bf0d05",
+      "seo_slug": "devlog-sss-robotics-engineering-ui-integration"
     },
     {
       "path": "TIL/2026/11/2026-11-13_LLM_#04_RAG_아키텍처와_외부_지식_검색_파이프라인.md",
@@ -338,7 +354,8 @@
         }
       ],
       "notion_page_id": "417d9e129df780e6a078c949a7f94268",
-      "notion_url": "https://app.notion.com/p/LLM-04-RAG-417d9e129df780e6a078c949a7f94268"
+      "notion_url": "https://app.notion.com/p/LLM-04-RAG-417d9e129df780e6a078c949a7f94268",
+      "seo_slug": "llm-04-rag-architecture-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-12_LLM_#03_Tool_Calling과_MCP_기반_외부_API_연동.md",
@@ -358,7 +375,8 @@
         }
       ],
       "notion_page_id": "416d9e129df780f8beebcba5eb9c4954",
-      "notion_url": "https://app.notion.com/p/LLM-03-Tool-Calling-MCP-API-416d9e129df780f8beebcba5eb9c4954"
+      "notion_url": "https://app.notion.com/p/LLM-03-Tool-Calling-MCP-API-416d9e129df780f8beebcba5eb9c4954",
+      "seo_slug": "llm-03-tool-calling-mcp-api-integration-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-11_LLM_#02_멀티모달_프롬프트_설계와_이미지_처리.md",
@@ -378,7 +396,8 @@
         }
       ],
       "notion_page_id": "414d9e129df7801ab2e7ce2b5d769b6e",
-      "notion_url": "https://app.notion.com/p/LLM-02-414d9e129df7801ab2e7ce2b5d769b6e"
+      "notion_url": "https://app.notion.com/p/LLM-02-414d9e129df7801ab2e7ce2b5d769b6e",
+      "seo_slug": "llm-02-design-image-processing-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-10_LLM_#01_OpenAI_API_연동과_반응형_챗봇_구현.md",
@@ -398,7 +417,8 @@
         }
       ],
       "notion_page_id": "414d9e129df78056bd46dae5123cbef0",
-      "notion_url": "https://app.notion.com/p/LLM-01-OpenAI-API-414d9e129df78056bd46dae5123cbef0"
+      "notion_url": "https://app.notion.com/p/LLM-01-OpenAI-API-414d9e129df78056bd46dae5123cbef0",
+      "seo_slug": "llm-01-openai-api-integration-implementation-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-09_Deep_Learning_#05_자연어_처리(NLP)와_트랜스포머(Transformer)_아키텍처.md",
@@ -418,7 +438,8 @@
         }
       ],
       "notion_page_id": "410d9e129df78078b299e80ccee1ba56",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-05-NLP-Transformer-410d9e129df78078b299e80ccee1ba56"
+      "notion_url": "https://app.notion.com/p/Deep-Learning-05-NLP-Transformer-410d9e129df78078b299e80ccee1ba56",
+      "seo_slug": "deep-learning-05-processing-nlp-transformer-architecture-guide-dl"
     },
     {
       "path": "TIL/2026/11/2026-11-08_[DevLog]_GitHub_Pages_검색·태그_필터_및_SNS_연동_구현.md",
@@ -434,7 +455,8 @@
         }
       ],
       "notion_page_id": "412d9e129df780349b50fee677159e6e",
-      "notion_url": "https://app.notion.com/p/DevLog-GitHub-Pages-SNS-412d9e129df780349b50fee677159e6e"
+      "notion_url": "https://app.notion.com/p/DevLog-GitHub-Pages-SNS-412d9e129df780349b50fee677159e6e",
+      "seo_slug": "devlog-github-pages-sns-integration-implementation"
     },
     {
       "path": "TIL/2026/11/2026-11-07_[현장_리포트]_2026_로보월드_국내외_로보틱스_기업_인터뷰와_산업_동향.md",
@@ -454,7 +476,8 @@
         }
       ],
       "notion_page_id": "411d9e129df78073bcdfc50c0fc2ff35",
-      "notion_url": "https://app.notion.com/p/2026-411d9e129df78073bcdfc50c0fc2ff35"
+      "notion_url": "https://app.notion.com/p/2026-411d9e129df78073bcdfc50c0fc2ff35",
+      "seo_slug": "field-report-2026-robotics-trends"
     },
     {
       "path": "TIL/2026/11/2026-11-06_Deep_Learning_#04_시계열_데이터_처리_RNN과_LSTM·GRU_구조.md",
@@ -474,7 +497,8 @@
         }
       ],
       "notion_page_id": "410d9e129df780b3b03eed41d3c9c99d",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-04-RNN-LSTM-GRU-410d9e129df780b3b03eed41d3c9c99d"
+      "notion_url": "https://app.notion.com/p/Deep-Learning-04-RNN-LSTM-GRU-410d9e129df780b3b03eed41d3c9c99d",
+      "seo_slug": "deep-learning-04-data-processing-rnn-lstm-gru-structure-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-05_Deep_Learning_#03_CNN_심화_및_주요_컴퓨터_비전_모델_아키텍처.md",
@@ -494,7 +518,8 @@
         }
       ],
       "notion_page_id": "410d9e129df780bb8df9ce7469c53bd3",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-03-CNN-410d9e129df780bb8df9ce7469c53bd3"
+      "notion_url": "https://app.notion.com/p/Deep-Learning-03-CNN-410d9e129df780bb8df9ce7469c53bd3",
+      "seo_slug": "deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-04_Deep_Learning_#02_이미지_처리를_위한_CNN_핵심_구조와_원리.md",
@@ -514,7 +539,8 @@
         }
       ],
       "notion_page_id": "410d9e129df7803ba8b1cd16629d97f4",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-02-CNN-410d9e129df7803ba8b1cd16629d97f4"
+      "notion_url": "https://app.notion.com/p/Deep-Learning-02-CNN-410d9e129df7803ba8b1cd16629d97f4",
+      "seo_slug": "deep-learning-02-image-processing-cnn-core-structure-principles-guide"
     },
     {
       "path": "TIL/2026/11/2026-11-03_Deep_Learning_#01_역전파(Backpropagation)_원리와_PyTorch_텐서_구조.md",
@@ -534,7 +560,8 @@
         }
       ],
       "notion_page_id": "40cd9e129df780e5a67de4649b05c6b8",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-01-Backpropagation-PyTorch-40cd9e129df780e5a67de4649b05c6b8"
+      "notion_url": "https://app.notion.com/p/Deep-Learning-01-Backpropagation-PyTorch-40cd9e129df780e5a67de4649b05c6b8",
+      "seo_slug": "deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl"
     },
     {
       "path": "TIL/2026/11/2026-11-02_[프로젝트]_정형_데이터_기반_분류·예측_모델링_케이스_스터디.md",
@@ -550,7 +577,8 @@
         }
       ],
       "notion_page_id": "40bd9e129df78016aad9f83c8c5d11d6",
-      "notion_url": "https://app.notion.com/p/40bd9e129df78016aad9f83c8c5d11d6"
+      "notion_url": "https://app.notion.com/p/40bd9e129df78016aad9f83c8c5d11d6",
+      "seo_slug": "project-data-classification-prediction-model"
     },
     {
       "path": "TIL/2026/11/2026-11-01_[DevLog]_Notion-to-GitHub_자동_퍼블리싱_파이프라인_구축.md",
@@ -566,7 +594,8 @@
         }
       ],
       "notion_page_id": "40bd9e129df78021b9c3fc931c30a161",
-      "notion_url": "https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161"
+      "notion_url": "https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161",
+      "seo_slug": "devlog-notion-github"
     },
     {
       "path": "TIL/2026/10/2026-10-31_AI·로보틱스_엔지니어링_핵심_레퍼런스_Linux·Python·ML.md",
@@ -582,7 +611,8 @@
         }
       ],
       "notion_page_id": "40ad9e129df780d6a5ecf744d584eec3",
-      "notion_url": "https://app.notion.com/p/AI-Linux-Python-ML-40ad9e129df780d6a5ecf744d584eec3"
+      "notion_url": "https://app.notion.com/p/AI-Linux-Python-ML-40ad9e129df780d6a5ecf744d584eec3",
+      "seo_slug": "ai-robotics-core-linux-python-ml"
     },
     {
       "path": "TIL/2026/10/2026-10-31_Deep_Learning_개요_딥러닝_핵심_개념과_구조_탐색.md",
@@ -598,7 +628,8 @@
         }
       ],
       "notion_page_id": "40ad9e129df7803999f8fc34404d7760",
-      "notion_url": "https://app.notion.com/p/Deep-Learning-40ad9e129df7803999f8fc34404d7760"
+      "notion_url": "https://app.notion.com/p/Deep-Learning-40ad9e129df7803999f8fc34404d7760",
+      "seo_slug": "deep-learning-overview-core-structure"
     },
     {
       "path": "TIL/2026/10/2026-10-30_Machine_Learning_#05_비지도_학습(Unsupervised_Learning)과_군집화.md",
@@ -618,7 +649,8 @@
         }
       ],
       "notion_page_id": "40ad9e129df78071a0caf2b0a5322c6e",
-      "notion_url": "https://app.notion.com/p/Machine-Learning-05-Unsupervised-Learning-40ad9e129df78071a0caf2b0a5322c6e"
+      "notion_url": "https://app.notion.com/p/Machine-Learning-05-Unsupervised-Learning-40ad9e129df78071a0caf2b0a5322c6e",
+      "seo_slug": "machine-learning-05-unsupervised-guide-ml"
     },
     {
       "path": "TIL/2026/10/2026-10-29_Machine_Learning_#04_앙상블(Ensemble)과_부스팅(Boosting)_알고리즘.md",
@@ -638,7 +670,8 @@
         }
       ],
       "notion_page_id": "409d9e129df78029a25cffd7a8d57ef8",
-      "notion_url": "https://app.notion.com/p/Machine-Learning-04-Ensemble-Boosting-409d9e129df78029a25cffd7a8d57ef8"
+      "notion_url": "https://app.notion.com/p/Machine-Learning-04-Ensemble-Boosting-409d9e129df78029a25cffd7a8d57ef8",
+      "seo_slug": "machine-learning-04-ensemble-boosting-algorithm-guide-ml"
     },
     {
       "path": "TIL/2026/10/2026-10-28_Machine_Learning_#03_나이브_베이즈(Naive_Bayes)와_의사결정나무.md",
@@ -658,7 +691,8 @@
         }
       ],
       "notion_page_id": "409d9e129df7802186fee388faa78a68",
-      "notion_url": "https://app.notion.com/p/Machine-Learning-03-Naive-Bayes-409d9e129df7802186fee388faa78a68"
+      "notion_url": "https://app.notion.com/p/Machine-Learning-03-Naive-Bayes-409d9e129df7802186fee388faa78a68",
+      "seo_slug": "machine-learning-03-naive-bayes-guide-ml"
     },
     {
       "path": "TIL/2026/10/2026-10-27_Machine_Learning_#02_로지스틱_회귀(Logistic_Regression)와_KNN_분류.md",
@@ -678,7 +712,8 @@
         }
       ],
       "notion_page_id": "409d9e129df7802dbbe2cb4d97eb412f",
-      "notion_url": "https://app.notion.com/p/Machine-Learning-02-Logistic-Regression-KNN-409d9e129df7802dbbe2cb4d97eb412f"
+      "notion_url": "https://app.notion.com/p/Machine-Learning-02-Logistic-Regression-KNN-409d9e129df7802dbbe2cb4d97eb412f",
+      "seo_slug": "machine-learning-02-logistic-regression-knn-classification-guide-ml"
     },
     {
       "path": "TIL/2026/10/2026-10-26_Machine_Learning_#01_머신러닝_핵심_원리와_선형_회귀(Linear_Regression).md",
@@ -698,7 +733,8 @@
         }
       ],
       "notion_page_id": "409d9e129df78005bbc6e2ed35c1246d",
-      "notion_url": "https://app.notion.com/p/Machine-Learning-01-Linear-Regression-409d9e129df78005bbc6e2ed35c1246d"
+      "notion_url": "https://app.notion.com/p/Machine-Learning-01-Linear-Regression-409d9e129df78005bbc6e2ed35c1246d",
+      "seo_slug": "machine-learning-01-core-principles-linear-regression-guide-ml"
     },
     {
       "path": "TIL/2026/10/2026-10-23_Python_데이터_분석_#03_Matplotlib·Seaborn_시각화와_EDA.md",
@@ -718,7 +754,8 @@
         }
       ],
       "notion_page_id": "409d9e129df780c6a867f17060d3ef8d",
-      "notion_url": "https://app.notion.com/p/Python-03-Matplotlib-Seaborn-EDA-409d9e129df780c6a867f17060d3ef8d"
+      "notion_url": "https://app.notion.com/p/Python-03-Matplotlib-Seaborn-EDA-409d9e129df780c6a867f17060d3ef8d",
+      "seo_slug": "python-data-analysis-03-matplotlib-seaborn-eda-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-22_Python_데이터_분석_#02_Pandas_기반_정형_데이터_전처리와_분석.md",
@@ -738,7 +775,8 @@
         }
       ],
       "notion_page_id": "409d9e129df780e9bae4ea194a036fb1",
-      "notion_url": "https://app.notion.com/p/Python-02-Pandas-409d9e129df780e9bae4ea194a036fb1"
+      "notion_url": "https://app.notion.com/p/Python-02-Pandas-409d9e129df780e9bae4ea194a036fb1",
+      "seo_slug": "python-data-analysis-02-pandas-processing-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-21_Python_데이터_분석_#01_NumPy_배열_연산과_수치_데이터_처리.md",
@@ -758,7 +796,8 @@
         }
       ],
       "notion_page_id": "409d9e129df780de9ff5fcbc31efe7b6",
-      "notion_url": "https://app.notion.com/p/Python-01-NumPy-409d9e129df780de9ff5fcbc31efe7b6"
+      "notion_url": "https://app.notion.com/p/Python-01-NumPy-409d9e129df780de9ff5fcbc31efe7b6",
+      "seo_slug": "python-data-analysis-01-numpy-computing-processing-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-20_Python_#04_함수·모듈_설계,_파일_입출력과_객체지향(OOP).md",
@@ -778,7 +817,8 @@
         }
       ],
       "notion_page_id": "409d9e129df7803f981cf060d66305b6",
-      "notion_url": "https://app.notion.com/p/Python-04-OOP-409d9e129df7803f981cf060d66305b6"
+      "notion_url": "https://app.notion.com/p/Python-04-OOP-409d9e129df7803f981cf060d66305b6",
+      "seo_slug": "python-04-functions-design-file-object-oop-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-19_Python_#03_핵심_자료구조(List·Dict·Set)와_이터러블_객체.md",
@@ -798,7 +838,8 @@
         }
       ],
       "notion_page_id": "409d9e129df780e4a7a4ebe22c6c69ca",
-      "notion_url": "https://app.notion.com/p/Python-03-List-Dict-Set-409d9e129df780e4a7a4ebe22c6c69ca"
+      "notion_url": "https://app.notion.com/p/Python-03-List-Dict-Set-409d9e129df780e4a7a4ebe22c6c69ca",
+      "seo_slug": "python-03-core-structure-list-dict-set-object-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-16_Python_#02_조건문과_반복문을_활용한_제어_흐름_설계.md",
@@ -818,7 +859,8 @@
         }
       ],
       "notion_page_id": "409d9e129df78029ae58eb88b17aedcb",
-      "notion_url": "https://app.notion.com/p/Python-02-409d9e129df78029ae58eb88b17aedcb"
+      "notion_url": "https://app.notion.com/p/Python-02-409d9e129df78029ae58eb88b17aedcb",
+      "seo_slug": "python-02-conditionals-loops-application-control-design-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-15_Python_#01_변수,_자료형과_연산자_핵심_구조.md",
@@ -838,7 +880,8 @@
         }
       ],
       "notion_page_id": "409d9e129df7808c909be8f809f9370e",
-      "notion_url": "https://app.notion.com/p/Python-01-409d9e129df7808c909be8f809f9370e"
+      "notion_url": "https://app.notion.com/p/Python-01-409d9e129df7808c909be8f809f9370e",
+      "seo_slug": "python-01-data-types-computing-core-structure-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-14_Linux_#03_쉘_스크립트(Shell_Script)_자동화와_네트워크_설정.md",
@@ -858,7 +901,8 @@
         }
       ],
       "notion_page_id": "409d9e129df780f785aae1e834241f93",
-      "notion_url": "https://app.notion.com/p/Linux-03-Shell-Script-409d9e129df780f785aae1e834241f93"
+      "notion_url": "https://app.notion.com/p/Linux-03-Shell-Script-409d9e129df780f785aae1e834241f93",
+      "seo_slug": "linux-03-shell-script-automation-network-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-13_Linux_#02_파일_권한_관리,_프로세스_제어_및_패키지_시스템.md",
@@ -878,7 +922,8 @@
         }
       ],
       "notion_page_id": "409d9e129df7808994a7e128b104d28c",
-      "notion_url": "https://app.notion.com/p/Linux-02-409d9e129df7808994a7e128b104d28c"
+      "notion_url": "https://app.notion.com/p/Linux-02-409d9e129df7808994a7e128b104d28c",
+      "seo_slug": "linux-02-file-permissions-process-control-guide"
     },
     {
       "path": "TIL/2026/10/2026-10-12_Linux_#01_개발_환경을_위한_리눅스_아키텍처와_기본_명령어.md",
@@ -898,7 +943,8 @@
         }
       ],
       "notion_page_id": "409d9e129df7805fb6b1e821c5e22c5d",
-      "notion_url": "https://app.notion.com/p/Linux-01-409d9e129df7805fb6b1e821c5e22c5d"
+      "notion_url": "https://app.notion.com/p/Linux-01-409d9e129df7805fb6b1e821c5e22c5d",
+      "seo_slug": "linux-01-development-environment-architecture-fundamentals-guide"
     }
   ]
 }
