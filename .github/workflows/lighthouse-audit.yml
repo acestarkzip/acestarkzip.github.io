@@ -1,5 +1,5 @@
 name: Lighthouse Performance Audit
-# Homepage first-paint follow-up verification: 2026-12-02
+# Homepage first-paint and archive mobile variance verification: 2026-12-02
 
 on:
   push:
