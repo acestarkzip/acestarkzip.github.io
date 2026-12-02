@@ -24,7 +24,6 @@
 
 # 📚 1. OpenAI API 메일 수령
 
-[![📚 1. OpenAI API 메일 수령](./2026-11-10_OpenAI_API_%EC%97%B0%EB%8F%99_%ED%9B%84_%ED%85%8C%EC%8A%A4%ED%8A%B8_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_OpenAI_API_%EC%97%B0%EB%8F%99_%ED%9B%84_%ED%85%8C%EC%8A%A4%ED%8A%B8_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png)
 
 <a name="notion-heading-414d9e129df780c5a44ae484573fc99c"></a>
 
@@ -36,7 +35,6 @@
 
 ## 📕 b. OpenAI Service Health 체크
 
-[![📕 b. OpenAI Service Health 체크](./2026-11-10_OpenAI_API_%EC%97%B0%EB%8F%99_%ED%9B%84_%ED%85%8C%EC%8A%A4%ED%8A%B8_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_OpenAI_API_%EC%97%B0%EB%8F%99_%ED%9B%84_%ED%85%8C%EC%8A%A4%ED%8A%B8_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png)
 
 <a name="notion-heading-414d9e129df7804288dbd331647cb1df"></a>
 

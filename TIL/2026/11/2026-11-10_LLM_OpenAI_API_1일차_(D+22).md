@@ -24,7 +24,6 @@
 
 # 📚 1. OpenAI API 메일 수령
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png"><img src="./2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/01_1-OpenAI-API-%EB%A9%94%EC%9D%BC-%EC%88%98%EB%A0%B9.png" alt="📚 1. OpenAI API 메일 수령" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <a name="notion-heading-414d9e129df780c5a44ae484573fc99c"></a>
 
@@ -36,7 +35,6 @@
 
 ## 📕 b. OpenAI Service Health 체크
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png"><img src="./2026-11-10_LLM_OpenAI_API_1%EC%9D%BC%EC%B0%A8_%28D%2B22%29_assets/03_b-OpenAI-Service-Health-%EC%B2%B4%ED%81%AC.png" alt="📕 b. OpenAI Service Health 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <a name="notion-heading-414d9e129df7804288dbd331647cb1df"></a>
 
