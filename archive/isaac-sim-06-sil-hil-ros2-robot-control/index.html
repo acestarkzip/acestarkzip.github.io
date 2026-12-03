@@ -1,0 +1,232 @@
+<!doctype html>
+<!-- SSS_ROBOTICS_GENERATED_SEO_PAGE -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+  <meta name="theme-color" content="#080b09">
+    <meta name="description" content="SIL과 HIL의 검증 구조를 이해하고 ROS 2와 OmniGraph를 연동해 Isaac Sim의 Nova Carter를 구동한다.">
+  <link rel="canonical" href="https://www.sssrobotics.com/archive/isaac-sim-06-sil-hil-ros2-robot-control/">
+  <meta name="author" content="S급 로봇 연구소">
+  <meta name="keywords" content="가이드, Isaac Sim">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="S급 로봇 연구소">
+  <meta property="og:title" content="DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동 | S급 로봇 연구소">
+  <meta property="og:description" content="SIL과 HIL의 검증 구조를 이해하고 ROS 2와 OmniGraph를 연동해 Isaac Sim의 Nova Carter를 구동한다.">
+  <meta property="og:url" content="https://www.sssrobotics.com/archive/isaac-sim-06-sil-hil-ros2-robot-control/">
+  <meta property="og:image" content="https://www.sssrobotics.com/images/domain-robot-software.webp">
+  <meta property="og:image:alt" content="DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동 | S급 로봇 연구소">
+  <meta name="twitter:description" content="SIL과 HIL의 검증 구조를 이해하고 ROS 2와 OmniGraph를 연동해 Isaac Sim의 Nova Carter를 구동한다.">
+  <meta name="twitter:image" content="https://www.sssrobotics.com/images/domain-robot-software.webp">
+  <meta property="article:published_time" content="2026-11-29">
+  <meta property="article:modified_time" content="2026-12-03">
+  <meta property="article:section" content="DLI">
+  <meta property="article:tag" content="가이드">
+  <meta property="article:tag" content="Isaac Sim">
+  <link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/">
+  <meta property="og:locale:alternate" content="en_US">
+  <title>DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동 | S급 로봇 연구소</title>
+  
+
+
+
+
+
+
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
+
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
+  
+  
+  
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동","description":"SIL과 HIL의 검증 구조를 이해하고 ROS 2와 OmniGraph를 연동해 Isaac Sim의 Nova Carter를 구동한다.","datePublished":"2026-11-29","dateModified":"2026-12-03","inLanguage":"ko-KR","mainEntityOfPage":"https://www.sssrobotics.com/archive/isaac-sim-06-sil-hil-ros2-robot-control/","image":"https://www.sssrobotics.com/images/domain-robot-software.webp","author":{"@type":"Organization","name":"SSS Robotics"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Isaac Sim #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합"}]}</script>
+  <!-- SSS Robotics optimized, multi-resolution favicon set -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="post-page">
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급 로봇 연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급 로봇 연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급 로봇 연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" aria-label="주 메뉴">
+        <a href="/#about">ABOUT</a>
+        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
+        <a href="/#contact">CONTACT</a>
+        <a class="language-switch" id="article-language-switch" href="/en/archive/isaac-sim-05-openusd-robot-assets-ik/" lang="en" aria-label="English edition">EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="post-header shell">
+      <nav class="article-breadcrumb" aria-label="탐색경로">
+        <ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동</li></ol>
+      </nav>
+      <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
+      <div class="article-meta"><span class="category" id="article-category">DLI</span><time datetime="2026-11-29" id="article-date">2026-11-29</time></div>
+      <h1 class="article-title" id="article-title">DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동</h1>
+      <p class="article-path" id="article-path">2026-11-29 · SIL과 HIL의 검증 구조를 이해하고 ROS 2와 OmniGraph를 연동해 Isaac Sim의 Nova Carter를 구동한다.</p>
+    </header>
+    <div class="article-layout shell">
+      <article class="markdown-body" id="markdown-content" aria-live="polite"><p>SIL · HIL · ROS 2 · OmniGraph · Nova Carter</p>
+<h2>1. Overview</h2>
+<p>6일차에서는 로봇 개발 과정에서 활용되는 SIL(Software-in-the-Loop)과 HIL(Hardware-in-the-Loop)의 개념을 이해하고, ROS 2를 이용해 Isaac Sim의 가상 로봇을 구동하는 제어 파이프라인을 구성한다.</p>
+<p>가상 환경에서 제어 소프트웨어를 검증하는 방법부터 실제 로봇 컴퓨터를 연결하는 검증 구조까지 살펴보고, ROS 2 메시지가 Isaac Sim의 로봇 구동 명령으로 전달되는 과정을 확인한다.</p>
+<h2>2. Core Technologies</h2>
+<h3>2.1 SIL (Software-in-the-Loop)</h3>
+<p>SIL은 실제 로봇 하드웨어 대신 시뮬레이션 환경에서 소프트웨어와 제어 알고리즘을 실행하고 검증하는 방식이다.</p>
+<ul>
+<li>가상 로봇과 가상 센서 사용</li>
+<li>개발 PC에서 제어 소프트웨어 실행</li>
+<li>알고리즘의 논리, 동작 및 통합 흐름 검증</li>
+<li>실제 하드웨어 투입 전 반복 테스트</li>
+</ul>
+<h3>2.2 HIL (Hardware-in-the-Loop)</h3>
+<p>HIL은 시뮬레이션 환경에 실제 연산 하드웨어를 연결하여 소프트웨어와 하드웨어의 통합 동작을 검증하는 방식이다.</p>
+<ul>
+<li>Isaac Sim 등에서 가상 센서 데이터 생성</li>
+<li>Jetson과 같은 실제 로봇 컴퓨터에서 연산 수행</li>
+<li>통신 지연, 연산 부하, 메모리 사용량 및 실시간 처리 성능 확인</li>
+<li>실제 로봇 적용 전 하드웨어 제약 검증</li>
+</ul>
+<table><thead><tr><th>구분</th><th>SIL</th><th>HIL</th></tr></thead><tbody><tr><td>---</td><td>---</td><td>---</td></tr><tr><td>로봇 환경</td><td>가상 로봇</td><td>가상 환경과 실제 연산 하드웨어</td></tr><tr><td>연산 장치</td><td>개발 PC</td><td>실제 로봇 컴퓨터</td></tr><tr><td>주요 검증</td><td>소프트웨어 및 알고리즘</td><td>하드웨어 통합 및 처리 성능</td></tr><tr><td>개발 단계</td><td>선행 검증</td><td>후속 통합 검증</td></tr></tbody></table>
+<h2>3. ROS 2 Communication Architecture</h2>
+<p>ROS 2는 로봇의 센서, 제어기 및 인공지능 모듈 사이의 데이터 교환을 지원하는 로봇 미들웨어다.</p>
+<ul>
+<li>Node: 독립적인 기능을 수행하는 실행 단위</li>
+<li>Topic: 노드 간 비동기 데이터 전달 경로</li>
+<li>Message: 토픽을 통해 전달되는 데이터 형식</li>
+<li>Publisher: 메시지를 발행하는 노드</li>
+<li>Subscriber: 메시지를 구독하는 노드</li>
+</ul>
+<p>이번 실습에서는 키보드 입력을 ROS 2 메시지로 발행하고, Isaac Sim의 Nova Carter가 해당 명령을 구독하여 움직이도록 구성한다.</p>
+<h2>4. ROS 2 기반 이동 명령</h2>
+<p>이동 로봇의 속도 명령은 일반적으로 <code>/cmd_vel</code> 토픽을 통해 전달한다.</p>
+<p>메시지 형식은 <code>geometry_msgs/Twist</code>이며 선속도와 각속도를 표현한다.</p>
+<table><thead><tr><th>필드</th><th>기능</th></tr></thead><tbody><tr><td>---</td><td>---</td></tr><tr><td>linear.x</td><td>전진 및 후진 속도</td></tr><tr><td>linear.y</td><td>좌우 방향 선속도</td></tr><tr><td>angular.z</td><td>수직축 기준 회전 속도</td></tr></tbody></table>
+<p>차동 구동 방식의 모바일 로봇은 주로 <code>linear.x</code>와 <code>angular.z</code>를 조합하여 전진, 후진 및 회전을 수행한다.</p>
+<h2>5. Hands-on Lab — Nova Carter 구동</h2>
+<h3>5.1 시뮬레이션 환경 구성</h3>
+<ol>
+<li>ROS 2 Jazzy 환경과 Isaac Sim 실행</li>
+<li>ROS 2 Bridge 활성화 확인</li>
+<li>Simple Room 또는 교육용 실내 환경 로드</li>
+<li>Nova Carter with Sensors 배치</li>
+<li>로봇의 물리 속성과 바퀴 관절 구성 확인</li>
+</ol>
+<h3>5.2 OmniGraph Action Graph 구성</h3>
+<p>Isaac Sim의 OmniGraph에서 ROS 2 메시지를 수신하는 Action Graph를 구성한다.</p>
+<p>전체 제어 흐름:</p>
+<p><code>Keyboard Input → ROS 2 Publisher → /cmd_vel → ROS 2 Subscriber → Differential Controller → Wheel Joints</code></p>
+<p>주요 노드 역할:</p>
+<ul>
+<li>ROS 2 Subscribe Twist: <code>geometry_msgs/Twist</code> 메시지 수신</li>
+<li>Differential Controller: 선속도와 각속도를 바퀴 속도 명령으로 변환</li>
+<li>Articulation Controller: 로봇 관절에 구동 명령 전달</li>
+</ul>
+<h3>5.3 로봇 구동 검증</h3>
+<ol>
+<li>Action Graph 실행</li>
+<li>ROS 2 토픽 발행 상태 확인</li>
+<li>키보드 입력으로 전진 및 후진 명령 전달</li>
+<li>회전 명령 전달</li>
+<li>Isaac Sim 화면에서 로봇 이동 확인</li>
+<li>명령값과 실제 시뮬레이션 동작 비교</li>
+</ol>
+<h2>6. Engineering Insights</h2>
+<p>SIL과 HIL은 서로 대체하는 기술이 아니라 개발 단계에 따라 연결되는 검증 방식이다.</p>
+<p>SIL에서 소프트웨어 동작을 먼저 검증하고, HIL에서 실제 연산 장치와 네트워크 환경을 연결하면 실제 로봇 투입 전에 오류와 성능 문제를 조기에 발견할 수 있다.</p>
+<p>ROS 2의 표준 메시지 인터페이스를 사용하면 시뮬레이터와 실제 로봇 사이에서 제어 소프트웨어를 재사용하기 쉬워진다. 이는 Sim-to-Real 개발 파이프라인의 중요한 기반이다.</p>
+<h2>7. Key Takeaways</h2>
+<ol>
+<li>SIL과 HIL의 목적 및 시스템 구성 차이 이해</li>
+<li>ROS 2 Node, Topic, Publisher, Subscriber 구조 이해</li>
+<li><code>geometry_msgs/Twist</code> 기반 이동 명령 이해</li>
+<li>Isaac Sim ROS 2 Bridge 연동</li>
+<li>OmniGraph와 Differential Controller를 이용한 Nova Carter 구동</li>
+<li>시뮬레이션 검증에서 실제 하드웨어 검증으로 이어지는 개발 단계 이해</li>
+</ol>
+<p>DAY 06 핵심 기술: SIL · HIL · ROS 2 · geometry\_msgs/Twist · /cmd\_vel · OmniGraph · Differential Controller · Nova Carter</p>
+<hr>
+<p>SSS ROBOTICS \| SIMULATE. ENGINEER. BUILD.</p></article>
+    </div>
+  </main>
+
+  <footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급 로봇 연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script>
+(() => {
+  const schedule = window.requestAnimationFrame
+    ? window.requestAnimationFrame.bind(window)
+    : (callback) => window.setTimeout(callback, 16);
+  schedule(() => schedule(() => window.setTimeout(() => {
+    const script = document.createElement("script");
+    script.src = "/js/main.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+</body>
+</html>
