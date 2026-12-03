@@ -77,6 +77,130 @@
 
   if (!list) return;
 
+  // The English archive has its own curated English article set. Reuse the
+  // shared archive controls without loading the Korean Notion export index.
+  if (IS_ARCHIVE_PAGE && document.documentElement.lang.toLowerCase().startsWith("en")) {
+    const englishItems = Array.from(list.querySelectorAll("a.post-item"));
+    const selectedEnglishTopics = new Set();
+    let englishQuery = "";
+    let englishSort = "newest";
+
+    const topicColors = {
+      "Isaac Sim": "#76b900",
+      "OpenUSD": "#5b9d56",
+      "ROS 2": "#416e9d",
+      "Physical AI": "#76518f",
+      "URDF": "#a96732",
+      "Inverse Kinematics": "#9a812d",
+      "Scene Composition": "#686868"
+    };
+    const topicOrder = [
+      "Isaac Sim", "OpenUSD", "ROS 2", "Physical AI",
+      "URDF", "Inverse Kinematics", "Scene Composition"
+    ];
+    const englishTopics = topicOrder.filter((topic) =>
+      englishItems.some((item) => (item.dataset.topics || "").split("|").includes(topic))
+    );
+
+    function updateEnglishArchive() {
+      const normalizedQuery = englishQuery.trim().toLocaleLowerCase();
+      const filtered = englishItems.filter((item) => {
+        const topics = (item.dataset.topics || "").split("|").filter(Boolean);
+        const matchesTopics = selectedEnglishTopics.size === 0
+          || topics.some((topic) => selectedEnglishTopics.has(topic));
+        const searchable = [item.textContent, item.getAttribute("aria-label") || ""]
+          .join(" ").toLocaleLowerCase();
+        return matchesTopics && (!normalizedQuery || searchable.includes(normalizedQuery));
+      });
+
+      filtered.sort((first, second) => {
+        const firstDate = first.dataset.date || "";
+        const secondDate = second.dataset.date || "";
+        return englishSort === "oldest"
+          ? firstDate.localeCompare(secondDate)
+          : secondDate.localeCompare(firstDate);
+      });
+
+      list.replaceChildren();
+      if (filtered.length) {
+        filtered.forEach((item) => list.append(item));
+      } else {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No articles match your search or selected topics.";
+        list.append(empty);
+      }
+
+      list.setAttribute("aria-busy", "false");
+      if (count) count.textContent = String(filtered.length).padStart(2, "0");
+      if (tagReset) tagReset.disabled = selectedEnglishTopics.size === 0 && !normalizedQuery;
+    }
+
+    function renderEnglishTopicFilters() {
+      if (!tagFilterList) return;
+      tagFilterList.replaceChildren();
+
+      const addFilter = (label, active, onSelect) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `tag-filter${active ? " is-active" : ""}`;
+        button.textContent = label;
+        button.setAttribute("aria-pressed", String(active));
+        if (topicColors[label]) button.style.setProperty("--tag-color", topicColors[label]);
+        button.addEventListener("click", onSelect);
+        tagFilterList.append(button);
+      };
+
+      addFilter("ALL", selectedEnglishTopics.size === 0, () => {
+        selectedEnglishTopics.clear();
+        renderEnglishTopicFilters();
+        updateEnglishArchive();
+      });
+
+      englishTopics.forEach((topic) => {
+        addFilter(topic, selectedEnglishTopics.has(topic), () => {
+          if (selectedEnglishTopics.has(topic)) selectedEnglishTopics.delete(topic);
+          else selectedEnglishTopics.add(topic);
+          renderEnglishTopicFilters();
+          updateEnglishArchive();
+        });
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        englishQuery = searchInput.value || "";
+        updateEnglishArchive();
+      });
+    }
+
+    if (tagReset) {
+      tagReset.addEventListener("click", () => {
+        selectedEnglishTopics.clear();
+        englishQuery = "";
+        if (searchInput) searchInput.value = "";
+        renderEnglishTopicFilters();
+        updateEnglishArchive();
+      });
+    }
+
+    sortButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        englishSort = button.dataset.sort === "oldest" ? "oldest" : "newest";
+        sortButtons.forEach((candidate) => {
+          const active = candidate.dataset.sort === englishSort;
+          candidate.classList.toggle("is-active", active);
+          candidate.setAttribute("aria-pressed", String(active));
+        });
+        updateEnglishArchive();
+      });
+    });
+
+    renderEnglishTopicFilters();
+    updateEnglishArchive();
+    return;
+  }
+
   const apiUrl = `https://api.github.com/repos/${REPOSITORY.owner}/${REPOSITORY.name}/git/trees/${REPOSITORY.branch}?recursive=1`;
   const indexUrl = `https://raw.githubusercontent.com/${REPOSITORY.owner}/${REPOSITORY.name}/${REPOSITORY.branch}/${REPOSITORY.directory}/blog-index.json`;
 
