@@ -3914,3 +3914,18 @@ html {
     font-size: 15px;
   }
 }
+
+/* Shared archive heading scale for the English technical library. */
+.en-archive-section .section-heading h1 {
+  margin: 17px 0 3px;
+  font-size: clamp(36px, 5vw, 55px);
+  line-height: 1;
+  letter-spacing: -.075em;
+}
+.en-archive-section .section-description {
+  max-width: 720px;
+  line-height: 1.8;
+}
+@media (max-width: 680px) {
+  .en-archive-section .section-heading h1 { font-size: 39px; }
+}
