@@ -381,11 +381,11 @@
     link.className = "post-item";
     const hasReadableSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.seoSlug || "");
     link.href = hasReadableSlug
-      ? `./posts/${post.seoSlug}/`
+      ? `/archive/${post.seoSlug}/`
       : post.notionPageId
-        ? `./posts/${post.notionPageId.replace(/-/g, "").toLowerCase()}/`
-        : `./post.html?file=${encodeURIComponent(post.path)}`;
-    link.setAttribute("aria-label", `${post.title}, ${formatDate(post.date)}${post.memo ? `, 요약: ${post.memo}` : ""} 게시글 읽기`);
+        ? `/archive/${post.notionPageId.replace(/-/g, "").toLowerCase()}/`
+        : `/archive/?file=${encodeURIComponent(post.path)}`;
+    link.setAttribute("aria-label", `${post.title}, ${formatDate(post.date)}${post.memo ? `, 요약: ${post.memo}` : ""} 기술 문서 열기`);
 
     const number = document.createElement("span");
     number.className = "post-number";
