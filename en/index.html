@@ -89,6 +89,19 @@
 
   <div class="dt-state" id="dt-status" role="status" aria-live="polite">PREPARING 3D VIEWER</div>
 
+  <div class="dt-activity-switch" id="dt-activity-k1" data-dt-activity-group="k1" role="group" aria-label="K1 training motion">
+    <span class="dt-activity-label">K1 TRAINING</span>
+    <button class="dt-activity-button is-active" type="button" data-dt-activity="walk" aria-pressed="true">WALK</button>
+    <button class="dt-activity-button" type="button" data-dt-activity="stairs-up" aria-pressed="false">STAIRS UP</button>
+    <button class="dt-activity-button" type="button" data-dt-activity="stairs-down" aria-pressed="false">STAIRS DOWN</button>
+  </div>
+
+  <div class="dt-activity-switch" id="dt-activity-deux" data-dt-activity-group="deux" role="group" aria-label="DEUX upper-body task training" hidden>
+    <span class="dt-activity-label">DEUX TASK</span>
+    <button class="dt-activity-button is-active" type="button" data-dt-activity="pick-place" aria-pressed="true">PICK &amp; PLACE</button>
+    <button class="dt-activity-button" type="button" data-dt-activity="assembly" aria-pressed="false">ASSEMBLY</button>
+  </div>
+
   <div class="dt-model-switch" role="group" aria-label="Select robot model">
     <button class="dt-model-button is-active" type="button" data-dt-model="k1" aria-pressed="true">
       <span>K1</span><small>HUMANOID</small>
