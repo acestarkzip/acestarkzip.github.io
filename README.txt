@@ -17,8 +17,9 @@ Apply:
   1. Extract this ZIP into the root of the GitHub Pages repository and overwrite
      the two files above. Do not copy this ZIP into the Notion automation repository.
   2. Commit and push the GitHub Pages repository.
-  3. Run ALL in the separate Notion-to-GitHub automation repository so generated
-     /posts/<id>/index.html pages receive the new post.js version reference.
+  3. Run ALL in the separate Notion-to-GitHub automation repository so newly generated
+     /archive/<article-slug>/index.html pages receive the new post.js version reference.
+     Legacy /posts/<id>/ URLs are retained only as redirects.
   4. Open a post page and hard-refresh it (Ctrl+Shift+R / Cmd+Shift+R).
 
 Suggested commit title:
