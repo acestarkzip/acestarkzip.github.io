@@ -1,0 +1,8 @@
+/* Homepage technical-domain intro: prevent a dangling final Korean syllable. */
+#domains .focus-section-intro {
+  width: 100%;
+  max-width: 100%;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-wrap: pretty;
+}
