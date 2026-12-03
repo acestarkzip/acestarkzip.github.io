@@ -4057,3 +4057,33 @@ html {
     transform: none;
   }
 }
+
+/* Unified active navigation marker — shared Korean / English desktop and mobile. */
+.primary-nav a.active {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.2;
+}
+.primary-nav .nav-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--green-bright);
+  box-shadow: 0 0 9px rgba(154, 230, 0, .78);
+  vertical-align: middle;
+}
+@media (max-width: 680px) {
+  .primary-nav a.active {
+    align-items: center;
+    gap: 10px;
+  }
+  .primary-nav .nav-dot {
+    width: 6px;
+    height: 6px;
+    flex-basis: 6px;
+  }
+}
