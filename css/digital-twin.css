@@ -467,3 +467,184 @@
   .dt-activity-button,
   .dt-rotate-button { transition: none; }
 }
+
+/* ---------------------------------------------------------
+   Digital Twin v4 — cinematic robot scale, materials and stage
+   --------------------------------------------------------- */
+.hero-side .hero-visual.hero-digital-twin {
+  min-height: 445px;
+  aspect-ratio: 1.82 / 1;
+  background:
+    radial-gradient(ellipse at 52% 52%, rgba(83, 134, 31, .22), transparent 58%),
+    linear-gradient(145deg, #0b110b 0%, #070b08 58%, #0a1009 100%);
+  border-color: rgba(154, 230, 0, .28);
+}
+
+#digital-twin-canvas {
+  inset: 78px 9px 128px;
+}
+
+.hero-digital-twin .dt-vignette {
+  background:
+    linear-gradient(90deg, rgba(4, 7, 5, .18), transparent 22%, transparent 78%, rgba(4, 7, 5, .18)),
+    linear-gradient(180deg, rgba(4, 7, 5, .12), transparent 20%, transparent 72%, rgba(4, 7, 5, .76));
+}
+
+.dt-heading strong {
+  letter-spacing: .12em;
+}
+
+.dt-state {
+  color: #c0ed7d;
+}
+
+.dt-activity-switch {
+  bottom: 84px;
+  left: 18px;
+  gap: 6px;
+}
+
+.dt-activity-label {
+  color: rgba(207, 223, 191, .64);
+  font-size: 8px;
+}
+
+.dt-activity-button {
+  min-height: 27px;
+  padding: 0 9px;
+  font-size: 8px;
+  border-color: rgba(173, 201, 145, .26);
+  background: rgba(5, 9, 6, .90);
+}
+
+.dt-activity-button.is-active {
+  color: #d4ff94;
+  border-color: rgba(169, 238, 77, .86);
+  background: rgba(94, 139, 28, .25);
+  box-shadow: 0 0 16px rgba(154, 230, 0, .10), inset 0 0 10px rgba(154, 230, 0, .08);
+}
+
+.dt-model-switch {
+  bottom: 44px;
+  left: 18px;
+  gap: 6px;
+}
+
+.dt-model-button,
+.dt-rotate-button {
+  min-height: 29px;
+  font-size: 8px;
+  background: rgba(4, 8, 5, .92);
+}
+
+.dt-model-button {
+  padding: 0 10px;
+}
+
+.dt-model-button small {
+  font-size: 7px;
+}
+
+.dt-model-button.is-active {
+  color: #d4ff94;
+  border-color: rgba(169, 238, 77, .82);
+  background: rgba(94, 139, 28, .25);
+  box-shadow: 0 0 14px rgba(154, 230, 0, .08);
+}
+
+.dt-rotate-button {
+  padding: 0 10px;
+  font-size: 7px;
+}
+
+.dt-telemetry {
+  bottom: 48px;
+  right: 18px;
+  font-size: 7px;
+  color: rgba(218, 231, 206, .62);
+}
+
+.dt-source {
+  bottom: 13px;
+  left: 19px;
+  font-size: 7px;
+}
+
+.dt-drag-hint {
+  color: rgba(218, 231, 206, .50);
+}
+
+@media (max-width: 1050px) and (min-width: 681px) {
+  .hero-side .hero-visual.hero-digital-twin {
+    min-height: 425px;
+  }
+  #digital-twin-canvas {
+    inset: 78px 7px 128px;
+  }
+  .dt-activity-switch {
+    bottom: 84px;
+    left: 14px;
+    gap: 4px;
+  }
+  .dt-activity-button {
+    padding: 0 7px;
+    font-size: 7px;
+  }
+  .dt-telemetry {
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-side .hero-visual.hero-digital-twin {
+    min-height: 435px;
+    aspect-ratio: 1.32 / 1;
+  }
+  #digital-twin-canvas {
+    inset: 75px 6px 132px;
+  }
+  .dt-activity-switch {
+    bottom: 85px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .dt-activity-label {
+    width: 100%;
+    margin: 0 0 1px;
+    font-size: 7px;
+  }
+  .dt-activity-button {
+    min-height: 26px;
+    padding: 0 7px;
+    font-size: 7px;
+  }
+  .dt-model-switch {
+    bottom: 45px;
+    left: 10px;
+    gap: 4px;
+  }
+  .dt-model-button,
+  .dt-rotate-button {
+    min-height: 27px;
+    padding: 0 7px;
+    font-size: 7px;
+  }
+  .dt-model-button small { font-size: 5px; }
+  .dt-telemetry {
+    bottom: 48px;
+    right: 10px;
+    font-size: 5px;
+  }
+  .dt-source {
+    bottom: 12px;
+    left: 11px;
+    gap: 5px;
+    font-size: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #digital-twin-canvas { cursor: default; }
+}
