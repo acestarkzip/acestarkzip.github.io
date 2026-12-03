@@ -100,7 +100,7 @@ import URDFLoader from "https://cdn.jsdelivr.net/npm/urdf-loader@0.13.1/src/URDF
   };
 
   function createStage() {
-    const rect = panel.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
     const width = Math.max(1, rect.width);
     const height = Math.max(1, rect.height);
 
@@ -192,7 +192,7 @@ import URDFLoader from "https://cdn.jsdelivr.net/npm/urdf-loader@0.13.1/src/URDF
 
     const resize = () => {
       if (!renderer || !camera || disposed) return;
-      const box = panel.getBoundingClientRect();
+      const box = canvas.getBoundingClientRect();
       const nextWidth = Math.max(1, box.width);
       const nextHeight = Math.max(1, box.height);
       camera.aspect = nextWidth / nextHeight;
@@ -318,7 +318,7 @@ import URDFLoader from "https://cdn.jsdelivr.net/npm/urdf-loader@0.13.1/src/URDF
 
   function frameRobot(robot) {
     // URDF uses Z-up; rotate it into Three.js Y-up, as required by urdf-loader.
-    robot.rotation.x = Math.PI / 2;
+    robot.rotation.x = -Math.PI / 2;
     robot.updateMatrixWorld(true);
 
     const initialBounds = new THREE.Box3().setFromObject(robot);
