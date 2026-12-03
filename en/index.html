@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests"><meta name="theme-color" content="#080b09">
+
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests"><meta name="theme-color" content="#080b09">
 <title>SSS Robotics | Simulation &amp; Physical AI</title>
 <meta name="description" content="Robotics simulation and Physical AI with NVIDIA Isaac Sim, OpenUSD, and ROS 2.">
 <link rel="canonical" href="https://www.sssrobotics.com/en/">
@@ -21,9 +23,6 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
-
-
-
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
@@ -31,17 +30,9 @@
 <link rel="stylesheet" href="../css/style.css?v=20261203-nav-cta-v2">
 <script src="/js/main.js" defer></script>
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
-  <link rel="stylesheet" href="/css/digital-twin.css?v=20261203-k1-deux-v1">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
-      "three/": "https://cdn.jsdelivr.net/npm/three@0.164.1/"
-    }
-  }
-  </script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 
 </head>
 <body class="en-page">
@@ -50,13 +41,20 @@
 <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home"><img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 680px) 24px, 90px" alt="SSS Robotics logo" width="90" height="90"><span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span></a>
 <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
 <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
-        <a href="#about">ABOUT</a>
-        <a href="#domains">DOMAINS</a>
-        <a href="#projects">PROJECTS</a>
-        <a href="#library">ARCHIVE</a>
-        <a href="#contact">CONTACT</a>
-        <a class="language-switch" href="/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
-      </nav>
+
+<a href="#about">ABOUT</a>
+
+<a href="#domains">DOMAINS</a>
+
+<a href="#projects">PROJECTS</a>
+
+<a href="#library">ARCHIVE</a>
+
+<a href="#contact">CONTACT</a>
+
+<a class="language-switch" href="/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
+
+</nav>
 </div></header>
 <main>
 <section class="hero shell" id="about" aria-labelledby="hero-title">
@@ -68,70 +66,7 @@
 <div class="hero-actions"><a class="text-link hero-link" href="#projects">EXPLORE PROJECTS <span aria-hidden="true">↘</span></a><a class="text-link hero-link hero-link-secondary" href="#library">TECHNICAL ARCHIVE <span aria-hidden="true">↘</span></a></div>
 </div>
 <div class="hero-side">
-<div class="hero-visual hero-digital-twin" id="digital-twin-panel" role="region" aria-label="Interactive robotics digital twin viewer">
-  <div class="dt-background-grid" aria-hidden="true"></div>
-  <canvas id="digital-twin-canvas" aria-label="Three-dimensional robot model. Drag to rotate the view." tabindex="0"></canvas>
-  <div class="dt-vignette" aria-hidden="true"></div>
 
-  <div class="dt-topline">
-    <div class="dt-heading">
-      <span class="dt-kicker">SIMULATION / 001</span>
-      <strong>DIGITAL TWIN</strong>
-    </div>
-    <span class="dt-figure">3D / LIVE VIEW</span>
-  </div>
-
-  <div class="dt-model-readout">
-    <span class="dt-model-indicator" aria-hidden="true"></span>
-    <span id="dt-model-name">AI SAPIENS K1</span>
-    <span class="dt-model-revision" id="dt-model-detail">HUMANOID · K1 REV 1</span>
-  </div>
-
-  <div class="dt-state" id="dt-status" role="status" aria-live="polite">PREPARING 3D VIEWER</div>
-
-  <div class="dt-activity-switch" id="dt-activity-k1" data-dt-activity-group="k1" role="group" aria-label="K1 training motion">
-    <span class="dt-activity-label">K1 TRAINING</span>
-    <button class="dt-activity-button is-active" type="button" data-dt-activity="walk" aria-pressed="true">WALK</button>
-    <button class="dt-activity-button" type="button" data-dt-activity="stairs-up" aria-pressed="false">STAIRS UP</button>
-    <button class="dt-activity-button" type="button" data-dt-activity="stairs-down" aria-pressed="false">STAIRS DOWN</button>
-  </div>
-
-  <div class="dt-activity-switch" id="dt-activity-deux" data-dt-activity-group="deux" role="group" aria-label="DEUX upper-body task training" hidden>
-    <span class="dt-activity-label">DEUX TASK</span>
-    <button class="dt-activity-button is-active" type="button" data-dt-activity="pick-place" aria-pressed="true">PICK &amp; PLACE</button>
-    <button class="dt-activity-button" type="button" data-dt-activity="assembly" aria-pressed="false">ASSEMBLY</button>
-  </div>
-
-  <div class="dt-model-switch" role="group" aria-label="Select robot model">
-    <button class="dt-model-button is-active" type="button" data-dt-model="k1" aria-pressed="true">
-      <span>K1</span><small>HUMANOID</small>
-    </button>
-    <button class="dt-model-button" type="button" data-dt-model="deux" aria-pressed="false">
-      <span>DEUX</span><small>MOBILE MANIPULATOR</small>
-    </button>
-    <button class="dt-rotate-button" id="dt-rotate-toggle" type="button" aria-pressed="true" aria-label="Pause automatic model rotation">
-      <span class="dt-rotate-glyph" aria-hidden="true">Ⅱ</span><span id="dt-rotate-label">AUTO ROTATE</span>
-    </button>
-  </div>
-
-  <div class="dt-telemetry" aria-label="Viewer information">
-    <span id="dt-structure">STRUCTURE / 23 DOF</span>
-    <span>RENDER / WEBGL</span>
-    <span>MODE / LOCAL PREVIEW</span>
-  </div>
-
-  <div class="dt-load-error" id="dt-load-error" role="alert" hidden>
-    <strong>MODEL COULD NOT BE LOADED</strong>
-    <span>Check the network connection or open the original model source.</span>
-  </div>
-
-  <div class="dt-source">
-    <span>MODEL SOURCE</span>
-    <a id="dt-source-link" href="https://github.com/ROBOTIS-GIT/ai_sapiens/tree/main/ai_sapiens_description/urdf/k1_rev1" target="_blank" rel="noopener noreferrer">ROBOTIS / AI SAPIENS ↗</a>
-    <span class="dt-source-note">URDF · STL · NOT LIVE TELEMETRY</span>
-  </div>
-  <span class="dt-drag-hint" aria-hidden="true">DRAG TO INSPECT</span>
-</div>
 <div class="hero-social-section">
 <p class="hero-social-heading"><span class="status-light"></span> FEATURED CHANNELS / EXTERNAL</p>
 <div class="hero-social-links" aria-label="SSS Robotics external channels">
@@ -153,56 +88,106 @@
 </div>
 </section>
 <section class="project-section shell" id="projects" aria-labelledby="projects-title">
-  <div class="project-heading">
-    <div>
-      <div class="section-kicker"><span>02</span> FEATURED TECHNICAL WORK</div>
-      <h2 id="projects-title">ENGINEERING <span class="green">IN ACTION.</span></h2>
-      <p class="section-description">Explore selected robotics workflows through project images, implementation notes, and technical records.</p>
-    </div>
-    <span class="project-heading-note">RESEARCH → IMPLEMENTATION → VALIDATION</span>
-  </div>
-  <div class="project-grid">
-    <article class="project-card project-card-simulation">
-      <div class="project-card-visual project-card-visual-image">
-        <img src="/images/project-isaac-sim-robot.webp" alt="Mobile robot configured in an NVIDIA Isaac Sim virtual environment" width="720" height="360" loading="lazy" decoding="async">
-        <span class="project-visual-code">SIM / 001</span>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-meta"><span>01 / SIMULATION</span><span class="project-status">IN PROGRESS</span></div>
-        <h3>Isaac Sim<br>Robot Simulation</h3>
-        <p>Configure robot assets and physics properties, then validate simulation workflows in a virtual environment with sensors.</p>
-        <div class="project-tech-tags"><span>NVIDIA ISAAC SIM</span><span>URDF</span><span>USD</span></div>
-      </div>
-    </article>
-    <article class="project-card project-card-ros">
-      <div class="project-card-visual project-card-visual-image">
-        <img src="/images/project-isaac-sim-lidar.webp" alt="LiDAR sensor visualization in an Isaac Sim robotics environment" width="720" height="410" loading="lazy" decoding="async">
-        <span class="project-visual-code">ROS / 002 · SENSOR VIEW</span>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-meta"><span>02 / ROBOT SOFTWARE</span><span class="project-status project-status-record">TECHNICAL RECORD</span></div>
-        <h3>Robot Sensors<br>&amp; ROS 2 Integration</h3>
-        <p>Connect camera and LiDAR sensor data with ROS 2 and visualization tools, then inspect the communication flow and sensor output.</p>
-        <div class="project-tech-tags"><span>ROS 2</span><span>RViz2</span><span>SENSORS</span></div>
-      </div>
-    </article>
-    <article class="project-card project-card-usd">
-      <div class="project-card-visual project-card-visual-image">
-        <img src="/images/project-openusd-robot-arm.webp" alt="Robot arm and gripper configured as a reusable asset in Isaac Sim" width="720" height="392" loading="lazy" decoding="async">
-        <span class="project-visual-code">USD / 003 · ROBOT ARM</span>
-      </div>
-      <div class="project-card-content">
-        <div class="project-card-meta"><span>03 / 3D DATA PIPELINE</span><span class="project-status project-status-record">TECHNICAL ARCHIVE</span></div>
-        <h3>OpenUSD<br>Asset Pipeline</h3>
-        <p>Study Stage, Prim, and Layer structures and apply OpenUSD concepts to reusable robot-asset workflows.</p>
-        <div class="project-tech-tags"><span>OpenUSD</span><span>OMNIVERSE</span><span>3D ASSETS</span></div>
-      </div>
-    </article>
-  </div>
-  <div class="project-section-footer">
-    <p>Project descriptions and status labels reflect the work and records currently published by SSS Robotics.</p>
-    <a class="text-link" href="#library">VIEW TECHNICAL RECORDS <span aria-hidden="true">↗</span></a>
-  </div>
+
+<div class="project-heading">
+
+<div>
+
+<div class="section-kicker"><span>02</span> FEATURED TECHNICAL WORK</div>
+
+<h2 id="projects-title">ENGINEERING <span class="green">IN ACTION.</span></h2>
+
+<p class="section-description">Explore selected robotics workflows through project images, implementation notes, and technical records.</p>
+
+</div>
+
+<span class="project-heading-note">RESEARCH → IMPLEMENTATION → VALIDATION</span>
+
+</div>
+
+<div class="project-grid">
+
+<article class="project-card project-card-simulation">
+
+<div class="project-card-visual project-card-visual-image">
+
+<img src="/images/project-isaac-sim-robot.webp" alt="Mobile robot configured in an NVIDIA Isaac Sim virtual environment" width="720" height="360" loading="lazy" decoding="async">
+
+<span class="project-visual-code">SIM / 001</span>
+
+</div>
+
+<div class="project-card-content">
+
+<div class="project-card-meta"><span>01 / SIMULATION</span><span class="project-status">IN PROGRESS</span></div>
+
+<h3>Isaac Sim<br>Robot Simulation</h3>
+
+<p>Configure robot assets and physics properties, then validate simulation workflows in a virtual environment with sensors.</p>
+
+<div class="project-tech-tags"><span>NVIDIA ISAAC SIM</span><span>URDF</span><span>USD</span></div>
+
+</div>
+
+</article>
+
+<article class="project-card project-card-ros">
+
+<div class="project-card-visual project-card-visual-image">
+
+<img src="/images/project-isaac-sim-lidar.webp" alt="LiDAR sensor visualization in an Isaac Sim robotics environment" width="720" height="410" loading="lazy" decoding="async">
+
+<span class="project-visual-code">ROS / 002 · SENSOR VIEW</span>
+
+</div>
+
+<div class="project-card-content">
+
+<div class="project-card-meta"><span>02 / ROBOT SOFTWARE</span><span class="project-status project-status-record">TECHNICAL RECORD</span></div>
+
+<h3>Robot Sensors<br>&amp; ROS 2 Integration</h3>
+
+<p>Connect camera and LiDAR sensor data with ROS 2 and visualization tools, then inspect the communication flow and sensor output.</p>
+
+<div class="project-tech-tags"><span>ROS 2</span><span>RViz2</span><span>SENSORS</span></div>
+
+</div>
+
+</article>
+
+<article class="project-card project-card-usd">
+
+<div class="project-card-visual project-card-visual-image">
+
+<img src="/images/project-openusd-robot-arm.webp" alt="Robot arm and gripper configured as a reusable asset in Isaac Sim" width="720" height="392" loading="lazy" decoding="async">
+
+<span class="project-visual-code">USD / 003 · ROBOT ARM</span>
+
+</div>
+
+<div class="project-card-content">
+
+<div class="project-card-meta"><span>03 / 3D DATA PIPELINE</span><span class="project-status project-status-record">TECHNICAL ARCHIVE</span></div>
+
+<h3>OpenUSD<br>Asset Pipeline</h3>
+
+<p>Study Stage, Prim, and Layer structures and apply OpenUSD concepts to reusable robot-asset workflows.</p>
+
+<div class="project-tech-tags"><span>OpenUSD</span><span>OMNIVERSE</span><span>3D ASSETS</span></div>
+
+</div>
+
+</article>
+
+</div>
+
+<div class="project-section-footer">
+
+<p>Project descriptions and status labels reflect the work and records currently published by SSS Robotics.</p>
+
+<a class="text-link" href="#library">VIEW TECHNICAL RECORDS <span aria-hidden="true">↗</span></a>
+
+</div>
 </section>
 <section class="en-library-preview shell" id="library">
 <div class="section-kicker"><span>03</span> TECHNICAL ARCHIVE</div>
@@ -227,44 +212,72 @@
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
 (() => {
-  "use strict";
 
-  const scheduleAfterPaint = (callback) => {
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (fn) => window.setTimeout(fn, 16);
-    raf(() => raf(callback));
-  };
+"use strict";
 
-  const scheduleIdle = (callback, timeout) => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(callback, { timeout });
-    } else {
-      callback();
-    }
-  };
+const scheduleAfterPaint = (callback) => {
 
-  const addStylesheet = (href) => {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "style";
-    link.href = href;
-    link.addEventListener("load", () => {
-      link.rel = "stylesheet";
-      link.removeAttribute("as");
-    }, { once: true });
-    document.head.appendChild(link);
-  };
+const raf = window.requestAnimationFrame
 
-  scheduleAfterPaint(() => {
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
-        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
-      }, 1400);
-    }, 900);
-  });
+? window.requestAnimationFrame.bind(window)
+
+: (fn) => window.setTimeout(fn, 16);
+
+raf(() => raf(callback));
+
+};
+
+const scheduleIdle = (callback, timeout) => {
+
+if (typeof window.requestIdleCallback === "function") {
+
+window.requestIdleCallback(callback, { timeout });
+
+} else {
+
+callback();
+
+}
+
+};
+
+const addStylesheet = (href) => {
+
+const link = document.createElement("link");
+
+link.rel = "preload";
+
+link.as = "style";
+
+link.href = href;
+
+link.addEventListener("load", () => {
+
+link.rel = "stylesheet";
+
+link.removeAttribute("as");
+
+}, { once: true });
+
+document.head.appendChild(link);
+
+};
+
+scheduleAfterPaint(() => {
+
+window.setTimeout(() => {
+
+scheduleIdle(() => {
+
+addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+
+addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+}, 1400);
+
+}, 900);
+
+});
 })();
-</script>
-<script type="module" src="/js/digital-twin.js?v=20261203-k1-deux-v1"></script>
+</script> 
 </body></html>
