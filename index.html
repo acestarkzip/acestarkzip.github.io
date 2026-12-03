@@ -93,7 +93,20 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   </noscript>
-  </head>
+  
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="stylesheet" href="/css/digital-twin.css?v=20261203-k1-deux-v1">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/": "https://cdn.jsdelivr.net/npm/three@0.164.1/"
+    }
+  }
+  </script>
+
+</head>
 <body>
   <div class="site-noise" aria-hidden="true"></div>
   <div class="top-progress" aria-hidden="true"></div>
@@ -142,23 +155,57 @@
       </div>
 
       <div class="hero-side">
-      <div class="hero-visual" aria-label="추상적인 디지털 트윈 시뮬레이션 그래픽" role="img">
-        <div class="visual-grid"></div>
-        <div class="visual-glow"></div>
-        <div class="visual-crosshair crosshair-one"></div>
-        <div class="visual-crosshair crosshair-two"></div>
-        <div class="orbit orbit-outer"></div>
-        <div class="orbit orbit-middle"></div>
-        <div class="orbit orbit-inner"></div>
-        <div class="core-sphere"><span></span><i></i></div>
-        <div class="axis axis-x"></div>
-        <div class="axis axis-y"></div>
-        <div class="axis axis-z"></div>
-        <div class="visual-label label-top"><span class="label-kicker">SIMULATION / 001</span><strong>DIGITAL TWIN</strong></div>
-        <div class="visual-label label-bottom"><span>WORLD STATUS</span><strong><b class="status-light"></b> ONLINE</strong></div>
-        <div class="visual-coordinates" aria-label="Seoul coordinates"><span>LAT <strong>37° 33' N</strong></span><span>LON <strong>126° 58' E</strong></span></div>
-        <span class="visual-index">FIG. 01</span>
-      </div>
+      <div class="hero-visual hero-digital-twin" id="digital-twin-panel" role="region" aria-label="Interactive robotics digital twin viewer">
+  <div class="dt-background-grid" aria-hidden="true"></div>
+  <canvas id="digital-twin-canvas" aria-label="Three-dimensional robot model. Drag to rotate the view." tabindex="0"></canvas>
+  <div class="dt-vignette" aria-hidden="true"></div>
+
+  <div class="dt-topline">
+    <div class="dt-heading">
+      <span class="dt-kicker">SIMULATION / 001</span>
+      <strong>DIGITAL TWIN</strong>
+    </div>
+    <span class="dt-figure">3D / LIVE VIEW</span>
+  </div>
+
+  <div class="dt-model-readout">
+    <span class="dt-model-indicator" aria-hidden="true"></span>
+    <span id="dt-model-name">AI SAPIENS K1</span>
+    <span class="dt-model-revision" id="dt-model-detail">HUMANOID · K1 REV 1</span>
+  </div>
+
+  <div class="dt-state" id="dt-status" role="status" aria-live="polite">PREPARING 3D VIEWER</div>
+
+  <div class="dt-model-switch" role="group" aria-label="Select robot model">
+    <button class="dt-model-button is-active" type="button" data-dt-model="k1" aria-pressed="true">
+      <span>K1</span><small>HUMANOID</small>
+    </button>
+    <button class="dt-model-button" type="button" data-dt-model="deux" aria-pressed="false">
+      <span>DEUX</span><small>MOBILE MANIPULATOR</small>
+    </button>
+    <button class="dt-rotate-button" id="dt-rotate-toggle" type="button" aria-pressed="true" aria-label="Pause automatic model rotation">
+      <span class="dt-rotate-glyph" aria-hidden="true">Ⅱ</span><span id="dt-rotate-label">AUTO ROTATE</span>
+    </button>
+  </div>
+
+  <div class="dt-telemetry" aria-label="Viewer information">
+    <span id="dt-structure">STRUCTURE / 23 DOF</span>
+    <span>RENDER / WEBGL</span>
+    <span>MODE / LOCAL PREVIEW</span>
+  </div>
+
+  <div class="dt-load-error" id="dt-load-error" role="alert" hidden>
+    <strong>MODEL COULD NOT BE LOADED</strong>
+    <span>Check the network connection or open the original model source.</span>
+  </div>
+
+  <div class="dt-source">
+    <span>MODEL SOURCE</span>
+    <a id="dt-source-link" href="https://github.com/ROBOTIS-GIT/ai_sapiens/tree/main/ai_sapiens_description/urdf/k1_rev1" target="_blank" rel="noopener noreferrer">ROBOTIS / AI SAPIENS ↗</a>
+    <span class="dt-source-note">URDF · STL · NOT LIVE TELEMETRY</span>
+  </div>
+  <span class="dt-drag-hint" aria-hidden="true">DRAG TO INSPECT</span>
+</div>
 
         <div class="hero-social-section">
           <p class="hero-social-heading"><span class="status-light"></span> FEATURED CHANNELS / EXTERNAL</p>
@@ -523,5 +570,6 @@
     });
   })();
   </script>
+<script type="module" src="/js/digital-twin.js?v=20261203-k1-deux-v1"></script>
 </body>
 </html>

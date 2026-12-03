@@ -1,0 +1,426 @@
+/* SSS Robotics — URDF Digital Twin hero panel
+   Loads the upstream K1 / DEUX robot descriptions in the browser. */
+
+.hero-side .hero-visual.hero-digital-twin {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 280px;
+  aspect-ratio: 2.18 / 1;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(154, 230, 0, .20);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse at 52% 47%, rgba(57, 94, 20, .24), transparent 53%),
+    linear-gradient(135deg, #0b110b 0%, #080c09 52%, #0a1009 100%);
+  box-shadow: inset 0 0 44px rgba(0, 0, 0, .42);
+}
+
+.hero-digital-twin .dt-background-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .34;
+  background-image:
+    linear-gradient(rgba(127, 172, 73, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127, 172, 73, .12) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 80%, transparent 100%);
+}
+
+.hero-digital-twin::before,
+.hero-digital-twin::after {
+  position: absolute;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.hero-digital-twin::before {
+  inset: 12px;
+  border: 1px solid rgba(154, 230, 0, .09);
+}
+
+.hero-digital-twin::after {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(154, 230, 0, .15), transparent);
+}
+
+#digital-twin-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+#digital-twin-canvas:active {
+  cursor: grabbing;
+}
+
+#digital-twin-canvas:focus-visible {
+  outline: 2px solid rgba(154, 230, 0, .72);
+  outline-offset: -4px;
+}
+
+.hero-digital-twin .dt-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 8, 6, .36), transparent 24%, transparent 76%, rgba(5, 8, 6, .30)),
+    linear-gradient(180deg, rgba(5, 8, 6, .18), transparent 24%, transparent 68%, rgba(5, 8, 6, .76));
+}
+
+.dt-topline,
+.dt-model-readout,
+.dt-state,
+.dt-model-switch,
+.dt-telemetry,
+.dt-source,
+.dt-drag-hint,
+.dt-load-error {
+  position: absolute;
+  z-index: 3;
+}
+
+.dt-topline {
+  top: 19px;
+  right: 20px;
+  left: 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.dt-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #f1f5ed;
+}
+
+.dt-kicker,
+.dt-figure,
+.dt-state,
+.dt-model-revision,
+.dt-model-switch,
+.dt-telemetry,
+.dt-source,
+.dt-drag-hint,
+.dt-load-error {
+  font-family: var(--mono, "DM Mono", monospace);
+  letter-spacing: .10em;
+}
+
+.dt-kicker,
+.dt-figure {
+  color: rgba(205, 218, 198, .60);
+  font-size: 9px;
+}
+
+.dt-heading strong {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.dt-figure {
+  padding-top: 2px;
+}
+
+.dt-model-readout {
+  top: 75px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #dfe8d8;
+  font-family: var(--mono, "DM Mono", monospace);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 6px #050805;
+}
+
+.dt-model-indicator,
+.dt-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #9ae600;
+  box-shadow: 0 0 10px rgba(154, 230, 0, .82);
+}
+
+.dt-model-revision {
+  color: rgba(205, 218, 198, .54);
+  font-size: 8px;
+}
+
+.dt-state {
+  top: 76px;
+  right: 20px;
+  max-width: 45%;
+  color: #a6d66a;
+  font-size: 8px;
+  text-align: right;
+  text-shadow: 0 1px 6px #050805;
+}
+
+.dt-model-switch {
+  bottom: 48px;
+  left: 19px;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.dt-model-button,
+.dt-rotate-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  border: 1px solid rgba(151, 180, 126, .23);
+  border-radius: 2px;
+  background: rgba(5, 10, 6, .79);
+  color: rgba(224, 232, 219, .72);
+  font-family: var(--mono, "DM Mono", monospace);
+  transition: color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  cursor: pointer;
+}
+
+.dt-model-button {
+  gap: 7px;
+  padding: 0 9px;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.dt-model-button small {
+  color: rgba(205, 218, 198, .43);
+  font-size: 7px;
+  letter-spacing: .04em;
+}
+
+.dt-model-button:hover,
+.dt-model-button:focus-visible,
+.dt-rotate-button:hover,
+.dt-rotate-button:focus-visible {
+  border-color: rgba(154, 230, 0, .66);
+  color: #efffda;
+  outline: none;
+}
+
+.dt-model-button.is-active {
+  border-color: rgba(154, 230, 0, .72);
+  background: rgba(81, 124, 20, .20);
+  color: #c5ff6c;
+  box-shadow: inset 0 0 12px rgba(154, 230, 0, .08), 0 0 12px rgba(154, 230, 0, .07);
+}
+
+.dt-model-button.is-active small {
+  color: rgba(205, 241, 166, .72);
+}
+
+.dt-rotate-button {
+  gap: 6px;
+  padding: 0 9px;
+  font-size: 8px;
+  letter-spacing: .07em;
+}
+
+.dt-rotate-glyph {
+  color: #a8e944;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.dt-telemetry {
+  right: 19px;
+  bottom: 53px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  color: rgba(210, 220, 202, .52);
+  font-size: 7px;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.dt-source {
+  bottom: 14px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 40px);
+  color: rgba(203, 216, 194, .47);
+  font-size: 7px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dt-source a {
+  color: #a5d84d;
+  text-decoration: none;
+}
+
+.dt-source a:hover,
+.dt-source a:focus-visible {
+  color: #d4ff8e;
+  text-decoration: underline;
+  outline: none;
+}
+
+.dt-source-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-drag-hint {
+  top: 50%;
+  right: 18px;
+  transform: translateY(-50%);
+  color: rgba(207, 221, 195, .34);
+  font-size: 7px;
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+
+.dt-load-error {
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(76%, 330px);
+  padding: 14px 16px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(154, 230, 0, .28);
+  background: rgba(5, 9, 6, .92);
+  color: rgba(222, 232, 214, .72);
+  font-size: 8px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.dt-load-error[hidden] {
+  display: none;
+}
+
+.dt-load-error strong {
+  color: #c6f477;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+@media (max-width: 1050px) and (min-width: 681px) {
+  .hero-side .hero-visual.hero-digital-twin {
+    min-height: 255px;
+  }
+  .dt-model-revision {
+    display: none;
+  }
+  .dt-telemetry {
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-side .hero-visual.hero-digital-twin {
+    min-height: 270px;
+    aspect-ratio: 1.72 / 1;
+    margin-top: 34px;
+  }
+  .dt-topline {
+    top: 16px;
+    right: 15px;
+    left: 15px;
+  }
+  .dt-model-readout {
+    top: 68px;
+    left: 15px;
+    font-size: 8px;
+  }
+  .dt-state {
+    top: 69px;
+    right: 15px;
+    font-size: 7px;
+  }
+  .dt-model-switch {
+    bottom: 48px;
+    left: 13px;
+    gap: 4px;
+  }
+  .dt-model-button {
+    gap: 5px;
+    min-height: 29px;
+    padding: 0 7px;
+    font-size: 8px;
+  }
+  .dt-model-button small {
+    font-size: 6px;
+  }
+  .dt-rotate-button {
+    min-height: 29px;
+    padding: 0 7px;
+    font-size: 7px;
+  }
+  .dt-telemetry {
+    right: 13px;
+    bottom: 51px;
+    gap: 4px;
+    max-width: 42%;
+    font-size: 6px;
+  }
+  .dt-source {
+    bottom: 13px;
+    left: 14px;
+    gap: 6px;
+    max-width: calc(100% - 28px);
+    font-size: 6px;
+  }
+  .dt-drag-hint {
+    right: 12px;
+    font-size: 6px;
+  }
+}
+
+@media (max-width: 390px) {
+  .dt-model-button small,
+  .dt-drag-hint {
+    display: none;
+  }
+  .dt-model-switch {
+    bottom: 48px;
+    flex-wrap: wrap;
+  }
+  .dt-source-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-model-button,
+  .dt-rotate-button {
+    transition: none;
+  }
+}
