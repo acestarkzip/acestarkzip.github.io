@@ -1,16 +1,16 @@
 <?xml version='1.0' encoding='utf-8'?>
 <rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
   <channel>
-    <title>S급 로봇 연구소 기술 블로그</title>
-    <link>https://www.sssrobotics.com/blog.html</link>
+    <title>S급 로봇 연구소 기술 아카이브</title>
+    <link>https://www.sssrobotics.com/archive/</link>
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>Wed, 02 Dec 2026 17:25:10 GMT</lastBuildDate>
     <item>
       <title>Isaac Sim #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합</title>
-      <link>https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
       <description>URDF와 OpenUSD 기반 로봇 에셋 구조를 설계하고, Mesh Merge 최적화부터 UR10e·그리퍼 통합 및 IK 구성까지 다룹니다</description>
       <content:encoded>
@@ -423,8 +423,8 @@
     </item>
     <item>
       <title>Isaac Sim #04 | URDF 기반 모바일 로봇(Carter) 임포트와 시뮬레이션</title>
-      <link>https://www.sssrobotics.com/posts/isaac-sim-04-urdf-carter-simulation-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/isaac-sim-04-urdf-carter-simulation-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/isaac-sim-04-urdf-carter-simulation-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-04-urdf-carter-simulation-guide/</guid>
       <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
       <description>URDF Importer로 Carter 로봇을 Isaac Sim에 임포트하고, 물리·관절·주행 제어와 카메라·LiDAR 센서를 설정합니다</description>
       <content:encoded>
@@ -778,8 +778,8 @@
     </item>
     <item>
       <title>Isaac Sim #03 | 카메라·LiDAR 센서 구성과 ROS 2 실시간 연동</title>
-      <link>https://www.sssrobotics.com/posts/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</guid>
+      <link>https://www.sssrobotics.com/archive/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
       <description>로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 실시간 센서 데이터를 검증합니다</description>
       <content:encoded>
@@ -1056,8 +1056,8 @@
     </item>
     <item>
       <title>Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인</title>
-      <link>https://www.sssrobotics.com/posts/isaac-sim-02-4-model-control-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/isaac-sim-02-4-model-control-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/isaac-sim-02-4-model-control-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-02-4-model-control-guide/</guid>
       <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
       <description>NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다</description>
       <content:encoded>
@@ -1318,8 +1318,8 @@
     </item>
     <item>
       <title>Isaac Sim #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축</title>
-      <link>https://www.sssrobotics.com/posts/isaac-sim-01-architecture-simulation-environment-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/isaac-sim-01-architecture-simulation-environment-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/isaac-sim-01-architecture-simulation-environment-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-01-architecture-simulation-environment-guide/</guid>
       <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
       <description>자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 분석하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다</description>
       <content:encoded>
@@ -1715,8 +1715,8 @@
     </item>
     <item>
       <title>OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조</title>
-      <link>https://www.sssrobotics.com/posts/openusd-02-stage-3d-scene-graph-hierarchy-structure/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/openusd-02-stage-3d-scene-graph-hierarchy-structure/</guid>
+      <link>https://www.sssrobotics.com/archive/openusd-02-stage-3d-scene-graph-hierarchy-structure/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/openusd-02-stage-3d-scene-graph-hierarchy-structure/</guid>
       <pubDate>Sun, 22 Nov 2026 00:00:00 GMT</pubDate>
       <description>OpenUSD의 핵심 컨테이너인 Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조를 이해하기 쉽게 정리합니다</description>
       <content:encoded>
@@ -1968,8 +1968,8 @@ stage = Usd.Stage.Open("robot_scene.usda")
     </item>
     <item>
       <title>OpenUSD #01 | Physical AI 시대의 OpenUSD 도입 배경과 Omniverse 생태계</title>
-      <link>https://www.sssrobotics.com/posts/openusd-01-physical-ai-omniverse/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/openusd-01-physical-ai-omniverse/</guid>
+      <link>https://www.sssrobotics.com/archive/openusd-01-physical-ai-omniverse/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/openusd-01-physical-ai-omniverse/</guid>
       <pubDate>Sat, 21 Nov 2026 00:00:00 GMT</pubDate>
       <description>Physical AI와 디지털 트윈 시대에 OpenUSD가 3D 시뮬레이션 표준으로 주목받는 이유와 Omniverse 생태계를 살펴봅니다</description>
       <content:encoded>
@@ -2147,8 +2147,8 @@ stage = Usd.Stage.Open("robot_scene.usda")
     </item>
     <item>
       <title>ROS 2 #01 | Jazzy 핵심 아키텍처와 5대 통신 구조</title>
-      <link>https://www.sssrobotics.com/posts/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</guid>
+      <link>https://www.sssrobotics.com/archive/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</guid>
       <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
       <description>ROS 2 Jazzy의 핵심 아키텍처와 Turtlesim 기반 5대 통신 방식(Node·Topic·Service·Parameter·Action)을 정리합니다</description>
       <content:encoded>
@@ -2309,8 +2309,8 @@ stage = Usd.Stage.Open("robot_scene.usda")
     </item>
     <item>
       <title>로보틱스·AI 개발에서 C++의 역할과 실무 활용</title>
-      <link>https://www.sssrobotics.com/posts/robotics-ai-cpp-practical-application/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/robotics-ai-cpp-practical-application/</guid>
+      <link>https://www.sssrobotics.com/archive/robotics-ai-cpp-practical-application/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/robotics-ai-cpp-practical-application/</guid>
       <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
       <description>실시간 제어와 고성능 연산이 요구되는 로보틱스·Physical AI 분야에서 C++이 핵심 언어로 쓰이는 이유를 분석합니다</description>
       <content:encoded>
@@ -2360,8 +2360,8 @@ stage = Usd.Stage.Open("robot_scene.usda")
     </item>
     <item>
       <title>C++ #03 | 표준 라이브러리(STL) 컨테이너와 반복자</title>
-      <link>https://www.sssrobotics.com/posts/cpp-03-standard-library-stl-core-container-structure-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/cpp-03-standard-library-stl-core-container-structure-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/cpp-03-standard-library-stl-core-container-structure-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/cpp-03-standard-library-stl-core-container-structure-guide/</guid>
       <pubDate>Thu, 19 Nov 2026 00:00:00 GMT</pubDate>
       <description>vector, map 등 C++ 표준 템플릿 라이브러리(STL) 주요 컨테이너의 내부 구조와 효율적인 활용법을 다룹니다</description>
       <content:encoded>
@@ -2549,8 +2549,8 @@ if (it != um.end()) {
     </item>
     <item>
       <title>C++ #02 | 함수·포인터와 메모리 관리</title>
-      <link>https://www.sssrobotics.com/posts/cpp-02-functions-pointers-application-memory-control-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/cpp-02-functions-pointers-application-memory-control-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/cpp-02-functions-pointers-application-memory-control-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/cpp-02-functions-pointers-application-memory-control-guide/</guid>
       <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
       <description>C++의 문자열 처리 방식과 함수·포인터를 이용한 직접적인 메모리 제어 및 참조 메커니즘을 설명합니다</description>
       <content:encoded>
@@ -2708,8 +2708,8 @@ void swap(int *a, int *b){
     </item>
     <item>
       <title>C++ #01 | 기본 자료형, 연산자와 제어 흐름 구조</title>
-      <link>https://www.sssrobotics.com/posts/cpp-01-fundamentals-data-types-computing-control-structure-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/cpp-01-fundamentals-data-types-computing-control-structure-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/cpp-01-fundamentals-data-types-computing-control-structure-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/cpp-01-fundamentals-data-types-computing-control-structure-guide/</guid>
       <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
       <description>C++ 개발을 위한 표준 입출력, 변수·배열 구조와 연산자, 조건문·반복문 기반의 제어 흐름을 정리합니다</description>
       <content:encoded>
@@ -2861,8 +2861,8 @@ int main(){
     </item>
     <item>
       <title>Physical AI 로봇 프로젝트: 작업환경 위험도 분석 및 음성 기반 작업 계획</title>
-      <link>https://www.sssrobotics.com/posts/project-llm-design-implementation/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/project-llm-design-implementation/</guid>
+      <link>https://www.sssrobotics.com/archive/project-llm-design-implementation/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/project-llm-design-implementation/</guid>
       <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
       <description>LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다</description>
       <content:encoded>
@@ -2923,8 +2923,8 @@ int main(){
     </item>
     <item>
       <title>NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준</title>
-      <link>https://www.sssrobotics.com/posts/nvidia-openusd-overview-simulation-3d-data-standard/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/nvidia-openusd-overview-simulation-3d-data-standard/</guid>
+      <link>https://www.sssrobotics.com/archive/nvidia-openusd-overview-simulation-3d-data-standard/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/nvidia-openusd-overview-simulation-3d-data-standard/</guid>
       <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
       <description>대규모 3D 씬 협업과 물리 시뮬레이션 파이프라인을 지원하는 OpenUSD의 탄생 배경과 핵심 개념을 소개합니다</description>
       <content:encoded>
@@ -2932,7 +2932,7 @@ int main(){
 
 
 &lt;div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"&gt;&lt;div class="notion-callout-layout" style="display:flex;width:100%"&gt;&lt;div class="notion-callout-content" style="box-sizing:border-box;width:100%"&gt;&lt;strong&gt;&lt;br&gt;
-오늘의 기술 블로그 주제는 [ &lt;/strong&gt;NVIDIA OpenUSD 는 무엇인가?&lt;strong&gt; ] 입니다&lt;/strong&gt;&lt;div class="notion-spacer" style="display:block;width:100%;height:1.5rem"&gt;&lt;/div&gt;
+오늘의 기술 아카이브 주제는 [ &lt;/strong&gt;NVIDIA OpenUSD 는 무엇인가?&lt;strong&gt; ] 입니다&lt;/strong&gt;&lt;div class="notion-spacer" style="display:block;width:100%;height:1.5rem"&gt;&lt;/div&gt;
 &lt;p style="margin:0.35rem 0 0.75rem;line-height:1.55"&gt;&lt;span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"&gt;&lt;strong&gt;오늘의 핵심 세 가지&lt;/strong&gt;&lt;/span&gt;&lt;strong&gt; :&lt;/strong&gt;&lt;/p&gt;
 &lt;ol style="list-style-position:outside;margin:0.5rem 0 0.75rem"&gt;&lt;li style="margin:0.3rem 0;line-height:1.5"&gt;OpenUSD가 무엇인지 이해하기&lt;/li&gt;&lt;li style="margin:0.3rem 0;line-height:1.5"&gt;OpenUSD의 주요 특징 알아보기&lt;/li&gt;&lt;li style="margin:0.3rem 0;line-height:1.5"&gt;NVIDIA Omniverse와 Isaac Sim에서 어떻게 활용되는지 알아보기&lt;/li&gt;&lt;/ol&gt;
 &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
@@ -3116,7 +3116,7 @@ int main(){
 &lt;li&gt;[ ] Stage와 Prim 구조 이해하기&lt;/li&gt;
 &lt;li&gt;[ ] Isaac Sim에서 간단한 3D 환경 구성하기&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;strong&gt;다음 기술 블로그 주제 :&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;다음 기술 아카이브 주제 :&lt;/strong&gt;&lt;/p&gt;
 &lt;p&gt;NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가?&lt;/p&gt;
 &lt;div class="notion-spacer" style="height:1.5rem"&gt;&lt;/div&gt;
 
@@ -3158,8 +3158,8 @@ int main(){
     </item>
     <item>
       <title>NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점</title>
-      <link>https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/</guid>
+      <link>https://www.sssrobotics.com/archive/nvidia-openusd-comparison-usd-usda-usdc-usdz/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/nvidia-openusd-comparison-usd-usda-usdc-usdz/</guid>
       <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
       <description>OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다</description>
       <content:encoded>
@@ -3443,25 +3443,25 @@ def Xform "Robot"
       <category>OpenUSD</category>
     </item>
     <item>
-      <title>[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선</title>
-      <link>https://www.sssrobotics.com/posts/devlog-sss-robotics-engineering-ui-integration/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/devlog-sss-robotics-engineering-ui-integration/</guid>
+      <title>[DevLog] SSS Robotics 기술 아카이브 UI 및 미디어 연동 개선</title>
+      <link>https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</guid>
       <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
       <description>메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다</description>
       <content:encoded>
 &lt;div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"&gt;&lt;div class="notion-callout-layout" style="display:flex;width:100%"&gt;&lt;div class="notion-callout-content" style="box-sizing:border-box;width:100%"&gt;메인 페이지 링크 추가, Youtube 영상 업로드&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"&gt;&lt;a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" rel="noopener noreferrer"&gt;&lt;img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" alt="DevLog SSS Robotics 기술 블로그 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1035" srcset="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-1440.webp 1440w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"&gt;&lt;a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" rel="noopener noreferrer"&gt;&lt;img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp" alt="DevLog SSS Robotics 기술 아카이브 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1035" srcset="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94-1440.webp 1440w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-01-f052ba1ece94.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"&gt;&lt;/a&gt;&lt;/p&gt;
 
-&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"&gt;&lt;a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" rel="noopener noreferrer"&gt;&lt;img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" alt="DevLog SSS Robotics 기술 블로그 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1113" srcset="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-960.webp 959w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-1440.webp 1440w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"&gt;&lt;a href="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" rel="noopener noreferrer"&gt;&lt;img src="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp" alt="DevLog SSS Robotics 기술 아카이브 UI" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1113" srcset="https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-960.webp 959w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b-1440.webp 1440w, https://www.sssrobotics.com/images/articles/devlog-sss-robotics-engineering-ui-integration/image-02-72a9381cf71b.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"&gt;&lt;/a&gt;&lt;/p&gt;
 
 &lt;div class="notion-spacer" style="height:1.5rem"&gt;&lt;/div&gt;</content:encoded>
       <category>리서치</category>
     </item>
     <item>
       <title>LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</title>
-      <link>https://www.sssrobotics.com/posts/llm-04-rag-architecture-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/llm-04-rag-architecture-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/llm-04-rag-architecture-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/llm-04-rag-architecture-guide/</guid>
       <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
       <description>LLM의 환각을 줄이고 외부 문서를 정확히 참조하도록 돕는 RAG(검색 증강 생성) 파이프라인 구조를 다룹니다</description>
       <content:encoded>
@@ -3536,8 +3536,8 @@ def Xform "Robot"
     </item>
     <item>
       <title>LLM #03 | Tool Calling과 MCP 기반 외부 도구·API 연동</title>
-      <link>https://www.sssrobotics.com/posts/llm-03-tool-calling-mcp-api-integration-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/llm-03-tool-calling-mcp-api-integration-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/llm-03-tool-calling-mcp-api-integration-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/llm-03-tool-calling-mcp-api-integration-guide/</guid>
       <pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>
       <description>LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다</description>
       <content:encoded>
@@ -3854,8 +3854,8 @@ Tool Calling이 LLM이 외부 도구를 호출하는 '메커니즘(행위)'이�
     </item>
     <item>
       <title>LLM #02 | 멀티모달 입력 이해와 이미지 생성·편집</title>
-      <link>https://www.sssrobotics.com/posts/llm-02-design-image-processing-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/llm-02-design-image-processing-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/llm-02-design-image-processing-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/llm-02-design-image-processing-guide/</guid>
       <pubDate>Wed, 11 Nov 2026 00:00:00 GMT</pubDate>
       <description>텍스트와 이미지를 함께 입력받아 분석·가공하는 멀티모달 LLM 프롬프트 설계 기법과 처리 흐름을 정리합니다</description>
       <content:encoded>
@@ -4284,8 +4284,8 @@ demo.launch()
     </item>
     <item>
       <title>LLM #01 | OpenAI API 연동과 반응형 챗봇 구현</title>
-      <link>https://www.sssrobotics.com/posts/llm-01-openai-api-integration-implementation-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/llm-01-openai-api-integration-implementation-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/llm-01-openai-api-integration-implementation-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/llm-01-openai-api-integration-implementation-guide/</guid>
       <pubDate>Tue, 10 Nov 2026 00:00:00 GMT</pubDate>
       <description>OpenAI API의 호출 구조와 핵심 파라미터 설정을 다루고, 실시간으로 응답하는 반응형 챗봇을 구현합니다</description>
       <content:encoded>
@@ -4506,8 +4506,8 @@ You &amp;gt;&amp;gt;&amp;gt;
     </item>
     <item>
       <title>Deep Learning #05 | 자연어 처리(NLP)와 트랜스포머(Transformer) 아키텍처</title>
-      <link>https://www.sssrobotics.com/posts/deep-learning-05-processing-nlp-transformer-architecture-guide-dl/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/deep-learning-05-processing-nlp-transformer-architecture-guide-dl/</guid>
+      <link>https://www.sssrobotics.com/archive/deep-learning-05-processing-nlp-transformer-architecture-guide-dl/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-05-processing-nlp-transformer-architecture-guide-dl/</guid>
       <pubDate>Mon, 09 Nov 2026 00:00:00 GMT</pubDate>
       <description>자연어 처리(NLP)의 핵심 개념과 어텐션(Attention) 기반 트랜스포머(Transformer) 아키텍처의 동작 원리를 정리합니다</description>
       <content:encoded>
@@ -4731,8 +4731,8 @@ $$&lt;/p&gt;
     </item>
     <item>
       <title>[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현</title>
-      <link>https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/</guid>
+      <link>https://www.sssrobotics.com/archive/devlog-github-pages-sns-integration-implementation/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-github-pages-sns-integration-implementation/</guid>
       <pubDate>Sun, 08 Nov 2026 00:00:00 GMT</pubDate>
       <description>GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다</description>
       <content:encoded>
@@ -4753,8 +4753,8 @@ $$&lt;/p&gt;
     </item>
     <item>
       <title>[현장 리포트] 2026 로보월드: 국내외 로보틱스 기업 인터뷰와 산업 동향</title>
-      <link>https://www.sssrobotics.com/posts/field-report-2026-robotics-trends/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/field-report-2026-robotics-trends/</guid>
+      <link>https://www.sssrobotics.com/archive/field-report-2026-robotics-trends/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/field-report-2026-robotics-trends/</guid>
       <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
       <description>2026 로보월드 현장 취재와 주요 로봇 기업 인터뷰를 바탕으로 국내외 로보틱스 기술 동향과 산업 방향을 정리합니다</description>
       <content:encoded>
@@ -5113,8 +5113,8 @@ $$&lt;/p&gt;
     </item>
     <item>
       <title>Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조</title>
-      <link>https://www.sssrobotics.com/posts/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/</guid>
       <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
       <description>순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다</description>
       <content:encoded>
@@ -5495,8 +5495,8 @@ $$&lt;/p&gt;
     </item>
     <item>
       <title>Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처</title>
-      <link>https://www.sssrobotics.com/posts/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</guid>
       <pubDate>Thu, 05 Nov 2026 00:00:00 GMT</pubDate>
       <description>합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다</description>
       <content:encoded>
@@ -5689,8 +5689,8 @@ for epoch in range(epochs):
     </item>
     <item>
       <title>Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리</title>
-      <link>https://www.sssrobotics.com/posts/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
       <description>이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다</description>
       <content:encoded>
@@ -5840,8 +5840,8 @@ class CustomMLP(nn.Module):
     </item>
     <item>
       <title>Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조</title>
-      <link>https://www.sssrobotics.com/posts/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/</guid>
+      <link>https://www.sssrobotics.com/archive/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/</guid>
       <pubDate>Tue, 03 Nov 2026 00:00:00 GMT</pubDate>
       <description>신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다</description>
       <content:encoded>
@@ -6525,8 +6525,8 @@ optimizer.step()
     </item>
     <item>
       <title>정형 데이터 분류·예측 실습 | Titanic 및 Bank Marketing 사례</title>
-      <link>https://www.sssrobotics.com/posts/project-data-classification-prediction-model/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/project-data-classification-prediction-model/</guid>
+      <link>https://www.sssrobotics.com/archive/project-data-classification-prediction-model/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/project-data-classification-prediction-model/</guid>
       <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
       <description>금융·정형 데이터셋을 활용한 분류·예측 모델링 검증 결과와 PyTorch 딥러닝 기반 워크플로우를 다룹니다</description>
       <content:encoded>
@@ -6598,8 +6598,8 @@ optimizer.step()
     </item>
     <item>
       <title>[DevLog] 기술 문서 자동 퍼블리싱 파이프라인 구축: Notion–GitHub 연동</title>
-      <link>https://www.sssrobotics.com/posts/devlog-notion-github/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/devlog-notion-github/</guid>
+      <link>https://www.sssrobotics.com/archive/devlog-notion-github/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-notion-github/</guid>
       <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
       <description>원본 기술 문서를 Markdown으로 변환하고 GitHub Pages 정적 페이지로 배포하는 자동화 구조와 안전한 동기화 절차를 정리합니다</description>
       <content:encoded>
@@ -6614,8 +6614,8 @@ optimizer.step()
     </item>
     <item>
       <title>딥러닝 학습 로드맵 및 주간 실습 기록</title>
-      <link>https://www.sssrobotics.com/posts/deep-learning-overview-core-structure/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/deep-learning-overview-core-structure/</guid>
+      <link>https://www.sssrobotics.com/archive/deep-learning-overview-core-structure/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-overview-core-structure/</guid>
       <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
       <description>인공신경망의 기본 구조부터 딥러닝 모델이 데이터를 표현하고 추론하는 핵심 메커니즘을 개괄적으로 살펴봅니다</description>
       <content:encoded>
@@ -6710,8 +6710,8 @@ optimizer.step()
     </item>
     <item>
       <title>AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML</title>
-      <link>https://www.sssrobotics.com/posts/ai-robotics-core-linux-python-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/ai-robotics-core-linux-python-ml/</guid>
+      <link>https://www.sssrobotics.com/archive/ai-robotics-core-linux-python-ml/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/ai-robotics-core-linux-python-ml/</guid>
       <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
       <description>AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</description>
       <content:encoded>
@@ -6946,8 +6946,8 @@ optimizer.step()
     </item>
     <item>
       <title>Machine Learning #05 | 비지도 학습(Unsupervised Learning)과 군집화</title>
-      <link>https://www.sssrobotics.com/posts/machine-learning-05-unsupervised-guide-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/machine-learning-05-unsupervised-guide-ml/</guid>
+      <link>https://www.sssrobotics.com/archive/machine-learning-05-unsupervised-guide-ml/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/machine-learning-05-unsupervised-guide-ml/</guid>
       <pubDate>Fri, 30 Oct 2026 00:00:00 GMT</pubDate>
       <description>정답 레이블 없이 데이터의 숨겨진 패턴과 구조를 찾아내는 비지도 학습 원리와 대표 군집화 알고리즘을 정리합니다</description>
       <content:encoded>
@@ -7221,8 +7221,8 @@ print(accuracy)
     </item>
     <item>
       <title>Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘</title>
-      <link>https://www.sssrobotics.com/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/</guid>
+      <link>https://www.sssrobotics.com/archive/machine-learning-04-ensemble-boosting-algorithm-guide-ml/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/machine-learning-04-ensemble-boosting-algorithm-guide-ml/</guid>
       <pubDate>Thu, 29 Oct 2026 00:00:00 GMT</pubDate>
       <description>여러 모델을 결합해 예측 성능을 높이는 앙상블 기법과 배깅·부스팅 알고리즘의 핵심 차이를 비교합니다</description>
       <content:encoded>
@@ -7515,8 +7515,8 @@ for name, model in models.items():
     </item>
     <item>
       <title>Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무</title>
-      <link>https://www.sssrobotics.com/posts/machine-learning-03-naive-bayes-guide-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/machine-learning-03-naive-bayes-guide-ml/</guid>
+      <link>https://www.sssrobotics.com/archive/machine-learning-03-naive-bayes-guide-ml/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/machine-learning-03-naive-bayes-guide-ml/</guid>
       <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
       <description>확률 기반 분류 모델인 나이브 베이즈와 직관적인 분기 구조를 가진 의사결정나무(Decision Tree)의 원리를 설명합니다</description>
       <content:encoded>
@@ -7832,8 +7832,8 @@ print(classification_report(y_test, tree_pred))
     </item>
     <item>
       <title>Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류</title>
-      <link>https://www.sssrobotics.com/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/</guid>
+      <link>https://www.sssrobotics.com/archive/machine-learning-02-logistic-regression-knn-classification-guide-ml/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/machine-learning-02-logistic-regression-knn-classification-guide-ml/</guid>
       <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
       <description>이진 분류의 기본이 되는 로지스틱 회귀와 거리 기반 분류 알고리즘인 KNN의 동작 원리 및 활용 기준을 다룹니다</description>
       <content:encoded>
@@ -8171,8 +8171,8 @@ print(classification_report(y_test, y_pred))
     </item>
     <item>
       <title>Machine Learning #01 | 머신러닝 핵심 원리와 선형 회귀(Linear Regression)</title>
-      <link>https://www.sssrobotics.com/posts/machine-learning-01-core-principles-linear-regression-guide-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/machine-learning-01-core-principles-linear-regression-guide-ml/</guid>
+      <link>https://www.sssrobotics.com/archive/machine-learning-01-core-principles-linear-regression-guide-ml/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/machine-learning-01-core-principles-linear-regression-guide-ml/</guid>
       <pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
       <description>데이터 기반 예측 모델링의 기본 구조와 손실 함수를 최소화하는 선형 회귀(Linear Regression) 원리를 정리합니다</description>
       <content:encoded>
@@ -8415,8 +8415,8 @@ y_pred = model.predict(X)
     </item>
     <item>
       <title>Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA</title>
-      <link>https://www.sssrobotics.com/posts/python-data-analysis-03-matplotlib-seaborn-eda-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-data-analysis-03-matplotlib-seaborn-eda-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-data-analysis-03-matplotlib-seaborn-eda-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-data-analysis-03-matplotlib-seaborn-eda-guide/</guid>
       <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
       <description>Matplotlib과 Seaborn으로 데이터 분포와 상관관계를 시각화하고, 탐색적 데이터 분석(EDA)으로 인사이트를 도출합니다</description>
       <content:encoded>
@@ -8599,8 +8599,8 @@ df["category"].value_counts().plot(kind="bar")
     </item>
     <item>
       <title>Python 데이터 분석 #02 | Pandas 기반 정형 데이터 전처리와 분석</title>
-      <link>https://www.sssrobotics.com/posts/python-data-analysis-02-pandas-processing-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-data-analysis-02-pandas-processing-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-data-analysis-02-pandas-processing-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-data-analysis-02-pandas-processing-guide/</guid>
       <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
       <description>Pandas의 DataFrame 구조를 활용해 결측치 처리, 필터링, 그룹화 등 실전 정형 데이터 전처리 과정을 다룹니다</description>
       <content:encoded>
@@ -8734,8 +8734,8 @@ print(df.groupby("team")["score"].agg(["mean", "max"]))
     </item>
     <item>
       <title>Python 데이터 분석 #01 | NumPy 배열 연산과 수치 데이터 처리</title>
-      <link>https://www.sssrobotics.com/posts/python-data-analysis-01-numpy-computing-processing-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-data-analysis-01-numpy-computing-processing-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-data-analysis-01-numpy-computing-processing-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-data-analysis-01-numpy-computing-processing-guide/</guid>
       <pubDate>Wed, 21 Oct 2026 00:00:00 GMT</pubDate>
       <description>고속 벡터·행렬 연산을 지원하는 NumPy ndarray의 메모리 구조와 브로드캐스팅 등 핵심 수치 처리 기법을 정리합니다</description>
       <content:encoded>
@@ -8868,8 +8868,8 @@ print(arr.ndim)   # 2
     </item>
     <item>
       <title>Python #04 | 함수·모듈 설계, 파일 입출력과 객체지향(OOP)</title>
-      <link>https://www.sssrobotics.com/posts/python-04-functions-design-file-object-oop-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-04-functions-design-file-object-oop-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-04-functions-design-file-object-oop-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-04-functions-design-file-object-oop-guide/</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
       <description>재사용 가능한 함수·모듈화 전략과 파일 입출력 처리, 클래스 기반 객체지향 프로그래밍(OOP) 설계 원리를 다룹니다</description>
       <content:encoded>
@@ -9020,8 +9020,8 @@ robot.move()
     </item>
     <item>
       <title>Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체</title>
-      <link>https://www.sssrobotics.com/posts/python-03-core-structure-list-dict-set-object-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-03-core-structure-list-dict-set-object-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-03-core-structure-list-dict-set-object-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-03-core-structure-list-dict-set-object-guide/</guid>
       <pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
       <description>리스트·튜플·딕셔너리·집합의 특성과 성능 차이를 비교하고, 반복 가능한(Iterable) 객체의 활용법을 정리합니다</description>
       <content:encoded>
@@ -9135,8 +9135,8 @@ print(content)
     </item>
     <item>
       <title>Python #02 | 조건문과 반복문을 활용한 제어 흐름 설계</title>
-      <link>https://www.sssrobotics.com/posts/python-02-conditionals-loops-application-control-design-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-02-conditionals-loops-application-control-design-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-02-conditionals-loops-application-control-design-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-02-conditionals-loops-application-control-design-guide/</guid>
       <pubDate>Fri, 16 Oct 2026 00:00:00 GMT</pubDate>
       <description>분기 조건문과 반복문, 흐름 제어 구문을 조합해 효율적인 로직과 알고리즘 구조를 설계하는 방법을 다룹니다</description>
       <content:encoded>
@@ -9339,8 +9339,8 @@ print(numbers)  # {1, 2, 3}
     </item>
     <item>
       <title>Python #01 | 변수, 자료형과 연산자 핵심 구조</title>
-      <link>https://www.sssrobotics.com/posts/python-01-data-types-computing-core-structure-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/python-01-data-types-computing-core-structure-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/python-01-data-types-computing-core-structure-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-01-data-types-computing-core-structure-guide/</guid>
       <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
       <description>Python 코드 작성의 토대가 되는 변수 할당, 기본 자료형 구조와 주요 연산자의 동작 방식을 명확하게 정리합니다</description>
       <content:encoded>
@@ -9518,8 +9518,8 @@ while count &amp;lt; 3:
     </item>
     <item>
       <title>Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</title>
-      <link>https://www.sssrobotics.com/posts/linux-03-shell-script-automation-network-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/linux-03-shell-script-automation-network-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/linux-03-shell-script-automation-network-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/linux-03-shell-script-automation-network-guide/</guid>
       <pubDate>Wed, 14 Oct 2026 00:00:00 GMT</pubDate>
       <description>반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다</description>
       <content:encoded>
@@ -9723,8 +9723,8 @@ echo "작업 완료"
     </item>
     <item>
       <title>Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</title>
-      <link>https://www.sssrobotics.com/posts/linux-02-file-permissions-process-control-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/linux-02-file-permissions-process-control-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/linux-02-file-permissions-process-control-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/linux-02-file-permissions-process-control-guide/</guid>
       <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
       <description>리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다</description>
       <content:encoded>
@@ -9908,8 +9908,8 @@ git --version
     </item>
     <item>
       <title>Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</title>
-      <link>https://www.sssrobotics.com/posts/linux-01-development-environment-architecture-fundamentals-guide/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/posts/linux-01-development-environment-architecture-fundamentals-guide/</guid>
+      <link>https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/</guid>
       <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
       <description>로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다</description>
       <content:encoded>

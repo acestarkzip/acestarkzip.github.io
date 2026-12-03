@@ -5,7 +5,7 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/blog.html</loc>
+    <loc>https://www.sssrobotics.com/archive/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
@@ -13,211 +13,211 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/en/articles/</loc>
+    <loc>https://www.sssrobotics.com/en/archive/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/</loc>
+    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-03-sensors-ros2/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/</loc>
+    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-04-urdf-carter-import/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/</loc>
+    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-05-openusd-robot-assets-ik/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/en/articles/openusd-01-physical-ai-omniverse/</loc>
+    <loc>https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/en/articles/openusd-02-stage-scene-graph/</loc>
+    <loc>https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/ai-robotics-core-linux-python-ml/</loc>
+    <loc>https://www.sssrobotics.com/archive/ai-robotics-core-linux-python-ml/</loc>
     <lastmod>2026-10-31</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/cpp-01-fundamentals-data-types-computing-control-structure-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/cpp-01-fundamentals-data-types-computing-control-structure-guide/</loc>
     <lastmod>2026-11-17</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/cpp-02-functions-pointers-application-memory-control-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/cpp-02-functions-pointers-application-memory-control-guide/</loc>
     <lastmod>2026-11-18</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/cpp-03-standard-library-stl-core-container-structure-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/cpp-03-standard-library-stl-core-container-structure-guide/</loc>
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/</loc>
+    <loc>https://www.sssrobotics.com/archive/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/</loc>
     <lastmod>2026-11-03</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</loc>
     <lastmod>2026-11-04</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</loc>
     <lastmod>2026-11-05</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/</loc>
     <lastmod>2026-11-06</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/deep-learning-05-processing-nlp-transformer-architecture-guide-dl/</loc>
+    <loc>https://www.sssrobotics.com/archive/deep-learning-05-processing-nlp-transformer-architecture-guide-dl/</loc>
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/deep-learning-overview-core-structure/</loc>
+    <loc>https://www.sssrobotics.com/archive/deep-learning-overview-core-structure/</loc>
     <lastmod>2026-10-31</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/devlog-github-pages-sns-integration-implementation/</loc>
+    <loc>https://www.sssrobotics.com/archive/devlog-github-pages-sns-integration-implementation/</loc>
     <lastmod>2026-11-08</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/devlog-notion-github/</loc>
+    <loc>https://www.sssrobotics.com/archive/devlog-notion-github/</loc>
     <lastmod>2026-11-01</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/devlog-sss-robotics-engineering-ui-integration/</loc>
+    <loc>https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</loc>
     <lastmod>2026-11-14</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/field-report-2026-robotics-trends/</loc>
+    <loc>https://www.sssrobotics.com/archive/field-report-2026-robotics-trends/</loc>
     <lastmod>2026-11-07</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/isaac-sim-01-architecture-simulation-environment-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/isaac-sim-01-architecture-simulation-environment-guide/</loc>
     <lastmod>2026-11-23</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/isaac-sim-02-4-model-control-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/isaac-sim-02-4-model-control-guide/</loc>
     <lastmod>2026-11-24</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</loc>
+    <loc>https://www.sssrobotics.com/archive/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/isaac-sim-04-urdf-carter-simulation-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/isaac-sim-04-urdf-carter-simulation-guide/</loc>
     <lastmod>2026-11-26</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/isaac-sim-05-openusd-assets-optimization-ik-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/</loc>
     <lastmod>2026-11-27</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/linux-01-development-environment-architecture-fundamentals-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/</loc>
     <lastmod>2026-10-12</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/linux-02-file-permissions-process-control-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/linux-02-file-permissions-process-control-guide/</loc>
     <lastmod>2026-10-13</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/linux-03-shell-script-automation-network-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/linux-03-shell-script-automation-network-guide/</loc>
     <lastmod>2026-10-14</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/llm-01-openai-api-integration-implementation-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/llm-01-openai-api-integration-implementation-guide/</loc>
     <lastmod>2026-11-10</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/llm-02-design-image-processing-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/llm-02-design-image-processing-guide/</loc>
     <lastmod>2026-11-11</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/llm-03-tool-calling-mcp-api-integration-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/llm-03-tool-calling-mcp-api-integration-guide/</loc>
     <lastmod>2026-11-12</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/llm-04-rag-architecture-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/llm-04-rag-architecture-guide/</loc>
     <lastmod>2026-11-13</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/machine-learning-01-core-principles-linear-regression-guide-ml/</loc>
+    <loc>https://www.sssrobotics.com/archive/machine-learning-01-core-principles-linear-regression-guide-ml/</loc>
     <lastmod>2026-10-26</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/machine-learning-02-logistic-regression-knn-classification-guide-ml/</loc>
+    <loc>https://www.sssrobotics.com/archive/machine-learning-02-logistic-regression-knn-classification-guide-ml/</loc>
     <lastmod>2026-10-27</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/machine-learning-03-naive-bayes-guide-ml/</loc>
+    <loc>https://www.sssrobotics.com/archive/machine-learning-03-naive-bayes-guide-ml/</loc>
     <lastmod>2026-10-28</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/machine-learning-04-ensemble-boosting-algorithm-guide-ml/</loc>
+    <loc>https://www.sssrobotics.com/archive/machine-learning-04-ensemble-boosting-algorithm-guide-ml/</loc>
     <lastmod>2026-10-29</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/machine-learning-05-unsupervised-guide-ml/</loc>
+    <loc>https://www.sssrobotics.com/archive/machine-learning-05-unsupervised-guide-ml/</loc>
     <lastmod>2026-10-30</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/nvidia-openusd-comparison-usd-usda-usdc-usdz/</loc>
+    <loc>https://www.sssrobotics.com/archive/nvidia-openusd-comparison-usd-usda-usdc-usdz/</loc>
     <lastmod>2026-11-15</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/nvidia-openusd-overview-simulation-3d-data-standard/</loc>
+    <loc>https://www.sssrobotics.com/archive/nvidia-openusd-overview-simulation-3d-data-standard/</loc>
     <lastmod>2026-11-15</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/openusd-01-physical-ai-omniverse/</loc>
+    <loc>https://www.sssrobotics.com/archive/openusd-01-physical-ai-omniverse/</loc>
     <lastmod>2026-11-21</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/openusd-02-stage-3d-scene-graph-hierarchy-structure/</loc>
+    <loc>https://www.sssrobotics.com/archive/openusd-02-stage-3d-scene-graph-hierarchy-structure/</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/project-data-classification-prediction-model/</loc>
+    <loc>https://www.sssrobotics.com/archive/project-data-classification-prediction-model/</loc>
     <lastmod>2026-11-02</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/project-llm-design-implementation/</loc>
+    <loc>https://www.sssrobotics.com/archive/project-llm-design-implementation/</loc>
     <lastmod>2026-11-16</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-01-data-types-computing-core-structure-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-01-data-types-computing-core-structure-guide/</loc>
     <lastmod>2026-10-15</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-02-conditionals-loops-application-control-design-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-02-conditionals-loops-application-control-design-guide/</loc>
     <lastmod>2026-10-16</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-03-core-structure-list-dict-set-object-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-03-core-structure-list-dict-set-object-guide/</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-04-functions-design-file-object-oop-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-04-functions-design-file-object-oop-guide/</loc>
     <lastmod>2026-10-20</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-data-analysis-01-numpy-computing-processing-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-data-analysis-01-numpy-computing-processing-guide/</loc>
     <lastmod>2026-10-21</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-data-analysis-02-pandas-processing-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-data-analysis-02-pandas-processing-guide/</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/python-data-analysis-03-matplotlib-seaborn-eda-guide/</loc>
+    <loc>https://www.sssrobotics.com/archive/python-data-analysis-03-matplotlib-seaborn-eda-guide/</loc>
     <lastmod>2026-10-23</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/robotics-ai-cpp-practical-application/</loc>
+    <loc>https://www.sssrobotics.com/archive/robotics-ai-cpp-practical-application/</loc>
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
-    <loc>https://www.sssrobotics.com/posts/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</loc>
+    <loc>https://www.sssrobotics.com/archive/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</loc>
     <lastmod>2026-11-20</lastmod>
   </url>
 </urlset>

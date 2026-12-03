@@ -5,7 +5,7 @@ Files to replace in the GitHub Pages site repository (acestarkzip.github.io):
   - js/post.js
 
 What this fixes:
-  1. Keeps the generated /posts/<Notion page ID>/ pages from being overwritten
+  1. Keeps the generated /archive/<article-slug>/ pages from being overwritten
      with the "게시글을 찾을 수 없습니다" fallback. Those pages already contain
      rendered HTML and do not use the legacy ?file= Markdown loader.
   2. Converts a final hashtag heading (3+ hashtag tokens) into a normal paragraph,

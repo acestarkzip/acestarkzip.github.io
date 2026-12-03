@@ -19,18 +19,18 @@ S급 로봇 연구소는 가상 시뮬레이션 환경에서 로봇 자산과 �
 ## 주요 페이지
 
 - [홈](https://www.sssrobotics.com/): 연구 분야, 프로젝트, SSS Robotics 소개
-- [기술 아카이브](https://www.sssrobotics.com/blog.html): 기술 가이드, 학습 노트, 실험 및 프로젝트 기록
+- [기술 아카이브](https://www.sssrobotics.com/archive/): 기술 가이드, 학습 노트, 실험 및 프로젝트 기록
 - [RSS 피드](https://www.sssrobotics.com/rss.xml): 새로 게시된 기술 문서 피드
 - [XML 사이트맵](https://www.sssrobotics.com/sitemap.xml): 검색엔진 크롤링을 위한 대표 URL 목록
 
 ## 주요 기술 문서
 
-- [Isaac Sim #05 — OpenUSD 기반 로봇 에셋 최적화와 IK 통합](https://www.sssrobotics.com/posts/425d9e129df780aa8acae3b613c184fa/): URDF와 OpenUSD 에셋 구조, Mesh 최적화, UR10e·그리퍼 조립 및 역기구학
-- [Isaac Sim #04 — URDF 기반 모바일 로봇(Carter) 임포트](https://www.sssrobotics.com/posts/424d9e129df780df8a5def6ac34ae47f/): 모바일 로봇 임포트, 물리·관절 구성, 카메라와 LiDAR 센서 설정
-- [Isaac Sim #03 — 카메라·LiDAR 센서 구성과 ROS 2 연동](https://www.sssrobotics.com/posts/422d9e129df780f584bae0693319b79e/): 센서 구성 및 ROS 2·RViz2 기반 데이터 확인
-- [Isaac Sim #02 — 커스텀 4륜 로봇 모델링](https://www.sssrobotics.com/posts/422d9e129df7808f8087f1468f2d3f27/): 로봇 모델링, 물리 설정 및 주행 제어 파이프라인
-- [OpenUSD #02 — Stage와 3D 씬 그래프 계층 구조](https://www.sssrobotics.com/posts/420d9e129df78066b41fe79f70458698/): Stage의 역할과 씬 그래프의 계층 구조
-- [OpenUSD #01 — Physical AI 시대의 OpenUSD](https://www.sssrobotics.com/posts/420d9e129df780a9bd2dd0d943ef5000/): OpenUSD, 디지털 트윈 및 Omniverse 생태계
+- [Isaac Sim #05 — OpenUSD 기반 로봇 에셋 최적화와 IK 통합](https://www.sssrobotics.com/archive/425d9e129df780aa8acae3b613c184fa/): URDF와 OpenUSD 에셋 구조, Mesh 최적화, UR10e·그리퍼 조립 및 역기구학
+- [Isaac Sim #04 — URDF 기반 모바일 로봇(Carter) 임포트](https://www.sssrobotics.com/archive/424d9e129df780df8a5def6ac34ae47f/): 모바일 로봇 임포트, 물리·관절 구성, 카메라와 LiDAR 센서 설정
+- [Isaac Sim #03 — 카메라·LiDAR 센서 구성과 ROS 2 연동](https://www.sssrobotics.com/archive/422d9e129df780f584bae0693319b79e/): 센서 구성 및 ROS 2·RViz2 기반 데이터 확인
+- [Isaac Sim #02 — 커스텀 4륜 로봇 모델링](https://www.sssrobotics.com/archive/422d9e129df7808f8087f1468f2d3f27/): 로봇 모델링, 물리 설정 및 주행 제어 파이프라인
+- [OpenUSD #02 — Stage와 3D 씬 그래프 계층 구조](https://www.sssrobotics.com/archive/420d9e129df78066b41fe79f70458698/): Stage의 역할과 씬 그래프의 계층 구조
+- [OpenUSD #01 — Physical AI 시대의 OpenUSD](https://www.sssrobotics.com/archive/420d9e129df780a9bd2dd0d943ef5000/): OpenUSD, 디지털 트윈 및 Omniverse 생태계
 
 ## English overview
 
@@ -41,12 +41,12 @@ Core topics include NVIDIA Isaac Sim, Isaac Lab, OpenUSD, ROS 2, Physical AI, ro
 ## English edition
 
 - [English homepage](https://www.sssrobotics.com/en/): SSS Robotics overview, robotics simulation, and Physical AI
-- [English technical library](https://www.sssrobotics.com/en/articles/): selected English engineering articles
-- [Isaac Sim #03 — Robot Sensors, LiDAR, and ROS 2 Integration](https://www.sssrobotics.com/en/articles/isaac-sim-03-sensors-ros2/)
-- [Isaac Sim #04 — Importing and Simulating the Carter Mobile Robot with URDF](https://www.sssrobotics.com/en/articles/isaac-sim-04-urdf-carter-import/)
-- [Isaac Sim #05 — OpenUSD Robot Asset Optimization and Inverse Kinematics](https://www.sssrobotics.com/en/articles/isaac-sim-05-openusd-robot-assets-ik/)
-- [OpenUSD #01 — OpenUSD for Physical AI and the Omniverse Ecosystem](https://www.sssrobotics.com/en/articles/openusd-01-physical-ai-omniverse/)
-- [OpenUSD #02 — Stage and Scene Graph Hierarchy](https://www.sssrobotics.com/en/articles/openusd-02-stage-scene-graph/)
+- [English technical archive](https://www.sssrobotics.com/en/archive/): selected English engineering articles
+- [Isaac Sim #03 — Robot Sensors, LiDAR, and ROS 2 Integration](https://www.sssrobotics.com/en/archive/isaac-sim-03-sensors-ros2/)
+- [Isaac Sim #04 — Importing and Simulating the Carter Mobile Robot with URDF](https://www.sssrobotics.com/en/archive/isaac-sim-04-urdf-carter-import/)
+- [Isaac Sim #05 — OpenUSD Robot Asset Optimization and Inverse Kinematics](https://www.sssrobotics.com/en/archive/isaac-sim-05-openusd-robot-assets-ik/)
+- [OpenUSD #01 — OpenUSD for Physical AI and the Omniverse Ecosystem](https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/)
+- [OpenUSD #02 — Stage and Scene Graph Hierarchy](https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/)
 
 ## Content and citation notes
 
