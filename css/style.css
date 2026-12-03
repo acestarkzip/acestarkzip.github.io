@@ -3929,3 +3929,9 @@ html {
 @media (max-width: 680px) {
   .en-archive-section .section-heading h1 { font-size: 39px; }
 }
+
+/* Keep archive anchors clear of the sticky global navigation. */
+#blog,
+#library {
+  scroll-margin-top: 118px;
+}
