@@ -144,6 +144,18 @@
     "425d9e129df780aa8acae3b613c184fa": {
       "ko": "isaac-sim-05-openusd-assets-optimization-ik-guide",
       "en": "/en/articles/isaac-sim-05-openusd-robot-assets-ik/"
+    },
+    "42bd9e12-9df7-81ed-8566-f465764bfd80": {
+      "ko": "isaac-sim-06-sil-hil-ros2-robot-control"
+    },
+    "42bd9e12-9df7-80e7-8f80-fcc39f69592f": {
+      "ko": "isaac-sim-07-sil-isaac-ros-image-segmentation"
+    },
+    "42bd9e12-9df7-809b-b2ea-f8d592656841": {
+      "ko": "isaac-sim-08-hil-sdg-synthetic-data-generation"
+    },
+    "42bd9e12-9df7-80c7-9883-f7a73918d4f3": {
+      "ko": "isaac-sim-09-kit-app-streaming"
     }
   }
 }
