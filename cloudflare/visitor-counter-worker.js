@@ -1,0 +1,192 @@
+const ALLOWED_ORIGINS = new Set([
+  "https://www.sssrobotics.com",
+  "https://sssrobotics.com",
+  "https://acestarkzip.github.io"
+]);
+
+function getKoreaDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+}
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+      ...headers
+    }
+  });
+}
+
+function cleanText(value, maxLength = 100) {
+  if (typeof value !== "string") return null;
+  const clean = value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, maxLength);
+  return clean || null;
+}
+
+function cleanHost(value) {
+  const text = cleanText(value, 253);
+  if (!text) return null;
+  const host = text.toLowerCase().replace(/:\d+$/, "");
+  if (!/^(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(host)) return null;
+  if (host === "sssrobotics.com" || host.endsWith(".sssrobotics.com")) return null;
+  return host;
+}
+
+function classifyDevice(ua) {
+  if (!ua) return "unknown";
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return "tablet";
+  if (/Mobile|iPhone|iPod|Windows Phone|Android.*Mobile/i.test(ua)) return "mobile";
+  return "desktop";
+}
+
+function classifyBrowser(ua) {
+  if (!ua) return "unknown";
+  if (/EdgA?\/|EdgiOS\//i.test(ua)) return "Edge";
+  if (/OPR\/|Opera/i.test(ua)) return "Opera";
+  if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
+  if (/Firefox|FxiOS/i.test(ua)) return "Firefox";
+  if (/CriOS|Chrome/i.test(ua) && !/EdgA?|OPR\//i.test(ua)) return "Chrome";
+  if (/Safari/i.test(ua) && !/Chrome|CriOS|Edg/i.test(ua)) return "Safari";
+  return "Other";
+}
+
+function classifyOS(ua) {
+  if (!ua) return "unknown";
+  if (/Android/i.test(ua)) return "Android";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+  if (/Windows NT/i.test(ua)) return "Windows";
+  if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
+  if (/CrOS/i.test(ua)) return "ChromeOS";
+  if (/Linux/i.test(ua)) return "Linux";
+  return "Other";
+}
+
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+
+async function readPublicStats(db, today) {
+  const results = await db.batch([
+    db.prepare("SELECT COUNT(*) AS count FROM visitors"),
+    db.prepare("SELECT COUNT(*) AS count FROM daily_visitors WHERE visit_date = ?").bind(today),
+    db.prepare("SELECT COUNT(*) AS count FROM page_views"),
+    db.prepare("SELECT COUNT(*) AS count FROM page_views WHERE date(visited_at, '+9 hours') = ?").bind(today)
+  ]);
+  const count = index => Number(results[index].results[0] && results[index].results[0].count || 0);
+  return {
+    success: true,
+    date: today,
+    timeZone: "Asia/Seoul",
+    totalVisitors: count(0),
+    todayVisitors: count(1),
+    totalPageViews: count(2),
+    todayPageViews: count(3)
+  };
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin");
+    if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "origin_not_allowed" }, 403);
+    const url = new URL(request.url);
+    const headers = corsHeaders(origin);
+
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (!env.DB) return json({ error: "database_not_configured" }, 503, headers);
+
+    try {
+      if (url.pathname === "/" && request.method === "GET") {
+        return json({
+          service: "SSS Robotics Visitor Counter",
+          status: "online",
+          endpoints: ["/track", "/stats"],
+          analytics: ["country", "region", "city", "device", "browser", "os", "referrer", "utm"]
+        }, 200, headers);
+      }
+
+      if (url.pathname === "/stats" && request.method === "GET") {
+        return json(await readPublicStats(env.DB, getKoreaDate()), 200, headers);
+      }
+
+      if (url.pathname === "/track" && request.method === "POST") {
+        const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
+        if (!contentType.includes("application/json")) return json({ error: "content_type_must_be_json" }, 415, headers);
+        const length = Number(request.headers.get("Content-Length") || 0);
+        if (length > 2048) return json({ error: "request_too_large" }, 413, headers);
+
+        let body;
+        try { body = await request.json(); }
+        catch { return json({ error: "invalid_json" }, 400, headers); }
+
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return json({ error: "invalid_request_body" }, 400, headers);
+        }
+
+        const visitorId = body.visitorId;
+        const pagePath = body.path || "/";
+        if (typeof visitorId !== "string" ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+          return json({ error: "invalid_visitor_id" }, 400, headers);
+        }
+        if (typeof pagePath !== "string" || !pagePath.startsWith("/") ||
+            pagePath.length > 500 || pagePath.includes("?") || pagePath.includes("#")) {
+          return json({ error: "invalid_page_path" }, 400, headers);
+        }
+
+        const now = new Date().toISOString();
+        const today = getKoreaDate();
+        const cf = request.cf || {};
+        const country = typeof cf.country === "string" && /^[A-Z]{2}$/.test(cf.country) ? cf.country : "XX";
+        const continent = cleanText(cf.continent, 8);
+        const region = cleanText(cf.region, 80);
+        const city = cleanText(cf.city, 80);
+
+        // Derive coarse device/browser/OS categories; never persist the raw User-Agent.
+        const ua = request.headers.get("User-Agent") || "";
+        const device = classifyDevice(ua);
+        const browser = classifyBrowser(ua);
+        const operatingSystem = classifyOS(ua);
+
+        // Keep only external referrer hostnames, never full URLs or query strings.
+        const referrerHost = cleanHost(body.referrerHost);
+        const utmSource = cleanText(body.utmSource, 100);
+        const utmMedium = cleanText(body.utmMedium, 100);
+        const utmCampaign = cleanText(body.utmCampaign, 120);
+
+        await env.DB.batch([
+          env.DB.prepare("INSERT OR IGNORE INTO visitors (visitor_id, first_seen) VALUES (?, ?)").bind(visitorId, now),
+          env.DB.prepare("INSERT OR IGNORE INTO daily_visitors (visit_date, visitor_id) VALUES (?, ?)").bind(today, visitorId),
+          env.DB.prepare(
+            "INSERT INTO page_views (visitor_id, page_path, visited_at, country, continent, region, city, device_type, browser, operating_system, referrer_host, utm_source, utm_medium, utm_campaign) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+          ).bind(
+            visitorId, pagePath, now, country, continent, region, city,
+            device, browser, operatingSystem, referrerHost, utmSource, utmMedium, utmCampaign
+          )
+        ]);
+
+        return json({ success: true, date: today }, 200, headers);
+      }
+
+      return json({ error: "not_found" }, 404, headers);
+    } catch (error) {
+      console.error("Visitor Counter Error:", error);
+      return json({ success: false, error: "internal_server_error" }, 500, headers);
+    }
+  }
+};
