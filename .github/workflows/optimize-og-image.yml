@@ -1,0 +1,50 @@
+name: Optimize Open Graph image
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "images/og-image.png"
+      - "scripts/optimize_og_image.py"
+      - ".github/workflows/optimize-og-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: optimize-og-image-main
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install image tooling
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Create optimized OG variants
+        run: python scripts/optimize_og_image.py
+
+      - name: Commit optimized images
+        run: |
+          git add images/optimized/og-image-1200.jpg images/optimized/og-image-1200.webp
+          if git diff --cached --quiet; then
+            echo "Optimized OG images are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: optimize Open Graph image assets"
+          git push origin HEAD:main
