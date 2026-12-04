@@ -41,6 +41,10 @@
       </div>
 
       <div id="authPanel">
+        <div class="account-consent" id="consentField">
+          <label><input id="consentCheckbox" type="checkbox"><span id="consentText">회원가입 또는 Google 계정 연결 시 이용약관과 개인정보처리방침에 동의합니다.</span></label>
+          <div><a id="termsLink" href="/terms/">이용약관</a><span> · </span><a id="privacyLink" href="/privacy/">개인정보처리방침</a></div>
+        </div>
         <div class="account-mode-switch" role="group" aria-label="회원 인증">
           <button type="button" id="loginMode" class="active">로그인</button>
           <button type="button" id="signupMode">회원가입</button>
