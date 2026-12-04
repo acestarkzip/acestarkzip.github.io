@@ -43,7 +43,7 @@ a{color:var(--lime)}footer{border-top:1px solid var(--line);padding:20px 0;color
 
 <section><h2>3. Processing and service providers</h2>
 <p>Visitor analytics are processed using Cloudflare Workers and D1. Analytics rows may be associated with a random browser identifier, so they should not be described as fully anonymous. The implementation is designed not to store raw IP addresses or raw User-Agent strings.</p>
-<p>Cloudflare is used as the website infrastructure and data-processing provider. Cloudflare Web Analytics is a separate optional analytics feature requiring separate activation. If it is enabled, this notice should be updated to describe that additional processing.</p></section>
+<p>Cloudflare is used as the website infrastructure and data-processing provider. The Cloudflare Web Analytics beacon is now installed on the site and sends website measurement and performance data to Cloudflare at cloudflareinsights.com. Cloudflare states that Web Analytics collects minimal timing metrics and does not track individual end users across customers' Internet properties. Cloudflare currently states that Web Analytics does not record UTM parameters in its analytics data.</p></section>
 
 <section><h2>4. Retention and deletion</h2>
 <p>The current analytics database does not yet have an automatic expiry or scheduled deletion job. Visitor identifiers and page-view records may therefore continue to accumulate while the analytics feature is operated. The site operator should define a retention period and deletion schedule, publish that period here, and configure the corresponding deletion process.</p></section>
