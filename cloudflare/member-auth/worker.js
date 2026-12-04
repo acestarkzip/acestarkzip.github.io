@@ -1,3 +1,4 @@
+import { waitUntil } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 
@@ -72,29 +73,29 @@ function createAuth(env) {
       requireEmailVerification: true,
       minPasswordLength: 10,
       maxPasswordLength: 128,
-      sendResetPassword: mailEnabled ? async function ({ user, url }) {
-        await sendEmail(
+      sendResetPassword: mailEnabled ? function ({ user, url }) {
+        waitUntil(sendEmail(
           env,
           user.email,
           "SSS ROBOTICS 비밀번호 재설정",
           "<p>비밀번호 재설정을 요청하셨습니다.</p><p><a href=\"" +
             escapeHtml(url) +
             "\">비밀번호 재설정하기</a></p><p>요청하지 않았다면 이 메일을 무시하셔도 됩니다.</p>"
-        );
+        ).catch((error) => console.error("Password reset email failed:", error)));
       } : undefined
     },
     emailVerification: mailEnabled ? {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
-      sendVerificationEmail: async function ({ user, url }) {
-        await sendEmail(
+      sendVerificationEmail: function ({ user, url }) {
+        waitUntil(sendEmail(
           env,
           user.email,
           "SSS ROBOTICS 이메일 주소 확인",
           "<p>SSS ROBOTICS 회원가입을 환영합니다.</p><p>아래 링크를 눌러 이메일 주소를 확인해 주세요.</p><p><a href=\"" +
             escapeHtml(url) +
             "\">이메일 인증하기</a></p>"
-        );
+        ).catch((error) => console.error("Verification email failed:", error)));
       }
     } : undefined,
     socialProviders: googleEnabled ? {
@@ -114,6 +115,7 @@ function createAuth(env) {
     },
     advanced: {
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      backgroundTasks: { handler: waitUntil },
       useSecureCookies: true
     },
     rateLimit: {
