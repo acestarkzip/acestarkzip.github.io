@@ -42,7 +42,9 @@
 
   function cleanCampaignValue(value, max = 100) {
     if (!value) return null;
-    return String(value).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) || null;
+    const raw = String(value).replace(/[\u0000-\u001f\u007f]/g, "").trim();
+    if (!raw || raw.includes("@") || /\+?\d[\d\s().-]{7,}\d/.test(raw)) return null;
+    return raw.replace(/[^a-zA-Z0-9._~+-]/g, "_").slice(0, max) || null;
   }
 
   function externalReferrerHost() {
