@@ -119,6 +119,21 @@ async function sessionFor(auth, request) {
   return auth.api.getSession({ headers: request.headers });
 }
 
+async function handleAuthRequest(auth, request) {
+  const response = await auth.handler(request);
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 async function setupDatabase(request, env, auth) {
   const expected = env.MEMBER_SETUP_TOKEN;
   const authorization = request.headers.get("Authorization") || "";
@@ -338,7 +353,7 @@ export default {
     }
 
     if (url.pathname === "/api/members/setup-database") return setupDatabase(request, env, auth);
-    if (url.pathname.startsWith("/api/auth/")) return auth.handler(request);
+    if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
 
     try {
       if (url.pathname === "/api/members/config" && request.method === "GET") {
