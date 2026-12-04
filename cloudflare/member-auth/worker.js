@@ -281,8 +281,7 @@ async function communityPosts(request, env, auth, url) {
 
   const comment = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/comments$/i);
   if (comment && request.method === "POST") {
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+    if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
     const length = Number(request.headers.get("Content-Length") || 0);
     if (length > 8192) return json({ error: "request_too_large" }, 413);
     const session = await sessionFor(auth, request);
