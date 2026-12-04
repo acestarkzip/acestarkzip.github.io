@@ -1,0 +1,16 @@
+name = "sssrobotics-members-auth"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+# Most-specific /api/* route. Static site and existing visitor counter stay separate.
+[[routes]]
+pattern = "www.sssrobotics.com/api/*"
+zone_name = "sssrobotics.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sssrobotics-members"
+database_id = "c980888d-62d1-4e9c-9bc2-fb2ba1901885"
