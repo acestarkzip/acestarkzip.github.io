@@ -132,7 +132,7 @@
 
     const note = document.createElement("span");
     note.className = "visitor-counter-note";
-    note.textContent = isKorean ? "익명 브라우저 기준 · KST" : "Anonymous browser count · KST";
+    note.textContent = isKorean ? "브라우저 기준 · KST" : "Browser-based count · KST";
 
     const privacyLink = document.createElement("a");
     privacyLink.href = isKorean ? "/privacy/" : "/en/privacy/";
