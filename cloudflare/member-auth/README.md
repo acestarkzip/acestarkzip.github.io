@@ -10,7 +10,7 @@ This Worker is separate from the existing visitor-counter and admin Workers.
 
 ## Foundation included
 
-- Email/password registration and login using Better Auth
+- Email/password registration and login using Better Auth (enabled only after Resend email delivery is configured)
 - Google OAuth after Google credentials are configured
 - Secure same-origin session cookies
 - Member profile fields: bio, interest areas, locale
@@ -45,7 +45,7 @@ For email verification and password-reset emails, verify a sender domain with Re
     npx wrangler secret put RESEND_API_KEY --config wrangler.toml
     npx wrangler secret put RESEND_FROM_EMAIL --config wrangler.toml
 
-Use a sender address on a domain verified in Resend. Until both Resend values are configured, email/password registration is available without mandatory email verification. Configure email delivery before opening registration broadly.
+Use a sender address on a domain verified in Resend. Email/password authentication stays disabled until both Resend values are configured. Once configured, all password accounts require email verification and can use password-reset email. This prevents unverified addresses from entering the public member system.
 
 Deploy:
 
@@ -85,6 +85,6 @@ Unauthenticated visitors are GUEST. Authenticated accounts are MEMBER. ADMIN acc
 
 1. Keep the existing analytics database and visitor-counter deployment unchanged.
 2. Confirm the www.sssrobotics.com/api/* route is active before testing the account page.
-3. Configure Google OAuth and email delivery before public launch.
+3. Configure Google OAuth and email delivery before public launch. The account page checks the public member configuration endpoint and disables any login method whose credentials are not configured.
 4. Add Cloudflare rate-limiting/WAF rules for /api/auth/* and /api/community/*.
 5. Add moderation, abuse reporting, and member-management screens before opening community posting to a broad public audience.
