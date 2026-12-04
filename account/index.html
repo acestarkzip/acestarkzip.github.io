@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080b09">
+  <title>회원 로그인 | SSS ROBOTICS</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css?v=20261204-membership">
+  <link rel="stylesheet" href="/account/account.css?v=20261204-membership">
+  <script src="/account/account.js?v=20261204-membership" defer></script>
+</head>
+<body class="member-account-page">
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="account-header">
+    <a class="account-brand" href="/">
+      <img src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="42" height="42">
+      <span><strong>S급 로봇 연구소</strong><small>SSS ROBOTICS MEMBERS</small></span>
+    </a>
+    <div class="account-header-actions">
+      <a href="/" id="homeLink">홈으로</a>
+      <a href="/account/?lang=en" id="languageLink" lang="en">EN</a>
+    </div>
+  </header>
+
+  <main class="account-main">
+    <section class="account-intro">
+      <p class="account-kicker">MEMBERSHIP / COMMUNITY</p>
+      <h1 id="pageTitle">연구와 기술을 연결하는 공간.</h1>
+      <p id="pageDescription">SSS ROBOTICS 회원으로 가입하고 관심 기술을 기록하며 로보틱스 커뮤니티에 참여하세요.</p>
+    </section>
+
+    <section class="account-card" aria-labelledby="formTitle">
+      <div class="account-card-top">
+        <div>
+          <p class="account-kicker">SSS ROBOTICS ACCOUNT</p>
+          <h2 id="formTitle">로그인</h2>
+        </div>
+        <span class="account-status"><i></i> SECURE ACCESS</span>
+      </div>
+
+      <div id="authPanel">
+        <div class="account-mode-switch" role="group" aria-label="회원 인증">
+          <button type="button" id="loginMode" class="active">로그인</button>
+          <button type="button" id="signupMode">회원가입</button>
+        </div>
+
+        <button type="button" id="googleButton" class="google-button">
+          <span class="google-mark" aria-hidden="true">G</span>
+          <span id="googleLabel">Google 계정으로 계속하기</span>
+        </button>
+
+        <p id="authConfigNote" class="account-config-note" aria-live="polite"></p>
+        <div class="account-divider"><span id="orLabel">또는 이메일로 계속하기</span></div>
+
+        <form id="authForm" novalidate>
+          <label id="nameField" class="account-field" hidden>
+            <span id="nameLabel">이름</span>
+            <input id="nameInput" name="name" type="text" maxlength="60" autocomplete="name">
+          </label>
+          <label class="account-field">
+            <span id="emailLabel">이메일</span>
+            <input id="emailInput" name="email" type="email" maxlength="254" autocomplete="email" required>
+          </label>
+          <label class="account-field">
+            <span id="passwordLabel">비밀번호</span>
+            <input id="passwordInput" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required>
+            <small id="passwordHint">10자 이상 입력해 주세요.</small>
+          </label>
+          <button class="account-submit" type="submit" id="submitButton">로그인</button>
+        </form>
+        <p class="account-legal" id="legalText">계정을 만들면 SSS ROBOTICS의 서비스 이용 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.</p>
+      </div>
+
+      <section id="memberPanel" class="member-panel" hidden>
+        <div class="member-welcome">
+          <span class="member-avatar" id="memberAvatar">S</span>
+          <div><p class="account-kicker" id="memberRole">MEMBER</p><h3 id="memberName">회원님</h3><p id="memberEmail"></p></div>
+        </div>
+        <form id="profileForm">
+          <label class="account-field">
+            <span id="profileNameLabel">표시 이름</span>
+            <input id="profileName" maxlength="60" required>
+          </label>
+          <label class="account-field">
+            <span id="bioLabel">소개</span>
+            <textarea id="profileBio" rows="3" maxlength="400"></textarea>
+          </label>
+          <fieldset class="interest-fieldset">
+            <legend id="interestLegend">관심 기술 분야</legend>
+            <div id="interestOptions" class="interest-options"></div>
+          </fieldset>
+          <button class="account-submit" type="submit" id="saveProfile">프로필 저장</button>
+        </form>
+        <button type="button" id="signoutButton" class="signout-button">로그아웃</button>
+      </section>
+
+      <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="account-back"><a href="/" id="backLink">← 홈페이지로 돌아가기</a></p>
+  </main>
+  <footer class="account-footer">SIMULATE. ENGINEER. BUILD. <span>© 2026 SSS ROBOTICS</span></footer>
+</body>
+</html>
