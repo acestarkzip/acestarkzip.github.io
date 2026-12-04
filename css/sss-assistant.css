@@ -1583,3 +1583,20 @@
     font-size: 7px;
   }
 }
+
+
+/* Privacy policy reference beside the inquiry consent */
+.sss-assistant-consent a.sss-assistant-privacy-link {
+  display: inline;
+  margin-left: 4px;
+  color: #b4c39f;
+  text-decoration: underline;
+  text-decoration-color: rgba(180,195,159,.35);
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.sss-assistant-consent a.sss-assistant-privacy-link:hover,
+.sss-assistant-consent a.sss-assistant-privacy-link:focus-visible {
+  color: #c8f08a;
+  text-decoration-color: currentColor;
+}
