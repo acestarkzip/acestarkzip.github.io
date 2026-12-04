@@ -174,12 +174,17 @@ async function memberMe(request, auth) {
 
 async function updateProfile(request, auth) {
   if (request.method !== "PATCH") return json({ error: "method_not_allowed" }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > 16384) return json({ error: "request_too_large" }, 413);
   const session = await sessionFor(auth, request);
   if (!session || !session.user) return json({ error: "authentication_required" }, 401);
 
   let body;
   try { body = await request.json(); }
   catch (_) { return json({ error: "invalid_json" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request_body" }, 400);
 
   const update = {};
   if (Object.prototype.hasOwnProperty.call(body, "name")) {
@@ -221,11 +226,16 @@ async function communityPosts(request, env, auth, url) {
   }
 
   if (request.method === "POST" && url.pathname === "/api/community/posts") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (length > 16384) return json({ error: "request_too_large" }, 413);
     const session = await sessionFor(auth, request);
     if (!session || !session.user) return json({ error: "authentication_required" }, 401);
     let body;
     try { body = await request.json(); }
     catch (_) { return json({ error: "invalid_json" }, 400); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request_body" }, 400);
 
     const title = cleanText(body.title, 120);
     const content = cleanText(body.body, 12000);
@@ -251,11 +261,16 @@ async function communityPosts(request, env, auth, url) {
 
   const comment = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/comments$/i);
   if (comment && request.method === "POST") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (length > 8192) return json({ error: "request_too_large" }, 413);
     const session = await sessionFor(auth, request);
     if (!session || !session.user) return json({ error: "authentication_required" }, 401);
     let body;
     try { body = await request.json(); }
     catch (_) { return json({ error: "invalid_json" }, 400); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request_body" }, 400);
     const content = cleanText(body.body, 3000);
     if (!content) return json({ error: "invalid_comment" }, 400);
 
@@ -273,6 +288,12 @@ async function communityPosts(request, env, auth, url) {
 }
 
 async function bookmarks(request, env, auth) {
+  if (request.method !== "GET") {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+    const length = Number(request.headers.get("Content-Length") || 0);
+    if (length > 4096) return json({ error: "request_too_large" }, 413);
+  }
   const session = await sessionFor(auth, request);
   if (!session || !session.user) return json({ error: "authentication_required" }, 401);
 
@@ -284,6 +305,7 @@ async function bookmarks(request, env, auth) {
   let body;
   try { body = await request.json(); }
   catch (_) { return json({ error: "invalid_json" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request_body" }, 400);
   const path = cleanText(body.path, 500);
   if (!path || !path.startsWith("/") || path.startsWith("//") || path.includes("..") || path.startsWith("/api/")) {
     return json({ error: "invalid_bookmark_path" }, 400);
