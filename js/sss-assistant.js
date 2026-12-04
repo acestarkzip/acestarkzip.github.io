@@ -232,7 +232,7 @@
     : ["연구소 소개", "운영 목적", "공식 채널"];
 
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261205-privacy-consent-v3";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261205-privacy-consent-v4";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
