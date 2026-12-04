@@ -1,0 +1,10 @@
+name = "sssrobotics-admin"
+main = "admin-worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sssrobotics-analytics"
+database_id = "e6a4b1f4-e31d-4ff9-bdd8-1816d24de3ca"
