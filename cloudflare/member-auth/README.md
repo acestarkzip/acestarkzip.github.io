@@ -39,7 +39,7 @@ Use a different high-entropy random value for each secret. BETTER_AUTH_SECRET sh
 Open the [Google Cloud Console](https://console.cloud.google.com/) and select an existing project or create a dedicated project named `SSS ROBOTICS`.
 
 1. Open Google Auth Platform > Branding. Set the app name to `SSS ROBOTICS`, choose the account that will receive user-support messages, set the application homepage to `https://www.sssrobotics.com/`, the Privacy Policy URL to `https://www.sssrobotics.com/privacy/`, and the Terms of Service URL to `https://www.sssrobotics.com/terms/`. Add `sssrobotics.com` as the authorized domain. Google may require the domain to be verified in Search Console.
-2. Open Google Auth Platform > Audience. Choose `External` so visitors can use personal Google accounts. During the initial test, leave the app in `Testing` and add the site operator's Google account under Test users. Only test users can sign in while the app remains in Testing.
+2. Open Google Auth Platform > Audience. Choose `External` so visitors can use personal Google accounts. During the initial test, leave the app in `Testing` and add the site operator's Google account under Test users. Google documents an exception for apps requesting only basic identity scopes (`openid`, `email`, and `profile`), so Testing should not be treated as a guaranteed access-control boundary for this sign-in configuration. Keep the member Worker and Google secrets undeployed until the site is ready for the intended test audience.
 3. Open Google Auth Platform > Clients > Create client. Choose `Web application`; use a recognizable name such as `SSS ROBOTICS Production Web`.
 4. Under Authorized JavaScript origins, add exactly:
 
