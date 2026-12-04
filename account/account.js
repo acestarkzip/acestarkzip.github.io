@@ -27,6 +27,7 @@
       emailUnavailable: "이메일 회원가입은 이메일 인증 서비스를 설정한 후 이용할 수 있습니다.",
       googleUnavailable: "Google 로그인은 OAuth 설정 후 이용할 수 있습니다.",
       bothUnavailable: "회원 인증 서비스가 아직 설정되지 않았습니다. 공개 회원가입은 준비가 끝난 후 활성화됩니다.",
+      consentRequired: "회원가입 또는 Google 계정 연결을 계속하려면 이용약관과 개인정보처리방침에 동의해 주세요.",
       forgot: "비밀번호를 잊으셨나요?",
       forgotSent: "계정이 존재한다면 비밀번호 재설정 안내 메일을 보냈습니다. 이메일을 확인해 주세요.",
       forgotEmail: "먼저 이메일 주소를 입력해 주세요.",
@@ -53,6 +54,7 @@
       emailUnavailable: "Email sign-up will be available after email verification is configured.",
       googleUnavailable: "Google sign-in will be available after OAuth is configured.",
       bothUnavailable: "Membership sign-in is not configured yet. Public registration will open after setup is complete.",
+      consentRequired: "Please agree to the Terms of Use and Privacy Policy before creating or connecting an account.",
       forgot: "Forgot your password?",
       forgotSent: "If an account exists for this address, a password reset email has been sent. Please check your inbox.",
       forgotEmail: "Enter your email address first.",
@@ -74,6 +76,13 @@
   $("googleLabel").textContent = t.google;
   $("orLabel").textContent = t.or;
   $("legalText").textContent = t.legal;
+  $("consentText").textContent = isEnglish
+    ? "I agree to the Terms of Use and Privacy Policy when creating or connecting an account."
+    : "회원가입 또는 Google 계정 연결 시 이용약관과 개인정보처리방침에 동의합니다.";
+  $("termsLink").href = isEnglish ? "/en/terms/" : "/terms/";
+  $("termsLink").textContent = isEnglish ? "Terms of Use" : "이용약관";
+  $("privacyLink").href = isEnglish ? "/en/privacy/" : "/privacy/";
+  $("privacyLink").textContent = isEnglish ? "Privacy Policy" : "개인정보처리방침";
   $("homeLink").textContent = t.home;
   $("backLink").textContent = t.back;
   $("profileNameLabel").textContent = t.profileName;
@@ -216,6 +225,11 @@
       message(t.fields, true);
       return;
     }
+    if (mode === "signup" && !$("consentCheckbox").checked) {
+      message(t.consentRequired, true);
+      $("consentCheckbox").focus();
+      return;
+    }
 
     $("submitButton").disabled = true;
     message(isEnglish ? "Processing..." : "처리 중입니다.");
@@ -239,6 +253,11 @@
   });
 
   $("googleButton").addEventListener("click", async () => {
+    if (!$("consentCheckbox").checked) {
+      message(t.consentRequired, true);
+      $("consentCheckbox").focus();
+      return;
+    }
     $("googleButton").disabled = true;
     try {
       const data = await request("/api/auth/sign-in/social", {
