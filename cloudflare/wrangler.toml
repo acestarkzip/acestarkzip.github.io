@@ -1,0 +1,9 @@
+name = "sssrobotics-security-headers"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+
+# Requires www.sssrobotics.com to exist as a proxied DNS record in this zone.
+[[routes]]
+pattern = "www.sssrobotics.com/*"
+zone_name = "sssrobotics.com"
