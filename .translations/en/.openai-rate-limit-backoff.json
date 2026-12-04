@@ -1,0 +1,5 @@
+{
+  "not_before_utc": "2026-12-04T12:49:33+00:00",
+  "reason": "OpenAI model rate limit",
+  "detail": "OpenAI model rate-limit window is exhausted (type=requests, code=rate_limit_exceeded): Rate limit reached for gpt-6-luna in organization org-j8zdc3xtl69I2yKylv8MYfca on requests per day (RPD): Limit 50, Used 50, Requested 1. Please try again in 28m48s. Visit https://platform.openai.com/account/rate-limits to learn more. You can increase your rate limit by adding a payment method to your account at https://platform.openai.com/account/billing."
+}\n
