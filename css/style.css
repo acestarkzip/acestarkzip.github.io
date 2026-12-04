@@ -4087,3 +4087,172 @@ html {
     flex-basis: 6px;
   }
 }
+
+/* ==========================================================
+   SSS ROBOTICS — Korean / English homepage rhythm normalization
+   Shared section spacing, balanced wrapping and card baselines.
+   ========================================================== */
+
+:root {
+  --home-copy-leading: 1.7;
+  --home-section-space-top: clamp(34px, 3.8vw, 46px);
+  --home-section-space-bottom: clamp(64px, 5.8vw, 84px);
+}
+
+/* Keep the main content sections on the same vertical rhythm. */
+#domains.focus-section,
+#domains.en-domains {
+  padding-top: var(--home-section-space-top);
+  padding-bottom: var(--home-section-space-bottom);
+}
+
+#projects.project-section {
+  padding-top: clamp(30px, 3.4vw, 40px);
+  padding-bottom: clamp(68px, 6vw, 88px);
+}
+
+#blog.blog-section,
+#library.en-library-preview {
+  padding-top: clamp(34px, 3.8vw, 44px);
+  padding-bottom: clamp(66px, 5.8vw, 84px);
+}
+
+/* Consistent heading balance and paragraph rhythm across both languages. */
+#domains .focus-section-title,
+#domains.en-domains > h2,
+#projects .project-heading h2,
+#library.en-library-preview > h2 {
+  text-wrap: balance;
+}
+
+#domains .focus-section-intro,
+#domains .en-section-intro,
+#projects .project-heading .section-description,
+#library.en-library-preview > p,
+.en-contact > p {
+  max-width: min(100%, 740px);
+  line-height: var(--home-copy-leading);
+  text-wrap: pretty;
+}
+
+#domains .focus-section-intro {
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+#domains .en-section-intro,
+#projects .section-description,
+#library.en-library-preview > p,
+.en-contact > p {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Four domain cards: equal image sizing and a shared two-line title area. */
+#domains .focus-grid,
+#domains .en-domain-grid {
+  align-items: stretch;
+}
+
+#domains .focus-card,
+#domains .en-domain-card {
+  min-width: 0;
+}
+
+#domains .en-domain-card {
+  display: flex;
+  flex-direction: column;
+}
+
+#domains .focus-card .domain-art,
+#domains .en-domain-card .domain-art {
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 2.17 / 1;
+}
+
+#domains .focus-card h2,
+#domains .en-domain-card h3 {
+  min-height: 2.32em;
+  margin: 7px 0 7px;
+  font-size: clamp(18px, 1.45vw, 20px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
+#domains .focus-card p,
+#domains .en-domain-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+
+#domains .focus-card p {
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+#domains .en-domain-card p {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Keep featured-work descriptions and card copy readable and predictable. */
+#projects .project-heading .section-description {
+  max-width: min(100%, 68ch);
+}
+
+#projects .project-heading h2,
+#projects .project-card h3 {
+  text-wrap: balance;
+}
+
+#projects .project-card p {
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* Mobile pages use the same compact section spacing; stacked cards do not
+   reserve empty title rows because there is no neighboring card to align. */
+@media (max-width: 680px) {
+  #domains.focus-section,
+  #domains.en-domains {
+    padding-top: 25px;
+    padding-bottom: 60px;
+  }
+
+  #domains .focus-card h2,
+  #domains .en-domain-card h3 {
+    min-height: 0;
+    margin-top: 7px;
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+
+  #domains .focus-card p,
+  #domains .en-domain-card p {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  #projects.project-section {
+    padding-top: 26px;
+    padding-bottom: 64px;
+  }
+
+  #blog.blog-section,
+  #library.en-library-preview {
+    padding-top: 29px;
+    padding-bottom: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #domains .domain-art img {
+    transition: none;
+  }
+}
