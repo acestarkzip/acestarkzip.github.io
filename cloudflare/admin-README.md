@@ -1,6 +1,6 @@
 # SSS Robotics Admin Analytics
 
-Dedicated private Cloudflare Worker. Keep it separate from the public `sssrobotics-counter` Worker so Access does not block public visitor tracking.
+Private Cloudflare Worker for the administrator dashboard. Keep separate from the public `sssrobotics-counter` Worker so Access does not block public visitor tracking.
 
 ## Deploy
 
@@ -10,31 +10,23 @@ From the repository root:
 npx wrangler deploy --config cloudflare/admin-wrangler.toml
 ```
 
-After deployment, the admin app host is expected to be:
+## Required D1 schema
 
-```text
-sssrobotics-admin.acestark-zip.workers.dev
-```
-
-Open `https://sssrobotics-admin.acestark-zip.workers.dev/admin/analytics/`.
+Before deploying the upgraded admin and public counter Workers, run `cloudflare/migrations/0002_visitor_dimensions.sql` exactly once in the existing D1 database. See `cloudflare/visitor-analytics-setup.md` for the deployment order.
 
 ## Required Cloudflare configuration
 
-1. Workers & Pages > `sssrobotics-admin` > Settings > Variables and Secrets: add a text variable named `ADMIN_EMAIL` containing the exact administrator email address.
-2. In Cloudflare Zero Trust, open Access controls > Applications > Add an application > Self-hosted.
-3. Add the public hostname `sssrobotics-admin.acestark-zip.workers.dev` (use the exact workers.dev hostname created for your account).
-4. Create an Allow policy. Under Include, choose **Emails** and enter only the exact administrator email address.
-5. Enable **One-time PIN** as an identity provider if email OTP is the desired login method. Do not use Everyone or One-time PIN alone as the Include rule.
-6. Save the application and test it in a private/incognito browser.
+1. Add the `ADMIN_EMAIL` secret with the exact administrator email.
+2. Protect the `sssrobotics-admin` Worker with Cloudflare Access for all traffic.
+3. Allow only the exact administrator email in Access.
+4. Keep the existing D1 binding named `DB`.
 
-This is a hostname-based Access application for the dedicated admin Worker only. Do not apply Access to the public `sssrobotics-counter` Worker.
+The Worker checks both the Cloudflare Access identity and `ADMIN_EMAIL`, failing closed if either is missing or does not match.
 
-The Worker independently checks both `ctx.access` and the exact email configured in `ADMIN_EMAIL`. It fails closed if either check fails, so the Access policy and Worker variable must contain the same exact email.
+## Dashboard data
 
-## Data displayed
+The dashboard reads the existing D1 tables plus the new `page_views` columns created by migration 0002. It displays total/today/yesterday unique browser counts, total/today page views, 7/30/90-day trends, top paths, language breakdown, country/city/region, device, browser, OS, referrer source, and UTM campaigns.
 
-The dashboard queries the existing D1 tables: `visitors(visitor_id, first_seen)`, `daily_visitors(visit_date, visitor_id)`, and `page_views(visitor_id, page_path, visited_at)`.
+Country and city are approximate Cloudflare IP-derived metadata. No raw IP, raw User-Agent, GPS coordinates, or postal code is stored. Device/browser/OS are coarse categories derived from User-Agent and the raw header is discarded.
 
-It displays total/today/yesterday unique browser counts, total/today page views, 7/30/90-day daily visitor trends, top page paths, and Korean/English page-view distribution (language inferred from `/en/` paths).
-
-The current schema does not store device type, so this dashboard does not infer PC/mobile statistics. It does not collect IP addresses, user-agent strings, or referrers.
+The current D1 deployment does not have automated retention or expiry yet; the public privacy notice says so. Define and implement a retention schedule before treating the notice as a finalized policy.
