@@ -9,8 +9,6 @@
 
 ---
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/01_OpenUSD-02-Stage%EC%9D%98-%EC%97%AD%ED%95%A0%EA%B3%BC-3D-%EC%94%AC-%EA%B7%B8%EB%9E%98%ED%94%84.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/01_OpenUSD-02-Stage%EC%9D%98-%EC%97%AD%ED%95%A0%EA%B3%BC-3D-%EC%94%AC-%EA%B7%B8%EB%9E%98%ED%94%84.png" alt="OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
-
 <strong>• Youtube : </strong>
 <a href="https://www.youtube.com/@sssrobotics"><u>https://www.youtube.com/@sssrobotics</u></a>
 
