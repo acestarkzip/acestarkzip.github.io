@@ -163,6 +163,17 @@ stage = Usd.Stage.Open("robot_scene.usda")</code></pre>
     document.head.appendChild(link);
   };
 
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -170,6 +181,15 @@ stage = Usd.Stage.Open("robot_scene.usda")</code></pre>
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
+
+    // Load the shared bilingual assistant after the initial page paint.
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v1");
+        });
+      }, 1800);
+    }, 3800);
   });
 })();
 </script>
