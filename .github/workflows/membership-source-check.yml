@@ -29,6 +29,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install member Worker dependencies and bundle
+        working-directory: cloudflare/member-auth
+        run: |
+          npm install
+          npx wrangler deploy --dry-run --config wrangler.toml
+
       - name: Check JavaScript syntax
         run: |
           node --check cloudflare/member-auth/worker.js
