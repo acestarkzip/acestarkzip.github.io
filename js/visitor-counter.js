@@ -137,7 +137,7 @@
     total.className = "visitor-counter-item";
     const totalLabel = document.createElement("span");
     totalLabel.className = "visitor-counter-label";
-    totalLabel.textContent = isKorean ? "누적 방문자" : "TOTAL VISITORS";
+    totalLabel.textContent = isKorean ? "최근 12개월 방문자" : "VISITORS · LAST 12 MONTHS";
     const totalValue = document.createElement("strong");
     totalValue.className = "visitor-counter-value";
     totalValue.dataset.visitorTotal = "";
