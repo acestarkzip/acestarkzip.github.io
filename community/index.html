@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#080b09">
+  <title>커뮤니티 | SSS ROBOTICS</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css?v=20261205-membership">
+  <link rel="stylesheet" href="/community/community.css?v=20261205-v1">
+  <script src="/community/community.js?v=20261205-v1" defer></script>
+</head>
+<body class="member-community-page">
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="community-header">
+    <a class="community-brand" href="/">
+      <img src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="42" height="42">
+      <span><strong>S급 로봇 연구소</strong><small>SSS ROBOTICS / COMMUNITY</small></span>
+    </a>
+    <nav class="community-nav" aria-label="Main navigation">
+      <a href="/" id="homeLink">홈</a>
+      <a href="/account/" id="accountLink">로그인</a>
+      <a href="/community/?lang=en" id="languageLink" lang="en">EN</a>
+    </nav>
+  </header>
+
+  <main class="community-main">
+    <section class="community-hero">
+      <p class="community-kicker">SSS ROBOTICS / OPEN COMMUNITY</p>
+      <h1 id="communityTitle">로보틱스 연구와 경험을 나누는 공간.</h1>
+      <p id="communityDescription">Physical AI, 로봇 시뮬레이션, OpenUSD, ROS 2에 관한 질문과 실험, 구현 경험을 공유하세요.</p>
+      <div class="community-hero-meta"><span>SIMULATE.</span><span>ENGINEER.</span><span>BUILD.</span></div>
+    </section>
+
+    <section class="community-toolbar" aria-label="Community filters">
+      <div class="community-topics" id="topicFilters">
+        <button type="button" class="active" data-topic="">전체</button>
+        <button type="button" data-topic="Physical AI">Physical AI</button>
+        <button type="button" data-topic="Simulation">Simulation</button>
+        <button type="button" data-topic="ROS 2">ROS 2</button>
+        <button type="button" data-topic="OpenUSD">OpenUSD</button>
+        <button type="button" data-topic="Humanoid">Humanoid</button>
+        <button type="button" data-topic="Q&A">Q&amp;A</button>
+        <button type="button" data-topic="Showcase">Showcase</button>
+      </div>
+      <a class="community-new-link" href="/account/" id="joinLink">회원가입 / 로그인</a>
+    </section>
+
+    <section class="community-composer" id="composer" hidden>
+      <div class="community-section-heading">
+        <div><p class="community-kicker" id="writeKicker">MEMBER CONTRIBUTION</p><h2 id="writeTitle">새 게시글 작성</h2></div>
+        <span class="community-member-pill" id="memberPill">MEMBER</span>
+      </div>
+      <form id="postForm">
+        <div class="community-form-row">
+          <label class="community-field community-topic-field">
+            <span id="topicLabel">주제</span>
+            <select id="postTopic" required>
+              <option value="Physical AI">Physical AI</option>
+              <option value="Simulation">Simulation</option>
+              <option value="ROS 2">ROS 2</option>
+              <option value="OpenUSD">OpenUSD</option>
+              <option value="Humanoid">Humanoid</option>
+              <option value="Q&A">Q&amp;A</option>
+              <option value="Showcase">Showcase</option>
+            </select>
+          </label>
+          <label class="community-field community-title-field">
+            <span id="titleLabel">제목</span>
+            <input id="postTitle" type="text" maxlength="120" required placeholder="공유하고 싶은 내용을 입력하세요.">
+          </label>
+        </div>
+        <label class="community-field">
+          <span id="bodyLabel">내용</span>
+          <textarea id="postBody" rows="5" maxlength="12000" required placeholder="질문, 실험 과정, 구현 결과 등을 작성해 주세요."></textarea>
+        </label>
+        <div class="community-form-actions">
+          <span id="postGuideline">개인정보, 비밀키, 비공개 프로젝트 자료는 게시하지 마세요.</span>
+          <button type="submit" id="publishButton">게시하기</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="community-feed" aria-labelledby="feedTitle">
+      <div class="community-section-heading">
+        <div><p class="community-kicker">COMMUNITY FEED</p><h2 id="feedTitle">최근 게시글</h2></div>
+        <button type="button" class="community-refresh" id="refreshButton">새로고침 ↻</button>
+      </div>
+      <p class="community-feed-status" id="feedStatus" role="status" aria-live="polite">게시글을 불러오는 중입니다.</p>
+      <div class="community-post-list" id="postList"></div>
+    </section>
+  </main>
+
+  <footer class="community-footer">SIMULATE. ENGINEER. BUILD. <span>© 2026 SSS ROBOTICS</span></footer>
+</body>
+</html>
