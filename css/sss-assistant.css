@@ -1526,3 +1526,60 @@
   .sss-assistant-brand-title { font-size: 11px; letter-spacing: .045em; }
   .sss-assistant-brand-title span { margin-left: 4px; font-size: 9px; }
 }
+
+/* English localization — preserve the shared assistant layout while using
+   natural English word wrapping and compact quick-action labels. */
+.sss-assistant-root[lang="en"] .sss-assistant-message-text {
+  letter-spacing: 0;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.sss-assistant-root[lang="en"] .sss-assistant-message-subheading,
+.sss-assistant-root[lang="en"] .sss-assistant-contact-title {
+  letter-spacing: -.02em;
+}
+.sss-assistant-root[lang="en"] .sss-assistant-contact-copy strong,
+.sss-assistant-root[lang="en"] .sss-assistant-contact-copy small {
+  letter-spacing: 0;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.sss-assistant-root[lang="en"] .sss-assistant-chip {
+  min-width: 0;
+  padding-inline: 5px;
+  font-size: 9px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.sss-assistant-root[lang="en"] .sss-assistant-footnote,
+.sss-assistant-root[lang="en"] .sss-assistant-contact-description,
+.sss-assistant-root[lang="en"] .sss-assistant-consent {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.sss-assistant-root[lang="en"] .sss-assistant-field,
+.sss-assistant-root[lang="en"] .sss-assistant-field-label {
+  letter-spacing: 0;
+}
+@media (max-width: 600px) {
+  .sss-assistant-root[lang="en"] .sss-assistant-chip {
+    min-height: 40px;
+    padding-inline: 3px;
+    font-size: 8px;
+  }
+  .sss-assistant-root[lang="en"] .sss-assistant-contact-copy strong {
+    font-size: 10px;
+  }
+  .sss-assistant-root[lang="en"] .sss-assistant-contact-copy small {
+    font-size: 7.5px;
+  }
+}
+@media (max-width: 380px) {
+  .sss-assistant-root[lang="en"] .sss-assistant-chip {
+    min-height: 42px;
+    font-size: 7px;
+  }
+}
