@@ -205,6 +205,9 @@
             });
             textarea.value = "";
             showStatus(t.commentAdded, false);
+            const oldCount = Number(post.comment_count || 0);
+            post.comment_count = oldCount + 1;
+            button.textContent = t.comments + " · " + post.comment_count;
             panel.hidden = true;
             await openComments(post, panel, button);
             panel.hidden = false;
