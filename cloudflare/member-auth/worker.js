@@ -61,8 +61,10 @@ function createAuth(env) {
     database: env.DB,
     trustedOrigins: [SITE_URL, "https://sssrobotics.com"],
     emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: mailEnabled,
+      // Do not expose password registration until transactional email is configured.
+      // This guarantees every password account can verify its email and reset its password.
+      enabled: mailEnabled,
+      requireEmailVerification: true,
       minPasswordLength: 10,
       maxPasswordLength: 128,
       sendResetPassword: mailEnabled ? async function ({ user, url }) {
@@ -339,6 +341,12 @@ export default {
     if (url.pathname.startsWith("/api/auth/")) return auth.handler(request);
 
     try {
+      if (url.pathname === "/api/members/config" && request.method === "GET") {
+        return json({
+          emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
+          googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+        });
+      }
       if (url.pathname === "/api/members/me") return memberMe(request, auth);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
       if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
