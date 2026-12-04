@@ -136,12 +136,7 @@
     note.className = "visitor-counter-note";
     note.textContent = isKorean ? "브라우저 기준 · KST" : "Browser-based count · KST";
 
-    const privacyLink = document.createElement("a");
-    privacyLink.href = isKorean ? "/privacy/" : "/en/privacy/";
-    privacyLink.textContent = isKorean ? "통계 수집 안내" : "Analytics notice";
-    privacyLink.className = "visitor-counter-privacy-link";
-
-    section.append(heading, stats, note, privacyLink);
+    section.append(heading, stats, note);
     const footerBottom = footer.querySelector(".footer-bottom");
     footer.insertBefore(section, footerBottom || null);
     return { section, totalValue, todayValue };
