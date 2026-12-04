@@ -55,6 +55,8 @@
   $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
   $("languageLink").href = isEnglish ? "/community/" : "/community/?lang=en";
   $("languageLink").textContent = isEnglish ? "한국어" : "EN";
+  $("joinLink").href = isEnglish ? "/account/?lang=en" : "/account/";
+  $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
   $("writeTitle").textContent = t.write;
   $("topicLabel").textContent = t.topic;
   $("titleLabel").textContent = t.postTitle;
@@ -66,6 +68,10 @@
   $("feedTitle").textContent = t.recent;
   $("refreshButton").textContent = t.refresh;
   $("joinLink").textContent = t.join;
+  $("topicFilters").querySelectorAll("button[data-topic]").forEach((button) => {
+    const topic = button.dataset.topic || "";
+    button.textContent = topic ? t.topics[topics.indexOf(topic)] : t.all;
+  });
   $("postTopic").replaceChildren();
   topics.forEach((topic, index) => {
     const option = document.createElement("option");
@@ -142,7 +148,7 @@
       location.href = isEnglish ? "/account/?lang=en" : "/account/";
       return;
     }
-    const path = "/archive/" + encodeURIComponent(post.id) + "/";
+    const path = "/community/?post=" + encodeURIComponent(post.id);
     const isSaved = bookmarks.has(path);
     button.disabled = true;
     try {
@@ -199,6 +205,7 @@
             });
             textarea.value = "";
             showStatus(t.commentAdded, false);
+            panel.hidden = true;
             await openComments(post, panel, button);
             panel.hidden = false;
           } catch (error) {
