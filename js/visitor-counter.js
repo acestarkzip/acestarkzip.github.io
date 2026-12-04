@@ -139,7 +139,7 @@
     const privacyLink = document.createElement("a");
     privacyLink.href = isKorean ? "/privacy/" : "/en/privacy/";
     privacyLink.textContent = isKorean ? "통계 수집 안내" : "Analytics notice";
-    privacyLink.style.cssText = "margin-left:10px;color:inherit;text-decoration:underline;text-underline-offset:3px";
+    privacyLink.className = "visitor-counter-privacy-link";
 
     section.append(heading, stats, note, privacyLink);
     const footerBottom = footer.querySelector(".footer-bottom");
