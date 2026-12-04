@@ -52,7 +52,8 @@
     ],
     messageLabel: "Message",
     messagePlaceholder: "Describe your question or proposal...",
-    consent: "I agree that my name, email address, inquiry type, message, and current page path may be sent to Web3Forms so SSS Robotics can respond to my inquiry.",
+    consent: "I agree to the processing of my name, email address, inquiry type, message, and current page path so SSS Robotics can respond to my inquiry.",
+    overseasConsent: "I agree that these details may be transferred to Web3Forms (operated from India) and its global infrastructure providers, including AWS, Cloudflare, and Hetzner. Web3Forms states a maximum retention of three years. Without this consent, I cannot submit this form, but I can continue browsing the website.",
     noticeReady: "Your inquiry will be sent by email through a secure connection.",
     noticePending: "Email inquiries are not available yet. FAQ answers are available; message submission will be enabled once setup is complete.",
     submit: "Send message",
@@ -103,7 +104,8 @@
     ],
     messageLabel: "문의 내용",
     messagePlaceholder: "질문이나 제안 내용을 자세히 적어주세요",
-    consent: "문의 답변을 위해 이름, 이메일 주소, 문의 유형, 문의 내용 및 현재 페이지 경로가 Web3Forms를 통해 운영자에게 전달되는 것에 동의합니다.",
+    consent: "문의 답변을 위해 이름, 이메일 주소, 문의 유형, 문의 내용 및 현재 페이지 경로를 처리하는 데 동의합니다.",
+    overseasConsent: "해당 정보가 인도에서 운영되는 Web3Forms와 AWS·Cloudflare·Hetzner 등 글로벌 인프라를 통해 국외에서 처리되는 데 동의합니다. Web3Forms가 안내하는 보유기간은 최대 3년입니다. 동의하지 않으면 이 문의 양식을 제출할 수 없지만 일반적인 사이트 열람은 가능합니다.",
     noticeReady: "문의 내용은 보안 연결을 통해 이메일로 전달됩니다.",
     noticePending: "이메일 접수 연결이 아직 완료되지 않았습니다. FAQ는 이용할 수 있지만 문의 전송은 설정 완료 후 활성화됩니다.",
     submit: "메시지 보내기",
@@ -1046,6 +1048,14 @@
       consentText.appendChild(privacyPolicyLink);
       consentLabel.append(consent, consentText);
 
+      const overseasConsentLabel = createElement("label", "sss-assistant-consent");
+      const overseasConsent = document.createElement("input");
+      overseasConsent.type = "checkbox";
+      overseasConsent.name = "overseas_transfer_consent";
+      overseasConsent.required = true;
+      const overseasConsentText = createElement("span", "", TEXT.overseasConsent);
+      overseasConsentLabel.append(overseasConsent, overseasConsentText);
+
       const honeypot = document.createElement("input");
       honeypot.type = "checkbox";
       honeypot.name = "botcheck";
@@ -1065,7 +1075,7 @@
       submit.type = "submit";
       submit.disabled = !KEY_READY;
 
-      form.append(nameField, emailField, categoryWrap, messageField, consentLabel, honeypot, notice, submit);
+      form.append(nameField, emailField, categoryWrap, messageField, consentLabel, overseasConsentLabel, honeypot, notice, submit);
       contactView.appendChild(form);
       contactView.scrollTop = 0;
 
@@ -1087,6 +1097,7 @@
         data.set("replyto", String(data.get("email") || ""));
         data.set("website_page", window.location.origin + window.location.pathname);
         data.set("consent", TEXT.consentValue + " / " + TEXT.consent);
+        data.set("overseas_transfer_consent", TEXT.consentValue + " / " + TEXT.overseasConsent);
 
         try {
           const response = await fetch("https://api.web3forms.com/submit", {
