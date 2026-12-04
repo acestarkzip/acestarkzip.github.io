@@ -27,6 +27,9 @@
       emailUnavailable: "이메일 회원가입은 이메일 인증 서비스를 설정한 후 이용할 수 있습니다.",
       googleUnavailable: "Google 로그인은 OAuth 설정 후 이용할 수 있습니다.",
       bothUnavailable: "회원 인증 서비스가 아직 설정되지 않았습니다. 공개 회원가입은 준비가 끝난 후 활성화됩니다.",
+      forgot: "비밀번호를 잊으셨나요?",
+      forgotSent: "계정이 존재한다면 비밀번호 재설정 안내 메일을 보냈습니다. 이메일을 확인해 주세요.",
+      forgotEmail: "먼저 이메일 주소를 입력해 주세요.",
       topics: ["Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2", "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI", "Reinforcement Learning"]
     },
     en: {
@@ -50,6 +53,9 @@
       emailUnavailable: "Email sign-up will be available after email verification is configured.",
       googleUnavailable: "Google sign-in will be available after OAuth is configured.",
       bothUnavailable: "Membership sign-in is not configured yet. Public registration will open after setup is complete.",
+      forgot: "Forgot your password?",
+      forgotSent: "If an account exists for this address, a password reset email has been sent. Please check your inbox.",
+      forgotEmail: "Enter your email address first.",
       topics: ["Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2", "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI", "Reinforcement Learning"]
     }
   };
@@ -64,6 +70,7 @@
   $("emailLabel").textContent = t.email;
   $("passwordLabel").textContent = t.password;
   $("passwordHint").textContent = t.passwordHint;
+  $("forgotPasswordButton").textContent = t.forgot;
   $("googleLabel").textContent = t.google;
   $("orLabel").textContent = t.or;
   $("legalText").textContent = t.legal;
@@ -120,6 +127,7 @@
     $("passwordInput").autocomplete = signup ? "new-password" : "current-password";
     $("formTitle").textContent = signup ? t.signup : t.login;
     $("submitButton").textContent = signup ? t.submitSignup : t.submitLogin;
+    $("forgotPasswordButton").hidden = signup || $("emailInput").disabled;
     message("");
   }
 
@@ -173,6 +181,31 @@
 
   $("loginMode").addEventListener("click", () => setMode("login"));
   $("signupMode").addEventListener("click", () => setMode("signup"));
+
+  $("forgotPasswordButton").addEventListener("click", async () => {
+    const email = $("emailInput").value.trim();
+    if (!email) {
+      message(t.forgotEmail, true);
+      $("emailInput").focus();
+      return;
+    }
+    $("forgotPasswordButton").disabled = true;
+    try {
+      await request("/api/auth/request-password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          redirectTo: "https://www.sssrobotics.com/account/reset-password/" + (isEnglish ? "?lang=en" : "")
+        })
+      });
+      message(t.forgotSent);
+    } catch (error) {
+      message(error.message || t.genericError, true);
+    } finally {
+      $("forgotPasswordButton").disabled = false;
+    }
+  });
 
   $("authForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -275,6 +308,7 @@
       $("passwordInput").disabled = !emailEnabled;
       $("nameInput").disabled = !emailEnabled;
       $("submitButton").disabled = !emailEnabled;
+      $("forgotPasswordButton").hidden = !emailEnabled;
 
       const note = $("authConfigNote");
       if (!emailEnabled && !googleEnabled) {
@@ -293,6 +327,7 @@
       $("passwordInput").disabled = true;
       $("nameInput").disabled = true;
       $("submitButton").disabled = true;
+      $("forgotPasswordButton").hidden = true;
       $("authConfigNote").textContent = error.message || t.authNotReady;
     }
 
