@@ -1,0 +1,338 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
+  let currentUser = null;
+  let currentTopic = "";
+  let bookmarks = new Set();
+
+  const topics = ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"];
+  const t = isEnglish ? {
+    title: "Community | SSS ROBOTICS",
+    heading: "A place to share robotics research and experience.",
+    description: "Share questions, experiments, and engineering experience across Physical AI, robot simulation, OpenUSD, and ROS 2.",
+    home: "Home", account: "My account", signin: "Sign in", join: "Join / Sign in",
+    all: "All", write: "Write a post", recent: "Latest posts", topic: "Topic",
+    postTitle: "Title", body: "Post", titlePlaceholder: "Give your post a clear title.",
+    bodyPlaceholder: "Share a question, experiment, implementation, or result.",
+    guideline: "Do not post personal data, credentials, API keys, or private project material.",
+    publish: "Publish", refresh: "Refresh", loading: "Loading posts…",
+    loadFailed: "Could not load posts. The membership API may not be deployed yet.",
+    empty: "No posts yet. Start a useful discussion with the community.",
+    posted: "Your post has been published.", postFailed: "Could not publish this post.",
+    comments: "Comments", bookmark: "Save", saved: "Saved", signInToWrite: "Sign in to write or comment.",
+    noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
+    sendComment: "Send", commentFailed: "Could not add the comment.",
+    commentAdded: "Comment added.", postBy: "by", member: "MEMBER",
+    topics: ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"]
+  } : {
+    title: "커뮤니티 | SSS ROBOTICS",
+    heading: "로보틱스 연구와 경험을 나누는 공간.",
+    description: "Physical AI, 로봇 시뮬레이션, OpenUSD, ROS 2에 관한 질문과 실험, 구현 경험을 공유하세요.",
+    home: "홈", account: "내 계정", signin: "로그인", join: "회원가입 / 로그인",
+    all: "전체", write: "새 게시글 작성", recent: "최근 게시글", topic: "주제",
+    postTitle: "제목", body: "내용", titlePlaceholder: "공유하고 싶은 내용을 입력하세요.",
+    bodyPlaceholder: "질문, 실험 과정, 구현 결과 등을 작성해 주세요.",
+    guideline: "개인정보, 비밀키, API 키, 비공개 프로젝트 자료는 게시하지 마세요.",
+    publish: "게시하기", refresh: "새로고침", loading: "게시글을 불러오는 중입니다.",
+    loadFailed: "게시글을 불러오지 못했습니다. 회원 API 배포 여부를 확인해 주세요.",
+    empty: "아직 게시글이 없습니다. 첫 번째 기술 토론을 시작해 보세요.",
+    posted: "게시글이 등록되었습니다.", postFailed: "게시글을 등록하지 못했습니다.",
+    comments: "댓글", bookmark: "북마크", saved: "저장됨", signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.",
+    noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
+    sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.",
+    commentAdded: "댓글이 등록되었습니다.", postBy: "작성자", member: "MEMBER",
+    topics: ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"]
+  };
+
+  document.documentElement.lang = isEnglish ? "en" : "ko";
+  document.title = t.title;
+  $("communityTitle").textContent = t.heading;
+  $("communityDescription").textContent = t.description;
+  $("homeLink").textContent = t.home;
+  $("homeLink").href = isEnglish ? "/en/" : "/";
+  $("accountLink").textContent = t.account;
+  $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
+  $("languageLink").href = isEnglish ? "/community/" : "/community/?lang=en";
+  $("languageLink").textContent = isEnglish ? "한국어" : "EN";
+  $("joinLink").href = isEnglish ? "/account/?lang=en" : "/account/";
+  $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
+  $("writeTitle").textContent = t.write;
+  $("topicLabel").textContent = t.topic;
+  $("titleLabel").textContent = t.postTitle;
+  $("bodyLabel").textContent = t.body;
+  $("postTitle").placeholder = t.titlePlaceholder;
+  $("postBody").placeholder = t.bodyPlaceholder;
+  $("postGuideline").textContent = t.guideline;
+  $("publishButton").textContent = t.publish;
+  $("feedTitle").textContent = t.recent;
+  $("refreshButton").textContent = t.refresh;
+  $("joinLink").textContent = t.join;
+  $("topicFilters").querySelectorAll("button[data-topic]").forEach((button) => {
+    const topic = button.dataset.topic || "";
+    button.textContent = topic ? t.topics[topics.indexOf(topic)] : t.all;
+  });
+  $("postTopic").replaceChildren();
+  topics.forEach((topic, index) => {
+    const option = document.createElement("option");
+    option.value = topic;
+    option.textContent = t.topics[index];
+    $("postTopic").append(option);
+  });
+
+  function showStatus(text, isError) {
+    $("feedStatus").textContent = text || "";
+    $("feedStatus").classList.toggle("is-error", Boolean(isError));
+  }
+
+  async function api(path, options) {
+    let response;
+    try {
+      response = await fetch(path, Object.assign({
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
+      }, options || {}));
+    } catch (_) {
+      throw new Error(t.loadFailed);
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401) throw new Error(t.signInToWrite);
+      throw new Error(data.message || data.error || t.postFailed);
+    }
+    return data;
+  }
+
+  function formatDate(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    return new Intl.DateTimeFormat(isEnglish ? "en-US" : "ko-KR", {
+      dateStyle: "medium", timeStyle: "short"
+    }).format(date);
+  }
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function makeComment(comment) {
+    const item = node("div", "community-comment");
+    const meta = node("div");
+    meta.append(
+      node("span", "community-comment-name", comment.author_name || "Member"),
+      node("span", "community-comment-date", formatDate(comment.created_at))
+    );
+    item.append(meta, node("p", "community-comment-body", comment.body || ""));
+    return item;
+  }
+
+  async function loadBookmarks() {
+    if (!currentUser) {
+      bookmarks = new Set();
+      return;
+    }
+    try {
+      const result = await api("/api/community/bookmarks", { method: "GET" });
+      bookmarks = new Set((result.bookmarks || []).map((item) => item.target_path));
+    } catch (_) {
+      bookmarks = new Set();
+    }
+  }
+
+  async function toggleBookmark(post, button) {
+    if (!currentUser) {
+      location.href = isEnglish ? "/account/?lang=en" : "/account/";
+      return;
+    }
+    const path = "/community/?post=" + encodeURIComponent(post.id);
+    const isSaved = bookmarks.has(path);
+    button.disabled = true;
+    try {
+      await api("/api/community/bookmarks", {
+        method: isSaved ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ path: path, title: post.title })
+      });
+      if (isSaved) bookmarks.delete(path);
+      else bookmarks.add(path);
+      button.textContent = bookmarks.has(path) ? t.saved : t.bookmark;
+    } catch (error) {
+      showStatus(error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function openComments(post, panel, button) {
+    if (!panel.hidden) {
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    button.disabled = true;
+    panel.replaceChildren(node("p", "community-feed-status", t.loading));
+    try {
+      const result = await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" });
+      panel.replaceChildren();
+      const list = node("div");
+      if (!result.comments || !result.comments.length) list.append(node("p", "community-feed-status", t.noComments));
+      else result.comments.forEach((comment) => list.append(makeComment(comment)));
+      panel.append(list);
+
+      if (currentUser) {
+        const form = node("form", "community-comment-form");
+        const textarea = node("textarea");
+        textarea.required = true;
+        textarea.maxLength = 3000;
+        textarea.rows = 2;
+        textarea.placeholder = t.commentPlaceholder;
+        const submit = node("button", "", t.sendComment);
+        submit.type = "submit";
+        form.append(textarea, submit);
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!textarea.value.trim()) return;
+          submit.disabled = true;
+          try {
+            await api("/api/community/posts/" + encodeURIComponent(post.id) + "/comments", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({ body: textarea.value.trim() })
+            });
+            textarea.value = "";
+            showStatus(t.commentAdded, false);
+            const oldCount = Number(post.comment_count || 0);
+            post.comment_count = oldCount + 1;
+            button.textContent = t.comments + " · " + post.comment_count;
+            panel.hidden = true;
+            await openComments(post, panel, button);
+            panel.hidden = false;
+          } catch (error) {
+            showStatus(error.message || t.commentFailed, true);
+          } finally {
+            submit.disabled = false;
+          }
+        });
+        panel.append(form);
+      } else {
+        const signIn = node("a", "community-new-link", t.signInToWrite);
+        signIn.href = isEnglish ? "/account/?lang=en" : "/account/";
+        panel.append(signIn);
+      }
+    } catch (error) {
+      panel.replaceChildren(node("p", "community-feed-status", error.message || t.loadFailed));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function renderPost(post) {
+    const card = node("article", "community-post-card");
+    const meta = node("div", "community-post-meta");
+    meta.append(
+      node("span", "community-post-topic", post.topic || "Robotics"),
+      node("span", "", (post.author_name || "Member") + " · " + formatDate(post.created_at))
+    );
+    card.append(meta);
+    card.append(node("h3", "community-post-title", post.title || ""));
+    card.append(node("p", "community-post-body", post.body || ""));
+
+    const actions = node("div", "community-post-actions");
+    const commentsButton = node("button", "", t.comments + " · " + Number(post.comment_count || 0));
+    commentsButton.type = "button";
+    const bookmarkButton = node("button", "", bookmarks.has("/archive/" + encodeURIComponent(post.id) + "/") ? t.saved : t.bookmark);
+    bookmarkButton.type = "button";
+    commentsButton.addEventListener("click", () => openComments(post, commentsPanel, commentsButton));
+    bookmarkButton.addEventListener("click", () => toggleBookmark(post, bookmarkButton));
+    actions.append(commentsButton, bookmarkButton);
+    card.append(actions);
+
+    const commentsPanel = node("section", "community-comments");
+    commentsPanel.hidden = true;
+    card.append(commentsPanel);
+    return card;
+  }
+
+  async function loadPosts() {
+    showStatus(t.loading);
+    $("postList").replaceChildren();
+    try {
+      const url = "/api/community/posts" + (currentTopic ? "?topic=" + encodeURIComponent(currentTopic) : "");
+      const result = await api(url, { method: "GET" });
+      const posts = result.posts || [];
+      if (!posts.length) {
+        $("postList").append(node("div", "community-empty", t.empty));
+      } else {
+        posts.forEach((post) => $("postList").append(renderPost(post)));
+      }
+      showStatus((posts.length || 0) + (isEnglish ? " posts" : "개 게시글"));
+    } catch (error) {
+      showStatus(error.message || t.loadFailed, true);
+    }
+  }
+
+  async function initialize() {
+    try {
+      const data = await api("/api/members/me", { method: "GET" });
+      currentUser = data && data.authenticated ? data.user : null;
+    } catch (_) {
+      currentUser = null;
+    }
+    if (currentUser) {
+      $("composer").hidden = false;
+      $("memberPill").textContent = t.member;
+      $("accountLink").textContent = t.account;
+      $("joinLink").hidden = true;
+    } else {
+      $("composer").hidden = true;
+      $("joinLink").hidden = false;
+    }
+    await loadBookmarks();
+    await loadPosts();
+  }
+
+  $("topicFilters").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-topic]");
+    if (!button) return;
+    currentTopic = button.dataset.topic || "";
+    $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
+    loadPosts();
+  });
+
+  $("postForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentUser) {
+      location.href = isEnglish ? "/account/?lang=en" : "/account/";
+      return;
+    }
+    const title = $("postTitle").value.trim();
+    const body = $("postBody").value.trim();
+    if (!title || !body) return;
+    $("publishButton").disabled = true;
+    showStatus(isEnglish ? "Publishing…" : "게시글을 등록하고 있습니다.");
+    try {
+      await api("/api/community/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ title: title, body: body, topic: $("postTopic").value })
+      });
+      $("postTitle").value = "";
+      $("postBody").value = "";
+      currentTopic = "";
+      $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item.dataset.topic === ""));
+      showStatus(t.posted);
+      await loadPosts();
+    } catch (error) {
+      showStatus(error.message || t.postFailed, true);
+    } finally {
+      $("publishButton").disabled = false;
+    }
+  });
+
+  $("refreshButton").addEventListener("click", loadPosts);
+  initialize();
+})();
