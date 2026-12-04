@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.sssrobotics.com/privacy/">
+<meta name="description" content="S급 로봇 연구소 웹사이트 방문 통계의 수집 항목과 이용 방법을 안내합니다.">
+<meta name="theme-color" content="#080b09">
+<title>개인정보 및 방문 통계 안내 | S급 로봇 연구소</title>
+<style>
+:root{color-scheme:dark;--bg:#080b09;--panel:#101611;--line:#27372a;--muted:#9aa59c;--text:#edf3ed;--green:#76b900;--lime:#a3e635}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#18260d,var(--bg) 42%);color:var(--text);font:15px/1.8 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);padding:22px 0}.brand{font-weight:800;letter-spacing:.1em}.brand small{display:block;color:var(--muted);font:10px monospace;letter-spacing:.14em}
+main{padding:48px 0 70px}.eyebrow{font:10px monospace;letter-spacing:.15em;color:var(--lime)}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:10px 0 8px;letter-spacing:-.04em} .intro{color:var(--muted);margin:0 0 28px}
+section{border:1px solid var(--line);background:rgba(16,22,17,.82);border-radius:12px;padding:22px;margin:14px 0}h2{font-size:17px;margin:0 0 10px;color:var(--lime)}p{margin:8px 0}ul{margin:8px 0;padding-left:21px}li{margin:5px 0}strong{color:#fff}.notice{border-left:3px solid var(--green);padding:12px 15px;background:rgba(118,185,0,.06);color:#cbd5cb;border-radius:0 8px 8px 0}
+a{color:var(--lime)}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font:10px monospace}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" style="color:inherit;text-decoration:none"><div class="brand">S³ ROBOTICS<small>SIMULATE. ENGINEER. BUILD.</small></div></a></div></header>
+<main class="wrap">
+<div class="eyebrow">PRIVACY / ANALYTICS NOTICE</div>
+<h1>개인정보 및 방문 통계 안내</h1>
+<p class="intro">SSS Robotics 웹사이트는 방문 흐름과 기술 콘텐츠 이용 현황을 파악해 사이트를 개선하기 위해 최소한의 통계 정보를 처리합니다.</p>
+
+<section>
+<h2>1. 이용 목적</h2>
+<ul><li>누적·일별 방문자 및 페이지 조회 집계</li><li>국가·지역별 이용 현황과 기기·브라우저 분포 분석</li><li>검색·외부 링크·캠페인 등 유입 경로와 인기 콘텐츠 파악</li><li>웹사이트의 구성과 성능 개선</li></ul>
+</section>
+
+<section>
+<h2>2. 처리하는 정보</h2>
+<ul>
+<li><strong>임의 브라우저 식별자:</strong> 방문자 중복 집계를 위해 브라우저 저장소(localStorage, 저장이 불가능한 경우 sessionStorage)에 임의 ID를 둡니다.</li>
+<li><strong>페이지 이용 정보:</strong> 방문한 페이지 경로와 방문 시각을 저장합니다. URL의 쿼리 문자열과 프래그먼트는 페이지 경로에 포함하지 않습니다.</li>
+<li><strong>대략적인 지역 정보:</strong> Cloudflare가 요청 IP를 바탕으로 제공하는 국가, 지역, 도시 분류를 이용합니다. 원본 IP 주소, GPS 좌표, 우편번호는 SSS Robotics 통계 데이터베이스에 저장하지 않습니다.</li>
+<li><strong>기기 환경 분류:</strong> 요청의 User-Agent를 서버에서 분류해 데스크톱·모바일·태블릿, 브라우저, 운영체제 범주만 저장합니다. 원본 User-Agent 문자열은 저장하지 않습니다.</li>
+<li><strong>유입 정보:</strong> 외부 유입 도메인(hostname)과 URL에 포함된 utm_source, utm_medium, utm_campaign 값만 저장할 수 있습니다. 전체 리퍼러 URL, 검색어, 쿼리 문자열은 저장하지 않습니다.</li>
+</ul>
+<div class="notice">성별, 이름, 이메일, 전화번호, 정확한 GPS 위치를 추정하거나 수집하지 않습니다. 국가·도시 정보는 IP 기반의 대략적인 추정치로 실제 위치와 다를 수 있습니다.</div>
+</section>
+
+<section>
+<h2>3. 처리 방식 및 제공 서비스</h2>
+<p>방문 통계는 Cloudflare Workers와 D1 데이터베이스에서 처리됩니다. 통계 데이터는 임의 브라우저 식별자와 연결될 수 있으므로 완전한 익명 정보라고 단정하지 않으며, 원본 IP와 원본 User-Agent는 저장하지 않도록 구성합니다.</p>
+<p>Cloudflare는 웹 인프라 및 데이터 처리 제공자로 이용됩니다. Cloudflare의 별도 Web Analytics 기능은 별도 설정이 필요한 보조 분석 도구이며, 실제 활성화할 경우 수집 항목과 처리 내용을 이 안내에 추가로 반영합니다.</p>
+</section>
+
+<section>
+<h2>4. 보유 및 삭제</h2>
+<p>현재 방문 통계 데이터베이스에는 자동 만료·정기 삭제 작업이 설정되어 있지 않습니다. 따라서 통계 기능 운영 중에는 방문자 식별자 및 페이지 조회 기록이 계속 누적될 수 있습니다. 보유 기간과 정기 파기 기준은 운영자가 확정한 뒤 이 안내에 명시하고, 해당 기준에 맞춰 삭제 절차를 설정해야 합니다.</p>
+</section>
+
+<section>
+<h2>5. 이용자의 선택</h2>
+<ul><li>브라우저 설정에서 사이트 저장 데이터를 삭제하면 브라우저 식별자를 초기화할 수 있습니다.</li><li>브라우저의 저장소 차단 설정에 따라 방문자 식별 및 통계 정확도가 달라질 수 있습니다.</li><li>통계 처리에 관한 문의나 요청은 웹사이트의 Contact 메뉴를 통해 전달할 수 있습니다.</li></ul>
+</section>
+
+<section>
+<h2>6. 안내 변경</h2>
+<p>통계 수집 항목, 이용 목적, 외부 분석 서비스가 변경되면 이 안내를 함께 갱신합니다. 이 문서는 현재 구현된 사이트 통계의 기술적 수집 항목을 설명하며, 관련 법령에 대한 법률 자문이나 준법성 보증을 의미하지 않습니다.</p>
+<p class="muted">최종 업데이트: 2026-12-04</p>
+</section>
+</main>
+<footer><div class="wrap"><a href="/">SSS ROBOTICS</a> · <a href="/en/privacy/">English notice</a></div></footer>
+</body></html>
