@@ -46,6 +46,8 @@
 .google-button { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 11px; border: 1px solid #536052; border-radius: 8px; background: #f7f8f7; color: #1b211c; font-weight: 650; cursor: pointer; }
 .google-button:hover { background: #e9eee9; }
 .google-mark { color: #4285f4; font: 800 19px Arial, sans-serif; }
+.account-config-note { margin: 10px 0 16px; color: var(--account-muted); font-size: 11px; line-height: 1.6; }
+.account-config-note:empty { display: none; }
 .account-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--account-muted); font-size: 11px; }
 .account-divider::before, .account-divider::after { content: ""; height: 1px; flex: 1; background: var(--account-line); }
 .account-field { display: block; margin: 0 0 15px; }
@@ -55,7 +57,8 @@
 .account-field input:focus, .account-field textarea:focus { border-color: var(--account-green); box-shadow: 0 0 0 3px rgba(118,185,0,.12); }
 .account-field small { display: block; margin-top: 6px; color: var(--account-muted); font-size: 10px; }
 .account-submit { width: 100%; min-height: 46px; margin-top: 5px; border: 1px solid #83c51b; border-radius: 8px; background: linear-gradient(135deg, #78b900, #4f8100); color: #071000; font-weight: 800; cursor: pointer; }
-.account-submit:disabled { opacity: .55; cursor: wait; }
+.account-submit:disabled { opacity: .55; cursor: not-allowed; }
+.google-button:disabled, .account-mode-switch button:disabled { opacity: .5; cursor: not-allowed; }
 .account-legal { margin: 17px 0 0; color: var(--account-muted); font-size: 10px; line-height: 1.7; }
 .member-panel[hidden], #authPanel[hidden] { display: none; }
 .member-welcome { display: flex; align-items: center; gap: 13px; margin-bottom: 24px; }
