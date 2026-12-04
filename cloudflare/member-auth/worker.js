@@ -86,6 +86,7 @@ function createAuth(env) {
     },
     emailVerification: mailEnabled ? {
       sendOnSignUp: true,
+      sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: function ({ user, url }) {
         waitUntil(sendEmail(
