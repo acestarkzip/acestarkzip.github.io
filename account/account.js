@@ -69,6 +69,10 @@
   $("saveProfile").textContent = t.save;
   $("signoutButton").textContent = t.logout;
   $("languageLink").href = isEnglish ? "/account/" : "/account/?lang=en";
+  $("homeLink").href = isEnglish ? "/en/" : "/";
+  $("backLink").href = isEnglish ? "/en/" : "/";
+  const brandHome = document.querySelector(".account-brand");
+  if (brandHome) brandHome.href = isEnglish ? "/en/" : "/";
   $("languageLink").textContent = isEnglish ? "한국어" : "EN";
   $("nameInput").autocomplete = "name";
   $("passwordInput").autocomplete = "current-password";
@@ -201,7 +205,7 @@
       const data = await request("/api/auth/sign-in/social", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ provider: "google", callbackURL: "/account/" })
+        body: JSON.stringify({ provider: "google", callbackURL: isEnglish ? "/account/?lang=en" : "/account/" })
       });
       if (!data.url) throw new Error(t.googleNotReady);
       location.assign(data.url);
