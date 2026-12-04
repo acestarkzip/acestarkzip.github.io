@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 420d9e129df78066b41fe79f70458698 -->
-<!-- notion-last-edited-time: 2026-11-29T14:06:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:45:00.000Z -->
 
 # OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조
 
@@ -18,12 +18,11 @@
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/02_OpenUSD-02-Stage%EC%9D%98-%EC%97%AD%ED%95%A0%EA%B3%BC-3D-%EC%94%AC-%EA%B7%B8%EB%9E%98%ED%94%84.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/02_OpenUSD-02-Stage%EC%9D%98-%EC%97%AD%ED%95%A0%EA%B3%BC-3D-%EC%94%AC-%EA%B7%B8%EB%9E%98%ED%94%84.png" alt="OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55;"><div class="notion-callout-layout" style="display:flex;align-items:flex-start;gap:.65rem;width:100%;min-width:0;"><span class="notion-callout-icon" aria-hidden="true">📌</span><div class="notion-callout-content" style="box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;"><strong>안녕하세요!<br>
-S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:.35rem 0 .75rem;line-height:1.55;">지난 EP.01에서는 OpenUSD를 사용하는 이유와 주요 장점에 대해 알아보았습니다.<br>
+<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55;"><div class="notion-callout-layout" style="display:flex;align-items:flex-start;gap:.65rem;width:100%;min-width:0;"><span class="notion-callout-icon" aria-hidden="true">📌</span><div class="notion-callout-content" style="box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;"><strong>기술 개요</strong><p style="margin:.35rem 0 .75rem;line-height:1.55;">지난 EP.01에서는 OpenUSD를 사용하는 이유와 주요 장점에 대해 알아보았습니다.<br>
 이번 EP.02에서는 OpenUSD의 가장 기본적인 구성 요소 중 하나인 <strong>Stage(스테이지) </strong>에 대해 살펴보겠습니다.</p>
 <p style="margin:.35rem 0 .75rem;line-height:1.55;">3D 환경에서 여러 모델과 오브젝트, 조명, 카메라 등을 하나의 장면으로 구성하려면 어떻게 해야 할까요?</p>
 <p style="margin:.35rem 0 .75rem;line-height:1.55;"><strong>OpenUSD에서는 이러한 장면을 구성하고 관리하는 중심 역할을 Stage가 담당</strong>합니다.</p>
-<p style="margin:.35rem 0 .75rem;line-height:1.55;">이번 글에서는 Stage의 개념부터 작동 방식, 실제 활용 사례까지 차근차근 알아보겠습니다.</p>
+<p style="margin:.35rem 0 .75rem;line-height:1.55;">이번 글에서는 Stage의 개념부터 작동 방식, 실제 활용 사례까지 차근차근 살펴봅니다.</p>
 </div></div></div>
 
 ---
@@ -32,39 +31,39 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:.35r
 
 <a name="notion-heading-420d9e129df7809c916cdc52e8ae5f7a"></a>
 
-# 📚 목차 (Contents)
+# 목차
 
-- [📚 목차 (Contents)](#notion-heading-420d9e129df7809c916cdc52e8ae5f7a)
-- [📖 오늘의 진행 내용 (Today's Topics)](#notion-heading-420d9e129df78093bf94fbf4da94ec65)
-    - [📕 1. OpenUSD의 Stage란 무엇일까요?](#notion-heading-420d9e129df780c7884cfc759001566c)
-        - [📄 1-1. Stage와 USD 파일의 관계](#notion-heading-420d9e129df780f99d49c52c39ad0927)
-    - [📕 2. Stage는 어떻게 작동할까요?](#notion-heading-420d9e129df780f5aaa3fa700e91a43f)
-        - [📄 2-1. Scene Graph와 Prim의 구성](#notion-heading-420d9e129df780579b50df0a95783222)
-        - [📄 2-2. Composition을 통한 데이터 통합](#notion-heading-420d9e129df780578424c2a5301636bb)
-    - [📕 3. Stage의 주요 기능](#notion-heading-420d9e129df780e8a5d4e839948cf332)
-        - [📄 3-1. Stage 생성 및 불러오기 (Create & Open)](#notion-heading-420d9e129df780449038f36a03fd63ab)
-        - [📄 3-2. Prim 접근 및 수정 (Access & Modify)](#notion-heading-420d9e129df7807daa19eb0cbf2ad581)
-        - [📄 3-3. Scene Graph 탐색 (Scene Graph Traversal)](#notion-heading-420d9e129df780c99793d2817598e156)
-        - [📄 3-4. 데이터 저장 및 관리 (Save & Manage)](#notion-heading-420d9e129df78085a4dbef6b8bf90296)
-    - [📕 4. Stage의 실제 활용 사례](#notion-heading-420d9e129df780a99a48c3097df146b8)
-        - [📄 4-1. 로보틱스 및 Physical AI](#notion-heading-420d9e129df78046b1f1dbbaae678e50)
-        - [📄 4-2. 디지털 트윈 (Digital Twin)](#notion-heading-420d9e129df7800bbfc0dcafbe61074b)
-        - [📄 4-3. 대규모 3D 프로젝트](#notion-heading-420d9e129df78091803ae2a665b6c89d)
-- [📜 회고 및 다음 과제 (Retropective&Next Steps)](#notion-heading-420d9e129df780dcbb1aedd94fefaf98)
-- [👥 참고 문헌 (References)](#notion-heading-420d9e129df78082a596f5dc75a30d32)
-- [📨 문의하기 (Contact us)](#notion-heading-420d9e129df7804a8cd3c59782c46f3b)
+- [목차](#notion-heading-420d9e129df7809c916cdc52e8ae5f7a)
+- [주요 내용](#notion-heading-420d9e129df78093bf94fbf4da94ec65)
+    - [1. OpenUSD의 Stage란 무엇일까요?](#notion-heading-420d9e129df780c7884cfc759001566c)
+        - [1-1. Stage와 USD 파일의 관계](#notion-heading-420d9e129df780f99d49c52c39ad0927)
+    - [2. Stage는 어떻게 작동할까요?](#notion-heading-420d9e129df780f5aaa3fa700e91a43f)
+        - [2-1. Scene Graph와 Prim의 구성](#notion-heading-420d9e129df780579b50df0a95783222)
+        - [2-2. Composition을 통한 데이터 통합](#notion-heading-420d9e129df780578424c2a5301636bb)
+    - [3. Stage의 주요 기능](#notion-heading-420d9e129df780e8a5d4e839948cf332)
+        - [3-1. Stage 생성 및 불러오기 (Create & Open)](#notion-heading-420d9e129df780449038f36a03fd63ab)
+        - [3-2. Prim 접근 및 수정 (Access & Modify)](#notion-heading-420d9e129df7807daa19eb0cbf2ad581)
+        - [3-3. Scene Graph 탐색 (Scene Graph Traversal)](#notion-heading-420d9e129df780c99793d2817598e156)
+        - [3-4. 데이터 저장 및 관리 (Save & Manage)](#notion-heading-420d9e129df78085a4dbef6b8bf90296)
+    - [4. Stage의 실제 활용 사례](#notion-heading-420d9e129df780a99a48c3097df146b8)
+        - [4-1. 로보틱스 및 Physical AI](#notion-heading-420d9e129df78046b1f1dbbaae678e50)
+        - [4-2. 디지털 트윈 (Digital Twin)](#notion-heading-420d9e129df7800bbfc0dcafbe61074b)
+        - [4-3. 대규모 3D 프로젝트](#notion-heading-420d9e129df78091803ae2a665b6c89d)
+- [📜 학습 정리 및 후속 과제 (Retropective&Next Steps)](#notion-heading-420d9e129df780dcbb1aedd94fefaf98)
+- [👥 참고 자료](#notion-heading-420d9e129df78082a596f5dc75a30d32)
+- [📨 관련 채널](#notion-heading-420d9e129df7804a8cd3c59782c46f3b)
 
 ---
 
 <a name="notion-heading-420d9e129df78093bf94fbf4da94ec65"></a>
 
-# 📖 오늘의 진행 내용 (Today's Topics)
+# 주요 내용
 
 <a name="notion-heading-420d9e129df780c7884cfc759001566c"></a>
 
-## 📕 1. OpenUSD의 Stage란 무엇일까요?
+## 1. OpenUSD의 Stage란 무엇일까요?
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/04_1-OpenUSD%EC%9D%98-Stage%EB%9E%80-%EB%AC%B4%EC%97%87%EC%9D%BC%EA%B9%8C%EC%9A%94.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/04_1-OpenUSD%EC%9D%98-Stage%EB%9E%80-%EB%AC%B4%EC%97%87%EC%9D%BC%EA%B9%8C%EC%9A%94.png" alt="📕 1. OpenUSD의 Stage란 무엇일까요?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/04_OpenUSD%EC%9D%98-Stage%EB%9E%80-%EB%AC%B4%EC%97%87%EC%9D%BC%EA%B9%8C%EC%9A%94.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/04_OpenUSD%EC%9D%98-Stage%EB%9E%80-%EB%AC%B4%EC%97%87%EC%9D%BC%EA%B9%8C%EC%9A%94.png" alt="1. OpenUSD의 Stage란 무엇일까요?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 Stage(스테이지)는 OpenUSD에서 3D 장면(Scene)을 구성하고 관리하는 핵심 개념입니다.
 
@@ -88,7 +87,7 @@ Stage는 하나의 Root Layer를 기반으로 여러 USD Layer와 참조된 데�
 
 <a name="notion-heading-420d9e129df780f99d49c52c39ad0927"></a>
 
-### 📄 1-1. Stage와 USD 파일의 관계
+### 1-1. Stage와 USD 파일의 관계
 
 OpenUSD를 처음 접할 때 혼동하기 쉬운 부분이 바로 Stage와 USD 파일의 차이입니다.
 
@@ -109,9 +108,9 @@ OpenUSD를 처음 접할 때 혼동하기 쉬운 부분이 바로 Stage와 USD �
 
 <a name="notion-heading-420d9e129df780f5aaa3fa700e91a43f"></a>
 
-## 📕 2. Stage는 어떻게 작동할까요?
+## 2. Stage는 어떻게 작동할까요?
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/05_2-Stage%EB%8A%94-%EC%96%B4%EB%96%BB%EA%B2%8C-%EC%9E%91%EB%8F%99%ED%95%A0%EA%B9%8C%EC%9A%94.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/05_2-Stage%EB%8A%94-%EC%96%B4%EB%96%BB%EA%B2%8C-%EC%9E%91%EB%8F%99%ED%95%A0%EA%B9%8C%EC%9A%94.png" alt="📕 2. Stage는 어떻게 작동할까요?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/05_Stage%EB%8A%94-%EC%96%B4%EB%96%BB%EA%B2%8C-%EC%9E%91%EB%8F%99%ED%95%A0%EA%B9%8C%EC%9A%94.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/05_Stage%EB%8A%94-%EC%96%B4%EB%96%BB%EA%B2%8C-%EC%9E%91%EB%8F%99%ED%95%A0%EA%B9%8C%EC%9A%94.png" alt="2. Stage는 어떻게 작동할까요?" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 Stage는 단순히 3D 객체를 모아놓는 공간이 아닙니다.
 
@@ -121,7 +120,7 @@ Stage는 단순히 3D 객체를 모아놓는 공간이 아닙니다.
 
 <a name="notion-heading-420d9e129df780579b50df0a95783222"></a>
 
-### 📄 2-1. Scene Graph와 Prim의 구성
+### 2-1. Scene Graph와 Prim의 구성
 
 Stage 내부에는 Scene Graph(씬 그래프)라는 계층적 구조가 존재합니다.
 
@@ -152,7 +151,7 @@ Stage 내부에는 Scene Graph(씬 그래프)라는 계층적 구조가 존재�
 
 <a name="notion-heading-420d9e129df780578424c2a5301636bb"></a>
 
-### 📄 2-2. Composition을 통한 데이터 통합
+### 2-2. Composition을 통한 데이터 통합
 
 <strong>OpenUSD의 중요한 특징 중 하나는 여러 데이터를 조합하여 하나의 장면을 구성할 수 있다는 점</strong>입니다.
 
@@ -174,15 +173,15 @@ Stage 내부에는 Scene Graph(씬 그래프)라는 계층적 구조가 존재�
 
 <a name="notion-heading-420d9e129df780e8a5d4e839948cf332"></a>
 
-## 📕 3. Stage의 주요 기능
+## 3. Stage의 주요 기능
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/06_3-Stage%EC%9D%98-%EC%A3%BC%EC%9A%94-%EA%B8%B0%EB%8A%A5.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/06_3-Stage%EC%9D%98-%EC%A3%BC%EC%9A%94-%EA%B8%B0%EB%8A%A5.png" alt="📕 3. Stage의 주요 기능" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/06_Stage%EC%9D%98-%EC%A3%BC%EC%9A%94-%EA%B8%B0%EB%8A%A5.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/06_Stage%EC%9D%98-%EC%A3%BC%EC%9A%94-%EA%B8%B0%EB%8A%A5.png" alt="3. Stage의 주요 기능" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 Stage는 OpenUSD에서 다양한 작업을 수행할 수 있도록 여러 기능을 제공합니다.
 
 <a name="notion-heading-420d9e129df780449038f36a03fd63ab"></a>
 
-### 📄 3-1. Stage 생성 및 불러오기 (Create & Open)
+### 3-1. Stage 생성 및 불러오기 (Create & Open)
 
 새로운 3D 장면을 만들거나 기존 USD 파일을 불러올 수 있습니다.
 
@@ -206,7 +205,7 @@ stage = Usd.Stage.Open("robot_scene.usda")
 
 <a name="notion-heading-420d9e129df7807daa19eb0cbf2ad581"></a>
 
-### 📄 3-2. Prim 접근 및 수정 (Access & Modify)
+### 3-2. Prim 접근 및 수정 (Access & Modify)
 
 Stage를 통해 장면 내부에 존재하는 Prim에 접근하고 데이터를 수정할 수 있습니다.
 
@@ -216,7 +215,7 @@ Stage를 통해 장면 내부에 존재하는 Prim에 접근하고 데이터를 
 
 <a name="notion-heading-420d9e129df780c99793d2817598e156"></a>
 
-### 📄 3-3. Scene Graph 탐색 (Scene Graph Traversal)
+### 3-3. Scene Graph 탐색 (Scene Graph Traversal)
 
 Stage 내부에 구성된 계층 구조를 탐색할 수 있습니다.
 
@@ -226,7 +225,7 @@ Stage 내부에 구성된 계층 구조를 탐색할 수 있습니다.
 
 <a name="notion-heading-420d9e129df78085a4dbef6b8bf90296"></a>
 
-### 📄 3-4. 데이터 저장 및 관리 (Save & Manage)
+### 3-4. 데이터 저장 및 관리 (Save & Manage)
 
 Stage에서 변경한 데이터를 USD Layer에 저장할 수 있습니다.
 
@@ -236,15 +235,15 @@ Stage에서 변경한 데이터를 USD Layer에 저장할 수 있습니다.
 
 <a name="notion-heading-420d9e129df780a99a48c3097df146b8"></a>
 
-## 📕 4. Stage의 실제 활용 사례
+## 4. Stage의 실제 활용 사례
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/07_4-Stage%EC%9D%98-%EC%8B%A4%EC%A0%9C-%ED%99%9C%EC%9A%A9-%EC%82%AC%EB%A1%80.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/07_4-Stage%EC%9D%98-%EC%8B%A4%EC%A0%9C-%ED%99%9C%EC%9A%A9-%EC%82%AC%EB%A1%80.png" alt="📕 4. Stage의 실제 활용 사례" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/07_Stage%EC%9D%98-%EC%8B%A4%EC%A0%9C-%ED%99%9C%EC%9A%A9-%EC%82%AC%EB%A1%80.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/07_Stage%EC%9D%98-%EC%8B%A4%EC%A0%9C-%ED%99%9C%EC%9A%A9-%EC%82%AC%EB%A1%80.png" alt="4. Stage의 실제 활용 사례" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 Stage는 다양한 산업 분야에서 복잡한 3D 환경을 구성하고 관리하는 데 활용됩니다.
 
 <a name="notion-heading-420d9e129df78046b1f1dbbaae678e50"></a>
 
-### 📄 4-1. 로보틱스 및 Physical AI
+### 4-1. 로보틱스 및 Physical AI
 
 <strong>로봇 시뮬레이션 환경을 구성하는 경우 Stage를 활용하여 로봇과 주변 환경을 하나의 장면으로 통합할 수 있습니다.</strong>
 
@@ -260,7 +259,7 @@ Stage는 다양한 산업 분야에서 복잡한 3D 환경을 구성하고 관�
 
 <a name="notion-heading-420d9e129df7800bbfc0dcafbe61074b"></a>
 
-### 📄 4-2. 디지털 트윈 (Digital Twin)
+### 4-2. 디지털 트윈 (Digital Twin)
 
 제조 및 산업 환경에서도 Stage를 활용할 수 있습니다.
 
@@ -270,7 +269,7 @@ Stage는 다양한 산업 분야에서 복잡한 3D 환경을 구성하고 관�
 
 <a name="notion-heading-420d9e129df78091803ae2a665b6c89d"></a>
 
-### 📄 4-3. 대규모 3D 프로젝트
+### 4-3. 대규모 3D 프로젝트
 
 건축, 엔지니어링, 영화 및 애니메이션 분야에서도 여러 3D 자산을 통합하여 하나의 장면을 구성하는 작업이 필요합니다.
 
@@ -280,11 +279,11 @@ Stage는 이러한 복잡한 데이터를 계층적으로 관리하고 여러 �
 
 <a name="notion-heading-420d9e129df780dcbb1aedd94fefaf98"></a>
 
-# 📜 회고 및 다음 과제 (Retropective&Next Steps)
+# 📜 학습 정리 및 후속 과제 (Retropective&Next Steps)
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/08_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/08_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png" alt="📜 회고 및 다음 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/08_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/08_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png" alt="📜 학습 정리 및 후속 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-오늘은 OpenUSD의 핵심 개념인 Stage에 대해 알아보았습니다.
+이번 글에서는 OpenUSD의 핵심 개념인 Stage에 대해 알아보았습니다.
 
 <div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55;"><div class="notion-callout-layout" style="display:flex;align-items:flex-start;gap:.65rem;width:100%;min-width:0;"><span class="notion-callout-icon" aria-hidden="true">📌</span><div class="notion-callout-content" style="box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;">핵심 내용을 다시 정리해 보겠습니다.<ol style="list-style-position:outside;margin:.5rem 0 .75rem;padding-left:1.5rem;"><li style="margin:.30rem 0;line-height:1.5;"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone"><strong>Stage란?</strong></span> 여러 USD 데이터가 조합되어 구성된 통합된 3D 장면을 표현합니다.</li><li style="margin:.30rem 0;line-height:1.5;"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone"><strong>Scene Graph란?</strong></span> Stage 내부의 객체와 요소들을 계층적으로 구성하는 구조입니다.</li><li style="margin:.30rem 0;line-height:1.5;"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone"><strong>Composition이란?</strong></span> 여러 Layer와 USD 데이터를 조합하여 하나의 장면을 구성하는 과정입니다.</li><li style="margin:.30rem 0;line-height:1.5;"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone"><strong>Stage의 역할은?</strong></span> 3D 장면을 생성하고 불러오며, 내부 데이터를 탐색하고 수정 및 저장할 수 있도록 지원합니다.</li></ol>
 </div></div></div>
@@ -297,11 +296,11 @@ OpenUSD를 제대로 이해하기 위해서는 Stage와 Scene Graph의 관계를
 
 <strong>🎬 다음 에피소드 예고</strong>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/09_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/09_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png" alt="📜 회고 및 다음 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/09_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/09_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png" alt="📜 학습 정리 및 후속 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <strong>EP.03 OpenUSD의 Hydra란 무엇일까요? (What Is Hydra?)</strong>
 
-다음 시간에는 OpenUSD의 렌더링 아키텍처와 관련된 Hydra에 대해 알아보겠습니다.
+다음 시간에는 OpenUSD의 렌더링 아키텍처와 관련된 Hydra에 대해 살펴봅니다.
 
 3D 장면을 구성하는 Stage와 실제 화면에 장면을 표현하는 렌더링 시스템은 어떤 관계가 있을까요?
 
@@ -313,9 +312,9 @@ OpenUSD를 제대로 이해하기 위해서는 Stage와 Scene Graph의 관계를
 
 <a name="notion-heading-420d9e129df78082a596f5dc75a30d32"></a>
 
-# 👥 참고 문헌 (References)
+# 👥 참고 자료
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/10_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/10_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png" alt="👥 참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/10_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/10_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png" alt="👥 참고 자료" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 - NVIDIA Learn OpenUSD – Stage
     [https://docs.nvidia.com/learn-openusd/latest/stage-setting/stage.html](https://docs.nvidia.com/learn-openusd/latest/stage-setting/stage.html)
@@ -335,11 +334,11 @@ OpenUSD를 제대로 이해하기 위해서는 Stage와 Scene Graph의 관계를
 
 <a name="notion-heading-420d9e129df7804a8cd3c59782c46f3b"></a>
 
-# 📨 문의하기 (Contact us)
+# 📨 관련 채널
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/11_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/11_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png" alt="📨 문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/11_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/11_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png" alt="📨 관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png" alt="📨 문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png"><img src="./2026-11-22_OpenUSD_%2302_Stage%EC%9D%98_%EC%97%AD%ED%95%A0%EA%B3%BC_3D_%EC%94%AC_%EA%B7%B8%EB%9E%98%ED%94%84%28Scene_Graph%29_%EA%B3%84%EC%B8%B5_%EA%B5%AC%EC%A1%B0_assets/12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png" alt="📨 관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><ul style="list-style-position:outside;margin:.5rem 0 .75rem;padding-left:1.5rem;"><li style="margin:.30rem 0;line-height:1.5;"><strong>Youtube : </strong><br>
 <a href="https://www.youtube.com/@sssrobotics">https://www.youtube.com/@sssrobotics</a></li><li style="margin:.30rem 0;line-height:1.5;"><strong>Blog : </strong><br>

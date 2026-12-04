@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df780e9bae4ea194a036fb1 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Python 데이터 분석 #02 | Pandas 기반 정형 데이터 전처리와 분석
 
@@ -9,26 +9,26 @@
 
 ---
 
-- [📚 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df7807d9754c26463194fe5)
-    - [📕 B. Pandas (2026.10.22 Thu)](#notion-heading-40ad9e129df780b8a072da6bb377fb0d)
-        - [📃 a. Pandas 기본](#notion-heading-40ad9e129df780c9aa62d9fe104b501c)
-        - [📃 Pandas 주요 문법](#notion-heading-40ad9e129df780368006da9b92e2f60f)
-        - [📃 b. Pandas 심화 (groupby, agg, apply)](#notion-heading-40ad9e129df780ed8ca4d6f2459e9c75)
-        - [💡 핵심 요약](#notion-heading-40ad9e129df7800a93b5f5d96cb5ef1b)
+- [2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df7807d9754c26463194fe5)
+    - [B. Pandas (2026.10.22 Thu)](#notion-heading-40ad9e129df780b8a072da6bb377fb0d)
+        - [a. Pandas 기본](#notion-heading-40ad9e129df780c9aa62d9fe104b501c)
+        - [Pandas 주요 문법](#notion-heading-40ad9e129df780368006da9b92e2f60f)
+        - [b. Pandas 심화 (groupby, agg, apply)](#notion-heading-40ad9e129df780ed8ca4d6f2459e9c75)
+        - [핵심 요약](#notion-heading-40ad9e129df7800a93b5f5d96cb5ef1b)
 
 <a name="notion-heading-40ad9e129df7807d9754c26463194fe5"></a>
 
-# 📚 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
+# 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
 
 <strong>Total : 3 days</strong>
 
 <a name="notion-heading-40ad9e129df780b8a072da6bb377fb0d"></a>
 
-## 📕 B. Pandas (2026.10.22 Thu)
+## B. Pandas (2026.10.22 Thu)
 
 <a name="notion-heading-40ad9e129df780c9aa62d9fe104b501c"></a>
 
-### 📃 a. Pandas 기본
+### a. Pandas 기본
 
 - <strong>Pandas</strong> : 데이터를 표(Table) 형태로 저장하고 분석·가공하는 Python 라이브러리
 - <strong>Series</strong> : 1차원 데이터 구조
@@ -50,7 +50,7 @@ print(df[df["score"] >= 80])     # 조건에 맞는 행 조회
 
 <a name="notion-heading-40ad9e129df780368006da9b92e2f60f"></a>
 
-### 📃 Pandas 주요 문법
+### Pandas 주요 문법
 
 | 문법 | 기능 |
 | --- | --- |
@@ -68,7 +68,7 @@ print(df[df["score"] >= 80])     # 조건에 맞는 행 조회
 
 <a name="notion-heading-40ad9e129df780ed8ca4d6f2459e9c75"></a>
 
-### 📃 b. Pandas 심화 (groupby, agg, apply)
+### b. Pandas 심화 (groupby, agg, apply)
 
 - `groupby()` : 특정 기준으로 데이터를 그룹화
 - `agg()` : 그룹별 합계, 평균, 최댓값 등 여러 통계 계산
@@ -102,7 +102,7 @@ df["bonus_score"] = df["score"].apply(lambda x: x + 5)
 
 <a name="notion-heading-40ad9e129df7800a93b5f5d96cb5ef1b"></a>
 
-### 💡 핵심 요약
+### 핵심 요약
 
 - <strong>Pandas</strong> : 표 형태의 데이터를 조회·가공·분석하는 라이브러리
 - <strong>DataFrame</strong> : 행과 열로 구성된 핵심 데이터 구조

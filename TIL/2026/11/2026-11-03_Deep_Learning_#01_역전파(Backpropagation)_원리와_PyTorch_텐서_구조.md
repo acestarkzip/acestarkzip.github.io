@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 40cd9e129df780e5a67de4649b05c6b8 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조
 
@@ -9,34 +9,34 @@
 
 ---
 
-- [📚 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78077a2d2c64702f1ad3e)
-- [📕 A. Deep Learning Basics (딥러닝 기초)](#notion-heading-40dd9e129df7807d8f34ea548c25b7ce)
-    - [📃 a. Deep Learning (딥러닝)](#notion-heading-40dd9e129df780fda5fbf62e2f77bb2f)
+- [4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78077a2d2c64702f1ad3e)
+- [A. Deep Learning Basics (딥러닝 기초)](#notion-heading-40dd9e129df7807d8f34ea548c25b7ce)
+    - [a. Deep Learning (딥러닝)](#notion-heading-40dd9e129df780fda5fbf62e2f77bb2f)
         - [1. 딥러닝이란?](#notion-heading-40dd9e129df7806889f2cc410ebedb96)
         - [2. 딥러닝의 기본 구조](#notion-heading-40dd9e129df78052869cf55ad5d387bb)
         - [3. 딥러닝의 활용 분야](#notion-heading-40dd9e129df78049a625ead7589f7460)
-    - [📃 b. Perceptron (퍼셉트론)](#notion-heading-40dd9e129df780f9b4a1cb644e0dfb33)
+    - [b. Perceptron (퍼셉트론)](#notion-heading-40dd9e129df780f9b4a1cb644e0dfb33)
         - [1. 퍼셉트론이란?](#notion-heading-40dd9e129df780e8b806d2ce106fd597)
         - [2. 퍼셉트론의 구성 요소](#notion-heading-40dd9e129df7803396b6f6eb376a7043)
         - [3. 퍼셉트론의 수식](#notion-heading-40dd9e129df780f4a845c7222ce66963)
         - [4. Python 실습](#notion-heading-40dd9e129df780f388faf4e67c16aeac)
-    - [📃 c. Activation Function (활성화 함수)](#notion-heading-40dd9e129df780188e26c342ccd0c3bb)
+    - [c. Activation Function (활성화 함수)](#notion-heading-40dd9e129df780188e26c342ccd0c3bb)
         - [1. 활성화 함수란?](#notion-heading-40dd9e129df780078001d1260e300e00)
         - [2. 대표적인 활성화 함수](#notion-heading-40dd9e129df78046b87ada322313bed3)
         - [3. Python 실습](#notion-heading-40dd9e129df780b1b216ddc1e236df35)
-    - [📃 d. Multi Layer Perceptron | MLP (다층 퍼셉트론)](#notion-heading-40dd9e129df780dbb6d7c604746e67a0)
+    - [d. Multi Layer Perceptron | MLP (다층 퍼셉트론)](#notion-heading-40dd9e129df780dbb6d7c604746e67a0)
         - [1. MLP란?](#notion-heading-40dd9e129df780239dc6e05e361b6952)
         - [2. MLP의 구조](#notion-heading-40dd9e129df780fcabe6c8130b8435b0)
         - [3. 단일 퍼셉트론과 MLP의 차이](#notion-heading-40dd9e129df78059a450c986ffad5bc7)
         - [4. XOR 문제](#notion-heading-40dd9e129df78035b28bf3911c9530d7)
         - [5. Python 실습: PyTorch MLP 구조](#notion-heading-40dd9e129df78008af06f3b5f7560846)
-    - [📃 e. Forward & Backpropagation (순전파와 역전파)](#notion-heading-40dd9e129df78097a3f8eaffac6738f9)
+    - [e. Forward & Backpropagation (순전파와 역전파)](#notion-heading-40dd9e129df78097a3f8eaffac6738f9)
         - [1. Forward Propagation (순전파)](#notion-heading-40dd9e129df78058a1a9e8c4aa27957e)
         - [2. Loss Function (손실 함수)](#notion-heading-40dd9e129df7802c9bb7c3b5230e4c38)
         - [3. Backpropagation (역전파)](#notion-heading-40dd9e129df780819a5cec96a7df0dcb)
         - [4. 순전파와 역전파의 차이](#notion-heading-40dd9e129df780c889f1d1fb99f92b20)
         - [5. 딥러닝 학습 전체 과정](#notion-heading-40dd9e129df7809e9de8c1594500d4cb)
-    - [📃 f. PyTorch (Tensor와 Autograd)](#notion-heading-40dd9e129df780e9888bd52e1eb3ff45)
+    - [f. PyTorch (Tensor와 Autograd)](#notion-heading-40dd9e129df780e9888bd52e1eb3ff45)
         - [1. PyTorch란?](#notion-heading-40dd9e129df780eaba44ccc055ddaaa1)
         - [2. Tensor (텐서)](#notion-heading-40dd9e129df780dfa71dd53baad69465)
         - [3. Tensor 생성 및 연산](#notion-heading-40dd9e129df7806aa982d784d1d0b5d5)
@@ -44,16 +44,16 @@
         - [5. Autograd (자동 미분)](#notion-heading-40dd9e129df780778a35d63f72ccb8cc)
         - [6. Gradient 초기화](#notion-heading-40dd9e129df780299021c90f5ef00fd1)
         - [7. PyTorch 학습 과정](#notion-heading-40dd9e129df780098520c351f148feaf)
-- [📝 4주차 학습 마무리](#notion-heading-40dd9e129df780909b9dc43c17f795f3)
-        - [🎯 다음 학습 목표](#notion-heading-40dd9e129df780e5a8a0d667abfa2e40)
+- [4주차 학습 마무리](#notion-heading-40dd9e129df780909b9dc43c17f795f3)
+        - [다음 학습 목표](#notion-heading-40dd9e129df780e5a8a0d667abfa2e40)
 
 <a name="notion-heading-410d9e129df78077a2d2c64702f1ad3e"></a>
 
-# 📚 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
+# 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
 
 <a name="notion-heading-40dd9e129df7807d8f34ea548c25b7ce"></a>
 
-# 📕 A. Deep Learning Basics (딥러닝 기초)
+# A. Deep Learning Basics (딥러닝 기초)
 
 <strong>학습일: 2026.11.03 (Tue)</strong>
 
@@ -61,7 +61,7 @@
 
 <a name="notion-heading-40dd9e129df780fda5fbf62e2f77bb2f"></a>
 
-## 📃 a. Deep Learning (딥러닝)
+## a. Deep Learning (딥러닝)
 
 <a name="notion-heading-40dd9e129df7806889f2cc410ebedb96"></a>
 
@@ -112,7 +112,7 @@
 
 <a name="notion-heading-40dd9e129df780f9b4a1cb644e0dfb33"></a>
 
-## 📃 b. Perceptron (퍼셉트론)
+## b. Perceptron (퍼셉트론)
 
 <a name="notion-heading-40dd9e129df780e8b806d2ce106fd597"></a>
 
@@ -187,7 +187,7 @@ print("가중합:", z)
 
 <a name="notion-heading-40dd9e129df780188e26c342ccd0c3bb"></a>
 
-## 📃 c. Activation Function (활성화 함수)
+## c. Activation Function (활성화 함수)
 
 <a name="notion-heading-40dd9e129df780078001d1260e300e00"></a>
 
@@ -289,7 +289,7 @@ plt.show()
 
 <a name="notion-heading-40dd9e129df780dbb6d7c604746e67a0"></a>
 
-## 📃 d. Multi Layer Perceptron | MLP (다층 퍼셉트론)
+## d. Multi Layer Perceptron | MLP (다층 퍼셉트론)
 
 <a name="notion-heading-40dd9e129df780239dc6e05e361b6952"></a>
 
@@ -380,7 +380,7 @@ MLP는 여러 층의 퍼셉트론을 연결하여 복잡한 패턴을 학습할 
 
 <a name="notion-heading-40dd9e129df78097a3f8eaffac6738f9"></a>
 
-## 📃 e. Forward & Backpropagation (순전파와 역전파)
+## e. Forward & Backpropagation (순전파와 역전파)
 
 <a name="notion-heading-40dd9e129df78058a1a9e8c4aa27957e"></a>
 
@@ -474,7 +474,7 @@ w_new = w_old - η × ∂L/∂w
 
 <a name="notion-heading-40dd9e129df780e9888bd52e1eb3ff45"></a>
 
-## 📃 f. PyTorch (Tensor와 Autograd)
+## f. PyTorch (Tensor와 Autograd)
 
 <a name="notion-heading-40dd9e129df780eaba44ccc055ddaaa1"></a>
 
@@ -670,7 +670,7 @@ Tensor는 데이터를 표현하고 연산하는 기본 자료구조이며, Auto
 
 <a name="notion-heading-40dd9e129df780909b9dc43c17f795f3"></a>
 
-# 📝 4주차 학습 마무리
+# 4주차 학습 마무리
 
 이번 학습에서는 딥러닝의 기본 구조부터 PyTorch의 Tensor와 Autograd까지 살펴보았다.
 
@@ -688,7 +688,7 @@ Tensor는 데이터를 표현하고 연산하는 기본 자료구조이며, Auto
 
 <a name="notion-heading-40dd9e129df780e5a8a0d667abfa2e40"></a>
 
-### 🎯 다음 학습 목표
+### 다음 학습 목표
 
 - PyTorch를 이용한 인공신경망 직접 구현
 - Tensor의 차원 및 행렬 연산 이해

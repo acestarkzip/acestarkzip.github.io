@@ -9,8 +9,8 @@
 
 `01_NVIDIA-OpenUSD-개요-물리-시뮬레이션과-3D.png`
 
-## 문의하기 Contact us
+## 관련 채널
 
-[![문의하기 Contact us](./02_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%EA%B0%9C%EC%9A%94_%EB%AC%BC%EB%A6%AC_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98%EA%B3%BC_3D_%EB%8D%B0%EC%9D%B4%ED%84%B0_%ED%91%9C%EC%A4%80_assets/02_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)
+[![관련 채널](./02_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%EA%B0%9C%EC%9A%94_%EB%AC%BC%EB%A6%AC_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98%EA%B3%BC_3D_%EB%8D%B0%EC%9D%B4%ED%84%B0_%ED%91%9C%EC%A4%80_assets/02_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)
 
-`02_문의하기-Contact-us.png`
+`02_관련-채널.png`

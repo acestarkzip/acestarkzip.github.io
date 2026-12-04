@@ -121,11 +121,11 @@
     },
     "420d9e129df78066b41fe79f70458698": {
       "ko": "openusd-02-stage-3d-scene-graph-hierarchy-structure",
-      "en": "/en/articles/openusd-02-stage-scene-graph/"
+      "en": "/en/archive/openusd-02-stage-scene-graph/"
     },
     "420d9e129df780a9bd2dd0d943ef5000": {
       "ko": "openusd-01-physical-ai-omniverse",
-      "en": "/en/articles/openusd-01-physical-ai-omniverse/"
+      "en": "/en/archive/openusd-01-physical-ai-omniverse/"
     },
     "422d9e129df780268df4c40f38b8a032": {
       "ko": "isaac-sim-01-architecture-simulation-environment-guide"
@@ -135,15 +135,27 @@
     },
     "422d9e129df780f584bae0693319b79e": {
       "ko": "isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time",
-      "en": "/en/articles/isaac-sim-03-sensors-ros2/"
+      "en": "/en/archive/isaac-sim-03-sensors-ros2/"
     },
     "424d9e129df780df8a5def6ac34ae47f": {
       "ko": "isaac-sim-04-urdf-carter-simulation-guide",
-      "en": "/en/articles/isaac-sim-04-urdf-carter-import/"
+      "en": "/en/archive/isaac-sim-04-urdf-carter-import/"
     },
     "425d9e129df780aa8acae3b613c184fa": {
       "ko": "isaac-sim-05-openusd-assets-optimization-ik-guide",
-      "en": "/en/articles/isaac-sim-05-openusd-robot-assets-ik/"
+      "en": "/en/archive/isaac-sim-05-openusd-robot-assets-ik/"
+    },
+    "42bd9e129df7809bb2eaf8d592656841": {
+      "ko": "dli-2-08-hil-validation-data-guide"
+    },
+    "42bd9e129df780c79883f7a73918d4f3": {
+      "ko": "dli-2-09-kit-app-streaming-guide"
+    },
+    "42bd9e129df780e78f80fcc39f69592f": {
+      "ko": "dli-2-07-sil-isaac-ros-guide"
+    },
+    "42bd9e129df781ed8566f465764bfd80": {
+      "ko": "dli-2-06-sil-hil-ros2-guide"
     }
   }
 }

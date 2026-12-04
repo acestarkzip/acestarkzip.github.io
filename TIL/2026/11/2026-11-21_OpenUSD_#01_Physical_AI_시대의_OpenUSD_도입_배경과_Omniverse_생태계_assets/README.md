@@ -51,26 +51,26 @@
 
 `08_3-1-주요-활용-분야.png`
 
-## 회고 및 다음 과제 RetropectiveNext St
+## 학습 정리 및 후속 과제 RetropectiveNext
 
-[![회고 및 다음 과제 RetropectiveNext St](./09_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/09_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png)
+[![학습 정리 및 후속 과제 RetropectiveNext](./09_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/09_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png)
 
-`09_회고-및-다음-과제-RetropectiveNext-St.png`
+`09_학습-정리-및-후속-과제-RetropectiveNext.png`
 
-## 참고 문헌 References
+## 참고 자료
 
-[![참고 문헌 References](./10_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/10_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png)
+[![참고 자료](./10_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/10_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png)
 
-`10_참고-문헌-References.png`
+`10_참고-자료.png`
 
-## 문의하기 Contact us
+## 관련 채널
 
-[![문의하기 Contact us](./11_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/11_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)
+[![관련 채널](./11_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/11_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)
 
-`11_문의하기-Contact-us.png`
+`11_관련-채널.png`
 
-## 문의하기 Contact us
+## 관련 채널
 
-[![문의하기 Contact us](./12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)
+[![관련 채널](./12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)
 
-`12_문의하기-Contact-us.png`
+`12_관련-채널.png`

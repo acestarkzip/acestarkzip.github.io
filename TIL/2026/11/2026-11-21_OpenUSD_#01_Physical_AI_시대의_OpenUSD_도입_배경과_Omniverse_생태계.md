@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 420d9e129df780a9bd2dd0d943ef5000 -->
-<!-- notion-last-edited-time: 2026-11-29T14:06:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:45:00.000Z -->
 
 # OpenUSD #01 | Physical AI 시대의 OpenUSD 도입 배경과 Omniverse 생태계
 
@@ -18,8 +18,7 @@
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/02_OpenUSD-01-Physical-AI-%EC%8B%9C%EB%8C%80%EC%9D%98-Ope.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/02_OpenUSD-01-Physical-AI-%EC%8B%9C%EB%8C%80%EC%9D%98-Ope.png" alt="OpenUSD #01 | Physical AI 시대의 OpenUSD 도입 배경과 Omniverse 생태계" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55;"><div class="notion-callout-layout" style="display:flex;align-items:flex-start;gap:.65rem;width:100%;min-width:0;"><span class="notion-callout-icon" aria-hidden="true">📌</span><div class="notion-callout-content" style="box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;"><strong>안녕하세요!<br>
-S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:.35rem 0 .75rem;line-height:1.55;">오늘부터 NVIDIA Omniverse에서 제공하는 OpenUSD 교육 콘텐츠를 기반으로, 3D 기술과 로보틱스 시뮬레이션의 핵심 개념을 하나씩 알아보겠습니다.</p>
+<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55;"><div class="notion-callout-layout" style="display:flex;align-items:flex-start;gap:.65rem;width:100%;min-width:0;"><span class="notion-callout-icon" aria-hidden="true">📌</span><div class="notion-callout-content" style="box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;"><strong>기술 개요</strong><p style="margin:.35rem 0 .75rem;line-height:1.55;">오늘부터 NVIDIA Omniverse에서 제공하는 OpenUSD 교육 콘텐츠를 기반으로, 3D 기술과 로보틱스 시뮬레이션의 핵심 개념을 하나씩 살펴봅니다.</p>
 <p style="margin:.35rem 0 .75rem;line-height:1.55;">첫 번째 시간에는 앞으로 배울 OpenUSD의 가장 기본적인 질문부터 시작하겠습니다.<br>
 <span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone"><strong>"왜 우리는 OpenUSD를 사용해야 할까요?"</strong></span></p>
 <p style="margin:.35rem 0 .75rem;line-height:1.55;">3D 산업에서는 다양한 소프트웨어와 도구를 사용하여 모델링, 설계, 시뮬레이션 및 렌더링 작업을 수행합니다.</p>
@@ -35,9 +34,9 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:.35r
 
 <a name="notion-heading-420d9e129df780ca8fbefdd09290ae6a"></a>
 
-# 📚 목차 (Contents)
+# 목차
 
-- [📚 목차 (Contents)](#notion-heading-420d9e129df780ca8fbefdd09290ae6a)
+- [목차](#notion-heading-420d9e129df780ca8fbefdd09290ae6a)
 - [📖 오늘의 진행 내용 (Today's Topics)](#notion-heading-420d9e129df780189d36ffb4571d3e0a)
     - [📕 1. OpenUSD란 무엇일까요?](#notion-heading-420d9e129df78029a200ecd847935ff6)
         - [📄 1-1. OpenUSD가 필요한 이유](#notion-heading-420d9e129df780f983bff46042aa918a)
@@ -47,9 +46,9 @@ S급 로봇 연구소(SSS Robotics)입니다. 🤖</strong><p style="margin:.35r
         - [📄 2-3. 효율적인 파이프라인 (Efficient Pipeline)](#notion-heading-420d9e129df78081aed3c8a5f2f39a83)
     - [📕 3. OpenUSD의 산업 분야별 활용](#notion-heading-420d9e129df780b3ae2ec3dbad3806b1)
         - [📄 3-1. 주요 활용 분야](#notion-heading-420d9e129df7803eadc0cfa17b054568)
-- [📜 회고 및 다음 과제 (Retropective&Next Steps)](#notion-heading-420d9e129df7809388bde07b27f899a0)
-- [👥 참고 문헌 (References)](#notion-heading-420d9e129df7808c8164c93ca7690747)
-- [📨 문의하기 (Contact us)](#notion-heading-420d9e129df780a28e7fc63cca362d7a)
+- [📜 학습 정리 및 후속 과제 (Retropective&Next Steps)](#notion-heading-420d9e129df7809388bde07b27f899a0)
+- [👥 참고 자료](#notion-heading-420d9e129df7808c8164c93ca7690747)
+- [📨 관련 채널](#notion-heading-420d9e129df780a28e7fc63cca362d7a)
 
 ---
 
@@ -180,7 +179,7 @@ OpenUSD는 특정 산업에만 국한된 기술이 아닙니다.
 
 <strong>EP.02 OpenUSD의 Stage란 무엇일까요?</strong>
 
-다음 시간에는 OpenUSD에서 가장 기본이 되는 개념 중 하나인 Stage(스테이지)에 대해 알아보겠습니다.
+다음 시간에는 OpenUSD에서 가장 기본이 되는 개념 중 하나인 Stage(스테이지)에 대해 살펴봅니다.
 
 3D 장면을 구성하고 관리하는 Stage는 어떤 역할을 할까요?
 
@@ -192,11 +191,11 @@ OpenUSD는 특정 산업에만 국한된 기술이 아닙니다.
 
 <a name="notion-heading-420d9e129df7809388bde07b27f899a0"></a>
 
-# 📜 회고 및 다음 과제 (Retropective&Next Steps)
+# 📜 학습 정리 및 후속 과제 (Retropective&Next Steps)
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/09_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/09_%ED%9A%8C%EA%B3%A0-%EB%B0%8F-%EB%8B%A4%EC%9D%8C-%EA%B3%BC%EC%A0%9C-RetropectiveNext-St.png" alt="📜 회고 및 다음 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/09_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/09_%ED%95%99%EC%8A%B5-%EC%A0%95%EB%A6%AC-%EB%B0%8F-%ED%9B%84%EC%86%8D-%EA%B3%BC%EC%A0%9C-RetropectiveNext.png" alt="📜 학습 정리 및 후속 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-오늘은 OpenUSD를 왜 사용해야 하는지, 그리고 어떤 장점을 가지고 있는지 살펴보았습니다.
+이번 글에서는 OpenUSD를 왜 사용해야 하는지, 그리고 어떤 장점을 가지고 있는지 살펴보았습니다.
 
 핵심 내용을 다시 정리해 보겠습니다.
 
@@ -216,9 +215,9 @@ OpenUSD는 단순한 3D 파일 형식을 넘어 산업 디자인, 엔지니어�
 
 <a name="notion-heading-420d9e129df7808c8164c93ca7690747"></a>
 
-# 👥 참고 문헌 (References)
+# 👥 참고 자료
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/10_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/10_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png" alt="👥 참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/10_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/10_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png" alt="👥 참고 자료" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 - NVIDIA Omniverse — Learn OpenUSD
 - Pixar — Universal Scene Description (OpenUSD)
@@ -232,11 +231,11 @@ OpenUSD는 단순한 3D 파일 형식을 넘어 산업 디자인, 엔지니어�
 
 <a name="notion-heading-420d9e129df780a28e7fc63cca362d7a"></a>
 
-# 📨 문의하기 (Contact us)
+# 📨 관련 채널
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/11_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/11_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png" alt="📨 문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/11_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/11_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png" alt="📨 관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png" alt="📨 문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png"><img src="./2026-11-21_OpenUSD_%2301_Physical_AI_%EC%8B%9C%EB%8C%80%EC%9D%98_OpenUSD_%EB%8F%84%EC%9E%85_%EB%B0%B0%EA%B2%BD%EA%B3%BC_Omniverse_%EC%83%9D%ED%83%9C%EA%B3%84_assets/12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png" alt="📨 관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><ul style="list-style-position:outside;margin:.5rem 0 .75rem;padding-left:1.5rem;"><li style="margin:.30rem 0;line-height:1.5;"><strong>Youtube : </strong><br>
 <a href="https://www.youtube.com/@sssrobotics">https://www.youtube.com/@sssrobotics</a></li><li style="margin:.30rem 0;line-height:1.5;"><strong>Blog : </strong><br>

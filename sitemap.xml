@@ -2,38 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.sssrobotics.com/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-01</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/</loc>
-    <lastmod>2026-12-04</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/</loc>
-    <lastmod>2026-12-04</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/archive/</loc>
-    <lastmod>2026-12-04</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-03-sensors-ros2/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-04-urdf-carter-import/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-05-openusd-robot-assets-ik/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
-  <url>
-    <loc>https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
@@ -87,6 +59,22 @@
   <url>
     <loc>https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</loc>
     <lastmod>2026-11-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/dli-2-06-sil-hil-ros2-guide/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/dli-2-07-sil-isaac-ros-guide/</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/dli-2-08-hil-validation-data-guide/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/dli-2-09-kit-app-streaming-guide/</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/field-report-2026-robotics-trends/</loc>
@@ -219,5 +207,33 @@
   <url>
     <loc>https://www.sssrobotics.com/archive/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/</loc>
     <lastmod>2026-11-20</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-03-sensors-ros2/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-04-urdf-carter-import/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/isaac-sim-05-openusd-robot-assets-ik/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/</loc>
+    <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>

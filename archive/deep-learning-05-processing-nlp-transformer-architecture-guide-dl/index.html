@@ -39,8 +39,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -64,12 +64,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -264,7 +266,7 @@ $$</p>
 <li>음성 입력 및 출력</li>
 <li>모델 테스트용 웹 인터페이스</li>
 </ul>
-<p>쉽게 말하면, AI와 대화할 수 있는 화면을 만들어주는 도구입니다.</p>
+<p>즉, AI와 대화할 수 있는 화면을 만들어주는 도구입니다.</p>
 <p>② FastMCP</p>
 <p>AI 도구 연결 (MCP)</p>
 <p>Python 함수나 프로그램을 MCP 서버로 쉽게 만들어주는 프레임워크입니다.</p>
@@ -274,7 +276,7 @@ $$</p>
 <li>데이터베이스 조회</li>
 <li>외부 프로그램과 AI 연결</li>
 </ul>
-<p>쉽게 말하면, AI에게 사용할 수 있는 도구와 기능을 제공하는 연결 통로입니다.</p>
+<p>즉, AI에게 사용할 수 있는 도구와 기능을 제공하는 연결 통로입니다.</p>
 <p>③ OpenAI Python SDK</p>
 <p>AI 모델 연결</p>
 <p>Python 프로그램에서 OpenAI API를 사용할 수 있도록 해주는 공식 라이브러리입니다.</p>
@@ -284,7 +286,7 @@ $$</p>
 <li>이미지 분석</li>
 <li>AI 에이전트 기능 구현</li>
 </ul>
-<p>쉽게 말하면, 내 Python 프로그램과 GPT를 연결해주는 통신 도구입니다.</p>
+<p>즉, 내 Python 프로그램과 GPT를 연결해주는 통신 도구입니다.</p>
 <p>④ Requests</p>
 <p>인터넷 통신</p>
 <p>Python에서 HTTP 요청을 쉽게 보내고 응답을 받을 수 있게 해주는 라이브러리입니다.</p>
@@ -294,7 +296,7 @@ $$</p>
 <li>서버에 데이터 전송</li>
 <li>외부 서비스와 통신</li>
 </ul>
-<p>쉽게 말하면, Python 프로그램이 인터넷을 통해 다른 서버와 대화하도록 해주는 도구입니다.</p>
+<p>즉, Python 프로그램이 인터넷을 통해 다른 서버와 대화하도록 해주는 도구입니다.</p>
 <p>⑤ python-dotenv</p>
 <p>환경변수 및 보안</p>
 <p><code>.env</code> 파일에 저장한 환경변수를 Python에서 불러오는 라이브러리입니다.</p>
@@ -304,7 +306,7 @@ $$</p>
 <li>개발 환경 설정</li>
 <li>민감한 정보의 코드 분리</li>
 </ul>
-<p>쉽게 말하면, API Key와 같은 비밀 정보를 소스 코드에 직접 적지 않도록 관리하는 도구입니다.</p>
+<p>즉, API Key와 같은 비밀 정보를 소스 코드에 직접 적지 않도록 관리하는 도구입니다.</p>
 <div class="notion-spacer" style="height:1.5rem"></div><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/"><span class="related-post-date">2026-11-06</span><span class="related-post-title">Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조</span><span class="related-post-summary">순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/"><span class="related-post-date">2026-11-05</span><span class="related-post-title">Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처</span><span class="related-post-summary">합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/"><span class="related-post-date">2026-11-04</span><span class="related-post-title">Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리</span><span class="related-post-summary">이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
@@ -365,15 +367,6 @@ $$</p>
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => { console.error("SSS Robotics assistant script failed to load:", src); }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -381,15 +374,6 @@ $$</p>
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-        });
-      }, 1800);
-    }, 3800);
   });
 })();
 </script>

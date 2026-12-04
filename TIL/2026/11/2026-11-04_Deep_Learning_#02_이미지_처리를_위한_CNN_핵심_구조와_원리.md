@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 410d9e129df7803ba8b1cd16629d97f4 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리
 
@@ -9,27 +9,27 @@
 
 ---
 
-- [📚 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78072be2ef0776b6441e2)
-    - [📕 B. Deep Learning Advanced (2026.11.04 Wed)](#notion-heading-410d9e129df780359571fe97e5434f6f)
-        - [📃 a. PyTorch – torch.nn](#notion-heading-410d9e129df7801e9230eeed8f28c1c1)
-        - [📃 b. nn.Module 활용법](#notion-heading-410d9e129df780018859c5de5d25fb65)
-        - [📃 c. Data Loading](#notion-heading-410d9e129df780628e7ec201711488fa)
-        - [📃 d. Optimizer](#notion-heading-410d9e129df7807a86f0ea4117666af5)
-        - [📃 e. Normalization (정규화)](#notion-heading-410d9e129df78050acfccbaf8bdf263a)
-        - [📃 f. Regularization (규제) 및 과적합 방지](#notion-heading-410d9e129df780709e69cfec805d9f15)
-        - [📃 f. Weight Initialization (가중치 초기화)](#notion-heading-410d9e129df780a29cabd9462056dc6c)
+- [4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78072be2ef0776b6441e2)
+    - [B. Deep Learning Advanced (2026.11.04 Wed)](#notion-heading-410d9e129df780359571fe97e5434f6f)
+        - [a. PyTorch – torch.nn](#notion-heading-410d9e129df7801e9230eeed8f28c1c1)
+        - [b. nn.Module 활용법](#notion-heading-410d9e129df780018859c5de5d25fb65)
+        - [c. Data Loading](#notion-heading-410d9e129df780628e7ec201711488fa)
+        - [d. Optimizer](#notion-heading-410d9e129df7807a86f0ea4117666af5)
+        - [e. Normalization (정규화)](#notion-heading-410d9e129df78050acfccbaf8bdf263a)
+        - [f. Regularization (규제) 및 과적합 방지](#notion-heading-410d9e129df780709e69cfec805d9f15)
+        - [f. Weight Initialization (가중치 초기화)](#notion-heading-410d9e129df780a29cabd9462056dc6c)
 
 <a name="notion-heading-410d9e129df78072be2ef0776b6441e2"></a>
 
-# 📚 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days
+# 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days
 
 <a name="notion-heading-410d9e129df780359571fe97e5434f6f"></a>
 
-## 📕 B. Deep Learning Advanced (2026.11.04 Wed)
+## B. Deep Learning Advanced (2026.11.04 Wed)
 
 <a name="notion-heading-410d9e129df7801e9230eeed8f28c1c1"></a>
 
-### 📃 a. PyTorch – torch.nn
+### a. PyTorch – torch.nn
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">💡 <strong>핵심 개념:</strong> 딥러닝 모델을 구축하는 데 필요한 모든 기본 구성 요소(Layer, 활성화 함수, 손실 함수 등)를 제공하는 PyTorch의 핵심 모듈입니다.</p></blockquote>
 
@@ -43,7 +43,7 @@
 
 <a name="notion-heading-410d9e129df780018859c5de5d25fb65"></a>
 
-### 📃 b. nn.Module 활용법
+### b. nn.Module 활용법
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🛠️ <strong>구조:</strong> PyTorch에서 모든 신경망 모델의 <strong>기본(Base) 클래스</strong>입니다. 사용자 정의 모델을 만들 때 반드시 이 클래스를 상속받아야 합니다.</p></blockquote>
 
@@ -70,7 +70,7 @@ class CustomMLP(nn.Module):
 
 <a name="notion-heading-410d9e129df780628e7ec201711488fa"></a>
 
-### 📃 c. Data Loading
+### c. Data Loading
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">📦 <strong>개념:</strong> 대용량의 데이터를 메모리에 효율적으로 적재하고, 모델에 병렬로 공급하기 위한 파이프라인 구축 과정입니다.</p></blockquote>
 
@@ -86,7 +86,7 @@ class CustomMLP(nn.Module):
 
 <a name="notion-heading-410d9e129df7807a86f0ea4117666af5"></a>
 
-### 📃 d. Optimizer
+### d. Optimizer
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">⚙️ <strong>개념:</strong> 오차(Loss)를 줄이기 위해 역전파(Backpropagation)를 통해 계산된 기울기(Gradient)를 바탕으로 <strong>가중치를 어떻게 업데이트할지 결정하는 알고리즘</strong>입니다.</p></blockquote>
 
@@ -100,7 +100,7 @@ class CustomMLP(nn.Module):
 
 <a name="notion-heading-410d9e129df78050acfccbaf8bdf263a"></a>
 
-### 📃 e. Normalization (정규화)
+### e. Normalization (정규화)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">⚖️ <strong>개념:</strong> 신경망 내부 레이어의 입력 데이터 분포가 학습 진행에 따라 계속 변하는 현상(Internal Covariate Shift)을 방지하여 학습을 안정화하고 속도를 높이는 기법입니다.</p></blockquote>
 
@@ -112,7 +112,7 @@ class CustomMLP(nn.Module):
 
 <a name="notion-heading-410d9e129df780709e69cfec805d9f15"></a>
 
-### 📃 f. Regularization (규제) 및 과적합 방지
+### f. Regularization (규제) 및 과적합 방지
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🛡️ <strong>개념:</strong> 모델이 훈련 데이터에만 과도하게 맞춰져 새로운 데이터에 대한 예측력이 떨어지는 <strong>과적합(Overfitting)을 방지</strong>하는 일반화(Generalization) 기법들입니다.</p></blockquote>
 
@@ -127,7 +127,7 @@ class CustomMLP(nn.Module):
 
 <a name="notion-heading-410d9e129df780a29cabd9462056dc6c"></a>
 
-### 📃 f. Weight Initialization (가중치 초기화)
+### f. Weight Initialization (가중치 초기화)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🎲 <strong>개념:</strong> 딥러닝 모델 학습을 시작할 때, <strong>가중치(Weight)의 초깃값을 어떻게 설정하느냐에 따라 기울기 소실(Vanishing)이나 폭발(Exploding)을 방지</strong>하고 학습 성공 여부가 결정됩니다. (초기 가중치를 0으로 설정하면 모든 뉴런이 똑같이 업데이트되므로 절대 안 됩니다.)</p></blockquote>
 

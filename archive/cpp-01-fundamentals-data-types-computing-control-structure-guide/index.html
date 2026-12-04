@@ -39,8 +39,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -64,12 +64,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -114,7 +116,7 @@
 
 <h3 id="notion-heading-41cd9e129df7807c99e2f69c37861f52" style="scroll-margin-top:112px">1. C++ 소개 및 개발 환경 구축</h3>
 <ul>
-<li><strong>C++ 특징:</strong> 기계어로 직접 컴파일되어 실행 속도가 매우 빠르며, 하드웨어(메모리 등)에 직접 접근할 수 있는 고성능 언어입니다. 임베디드, 게임 엔진, OS/드라이버, 고성능 컴퓨팅, 금융, 딥러닝 프레임워크(PyTorch, TensorFlow 코어), 로보틱스(ROS) 등에 활용됩니다.</li>
+<li><strong>C++의 특징:</strong> 네이티브 코드로 컴파일되며 메모리와 시스템 자원에 대한 세밀한 제어를 지원합니다. 이러한 특성 때문에 실행 시간과 자원 사용량을 중요하게 고려하는 임베디드 시스템, 게임 엔진, 운영체제 구성요소, 고성능 컴퓨팅, 딥러닝 프레임워크의 핵심 모듈, 로보틱스(ROS 2 등) 분야에서 활용됩니다.</li>
 <li>C vs C++ 주요 차이점:<ul>
 <li><strong>객체지향 패러다임:</strong> C에는 클래스(class)와 객체지향(OOP) 개념이 없지만 C++은 이를 지원합니다.</li>
 <li><strong>자원 관리:</strong> C는 <code>malloc</code>과 <code>free</code>로 직접 메모리를 확보하고 해제해야 합니다.</li>
@@ -293,17 +295,6 @@ int main(){
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -311,15 +302,6 @@ int main(){
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-        });
-      }, 1800);
-    }, 3800);
   });
 })();
 </script>

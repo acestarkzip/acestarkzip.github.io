@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 410d9e129df780b3b03eed41d3c9c99d -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:47:00.000Z -->
 
 # Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조
 
@@ -9,28 +9,28 @@
 
 ---
 
-- [📚 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df780a28f6bf55f83b213e8)
-    - [📕 D. Recurrent Neural Network (2026.11.06 Fri)](#notion-heading-410d9e129df7805583f5f3bb4465c7e8)
-        - [📃 a. Sequence Data (시계열 데이터의 구조와 특징)](#notion-heading-410d9e129df7808597cdfbe090a699bc)
-        - [📃 b. Sequence Models의 역사 (시계열 예측 모델들의 역사와 등장이유)](#notion-heading-410d9e129df7809daf9ed1836c984d46)
-        - [📃 c. SimpleRNN의 구조와 모델학습](#notion-heading-410d9e129df780c49595eb0023aa5ad3)
-        - [📃 d. 장기 문맥과 Gated RNN (장기 의존성 문제와 극복 배경)](#notion-heading-410d9e129df780af91c5f8b1ea9d2c9f)
-        - [📃 e. LSTM (Long Short-Term Memory)](#notion-heading-410d9e129df780d1918ee2fac2fcace4)
-        - [📃 f. RNN variants (다양한 확장 구조)](#notion-heading-410d9e129df78030a243d85d57e98056)
-    - [📌 D. Recurrent Neural Network 핵심 요약](#notion-heading-410d9e129df7800b8887c632e554e00a)
-        - [💡 오늘의 핵심 학습 포인트](#notion-heading-410d9e129df780c78406fea8241276a2)
+- [4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df780a28f6bf55f83b213e8)
+    - [D. Recurrent Neural Network (2026.11.06 Fri)](#notion-heading-410d9e129df7805583f5f3bb4465c7e8)
+        - [a. Sequence Data (시계열 데이터의 구조와 특징)](#notion-heading-410d9e129df7808597cdfbe090a699bc)
+        - [b. Sequence Models의 역사 (시계열 예측 모델들의 역사와 등장이유)](#notion-heading-410d9e129df7809daf9ed1836c984d46)
+        - [c. SimpleRNN의 구조와 모델학습](#notion-heading-410d9e129df780c49595eb0023aa5ad3)
+        - [d. 장기 문맥과 Gated RNN (장기 의존성 문제와 극복 배경)](#notion-heading-410d9e129df780af91c5f8b1ea9d2c9f)
+        - [e. LSTM (Long Short-Term Memory)](#notion-heading-410d9e129df780d1918ee2fac2fcace4)
+        - [f. RNN variants (다양한 확장 구조)](#notion-heading-410d9e129df78030a243d85d57e98056)
+    - [D. Recurrent Neural Network 핵심 요약](#notion-heading-410d9e129df7800b8887c632e554e00a)
+        - [오늘의 핵심 학습 포인트](#notion-heading-410d9e129df780c78406fea8241276a2)
 
 <a name="notion-heading-410d9e129df780a28f6bf55f83b213e8"></a>
 
-# 📚 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days
+# 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days
 
 <a name="notion-heading-410d9e129df7805583f5f3bb4465c7e8"></a>
 
-## 📕 D. Recurrent Neural Network (2026.11.06 Fri)
+## D. Recurrent Neural Network (2026.11.06 Fri)
 
 <a name="notion-heading-410d9e129df7808597cdfbe090a699bc"></a>
 
-### 📃 a. Sequence Data (시계열 데이터의 구조와 특징)
+### a. Sequence Data (시계열 데이터의 구조와 특징)
 
 <strong>Sequence Data (순차 데이터)</strong>
 
@@ -58,7 +58,7 @@
 
 <a name="notion-heading-410d9e129df7809daf9ed1836c984d46"></a>
 
-### 📃 b. Sequence Models의 역사 (시계열 예측 모델들의 역사와 등장이유)
+### b. Sequence Models의 역사 (시계열 예측 모델들의 역사와 등장이유)
 
 순차 데이터의 관계를 효과적으로 학습하기 위해 다양한 모델이 발전했다.
 
@@ -78,7 +78,7 @@
 
 <a name="notion-heading-410d9e129df780c49595eb0023aa5ad3"></a>
 
-### 📃 c. SimpleRNN의 구조와 모델학습
+### c. SimpleRNN의 구조와 모델학습
 
 <strong>RNN (Recurrent Neural Network)</strong>
 
@@ -122,7 +122,7 @@
 
 <a name="notion-heading-410d9e129df780af91c5f8b1ea9d2c9f"></a>
 
-### 📃 d. 장기 문맥과 Gated RNN (장기 의존성 문제와 극복 배경)
+### d. 장기 문맥과 Gated RNN (장기 의존성 문제와 극복 배경)
 
 <strong>Long-Term Dependency (장기 의존성)</strong>
 
@@ -150,7 +150,7 @@
 
 <a name="notion-heading-410d9e129df780d1918ee2fac2fcace4"></a>
 
-### 📃 e. LSTM (Long Short-Term Memory)
+### e. LSTM (Long Short-Term Memory)
 
 <strong>LSTM이란?</strong>
 
@@ -182,7 +182,7 @@
 
 <a name="notion-heading-410d9e129df78030a243d85d57e98056"></a>
 
-### 📃 f. RNN variants (다양한 확장 구조)
+### f. RNN variants (다양한 확장 구조)
 
 기본 RNN의 단점을 보완하거나 특정 작업에 적합하도록 발전한 구조이다.
 
@@ -210,7 +210,7 @@
 
 <a name="notion-heading-410d9e129df7800b8887c632e554e00a"></a>
 
-## 📌 D. Recurrent Neural Network 핵심 요약
+## D. Recurrent Neural Network 핵심 요약
 
 | 핵심 용어 | 반드시 기억할 내용 |
 | --- | --- |
@@ -227,7 +227,7 @@
 
 <a name="notion-heading-410d9e129df780c78406fea8241276a2"></a>
 
-### 💡 오늘의 핵심 학습 포인트
+### 오늘의 핵심 학습 포인트
 
 1. RNN은 이전 정보를 기억하여 다음 데이터 처리에 활용한다.
 1. 기존 RNN은 긴 시퀀스에서 기울기 소실 문제가 발생할 수 있다.

@@ -17,7 +17,7 @@
   <meta property="og:description" content="원본 기술 문서를 Markdown으로 변환하고 GitHub Pages 정적 페이지로 배포하는 자동화 구조와 안전한 동기화 절차를 정리합니다">
   <meta property="og:url" content="https://www.sssrobotics.com/archive/devlog-notion-github/">
   <meta property="og:image" content="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp">
-  <meta property="og:image:alt" content="블로그 개선 작업 : 새로운 동기화 과정">
+  <meta property="og:image:alt" content="Notion 콘텐츠의 GitHub Pages 자동 배포 파이프라인 개선">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="[DevLog] 기술 문서 자동 퍼블리싱 파이프라인 구축: Notion–GitHub 연동 | S급 로봇 연구소">
@@ -38,8 +38,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -63,12 +63,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -91,10 +93,10 @@
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
 <ul>
-<li><a href="#notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" rel="noopener noreferrer">블로그 개선 작업 : 새로운 동기화 과정</a></li>
+<li><a href="#notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" rel="noopener noreferrer">Notion 콘텐츠의 GitHub Pages 자동 배포 파이프라인 개선</a></li>
 </ul>
-<h2 id="notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" style="scroll-margin-top:112px">블로그 개선 작업 : 새로운 동기화 과정</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" alt="블로그 개선 작업 : 새로운 동기화 과정" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1340" height="1164" srcset="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp 1340w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
+<h2 id="notion-heading-40bd9e129df780b59f39f8a3c8b1fbe5" style="scroll-margin-top:112px">Notion 콘텐츠의 GitHub Pages 자동 배포 파이프라인 개선</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp" alt="Notion 콘텐츠의 GitHub Pages 자동 배포 파이프라인 개선" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1340" height="1164" srcset="https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-480.webp 480w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-768.webp 768w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3-960.webp 960w, https://www.sssrobotics.com/images/articles/devlog-notion-github/image-01-bed117eb57e3.webp 1340w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
 
 <div class="notion-spacer" style="height:1.5rem"></div>
       </article>
@@ -156,15 +158,6 @@
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => { console.error("SSS Robotics assistant script failed to load:", src); }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -172,15 +165,6 @@
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-        });
-      }, 1800);
-    }, 3800);
   });
 })();
 </script>

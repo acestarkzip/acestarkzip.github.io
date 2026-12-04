@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 40ad9e129df78071a0caf2b0a5322c6e -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Machine Learning #05 | 비지도 학습(Unsupervised Learning)과 군집화
 
@@ -9,35 +9,35 @@
 
 ---
 
-- [📚 3주차 Python Machine Learning](#notion-heading-40ad9e129df7805ab498fa1290c2915e)
-    - [📕 E. Unsupervised Learning (2026.10.30 Fri)](#notion-heading-40ad9e129df78055819ef3730cd6caa0)
-        - [📃 a. Unsupervised Learning (비지도 학습)](#notion-heading-40ad9e129df7809cb3accef0a516be7c)
-        - [📃 b. Clustering (군집화)](#notion-heading-40ad9e129df78070812ef237ff11a7fa)
-        - [📃 c. Dimensionality Reduction (차원 축소)](#notion-heading-40ad9e129df780678982e6d6ada7180e)
-        - [📃 d. Project (프로젝트)](#notion-heading-40ad9e129df7802380eff86dd47aeab2)
-    - [📕 F. Project (2026.10.30 Fri)](#notion-heading-40ad9e129df7801cb268eccd985e4d9e)
-        - [📃 a. 실습 (타이타닉 생존자)](#notion-heading-40ad9e129df78097aceee8debd222bf6)
+- [3주차 Python Machine Learning](#notion-heading-40ad9e129df7805ab498fa1290c2915e)
+    - [E. Unsupervised Learning (2026.10.30 Fri)](#notion-heading-40ad9e129df78055819ef3730cd6caa0)
+        - [a. Unsupervised Learning (비지도 학습)](#notion-heading-40ad9e129df7809cb3accef0a516be7c)
+        - [b. Clustering (군집화)](#notion-heading-40ad9e129df78070812ef237ff11a7fa)
+        - [c. Dimensionality Reduction (차원 축소)](#notion-heading-40ad9e129df780678982e6d6ada7180e)
+        - [d. Project (프로젝트)](#notion-heading-40ad9e129df7802380eff86dd47aeab2)
+    - [F. Project (2026.10.30 Fri)](#notion-heading-40ad9e129df7801cb268eccd985e4d9e)
+        - [a. 실습 (타이타닉 생존자)](#notion-heading-40ad9e129df78097aceee8debd222bf6)
         - [1. 데이터 확인](#notion-heading-40ad9e129df780c88db5f0eef69644ba)
         - [2. 결측치 처리](#notion-heading-40ad9e129df780a79a90d9e1260bb4f7)
         - [3. 독립변수와 종속변수 분리](#notion-heading-40ad9e129df7801aba67cf2425876bc5)
         - [4. 학습 데이터와 테스트 데이터 분리](#notion-heading-40ad9e129df7807f9613eefd43476aea)
         - [5. 모델 학습 및 예측](#notion-heading-40ad9e129df7805fbe30d69d25a8300d)
         - [6. 모델 평가](#notion-heading-40ad9e129df78065b3abc6067053e059)
-    - [📝 핵심 복습](#notion-heading-40ad9e129df780ebb98ee1ba1cec18dd)
+    - [핵심 복습](#notion-heading-40ad9e129df780ebb98ee1ba1cec18dd)
 
 <a name="notion-heading-40ad9e129df7805ab498fa1290c2915e"></a>
 
-# 📚 3주차 Python Machine Learning
+# 3주차 Python Machine Learning
 
 📅 2026.10.26 (Mon) ~ 2026.10.30 (Fri) | Total : 5 days
 
 <a name="notion-heading-40ad9e129df78055819ef3730cd6caa0"></a>
 
-## 📕 E. Unsupervised Learning (2026.10.30 Fri)
+## E. Unsupervised Learning (2026.10.30 Fri)
 
 <a name="notion-heading-40ad9e129df7809cb3accef0a516be7c"></a>
 
-### 📃 a. Unsupervised Learning (비지도 학습)
+### a. Unsupervised Learning (비지도 학습)
 
 <strong>정답이 없는 데이터에서 패턴이나 특징을 찾아내는 머신러닝</strong>
 
@@ -52,7 +52,7 @@
 
 <a name="notion-heading-40ad9e129df78070812ef237ff11a7fa"></a>
 
-### 📃 b. Clustering (군집화)
+### b. Clustering (군집화)
 
 <strong>비슷한 특성을 가진 데이터끼리 그룹으로 묶는 방법</strong>
 
@@ -80,7 +80,7 @@ df['cluster'] = model.fit_predict(X_scaled)
 
 <a name="notion-heading-40ad9e129df780678982e6d6ada7180e"></a>
 
-### 📃 c. Dimensionality Reduction (차원 축소)
+### c. Dimensionality Reduction (차원 축소)
 
 <strong>데이터의 특성 수를 줄여 데이터 분석과 시각화를 쉽게 만드는 방법</strong>
 
@@ -112,7 +112,7 @@ print(pca.explained_variance_ratio_)
 
 <a name="notion-heading-40ad9e129df7802380eff86dd47aeab2"></a>
 
-### 📃 d. Project (프로젝트)
+### d. Project (프로젝트)
 
 <strong>비지도 학습 프로젝트 기본 순서</strong>
 
@@ -132,11 +132,11 @@ print(pca.explained_variance_ratio_)
 
 <a name="notion-heading-40ad9e129df7801cb268eccd985e4d9e"></a>
 
-## 📕 F. Project (2026.10.30 Fri)
+## F. Project (2026.10.30 Fri)
 
 <a name="notion-heading-40ad9e129df78097aceee8debd222bf6"></a>
 
-### 📃 a. 실습 (타이타닉 생존자)
+### a. 실습 (타이타닉 생존자)
 
 <strong>승객 정보를 이용해 생존 여부를 예측하는 머신러닝 프로젝트</strong>
 
@@ -238,7 +238,7 @@ print(accuracy)
 
 <a name="notion-heading-40ad9e129df780ebb98ee1ba1cec18dd"></a>
 
-## 📝 핵심 복습
+## 핵심 복습
 
 | 개념 | 핵심 내용 |
 | --- | --- |

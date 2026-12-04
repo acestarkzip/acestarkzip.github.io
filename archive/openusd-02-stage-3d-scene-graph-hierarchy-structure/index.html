@@ -42,8 +42,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -67,12 +67,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/archive/openusd-02-stage-scene-graph/" lang="en" aria-label="English edition">EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -101,7 +103,7 @@
 
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-02-1981b0bb1e57.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-02-1981b0bb1e57.webp" alt="OpenUSD 02 Stage의 역할과 3D 씬 그래프" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="818" height="274" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-02-1981b0bb1e57-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-02-1981b0bb1e57-768.webp 767w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-02-1981b0bb1e57.webp 818w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><p style="margin:0.35rem 0 0.75rem;line-height:1.55">지난 EP.01에서는 OpenUSD를 사용하는 이유와 주요 장점에 대해 알아보았습니다.<br>
+<div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><div class="notion-callout-content" style="box-sizing:border-box;width:100%"><strong>기술 개요</strong><p style="margin:0.35rem 0 0.75rem;line-height:1.55">지난 EP.01에서는 OpenUSD를 사용하는 이유와 주요 장점에 대해 알아보았습니다.<br>
 EP.02에서는 OpenUSD의 가장 기본적인 구성 요소 중 하나인 <strong>Stage(스테이지) </strong>에 대해 살펴보겠습니다.</p>
 <p style="margin:0.35rem 0 0.75rem;line-height:1.55">3D 환경에서 여러 모델과 오브젝트, 조명, 카메라 등을 하나의 장면으로 구성하려면 어떻게 해야 할까요?</p>
 <p style="margin:0.35rem 0 0.75rem;line-height:1.55"><strong>OpenUSD에서는 이러한 장면을 구성하고 관리하는 중심 역할을 Stage가 담당</strong>합니다.</p>
@@ -139,9 +141,9 @@ EP.02에서는 OpenUSD의 가장 기본적인 구성 요소 중 하나인 <stron
 </li>
 </ul>
 </li>
-<li><a href="#notion-heading-420d9e129df780dcbb1aedd94fefaf98" rel="noopener noreferrer">&nbsp;결과 및 후속 과제 (Retropective&amp;Next Steps)</a></li>
+<li><a href="#notion-heading-420d9e129df780dcbb1aedd94fefaf98" rel="noopener noreferrer">&nbsp;학습 정리 및 후속 과제 (Retropective&amp;Next Steps)</a></li>
 <li><a href="#notion-heading-420d9e129df78082a596f5dc75a30d32" rel="noopener noreferrer">&nbsp;참고 자료</a></li>
-<li><a href="#notion-heading-420d9e129df7804a8cd3c59782c46f3b" rel="noopener noreferrer">&nbsp;문의</a></li>
+<li><a href="#notion-heading-420d9e129df7804a8cd3c59782c46f3b" rel="noopener noreferrer">&nbsp;관련 채널</a></li>
 </ul>
 <hr>
 <h2 id="notion-heading-420d9e129df78093bf94fbf4da94ec65" style="scroll-margin-top:112px">주요 내용</h2>
@@ -281,8 +283,8 @@ stage = Usd.Stage.Open("robot_scene.usda")
 <p>건축, 엔지니어링, 영화 및 애니메이션 분야에서도 여러 3D 자산을 통합하여 하나의 장면을 구성하는 작업이 필요합니다.</p>
 <p>Stage는 이러한 복잡한 데이터를 계층적으로 관리하고 여러 작업자가 효율적으로 협업할 수 있도록 지원합니다.</p>
 <hr>
-<h2 id="notion-heading-420d9e129df780dcbb1aedd94fefaf98" style="scroll-margin-top:112px">&nbsp;결과 및 후속 과제 (Retropective&amp;Next Steps)</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681.webp" alt="회고 및 다음 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1794" height="365" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-768.webp 767w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-960.webp 958w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-1440.webp 1440w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681.webp 1794w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<h2 id="notion-heading-420d9e129df780dcbb1aedd94fefaf98" style="scroll-margin-top:112px">&nbsp;학습 정리 및 후속 과제 (Retropective&amp;Next Steps)</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681.webp" alt="학습 정리 및 후속 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1794" height="365" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-768.webp 767w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-960.webp 958w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681-1440.webp 1440w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-08-9e7c78c28681.webp 1794w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <p>이 문서에서는 OpenUSD의 핵심 개념인 Stage에 대해 알아보았습니다.</p>
 <div class="notion-callout" style="box-sizing:border-box;display:block;width:100%;max-width:100%;margin:1.1rem 0;padding:1rem 1.25rem;border-left:4px solid #76b900;border-radius:10px;color:inherit;line-height:1.55"><div class="notion-callout-layout" style="display:flex;width:100%"><div class="notion-callout-content" style="box-sizing:border-box;width:100%">핵심 내용을 다시 정리해 보겠습니다.<ol style="list-style-position:outside;margin:0.5rem 0 0.75rem"><li style="margin:0.3rem 0;line-height:1.5"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"><strong>Stage란?</strong></span> 여러 USD 데이터가 조합되어 구성된 통합된 3D 장면을 표현합니다.</li><li style="margin:0.3rem 0;line-height:1.5"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"><strong>Scene Graph란?</strong></span> Stage 내부의 객체와 요소들을 계층적으로 구성하는 구조입니다.</li><li style="margin:0.3rem 0;line-height:1.5"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"><strong>Composition이란?</strong></span> 여러 Layer와 USD 데이터를 조합하여 하나의 장면을 구성하는 과정입니다.</li><li style="margin:0.3rem 0;line-height:1.5"><span class="notion-inline-highlight" style="background-color:#76B900;color:#111827;border-radius:3px;padding:0 0.15em"><strong>Stage의 역할은?</strong></span> 3D 장면을 생성하고 불러오며, 내부 데이터를 탐색하고 수정 및 저장할 수 있도록 지원합니다.</li></ol>
@@ -293,7 +295,7 @@ stage = Usd.Stage.Open("robot_scene.usda")
 <div class="notion-spacer" style="height:1.5rem"></div>
 
 <p><strong>다음 에피소드 예고</strong></p>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49.webp" alt="회고 및 다음 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="945" height="374" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49-768.webp 768w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49.webp 945w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49.webp" alt="학습 정리 및 후속 과제 (Retropective&amp;Next Steps)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="945" height="374" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49-768.webp 768w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-09-f955e1f2ea49.webp 945w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <p><strong>EP.03 OpenUSD의 Hydra란 무엇일까요? (What Is Hydra?)</strong></p>
 <p>다음 시간에는 OpenUSD의 렌더링 아키텍처와 관련된 Hydra에 대해 살펴봅니다.</p>
@@ -303,7 +305,7 @@ stage = Usd.Stage.Open("robot_scene.usda")
 
 <hr>
 <h2 id="notion-heading-420d9e129df78082a596f5dc75a30d32" style="scroll-margin-top:112px">&nbsp;참고 자료</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9.webp" alt="참고 문헌 (References)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1900" height="396" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-768.webp 768w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-960.webp 960w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-1440.webp 1439w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9.webp 1900w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9.webp" alt="참고 자료" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1900" height="396" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-768.webp 768w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-960.webp 960w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9-1440.webp 1439w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-10-de1da192fda9.webp 1900w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <ul>
 <li>
@@ -324,10 +326,10 @@ stage = Usd.Stage.Open("robot_scene.usda")
 <div class="notion-spacer" style="height:1.5rem"></div>
 
 <hr>
-<h2 id="notion-heading-420d9e129df7804a8cd3c59782c46f3b" style="scroll-margin-top:112px">&nbsp;문의</h2>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1908" height="393" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-768.webp 767w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-960.webp 960w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-1440.webp 1440w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6.webp 1908w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<h2 id="notion-heading-420d9e129df7804a8cd3c59782c46f3b" style="scroll-margin-top:112px">&nbsp;관련 채널</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6.webp" alt="관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1908" height="393" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-768.webp 767w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-960.webp 960w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6-1440.webp 1440w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-11-deba741002e6.webp 1908w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06.webp" alt="문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="715" height="119" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06.webp 715w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06.webp" alt="관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="715" height="119" srcset="https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06-480.webp 480w, https://www.sssrobotics.com/images/articles/openusd-02-stage-3d-scene-graph-hierarchy-structure/image-12-0bcd3b413f06.webp 715w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><ul style="list-style-position:outside;margin:0.5rem 0 0.75rem"><li style="margin:0.3rem 0;line-height:1.5"><strong>Blog : </strong><br>
 <a href="https://www.sssrobotics.com/" rel="noopener noreferrer">https://www.sssrobotics.com</a></li></ul>
@@ -396,13 +398,6 @@ stage = Usd.Stage.Open("robot_scene.usda")
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script"); script.src = src; script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => { console.error("SSS Robotics assistant script failed to load:", src); }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -410,13 +405,6 @@ stage = Usd.Stage.Open("robot_scene.usda")
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => { scheduleIdle(() => {
-      addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-        addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-      });
-    }, 1800); }, 3800);
   });
 })();
 </script>

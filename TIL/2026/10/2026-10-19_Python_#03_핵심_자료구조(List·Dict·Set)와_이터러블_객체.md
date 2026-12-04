@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df780e4a7a4ebe22c6c69ca -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:49:00.000Z -->
 
 # Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체
 
@@ -9,26 +9,26 @@
 
 ---
 
-- [📚 2주차 Python 기초&심화 문법 (2026.10.15 Thu ~ 2026.10.20 Tue)](#notion-heading-40ad9e129df78083b117c2879b05254b)
-    - [📕 C. Function, Module & File I/O (2026.10.19 Mon)](#notion-heading-40ad9e129df7802b8f85e03dc4446953)
-        - [📃 a. Function (함수)](#notion-heading-40ad9e129df780a6aa0bd56b2b0e6539)
-        - [📃 b. Module & Library (모듈과 라이브러리)](#notion-heading-40ad9e129df7807a8522f56d08fd5205)
-        - [📃 c. File I/O (파일 입출력)](#notion-heading-40ad9e129df780beb7bdefa427ab2672)
-        - [💡 핵심 요약](#notion-heading-40ad9e129df780f59f9ae6c04ad0f88b)
+- [2주차 Python 기초&심화 문법 (2026.10.15 Thu ~ 2026.10.20 Tue)](#notion-heading-40ad9e129df78083b117c2879b05254b)
+    - [C. Function, Module & File I/O (2026.10.19 Mon)](#notion-heading-40ad9e129df7802b8f85e03dc4446953)
+        - [a. Function (함수)](#notion-heading-40ad9e129df780a6aa0bd56b2b0e6539)
+        - [b. Module & Library (모듈과 라이브러리)](#notion-heading-40ad9e129df7807a8522f56d08fd5205)
+        - [c. File I/O (파일 입출력)](#notion-heading-40ad9e129df780beb7bdefa427ab2672)
+        - [핵심 요약](#notion-heading-40ad9e129df780f59f9ae6c04ad0f88b)
 
 <a name="notion-heading-40ad9e129df78083b117c2879b05254b"></a>
 
-# 📚 2주차 Python 기초&심화 문법 (2026.10.15 Thu ~ 2026.10.20 Tue)
+# 2주차 Python 기초&심화 문법 (2026.10.15 Thu ~ 2026.10.20 Tue)
 
 <strong>Total : 4 days</strong>
 
 <a name="notion-heading-40ad9e129df7802b8f85e03dc4446953"></a>
 
-## 📕 C. Function, Module & File I/O (2026.10.19 Mon)
+## C. Function, Module & File I/O (2026.10.19 Mon)
 
 <a name="notion-heading-40ad9e129df780a6aa0bd56b2b0e6539"></a>
 
-### 📃 a. Function (함수)
+### a. Function (함수)
 
 - <strong>Function</strong> : 특정 작업을 수행하도록 코드를 묶어 놓은 기능
 - `def`로 정의하고, 필요할 때 호출하여 재사용
@@ -49,7 +49,7 @@ print(result)  # 8
 
 <a name="notion-heading-40ad9e129df7807a8522f56d08fd5205"></a>
 
-### 📃 b. Module & Library (모듈과 라이브러리)
+### b. Module & Library (모듈과 라이브러리)
 
 - <strong>Module</strong> : Python 코드가 작성된 하나의 `.py` 파일
 - <strong>Library</strong> : 특정 기능을 활용할 수 있도록 모아 놓은 코드와 도구
@@ -78,7 +78,7 @@ print(np.array([1, 2, 3]))
 
 <a name="notion-heading-40ad9e129df780beb7bdefa427ab2672"></a>
 
-### 📃 c. File I/O (파일 입출력)
+### c. File I/O (파일 입출력)
 
 - <strong>File I/O</strong> : 파일에서 데이터를 읽거나 파일에 데이터를 저장하는 작업
 - `open()`으로 파일을 열고 `with`를 사용해 작업이 끝나면 자동으로 파일을 닫음
@@ -111,7 +111,7 @@ print(content)
 
 <a name="notion-heading-40ad9e129df780f59f9ae6c04ad0f88b"></a>
 
-### 💡 핵심 요약
+### 핵심 요약
 
 - <strong>Function</strong> : 코드를 기능별로 나누어 재사용
 - <strong>Module &amp; Library</strong> : 다른 파일이나 라이브러리의 기능 활용

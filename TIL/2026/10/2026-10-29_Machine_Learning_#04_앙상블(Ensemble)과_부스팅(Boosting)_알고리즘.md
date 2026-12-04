@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df78029a25cffd7a8d57ef8 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Machine Learning #04 | 앙상블(Ensemble)과 부스팅(Boosting) 알고리즘
 
@@ -9,30 +9,30 @@
 
 ---
 
-- [📚 3주차 Python Machine Learning](#notion-heading-40ad9e129df7800fb526f8b074039c64)
-    - [📕 D. Ensemble, Boosting (2026.10.29 Thu)](#notion-heading-40ad9e129df78025ba50fa2cbb923a3e)
-        - [📃 a. Ensemble (앙상블)](#notion-heading-40ad9e129df780a2b791cd6bbd65a5af)
+- [3주차 Python Machine Learning](#notion-heading-40ad9e129df7800fb526f8b074039c64)
+    - [D. Ensemble, Boosting (2026.10.29 Thu)](#notion-heading-40ad9e129df78025ba50fa2cbb923a3e)
+        - [a. Ensemble (앙상블)](#notion-heading-40ad9e129df780a2b791cd6bbd65a5af)
             - [1. Voting (보팅)](#notion-heading-40ad9e129df7800690fbfd85b66c663f)
             - [2. Bagging (배깅)](#notion-heading-40ad9e129df7802fa128cea765a9fcbd)
             - [3. Random Forest (랜덤 포레스트)](#notion-heading-40ad9e129df78026ab99c3b78f2f99c3)
-        - [📃 b. Boosting (부스팅)](#notion-heading-40ad9e129df78066ac8ffba71ccf636d)
+        - [b. Boosting (부스팅)](#notion-heading-40ad9e129df78066ac8ffba71ccf636d)
             - [Gradient Boosting 기본 코드](#notion-heading-40ad9e129df780259cbcf09e8541334e)
-        - [📃 c. Project (프로젝트)](#notion-heading-40ad9e129df780d7b9bec7d13bc33715)
-    - [✅ 핵심 요약](#notion-heading-40ad9e129df7809093bdd72933c0879a)
+        - [c. Project (프로젝트)](#notion-heading-40ad9e129df780d7b9bec7d13bc33715)
+    - [핵심 요약](#notion-heading-40ad9e129df7809093bdd72933c0879a)
 
 <a name="notion-heading-40ad9e129df7800fb526f8b074039c64"></a>
 
-# 📚 3주차 Python Machine Learning
+# 3주차 Python Machine Learning
 
 <strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
 
 <a name="notion-heading-40ad9e129df78025ba50fa2cbb923a3e"></a>
 
-## 📕 D. Ensemble, Boosting (2026.10.29 Thu)
+## D. Ensemble, Boosting (2026.10.29 Thu)
 
 <a name="notion-heading-40ad9e129df780a2b791cd6bbd65a5af"></a>
 
-### 📃 a. Ensemble (앙상블)
+### a. Ensemble (앙상블)
 
 <strong>앙상블(Ensemble)</strong> 은 여러 머신러닝 모델의 예측을 결합하여 하나의 모델보다 더 안정적이거나 정확한 결과를 얻으려는 방법이다.
 
@@ -123,7 +123,7 @@ y_pred = model.predict(X_test)
 
 <a name="notion-heading-40ad9e129df78066ac8ffba71ccf636d"></a>
 
-### 📃 b. Boosting (부스팅)
+### b. Boosting (부스팅)
 
 <strong>부스팅(Boosting)</strong> 은 여러 약한 학습기(Weak Learner)를 순차적으로 학습하여, 이전 단계의 모델이 잘 처리하지 못한 부분을 보완하는 앙상블 기법이다.
 
@@ -180,7 +180,7 @@ y_pred = model.predict(X_test)
 
 <a name="notion-heading-40ad9e129df780d7b9bec7d13bc33715"></a>
 
-### 📃 c. Project (프로젝트)
+### c. Project (프로젝트)
 
 여러 앙상블 모델을 학습하고 성능을 비교하는 프로젝트이다.
 
@@ -236,7 +236,7 @@ for name, model in models.items():
 
 <a name="notion-heading-40ad9e129df7809093bdd72933c0879a"></a>
 
-## ✅ 핵심 요약
+## 핵심 요약
 
 - <strong>Ensemble</strong>: 여러 모델의 예측을 결합하는 방법이다.
 - <strong>Voting</strong>: 여러 모델의 예측을 투표나 확률 결합으로 종합한다.

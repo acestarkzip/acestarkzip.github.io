@@ -39,8 +39,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -64,12 +64,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -292,13 +294,6 @@ robot.move()
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script"); script.src = src; script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => { console.error("SSS Robotics assistant script failed to load:", src); }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -306,13 +301,6 @@ robot.move()
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => { scheduleIdle(() => {
-      addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-        addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-      });
-    }, 1800); }, 3800);
   });
 })();
 </script>

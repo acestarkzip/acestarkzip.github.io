@@ -39,8 +39,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -64,12 +64,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -111,7 +113,7 @@
 </li>
 </ul>
 <h2 id="notion-heading-41cd9e129df780f18c9cf19d205df2b3" style="scroll-margin-top:112px">C++ 심화 핵심 정리 (문자열·함수·포인터·객체지향·정렬)</h2>
-<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>한 줄 요약:</strong> <code>char</code>·<code>string</code> 문자열 처리와 함수·포인터를 통한 메모리 제어부터 <code>struct</code>·<code>class</code> 기반의 객체지향(상속·다형성·캡슐화) 및 사용자 정의 <code>sort</code> 정렬까지 다룬 C++ 심화 핵심 노트</p></blockquote>
+<blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>학습 범위:</strong> 문자열 처리, 함수 호출과 매개변수 전달, 포인터를 이용한 메모리 접근, 구조체·클래스 기반 데이터 모델링, 정렬 알고리즘의 활용을 중심으로 C++의 핵심 문법과 구현 패턴을 정리합니다.</p></blockquote>
 
 <h3 id="notion-heading-41cd9e129df7801ca2e1c995213f419f" style="scroll-margin-top:112px">1. 문자와 문자열 (<code>char</code>, <code>string</code>)</h3>
 <ul>
@@ -299,17 +301,6 @@ void swap(int *a, int *b){
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -317,15 +308,6 @@ void swap(int *a, int *b){
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-        });
-      }, 1800);
-    }, 3800);
   });
 })();
 </script>

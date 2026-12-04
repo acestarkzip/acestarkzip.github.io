@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df7802186fee388faa78a68 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Machine Learning #03 | 나이브 베이즈(Naive Bayes)와 의사결정나무
 
@@ -9,29 +9,29 @@
 
 ---
 
-- [📚 3주차 Python Machine Learning](#notion-heading-40ad9e129df7807fbcd5e58387b8c27c)
-    - [📕 C. Naive Bayes, Decision Tree (2026.10.28 Wed)](#notion-heading-40ad9e129df780fe8633c0bd9113418e)
-        - [📃 a. Naïve Bayes (나이브 베이즈)](#notion-heading-40ad9e129df78089a585d9a2f0db2991)
-        - [📃 b. Decision Tree (결정 트리)](#notion-heading-40ad9e129df780f3853ec698e1bb2545)
-        - [📃 c. Hyperparameter Tuning (GridSearchCV, RandomizedSearchCV)](#notion-heading-40ad9e129df780a19eb3dfaf938eca37)
+- [3주차 Python Machine Learning](#notion-heading-40ad9e129df7807fbcd5e58387b8c27c)
+    - [C. Naive Bayes, Decision Tree (2026.10.28 Wed)](#notion-heading-40ad9e129df780fe8633c0bd9113418e)
+        - [a. Naïve Bayes (나이브 베이즈)](#notion-heading-40ad9e129df78089a585d9a2f0db2991)
+        - [b. Decision Tree (결정 트리)](#notion-heading-40ad9e129df780f3853ec698e1bb2545)
+        - [c. Hyperparameter Tuning (GridSearchCV, RandomizedSearchCV)](#notion-heading-40ad9e129df780a19eb3dfaf938eca37)
             - [1. GridSearchCV](#notion-heading-40ad9e129df780429c36ff38add9a51c)
             - [2. RandomizedSearchCV](#notion-heading-40ad9e129df780318907da2bf15f94b5)
-        - [📃 d. Project (프로젝트)](#notion-heading-40ad9e129df78051b5cfd9bf2ed79807)
-    - [✅ 핵심 요약](#notion-heading-40ad9e129df780179deaf6a3e9836b49)
+        - [d. Project (프로젝트)](#notion-heading-40ad9e129df78051b5cfd9bf2ed79807)
+    - [핵심 요약](#notion-heading-40ad9e129df780179deaf6a3e9836b49)
 
 <a name="notion-heading-40ad9e129df7807fbcd5e58387b8c27c"></a>
 
-# 📚 3주차 Python Machine Learning
+# 3주차 Python Machine Learning
 
 <strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
 
 <a name="notion-heading-40ad9e129df780fe8633c0bd9113418e"></a>
 
-## 📕 C. Naive Bayes, Decision Tree (2026.10.28 Wed)
+## C. Naive Bayes, Decision Tree (2026.10.28 Wed)
 
 <a name="notion-heading-40ad9e129df78089a585d9a2f0db2991"></a>
 
-### 📃 a. Naïve Bayes (나이브 베이즈)
+### a. Naïve Bayes (나이브 베이즈)
 
 <strong>나이브 베이즈(Naive Bayes)</strong> 는 베이즈 정리를 기반으로 데이터를 특정 클래스에 속할 확률을 계산하여 분류하는 알고리즘이다.
 
@@ -82,7 +82,7 @@ y_pred = model.predict(X_test)
 
 <a name="notion-heading-40ad9e129df780f3853ec698e1bb2545"></a>
 
-### 📃 b. Decision Tree (결정 트리)
+### b. Decision Tree (결정 트리)
 
 <strong>결정 트리(Decision Tree)</strong> 는 데이터를 여러 조건으로 나누면서 최종 클래스를 예측하는 알고리즘이다.
 
@@ -145,7 +145,7 @@ y_pred = model.predict(X_test)
 
 <a name="notion-heading-40ad9e129df780a19eb3dfaf938eca37"></a>
 
-### 📃 c. Hyperparameter Tuning (GridSearchCV, RandomizedSearchCV)
+### c. Hyperparameter Tuning (GridSearchCV, RandomizedSearchCV)
 
 <strong>하이퍼파라미터(Hyperparameter)</strong> 는 모델이 학습을 시작하기 전에 사용자가 설정하는 값이다.
 
@@ -248,7 +248,7 @@ print("최고 CV 점수:", random_search.best_score_)
 
 <a name="notion-heading-40ad9e129df78051b5cfd9bf2ed79807"></a>
 
-### 📃 d. Project (프로젝트)
+### d. Project (프로젝트)
 
 나이브 베이즈와 결정 트리를 사용해 분류 모델을 만들고, 하이퍼파라미터 튜닝으로 성능을 비교한다.
 
@@ -298,7 +298,7 @@ print(classification_report(y_test, tree_pred))
 
 <a name="notion-heading-40ad9e129df780179deaf6a3e9836b49"></a>
 
-## ✅ 핵심 요약
+## 핵심 요약
 
 - <strong>Naive Bayes</strong>: 베이즈 정리와 조건부 독립 가정을 이용해 확률 기반으로 분류한다.
 - <strong>Decision Tree</strong>: 조건에 따라 데이터를 분할해 예측하며, 해석하기 쉽지만 과적합에 주의해야 한다.

@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 419d9e129df780b9ba8dfb888755bacf -->
-<!-- notion-last-edited-time: 2026-11-29T12:25:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:47:00.000Z -->
 
 # NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준
 
@@ -23,37 +23,37 @@
 
 <a name="notion-heading-419d9e129df780639c94ed4daf7b1573"></a>
 
-# 📚 목차 (Today's Topics)
+# 목차 (Today's Topics)
 
-- [📚 목차 (Today's Topics)](#notion-heading-419d9e129df780639c94ed4daf7b1573)
+- [목차 (Today's Topics)](#notion-heading-419d9e129df780639c94ed4daf7b1573)
 - [📖 오늘의 진행 내용﻿ (Today's Topics)﻿](#notion-heading-419d9e129df780e3b26ada7a3c1357d0)
-    - [📕 1. NVIDIA OpenUSD란 무엇인가?](#notion-heading-419d9e129df7807db1bacce3d8f32425)
-        - [📄 1-1. OpenUSD의 개념](#notion-heading-419d9e129df780c589bbd9a6de335386)
-            - [✏️ 1-1-1. OpenUSD는 어디에서 시작되었을까?](#notion-heading-419d9e129df7801b99a3ec16bf52c48c)
-    - [📕 2. OpenUSD는 어떻게 구성되어 있을까?](#notion-heading-419d9e129df7809e9f78f0826bc55b43)
-        - [📄 2-1. Stage : 전체 가상환경](#notion-heading-419d9e129df780ed889ffb4fa08448b7)
-        - [📄 2-2. Prim : 개별 객체](#notion-heading-419d9e129df7802fa27ddcb7e0c83b59)
-        - [📄 2-3. Layer : 데이터 관리](#notion-heading-419d9e129df7808bb627e13c134cf320)
-        - [📄 2-4. Composition : 데이터 조합](#notion-heading-419d9e129df7801aa7ecebf9c3441952)
-            - [✏️ 2-4-1. 간단한 예시](#notion-heading-419d9e129df780fdbe6df370dd663dad)
-    - [📕 3. USD 파일의 종류](#notion-heading-419d9e129df780ea8a86d6f0c8499f2c)
-        - [📄 3-1. USD (.usd)](#notion-heading-419d9e129df780f99bd2f386a35811e0)
-        - [📄 3-2. USDA (.usda)](#notion-heading-419d9e129df78041b7bfccc68c6ed84c)
-        - [📄 3-3. USDC (.usdc)](#notion-heading-419d9e129df7804d82ceccf2e73f33da)
-        - [📄 3-4. USDZ (.usdz)](#notion-heading-419d9e129df780e982f8d18aea9b9ef8)
-            - [✏️ 3-4-1. 간단하게 비교하기](#notion-heading-419d9e129df780dca628f9210cbddf0c)
-    - [📕 4. OpenUSD는 어디에 활용될까?](#notion-heading-419d9e129df78066b4bdde750487369c)
-        - [📄 4-1. 영화 및 애니메이션](#notion-heading-419d9e129df780bfb63be939b6b21571)
-        - [📄 4-2. 자동차 및 제조업](#notion-heading-419d9e129df78029bf19f159e4f0fd19)
-        - [📄 4-3. 디지털 트윈](#notion-heading-419d9e129df780bbb0c9da24452fd8a6)
-        - [📄 4-4. 로봇 시뮬레이션](#notion-heading-419d9e129df780b3b65ecc1fa29957d9)
-    - [📕 5. NVIDIA와 로봇 시뮬레이션](#notion-heading-419d9e129df780e185b0f761b76b6000)
-        - [📄 5-1. NVIDIA Omniverse](#notion-heading-419d9e129df780efac7beb3b025ada75)
-        - [📄 5-2. NVIDIA Isaac Sim](#notion-heading-419d9e129df780c3aee2cbf0f1daa805)
-            - [✏️ 5-2-1. OpenUSD와 Isaac Sim의 관계](#notion-heading-419d9e129df7806dac50c836aa095561)
-- [📜 회고 및 다음 과제 (Retrospective & Next Steps)](#notion-heading-419d9e129df78010bd0fd147911296e0)
-- [👥 참고 문헌 (References)](#notion-heading-419d9e129df780e1abddc77f7dc5b29b)
-- [📨 문의하기 (Contact us)](#notion-heading-419d9e129df780a8b534dd8538e256ec)
+    - [1. NVIDIA OpenUSD란 무엇인가?](#notion-heading-419d9e129df7807db1bacce3d8f32425)
+        - [1-1. OpenUSD의 개념](#notion-heading-419d9e129df780c589bbd9a6de335386)
+            - [1-1-1. OpenUSD는 어디에서 시작되었을까?](#notion-heading-419d9e129df7801b99a3ec16bf52c48c)
+    - [2. OpenUSD는 어떻게 구성되어 있을까?](#notion-heading-419d9e129df7809e9f78f0826bc55b43)
+        - [2-1. Stage : 전체 가상환경](#notion-heading-419d9e129df780ed889ffb4fa08448b7)
+        - [2-2. Prim : 개별 객체](#notion-heading-419d9e129df7802fa27ddcb7e0c83b59)
+        - [2-3. Layer : 데이터 관리](#notion-heading-419d9e129df7808bb627e13c134cf320)
+        - [2-4. Composition : 데이터 조합](#notion-heading-419d9e129df7801aa7ecebf9c3441952)
+            - [2-4-1. 간단한 예시](#notion-heading-419d9e129df780fdbe6df370dd663dad)
+    - [3. USD 파일의 종류](#notion-heading-419d9e129df780ea8a86d6f0c8499f2c)
+        - [3-1. USD (.usd)](#notion-heading-419d9e129df780f99bd2f386a35811e0)
+        - [3-2. USDA (.usda)](#notion-heading-419d9e129df78041b7bfccc68c6ed84c)
+        - [3-3. USDC (.usdc)](#notion-heading-419d9e129df7804d82ceccf2e73f33da)
+        - [3-4. USDZ (.usdz)](#notion-heading-419d9e129df780e982f8d18aea9b9ef8)
+            - [3-4-1. 간단하게 비교하기](#notion-heading-419d9e129df780dca628f9210cbddf0c)
+    - [4. OpenUSD는 어디에 활용될까?](#notion-heading-419d9e129df78066b4bdde750487369c)
+        - [4-1. 영화 및 애니메이션](#notion-heading-419d9e129df780bfb63be939b6b21571)
+        - [4-2. 자동차 및 제조업](#notion-heading-419d9e129df78029bf19f159e4f0fd19)
+        - [4-3. 디지털 트윈](#notion-heading-419d9e129df780bbb0c9da24452fd8a6)
+        - [4-4. 로봇 시뮬레이션](#notion-heading-419d9e129df780b3b65ecc1fa29957d9)
+    - [5. NVIDIA와 로봇 시뮬레이션](#notion-heading-419d9e129df780e185b0f761b76b6000)
+        - [5-1. NVIDIA Omniverse](#notion-heading-419d9e129df780efac7beb3b025ada75)
+        - [5-2. NVIDIA Isaac Sim](#notion-heading-419d9e129df780c3aee2cbf0f1daa805)
+            - [5-2-1. OpenUSD와 Isaac Sim의 관계](#notion-heading-419d9e129df7806dac50c836aa095561)
+- [학습 정리 및 후속 과제 (Retrospective & Next Steps)](#notion-heading-419d9e129df78010bd0fd147911296e0)
+- [참고 자료](#notion-heading-419d9e129df780e1abddc77f7dc5b29b)
+- [관련 채널](#notion-heading-419d9e129df780a8b534dd8538e256ec)
 
 ---
 
@@ -63,15 +63,15 @@
 
 <a name="notion-heading-419d9e129df7807db1bacce3d8f32425"></a>
 
-## 📕 1. NVIDIA OpenUSD란 무엇인가?
+## 1. NVIDIA OpenUSD란 무엇인가?
 
 <a name="notion-heading-419d9e129df780c589bbd9a6de335386"></a>
 
-### 📄 1-1. OpenUSD의 개념
+### 1-1. OpenUSD의 개념
 
 OpenUSD(Universal Scene Description)는 다양한 3D 데이터를 하나의 구조로 관리하고 연결할 수 있도록 만든 기술입니다.
 
-쉽게 말하면, 서로 다른 프로그램에서 만든 3D 모델과 가상환경을 하나로 연결해 주는 공통 언어라고 생각하면 됩니다.
+즉, 서로 다른 프로그램에서 만든 3D 모델과 가상환경을 하나로 연결해 주는 공통 언어라고 생각하면 됩니다.
 
 예를 들어 로봇을 개발한다고 가정해 보겠습니다.
 
@@ -79,7 +79,7 @@ OpenUSD(Universal Scene Description)는 다양한 3D 데이터를 하나의 구�
 
 <a name="notion-heading-419d9e129df7801b99a3ec16bf52c48c"></a>
 
-#### ✏️ 1-1-1. OpenUSD는 어디에서 시작되었을까?
+#### 1-1-1. OpenUSD는 어디에서 시작되었을까?
 
 OpenUSD는 원래 영화와 애니메이션 제작사인 Pixar에서 개발했습니다.
 
@@ -89,15 +89,15 @@ OpenUSD는 원래 영화와 애니메이션 제작사인 Pixar에서 개발했�
 
 <a name="notion-heading-419d9e129df7809e9f78f0826bc55b43"></a>
 
-## 📕 2. OpenUSD는 어떻게 구성되어 있을까?
+## 2. OpenUSD는 어떻게 구성되어 있을까?
 
 OpenUSD는 여러 3D 객체와 데이터를 조합하여 하나의 가상환경을 만듭니다.
 
-대표적인 개념 네 가지를 알아보겠습니다.
+대표적인 개념 네 가지를 살펴봅니다.
 
 <a name="notion-heading-419d9e129df780ed889ffb4fa08448b7"></a>
 
-### 📄 2-1. Stage : 전체 가상환경
+### 2-1. Stage : 전체 가상환경
 
 Stage는 3D 장면 전체를 의미합니다.
 
@@ -107,7 +107,7 @@ Stage는 3D 장면 전체를 의미합니다.
 
 <a name="notion-heading-419d9e129df7802fa27ddcb7e0c83b59"></a>
 
-### 📄 2-2. Prim : 개별 객체
+### 2-2. Prim : 개별 객체
 
 Prim은 Stage 안에 들어가는 개별 구성 요소입니다.
 
@@ -117,7 +117,7 @@ Prim은 Stage 안에 들어가는 개별 구성 요소입니다.
 
 <a name="notion-heading-419d9e129df7808bb627e13c134cf320"></a>
 
-### 📄 2-3. Layer : 데이터 관리
+### 2-3. Layer : 데이터 관리
 
 Layer는 3D 장면의 데이터를 나누어 관리하는 단위입니다.
 
@@ -127,7 +127,7 @@ Layer는 3D 장면의 데이터를 나누어 관리하는 단위입니다.
 
 <a name="notion-heading-419d9e129df7801aa7ecebf9c3441952"></a>
 
-### 📄 2-4. Composition : 데이터 조합
+### 2-4. Composition : 데이터 조합
 
 Composition은 여러 데이터를 조합하여 하나의 완성된 장면을 만드는 방식입니다.
 
@@ -135,7 +135,7 @@ Composition은 여러 데이터를 조합하여 하나의 완성된 장면을 �
 
 <a name="notion-heading-419d9e129df780fdbe6df370dd663dad"></a>
 
-#### ✏️ 2-4-1. 간단한 예시
+#### 2-4-1. 간단한 예시
 
 로봇 시뮬레이션을 만든다고 가정해 보겠습니다.
 
@@ -148,7 +148,7 @@ Composition은 여러 데이터를 조합하여 하나의 완성된 장면을 �
 
 <a name="notion-heading-419d9e129df780ea8a86d6f0c8499f2c"></a>
 
-## 📕 3. USD 파일의 종류
+## 3. USD 파일의 종류
 
 OpenUSD를 공부하다 보면 다양한 파일 확장자를 만나게 됩니다.
 
@@ -156,7 +156,7 @@ OpenUSD를 공부하다 보면 다양한 파일 확장자를 만나게 됩니다
 
 <a name="notion-heading-419d9e129df780f99bd2f386a35811e0"></a>
 
-### 📄 3-1. USD (.usd)
+### 3-1. USD (.usd)
 
 USD 데이터를 저장하는 일반적인 파일 확장자입니다.
 
@@ -164,7 +164,7 @@ USD 데이터를 저장하는 일반적인 파일 확장자입니다.
 
 <a name="notion-heading-419d9e129df78041b7bfccc68c6ed84c"></a>
 
-### 📄 3-2. USDA (.usda)
+### 3-2. USDA (.usda)
 
 텍스트 기반 파일입니다.
 
@@ -172,7 +172,7 @@ USD 데이터를 저장하는 일반적인 파일 확장자입니다.
 
 <a name="notion-heading-419d9e129df7804d82ceccf2e73f33da"></a>
 
-### 📄 3-3. USDC (.usdc)
+### 3-3. USDC (.usdc)
 
 바이너리 기반 파일입니다.
 
@@ -180,7 +180,7 @@ USD 데이터를 저장하는 일반적인 파일 확장자입니다.
 
 <a name="notion-heading-419d9e129df780e982f8d18aea9b9ef8"></a>
 
-### 📄 3-4. USDZ (.usdz)
+### 3-4. USDZ (.usdz)
 
 여러 USD 관련 데이터와 리소스를 하나로 묶은 패키지 형식입니다.
 
@@ -188,7 +188,7 @@ USD 데이터를 저장하는 일반적인 파일 확장자입니다.
 
 <a name="notion-heading-419d9e129df780dca628f9210cbddf0c"></a>
 
-#### ✏️ 3-4-1. 간단하게 비교하기
+#### 3-4-1. 간단하게 비교하기
 
 | 파일 형식 | 특징 |
 | --- | --- |
@@ -199,37 +199,37 @@ USD 데이터를 저장하는 일반적인 파일 확장자입니다.
 
 <a name="notion-heading-419d9e129df78066b4bdde750487369c"></a>
 
-## 📕 4. OpenUSD는 어디에 활용될까?
+## 4. OpenUSD는 어디에 활용될까?
 
 OpenUSD는 다양한 3D 데이터를 통합하고 관리할 수 있기 때문에 여러 산업에서 활용됩니다.
 
 <a name="notion-heading-419d9e129df780bfb63be939b6b21571"></a>
 
-### 📄 4-1. 영화 및 애니메이션
+### 4-1. 영화 및 애니메이션
 
 여러 작업자가 하나의 복잡한 3D 장면을 함께 제작하고 관리할 수 있습니다.
 
 <a name="notion-heading-419d9e129df78029bf19f159e4f0fd19"></a>
 
-### 📄 4-2. 자동차 및 제조업
+### 4-2. 자동차 및 제조업
 
 자동차나 공장의 3D 모델을 구성하고 실제 환경과 유사한 가상공간을 만드는 데 활용할 수 있습니다.
 
 <a name="notion-heading-419d9e129df780bbb0c9da24452fd8a6"></a>
 
-### 📄 4-3. 디지털 트윈
+### 4-3. 디지털 트윈
 
 실제 공장이나 시설을 가상공간에 구현하여 설비 배치, 운영 상황, 작업 환경 등을 확인할 수 있습니다.
 
 <a name="notion-heading-419d9e129df780b3b65ecc1fa29957d9"></a>
 
-### 📄 4-4. 로봇 시뮬레이션
+### 4-4. 로봇 시뮬레이션
 
 로봇과 주변 환경을 가상공간에 구성하고, 실제 로봇을 제작하기 전에 다양한 상황을 테스트할 수 있습니다.
 
 <a name="notion-heading-419d9e129df780e185b0f761b76b6000"></a>
 
-## 📕 5. NVIDIA와 로봇 시뮬레이션
+## 5. NVIDIA와 로봇 시뮬레이션
 
 NVIDIA는 OpenUSD를 기반으로 다양한 3D 및 시뮬레이션 기술을 개발하고 있습니다.
 
@@ -237,7 +237,7 @@ NVIDIA는 OpenUSD를 기반으로 다양한 3D 및 시뮬레이션 기술을 개
 
 <a name="notion-heading-419d9e129df780efac7beb3b025ada75"></a>
 
-### 📄 5-1. NVIDIA Omniverse
+### 5-1. NVIDIA Omniverse
 
 Omniverse는 OpenUSD를 기반으로 다양한 3D 애플리케이션과 가상환경을 연결하는 플랫폼입니다.
 
@@ -245,7 +245,7 @@ Omniverse는 OpenUSD를 기반으로 다양한 3D 애플리케이션과 가상�
 
 <a name="notion-heading-419d9e129df780c3aee2cbf0f1daa805"></a>
 
-### 📄 5-2. NVIDIA Isaac Sim
+### 5-2. NVIDIA Isaac Sim
 
 Isaac Sim은 로봇을 가상환경에서 테스트하고 개발할 수 있는 시뮬레이션 플랫폼입니다.
 
@@ -258,7 +258,7 @@ Isaac Sim은 로봇을 가상환경에서 테스트하고 개발할 수 있는 �
 
 <a name="notion-heading-419d9e129df7806dac50c836aa095561"></a>
 
-#### ✏️ 5-2-1. OpenUSD와 Isaac Sim의 관계
+#### 5-2-1. OpenUSD와 Isaac Sim의 관계
 
 OpenUSD는 로봇과 주변 환경을 구성하는 데이터를 관리하는 기반 기술입니다.
 
@@ -274,7 +274,7 @@ Isaac Sim은 이러한 데이터를 활용하여 로봇이 가상환경에서 �
 
 <a name="notion-heading-419d9e129df78010bd0fd147911296e0"></a>
 
-# 📜 회고 및 다음 과제 (Retrospective & Next Steps)
+# 학습 정리 및 후속 과제 (Retrospective & Next Steps)
 
 ---
 
@@ -299,7 +299,7 @@ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가?
 
 <a name="notion-heading-419d9e129df780e1abddc77f7dc5b29b"></a>
 
-# 👥 참고 문헌 (References)
+# 참고 자료
 
 ---
 
@@ -320,11 +320,11 @@ NVIDIA USD, USDA, USDC, USDZ의 차이점은 무엇인가?
 
 <a name="notion-heading-419d9e129df780a8b534dd8538e256ec"></a>
 
-# 📨 문의하기 (Contact us)
+# 관련 채널
 
 ---
 
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%EA%B0%9C%EC%9A%94_%EB%AC%BC%EB%A6%AC_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98%EA%B3%BC_3D_%EB%8D%B0%EC%9D%B4%ED%84%B0_%ED%91%9C%EC%A4%80_assets/02_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png"><img src="./2026-11-15_NVIDIA_OpenUSD_%EA%B0%9C%EC%9A%94_%EB%AC%BC%EB%A6%AC_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98%EA%B3%BC_3D_%EB%8D%B0%EC%9D%B4%ED%84%B0_%ED%91%9C%EC%A4%80_assets/02_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png" alt="📨 문의하기 (Contact us)" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:.75rem 0;"><a href="https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%EA%B0%9C%EC%9A%94_%EB%AC%BC%EB%A6%AC_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98%EA%B3%BC_3D_%EB%8D%B0%EC%9D%B4%ED%84%B0_%ED%91%9C%EC%A4%80_assets/02_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png"><img src="./2026-11-15_NVIDIA_OpenUSD_%EA%B0%9C%EC%9A%94_%EB%AC%BC%EB%A6%AC_%EC%8B%9C%EB%AE%AC%EB%A0%88%EC%9D%B4%EC%85%98%EA%B3%BC_3D_%EB%8D%B0%EC%9D%B4%ED%84%B0_%ED%91%9C%EC%A4%80_assets/02_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png" alt="관련 채널" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px;"></a></p>
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><ul style="list-style-position:outside;margin:.5rem 0 .75rem;padding-left:1.5rem;"><li style="margin:.30rem 0;line-height:1.5;">Youtube : <a href="https://www.youtube.com/@sssrobotics">https://www.youtube.com/@sssrobotics</a></li><li style="margin:.30rem 0;line-height:1.5;">Blog : <a href="https://www.sssrobotics.com/">https://www.sssrobotics.com</a></li></ul>
 </blockquote>

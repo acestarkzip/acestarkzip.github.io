@@ -1,56 +1,92 @@
 <?xml version='1.0' encoding='utf-8'?>
-<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
   <channel>
     <title>S급 로봇 연구소 기술 아카이브</title>
     <link>https://www.sssrobotics.com/archive/</link>
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 09:44:27 GMT</lastBuildDate>
     <item>
-      <title>Isaac Sim #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합</title>
+      <title>DLI 2 #09 | Kit App Streaming</title>
+      <link>https://www.sssrobotics.com/archive/dli-2-09-kit-app-streaming-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-09-kit-app-streaming-guide/</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Omniverse Kit · USD Viewer · WebRTC · React · Docker · Kubernetes</description>
+      <category>가이드</category>
+      <category>DLI</category>
+    </item>
+    <item>
+      <title>DLI 2 #08 | HIL 기반 로봇 인식 시스템 검증 및 합성 데이터 생성</title>
+      <link>https://www.sssrobotics.com/archive/dli-2-08-hil-validation-data-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-08-hil-validation-data-guide/</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Hardware-in-the-Loop · Synthetic Data Generation · NVIDIA Replicator · YOLO · Sim-to-Real</description>
+      <category>가이드</category>
+      <category>DLI</category>
+    </item>
+    <item>
+      <title>DLI 2 #07 | SIL 기반 Isaac ROS 영상 분할 시스템 구축</title>
+      <link>https://www.sssrobotics.com/archive/dli-2-07-sil-isaac-ros-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-07-sil-isaac-ros-guide/</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Software-in-the-Loop · Isaac ROS · Semantic Segmentation · TensorRT</description>
+      <category>가이드</category>
+      <category>DLI</category>
+    </item>
+    <item>
+      <title>DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동</title>
+      <link>https://www.sssrobotics.com/archive/dli-2-06-sil-hil-ros2-guide/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-06-sil-hil-ros2-guide/</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <description>SIL · HIL · ROS 2 · OmniGraph · Nova Carter</description>
+      <category>가이드</category>
+      <category>DLI</category>
+    </item>
+    <item>
+      <title>DLI 1 #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합</title>
       <link>https://www.sssrobotics.com/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/</guid>
       <pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
       <description>URDF와 OpenUSD 기반 로봇 에셋 구조를 설계하고, Mesh Merge 최적화부터 UR10e·그리퍼 통합 및 IK 구성까지 다룹니다</description>
       <category>가이드</category>
-      <category>Isaac Sim</category>
+      <category>DLI</category>
     </item>
     <item>
-      <title>Isaac Sim #04 | URDF 기반 모바일 로봇(Carter) 임포트와 시뮬레이션</title>
+      <title>DLI 1 #04 | URDF 기반 모바일 로봇(Carter) 임포트와 시뮬레이션</title>
       <link>https://www.sssrobotics.com/archive/isaac-sim-04-urdf-carter-simulation-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-04-urdf-carter-simulation-guide/</guid>
       <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
       <description>URDF Importer로 Carter 로봇을 Isaac Sim에 임포트하고, 물리·관절·주행 제어와 카메라·LiDAR 센서를 설정합니다</description>
       <category>가이드</category>
-      <category>Isaac Sim</category>
+      <category>DLI</category>
     </item>
     <item>
-      <title>Isaac Sim #03 | 카메라·LiDAR 센서 구성과 ROS 2 실시간 연동</title>
+      <title>DLI 1 #03 | 카메라·LiDAR 센서 구성과 ROS 2 실시간 연동</title>
       <link>https://www.sssrobotics.com/archive/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/</guid>
       <pubDate>Wed, 25 Nov 2026 00:00:00 GMT</pubDate>
       <description>로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 실시간 센서 데이터를 검증합니다</description>
       <category>가이드</category>
-      <category>Isaac Sim</category>
+      <category>DLI</category>
     </item>
     <item>
-      <title>Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인</title>
+      <title>DLI 1 #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인</title>
       <link>https://www.sssrobotics.com/archive/isaac-sim-02-4-model-control-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-02-4-model-control-guide/</guid>
       <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
       <description>NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다</description>
       <category>가이드</category>
-      <category>Isaac Sim</category>
+      <category>DLI</category>
     </item>
     <item>
-      <title>Isaac Sim #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축</title>
+      <title>DLI 1 #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축</title>
       <link>https://www.sssrobotics.com/archive/isaac-sim-01-architecture-simulation-environment-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/isaac-sim-01-architecture-simulation-environment-guide/</guid>
       <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
       <description>자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 분석하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다</description>
       <category>가이드</category>
-      <category>Isaac Sim</category>
+      <category>DLI</category>
     </item>
     <item>
       <title>OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조</title>
@@ -142,7 +178,7 @@
       <category>OpenUSD</category>
     </item>
     <item>
-      <title>[DevLog] SSS Robotics 기술 아카이브 UI 및 미디어 연동 개선</title>
+      <title>[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선</title>
       <link>https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</guid>
       <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>

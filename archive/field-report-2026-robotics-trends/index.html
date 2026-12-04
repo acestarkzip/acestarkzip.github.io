@@ -39,8 +39,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261204-bilingual-parity-v6" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-bilingual-parity-v6">
+<link rel="preload" href="/css/style.css?v=20261202-performance-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261202-performance-v1">
   
   
   
@@ -64,12 +64,14 @@
         </span>
       </a>
       <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
-      <nav class="primary-nav" aria-label="주 메뉴">
-        <a href="/#about">ABOUT</a>
-        <a class="active" href="/#blog">BLOG <span class="nav-dot"></span></a>
-        <a href="/#contact">CONTACT</a>
-        <a class="language-switch" id="article-language-switch" href="/en/" lang="en" hidden>EN</a>
-      </nav>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">ABOUT</a>
+    <a href="/#domains">DOMAINS</a>
+    <a href="/#projects">PROJECTS</a>
+    <a href="/#blog" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">CONTACT</a>
+    <a class="language-switch" href="/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
     </div>
   </header>
 
@@ -440,7 +442,7 @@
 <p>2026 로보월드를 통해 가장 크게 느낀 점은 로봇 산업의 경쟁력이 단순히 로봇 하드웨어를 얼마나 잘 만드는가에서 끝나지 않는다는 것이다.</p>
 <p>하드웨어, AI 모델, 시뮬레이션, 데이터 수집, 학습 및 실제 환경에서의 검증이 하나의 파이프라인으로 연결되고 있다.</p>
 <p>특히 피지컬 AI 시대에는 로봇이 현실 세계를 이해하고 스스로 작업을 수행할 수 있도록 만드는 기술이 더욱 중요해질 것이라고 생각한다.</p>
-<p>이번 전시회는 앞으로 공부할 NVIDIA Isaac Sim, Isaac Lab, OpenUSD와 피지컬 AI 기술들이 실제 산업 현장에서 어떻게 활용될 수 있는지 확인할 수 있었던 좋은 기회였다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/ai-robotics-core-linux-python-ml/"><span class="related-post-date">2026-10-31</span><span class="related-post-title">AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML</span><span class="related-post-summary">AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/robotics-ai-cpp-practical-application/"><span class="related-post-date">2026-11-19</span><span class="related-post-title">로보틱스·AI 개발에서 C++의 역할과 실무 활용</span><span class="related-post-summary">실시간 제어와 고성능 연산이 요구되는 로보틱스·Physical AI 분야에서 C++이 핵심 언어로 쓰이는 이유를 분석합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/isaac-sim-01-architecture-simulation-environment-guide/"><span class="related-post-date">2026-11-23</span><span class="related-post-title">Isaac Sim #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축</span><span class="related-post-summary">자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 분석하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<p>이번 전시회는 앞으로 공부할 NVIDIA Isaac Sim, Isaac Lab, OpenUSD와 피지컬 AI 기술들이 실제 산업 현장에서 어떻게 활용될 수 있는지 확인할 수 있었던 좋은 기회였다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/ai-robotics-core-linux-python-ml/"><span class="related-post-date">2026-10-31</span><span class="related-post-title">AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML</span><span class="related-post-summary">AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/robotics-ai-cpp-practical-application/"><span class="related-post-date">2026-11-19</span><span class="related-post-title">로보틱스·AI 개발에서 C++의 역할과 실무 활용</span><span class="related-post-summary">실시간 제어와 고성능 연산이 요구되는 로보틱스·Physical AI 분야에서 C++이 핵심 언어로 쓰이는 이유를 분석합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/isaac-sim-01-architecture-simulation-environment-guide/"><span class="related-post-date">2026-11-23</span><span class="related-post-title">DLI 1 #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축</span><span class="related-post-summary">자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 분석하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급 로봇 연구소 / BLOG</span>
@@ -500,15 +502,6 @@
     document.head.appendChild(link);
   };
 
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => { console.error("SSS Robotics assistant script failed to load:", src); }, { once: true });
-    document.body.appendChild(script);
-  };
-
   scheduleAfterPaint(() => {
     window.setTimeout(() => {
       scheduleIdle(() => {
@@ -516,15 +509,6 @@
         addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
       }, 1400);
     }, 900);
-
-    // Load the shared bilingual assistant after the initial page paint.
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
-        });
-      }, 1800);
-    }, 3800);
   });
 })();
 </script>

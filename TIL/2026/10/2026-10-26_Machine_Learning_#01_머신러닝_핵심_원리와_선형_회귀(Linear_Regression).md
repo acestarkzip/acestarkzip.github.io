@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df78005bbc6e2ed35c1246d -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Machine Learning #01 | 머신러닝 핵심 원리와 선형 회귀(Linear Regression)
 
@@ -9,29 +9,29 @@
 
 ---
 
-- [📚 3주차 Python Machine Learning](#notion-heading-40ad9e129df780ed8fe5ffadb4269dd2)
-    - [📕 A. Machine Learning, Linear Regression (2026.10.26 Mon)](#notion-heading-40ad9e129df780ad8532f03150143f9f)
-        - [📃 a. Machine Learning (머신러닝)](#notion-heading-40ad9e129df78094b208e8fe757c805d)
-        - [📃 b. Linear Regression (선형 회귀)](#notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3)
-        - [📃 c. Error Metrics (에러 지표, 평가 지표)](#notion-heading-40ad9e129df780b5839fe72b7406641c)
-        - [📃 d. scikit-learn (사이킷런)](#notion-heading-40ad9e129df780b39056e6eec8437c24)
-        - [📃 e. Multiple Linear Regression (다중 선형 회귀)](#notion-heading-40ad9e129df78081b22bd3248ddcc3b0)
-        - [📃 f. Project (프로젝트)](#notion-heading-40ad9e129df780ebb6ceda3621719bc7)
-    - [✅ 핵심 요약](#notion-heading-40ad9e129df78020b309c4daafb911f1)
+- [3주차 Python Machine Learning](#notion-heading-40ad9e129df780ed8fe5ffadb4269dd2)
+    - [A. Machine Learning, Linear Regression (2026.10.26 Mon)](#notion-heading-40ad9e129df780ad8532f03150143f9f)
+        - [a. Machine Learning (머신러닝)](#notion-heading-40ad9e129df78094b208e8fe757c805d)
+        - [b. Linear Regression (선형 회귀)](#notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3)
+        - [c. Error Metrics (에러 지표, 평가 지표)](#notion-heading-40ad9e129df780b5839fe72b7406641c)
+        - [d. scikit-learn (사이킷런)](#notion-heading-40ad9e129df780b39056e6eec8437c24)
+        - [e. Multiple Linear Regression (다중 선형 회귀)](#notion-heading-40ad9e129df78081b22bd3248ddcc3b0)
+        - [f. Project (프로젝트)](#notion-heading-40ad9e129df780ebb6ceda3621719bc7)
+    - [핵심 요약](#notion-heading-40ad9e129df78020b309c4daafb911f1)
 
 <a name="notion-heading-40ad9e129df780ed8fe5ffadb4269dd2"></a>
 
-# 📚 3주차 Python Machine Learning
+# 3주차 Python Machine Learning
 
 <strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
 
 <a name="notion-heading-40ad9e129df780ad8532f03150143f9f"></a>
 
-## 📕 A. Machine Learning, Linear Regression (2026.10.26 Mon)
+## A. Machine Learning, Linear Regression (2026.10.26 Mon)
 
 <a name="notion-heading-40ad9e129df78094b208e8fe757c805d"></a>
 
-### 📃 a. Machine Learning (머신러닝)
+### a. Machine Learning (머신러닝)
 
 <strong>머신러닝(Machine Learning)</strong> 은 데이터를 학습하여 새로운 데이터의 결과를 예측하는 기술이다.
 
@@ -61,7 +61,7 @@
 
 <a name="notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3"></a>
 
-### 📃 b. Linear Regression (선형 회귀)
+### b. Linear Regression (선형 회귀)
 
 <strong>선형 회귀(Linear Regression)</strong> 는 입력값과 결과값 사이의 선형 관계를 학습하여 연속적인 값을 예측하는 회귀 모델이다.
 
@@ -84,7 +84,7 @@
 
 <a name="notion-heading-40ad9e129df780b5839fe72b7406641c"></a>
 
-### 📃 c. Error Metrics (에러 지표, 평가 지표)
+### c. Error Metrics (에러 지표, 평가 지표)
 
 회귀 모델이 얼마나 정확하게 예측하는지 평가하는 지표이다.
 
@@ -103,7 +103,7 @@
 
 <a name="notion-heading-40ad9e129df780b39056e6eec8437c24"></a>
 
-### 📃 d. scikit-learn (사이킷런)
+### d. scikit-learn (사이킷런)
 
 <strong>scikit-learn</strong> 은 Python에서 머신러닝 모델을 만들고 학습·예측·평가할 때 사용하는 라이브러리이다.
 
@@ -158,7 +158,7 @@ print("R²:", r2_score(y_test, y_pred))
 
 <a name="notion-heading-40ad9e129df78081b22bd3248ddcc3b0"></a>
 
-### 📃 e. Multiple Linear Regression (다중 선형 회귀)
+### e. Multiple Linear Regression (다중 선형 회귀)
 
 <strong>다중 선형 회귀</strong> 는 여러 개의 입력 특성을 사용하여 하나의 연속적인 값을 예측하는 모델이다.
 
@@ -199,7 +199,7 @@ y_pred = model.predict(X)
 
 <a name="notion-heading-40ad9e129df780ebb6ceda3621719bc7"></a>
 
-### 📃 f. Project (프로젝트)
+### f. Project (프로젝트)
 
 머신러닝 프로젝트는 실제 데이터를 이용해 모델을 만들고 성능을 평가하는 과정이다.
 
@@ -227,7 +227,7 @@ y_pred = model.predict(X)
 
 <a name="notion-heading-40ad9e129df78020b309c4daafb911f1"></a>
 
-## ✅ 핵심 요약
+## 핵심 요약
 
 - 머신러닝은 데이터에서 패턴을 학습하여 예측하는 기술이다.
 - 회귀는 연속적인 값을 예측하고, 분류는 범주를 예측한다.

@@ -1,19 +1,103 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-02T17:24:59.221047+00:00",
-  "active_notion_page_count": 46,
-  "matched_markdown_count": 46,
+  "generated_at": "2026-12-04T09:44:12.694061+00:00",
+  "active_notion_page_count": 50,
+  "matched_markdown_count": 50,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 115,
-  "total_count": 46,
+  "scanned_markdown_count": 133,
+  "total_count": 50,
   "posts": [
     {
-      "path": "TIL/2026/11/2026-11-27_Isaac_Sim_#05_OpenUSD_기반_로봇_에셋_최적화와_IK_통합.md",
+      "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
+      "date": "2026-12-02",
+      "number": 49,
+      "created_time": "2026-12-03T08:03:00.000Z",
+      "title": "DLI 2 #09 | Kit App Streaming",
+      "memo": "Omniverse Kit · USD Viewer · WebRTC · React · Docker · Kubernetes",
+      "tags": [
+        {
+          "name": "가이드",
+          "color": "purple"
+        },
+        {
+          "name": "DLI",
+          "color": "green"
+        }
+      ],
+      "notion_page_id": "42bd9e129df780c79883f7a73918d4f3",
+      "notion_url": "https://app.notion.com/p/DLI-2-09-Kit-App-Streaming-42bd9e129df780c79883f7a73918d4f3",
+      "seo_slug": "dli-2-09-kit-app-streaming-guide"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-01_DLI_2_#08_HIL_기반_로봇_인식_시스템_검증_및_합성_데이터_생성.md",
+      "date": "2026-12-01",
+      "number": 48,
+      "created_time": "2026-12-03T05:41:00.000Z",
+      "title": "DLI 2 #08 | HIL 기반 로봇 인식 시스템 검증 및 합성 데이터 생성",
+      "memo": "Hardware-in-the-Loop · Synthetic Data Generation · NVIDIA Replicator · YOLO · Sim-to-Real",
+      "tags": [
+        {
+          "name": "가이드",
+          "color": "purple"
+        },
+        {
+          "name": "DLI",
+          "color": "green"
+        }
+      ],
+      "notion_page_id": "42bd9e129df7809bb2eaf8d592656841",
+      "notion_url": "https://app.notion.com/p/DLI-2-08-HIL-42bd9e129df7809bb2eaf8d592656841",
+      "seo_slug": "dli-2-08-hil-validation-data-guide"
+    },
+    {
+      "path": "TIL/2026/11/2026-11-30_DLI_2_#07_SIL_기반_Isaac_ROS_영상_분할_시스템_구축.md",
+      "date": "2026-11-30",
+      "number": 47,
+      "created_time": "2026-12-03T05:39:00.000Z",
+      "title": "DLI 2 #07 | SIL 기반 Isaac ROS 영상 분할 시스템 구축",
+      "memo": "Software-in-the-Loop · Isaac ROS · Semantic Segmentation · TensorRT",
+      "tags": [
+        {
+          "name": "가이드",
+          "color": "purple"
+        },
+        {
+          "name": "DLI",
+          "color": "green"
+        }
+      ],
+      "notion_page_id": "42bd9e129df780e78f80fcc39f69592f",
+      "notion_url": "https://app.notion.com/p/DLI-2-07-SIL-Isaac-ROS-42bd9e129df780e78f80fcc39f69592f",
+      "seo_slug": "dli-2-07-sil-isaac-ros-guide"
+    },
+    {
+      "path": "TIL/2026/11/2026-11-29_DLI_2_#06_SIL_·_HIL_개념과_ROS_2_기반_로봇_구동.md",
+      "date": "2026-11-29",
+      "number": 46,
+      "created_time": "2026-12-03T08:14:00.000Z",
+      "title": "DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동",
+      "memo": "SIL · HIL · ROS 2 · OmniGraph · Nova Carter",
+      "tags": [
+        {
+          "name": "가이드",
+          "color": "purple"
+        },
+        {
+          "name": "DLI",
+          "color": "green"
+        }
+      ],
+      "notion_page_id": "42bd9e129df781ed8566f465764bfd80",
+      "notion_url": "https://app.notion.com/p/DLI-2-06-SIL-HIL-ROS-2-42bd9e129df781ed8566f465764bfd80",
+      "seo_slug": "dli-2-06-sil-hil-ros2-guide"
+    },
+    {
+      "path": "TIL/2026/11/2026-11-27_DLI_1_#05_OpenUSD_기반_로봇_에셋_최적화와_IK_통합.md",
       "date": "2026-11-27",
       "number": 46,
       "created_time": "2026-11-27T13:08:00.000Z",
-      "title": "Isaac Sim #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합",
+      "title": "DLI 1 #05 | OpenUSD 기반 로봇 에셋 최적화와 IK 통합",
       "memo": "URDF와 OpenUSD 기반 로봇 에셋 구조를 설계하고, Mesh Merge 최적화부터 UR10e·그리퍼 통합 및 IK 구성까지 다룹니다.",
       "tags": [
         {
@@ -21,20 +105,20 @@
           "color": "purple"
         },
         {
-          "name": "Isaac Sim",
+          "name": "DLI",
           "color": "green"
         }
       ],
       "notion_page_id": "425d9e129df780aa8acae3b613c184fa",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-05-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa",
+      "notion_url": "https://app.notion.com/p/DLI-1-05-OpenUSD-IK-425d9e129df780aa8acae3b613c184fa",
       "seo_slug": "isaac-sim-05-openusd-assets-optimization-ik-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-26_Isaac_Sim_#04_URDF_기반_모바일_로봇(Carter)_임포트와_시뮬레이션.md",
+      "path": "TIL/2026/11/2026-11-26_DLI_1_#04_URDF_기반_모바일_로봇(Carter)_임포트와_시뮬레이션.md",
       "date": "2026-11-26",
       "number": 45,
       "created_time": "2026-11-26T01:35:00.000Z",
-      "title": "Isaac Sim #04 | URDF 기반 모바일 로봇(Carter) 임포트와 시뮬레이션",
+      "title": "DLI 1 #04 | URDF 기반 모바일 로봇(Carter) 임포트와 시뮬레이션",
       "memo": "URDF Importer로 Carter 로봇을 Isaac Sim에 임포트하고, 물리·관절·주행 제어와 카메라·LiDAR 센서를 설정합니다.",
       "tags": [
         {
@@ -42,20 +126,20 @@
           "color": "purple"
         },
         {
-          "name": "Isaac Sim",
+          "name": "DLI",
           "color": "green"
         }
       ],
       "notion_page_id": "424d9e129df780df8a5def6ac34ae47f",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-04-URDF-Carter-424d9e129df780df8a5def6ac34ae47f",
+      "notion_url": "https://app.notion.com/p/DLI-1-04-URDF-Carter-424d9e129df780df8a5def6ac34ae47f",
       "seo_slug": "isaac-sim-04-urdf-carter-simulation-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-25_Isaac_Sim_#03_카메라·LiDAR_센서_구성과_ROS_2_실시간_연동.md",
+      "path": "TIL/2026/11/2026-11-25_DLI_1_#03_카메라·LiDAR_센서_구성과_ROS_2_실시간_연동.md",
       "date": "2026-11-25",
       "number": 44,
       "created_time": "2026-11-24T23:38:00.000Z",
-      "title": "Isaac Sim #03 | 카메라·LiDAR 센서 구성과 ROS 2 실시간 연동",
+      "title": "DLI 1 #03 | 카메라·LiDAR 센서 구성과 ROS 2 실시간 연동",
       "memo": "로봇에 카메라와 LiDAR를 장착하고 ROS 2 및 RViz2를 연동하여 실시간 센서 데이터를 검증합니다.",
       "tags": [
         {
@@ -63,20 +147,20 @@
           "color": "purple"
         },
         {
-          "name": "Isaac Sim",
+          "name": "DLI",
           "color": "green"
         }
       ],
       "notion_page_id": "422d9e129df780f584bae0693319b79e",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-03-LiDAR-ROS-2-422d9e129df780f584bae0693319b79e",
+      "notion_url": "https://app.notion.com/p/DLI-1-03-LiDAR-ROS-2-422d9e129df780f584bae0693319b79e",
       "seo_slug": "isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time"
     },
     {
-      "path": "TIL/2026/11/2026-11-24_Isaac_Sim_#02_커스텀_4륜_로봇_모델링과_물리·제어_파이프라인.md",
+      "path": "TIL/2026/11/2026-11-24_DLI_1_#02_커스텀_4륜_로봇_모델링과_물리·제어_파이프라인.md",
       "date": "2026-11-24",
       "number": 43,
       "created_time": "2026-11-24T23:36:00.000Z",
-      "title": "Isaac Sim #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인",
+      "title": "DLI 1 #02 | 커스텀 4륜 로봇 모델링과 물리·제어 파이프라인",
       "memo": "NVIDIA Isaac Sim에서 4륜 로봇을 직접 모델링하고, 물리 엔진과 제어기를 적용해 주행 시뮬레이션을 구현합니다.",
       "tags": [
         {
@@ -84,20 +168,20 @@
           "color": "purple"
         },
         {
-          "name": "Isaac Sim",
+          "name": "DLI",
           "color": "green"
         }
       ],
       "notion_page_id": "422d9e129df7808f8087f1468f2d3f27",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-02-4-422d9e129df7808f8087f1468f2d3f27",
+      "notion_url": "https://app.notion.com/p/DLI-1-02-4-422d9e129df7808f8087f1468f2d3f27",
       "seo_slug": "isaac-sim-02-4-model-control-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-23_Isaac_Sim_#01_자율로봇_아키텍처와_시뮬레이션_환경_구축.md",
+      "path": "TIL/2026/11/2026-11-23_DLI_1_#01_자율로봇_아키텍처와_시뮬레이션_환경_구축.md",
       "date": "2026-11-23",
       "number": 42,
       "created_time": "2026-11-24T23:35:00.000Z",
-      "title": "Isaac Sim #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축",
+      "title": "DLI 1 #01 | 자율로봇 아키텍처와 시뮬레이션 환경 구축",
       "memo": "자율로봇의 핵심 아키텍처와 주요 알고리즘 원리를 분석하고, 시뮬레이션 기반 로보틱스 개발 환경을 구축합니다.",
       "tags": [
         {
@@ -105,12 +189,12 @@
           "color": "purple"
         },
         {
-          "name": "Isaac Sim",
+          "name": "DLI",
           "color": "green"
         }
       ],
       "notion_page_id": "422d9e129df780268df4c40f38b8a032",
-      "notion_url": "https://app.notion.com/p/Isaac-Sim-01-422d9e129df780268df4c40f38b8a032",
+      "notion_url": "https://app.notion.com/p/DLI-1-01-422d9e129df780268df4c40f38b8a032",
       "seo_slug": "isaac-sim-01-architecture-simulation-environment-guide"
     },
     {
@@ -177,7 +261,7 @@
       "seo_slug": "ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros"
     },
     {
-      "path": "TIL/2026/11/2026-11-19_로보틱스·AI에서_C++이_필수인_이유와_실무_활용.md",
+      "path": "TIL/2026/11/2026-11-19_로보틱스·AI_개발에서_C++의_역할과_실무_활용.md",
       "date": "2026-11-19",
       "number": 38,
       "created_time": "2026-11-19T00:05:00.000Z",
@@ -198,7 +282,7 @@
       "seo_slug": "robotics-ai-cpp-practical-application"
     },
     {
-      "path": "TIL/2026/11/2026-11-19_C++_#03_표준_라이브러리(STL)_핵심_컨테이너_구조.md",
+      "path": "TIL/2026/11/2026-11-19_C++_#03_표준_라이브러리(STL)_컨테이너와_반복자.md",
       "date": "2026-11-19",
       "number": 37,
       "created_time": "2026-11-19T05:40:00.000Z",
@@ -219,7 +303,7 @@
       "seo_slug": "cpp-03-standard-library-stl-core-container-structure-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-18_C++_#02_함수와_포인터를_활용한_메모리_제어.md",
+      "path": "TIL/2026/11/2026-11-18_C++_#02_함수·포인터와_메모리_관리.md",
       "date": "2026-11-18",
       "number": 36,
       "created_time": "2026-11-18T05:31:00.000Z",
@@ -261,7 +345,7 @@
       "seo_slug": "cpp-01-fundamentals-data-types-computing-control-structure-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-16_[프로젝트]_LLM_기반_에이전트_워크플로우_설계_및_구현.md",
+      "path": "TIL/2026/11/2026-11-16_Physical_AI_로봇_프로젝트_작업환경_위험도_분석_및_음성_기반_작업_계획.md",
       "date": "2026-11-16",
       "number": 34,
       "created_time": "2026-11-16T07:49:00.000Z",
@@ -358,7 +442,7 @@
       "seo_slug": "llm-04-rag-architecture-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-12_LLM_#03_Tool_Calling과_MCP_기반_외부_API_연동.md",
+      "path": "TIL/2026/11/2026-11-12_LLM_#03_Tool_Calling과_MCP_기반_외부_도구·API_연동.md",
       "date": "2026-11-12",
       "number": 29,
       "created_time": "2026-11-12T02:46:00.000Z",
@@ -379,7 +463,7 @@
       "seo_slug": "llm-03-tool-calling-mcp-api-integration-guide"
     },
     {
-      "path": "TIL/2026/11/2026-11-11_LLM_#02_멀티모달_프롬프트_설계와_이미지_처리.md",
+      "path": "TIL/2026/11/2026-11-11_LLM_#02_멀티모달_입력_이해와_이미지_생성·편집.md",
       "date": "2026-11-11",
       "number": 28,
       "created_time": "2026-11-10T23:39:00.000Z",
@@ -564,7 +648,7 @@
       "seo_slug": "deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl"
     },
     {
-      "path": "TIL/2026/11/2026-11-02_[프로젝트]_정형_데이터_기반_분류·예측_모델링_케이스_스터디.md",
+      "path": "TIL/2026/11/2026-11-02_정형_데이터_분류·예측_실습_Titanic_및_Bank_Marketing_사례.md",
       "date": "2026-11-02",
       "number": 19,
       "created_time": "2026-11-01T23:49:00.000Z",
@@ -598,7 +682,7 @@
       "seo_slug": "devlog-notion-github"
     },
     {
-      "path": "TIL/2026/10/2026-10-31_AI·로보틱스_엔지니어링_핵심_레퍼런스_Linux·Python·ML.md",
+      "path": "TIL/2026/10/2026-10-31_AI·로보틱스_엔지니어링_학습_커리큘럼_Linux·Python·ML.md",
       "date": "2026-10-31",
       "number": 17,
       "created_time": "2026-10-31T04:29:00.000Z",
@@ -615,7 +699,7 @@
       "seo_slug": "ai-robotics-core-linux-python-ml"
     },
     {
-      "path": "TIL/2026/10/2026-10-31_Deep_Learning_개요_딥러닝_핵심_개념과_구조_탐색.md",
+      "path": "TIL/2026/10/2026-10-31_딥러닝_학습_로드맵_및_주간_실습_기록.md",
       "date": "2026-10-31",
       "number": 16,
       "created_time": "2026-10-31T06:36:00.000Z",

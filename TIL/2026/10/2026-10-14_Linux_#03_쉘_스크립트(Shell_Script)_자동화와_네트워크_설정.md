@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df780f785aae1e834241f93 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:49:00.000Z -->
 
 # Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정
 
@@ -10,15 +10,15 @@
 ---
 
 - [📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)](#notion-heading-40ad9e129df780468cfbd1b65a7259dc)
-    - [📕 C. Linux Shell Script, Network (2026.10.14 Wed)](#notion-heading-40ad9e129df780f7a830d0265e37a4ec)
-        - [📃 a. Shell Script (쉘 스크립트)](#notion-heading-40ad9e129df7801c8c2cd21a23269f9e)
-        - [📃 b. Variable (변수)](#notion-heading-40ad9e129df78066ac5ad1fba7c38522)
-        - [📃 c. Conditional (조건문)](#notion-heading-40ad9e129df7804b8d88dfea692767b0)
-        - [📃 d. Loop (반복문)](#notion-heading-40ad9e129df780979e93f26e2ff89e1d)
-        - [📃 e. Network (네트워크)](#notion-heading-40ad9e129df78076ba9bc2b34349e070)
-        - [📃 f. CRUD (Create, Read, Update, Delete)](#notion-heading-40ad9e129df7809aa6d3f2523f601c46)
-        - [📃 g. Automation (자동화)](#notion-heading-40ad9e129df78094a41af61f1df3406e)
-        - [💡 핵심 요약](#notion-heading-40ad9e129df7807782fece89320be079)
+    - [C. Linux Shell Script, Network (2026.10.14 Wed)](#notion-heading-40ad9e129df780f7a830d0265e37a4ec)
+        - [a. Shell Script (쉘 스크립트)](#notion-heading-40ad9e129df7801c8c2cd21a23269f9e)
+        - [b. Variable (변수)](#notion-heading-40ad9e129df78066ac5ad1fba7c38522)
+        - [c. Conditional (조건문)](#notion-heading-40ad9e129df7804b8d88dfea692767b0)
+        - [d. Loop (반복문)](#notion-heading-40ad9e129df780979e93f26e2ff89e1d)
+        - [e. Network (네트워크)](#notion-heading-40ad9e129df78076ba9bc2b34349e070)
+        - [f. CRUD (Create, Read, Update, Delete)](#notion-heading-40ad9e129df7809aa6d3f2523f601c46)
+        - [g. Automation (자동화)](#notion-heading-40ad9e129df78094a41af61f1df3406e)
+        - [핵심 요약](#notion-heading-40ad9e129df7807782fece89320be079)
 
 <a name="notion-heading-40ad9e129df780468cfbd1b65a7259dc"></a>
 
@@ -28,11 +28,11 @@
 
 <a name="notion-heading-40ad9e129df780f7a830d0265e37a4ec"></a>
 
-## 📕 C. Linux Shell Script, Network (2026.10.14 Wed)
+## C. Linux Shell Script, Network (2026.10.14 Wed)
 
 <a name="notion-heading-40ad9e129df7801c8c2cd21a23269f9e"></a>
 
-### 📃 a. Shell Script (쉘 스크립트)
+### a. Shell Script (쉘 스크립트)
 
 - <strong>Shell</strong> : 사용자가 입력한 명령어를 해석하고 실행하는 프로그램
 - <strong>Shell Script</strong> : 여러 명령어를 파일에 작성하여 순서대로 실행하는 스크립트
@@ -57,7 +57,7 @@ chmod +x script.sh
 
 <a name="notion-heading-40ad9e129df78066ac5ad1fba7c38522"></a>
 
-### 📃 b. Variable (변수)
+### b. Variable (변수)
 
 - <strong>변수</strong> : 데이터나 값을 저장하는 이름
 - Bash에서는 `변수명=값` 형태로 선언하며, `=` 앞뒤에 공백을 넣지 않음
@@ -74,7 +74,7 @@ echo "$name"
 
 <a name="notion-heading-40ad9e129df7804b8d88dfea692767b0"></a>
 
-### 📃 c. Conditional (조건문)
+### c. Conditional (조건문)
 
 - <strong>조건문</strong> : 조건에 따라 서로 다른 명령어를 실행하는 구조
 - Bash에서는 `if`, `elif`, `else` 사용
@@ -93,7 +93,7 @@ fi
 
 <a name="notion-heading-40ad9e129df780979e93f26e2ff89e1d"></a>
 
-### 📃 d. Loop (반복문)
+### d. Loop (반복문)
 
 - <strong>반복문</strong> : 같은 작업을 여러 번 실행하는 구조
 - `for` : 정해진 대상이나 범위를 반복
@@ -115,7 +115,7 @@ done
 
 <a name="notion-heading-40ad9e129df78076ba9bc2b34349e070"></a>
 
-### 📃 e. Network (네트워크)
+### e. Network (네트워크)
 
 - <strong>Network</strong> : 컴퓨터와 장치가 데이터를 주고받는 연결 구조
 - <strong>IP Address</strong> : 네트워크에서 장치를 식별하는 주소
@@ -138,7 +138,7 @@ curl -I https://www.google.com
 
 <a name="notion-heading-40ad9e129df7809aa6d3f2523f601c46"></a>
 
-### 📃 f. CRUD (Create, Read, Update, Delete)
+### f. CRUD (Create, Read, Update, Delete)
 
 - <strong>CRUD</strong> : 데이터를 생성·조회·수정·삭제하는 기본 작업
 - 파일 관리, 데이터베이스, API 등에서 널리 사용되는 개념
@@ -154,7 +154,7 @@ curl -I https://www.google.com
 
 <a name="notion-heading-40ad9e129df78094a41af61f1df3406e"></a>
 
-### 📃 g. Automation (자동화)
+### g. Automation (자동화)
 
 - <strong>Automation</strong> : 반복적인 작업을 자동으로 실행하도록 구성하는 것
 - Shell Script와 반복문을 활용해 여러 명령어를 한 번에 실행 가능
@@ -181,7 +181,7 @@ echo "작업 완료"
 
 <a name="notion-heading-40ad9e129df7807782fece89320be079"></a>
 
-### 💡 핵심 요약
+### 핵심 요약
 
 - <strong>Shell Script</strong> : 여러 Linux 명령어를 하나의 파일로 실행
 - <strong>Variable</strong> : 데이터 저장 및 재사용

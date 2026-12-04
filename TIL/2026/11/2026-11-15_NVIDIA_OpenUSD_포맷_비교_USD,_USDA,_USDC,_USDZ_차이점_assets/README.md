@@ -15,11 +15,11 @@
 
 `02_NVIDIA-OpenUSD-포맷-비교-USD-USDA.png`
 
-## 오늘의 진행 내용 Todays Topics
+## 주요 내용
 
-[![오늘의 진행 내용 Todays Topics](./03_%EC%98%A4%EB%8A%98%EC%9D%98-%EC%A7%84%ED%96%89-%EB%82%B4%EC%9A%A9-Todays-Topics.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/03_%EC%98%A4%EB%8A%98%EC%9D%98-%EC%A7%84%ED%96%89-%EB%82%B4%EC%9A%A9-Todays-Topics.png)
+[![주요 내용](./03_%EC%A3%BC%EC%9A%94-%EB%82%B4%EC%9A%A9.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/03_%EC%A3%BC%EC%9A%94-%EB%82%B4%EC%9A%A9.png)
 
-`03_오늘의-진행-내용-Todays-Topics.png`
+`03_주요-내용.png`
 
 ## 1 1 1 USD가 중요한 이유
 
@@ -63,14 +63,14 @@
 
 `10_다음-과제.png`
 
-## 참고 문헌 References
+## 참고 자료
 
-[![참고 문헌 References](./11_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/11_%EC%B0%B8%EA%B3%A0-%EB%AC%B8%ED%97%8C-References.png)
+[![참고 자료](./11_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/11_%EC%B0%B8%EA%B3%A0-%EC%9E%90%EB%A3%8C.png)
 
-`11_참고-문헌-References.png`
+`11_참고-자료.png`
 
-## 문의하기 Contact us
+## 관련 채널
 
-[![문의하기 Contact us](./12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/12_%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0-Contact-us.png)
+[![관련 채널](./12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)](https://raw.githubusercontent.com/acestarkzip/acestarkzip.github.io/main/TIL/2026/11/2026-11-15_NVIDIA_OpenUSD_%ED%8F%AC%EB%A7%B7_%EB%B9%84%EA%B5%90_USD%2C_USDA%2C_USDC%2C_USDZ_%EC%B0%A8%EC%9D%B4%EC%A0%90_assets/12_%EA%B4%80%EB%A0%A8-%EC%B1%84%EB%84%90.png)
 
-`12_문의하기-Contact-us.png`
+`12_관련-채널.png`

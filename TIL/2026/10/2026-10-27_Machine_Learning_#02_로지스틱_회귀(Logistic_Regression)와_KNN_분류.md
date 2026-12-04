@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df7802dbbe2cb4d97eb412f -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Machine Learning #02 | 로지스틱 회귀(Logistic Regression)와 KNN 분류
 
@@ -9,29 +9,29 @@
 
 ---
 
-- [📚 3주차 Python Machine Learning](#notion-heading-40ad9e129df780f99badfdff240535b1)
-    - [📕 B. Logistic Regression, KNN (2026.10.27 Tue)](#notion-heading-40ad9e129df780499e8ae41c8b581a42)
-        - [📃 a. Classification (분류 알고리즘)](#notion-heading-40ad9e129df78008950beab72ec2017b)
-        - [📃 b. Logistic Regression (로지스틱 회귀)](#notion-heading-40ad9e129df780d7b6d4ef709b8143fe)
-        - [📃 c. Evaluation (분류 평가 지표)](#notion-heading-40ad9e129df7807ebec7e14fc398de1e)
-        - [📃 d. K-Nearest Neighbors (K-최근접 이웃)](#notion-heading-40ad9e129df7808cb356e3da0015229d)
-        - [📃 e. Feature Scaling (표준화, 정규화)](#notion-heading-40ad9e129df780f288f4c3c174a1cf4b)
-        - [📃 f. Project (프로젝트)](#notion-heading-40ad9e129df7802a9e71c577a5a539b7)
-    - [✅ 핵심 요약](#notion-heading-40ad9e129df780ab9833d6a0209c05d0)
+- [3주차 Python Machine Learning](#notion-heading-40ad9e129df780f99badfdff240535b1)
+    - [B. Logistic Regression, KNN (2026.10.27 Tue)](#notion-heading-40ad9e129df780499e8ae41c8b581a42)
+        - [a. Classification (분류 알고리즘)](#notion-heading-40ad9e129df78008950beab72ec2017b)
+        - [b. Logistic Regression (로지스틱 회귀)](#notion-heading-40ad9e129df780d7b6d4ef709b8143fe)
+        - [c. Evaluation (분류 평가 지표)](#notion-heading-40ad9e129df7807ebec7e14fc398de1e)
+        - [d. K-Nearest Neighbors (K-최근접 이웃)](#notion-heading-40ad9e129df7808cb356e3da0015229d)
+        - [e. Feature Scaling (표준화, 정규화)](#notion-heading-40ad9e129df780f288f4c3c174a1cf4b)
+        - [f. Project (프로젝트)](#notion-heading-40ad9e129df7802a9e71c577a5a539b7)
+    - [핵심 요약](#notion-heading-40ad9e129df780ab9833d6a0209c05d0)
 
 <a name="notion-heading-40ad9e129df780f99badfdff240535b1"></a>
 
-# 📚 3주차 Python Machine Learning
+# 3주차 Python Machine Learning
 
 <strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
 
 <a name="notion-heading-40ad9e129df780499e8ae41c8b581a42"></a>
 
-## 📕 B. Logistic Regression, KNN (2026.10.27 Tue)
+## B. Logistic Regression, KNN (2026.10.27 Tue)
 
 <a name="notion-heading-40ad9e129df78008950beab72ec2017b"></a>
 
-### 📃 a. Classification (분류 알고리즘)
+### a. Classification (분류 알고리즘)
 
 <strong>분류(Classification)</strong> 는 데이터를 학습하여 새로운 데이터가 어떤 범주(Class)에 속하는지 예측하는 머신러닝 방법이다.
 
@@ -63,7 +63,7 @@
 
 <a name="notion-heading-40ad9e129df780d7b6d4ef709b8143fe"></a>
 
-### 📃 b. Logistic Regression (로지스틱 회귀)
+### b. Logistic Regression (로지스틱 회귀)
 
 <strong>로지스틱 회귀(Logistic Regression)</strong> 는 입력 데이터를 바탕으로 특정 클래스에 속할 확률을 계산하고, 이를 이용해 분류하는 알고리즘이다.
 
@@ -102,7 +102,7 @@ y_proba = model.predict_proba(X_test)
 
 <a name="notion-heading-40ad9e129df7807ebec7e14fc398de1e"></a>
 
-### 📃 c. Evaluation (분류 평가 지표)
+### c. Evaluation (분류 평가 지표)
 
 분류 모델의 성능을 평가할 때는 실제 정답과 모델의 예측 결과를 비교한다.
 
@@ -158,7 +158,7 @@ print(classification_report(y_test, y_pred))
 
 <a name="notion-heading-40ad9e129df7808cb356e3da0015229d"></a>
 
-### 📃 d. K-Nearest Neighbors (K-최근접 이웃)
+### d. K-Nearest Neighbors (K-최근접 이웃)
 
 <strong>KNN(K-Nearest Neighbors)</strong> 은 새로운 데이터와 가까운 K개의 학습 데이터를 찾고, 주변 이웃의 정보를 이용해 결과를 예측하는 알고리즘이다.
 
@@ -195,7 +195,7 @@ y_pred = model.predict(X_test)
 
 <a name="notion-heading-40ad9e129df780f288f4c3c174a1cf4b"></a>
 
-### 📃 e. Feature Scaling (표준화, 정규화)
+### e. Feature Scaling (표준화, 정규화)
 
 <strong>Feature Scaling(특성 스케일링)</strong> 은 서로 다른 단위나 범위를 가진 특성들의 값을 일정한 기준으로 변환하는 과정이다.
 
@@ -248,7 +248,7 @@ X_test_scaled = scaler.transform(X_test)
 
 <a name="notion-heading-40ad9e129df7802a9e71c577a5a539b7"></a>
 
-### 📃 f. Project (프로젝트)
+### f. Project (프로젝트)
 
 분류 프로젝트에서는 데이터를 준비하고 분류 모델을 학습한 다음, 적절한 평가 지표로 결과를 확인한다.
 
@@ -298,7 +298,7 @@ print(classification_report(y_test, y_pred))
 
 <a name="notion-heading-40ad9e129df780ab9833d6a0209c05d0"></a>
 
-## ✅ 핵심 요약
+## 핵심 요약
 
 - <strong>분류</strong>는 데이터를 특정 범주로 나누는 문제다.
 - <strong>로지스틱 회귀</strong>는 확률을 계산해 클래스를 예측한다.

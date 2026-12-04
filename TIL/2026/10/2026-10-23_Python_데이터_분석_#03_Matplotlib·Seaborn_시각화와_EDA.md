@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df780c6a867f17060d3ef8d -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA
 
@@ -9,31 +9,31 @@
 
 ---
 
-- [📚 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df780db8ed9ee8fb435b060)
-    - [📕 C. Data Visualization (2026.10.23 Fri)](#notion-heading-40ad9e129df78030858acf6815efe246)
-        - [📃 a. Matplotlib (기본 그래프 시각화)](#notion-heading-40ad9e129df7805e8ad1d82fc2278cac)
-        - [📃 b. Matplotlib 통계 시각화 (Histogram, Box Plot, Heatmap)](#notion-heading-40ad9e129df780ff81bfc528cd419c6d)
-        - [📃 c. Seaborn (통계 데이터 시각화)](#notion-heading-40ad9e129df7809a8daac2bcce8f2687)
-        - [📃 d. Pandas Plot (DataFrame에서 바로 시각화)](#notion-heading-40ad9e129df780d08308e1ed20ad2260)
-    - [📕 D. EDA (Exploratory Data Analysis, 탐색적 데이터 분석)](#notion-heading-40ad9e129df780bf8c74ff48a4965902)
-        - [📃 a. EDA 실습 1 (Seoul Bike Data)](#notion-heading-40ad9e129df780dea2c5e2c277f4fc41)
-        - [📃 b. EDA 실습 2 (Online Shop)](#notion-heading-40ad9e129df7802b9afae23566b69224)
-        - [📃 c. EDA 실습 3 (Video Game Sales)](#notion-heading-40ad9e129df780f49153c00109a1907c)
-        - [💡 핵심 요약](#notion-heading-40ad9e129df78080904fecc65185f0a5)
+- [2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df780db8ed9ee8fb435b060)
+    - [C. Data Visualization (2026.10.23 Fri)](#notion-heading-40ad9e129df78030858acf6815efe246)
+        - [a. Matplotlib (기본 그래프 시각화)](#notion-heading-40ad9e129df7805e8ad1d82fc2278cac)
+        - [b. Matplotlib 통계 시각화 (Histogram, Box Plot, Heatmap)](#notion-heading-40ad9e129df780ff81bfc528cd419c6d)
+        - [c. Seaborn (통계 데이터 시각화)](#notion-heading-40ad9e129df7809a8daac2bcce8f2687)
+        - [d. Pandas Plot (DataFrame에서 바로 시각화)](#notion-heading-40ad9e129df780d08308e1ed20ad2260)
+    - [D. EDA (Exploratory Data Analysis, 탐색적 데이터 분석)](#notion-heading-40ad9e129df780bf8c74ff48a4965902)
+        - [a. EDA 실습 1 (Seoul Bike Data)](#notion-heading-40ad9e129df780dea2c5e2c277f4fc41)
+        - [b. EDA 실습 2 (Online Shop)](#notion-heading-40ad9e129df7802b9afae23566b69224)
+        - [c. EDA 실습 3 (Video Game Sales)](#notion-heading-40ad9e129df780f49153c00109a1907c)
+        - [핵심 요약](#notion-heading-40ad9e129df78080904fecc65185f0a5)
 
 <a name="notion-heading-40ad9e129df780db8ed9ee8fb435b060"></a>
 
-# 📚 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
+# 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
 
 <strong>Total : 3 days</strong>
 
 <a name="notion-heading-40ad9e129df78030858acf6815efe246"></a>
 
-## 📕 C. Data Visualization (2026.10.23 Fri)
+## C. Data Visualization (2026.10.23 Fri)
 
 <a name="notion-heading-40ad9e129df7805e8ad1d82fc2278cac"></a>
 
-### 📃 a. Matplotlib (기본 그래프 시각화)
+### a. Matplotlib (기본 그래프 시각화)
 
 - <strong>Matplotlib</strong> : 데이터를 그래프로 표현하는 기본 시각화 라이브러리
 - <strong>주요 그래프</strong> : 선 그래프(Line), 막대 그래프(Bar), 산점도(Scatter)
@@ -57,7 +57,7 @@ plt.show()
 
 <a name="notion-heading-40ad9e129df780ff81bfc528cd419c6d"></a>
 
-### 📃 b. Matplotlib 통계 시각화 (Histogram, Box Plot, Heatmap)
+### b. Matplotlib 통계 시각화 (Histogram, Box Plot, Heatmap)
 
 - <strong>Histogram</strong> : 데이터가 구간별로 얼마나 분포하는지 확인
 - <strong>Box Plot</strong> : 중앙값, 사분위수, 이상치 후보 확인
@@ -82,7 +82,7 @@ plt.show()
 
 <a name="notion-heading-40ad9e129df7809a8daac2bcce8f2687"></a>
 
-### 📃 c. Seaborn (통계 데이터 시각화)
+### c. Seaborn (통계 데이터 시각화)
 
 - <strong>Seaborn</strong> : 통계 데이터 시각화를 간결하게 수행할 수 있는 라이브러리
 - Matplotlib 기반으로 동작하며, 통계적 관계와 분포를 쉽게 표현
@@ -105,7 +105,7 @@ sns.scatterplot(data=df, x="age", y="price")
 
 <a name="notion-heading-40ad9e129df780d08308e1ed20ad2260"></a>
 
-### 📃 d. Pandas Plot (DataFrame에서 바로 시각화)
+### d. Pandas Plot (DataFrame에서 바로 시각화)
 
 - <strong>Pandas Plot</strong> : DataFrame이나 Series에서 직접 그래프를 생성하는 기능
 - 빠른 탐색과 기초적인 데이터 시각화에 적합
@@ -124,7 +124,7 @@ df["category"].value_counts().plot(kind="bar")
 
 <a name="notion-heading-40ad9e129df780bf8c74ff48a4965902"></a>
 
-## 📕 D. EDA (Exploratory Data Analysis, 탐색적 데이터 분석)
+## D. EDA (Exploratory Data Analysis, 탐색적 데이터 분석)
 
 - <strong>EDA</strong> : 데이터를 본격적으로 분석하거나 모델링하기 전에 데이터의 구조, 분포, 특징 및 문제점을 탐색하는 과정
 - <strong>목적</strong> : 데이터의 패턴, 변수 간 관계, 결측치, 이상치 등을 파악
@@ -132,7 +132,7 @@ df["category"].value_counts().plot(kind="bar")
 
 <a name="notion-heading-40ad9e129df780dea2c5e2c277f4fc41"></a>
 
-### 📃 a. EDA 실습 1 (Seoul Bike Data)
+### a. EDA 실습 1 (Seoul Bike Data)
 
 - <strong>목표</strong> : 서울 자전거 대여량과 시간·날씨 등 환경 변수의 관계 탐색
 - <strong>분석 항목</strong> : 시간대별 대여량, 기온과 대여량의 관계, 계절별 이용 패턴
@@ -140,7 +140,7 @@ df["category"].value_counts().plot(kind="bar")
 
 <a name="notion-heading-40ad9e129df7802b9afae23566b69224"></a>
 
-### 📃 b. EDA 실습 2 (Online Shop)
+### b. EDA 실습 2 (Online Shop)
 
 - <strong>목표</strong> : 온라인 쇼핑 데이터에서 구매 패턴과 매출 특성 탐색
 - <strong>분석 항목</strong> : 상품별 판매량, 고객별 구매 패턴, 매출 분포, 결측치 및 이상치
@@ -148,7 +148,7 @@ df["category"].value_counts().plot(kind="bar")
 
 <a name="notion-heading-40ad9e129df780f49153c00109a1907c"></a>
 
-### 📃 c. EDA 실습 3 (Video Game Sales)
+### c. EDA 실습 3 (Video Game Sales)
 
 - <strong>목표</strong> : 비디오 게임 판매 데이터에서 시장 및 판매 특성 탐색
 - <strong>분석 항목</strong> : 플랫폼별·장르별 판매량, 출시 연도별 변화, 지역별 판매 비교
@@ -158,7 +158,7 @@ df["category"].value_counts().plot(kind="bar")
 
 <a name="notion-heading-40ad9e129df78080904fecc65185f0a5"></a>
 
-### 💡 핵심 요약
+### 핵심 요약
 
 - <strong>Matplotlib</strong> : 기본 그래프를 직접 구성하는 시각화 도구
 - <strong>Seaborn</strong> : 통계적 분포와 변수 간 관계를 쉽게 시각화

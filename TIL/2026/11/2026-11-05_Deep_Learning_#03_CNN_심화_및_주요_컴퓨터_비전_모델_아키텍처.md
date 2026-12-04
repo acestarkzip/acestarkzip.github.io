@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 410d9e129df780bb8df9ce7469c53bd3 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처
 
@@ -9,24 +9,24 @@
 
 ---
 
-- [📚 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df780cf8b4fde26df77d331)
-    - [📕 C. Convolutional Neural Network (2026.11.05 Thu)](#notion-heading-410d9e129df7802abb59f230d982046e)
-        - [📃 a. Convolutional Neural Network (합성곱 신경망)](#notion-heading-410d9e129df78012b039d27ba77da23a)
-        - [📃 b. LeNet-5 (CNN의 시초)](#notion-heading-410d9e129df780d79bd0d85bb8eeabb4)
-        - [📃 c. AlexNet (ImageNet 우승 모델)](#notion-heading-410d9e129df7808c91e6f88ffdbf4809)
-        - [📃 d. Project (Pokemon CNN)](#notion-heading-410d9e129df7802db56bf84db6e942ea)
+- [4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df780cf8b4fde26df77d331)
+    - [C. Convolutional Neural Network (2026.11.05 Thu)](#notion-heading-410d9e129df7802abb59f230d982046e)
+        - [a. Convolutional Neural Network (합성곱 신경망)](#notion-heading-410d9e129df78012b039d27ba77da23a)
+        - [b. LeNet-5 (CNN의 시초)](#notion-heading-410d9e129df780d79bd0d85bb8eeabb4)
+        - [c. AlexNet (ImageNet 우승 모델)](#notion-heading-410d9e129df7808c91e6f88ffdbf4809)
+        - [d. Project (Pokemon CNN)](#notion-heading-410d9e129df7802db56bf84db6e942ea)
 
 <a name="notion-heading-410d9e129df780cf8b4fde26df77d331"></a>
 
-# 📚 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
+# 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
 
 <a name="notion-heading-410d9e129df7802abb59f230d982046e"></a>
 
-## 📕 C. Convolutional Neural Network (2026.11.05 Thu)
+## C. Convolutional Neural Network (2026.11.05 Thu)
 
 <a name="notion-heading-410d9e129df78012b039d27ba77da23a"></a>
 
-### 📃 a. Convolutional Neural Network (합성곱 신경망)
+### a. Convolutional Neural Network (합성곱 신경망)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">💡 <strong>핵심 개념:</strong> Fully Connected Layer(다층 퍼셉트론)의 한계인 '공간적 정보(Spatial Information) 손실'을 해결하기 위해 등장한 아키텍처. 2D 형태의 입력값을 그대로 유지하면서 공간적/지역적 특징을 추출합니다.</p></blockquote>
 
@@ -48,7 +48,7 @@
 
 <a name="notion-heading-410d9e129df780d79bd0d85bb8eeabb4"></a>
 
-### 📃 b. LeNet-5 (CNN의 시초)
+### b. LeNet-5 (CNN의 시초)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🏛️ <strong>배경:</strong> 1998년 Yann LeCun이 제안. 우편번호(수표 숫자) 인식을 위해 개발된 모델로, 현대 CNN 아키텍처의 근간(Conv-Pool-FC)을 제시했습니다.</p></blockquote>
 
@@ -66,7 +66,7 @@
 
 <a name="notion-heading-410d9e129df7808c91e6f88ffdbf4809"></a>
 
-### 📃 c. AlexNet (ImageNet 우승 모델)
+### c. AlexNet (ImageNet 우승 모델)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🏆 <strong>배경:</strong> 2012년 ILSVRC 대회에서 2위와 압도적인 성능 차이(오차율 15.3% vs 26.2%)로 우승하며 딥러닝의 시대를 연 기념비적인 모델입니다.</p></blockquote>
 
@@ -84,7 +84,7 @@
 
 <a name="notion-heading-410d9e129df7802db56bf84db6e942ea"></a>
 
-### 📃 d. Project (Pokemon CNN)
+### d. Project (Pokemon CNN)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🎯 <strong>프로젝트 목표:</strong> 포켓몬스터 이미지 데이터를 입력받아 어떤 포켓몬인지 분류(Multi-class Classification)하는 커스텀 CNN 모델 구현</p></blockquote>
 

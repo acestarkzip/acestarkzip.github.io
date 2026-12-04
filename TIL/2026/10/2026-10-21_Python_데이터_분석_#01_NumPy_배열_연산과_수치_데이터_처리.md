@@ -1,6 +1,6 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 409d9e129df780de9ff5fcbc31efe7b6 -->
-<!-- notion-last-edited-time: 2026-11-29T12:29:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
 # Python 데이터 분석 #01 | NumPy 배열 연산과 수치 데이터 처리
 
@@ -9,28 +9,28 @@
 
 ---
 
-- [📚 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df780329e7dd4172dbd58c7)
-    - [📕 A. NumPy (2026.10.21 Wed)](#notion-heading-40ad9e129df78086b367e86f9fc7a44a)
-        - [📃 a. Google Colab (구글 코랩)](#notion-heading-40ad9e129df780abbe95e0a22922a0a4)
-        - [📃 b. NumPy (고속 수치 계산의 기반)](#notion-heading-40ad9e129df780f2b90ad566d1f3adca)
-        - [📃 NumPy 주요 기능](#notion-heading-40ad9e129df780f9b6b7f04867237d60)
-        - [📃 배열 연산 (Vectorization)](#notion-heading-40ad9e129df780ca9871ea121f61f1f8)
-        - [📃 다차원 배열 (Dimensions)](#notion-heading-40ad9e129df780f7a3d5c83c617aa022)
-        - [💡 핵심 요약](#notion-heading-40ad9e129df780ceb50ee3d97c223a05)
+- [2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df780329e7dd4172dbd58c7)
+    - [A. NumPy (2026.10.21 Wed)](#notion-heading-40ad9e129df78086b367e86f9fc7a44a)
+        - [a. Google Colab (구글 코랩)](#notion-heading-40ad9e129df780abbe95e0a22922a0a4)
+        - [b. NumPy (고속 수치 계산의 기반)](#notion-heading-40ad9e129df780f2b90ad566d1f3adca)
+        - [NumPy 주요 기능](#notion-heading-40ad9e129df780f9b6b7f04867237d60)
+        - [배열 연산 (Vectorization)](#notion-heading-40ad9e129df780ca9871ea121f61f1f8)
+        - [다차원 배열 (Dimensions)](#notion-heading-40ad9e129df780f7a3d5c83c617aa022)
+        - [핵심 요약](#notion-heading-40ad9e129df780ceb50ee3d97c223a05)
 
 <a name="notion-heading-40ad9e129df780329e7dd4172dbd58c7"></a>
 
-# 📚 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
+# 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
 
 <strong>Total : 3 days</strong>
 
 <a name="notion-heading-40ad9e129df78086b367e86f9fc7a44a"></a>
 
-## 📕 A. NumPy (2026.10.21 Wed)
+## A. NumPy (2026.10.21 Wed)
 
 <a name="notion-heading-40ad9e129df780abbe95e0a22922a0a4"></a>
 
-### 📃 a. Google Colab (구글 코랩)
+### a. Google Colab (구글 코랩)
 
 - <strong>Google Colab</strong> : 웹 브라우저에서 Python 코드를 작성하고 실행할 수 있는 클라우드 기반 환경
 - 별도의 Python 개발 환경 설치 없이 노트북 형태로 코드 실행 가능
@@ -39,7 +39,7 @@
 
 <a name="notion-heading-40ad9e129df780f2b90ad566d1f3adca"></a>
 
-### 📃 b. NumPy (고속 수치 계산의 기반)
+### b. NumPy (고속 수치 계산의 기반)
 
 - <strong>NumPy</strong> : 배열(Array)을 기반으로 대량의 숫자 데이터를 효율적으로 계산하는 Python 라이브러리
 - <strong>ndarray</strong> : NumPy의 핵심 자료구조인 다차원 배열
@@ -57,7 +57,7 @@ print(arr.sum())    # 15
 
 <a name="notion-heading-40ad9e129df780f9b6b7f04867237d60"></a>
 
-### 📃 NumPy 주요 기능
+### NumPy 주요 기능
 
 | 문법 | 기능 |
 | --- | --- |
@@ -74,7 +74,7 @@ print(arr.sum())    # 15
 
 <a name="notion-heading-40ad9e129df780ca9871ea121f61f1f8"></a>
 
-### 📃 배열 연산 (Vectorization)
+### 배열 연산 (Vectorization)
 
 - 반복문 없이 배열의 여러 요소에 연산을 한 번에 적용
 - 대량의 수치 데이터 처리에 유용
@@ -91,7 +91,7 @@ print(a * b)  # [10 40 90]
 
 <a name="notion-heading-40ad9e129df780f7a3d5c83c617aa022"></a>
 
-### 📃 다차원 배열 (Dimensions)
+### 다차원 배열 (Dimensions)
 
 - <strong>1차원 배열</strong> : 숫자가 일렬로 나열된 형태
 - <strong>2차원 배열</strong> : 행(Row)과 열(Column)로 구성된 형태
@@ -109,7 +109,7 @@ print(arr.ndim)   # 2
 
 <a name="notion-heading-40ad9e129df780ceb50ee3d97c223a05"></a>
 
-### 💡 핵심 요약
+### 핵심 요약
 
 - <strong>Google Colab</strong> : 브라우저에서 Python 코드를 실행하는 클라우드 환경
 - <strong>NumPy</strong> : 대량의 숫자 데이터를 효율적으로 계산하는 라이브러리
