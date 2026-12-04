@@ -58,6 +58,8 @@
 .account-field small { display: block; margin-top: 6px; color: var(--account-muted); font-size: 10px; }
 .account-submit { width: 100%; min-height: 46px; margin-top: 5px; border: 1px solid #83c51b; border-radius: 8px; background: linear-gradient(135deg, #78b900, #4f8100); color: #071000; font-weight: 800; cursor: pointer; }
 .account-submit:disabled { opacity: .55; cursor: not-allowed; }
+.forgot-password-button { display: block; margin: 12px 0 0 auto; padding: 4px 0; border: 0; background: transparent; color: #b7d88d; font: inherit; font-size: 11px; cursor: pointer; }
+.forgot-password-button[hidden] { display: none; }
 .google-button:disabled, .account-mode-switch button:disabled { opacity: .5; cursor: not-allowed; }
 .account-legal { margin: 17px 0 0; color: var(--account-muted); font-size: 10px; line-height: 1.7; }
 .member-panel[hidden], #authPanel[hidden] { display: none; }
