@@ -24,6 +24,9 @@
       authNotReady: "회원 인증 서버가 아직 배포되지 않았거나 설정이 완료되지 않았습니다.",
       googleNotReady: "Google 로그인을 사용할 수 없습니다. 관리자에게 설정을 요청해 주세요.",
       fields: "이름, 이메일, 비밀번호를 확인해 주세요.",
+      emailUnavailable: "이메일 회원가입은 이메일 인증 서비스를 설정한 후 이용할 수 있습니다.",
+      googleUnavailable: "Google 로그인은 OAuth 설정 후 이용할 수 있습니다.",
+      bothUnavailable: "회원 인증 서비스가 아직 설정되지 않았습니다. 공개 회원가입은 준비가 끝난 후 활성화됩니다.",
       topics: ["Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2", "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI", "Reinforcement Learning"]
     },
     en: {
@@ -44,6 +47,9 @@
       authNotReady: "The membership service has not been deployed or configured yet.",
       googleNotReady: "Google sign-in is not configured yet. Please contact the site administrator.",
       fields: "Check your name, email, and password.",
+      emailUnavailable: "Email sign-up will be available after email verification is configured.",
+      googleUnavailable: "Google sign-in will be available after OAuth is configured.",
+      bothUnavailable: "Membership sign-in is not configured yet. Public registration will open after setup is complete.",
       topics: ["Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2", "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI", "Reinforcement Learning"]
     }
   };
@@ -255,9 +261,48 @@
     }
   });
 
-  setMode("login");
-  refreshSession().catch((error) => {
-    // During setup, a missing API should not prevent the public account page from rendering.
-    message(error.message || t.authNotReady, true);
-  });
+  async function initialize() {
+    setMode("login");
+    try {
+      const config = await request("/api/members/config", { method: "GET" });
+      const emailEnabled = Boolean(config.emailPasswordEnabled);
+      const googleEnabled = Boolean(config.googleEnabled);
+
+      $("googleButton").disabled = !googleEnabled;
+      $("loginMode").disabled = !emailEnabled;
+      $("signupMode").disabled = !emailEnabled;
+      $("emailInput").disabled = !emailEnabled;
+      $("passwordInput").disabled = !emailEnabled;
+      $("nameInput").disabled = !emailEnabled;
+      $("submitButton").disabled = !emailEnabled;
+
+      const note = $("authConfigNote");
+      if (!emailEnabled && !googleEnabled) {
+        note.textContent = t.bothUnavailable;
+      } else {
+        const unavailable = [];
+        if (!emailEnabled) unavailable.push(t.emailUnavailable);
+        if (!googleEnabled) unavailable.push(t.googleUnavailable);
+        note.textContent = unavailable.join(" ");
+      }
+    } catch (error) {
+      $("googleButton").disabled = true;
+      $("loginMode").disabled = true;
+      $("signupMode").disabled = true;
+      $("emailInput").disabled = true;
+      $("passwordInput").disabled = true;
+      $("nameInput").disabled = true;
+      $("submitButton").disabled = true;
+      $("authConfigNote").textContent = error.message || t.authNotReady;
+    }
+
+    try {
+      await refreshSession();
+    } catch (error) {
+      // The account page remains viewable while the API is being deployed.
+      $("authConfigNote").textContent = $("authConfigNote").textContent || error.message || t.authNotReady;
+    }
+  }
+
+  initialize();
 })();
