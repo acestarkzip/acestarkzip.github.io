@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080b09">
+  <title>비밀번호 재설정 | SSS ROBOTICS</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css?v=20261205-membership">
+  <link rel="stylesheet" href="/account/account.css?v=20261205-membership">
+  <script src="/account/reset-password.js?v=20261205-v1" defer></script>
+</head>
+<body class="member-account-page">
+  <div class="site-noise" aria-hidden="true"></div>
+  <header class="account-header">
+    <a class="account-brand" href="/">
+      <img src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="42" height="42">
+      <span><strong>S급 로봇 연구소</strong><small>SSS ROBOTICS MEMBERS</small></span>
+    </a>
+    <div class="account-header-actions">
+      <a href="/account/" id="accountLink">로그인</a>
+      <a href="/account/reset-password/?lang=en" id="languageLink" lang="en">EN</a>
+    </div>
+  </header>
+  <main class="account-main">
+    <section class="account-intro">
+      <p class="account-kicker">ACCOUNT SECURITY</p>
+      <h1 id="pageTitle">새 비밀번호 설정.</h1>
+      <p id="pageDescription">이메일로 전달된 재설정 링크를 통해 새 비밀번호를 설정하세요.</p>
+    </section>
+    <section class="account-card">
+      <div class="account-card-top">
+        <div><p class="account-kicker">PASSWORD RESET</p><h2 id="formTitle">비밀번호 재설정</h2></div>
+        <span class="account-status"><i></i> SECURE ACCESS</span>
+      </div>
+      <form id="resetForm">
+        <label class="account-field">
+          <span id="passwordLabel">새 비밀번호</span>
+          <input id="newPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+          <small id="passwordHint">10자 이상 입력해 주세요.</small>
+        </label>
+        <label class="account-field">
+          <span id="confirmLabel">비밀번호 확인</span>
+          <input id="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+        </label>
+        <button class="account-submit" type="submit" id="submitButton">비밀번호 변경</button>
+      </form>
+      <p id="resetMessage" class="account-message" role="status" aria-live="polite"></p>
+    </section>
+    <p class="account-back"><a href="/account/" id="backLink">← 로그인으로 돌아가기</a></p>
+  </main>
+  <footer class="account-footer">SIMULATE. ENGINEER. BUILD. <span>© 2026 SSS ROBOTICS</span></footer>
+</body>
+</html>
