@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.sssrobotics.com/en/privacy/">
+<meta name="description" content="Privacy and visitor analytics notice for the SSS Robotics website.">
+<meta name="theme-color" content="#080b09">
+<title>Privacy & Analytics Notice | SSS Robotics</title>
+<style>
+:root{color-scheme:dark;--bg:#080b09;--panel:#101611;--line:#27372a;--muted:#9aa59c;--text:#edf3ed;--green:#76b900;--lime:#a3e635}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#18260d,var(--bg) 42%);color:var(--text);font:15px/1.8 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);padding:22px 0}.brand{font-weight:800;letter-spacing:.1em}.brand small{display:block;color:var(--muted);font:10px monospace;letter-spacing:.14em}
+main{padding:48px 0 70px}.eyebrow{font:10px monospace;letter-spacing:.15em;color:var(--lime)}h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:10px 0 8px;letter-spacing:-.04em}.intro{color:var(--muted);margin:0 0 28px}
+section{border:1px solid var(--line);background:rgba(16,22,17,.82);border-radius:12px;padding:22px;margin:14px 0}h2{font-size:17px;margin:0 0 10px;color:var(--lime)}p{margin:8px 0}ul{margin:8px 0;padding-left:21px}li{margin:5px 0}strong{color:#fff}.notice{border-left:3px solid var(--green);padding:12px 15px;background:rgba(118,185,0,.06);color:#cbd5cb;border-radius:0 8px 8px 0}
+a{color:var(--lime)}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font:10px monospace}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/en/" style="color:inherit;text-decoration:none"><div class="brand">S³ ROBOTICS<small>SIMULATE. ENGINEER. BUILD.</small></div></a></div></header>
+<main class="wrap">
+<div class="eyebrow">PRIVACY / ANALYTICS NOTICE</div>
+<h1>Privacy & Visitor Analytics Notice</h1>
+<p class="intro">SSS Robotics processes limited analytics information to understand website usage and improve the site and its technical content.</p>
+
+<section><h2>1. Purposes</h2>
+<ul><li>Count cumulative and daily visitors and page views.</li><li>Understand approximate geographic and device/browser distributions.</li><li>Measure traffic sources and popular content.</li><li>Improve website structure and performance.</li></ul></section>
+
+<section><h2>2. Information processed</h2>
+<ul>
+<li><strong>Random browser identifier:</strong> A random ID is stored in browser storage (localStorage, or sessionStorage if persistent storage is unavailable) to deduplicate browser visits.</li>
+<li><strong>Page usage:</strong> Page path and visit timestamp. Query strings and URL fragments are not included in the stored page path.</li>
+<li><strong>Approximate location:</strong> Country, region, and city classifications supplied by Cloudflare based on the network request IP. SSS Robotics does not store the original IP address, GPS coordinates, or postal code.</li>
+<li><strong>Device environment:</strong> The request User-Agent is classified into broad device, browser, and operating-system categories. The raw User-Agent string is not stored.</li>
+<li><strong>Attribution:</strong> External referrer hostname and URL campaign parameters utm_source, utm_medium, and utm_campaign may be stored. Full referrer URLs, paths, search terms, and query strings are not stored.</li>
+</ul>
+<div class="notice">SSS Robotics does not infer or collect gender, name, email address, phone number, or precise GPS location through this analytics implementation. Country and city are approximate IP-based estimates and may differ from a visitor's actual location.</div></section>
+
+<section><h2>3. Processing and service providers</h2>
+<p>Visitor analytics are processed using Cloudflare Workers and D1. Analytics rows may be associated with a random browser identifier, so they should not be described as fully anonymous. The implementation is designed not to store raw IP addresses or raw User-Agent strings.</p>
+<p>Cloudflare is used as the website infrastructure and data-processing provider. Cloudflare Web Analytics is a separate optional analytics feature requiring separate activation. If it is enabled, this notice should be updated to describe that additional processing.</p></section>
+
+<section><h2>4. Retention and deletion</h2>
+<p>The current analytics database does not yet have an automatic expiry or scheduled deletion job. Visitor identifiers and page-view records may therefore continue to accumulate while the analytics feature is operated. The site operator should define a retention period and deletion schedule, publish that period here, and configure the corresponding deletion process.</p></section>
+
+<section><h2>5. Visitor choices</h2>
+<ul><li>Clearing this site's browser storage can reset the random browser identifier.</li><li>Blocking browser storage may affect visitor deduplication and analytics accuracy.</li><li>Questions or requests about analytics processing can be submitted through the website Contact section.</li></ul></section>
+
+<section><h2>6. Updates</h2>
+<p>This notice will be updated when analytics purposes, collection fields, or third-party analytics services change. It describes the technical data fields currently planned for website analytics and is not legal advice or a guarantee of regulatory compliance.</p>
+<p>Last updated: December 4, 2026</p></section>
+</main>
+<footer><div class="wrap"><a href="/en/">SSS ROBOTICS</a> · <a href="/privacy/">한국어 안내</a></div></footer>
+</body></html>
