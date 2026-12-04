@@ -4256,3 +4256,59 @@ html {
     transition: none;
   }
 }
+
+/* ==========================================================
+   SSS ROBOTICS — bilingual vertical rhythm correction v2
+   Match desktop hero action baselines and domain heading spacing.
+   Mobile keeps natural language-dependent content height.
+   ========================================================== */
+
+/* The English domain heading must not inherit the browser's default h2 margins. */
+#domains.focus-section > .focus-section-title,
+#domains.en-domains > h2 {
+  display: block;
+  margin: 17px 0 0;
+  line-height: 1.08;
+}
+
+#domains.focus-section > .focus-section-intro,
+#domains.en-domains > .en-section-intro {
+  margin: 14px 0 0;
+}
+
+/* Desktop landscape: reserve a matching copy block so the tags, CTA links,
+   hero baseline and following section start at the same vertical position. */
+@media (orientation: landscape) and (min-width: 1200px) {
+  .hero-copy > .hero-description {
+    min-height: calc(3 * 1.85em);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 901px) and (max-width: 1199px) {
+  .hero-copy > .hero-description {
+    min-height: calc(4 * 1.85em);
+  }
+}
+
+/* Keep the same label-to-heading and heading-to-intro rhythm on all screens. */
+#domains .section-kicker {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .hero-copy > .hero-description {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  #domains.focus-section > .focus-section-title,
+  #domains.en-domains > h2 {
+    margin-top: 17px;
+  }
+
+  #domains.focus-section > .focus-section-intro,
+  #domains.en-domains > .en-section-intro {
+    margin-top: 12px;
+  }
+}
