@@ -1,0 +1,343 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
+  let mode = "login";
+  let currentUser = null;
+
+  const i18n = {
+    ko: {
+      title: "회원 로그인 | SSS ROBOTICS",
+      pageTitle: "연구와 기술을 연결하는 공간.",
+      pageDescription: "SSS ROBOTICS 회원으로 가입하고 관심 기술을 기록하며 로보틱스 커뮤니티에 참여하세요.",
+      login: "로그인", signup: "회원가입", name: "이름", email: "이메일",
+      password: "비밀번호", passwordHint: "10자 이상 입력해 주세요.",
+      google: "Google 계정으로 계속하기", or: "또는 이메일로 계속하기",
+      submitLogin: "로그인", submitSignup: "계정 만들기",
+      legal: "계정을 만들면 SSS ROBOTICS의 서비스 이용 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.",
+      home: "홈으로", back: "← 홈페이지로 돌아가기", profileName: "표시 이름",
+      bio: "소개", interests: "관심 기술 분야", save: "프로필 저장",
+      logout: "로그아웃", role: "MEMBER", welcome: "회원님",
+      loginSuccess: "로그인되었습니다.", signupSuccess: "회원가입 요청이 접수되었습니다. 이메일을 확인해 주세요.",
+      profileSaved: "프로필이 저장되었습니다.", logoutSuccess: "로그아웃되었습니다.",
+      genericError: "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      authNotReady: "회원 인증 서버가 아직 배포되지 않았거나 설정이 완료되지 않았습니다.",
+      googleNotReady: "Google 로그인을 사용할 수 없습니다. 관리자에게 설정을 요청해 주세요.",
+      fields: "이름, 이메일, 비밀번호를 확인해 주세요.",
+      emailUnavailable: "이메일 회원가입은 이메일 인증 서비스를 설정한 후 이용할 수 있습니다.",
+      googleUnavailable: "Google 로그인은 OAuth 설정 후 이용할 수 있습니다.",
+      bothUnavailable: "회원 인증 서비스가 아직 설정되지 않았습니다. 공개 회원가입은 준비가 끝난 후 활성화됩니다.",
+      forgot: "비밀번호를 잊으셨나요?",
+      forgotSent: "계정이 존재한다면 비밀번호 재설정 안내 메일을 보냈습니다. 이메일을 확인해 주세요.",
+      forgotEmail: "먼저 이메일 주소를 입력해 주세요.",
+      topics: ["Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2", "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI", "Reinforcement Learning"]
+    },
+    en: {
+      title: "Member Sign In | SSS ROBOTICS",
+      pageTitle: "A space connecting research and technology.",
+      pageDescription: "Join SSS ROBOTICS, save your technical interests, and take part in the robotics community.",
+      login: "Sign in", signup: "Create account", name: "Name", email: "Email",
+      password: "Password", passwordHint: "Use at least 10 characters.",
+      google: "Continue with Google", or: "Or continue with email",
+      submitLogin: "Sign in", submitSignup: "Create account",
+      legal: "By creating an account, you agree to the SSS ROBOTICS terms and privacy policy.",
+      home: "Home", back: "← Back to homepage", profileName: "Display name",
+      bio: "Bio", interests: "Technical interests", save: "Save profile",
+      logout: "Sign out", role: "MEMBER", welcome: "Member",
+      loginSuccess: "You are signed in.", signupSuccess: "Sign-up request received. Check your email.",
+      profileSaved: "Profile saved.", logoutSuccess: "You are signed out.",
+      genericError: "The request could not be completed. Please try again.",
+      authNotReady: "The membership service has not been deployed or configured yet.",
+      googleNotReady: "Google sign-in is not configured yet. Please contact the site administrator.",
+      fields: "Check your name, email, and password.",
+      emailUnavailable: "Email sign-up will be available after email verification is configured.",
+      googleUnavailable: "Google sign-in will be available after OAuth is configured.",
+      bothUnavailable: "Membership sign-in is not configured yet. Public registration will open after setup is complete.",
+      forgot: "Forgot your password?",
+      forgotSent: "If an account exists for this address, a password reset email has been sent. Please check your inbox.",
+      forgotEmail: "Enter your email address first.",
+      topics: ["Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2", "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI", "Reinforcement Learning"]
+    }
+  };
+  const t = i18n[isEnglish ? "en" : "ko"];
+  document.documentElement.lang = isEnglish ? "en" : "ko";
+  document.title = t.title;
+  $("pageTitle").textContent = t.pageTitle;
+  $("pageDescription").textContent = t.pageDescription;
+  $("loginMode").textContent = t.login;
+  $("signupMode").textContent = t.signup;
+  $("nameLabel").textContent = t.name;
+  $("emailLabel").textContent = t.email;
+  $("passwordLabel").textContent = t.password;
+  $("passwordHint").textContent = t.passwordHint;
+  $("forgotPasswordButton").textContent = t.forgot;
+  $("googleLabel").textContent = t.google;
+  $("orLabel").textContent = t.or;
+  $("legalText").textContent = t.legal;
+  $("homeLink").textContent = t.home;
+  $("backLink").textContent = t.back;
+  $("profileNameLabel").textContent = t.profileName;
+  $("bioLabel").textContent = t.bio;
+  $("interestLegend").textContent = t.interests;
+  $("saveProfile").textContent = t.save;
+  $("signoutButton").textContent = t.logout;
+  $("languageLink").href = isEnglish ? "/account/" : "/account/?lang=en";
+  $("homeLink").href = isEnglish ? "/en/" : "/";
+  $("backLink").href = isEnglish ? "/en/" : "/";
+  const brandHome = document.querySelector(".account-brand");
+  if (brandHome) brandHome.href = isEnglish ? "/en/" : "/";
+  $("languageLink").textContent = isEnglish ? "한국어" : "EN";
+  $("nameInput").autocomplete = "name";
+  $("passwordInput").autocomplete = "current-password";
+
+  function message(text, error) {
+    $("accountMessage").textContent = text || "";
+    $("accountMessage").classList.toggle("error", Boolean(error));
+  }
+
+  async function request(path, options) {
+    let response;
+    try {
+      response = await fetch(path, Object.assign({
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
+      }, options || {}));
+    } catch (_) {
+      throw new Error(t.authNotReady);
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (data && (data.code === "USER_NOT_FOUND" || data.code === "INVALID_EMAIL_OR_PASSWORD")) {
+        throw new Error(isEnglish ? "The email or password is incorrect." : "이메일 또는 비밀번호가 올바르지 않습니다.");
+      }
+      if (response.status === 404 || response.status === 503) throw new Error(t.authNotReady);
+      if (data && data.message) throw new Error(data.message);
+      throw new Error(t.genericError);
+    }
+    return data;
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    const signup = mode === "signup";
+    $("loginMode").classList.toggle("active", !signup);
+    $("signupMode").classList.toggle("active", signup);
+    $("nameField").hidden = !signup;
+    $("passwordInput").autocomplete = signup ? "new-password" : "current-password";
+    $("formTitle").textContent = signup ? t.signup : t.login;
+    $("submitButton").textContent = signup ? t.submitSignup : t.submitLogin;
+    $("forgotPasswordButton").hidden = signup || $("emailInput").disabled;
+    message("");
+  }
+
+  function renderTopics(selected) {
+    const root = $("interestOptions");
+    root.replaceChildren();
+    t.topics.forEach((topic) => {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = "interests";
+      input.value = topic;
+      input.checked = selected.includes(topic);
+      const span = document.createElement("span");
+      span.textContent = topic;
+      label.append(input, span);
+      root.append(label);
+    });
+  }
+
+  function showMember(user) {
+    currentUser = user;
+    $("authPanel").hidden = true;
+    $("memberPanel").hidden = false;
+    $("memberRole").textContent = t.role;
+    $("memberName").textContent = user.name || t.welcome;
+    $("memberEmail").textContent = user.email || "";
+    $("memberAvatar").textContent = (user.name || user.email || "S").trim().charAt(0).toUpperCase();
+    $("profileName").value = user.name || "";
+    $("profileBio").value = user.bio || "";
+    renderTopics(Array.isArray(user.interests) ? user.interests : []);
+  }
+
+  async function refreshSession() {
+    const data = await request("/api/auth/get-session", { method: "GET" });
+    const user = data && data.user ? data.user : null;
+    if (user) {
+      let interests = [];
+      try {
+        const parsed = typeof user.interests === "string" ? JSON.parse(user.interests) : user.interests;
+        if (Array.isArray(parsed)) interests = parsed;
+      } catch (_) {}
+      showMember(Object.assign({}, user, { interests: interests }));
+      return true;
+    }
+    $("authPanel").hidden = false;
+    $("memberPanel").hidden = true;
+    currentUser = null;
+    return false;
+  }
+
+  $("loginMode").addEventListener("click", () => setMode("login"));
+  $("signupMode").addEventListener("click", () => setMode("signup"));
+
+  $("forgotPasswordButton").addEventListener("click", async () => {
+    const email = $("emailInput").value.trim();
+    if (!email) {
+      message(t.forgotEmail, true);
+      $("emailInput").focus();
+      return;
+    }
+    $("forgotPasswordButton").disabled = true;
+    try {
+      await request("/api/auth/request-password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          redirectTo: "https://www.sssrobotics.com/account/reset-password/" + (isEnglish ? "?lang=en" : "")
+        })
+      });
+      message(t.forgotSent);
+    } catch (error) {
+      message(error.message || t.genericError, true);
+    } finally {
+      $("forgotPasswordButton").disabled = false;
+    }
+  });
+
+  $("authForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = $("emailInput").value.trim();
+    const password = $("passwordInput").value;
+    const name = $("nameInput").value.trim();
+    if (!email || !password || (mode === "signup" && !name)) {
+      message(t.fields, true);
+      return;
+    }
+
+    $("submitButton").disabled = true;
+    message(isEnglish ? "Processing..." : "처리 중입니다.");
+    try {
+      const endpoint = mode === "signup" ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email";
+      const body = mode === "signup"
+        ? { name: name, email: email, password: password, locale: isEnglish ? "en" : "ko" }
+        : { email: email, password: password, rememberMe: true };
+      await request(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const authenticated = await refreshSession();
+      message(authenticated ? (mode === "signup" ? t.signupSuccess : t.loginSuccess) : t.signupSuccess);
+    } catch (error) {
+      message(error.message || t.genericError, true);
+    } finally {
+      $("submitButton").disabled = false;
+    }
+  });
+
+  $("googleButton").addEventListener("click", async () => {
+    $("googleButton").disabled = true;
+    try {
+      const data = await request("/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ provider: "google", callbackURL: isEnglish ? "/account/?lang=en" : "/account/" })
+      });
+      if (!data.url) throw new Error(t.googleNotReady);
+      location.assign(data.url);
+    } catch (error) {
+      message(error.message || t.googleNotReady, true);
+      $("googleButton").disabled = false;
+    }
+  });
+
+  $("profileForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentUser) return;
+    const interests = Array.from($("interestOptions").querySelectorAll("input:checked")).map((input) => input.value);
+    try {
+      await request("/api/members/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          name: $("profileName").value.trim(),
+          bio: $("profileBio").value.trim(),
+          interests: interests,
+          locale: isEnglish ? "en" : "ko"
+        })
+      });
+      const user = Object.assign({}, currentUser, {
+        name: $("profileName").value.trim(),
+        bio: $("profileBio").value.trim(),
+        interests: interests
+      });
+      showMember(user);
+      message(t.profileSaved);
+    } catch (error) {
+      message(error.message || t.genericError, true);
+    }
+  });
+
+  $("signoutButton").addEventListener("click", async () => {
+    try {
+      await request("/api/auth/sign-out", { method: "POST" });
+      $("authPanel").hidden = false;
+      $("memberPanel").hidden = true;
+      currentUser = null;
+      setMode("login");
+      message(t.logoutSuccess);
+    } catch (error) {
+      message(error.message || t.genericError, true);
+    }
+  });
+
+  async function initialize() {
+    setMode("login");
+    try {
+      const config = await request("/api/members/config", { method: "GET" });
+      const emailEnabled = Boolean(config.emailPasswordEnabled);
+      const googleEnabled = Boolean(config.googleEnabled);
+
+      $("googleButton").disabled = !googleEnabled;
+      $("loginMode").disabled = !emailEnabled;
+      $("signupMode").disabled = !emailEnabled;
+      $("emailInput").disabled = !emailEnabled;
+      $("passwordInput").disabled = !emailEnabled;
+      $("nameInput").disabled = !emailEnabled;
+      $("submitButton").disabled = !emailEnabled;
+      $("forgotPasswordButton").hidden = !emailEnabled;
+
+      const note = $("authConfigNote");
+      if (!emailEnabled && !googleEnabled) {
+        note.textContent = t.bothUnavailable;
+      } else {
+        const unavailable = [];
+        if (!emailEnabled) unavailable.push(t.emailUnavailable);
+        if (!googleEnabled) unavailable.push(t.googleUnavailable);
+        note.textContent = unavailable.join(" ");
+      }
+    } catch (error) {
+      $("googleButton").disabled = true;
+      $("loginMode").disabled = true;
+      $("signupMode").disabled = true;
+      $("emailInput").disabled = true;
+      $("passwordInput").disabled = true;
+      $("nameInput").disabled = true;
+      $("submitButton").disabled = true;
+      $("forgotPasswordButton").hidden = true;
+      $("authConfigNote").textContent = error.message || t.authNotReady;
+    }
+
+    try {
+      await refreshSession();
+    } catch (error) {
+      // The account page remains viewable while the API is being deployed.
+      $("authConfigNote").textContent = $("authConfigNote").textContent || error.message || t.authNotReady;
+    }
+  }
+
+  initialize();
+})();
