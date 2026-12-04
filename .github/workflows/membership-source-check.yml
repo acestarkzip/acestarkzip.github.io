@@ -66,10 +66,10 @@ jobs:
 
           const wrangler = fs.readFileSync("cloudflare/member-auth/wrangler.toml", "utf8");
           for (const marker of [
-            "name = \\"sssrobotics-members-auth\\"",
-            "pattern = \\"www.sssrobotics.com/api/*\\"",
-            "database_name = \\"sssrobotics-members\\"",
-            "database_id = \\"c980888d-62d1-4e9c-9bc2-fb2ba1901885\\""
+            'name = "sssrobotics-members-auth"',
+            'pattern = "www.sssrobotics.com/api/*"',
+            'database_name = "sssrobotics-members"',
+            'database_id = "c980888d-62d1-4e9c-9bc2-fb2ba1901885"'
           ]) {
             if (!wrangler.includes(marker)) {
               throw new Error("Wrangler config is missing: " + marker);
