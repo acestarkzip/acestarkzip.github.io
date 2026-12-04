@@ -82,10 +82,11 @@ function corsHeaders(origin) {
 }
 
 async function readPublicStats(db, today) {
+  const cutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
   const results = await db.batch([
-    db.prepare("SELECT COUNT(*) AS count FROM visitors"),
+    db.prepare("SELECT COUNT(*) AS count FROM visitors WHERE last_seen >= ?").bind(cutoff),
     db.prepare("SELECT COUNT(*) AS count FROM daily_visitors WHERE visit_date = ?").bind(today),
-    db.prepare("SELECT COUNT(*) AS count FROM page_views"),
+    db.prepare("SELECT COUNT(*) AS count FROM page_views WHERE visited_at >= ?").bind(cutoff),
     db.prepare("SELECT COUNT(*) AS count FROM page_views WHERE date(visited_at, '+9 hours') = ?").bind(today)
   ]);
   const count = index => Number(results[index].results[0] && results[index].results[0].count || 0);
@@ -100,7 +101,55 @@ async function readPublicStats(db, today) {
   };
 }
 
+async function deleteOldRows(db, sql, cutoff, batchSize = 1000, maxBatches = 100) {
+  let deleted = 0;
+  for (let i = 0; i < maxBatches; i++) {
+    const result = await db.prepare(sql).bind(cutoff).run();
+    const changed = Number(result.meta && result.meta.changes || 0);
+    deleted += changed;
+    if (changed < batchSize) return { deleted, capped: false };
+  }
+  return { deleted, capped: true };
+}
+
+async function cleanupExpiredRecords(db, scheduledTime = Date.now()) {
+  const cutoffTime = new Date(scheduledTime - 365 * 24 * 60 * 60 * 1000);
+  const cutoffIso = cutoffTime.toISOString();
+  const cutoffKoreaDate = getKoreaDate(cutoffTime);
+
+  const pageViews = await deleteOldRows(
+    db,
+    "DELETE FROM page_views WHERE id IN (SELECT id FROM page_views WHERE visited_at < ? ORDER BY visited_at LIMIT 1000)",
+    cutoffIso
+  );
+  const dailyVisitors = await deleteOldRows(
+    db,
+    "DELETE FROM daily_visitors WHERE rowid IN (SELECT rowid FROM daily_visitors WHERE visit_date < ? ORDER BY visit_date LIMIT 1000)",
+    cutoffKoreaDate
+  );
+  const visitors = await deleteOldRows(
+    db,
+    "DELETE FROM visitors WHERE rowid IN (SELECT rowid FROM visitors v WHERE v.last_seen < ? AND NOT EXISTS (SELECT 1 FROM page_views p WHERE p.visitor_id = v.visitor_id) AND NOT EXISTS (SELECT 1 FROM daily_visitors d WHERE d.visitor_id = v.visitor_id) LIMIT 1000)",
+    cutoffIso
+  );
+
+  const result = {
+    cutoff: cutoffIso,
+    pageViewsDeleted: pageViews.deleted,
+    dailyVisitorRowsDeleted: dailyVisitors.deleted,
+    visitorIdsDeleted: visitors.deleted,
+    reachedBatchLimit: pageViews.capped || dailyVisitors.capped || visitors.capped
+  };
+  console.log("Visitor analytics retention cleanup", JSON.stringify(result));
+  return result;
+}
+
 export default {
+  async scheduled(controller, env) {
+    if (!env.DB) throw new Error("D1 binding DB is required for retention cleanup");
+    return cleanupExpiredRecords(env.DB, controller && controller.scheduledTime || Date.now());
+  },
+
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
     if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "origin_not_allowed" }, 403);
@@ -170,7 +219,7 @@ export default {
         const utmCampaign = cleanText(body.utmCampaign, 120);
 
         await env.DB.batch([
-          env.DB.prepare("INSERT OR IGNORE INTO visitors (visitor_id, first_seen) VALUES (?, ?)").bind(visitorId, now),
+          env.DB.prepare("INSERT INTO visitors (visitor_id, first_seen, last_seen) VALUES (?, ?, ?) ON CONFLICT(visitor_id) DO UPDATE SET last_seen = excluded.last_seen").bind(visitorId, now, now),
           env.DB.prepare("INSERT OR IGNORE INTO daily_visitors (visit_date, visitor_id) VALUES (?, ?)").bind(today, visitorId),
           env.DB.prepare(
             "INSERT INTO page_views (visitor_id, page_path, visited_at, country, continent, region, city, device_type, browser, operating_system, referrer_host, utm_source, utm_medium, utm_campaign) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
