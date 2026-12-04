@@ -12,14 +12,17 @@ This Worker is separate from the existing visitor-counter and admin Workers.
 
 - Email/password registration and login using Better Auth (enabled only after Resend email delivery is configured)
 - Google OAuth after Google credentials are configured
-- Secure same-origin session cookies
+- Secure same-origin session cookies for desktop and mobile browsers
 - Member profile fields: bio, interest areas, locale
 - Guest/member session endpoint
-- Community post, comment, reaction table foundation and API for posts/comments
-- Member bookmarks
+- Public community feed at /community/ with member-only post creation and comments
+- Private member bookmarks
+- Password reset page at /account/reset-password/
+- Korean/English account and community interfaces
+- Updated Korean/English terms and privacy notices
 - Separate administrator authentication remains under Cloudflare Access
 
-The Worker route is same-origin with the static site. This avoids third-party cookies from a workers.dev origin, which is especially important for Safari and mobile browsers.
+The Worker route is same-origin with the static site. This avoids third-party cookies from a workers.dev origin, which is especially important for Safari and mobile browsers. The D1 database is the separate APAC database sssrobotics-members. The existing analytics database is not bound to this Worker.
 
 ## Install and deploy
 
@@ -60,7 +63,7 @@ After deployment, call the one-time setup endpoint with the setup token:
     curl -X POST https://www.sssrobotics.com/api/members/setup-database \
       -H "Authorization: Bearer YOUR_MEMBER_SETUP_TOKEN"
 
-The endpoint runs Better Auth's D1 schema migrations and creates the community tables idempotently. It does not access or alter sssrobotics-analytics.
+The endpoint runs Better Auth's D1 schema migrations (including the database-backed rate-limit table) and creates the community tables idempotently. It does not access or alter sssrobotics-analytics. Call it only once after a successful deployment; remove MEMBER_SETUP_TOKEN immediately after a successful response.
 
 Immediately after a successful response, remove the one-time setup secret:
 
@@ -79,12 +82,13 @@ Keep BETTER_AUTH_SECRET, Google credentials, and Resend credentials in Worker Se
 - Add comment: POST /api/community/posts/:id/comments
 - Bookmarks: GET, POST, DELETE /api/community/bookmarks
 
-Unauthenticated visitors are GUEST. Authenticated accounts are MEMBER. ADMIN access to private analytics continues to use the existing Cloudflare Access-protected admin Worker; a member account cannot grant itself administrator privileges.
+Unauthenticated visitors are GUEST. Authenticated accounts are MEMBER. ADMIN access to private analytics continues to use the existing Cloudflare Access-protected admin Worker; a member account cannot grant itself administrator privileges. Public content remains readable without an account; posting, commenting, and bookmarking require sign-in. New account creation requires acceptance of the Terms of Use and Privacy Policy in the account interface.
 
 ## Rollout notes
 
 1. Keep the existing analytics database and visitor-counter deployment unchanged.
-2. Confirm the www.sssrobotics.com/api/* route is active before testing the account page.
-3. Configure Google OAuth and email delivery before public launch. The account page checks the public member configuration endpoint and disables any login method whose credentials are not configured.
-4. Add Cloudflare rate-limiting/WAF rules for /api/auth/* and /api/community/*.
-5. Add moderation, abuse reporting, and member-management screens before opening community posting to a broad public audience.
+2. Confirm the www.sssrobotics.com/api/* route is active before testing /account/ and /community/.
+3. Configure Google OAuth and email delivery before public launch. The account page checks the member configuration endpoint and disables any login method whose credentials are not configured.
+4. Use an email sender address verified with Resend. The Worker enables email/password authentication only when both Resend secrets are present.
+5. Review the updated Korean/English Terms of Use and Privacy Policy before making registration available.
+6. Add moderation, abuse reporting, and member-management screens before opening community posting to a broad public audience.
