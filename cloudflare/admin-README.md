@@ -4,29 +4,43 @@ Private Cloudflare Worker for the administrator dashboard. Keep separate from th
 
 ## Deploy
 
-From the repository root:
+Open Workers & Pages > `sssrobotics-admin` > Edit code and replace the Worker source with this file, then Deploy.
 
-```bash
-npx wrangler deploy --config cloudflare/admin-wrangler.toml
-```
+Keep the existing D1 binding `DB`, the `ADMIN_EMAIL` secret, and Cloudflare Access protection.
 
 ## Required D1 schema
 
-Before deploying the upgraded admin and public counter Workers, run `cloudflare/migrations/0002_visitor_dimensions.sql` exactly once in the existing D1 database. See `cloudflare/visitor-analytics-setup.md` for the deployment order.
+Before deploying the updated Workers, run these migrations exactly once, in order:
 
-## Required Cloudflare configuration
+1. `cloudflare/migrations/0002_visitor_dimensions.sql`
+2. `cloudflare/migrations/0003_12_month_retention.sql`
 
-1. Add the `ADMIN_EMAIL` secret with the exact administrator email.
-2. Protect the `sssrobotics-admin` Worker with Cloudflare Access for all traffic.
-3. Allow only the exact administrator email in Access.
-4. Keep the existing D1 binding named `DB`.
+See `cloudflare/visitor-analytics-setup.md` for the full deployment sequence.
 
-The Worker checks both the Cloudflare Access identity and `ADMIN_EMAIL`, failing closed if either is missing or does not match.
+## Dashboard analytics
 
-## Dashboard data
+The dashboard displays:
+- Rolling 12-month visitors and page views
+- Today and yesterday unique browser counts
+- Daily trend for selectable 7/30/90-day periods
+- Language breakdown
+- Country and city/region
+- Mobile/desktop/tablet share
+- Browser and operating system
+- Referrer and UTM campaign sources
+- Technical archive popularity by URL-based topic category
+- Top technical article pages
 
-The dashboard reads the existing D1 tables plus the new `page_views` columns created by migration 0002. It displays total/today/yesterday unique browser counts, total/today page views, 7/30/90-day trends, top paths, language breakdown, country/city/region, device, browser, OS, referrer source, and UTM campaigns.
+All selectable-period breakdowns use the selected date window. The 12-month headline totals use a rolling 365-day window. Unique visitors means distinct browser identifiers, not verified individual people.
 
-Country and city are approximate Cloudflare IP-derived metadata. No raw IP, raw User-Agent, GPS coordinates, or postal code is stored. Device/browser/OS are coarse categories derived from User-Agent and the raw header is discarded.
+## Retention
 
-The current D1 deployment does not have automated retention or expiry yet; the public privacy notice says so. Define and implement a retention schedule before treating the notice as a finalized policy.
+The public `sssrobotics-counter` Worker handles the daily retention cleanup. Configure the Cron Trigger `15 18 * * *` UTC (03:15 KST) on that Worker after applying migration 0003 and deploying the updated Worker.
+
+The cleanup deletes page views and daily visitor rows older than 365 days, then removes visitor IDs whose last activity is older than 365 days. Detailed data is removed in batches. The custom D1 system's visitor totals are therefore rolling 12-month counts, not lifetime totals.
+
+## Privacy boundaries
+
+Country and city are approximate Cloudflare IP-derived metadata. No raw IP, raw User-Agent, GPS coordinates, postal code, gender, names, emails, phone numbers, full referrer URLs or query strings are stored by the custom D1 system. Device, browser and OS are coarse categories derived from the request header.
+
+Cloudflare Web Analytics is a separate service; its retention and processing are not controlled by this D1 cleanup.
