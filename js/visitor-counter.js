@@ -1,36 +1,21 @@
 (() => {
   "use strict";
 
-  // Dedicated Cloudflare Worker created for the SSS Robotics visitor counter.
   const API_BASE = "https://sssrobotics-counter.acestark-zip.workers.dev";
   const VISITOR_ID_KEY = "sss-robotics-visitor-id-v1";
+  const ATTRIBUTION_KEY = "sss-robotics-attribution-v1";
   const ROOT_ID = "sss-visitor-counter";
+  const ATTRIBUTION_TTL = 30 * 24 * 60 * 60 * 1000;
 
   function makeVisitorId() {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") {
-      return window.crypto.randomUUID();
-    }
-
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
     const bytes = new Uint8Array(16);
-    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (let index = 0; index < bytes.length; index += 1) {
-        bytes[index] = Math.floor(Math.random() * 256);
-      }
-    }
-
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
     const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
-
-    return [
-      hex.slice(0, 8),
-      hex.slice(8, 12),
-      hex.slice(12, 16),
-      hex.slice(16, 20),
-      hex.slice(20)
-    ].join("-");
+    return [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20)].join("-");
   }
 
   function readOrCreateVisitorId() {
@@ -55,45 +40,88 @@
     }
   }
 
+  function cleanCampaignValue(value, max = 100) {
+    if (!value) return null;
+    return String(value).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) || null;
+  }
+
+  function externalReferrerHost() {
+    if (!document.referrer) return null;
+    try {
+      const ref = new URL(document.referrer);
+      if (!/^https?:$/.test(ref.protocol)) return null;
+      const host = ref.hostname.toLowerCase();
+      if (host === location.hostname.toLowerCase()) return null;
+      if (host === "sssrobotics.com" || host.endsWith(".sssrobotics.com")) return null;
+      return host.slice(0, 253);
+    } catch (_) { return null; }
+  }
+
+  function getAttribution() {
+    const params = new URLSearchParams(location.search);
+    const campaign = {
+      utmSource: cleanCampaignValue(params.get("utm_source")),
+      utmMedium: cleanCampaignValue(params.get("utm_medium")),
+      utmCampaign: cleanCampaignValue(params.get("utm_campaign"), 120)
+    };
+
+    try {
+      if (Object.values(campaign).some(Boolean)) {
+        const fresh = { referrerHost: externalReferrerHost(), ...campaign, savedAt: Date.now() };
+        localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+
+      const saved = JSON.parse(localStorage.getItem(ATTRIBUTION_KEY) || "null");
+      if (saved && Date.now() - Number(saved.savedAt || 0) < ATTRIBUTION_TTL) return saved;
+
+      const fresh = {
+        referrerHost: externalReferrerHost(),
+        utmSource: null, utmMedium: null, utmCampaign: null,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(fresh));
+      return fresh;
+    } catch (_) {
+      return {
+        referrerHost: externalReferrerHost(),
+        utmSource: campaign.utmSource,
+        utmMedium: campaign.utmMedium,
+        utmCampaign: campaign.utmCampaign
+      };
+    }
+  }
+
   function buildWidget() {
     const footer = document.querySelector(".site-footer");
     if (!footer || document.getElementById(ROOT_ID)) return null;
-
     const isKorean = (document.documentElement.lang || "ko").toLowerCase().startsWith("ko");
     const section = document.createElement("section");
     section.className = "visitor-counter";
     section.id = ROOT_ID;
     section.hidden = true;
-    section.setAttribute(
-      "aria-label",
-      isKorean ? "사이트 방문 통계" : "Website visitor statistics"
-    );
+    section.setAttribute("aria-label", isKorean ? "사이트 방문 통계" : "Website visitor statistics");
 
     const heading = document.createElement("span");
     heading.className = "visitor-counter-heading";
     heading.textContent = "VISITOR STATISTICS";
-
     const stats = document.createElement("div");
     stats.className = "visitor-counter-stats";
 
     const total = document.createElement("div");
     total.className = "visitor-counter-item";
-
     const totalLabel = document.createElement("span");
     totalLabel.className = "visitor-counter-label";
     totalLabel.textContent = isKorean ? "누적 방문자" : "TOTAL VISITORS";
-
     const totalValue = document.createElement("strong");
     totalValue.className = "visitor-counter-value";
     totalValue.dataset.visitorTotal = "";
 
     const today = document.createElement("div");
     today.className = "visitor-counter-item";
-
     const todayLabel = document.createElement("span");
     todayLabel.className = "visitor-counter-label";
     todayLabel.textContent = isKorean ? "오늘 방문자" : "TODAY";
-
     const todayValue = document.createElement("strong");
     todayValue.className = "visitor-counter-value";
     todayValue.dataset.visitorToday = "";
@@ -104,15 +132,16 @@
 
     const note = document.createElement("span");
     note.className = "visitor-counter-note";
-    note.textContent = isKorean
-      ? "익명 브라우저 기준 · 한국시간"
-      : "Anonymous browser count · KST";
+    note.textContent = isKorean ? "익명 브라우저 기준 · KST" : "Anonymous browser count · KST";
 
-    section.append(heading, stats, note);
+    const privacyLink = document.createElement("a");
+    privacyLink.href = isKorean ? "/privacy/" : "/en/privacy/";
+    privacyLink.textContent = isKorean ? "개인정보 처리방침" : "Privacy";
+    privacyLink.style.cssText = "margin-left:10px;color:inherit;text-decoration:underline;text-underline-offset:3px";
 
+    section.append(heading, stats, note, privacyLink);
     const footerBottom = footer.querySelector(".footer-bottom");
     footer.insertBefore(section, footerBottom || null);
-
     return { section, totalValue, todayValue };
   }
 
@@ -120,11 +149,8 @@
     const total = Number(data && data.totalVisitors);
     const today = Number(data && data.todayVisitors);
     if (!Number.isFinite(total) || !Number.isFinite(today)) return false;
-
-    const language = (document.documentElement.lang || "ko").toLowerCase();
-    const locale = language.startsWith("ko") ? "ko-KR" : "en-US";
-    const formatter = new Intl.NumberFormat(locale);
-
+    const lang = (document.documentElement.lang || "ko").toLowerCase();
+    const formatter = new Intl.NumberFormat(lang.startsWith("ko") ? "ko-KR" : "en-US");
     widget.totalValue.textContent = formatter.format(total);
     widget.todayValue.textContent = formatter.format(today);
     widget.section.hidden = false;
@@ -132,67 +158,45 @@
   }
 
   async function requestJson(url, options) {
-    const response = await fetch(url, {
-      mode: "cors",
-      credentials: "omit",
-      cache: "no-store",
-      ...options
-    });
-
-    if (!response.ok) {
-      throw new Error("Visitor counter request failed: " + response.status);
-    }
-
+    const response = await fetch(url, { mode: "cors", credentials: "omit", cache: "no-store", ...options });
+    if (!response.ok) throw new Error("Visitor counter request failed: " + response.status);
     return response.json();
   }
 
   async function recordVisit(visitorId) {
-    // Send pathname only: query strings and fragments are not collected.
+    const attribution = getAttribution();
     return requestJson(API_BASE + "/track", {
       method: "POST",
       keepalive: true,
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
         visitorId,
-        path: window.location.pathname || "/"
+        path: location.pathname || "/",
+        referrerHost: attribution.referrerHost,
+        utmSource: attribution.utmSource,
+        utmMedium: attribution.utmMedium,
+        utmCampaign: attribution.utmCampaign
       })
     });
   }
 
   async function fetchStats() {
-    return requestJson(API_BASE + "/stats", {
-      method: "GET",
-      headers: { "Accept": "application/json" }
-    });
+    return requestJson(API_BASE + "/stats", { method: "GET", headers: { "Accept": "application/json" } });
   }
 
   async function init() {
     const widget = buildWidget();
     if (!widget) return;
-
     try {
       const visitorId = readOrCreateVisitorId();
-
-      // The Worker/D1 unique keys deduplicate visitors by browser and KST day.
-      // Track every homepage load so page_views counts actual page loads.
       await recordVisit(visitorId);
-
       const stats = await fetchStats();
-      if (!render(widget, stats)) {
-        throw new Error("Visitor counter returned an invalid statistics payload.");
-      }
+      if (!render(widget, stats)) throw new Error("Invalid visitor counter statistics payload.");
     } catch (error) {
-      // Keep the footer clean when the analytics service is temporarily unavailable.
       console.warn("SSS Robotics visitor counter is temporarily unavailable.", error);
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
 })();
