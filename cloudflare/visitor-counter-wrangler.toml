@@ -7,3 +7,6 @@ workers_dev = true
 binding = "DB"
 database_name = "sssrobotics-analytics"
 database_id = "e6a4b1f4-e31d-4ff9-bdd8-1816d24de3ca"
+
+[triggers]
+crons = ["15 18 * * *"]
