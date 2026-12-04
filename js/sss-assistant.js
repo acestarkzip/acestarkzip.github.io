@@ -1088,7 +1088,7 @@
           });
           const result = await response.json().catch(() => ({}));
           if (!response.ok || result.success !== true) {
-            const detail = result.message || result.body?.message || `전송에 실패했습니다. (HTTP ${response.status})`;
+            const detail = result.message || result.body?.message || (IS_EN ? `Email submission failed (HTTP ${response.status})` : `전송에 실패했습니다. (HTTP ${response.status})`);
             throw new Error(detail);
           }
           form.replaceChildren();
