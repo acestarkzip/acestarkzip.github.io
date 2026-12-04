@@ -1,0 +1,332 @@
+import { betterAuth } from "better-auth";
+import { getMigrations } from "better-auth/db/migration";
+
+const SITE_URL = "https://www.sssrobotics.com";
+const INTERESTS = new Set([
+  "Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2",
+  "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI",
+  "Reinforcement Learning"
+]);
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+function cleanText(value, max) {
+  if (typeof value !== "string") return null;
+  const valueClean = value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  return valueClean ? valueClean.slice(0, max) : "";
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+
+async function sendEmail(env, to, subject, html) {
+  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
+    throw new Error("Email delivery is not configured.");
+  }
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + env.RESEND_API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ from: env.RESEND_FROM_EMAIL, to: [to], subject, html })
+  });
+  if (!response.ok) {
+    console.error("Email provider returned status:", response.status);
+    throw new Error("Email delivery failed.");
+  }
+}
+
+function createAuth(env) {
+  if (!env.BETTER_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET is not configured.");
+  const mailEnabled = Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL);
+  const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+  return betterAuth({
+    appName: "SSS ROBOTICS",
+    baseURL: SITE_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    database: env.DB,
+    trustedOrigins: [SITE_URL, "https://sssrobotics.com"],
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: mailEnabled,
+      minPasswordLength: 10,
+      maxPasswordLength: 128,
+      sendResetPassword: mailEnabled ? async function ({ user, url }) {
+        await sendEmail(
+          env,
+          user.email,
+          "SSS ROBOTICS 비밀번호 재설정",
+          "<p>비밀번호 재설정을 요청하셨습니다.</p><p><a href=\"" +
+            escapeHtml(url) +
+            "\">비밀번호 재설정하기</a></p><p>요청하지 않았다면 이 메일을 무시하셔도 됩니다.</p>"
+        );
+      } : undefined
+    },
+    emailVerification: mailEnabled ? {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async function ({ user, url }) {
+        await sendEmail(
+          env,
+          user.email,
+          "SSS ROBOTICS 이메일 주소 확인",
+          "<p>SSS ROBOTICS 회원가입을 환영합니다.</p><p>아래 링크를 눌러 이메일 주소를 확인해 주세요.</p><p><a href=\"" +
+            escapeHtml(url) +
+            "\">이메일 인증하기</a></p>"
+        );
+      }
+    } : undefined,
+    socialProviders: googleEnabled ? {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+        requireEmailVerification: true
+      }
+    } : {},
+    user: {
+      additionalFields: {
+        bio: { type: "string", required: false, defaultValue: "", input: true },
+        interests: { type: "string", required: false, defaultValue: "[]", input: true },
+        locale: { type: "string", required: false, defaultValue: "ko", input: true },
+        role: { type: "string", required: false, defaultValue: "member", input: false }
+      }
+    },
+    advanced: {
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      useSecureCookies: true
+    },
+    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 }
+  });
+}
+
+async function sessionFor(auth, request) {
+  return auth.api.getSession({ headers: request.headers });
+}
+
+async function setupDatabase(request, env, auth) {
+  const expected = env.MEMBER_SETUP_TOKEN;
+  const authorization = request.headers.get("Authorization") || "";
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!expected || authorization !== "Bearer " + expected) return json({ error: "unauthorized" }, 401);
+
+  try {
+    const migrations = await getMigrations(auth.options);
+    await migrations.runMigrations();
+
+    const sql = [
+      "CREATE TABLE IF NOT EXISTS member_bookmarks (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, target_path TEXT NOT NULL, title TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id,target_path), FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)",
+      "CREATE INDEX IF NOT EXISTS idx_member_bookmarks_user_created ON member_bookmarks(user_id,created_at DESC)",
+      "CREATE TABLE IF NOT EXISTS community_posts (id TEXT PRIMARY KEY, author_id TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, topic TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published' CHECK(status IN ('published','hidden')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(author_id) REFERENCES user(id) ON DELETE CASCADE)",
+      "CREATE INDEX IF NOT EXISTS idx_community_posts_created ON community_posts(status,created_at DESC)",
+      "CREATE INDEX IF NOT EXISTS idx_community_posts_topic ON community_posts(topic,status,created_at DESC)",
+      "CREATE TABLE IF NOT EXISTS community_comments (id TEXT PRIMARY KEY, post_id TEXT NOT NULL, author_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(author_id) REFERENCES user(id) ON DELETE CASCADE)",
+      "CREATE INDEX IF NOT EXISTS idx_community_comments_post ON community_comments(post_id,created_at ASC)",
+      "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)"
+    ];
+    await env.DB.batch(sql.map(function (statement) { return env.DB.prepare(statement); }));
+    return json({ success: true, message: "Member authentication and community tables are ready." });
+  } catch (error) {
+    console.error("Member database setup failed:", error);
+    return json({ error: "database_setup_failed" }, 500);
+  }
+}
+
+async function memberMe(request, auth) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const data = await sessionFor(auth, request);
+  if (!data || !data.user) return json({ authenticated: false, role: "GUEST" });
+
+  let interests = [];
+  try {
+    const parsed = JSON.parse(data.user.interests || "[]");
+    if (Array.isArray(parsed)) interests = parsed.filter(function (item) { return INTERESTS.has(item); });
+  } catch (_) {}
+
+  return json({
+    authenticated: true,
+    role: "MEMBER",
+    user: {
+      id: data.user.id,
+      name: data.user.name,
+      email: data.user.email,
+      emailVerified: Boolean(data.user.emailVerified),
+      image: data.user.image || null,
+      bio: data.user.bio || "",
+      interests: interests,
+      locale: data.user.locale || "ko"
+    }
+  });
+}
+
+async function updateProfile(request, auth) {
+  if (request.method !== "PATCH") return json({ error: "method_not_allowed" }, 405);
+  const session = await sessionFor(auth, request);
+  if (!session || !session.user) return json({ error: "authentication_required" }, 401);
+
+  let body;
+  try { body = await request.json(); }
+  catch (_) { return json({ error: "invalid_json" }, 400); }
+
+  const update = {};
+  if (Object.prototype.hasOwnProperty.call(body, "name")) {
+    const name = cleanText(body.name, 60);
+    if (!name) return json({ error: "invalid_name" }, 400);
+    update.name = name;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "bio")) update.bio = cleanText(body.bio, 400);
+  if (Object.prototype.hasOwnProperty.call(body, "locale")) {
+    if (!["ko", "en"].includes(body.locale)) return json({ error: "invalid_locale" }, 400);
+    update.locale = body.locale;
+  }
+  if (Object.prototype.hasOwnProperty.call(body, "interests")) {
+    if (!Array.isArray(body.interests) || body.interests.length > 8 ||
+        body.interests.some(function (item) { return !INTERESTS.has(item); })) {
+      return json({ error: "invalid_interests" }, 400);
+    }
+    update.interests = JSON.stringify(Array.from(new Set(body.interests)));
+  }
+  if (!Object.keys(update).length) return json({ error: "no_profile_fields" }, 400);
+
+  try {
+    const result = await auth.api.updateUser({ headers: request.headers, body: update });
+    return json({ success: true, user: result && result.user ? result.user : null });
+  } catch (error) {
+    console.error("Profile update failed:", error);
+    return json({ error: "profile_update_failed" }, 400);
+  }
+}
+
+async function communityPosts(request, env, auth, url) {
+  if (request.method === "GET" && url.pathname === "/api/community/posts") {
+    const topic = cleanText(url.searchParams.get("topic") || "", 60);
+    const statement = topic
+      ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic=? ORDER BY p.created_at DESC LIMIT 30").bind(topic)
+      : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
+    const result = await statement.all();
+    return json({ posts: result.results || [] });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/community/posts") {
+    const session = await sessionFor(auth, request);
+    if (!session || !session.user) return json({ error: "authentication_required" }, 401);
+    let body;
+    try { body = await request.json(); }
+    catch (_) { return json({ error: "invalid_json" }, 400); }
+
+    const title = cleanText(body.title, 120);
+    const content = cleanText(body.body, 12000);
+    const topic = cleanText(body.topic, 60);
+    const allowedTopics = new Set(["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"]);
+    if (!title || !content || !allowedTopics.has(topic)) return json({ error: "invalid_post" }, 400);
+
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_posts WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(session.user.id).first();
+    if (Number(recent && recent.count || 0) >= 5) return json({ error: "posting_rate_limited" }, 429);
+
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, session.user.id, title, content, topic).run();
+    return json({ success: true, id }, 201);
+  }
+
+  const detail = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})$/i);
+  if (detail && request.method === "GET") {
+    const post = await env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=? AND p.status='published'").bind(detail[1]).first();
+    if (!post) return json({ error: "post_not_found" }, 404);
+    const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC LIMIT 100").bind(detail[1]).all();
+    return json({ post: post, comments: comments.results || [] });
+  }
+
+  const comment = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/comments$/i);
+  if (comment && request.method === "POST") {
+    const session = await sessionFor(auth, request);
+    if (!session || !session.user) return json({ error: "authentication_required" }, 401);
+    let body;
+    try { body = await request.json(); }
+    catch (_) { return json({ error: "invalid_json" }, 400); }
+    const content = cleanText(body.body, 3000);
+    if (!content) return json({ error: "invalid_comment" }, 400);
+
+    const post = await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(comment[1]).first();
+    if (!post) return json({ error: "post_not_found" }, 404);
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_comments WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(session.user.id).first();
+    if (Number(recent && recent.count || 0) >= 20) return json({ error: "comment_rate_limited" }, 429);
+
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO community_comments (id,post_id,author_id,body) VALUES (?,?,?,?)").bind(id, comment[1], session.user.id, content).run();
+    return json({ success: true, id }, 201);
+  }
+
+  return json({ error: "not_found" }, 404);
+}
+
+async function bookmarks(request, env, auth) {
+  const session = await sessionFor(auth, request);
+  if (!session || !session.user) return json({ error: "authentication_required" }, 401);
+
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT id,target_path,title,created_at FROM member_bookmarks WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(session.user.id).all();
+    return json({ bookmarks: rows.results || [] });
+  }
+
+  let body;
+  try { body = await request.json(); }
+  catch (_) { return json({ error: "invalid_json" }, 400); }
+  const path = cleanText(body.path, 500);
+  if (!path || !path.startsWith("/") || path.startsWith("//") || path.includes("..") || path.startsWith("/api/")) {
+    return json({ error: "invalid_bookmark_path" }, 400);
+  }
+
+  if (request.method === "POST") {
+    const title = cleanText(body.title, 180) || path;
+    await env.DB.prepare("INSERT INTO member_bookmarks (id,user_id,target_path,title) VALUES (?,?,?,?) ON CONFLICT(user_id,target_path) DO NOTHING").bind(crypto.randomUUID(), session.user.id, path, title).run();
+    return json({ success: true });
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM member_bookmarks WHERE user_id=? AND target_path=?").bind(session.user.id, path).run();
+    return json({ success: true });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!env.DB) return json({ error: "database_binding_missing" }, 503);
+
+    let auth;
+    try { auth = createAuth(env); }
+    catch (error) {
+      console.error("Member auth initialization failed:", error);
+      return json({ error: "member_auth_not_configured" }, 503);
+    }
+
+    if (url.pathname === "/api/members/setup-database") return setupDatabase(request, env, auth);
+    if (url.pathname.startsWith("/api/auth/")) return auth.handler(request);
+
+    try {
+      if (url.pathname === "/api/members/me") return memberMe(request, auth);
+      if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
+      if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
+        return communityPosts(request, env, auth, url);
+      }
+      if (url.pathname === "/api/community/bookmarks") return bookmarks(request, env, auth);
+      return json({ error: "not_found" }, 404);
+    } catch (error) {
+      console.error("Member API request failed:", error);
+      return json({ error: "request_failed" }, 500);
+    }
+  }
+};
