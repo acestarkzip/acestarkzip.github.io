@@ -34,14 +34,33 @@ Run these commands from cloudflare/member-auth:
 
 Use a different high-entropy random value for each secret. BETTER_AUTH_SECRET should be at least 32 random bytes.
 
-For Google login, create a Google OAuth Web application and add this exact Authorized redirect URI:
+### Google OAuth setup (Google Cloud Console)
 
-    https://www.sssrobotics.com/api/auth/callback/google
+Open the [Google Cloud Console](https://console.cloud.google.com/) and select an existing project or create a dedicated project named `SSS ROBOTICS`.
 
-Then add the credentials as Worker Secrets:
+1. Open Google Auth Platform > Branding. Set the app name to `SSS ROBOTICS`, choose the account that will receive user-support messages, set the application homepage to `https://www.sssrobotics.com/`, the Privacy Policy URL to `https://www.sssrobotics.com/privacy/`, and the Terms of Service URL to `https://www.sssrobotics.com/terms/`. Add `sssrobotics.com` as the authorized domain. Google may require the domain to be verified in Search Console.
+2. Open Google Auth Platform > Audience. Choose `External` so visitors can use personal Google accounts. During the initial test, leave the app in `Testing` and add the site operator's Google account under Test users. Only test users can sign in while the app remains in Testing.
+3. Open Google Auth Platform > Clients > Create client. Choose `Web application`; use a recognizable name such as `SSS ROBOTICS Production Web`.
+4. Under Authorized JavaScript origins, add exactly:
+
+       https://www.sssrobotics.com
+
+5. Under Authorized redirect URIs, add exactly:
+
+       https://www.sssrobotics.com/api/auth/callback/google
+
+   The redirect URI must match the Better Auth callback exactly, including HTTPS, hostname, path, and trailing-slash behavior. Do not use a workers.dev URL or the apex hostname here.
+6. Create the client. Copy the Client ID and Client Secret from the dialog and keep the secret private. Do not commit either value to GitHub or place them in browser JavaScript.
+
+This member sign-in flow uses Google's basic identity scopes (OpenID Connect: `openid`, `email`, and `profile`) and does not require Drive, Gmail, Calendar, or other Google data APIs. Do not enable unrelated Google APIs or request extra scopes for this login feature.
+
+Add the two values to the deployed Cloudflare Worker as secrets:
 
     npx wrangler secret put GOOGLE_CLIENT_ID --config wrangler.toml
     npx wrangler secret put GOOGLE_CLIENT_SECRET --config wrangler.toml
+
+For the first test, keep the Google app in Testing and use an account added under Test users. Before opening Google sign-in to all visitors, review the branding, domain ownership, consent-screen status, and Google's current verification requirements. Publish the app only when those details are complete.
+
 
 For email verification and password-reset emails, verify a sender domain with Resend, then add:
 
