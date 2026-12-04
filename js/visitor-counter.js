@@ -94,10 +94,33 @@
     }
   }
 
+  function ensureFooterLegalLinks(footer, isKorean) {
+    if (!footer || footer.querySelector(".footer-legal-links")) return;
+    const footerBottom = footer.querySelector(".footer-bottom");
+    if (!footerBottom) return;
+
+    const nav = document.createElement("nav");
+    nav.className = "footer-legal-links";
+    nav.setAttribute("aria-label", isKorean ? "정책 안내" : "Legal information");
+
+    const terms = document.createElement("a");
+    terms.href = isKorean ? "/terms/" : "/en/terms/";
+    terms.textContent = isKorean ? "이용약관" : "Terms of Use";
+
+    const privacy = document.createElement("a");
+    privacy.href = isKorean ? "/privacy/" : "/en/privacy/";
+    privacy.textContent = isKorean ? "개인정보처리방침" : "Privacy Policy";
+
+    nav.append(terms, privacy);
+    footerBottom.appendChild(nav);
+  }
+
   function buildWidget() {
     const footer = document.querySelector(".site-footer");
-    if (!footer || document.getElementById(ROOT_ID)) return null;
+    if (!footer) return null;
     const isKorean = (document.documentElement.lang || "ko").toLowerCase().startsWith("ko");
+    ensureFooterLegalLinks(footer, isKorean);
+    if (document.getElementById(ROOT_ID)) return null;
     const section = document.createElement("section");
     section.className = "visitor-counter";
     section.id = ROOT_ID;
