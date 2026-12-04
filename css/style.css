@@ -4247,3 +4247,68 @@ html {
     flex-basis: 64px;
   }
 }
+
+
+/* Site-wide bilingual visitor counter */
+.visitor-counter[hidden] { display: none !important; }
+.visitor-counter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin: 0 0 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.visitor-counter-heading,
+.visitor-counter-label,
+.visitor-counter-note {
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .09em;
+}
+.visitor-counter-heading {
+  color: var(--muted);
+}
+.visitor-counter-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.visitor-counter-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.visitor-counter-value {
+  color: var(--green-bright);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.visitor-counter-note {
+  margin-left: auto;
+  letter-spacing: .02em;
+}
+@media (max-width: 520px) {
+  .visitor-counter {
+    align-items: flex-start;
+    gap: 10px 18px;
+    padding: 12px 0;
+  }
+  .visitor-counter-heading {
+    width: 100%;
+  }
+  .visitor-counter-stats {
+    gap: 10px 18px;
+  }
+  .visitor-counter-note {
+    width: 100%;
+    margin-left: 0;
+    font-size: 7px;
+  }
+}
