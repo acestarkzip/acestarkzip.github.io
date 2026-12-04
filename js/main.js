@@ -672,13 +672,5 @@
     postsLoadStarted = true;
     loadPosts();
   }
-  // Load the privacy-preserving visitor counter on every page that uses main.js.
-  if (!document.querySelector('script[data-sss-visitor-counter-loader]')) {
-    const visitorCounterScript = document.createElement("script");
-    visitorCounterScript.src = "/js/visitor-counter.js?v=20261204-v1";
-    visitorCounterScript.async = true;
-    visitorCounterScript.dataset.sssVisitorCounterLoader = "true";
-    document.head.appendChild(visitorCounterScript);
-  }
 
 })();
