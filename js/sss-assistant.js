@@ -52,7 +52,7 @@
     ],
     messageLabel: "Message",
     messagePlaceholder: "Describe your question or proposal...",
-    consent: "I agree that my name, email address, and message may be sent to our email service so SSS Robotics can respond to my inquiry.",
+    consent: "I agree that my name, email address, inquiry type, message, and current page path may be sent to Web3Forms so SSS Robotics can respond to my inquiry.",
     noticeReady: "Your inquiry will be sent by email through a secure connection.",
     noticePending: "Email inquiries are not available yet. FAQ answers are available; message submission will be enabled once setup is complete.",
     submit: "Send message",
@@ -103,7 +103,7 @@
     ],
     messageLabel: "문의 내용",
     messagePlaceholder: "질문이나 제안 내용을 자세히 적어주세요",
-    consent: "문의 답변을 위해 이름, 이메일 주소 및 문의 내용이 이메일 서비스로 전달되는 것에 동의합니다.",
+    consent: "문의 답변을 위해 이름, 이메일 주소, 문의 유형, 문의 내용 및 현재 페이지 경로가 Web3Forms를 통해 운영자에게 전달되는 것에 동의합니다.",
     noticeReady: "문의 내용은 보안 연결을 통해 이메일로 전달됩니다.",
     noticePending: "이메일 접수 연결이 아직 완료되지 않았습니다. FAQ는 이용할 수 있지만 문의 전송은 설정 완료 후 활성화됩니다.",
     submit: "메시지 보내기",
@@ -230,7 +230,7 @@
     : ["연구소 소개", "운영 목적", "공식 채널"];
 
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261204-bilingual-v1";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261205-privacy-consent-v3";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -1038,6 +1038,12 @@
       consent.name = "consent";
       consent.required = true;
       const consentText = createElement("span", "", TEXT.consent);
+      const privacyPolicyLink = createElement("a", "sss-assistant-privacy-link", IS_EN ? "Privacy Policy" : "개인정보처리방침");
+      privacyPolicyLink.href = IS_EN ? "/en/privacy/" : "/privacy/";
+      privacyPolicyLink.target = "_blank";
+      privacyPolicyLink.rel = "noopener noreferrer";
+      consentText.appendChild(document.createTextNode(" "));
+      consentText.appendChild(privacyPolicyLink);
       consentLabel.append(consent, consentText);
 
       const honeypot = document.createElement("input");
@@ -1079,8 +1085,8 @@
         data.set("subject", `${TEXT.subjectPrefix} - ${category.value}`);
         data.set("from_name", "SSS Robotics Website Assistant");
         data.set("replyto", String(data.get("email") || ""));
-        data.set("website_page", window.location.href);
-        data.set("consent", TEXT.consentValue);
+        data.set("website_page", window.location.origin + window.location.pathname);
+        data.set("consent", TEXT.consentValue + " / " + TEXT.consent);
 
         try {
           const response = await fetch("https://api.web3forms.com/submit", {
