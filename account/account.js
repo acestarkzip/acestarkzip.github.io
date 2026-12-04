@@ -4,6 +4,17 @@
   const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
   let mode = "login";
   let currentUser = null;
+  const CONSENT_KEY = "sssrobotics-membership-legal-consent-v1";
+
+  function hasStoredConsent() {
+    try { return localStorage.getItem(CONSENT_KEY) === "accepted"; }
+    catch (_) { return false; }
+  }
+
+  function rememberConsent() {
+    try { localStorage.setItem(CONSENT_KEY, "accepted"); }
+    catch (_) { /* Consent is still checked for this submission when storage is unavailable. */ }
+  }
 
   const i18n = {
     ko: {
@@ -83,6 +94,7 @@
   $("termsLink").textContent = isEnglish ? "Terms of Use" : "이용약관";
   $("privacyLink").href = isEnglish ? "/en/privacy/" : "/privacy/";
   $("privacyLink").textContent = isEnglish ? "Privacy Policy" : "개인정보처리방침";
+  $("consentCheckbox").checked = hasStoredConsent();
   $("homeLink").textContent = t.home;
   $("backLink").textContent = t.back;
   $("profileNameLabel").textContent = t.profileName;
@@ -249,6 +261,7 @@
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(body)
       });
+      if (mode === "signup") rememberConsent();
       const authenticated = await refreshSession();
       message(authenticated ? (mode === "signup" ? t.signupSuccess : t.loginSuccess) : t.signupSuccess);
     } catch (error) {
@@ -272,6 +285,7 @@
         body: JSON.stringify({ provider: "google", callbackURL: isEnglish ? "/account/?lang=en" : "/account/" })
       });
       if (!data.url) throw new Error(t.googleNotReady);
+      rememberConsent();
       location.assign(data.url);
     } catch (error) {
       message(error.message || t.googleNotReady, true);
