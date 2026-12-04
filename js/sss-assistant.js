@@ -14,7 +14,166 @@
   const ROOT_ID = "sss-robotics-assistant";
   const STYLE_ID = "sss-robotics-assistant-css";
 
-  const FAQ = [
+
+  const IS_EN = String(document.documentElement.lang || "").toLowerCase().startsWith("en");
+  const LOCALE = IS_EN ? "en-US" : "ko-KR";
+
+  const TEXT = IS_EN ? {
+    launcherAria: "Open SSS Robotics Assistant",
+    launcherHint: "Have a question?",
+    panelAriaLabel: "SSS Robotics Assistant — research knowledge guide",
+    closeAria: "Close assistant",
+    toolsAria: "Contact and site navigation",
+    contactAria: "Open the contact form",
+    contactButton: "Contact the lab",
+    contactButtonDetail: "Collaboration · Technical questions · General inquiries",
+    quickbarAria: "Quick questions and official channels",
+    questionLabel: "Enter your question",
+    inputPlaceholder: "Type your question...",
+    sendAria: "Send question",
+    footnote: "Quick questions receive an instant FAQ response. Detailed inquiries are handled by email.",
+    subheadings: ["Core research areas", "Why we document our work", "Key learning topics", "Core components", "Related research topics", "Topics covered in the archive"],
+    socialIntro: "Official SSS Robotics channels. Follow us for new engineering records and updates.",
+    unknownAnswer: "I couldn't find a matching answer in the current FAQ.\n\nFor detailed technical questions or collaboration proposals, use the email inquiry form below. We'll review your message and reply by email.",
+    welcome: "Welcome to SSS Robotics. 🤖\n\nI can help with an introduction to our robotics simulation and Physical AI work.\nChoose a topic below or type your question.",
+    backToConversation: "← Back to conversation",
+    contactTitle: "Send a message to the lab",
+    contactDescription: "Leave your message and we will review it and reply to the email address you provide.",
+    nameLabel: "Name",
+    namePlaceholder: "Enter your name",
+    emailLabel: "Email address",
+    categoryLabel: "Inquiry type",
+    categories: [
+      ["", "Select an inquiry type"],
+      ["Technical question", "Technical question"],
+      ["Project collaboration", "Project collaboration"],
+      ["Content and education", "Content and education"],
+      ["Other proposal", "Other proposal"]
+    ],
+    messageLabel: "Message",
+    messagePlaceholder: "Describe your question or proposal...",
+    consent: "I agree that my name, email address, and message may be sent to our email service so SSS Robotics can respond to my inquiry.",
+    noticeReady: "Your inquiry will be sent by email through a secure connection.",
+    noticePending: "Email inquiries are not available yet. FAQ answers are available; message submission will be enabled once setup is complete.",
+    submit: "Send message",
+    submitPending: "Email setup pending",
+    sending: "Sending...",
+    sendingNotice: "Sending your inquiry securely...",
+    subjectPrefix: "SSS Robotics website inquiry",
+    consentValue: "Agreed",
+    genericError: "Something went wrong.",
+    retry: "Please try again shortly or contact us through another channel.",
+    successTitle: "Your message has been sent.",
+    successText: "Thank you for contacting us. We will review your inquiry and reply to the email address you provided.",
+    backToChat: "Back to chat",
+    resend: "Try again",
+    archiveLink: "Explore the technical archive ↗",
+    projectsLink: "View featured projects ↗"
+  } : {
+    launcherAria: "SSS Robotics Assistant 열기",
+    launcherHint: "궁금한 점이 있나요?",
+    panelAriaLabel: "SSS Robotics Assistant — research knowledge guide",
+    closeAria: "Assistant 닫기",
+    toolsAria: "문의 및 사이트 탐색",
+    contactAria: "직접 문의하기 양식 열기",
+    contactButton: "직접 문의하기",
+    contactButtonDetail: "협업 · 기술 질문 · 기타 문의",
+    quickbarAria: "빠른 질문 및 공식 채널",
+    questionLabel: "질문 입력",
+    inputPlaceholder: "궁금한 내용을 입력해 주세요",
+    sendAria: "질문 보내기",
+    footnote: "일반 질문은 즉시 답변해 드리며, 상세 문의는 이메일로 연결됩니다.",
+    subheadings: ["주요 연구 분야", "기록하는 이유", "주요 학습 주제", "핵심 구성 요소", "연구와 연결되는 주제", "블로그에서 다루는 내용"],
+    socialIntro: "S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.",
+    unknownAnswer: "아직 준비된 FAQ에서 답을 찾지 못했습니다.\n\n상세한 기술 질문이나 협업 제안은 아래 이메일 문의 버튼으로 보내주시면 확인 후 회신드리겠습니다.",
+    welcome: "안녕하세요. S급 로봇 연구소입니다. 🤖\n\n로봇 시뮬레이션과 Physical AI에 관한 기본 안내를 도와드립니다.\n아래 관심 분야를 선택하거나 궁금한 점을 편하게 입력해 주세요.",
+    backToConversation: "← 대화로 돌아가기",
+    contactTitle: "연구소에 메시지 보내기",
+    contactDescription: "내용을 남겨주시면 입력하신 이메일로 회신드릴 수 있도록 확인하겠습니다.",
+    nameLabel: "성함",
+    namePlaceholder: "이름을 입력해 주세요",
+    emailLabel: "회신받을 이메일",
+    categoryLabel: "문의 유형",
+    categories: [
+      ["", "문의 유형을 선택해 주세요"],
+      ["기술 질문", "기술 질문"],
+      ["프로젝트 협업", "프로젝트 협업"],
+      ["콘텐츠·교육", "콘텐츠·교육"],
+      ["기타 제안", "기타 제안"]
+    ],
+    messageLabel: "문의 내용",
+    messagePlaceholder: "질문이나 제안 내용을 자세히 적어주세요",
+    consent: "문의 답변을 위해 이름, 이메일 주소 및 문의 내용이 이메일 서비스로 전달되는 것에 동의합니다.",
+    noticeReady: "문의 내용은 보안 연결을 통해 이메일로 전달됩니다.",
+    noticePending: "이메일 접수 연결이 아직 완료되지 않았습니다. FAQ는 이용할 수 있지만 문의 전송은 설정 완료 후 활성화됩니다.",
+    submit: "메시지 보내기",
+    submitPending: "이메일 연결 대기 중",
+    sending: "전송 중...",
+    sendingNotice: "문의 내용을 안전하게 전송하고 있습니다.",
+    subjectPrefix: "SSS Robotics 홈페이지 문의",
+    consentValue: "동의함",
+    genericError: "전송 중 오류가 발생했습니다.",
+    retry: "잠시 후 다시 시도하거나 다른 방법으로 문의해 주세요.",
+    successTitle: "메시지를 전달했습니다.",
+    successText: "문의해 주셔서 감사합니다. 확인 후 입력하신 이메일로 회신드리겠습니다.",
+    backToChat: "대화로 돌아가기",
+    resend: "다시 보내기",
+    archiveLink: "기술 아카이브 보기 ↗",
+    projectsLink: "프로젝트 기록 보기 ↗"
+  };
+
+  const FAQ_EN = [
+    {
+      id: "about",
+      label: "About SSS Robotics",
+      keywords: ["sss robotics", "sssrobotics", "about", "who are you", "what is this lab", "robotics research lab"],
+      answer: "SSS Robotics is an independent robotics research and engineering initiative focused on robotics simulation and Physical AI. We document implementation, testing, and reproducible workflows.\n\nCore research areas\n• Robotics simulation with NVIDIA Isaac Sim and Isaac Lab\n• OpenUSD and interoperable 3D data pipelines\n• ROS 2, robot software and control, and Sim-to-Real workflows\n\nWe publish practical technical notes and project records grounded in hands-on experimentation."
+    },
+    {
+      id: "purpose",
+      label: "Research direction",
+      keywords: ["mission", "purpose", "research direction", "why document", "engineering approach", "goals"],
+      answer: "Our goal is to move beyond theory by designing environments, validating ideas through experiments, and turning the results into reproducible engineering workflows.\n\nWhy we document our work\n• Build reproducible pipelines from simulation to robot control\n• Validate Sim-to-Real approaches that connect virtual environments with physical robots\n• Share practical troubleshooting notes and implementation guides\n\nSSS Robotics aims to help bring a future where robots and people coexist closer through engineering."
+    },
+    {
+      id: "isaac",
+      label: "Isaac Sim / Isaac Lab",
+      keywords: ["isaac", "isaac sim", "isaac lab", "robot simulation", "physics simulation", "reinforcement learning", "robot learning"],
+      answer: "NVIDIA Isaac Sim\nA robotics simulation platform for building virtual environments, configuring robots and sensors, and validating physics-based behavior.\n\nIsaac Lab\nA framework for robot learning workflows, including reinforcement-learning experiments in simulation.\n\nWe document practical exercises, implementation details, and troubleshooting in the technical archive."
+    },
+    {
+      id: "usd",
+      label: "OpenUSD",
+      keywords: ["openusd", "usd", "usda", "usdc", "usdz", "stage", "prim", "layer", "3d scene", "3d assets"],
+      answer: "OpenUSD is an open technology ecosystem for composing, describing, and exchanging 3D scenes and assets.\n\nKey learning topics\n• USD, USDA, USDC, and USDZ\n• Stage, Prim, and Layer structures\n• Interoperable asset workflows and Omniverse integration\n\nWe turn the related concepts and exercises into practical learning notes."
+    },
+    {
+      id: "ros",
+      label: "ROS 2",
+      keywords: ["ros 2", "ros2", "robot operating system", "node", "topic", "service", "action", "sensor integration", "lidar"],
+      answer: "ROS 2 is robotics middleware that helps software components exchange messages and connect sensors, applications, and control systems.\n\nCore components\n• Nodes, Topics, Services, and Actions\n• Sensor data and robot-control commands\n• Communication between simulators and physical robots\n\nRelated implementation records are available in the technical archive."
+    },
+    {
+      id: "physical-ai",
+      label: "Physical AI",
+      keywords: ["physical ai", "sim2real", "sim-to-real", "world model", "vla", "embodied ai", "robot intelligence"],
+      answer: "Physical AI focuses on AI systems that perceive and reason about the physical world and take actions through robots and other physical systems.\n\nRelated research topics\n• Simulation-based robot learning\n• Vision-Language-Action (VLA) models and World Models\n• Sim-to-Real workflows and deployment on physical robots\n\nWe continue to document related learning activities and experiments."
+    },
+    {
+      id: "blog",
+      label: "Technical archive",
+      keywords: ["archive", "technical archive", "blog", "articles", "documentation", "learning records", "technical notes"],
+      answer: "The technical archive collects learning records, implementation guides, troubleshooting notes, and project documentation.\n\nTopics covered in the archive\n• OpenUSD and interoperable 3D data\n• NVIDIA Isaac Sim and Isaac Lab\n• ROS 2 and robot control\n• Physical AI and engineering projects\n\nNew technical notes are added as we learn and validate workflows."
+    },
+    {
+      id: "collab",
+      label: "Collaboration and projects",
+      keywords: ["collaboration", "partnership", "project proposal", "education", "training", "consulting", "inquiry", "contact"],
+      answer: "We welcome technical collaboration, project proposals, and inquiries about educational or technical content.\n\nPlease include the following in the inquiry form\n• Your name and reply email address\n• The type of inquiry\n• A clear description of your question or proposal\n\nWe will review your message and reply to the email address you provide."
+    }
+  ];
+
+  const FAQ_KO = [
     {
       id: "about",
       label: "연구소 소개",
@@ -65,9 +224,13 @@
     }
   ];
 
-  const QUICK_ACTIONS = ["연구소 소개", "운영 목적", "공식 채널"];
+  const FAQ = IS_EN ? FAQ_EN : FAQ_KO;
+  const QUICK_ACTIONS = IS_EN
+    ? ["About SSS Robotics", "Research direction", "Official channels"]
+    : ["연구소 소개", "운영 목적", "공식 채널"];
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261202-assistant-v27";
+
+  const CSS_HREF = "/css/sss-assistant.css?v=20261204-bilingual-v1";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -124,7 +287,7 @@
   }
 
   function normalize(value) {
-    return String(value || "").toLocaleLowerCase("ko-KR").replace(/[\s\p{P}\p{S}]+/gu, "");
+    return String(value || "").toLocaleLowerCase(LOCALE).replace(/[\s\p{P}\p{S}]+/gu, "");
   }
 
   function findAnswer(question) {
@@ -191,7 +354,7 @@
         flushList();
         return;
       }
-      if (trimmed === "주요 연구 분야" || trimmed === "기록하는 이유") {
+      if (TEXT.subheadings.includes(trimmed)) {
         flushParagraph();
         flushList();
         container.appendChild(createElement("div", "sss-assistant-message-subheading", trimmed));
@@ -218,23 +381,23 @@
     addLauncherHintCriticalStyles();
 
     const root = createElement("div", "sss-assistant-root");
-    root.id = ROOT_ID;
+    root.id = ROOT_ID;\n    root.lang = IS_EN ? "en" : "ko";
     // Keep dynamic FAQ and welcome copy out of search-result snippets.
     root.setAttribute("data-nosnippet", "");
 
     const launcher = createElement("button", "sss-assistant-launcher");
     launcher.type = "button";
-    launcher.setAttribute("aria-label", "SSS Robotics Assistant 열기");
+    launcher.setAttribute("aria-label", TEXT.launcherAria);
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "sss-assistant-panel");
     launcher.innerHTML = '<span class="sss-assistant-launcher-halo" aria-hidden="true"></span><img src="/images/optimized/sss-robotics-logo-96.webp" alt="" class="sss-assistant-launcher-logo"><span class="sss-assistant-launcher-dot" aria-hidden="true"></span>';
 
-    const launcherLabel = createElement("span", "sss-assistant-launcher-label is-hidden", "궁금한 점이 있나요?");
+    const launcherLabel = createElement("span", "sss-assistant-launcher-label is-hidden", TEXT.launcherHint);
     launcherLabel.setAttribute("aria-hidden", "true");
 
     const panel = createElement("section", "sss-assistant-panel");
     panel.id = "sss-assistant-panel";
-    panel.setAttribute("aria-label", "SSS Robotics Assistant — research knowledge guide");
+    panel.setAttribute("aria-label", TEXT.panelAriaLabel);\n    panel.lang = IS_EN ? "en" : "ko";
     panel.hidden = true;
     panel.innerHTML = `
       <header class="sss-assistant-header">
@@ -243,28 +406,28 @@
           <div class="sss-assistant-brand-title">SSS ROBOTICS</div>
           <div class="sss-assistant-status"><i aria-hidden="true"></i><span>RESEARCH KNOWLEDGE DESK</span></div>
         </div>
-        <button type="button" class="sss-assistant-close" aria-label="Assistant 닫기">×</button>
+        <button type="button" class="sss-assistant-close" aria-label="${TEXT.closeAria}">×</button>
       </header>
       <div class="sss-assistant-content">
         <div class="sss-assistant-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
         <div class="sss-assistant-contact-view" hidden></div>
       </div>
-      <section class="sss-assistant-tools" aria-label="문의 및 사이트 탐색">
+      <section class="sss-assistant-tools" aria-label="${TEXT.toolsAria}">
         <div class="sss-assistant-contact-shortcut">
-          <button type="button" class="sss-assistant-contact-cta" aria-label="직접 문의하기 양식 열기">
+          <button type="button" class="sss-assistant-contact-cta" aria-label="${TEXT.contactAria}">
             <span class="sss-assistant-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/></svg></span>
-            <span class="sss-assistant-contact-copy"><strong>직접 문의하기</strong><small>협업 · 기술 질문 · 기타 문의</small></span>
+            <span class="sss-assistant-contact-copy"><strong>${TEXT.contactButton}</strong><small>${TEXT.contactButtonDetail}</small></span>
             <span class="sss-assistant-contact-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
-        <div class="sss-assistant-quickbar" aria-label="블로그 및 공식 채널"></div>
+        <div class="sss-assistant-quickbar" aria-label="${TEXT.quickbarAria}"></div>
       </section>
       <form class="sss-assistant-composer" autocomplete="off">
-        <label class="sss-assistant-sr-only" for="sss-assistant-question">질문 입력</label>
-        <input id="sss-assistant-question" type="text" maxlength="500" placeholder="궁금한 내용을 입력해 주세요" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
-        <button type="submit" aria-label="질문 보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-5.8 18-3.5-7.2L3 11.5Z"/><path d="m11.7 13.8 4.2-4.2"/></svg></button>
+        <label class="sss-assistant-sr-only" for="sss-assistant-question">${TEXT.questionLabel}</label>
+        <input id="sss-assistant-question" type="text" maxlength="500" placeholder="${TEXT.inputPlaceholder}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button type="submit" aria-label="${TEXT.sendAria}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-5.8 18-3.5-7.2L3 11.5Z"/><path d="m11.7 13.8 4.2-4.2"/></svg></button>
       </form>
-      <div class="sss-assistant-footnote">일반 질문은 즉시 답변해 드리며, 상세 문의는 이메일로 연결됩니다.</div>
+      <div class="sss-assistant-footnote">${TEXT.footnote}</div>
     `;
 
     root.append(launcherLabel, launcher, panel);
@@ -595,7 +758,7 @@
       const body = row.querySelector(".sss-assistant-message-text");
       const indicator = createElement("span", "sss-assistant-thinking-indicator");
       indicator.setAttribute("role", "status");
-      indicator.setAttribute("aria-label", "답변을 준비하고 있습니다");
+      indicator.setAttribute("aria-label", IS_EN ? "Preparing a response" : "답변을 준비하고 있습니다");
       indicator.innerHTML = '<i></i><i></i><i></i>';
       body.appendChild(indicator);
       scrollMessages();
@@ -648,7 +811,7 @@
     }
 
     function addSocialLinks(existingRow = null) {
-      const row = existingRow || addMessage("S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.", "bot");
+      const row = existingRow || addMessage(TEXT.socialIntro, "bot");
       const body = row.querySelector(".sss-assistant-message-text");
       const list = createElement("div", "sss-assistant-social-links");
       const channels = [
@@ -676,36 +839,43 @@
 
     function addQuickActions() {
       quickbar.replaceChildren();
-      QUICK_ACTIONS.forEach((label) => {
+
+      const actions = [
+        {
+          label: QUICK_ACTIONS[0],
+          run: () => {
+            const answer = FAQ.find((item) => item.id === "about");
+            respondWithThinking(
+              QUICK_ACTIONS[0],
+              answer.answer,
+              (row) => appendMessageLink(row, TEXT.archiveLink, IS_EN ? "/en/archive/" : "#blog")
+            );
+          }
+        },
+        {
+          label: QUICK_ACTIONS[1],
+          run: () => {
+            const answer = FAQ.find((item) => item.id === "purpose");
+            respondWithThinking(
+              QUICK_ACTIONS[1],
+              answer.answer,
+              (row) => appendMessageLink(row, TEXT.projectsLink, "#projects")
+            );
+          }
+        },
+        {
+          label: QUICK_ACTIONS[2],
+          run: () => respondWithThinking(QUICK_ACTIONS[2], TEXT.socialIntro, (row) => addSocialLinks(row))
+        }
+      ];
+
+      actions.forEach(({ label, run }) => {
         const button = createElement("button", "sss-assistant-chip", label);
         button.type = "button";
         button.addEventListener("click", () => {
           button.disabled = true;
           window.setTimeout(() => { button.disabled = false; }, 900);
-
-          if (label === "연구소 소개") {
-            respondWithThinking(
-              label,
-              "SSS ROBOTICS\nS급 로봇 연구소는 로봇 시뮬레이션과 Physical AI 기술을 연구하고, 실제 구현과 검증 과정을 축적하는 기술 아카이브입니다.\n\n주요 연구 분야\n• NVIDIA Isaac Sim · Isaac Lab 기반 시뮬레이션\n• OpenUSD 및 3D 데이터 파이프라인\n• ROS 2, 로봇 제어 및 Sim-to-Real 구현\n\n현장 중심의 기술 노트와 프로젝트 결과물을 꾸준히 공개합니다.",
-              (row) => appendMessageLink(row, "기술 아카이브 보기 ↗", "/index.html")
-            );
-            return;
-          }
-          if (label === "운영 목적") {
-            respondWithThinking(
-              label,
-              "SSS ROBOTICS\n이론을 정리하는 데서 멈추지 않고, 직접 환경을 설계하고 실험으로 검증해 재현 가능한 기술로 만드는 것이 목표입니다.\n\n기록하는 이유\n• 시뮬레이션부터 제어까지 재현 가능한 파이프라인 구축\n• 가상 환경과 실제 로봇을 잇는 Sim-to-Real 기술 검증\n• 실전 트러블슈팅과 해결 과정을 축적해 실질적인 기술 가이드 제공\n\n로봇과 인간이 공존할 미래를 기술로 앞당기는 것이 SSS Robotics의 방향입니다.",
-              (row) => appendMessageLink(row, "프로젝트 기록 보기 ↗", "/blog.html")
-            );
-            return;
-          }
-          if (label === "공식 채널") {
-            respondWithThinking(
-              label,
-              "S급 로봇 연구소의 공식 채널입니다. 관심 있는 플랫폼에서 새로운 기록과 소식을 만나보세요.",
-              (row) => addSocialLinks(row)
-            );
-          }
+          run();
         });
         quickbar.appendChild(button);
       });
@@ -713,10 +883,9 @@
 
     function isContactIntent(question) {
       const query = normalize(question);
-      const contactTerms = [
-        "이메일", "메일", "문의", "문의하기", "문의남기기", "메일보내기",
-        "메시지보내기", "연락하기", "상담신청", "contact", "getintouch"
-      ];
+      const contactTerms = IS_EN
+        ? ["email", "contact", "contact us", "get in touch", "inquiry", "enquiry", "collaboration", "send a message", "message the lab"]
+        : ["이메일", "메일", "문의", "문의하기", "문의남기기", "메일보내기", "메시지보내기", "연락하기", "상담신청", "contact", "getintouch"];
       return contactTerms.some((term) => query.includes(normalize(term)));
     }
 
@@ -733,13 +902,13 @@
       const answer = findAnswer(cleanQuestion);
       const response = answer
         ? answer.answer
-        : "아직 준비된 FAQ에서 답을 찾지 못했습니다.\n\n상세한 기술 질문이나 협업 제안은 아래 이메일 문의 버튼으로 보내주시면 확인 후 회신드리겠습니다.";
+        : TEXT.unknownAnswer;
       respondWithThinking(cleanQuestion, response);
     }
 
     function showWelcome() {
       messages.replaceChildren();
-      addMessage("안녕하세요. S급 로봇 연구소입니다. 🤖\n\n로봇 시뮬레이션과 Physical AI에 관한 기본 안내를 도와드립니다.\n아래 관심 분야를 선택하거나 궁금한 점을 편하게 입력해 주세요.", "bot");
+      addMessage(TEXT.welcome, "bot");
       contactView.hidden = true;
       messages.hidden = false;
       composer.hidden = false;
@@ -831,40 +1000,34 @@
       contactView.replaceChildren();
 
       const top = createElement("div", "sss-assistant-contact-top");
-      const back = createElement("button", "sss-assistant-back", "← 대화로 돌아가기");
+      const back = createElement("button", "sss-assistant-back", TEXT.backToConversation);
       back.type = "button";
       back.addEventListener("click", () => returnToConversation());
       top.appendChild(back);
       contactView.appendChild(top);
 
-      const heading = createElement("h3", "sss-assistant-contact-title", "연구소에 메시지 보내기");
-      const description = createElement("p", "sss-assistant-contact-description", "내용을 남겨주시면 입력하신 이메일로 회신드릴 수 있도록 확인하겠습니다.");
+      const heading = createElement("h3", "sss-assistant-contact-title", TEXT.contactTitle);
+      const description = createElement("p", "sss-assistant-contact-description", TEXT.contactDescription);
       contactView.append(heading, description);
 
       const form = createElement("form", "sss-assistant-contact-form");
       form.noValidate = false;
-      const nameField = makeField("성함", "name", "text", "이름을 입력해 주세요", true);
-      const emailField = makeField("회신받을 이메일", "email", "email", "name@example.com", true);
+      const nameField = makeField(TEXT.nameLabel, "name", "text", TEXT.namePlaceholder, true);
+      const emailField = makeField(TEXT.emailLabel, "email", "email", "name@example.com", true);
       const categoryWrap = createElement("label", "sss-assistant-field");
-      categoryWrap.appendChild(createElement("span", "sss-assistant-field-label", "문의 유형 *"));
+      categoryWrap.appendChild(createElement("span", "sss-assistant-field-label", `${TEXT.categoryLabel} *`));
       const category = document.createElement("select");
       category.name = "category";
       category.required = true;
       category.setAttribute("autocomplete", "off");
-      [
-        ["", "문의 유형을 선택해 주세요"],
-        ["기술 질문", "기술 질문"],
-        ["프로젝트 협업", "프로젝트 협업"],
-        ["콘텐츠·교육", "콘텐츠·교육"],
-        ["기타 제안", "기타 제안"]
-      ].forEach(([value, label]) => {
+      TEXT.categories.forEach(([value, label]) => {
         const option = document.createElement("option");
         option.value = value;
         option.textContent = label;
         category.appendChild(option);
       });
       categoryWrap.appendChild(category);
-      const messageField = makeField("문의 내용", "message", "textarea", "질문이나 제안 내용을 자세히 적어주세요", true);
+      const messageField = makeField(TEXT.messageLabel, "message", "textarea", TEXT.messagePlaceholder, true);
       messageField.classList.add("sss-assistant-field-message");
 
       const consentLabel = createElement("label", "sss-assistant-consent");
@@ -872,7 +1035,7 @@
       consent.type = "checkbox";
       consent.name = "consent";
       consent.required = true;
-      const consentText = createElement("span", "", "문의 답변을 위해 이름, 이메일 주소 및 문의 내용이 이메일 서비스로 전달되는 것에 동의합니다.");
+      const consentText = createElement("span", "", TEXT.consent);
       consentLabel.append(consent, consentText);
 
       const honeypot = document.createElement("input");
@@ -886,13 +1049,11 @@
       const notice = createElement(
         "p",
         `sss-assistant-form-notice${KEY_READY ? "" : " is-pending"}`,
-        KEY_READY
-          ? "문의 내용은 보안 연결을 통해 이메일로 전달됩니다."
-          : "이메일 접수 연결이 아직 완료되지 않았습니다. FAQ는 이용할 수 있지만 문의 전송은 설정 완료 후 활성화됩니다."
+        KEY_READY ? TEXT.noticeReady : TEXT.noticePending
       );
       notice.setAttribute("aria-live", "polite");
 
-      const submit = createElement("button", "sss-assistant-submit", KEY_READY ? "메시지 보내기" : "이메일 연결 대기 중");
+      const submit = createElement("button", "sss-assistant-submit", KEY_READY ? TEXT.submit : TEXT.submitPending);
       submit.type = "submit";
       submit.disabled = !KEY_READY;
 
@@ -907,17 +1068,17 @@
         if (honeypot.checked) return;
 
         submit.disabled = true;
-        submit.textContent = "전송 중...";
+        submit.textContent = TEXT.sending;
         notice.classList.remove("is-error", "is-success");
-        notice.textContent = "문의 내용을 안전하게 전송하고 있습니다.";
+        notice.textContent = TEXT.sendingNotice;
 
         const data = new FormData(form);
         data.set("access_key", ACCESS_KEY);
-        data.set("subject", `SSS Robotics 홈페이지 문의 - ${category.value}`);
+        data.set("subject", `${TEXT.subjectPrefix} - ${category.value}`);
         data.set("from_name", "SSS Robotics Website Assistant");
         data.set("replyto", String(data.get("email") || ""));
         data.set("website_page", window.location.href);
-        data.set("consent", "동의함");
+        data.set("consent", TEXT.consentValue);
 
         try {
           const response = await fetch("https://api.web3forms.com/submit", {
@@ -933,18 +1094,18 @@
           form.replaceChildren();
           const success = createElement("div", "sss-assistant-form-result is-success");
           success.innerHTML = '<span class="sss-assistant-result-icon" aria-hidden="true">✓</span>';
-          success.appendChild(createElement("h3", "", "메시지를 전달했습니다."));
-          success.appendChild(createElement("p", "", "문의해 주셔서 감사합니다. 확인 후 입력하신 이메일로 회신드리겠습니다."));
-          const backToChat = createElement("button", "sss-assistant-submit", "대화로 돌아가기");
+          success.appendChild(createElement("h3", "", TEXT.successTitle));
+          success.appendChild(createElement("p", "", TEXT.successText));
+          const backToChat = createElement("button", "sss-assistant-submit", TEXT.backToChat);
           backToChat.type = "button";
           backToChat.addEventListener("click", () => returnToConversation({ reset: true }));
           success.appendChild(backToChat);
           form.appendChild(success);
         } catch (error) {
           notice.classList.add("is-error");
-          notice.textContent = `${error.message || "전송 중 오류가 발생했습니다."} 잠시 후 다시 시도하거나 다른 방법으로 문의해 주세요.`;
+          notice.textContent = `${error.message || TEXT.genericError} ${TEXT.retry}`;
           submit.disabled = false;
-          submit.textContent = "다시 보내기";
+          submit.textContent = TEXT.resend;
         }
       });
     }
