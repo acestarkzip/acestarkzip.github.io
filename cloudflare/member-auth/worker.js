@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 
 const SITE_URL = "https://www.sssrobotics.com";
+const ALLOWED_ORIGINS = new Set(["https://www.sssrobotics.com", "https://sssrobotics.com"]);
 const INTERESTS = new Set([
   "Physical AI", "Robot Simulation", "NVIDIA Isaac Sim", "ROS 2",
   "OpenUSD / Omniverse", "Humanoid Robotics", "Robot Vision / AI",
@@ -23,6 +24,10 @@ function cleanText(value, max) {
   if (typeof value !== "string") return null;
   const valueClean = value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
   return valueClean ? valueClean.slice(0, max) : "";
+}
+
+function requireSameOrigin(request) {
+  return ALLOWED_ORIGINS.has(request.headers.get("Origin") || "");
 }
 
 function escapeHtml(value) {
@@ -191,8 +196,7 @@ async function memberMe(request, auth) {
 
 async function updateProfile(request, auth) {
   if (request.method !== "PATCH") return json({ error: "method_not_allowed" }, 405);
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+  if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   const length = Number(request.headers.get("Content-Length") || 0);
   if (length > 16384) return json({ error: "request_too_large" }, 413);
   const session = await sessionFor(auth, request);
@@ -243,8 +247,7 @@ async function communityPosts(request, env, auth, url) {
   }
 
   if (request.method === "POST" && url.pathname === "/api/community/posts") {
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+    if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
     const length = Number(request.headers.get("Content-Length") || 0);
     if (length > 16384) return json({ error: "request_too_large" }, 413);
     const session = await sessionFor(auth, request);
@@ -306,8 +309,7 @@ async function communityPosts(request, env, auth, url) {
 
 async function bookmarks(request, env, auth) {
   if (request.method !== "GET") {
-    const origin = request.headers.get("Origin");
-    if (origin && origin !== SITE_URL) return json({ error: "origin_not_allowed" }, 403);
+    if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
     const length = Number(request.headers.get("Content-Length") || 0);
     if (length > 4096) return json({ error: "request_too_large" }, 413);
   }
