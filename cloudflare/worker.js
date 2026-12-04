@@ -3,11 +3,11 @@ const VISITOR_API_PREFIX = "/api/visitor-counter";
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
   "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com",
+  "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' blob: https:",
   "manifest-src 'self'",
