@@ -116,6 +116,18 @@ function createAuth(env) {
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
       useSecureCookies: true
     },
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 60,
+      storage: "database",
+      customRules: {
+        "/sign-in/email": { window: 60, max: 8 },
+        "/sign-up/email": { window: 3600, max: 5 },
+        "/request-password-reset": { window: 3600, max: 3 },
+        "/sign-in/social": { window: 60, max: 10 }
+      }
+    },
     session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 }
   });
 }
