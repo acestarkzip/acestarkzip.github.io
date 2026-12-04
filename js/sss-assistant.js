@@ -381,7 +381,8 @@
     addLauncherHintCriticalStyles();
 
     const root = createElement("div", "sss-assistant-root");
-    root.id = ROOT_ID;\n    root.lang = IS_EN ? "en" : "ko";
+    root.id = ROOT_ID;
+    root.lang = IS_EN ? "en" : "ko";
     // Keep dynamic FAQ and welcome copy out of search-result snippets.
     root.setAttribute("data-nosnippet", "");
 
@@ -397,7 +398,8 @@
 
     const panel = createElement("section", "sss-assistant-panel");
     panel.id = "sss-assistant-panel";
-    panel.setAttribute("aria-label", TEXT.panelAriaLabel);\n    panel.lang = IS_EN ? "en" : "ko";
+    panel.setAttribute("aria-label", TEXT.panelAriaLabel);
+    panel.lang = IS_EN ? "en" : "ko";
     panel.hidden = true;
     panel.innerHTML = `
       <header class="sss-assistant-header">
