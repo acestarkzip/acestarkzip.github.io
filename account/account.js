@@ -236,7 +236,13 @@
     try {
       const endpoint = mode === "signup" ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email";
       const body = mode === "signup"
-        ? { name: name, email: email, password: password, locale: isEnglish ? "en" : "ko" }
+        ? {
+          name: name,
+          email: email,
+          password: password,
+          locale: isEnglish ? "en" : "ko",
+          callbackURL: isEnglish ? "https://www.sssrobotics.com/account/?lang=en" : "https://www.sssrobotics.com/account/"
+        }
         : { email: email, password: password, rememberMe: true };
       await request(endpoint, {
         method: "POST",
