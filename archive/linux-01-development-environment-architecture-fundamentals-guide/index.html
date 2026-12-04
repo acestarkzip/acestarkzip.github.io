@@ -85,7 +85,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">INFRASTRUCTURE</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</h1>
       <p class="article-path" id="article-path">2026-10-12 · 로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다.</p>
     </header>
@@ -243,7 +243,7 @@ sort &lt; names.txt         # 파일 내용을 정렬
 <p><strong>학습 목표:</strong> Linux 터미널에서 디렉터리 이동, 파일 관리, 검색 및 명령어 입출력을 스스로 수행할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/linux-02-file-permissions-process-control-guide/"><span class="related-post-date">2026-10-13</span><span class="related-post-title">Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</span><span class="related-post-summary">리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/linux-03-shell-script-automation-network-guide/"><span class="related-post-date">2026-10-14</span><span class="related-post-title">Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</span><span class="related-post-summary">반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/ai-robotics-core-linux-python-ml/"><span class="related-post-date">2026-10-31</span><span class="related-post-title">AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML</span><span class="related-post-summary">AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -266,6 +266,48 @@ sort &lt; names.txt         # 파일 내용을 정렬
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

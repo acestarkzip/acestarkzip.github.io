@@ -84,7 +84,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">TECHNICAL NOTE</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">정형 데이터 분류·예측 실습 | Titanic 및 Bank Marketing 사례</h1>
       <p class="article-path" id="article-path">2026-11-02 · 금융·정형 데이터셋을 활용한 분류·예측 모델링 검증 결과와 PyTorch 딥러닝 기반 워크플로우를 다룹니다.</p>
     </header>
@@ -158,7 +158,7 @@
 <div class="notion-spacer" style="height:1.5rem"></div><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/"><span class="related-post-date">2026-11-03</span><span class="related-post-title">Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조</span><span class="related-post-summary">신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -181,6 +181,48 @@
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

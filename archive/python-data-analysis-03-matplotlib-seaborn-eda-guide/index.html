@@ -85,7 +85,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">PYTHON</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">Python 데이터 분석 #03 | Matplotlib·Seaborn 시각화와 EDA</h1>
       <p class="article-path" id="article-path">2026-10-23 · Matplotlib과 Seaborn으로 데이터 분포와 상관관계를 시각화하고, 탐색적 데이터 분석(EDA)으로 인사이트를 도출합니다.</p>
     </header>
@@ -269,7 +269,7 @@ df["category"].value_counts().plot(kind="bar")
 <p><strong>학습 목표:</strong> Pandas로 데이터를 정리하고 Matplotlib·Seaborn으로 시각화하여, 실제 데이터에서 패턴과 문제점을 발견할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/python-data-analysis-02-pandas-processing-guide/"><span class="related-post-date">2026-10-22</span><span class="related-post-title">Python 데이터 분석 #02 | Pandas 기반 정형 데이터 전처리와 분석</span><span class="related-post-summary">Pandas의 DataFrame 구조를 활용해 결측치 처리, 필터링, 그룹화 등 실전 정형 데이터 전처리 과정을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/python-data-analysis-01-numpy-computing-processing-guide/"><span class="related-post-date">2026-10-21</span><span class="related-post-title">Python 데이터 분석 #01 | NumPy 배열 연산과 수치 데이터 처리</span><span class="related-post-summary">고속 벡터·행렬 연산을 지원하는 NumPy ndarray의 메모리 구조와 브로드캐스팅 등 핵심 수치 처리 기법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/python-04-functions-design-file-object-oop-guide/"><span class="related-post-date">2026-10-20</span><span class="related-post-title">Python #04 | 함수·모듈 설계, 파일 입출력과 객체지향(OOP)</span><span class="related-post-summary">재사용 가능한 함수·모듈화 전략과 파일 입출력 처리, 클래스 기반 객체지향 프로그래밍(OOP) 설계 원리를 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -292,6 +292,48 @@ df["category"].value_counts().plot(kind="bar")
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

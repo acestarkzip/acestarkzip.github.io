@@ -85,7 +85,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">TECHNICAL NOTE</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">DLI 2 #08 | HIL 기반 로봇 인식 시스템 검증 및 합성 데이터 생성</h1>
       <p class="article-path" id="article-path">2026-12-01 · Hardware-in-the-Loop · Synthetic Data Generation · NVIDIA Replicator · YOLO · Sim-to-Real</p>
     </header>
@@ -354,7 +354,7 @@ ping -c 4 192.168.50.10
 <p>SSS ROBOTICS | SIMULATE. ENGINEER. BUILD.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/dli-2-09-kit-app-streaming-guide/"><span class="related-post-date">2026-12-02</span><span class="related-post-title">DLI 2 #09 | Kit App Streaming</span><span class="related-post-summary">Omniverse Kit · USD Viewer · WebRTC · React · Docker · Kubernetes</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/dli-2-07-sil-isaac-ros-guide/"><span class="related-post-date">2026-11-30</span><span class="related-post-title">DLI 2 #07 | SIL 기반 Isaac ROS 영상 분할 시스템 구축</span><span class="related-post-summary">Software-in-the-Loop · Isaac ROS · Semantic Segmentation · TensorRT</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/dli-2-06-sil-hil-ros2-guide/"><span class="related-post-date">2026-11-29</span><span class="related-post-title">DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동</span><span class="related-post-summary">SIL · HIL · ROS 2 · OmniGraph · Nova Carter</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -377,6 +377,48 @@ ping -c 4 192.168.50.10
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

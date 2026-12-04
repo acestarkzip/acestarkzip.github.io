@@ -84,7 +84,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">ROBOTICS</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선</h1>
       <p class="article-path" id="article-path">2026-11-14 · 메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다.</p>
     </header>
@@ -101,7 +101,7 @@
 <div class="notion-spacer" style="height:1.5rem"></div>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -124,6 +124,48 @@
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

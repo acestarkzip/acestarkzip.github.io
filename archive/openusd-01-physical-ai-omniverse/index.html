@@ -88,7 +88,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">OPENUSD</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">OpenUSD #01 | Physical AI 시대의 OpenUSD 도입 배경과 Omniverse 생태계</h1>
       <p class="article-path" id="article-path">2026-11-21 · Physical AI와 디지털 트윈 시대에 OpenUSD가 3D 시뮬레이션 표준으로 주목받는 이유와 Omniverse 생태계를 살펴봅니다.</p>
     </header>
@@ -267,7 +267,7 @@
 <div class="notion-spacer" style="height:1.5rem"></div><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/openusd-02-stage-3d-scene-graph-hierarchy-structure/"><span class="related-post-date">2026-11-22</span><span class="related-post-title">OpenUSD #02 | Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조</span><span class="related-post-summary">OpenUSD의 핵심 컨테이너인 Stage의 역할과 3D 씬 그래프(Scene Graph) 계층 구조를 이해하기 쉽게 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/nvidia-openusd-comparison-usd-usda-usdc-usdz/"><span class="related-post-date">2026-11-15</span><span class="related-post-title">NVIDIA OpenUSD 포맷 비교: USD, USDA, USDC, USDZ 차이점</span><span class="related-post-summary">OpenUSD 파일 포맷(USD·USDA·USDC·USDZ)의 저장 구조와 성능 차이를 비교하고 용도별 선택 기준을 제시합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/nvidia-openusd-overview-simulation-3d-data-standard/"><span class="related-post-date">2026-11-15</span><span class="related-post-title">NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준</span><span class="related-post-summary">대규모 3D 씬 협업과 물리 시뮬레이션 파이프라인을 지원하는 OpenUSD의 탄생 배경과 핵심 개념을 소개합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -290,6 +290,48 @@
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

@@ -84,7 +84,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">TECHNICAL NOTE</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">Physical AI 로봇 프로젝트: 작업환경 위험도 분석 및 음성 기반 작업 계획</h1>
       <p class="article-path" id="article-path">2026-11-16 · LLM의 추론 능력과 외부 도구를 결합해 실전 작업을 자동화하는 에이전트 워크플로우를 설계하고 구현합니다.</p>
     </header>
@@ -147,7 +147,7 @@
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07.webp" alt="실행 결과" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1077" srcset="https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07-480.webp 480w, https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07-768.webp 768w, https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07-960.webp 959w, https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07-1440.webp 1440w, https://www.sssrobotics.com/images/articles/project-llm-design-implementation/image-18-e31da6982b07.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/robotics-ai-cpp-practical-application/"><span class="related-post-date">2026-11-19</span><span class="related-post-title">로보틱스·AI 개발에서 C++의 역할과 실무 활용</span><span class="related-post-summary">실시간 제어와 고성능 연산이 요구되는 로보틱스·Physical AI 분야에서 C++이 핵심 언어로 쓰이는 이유를 분석합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/llm-04-rag-architecture-guide/"><span class="related-post-date">2026-11-13</span><span class="related-post-title">LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</span><span class="related-post-summary">LLM의 환각을 줄이고 외부 문서를 정확히 참조하도록 돕는 RAG(검색 증강 생성) 파이프라인 구조를 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/llm-03-tool-calling-mcp-api-integration-guide/"><span class="related-post-date">2026-11-12</span><span class="related-post-title">LLM #03 | Tool Calling과 MCP 기반 외부 도구·API 연동</span><span class="related-post-summary">LLM이 외부 함수와 API를 자율적으로 호출하는 Tool Calling 원리와 MCP 기반 연동 구조를 구현합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -170,6 +170,48 @@
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->

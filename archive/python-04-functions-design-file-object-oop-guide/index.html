@@ -85,7 +85,7 @@
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
-      <div class="article-meta"><span class="category" id="article-category">BLOG</span><time id="article-date"></time></div>
+      <div class="article-meta"><span class="category" id="article-category">PYTHON</span><time id="article-date"></time></div>
       <h1 class="article-title" id="article-title">Python #04 | 함수·모듈 설계, 파일 입출력과 객체지향(OOP)</h1>
       <p class="article-path" id="article-path">2026-10-20 · 재사용 가능한 함수·모듈화 전략과 파일 입출력 처리, 클래스 기반 객체지향 프로그래밍(OOP) 설계 원리를 다룹니다.</p>
     </header>
@@ -237,7 +237,7 @@ robot.move()
 <p><strong>학습 목표:</strong> 클래스를 사용해 객체를 생성하고, 객체지향 프로그래밍의 4가지 핵심 원리를 이해할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/python-03-core-structure-list-dict-set-object-guide/"><span class="related-post-date">2026-10-19</span><span class="related-post-title">Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체</span><span class="related-post-summary">리스트·튜플·딕셔너리·집합의 특성과 성능 차이를 비교하고, 반복 가능한(Iterable) 객체의 활용법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/python-02-conditionals-loops-application-control-design-guide/"><span class="related-post-date">2026-10-16</span><span class="related-post-title">Python #02 | 조건문과 반복문을 활용한 제어 흐름 설계</span><span class="related-post-summary">분기 조건문과 반복문, 흐름 제어 구문을 조합해 효율적인 로직과 알고리즘 구조를 설계하는 방법을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/python-01-data-types-computing-core-structure-guide/"><span class="related-post-date">2026-10-15</span><span class="related-post-title">Python #01 | 변수, 자료형과 연산자 핵심 구조</span><span class="related-post-summary">Python 코드 작성의 토대가 되는 변수 할당, 기본 자료형 구조와 주요 연산자의 동작 방식을 명확하게 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
-        <span class="aside-label">S급 로봇 연구소 / BLOG</span>
+        <span class="aside-label">S급 로봇 연구소 / ARCHIVE</span>
         <div class="aside-rule"></div>
         <p class="aside-note">로봇 시뮬레이션과 Physical AI를 구현·검증하고, 프로젝트에서 축적한 설계 경험과 기술적 인사이트를 공유합니다.</p>
         <div class="aside-rule"></div>
@@ -260,6 +260,48 @@ robot.move()
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
+})();
+</script>
+<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
+          addScript("/js/sss-assistant.js?v=20261204-bilingual-v2");
+        });
+      }, 1800);
+    }, 3800);
+  });
 })();
 </script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
