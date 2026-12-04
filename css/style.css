@@ -125,7 +125,7 @@ button, input { font: inherit; }
 .icon-nodes span { position: absolute; width: 8px; height: 8px; border: 1px solid var(--green); border-radius: 50%; }
 .icon-nodes span:nth-child(1) { top: 4px; left: 18px; }.icon-nodes span:nth-child(2) { bottom: 5px; left: 5px; }.icon-nodes span:nth-child(3) { right: 4px; bottom: 5px; }
 .icon-nodes i { position: absolute; top: 13px; left: 12px; width: 23px; height: 23px; border-top: 1px solid var(--green); border-left: 1px solid var(--green); transform: rotate(45deg); }
-.focus-card h2 { margin: 15px 0 7px; font-size: 21px; line-height: 1.15; letter-spacing: -.05em; }
+.focus-card h3 { margin: 15px 0 7px; font-size: 21px; line-height: 1.15; letter-spacing: -.05em; }
 .focus-card p { max-width: 270px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
 .focus-card-foot { position: absolute; right: 23px; bottom: 20px; left: 23px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted-2); font-size: 8px; letter-spacing: .09em; }
 
@@ -367,7 +367,7 @@ button, input { font: inherit; }
   .focus-grid { grid-template-columns: 1fr; gap: 9px; }
   .focus-card { min-height: 225px; padding: 19px; }
   .focus-icon { margin-top: 16px; }
-  .focus-card h2 { margin-top: 10px; font-size: 19px; }
+  .focus-card h3 { margin-top: 10px; font-size: 19px; }
   .focus-card p { max-width: 80%; }
   .focus-card-foot { right: 19px; bottom: 16px; left: 19px; }
   .blog-section { padding-bottom: 85px; }
@@ -1345,7 +1345,7 @@ button, input { font: inherit; }
     margin-top: 18px;
   }
 
-  .focus-card h2 {
+  .focus-card h3 {
     flex: 0 0 auto;
     margin: 10px 0 7px;
     font-size: 20px;
@@ -1832,7 +1832,7 @@ button, input { font: inherit; }
 .focus-section { padding-top: 42px; padding-bottom: 98px; }
 .focus-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
 .focus-card { min-height: 278px; padding: 21px 19px 20px; }
-.focus-card h2 { font-size: clamp(17px, 1.8vw, 21px); }
+.focus-card h3 { font-size: clamp(17px, 1.8vw, 21px); }
 .focus-card p { font-size: 11px; line-height: 1.85; word-break: keep-all; }
 .focus-card-foot { right: 19px; left: 19px; font-size: 7px; }
 .project-section { padding: 30px 0 112px; border-top: 1px solid var(--line); }
@@ -1913,7 +1913,7 @@ button, input { font: inherit; }
    at the same vertical position across all four domain cards.
    Keep the existing card visuals, spacing system and mobile flow.
    ========================================================== */
-.focus-card h2 {
+.focus-card h3 {
   min-height: 2.3em;
   margin-top: 15px;
   margin-bottom: 7px;
@@ -1929,7 +1929,7 @@ button, input { font: inherit; }
 
 /* Match the same title rhythm on narrow screens without changing card order. */
 @media (max-width: 680px) {
-  .focus-card h2 {
+  .focus-card h3 {
     min-height: 2.32em;
     margin-top: 10px;
     margin-bottom: 7px;
@@ -3279,7 +3279,7 @@ button, input { font: inherit; }
   height: 82px;
   margin: 9px 0 1px;
 }
-.focus-card h2 {
+.focus-card h3 {
   min-height: 0;
   margin: 7px 0 6px;
   line-height: 1.16;
@@ -3384,7 +3384,7 @@ button, input { font: inherit; }
     height: 74px;
     margin-top: 7px;
   }
-  .focus-card h2 {
+  .focus-card h3 {
     min-height: 0;
     margin-top: 6px;
     margin-bottom: 5px;
@@ -3494,7 +3494,7 @@ button, input { font: inherit; }
   height: 112px;
   margin: 10px 0 8px;
 }
-.focus-card h2 {
+.focus-card h3 {
   min-height: 0;
   margin: 7px 0 6px;
   line-height: 1.14;
@@ -3516,7 +3516,7 @@ button, input { font: inherit; }
 @media (max-width: 680px) {
   .focus-card { min-height: 0; padding: 15px 16px 44px; }
   .focus-card .domain-art { height: 108px; margin: 7px 0 7px; }
-  .focus-card h2 { min-height: 0; margin-top: 6px; margin-bottom: 5px; }
+  .focus-card h3 { min-height: 0; margin-top: 6px; margin-bottom: 5px; }
   .en-domain-card { padding: 13px 14px 14px; }
   .en-domain-card .domain-art { height: 102px; }
 }
@@ -3559,7 +3559,7 @@ button, input { font: inherit; }
   min-height: 306px;
   padding: 17px 18px 46px;
 }
-.focus-card h2 {
+.focus-card h3 {
   min-height: 0;
   margin: 7px 0 6px;
   line-height: 1.14;
@@ -4171,7 +4171,7 @@ html {
   aspect-ratio: 2.17 / 1;
 }
 
-#domains .focus-card h2,
+#domains .focus-card h3,
 #domains .en-domain-card h3 {
   min-height: 2.32em;
   margin: 7px 0 7px;
@@ -4225,7 +4225,7 @@ html {
     padding-bottom: 60px;
   }
 
-  #domains .focus-card h2,
+  #domains .focus-card h3,
   #domains .en-domain-card h3 {
     min-height: 0;
     margin-top: 7px;
