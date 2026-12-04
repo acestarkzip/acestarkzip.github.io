@@ -7,3 +7,9 @@ workers_dev = false
 [[routes]]
 pattern = "www.sssrobotics.com/*"
 zone_name = "sssrobotics.com"
+
+# Create the D1 database with:
+# npx wrangler d1 create sssrobotics-visitors --location apac --update-config --binding DB --config cloudflare/wrangler.toml
+#
+# The command adds a [[d1_databases]] block and its database_id below.
+# Add migrations_dir = "migrations" inside that block (relative to this config file).
