@@ -4358,3 +4358,35 @@ html {
     margin-right: 10px;
   }
 }
+
+
+/* Mobile reading refinements for technical archive content. */
+.markdown-body pre,
+.en-markdown pre {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  tab-size: 2;
+}
+.markdown-body table {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+@media (max-width: 680px) {
+  .markdown-body pre,
+  .en-markdown pre {
+    padding: 12px;
+    font-size: 11px;
+    line-height: 1.65;
+  }
+  .markdown-body th,
+  .markdown-body td {
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
+  .markdown-body table {
+    font-size: 11px;
+  }
+}
