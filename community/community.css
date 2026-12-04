@@ -61,6 +61,7 @@
 .community-form-actions button:disabled, .community-comment-form button:disabled { opacity: .55; cursor: wait; }
 .community-feed { margin-top: 34px; }
 .community-feed-status { min-height: 20px; color: var(--community-muted); font-size: 11px; }
+.community-feed-status.is-error { color: #f0a1a1; }
 .community-post-list { display: grid; gap: 12px; }
 .community-post-card { padding: clamp(17px, 3vw, 24px); }
 .community-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: var(--community-muted); font-size: 10px; }
