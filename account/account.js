@@ -143,17 +143,18 @@
   }
 
   async function request(path, options) {
-    let response;
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+    let response,data;
     try {
       response = await fetch(path, Object.assign({
         credentials: "same-origin",
         cache: "no-store",
         headers: { "Accept": "application/json" }
-      }, options || {}));
+      }, options || {}, {signal:controller.signal}));
+      data=await response.json();
     } catch (_) {
-      throw new Error(t.authNotReady);
-    }
-    const data = await response.json().catch(() => ({}));
+      throw new Error(isEnglish?"Unable to reach the sign-in service. Please retry.":"인증 서비스 응답을 받지 못했습니다. 다시 시도해 주세요.");
+    } finally {clearTimeout(timeout);}
     if (!response.ok) {
       if (data && (data.code === "USER_NOT_FOUND" || data.code === "INVALID_EMAIL_OR_PASSWORD")) {
         throw new Error(isEnglish ? "The email or password is incorrect." : "이메일 또는 비밀번호가 올바르지 않습니다.");
@@ -366,7 +367,6 @@
     currentUser = user;
     document.body.classList.add("workspace-signed-in");
     document.querySelectorAll("[data-wko]").forEach(el=>el.textContent=isEnglish?el.dataset.wen:el.dataset.wko);
-    loadWorkspace();
     $("authPanel").hidden = true;
     $("memberPanel").hidden = false;
     const role=String(user.role||"").toLowerCase();
@@ -387,6 +387,7 @@
     $("profileName").value = user.name || "";
     $("profileBio").value = user.bio || "";
     renderTopics(Array.isArray(user.interests) ? user.interests : []);
+    loadWorkspace().catch(()=>{});
   }
 
   async function refreshSession() {
@@ -481,6 +482,7 @@
 
   $("googleButton").addEventListener("click", async () => {
     $("googleButton").disabled = true;
+    message(isEnglish?"Connecting to Google…":"Google 계정에 연결하고 있습니다…");
     try {
       const data = await request("/api/auth/sign-in/social", {
         method: "POST",
@@ -541,6 +543,8 @@
 
   async function initialize() {
     setMode("login");
+    $("authConfigNote").textContent=isEnglish?"Checking your session…":"로그인 상태를 확인하고 있습니다…";
+    try {if(await refreshSession()){$("authConfigNote").textContent="";return;}} catch(error){message(error.message,true);}
     try {
       const config = await request("/api/members/config", { method: "GET" });
       const emailEnabled = Boolean(config.emailPasswordEnabled);
@@ -574,14 +578,10 @@
       $("submitButton").disabled = true;
       $("forgotPasswordButton").hidden = true;
       $("authConfigNote").textContent = error.message || t.authNotReady;
+      const retry=document.createElement("button");retry.type="button";retry.className="account-submit";retry.textContent=isEnglish?"Retry connection":"다시 연결";retry.onclick=()=>{retry.remove();initialize();};$("authConfigNote").append(" ",retry);
     }
 
-    try {
-      await refreshSession();
-    } catch (error) {
-      // The account page remains viewable while the API is being deployed.
-      $("authConfigNote").textContent = $("authConfigNote").textContent || error.message || t.authNotReady;
-    }
+
   }
 
   initialize();
