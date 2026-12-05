@@ -107,6 +107,13 @@ function createAuth(env) {
       }
     } : {},
     user: {
+      deleteUser: {
+        enabled: env.MEMBER_SELF_DELETE_ENABLED === "true",
+        beforeDelete: async (user) => {
+          const row = await env.DB.prepare("SELECT role FROM user WHERE id=?").bind(user.id).first();
+          if (!row || row.role === "admin") throw new Error("Administrator accounts require operator review.");
+        }
+      },
       additionalFields: {
         bio: { type: "string", required: false, defaultValue: "", input: true },
         interests: { type: "string", required: false, defaultValue: "[]", input: true },
@@ -131,7 +138,7 @@ function createAuth(env) {
         "/sign-in/social": { window: 60, max: 10 }
       }
     },
-    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 }
+    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24, freshAge: 300 }
   });
 }
 
