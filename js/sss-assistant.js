@@ -1015,8 +1015,8 @@
       contactView.append(heading, description);
       const loading=createElement("p","sss-assistant-form-notice",IS_EN?"Checking inquiry service…":"문의 서비스 확인 중…");
       contactView.append(loading);
-      let ownService=false,structuredFeedback=false;
-      try{const res=await fetch("/api/support/inquiries",{cache:"no-store",signal:AbortSignal.timeout(5000)});const config=await res.json();ownService=res.ok&&config.available===true;structuredFeedback=ownService&&config.structuredFeedback===true;}catch(_){}
+      let ownService=false,structuredFeedback=false,feedbackDetailsEnabled=false;
+      try{const res=await fetch("/api/support/inquiries",{cache:"no-store",signal:AbortSignal.timeout(5000)});const config=await res.json();ownService=res.ok&&config.available===true;structuredFeedback=ownService&&config.structuredFeedback===true;feedbackDetailsEnabled=ownService&&config.feedbackDetails===true;}catch(_){}
       if(!contactView.contains(loading)||contactView.hidden)return;
       loading.remove();
       const ready=ownService||KEY_READY;
@@ -1095,10 +1095,22 @@
         const feedbackField=createElement("label","sss-assistant-field");
         feedbackField.appendChild(createElement("span","sss-assistant-field-label",IS_EN?"Feedback topic":"피드백 유형"));
         const feedbackSelect=document.createElement("select");feedbackSelect.name="feedback";
-        for(const [id,ko,en] of [["","유형을 선택해 주세요","Select a topic"],["useful","콘텐츠가 유용합니다","Useful content"],["more-tutorials","기술 자료 추가 요청","More tutorials"],["navigation","메뉴·탐색 개선","Navigation"],["mobile","모바일 화면 개선","Mobile layout"],["bug","사이트 오류 개선","Website issue"],["performance","속도 개선","Performance"]]){
+        const rows=[["useful","콘텐츠가 유용합니다.","The content is useful.",[["articles","기술 아카이브","Technical articles"],["examples","코드 예제","Code examples"],["explanations","개념 설명","Concept explanations"]]],["more-tutorials","기술 자료가 더 필요합니다.","More tutorials are needed.",[["simulation","Isaac Sim 및 시뮬레이션","Isaac Sim / simulation"],["openusd","OpenUSD","OpenUSD"],["ros","ROS 2","ROS 2"],["physical","Physical AI 및 강화학습","Physical AI / reinforcement learning"]]],["navigation","메뉴 및 탐색 개선이 필요합니다.","Navigation needs improvement.",[["menu","메뉴 구성","Menu structure"],["search","검색 기능","Search"],["archive","아카이브 탐색","Archive navigation"]]],["mobile","모바일 화면 개선이 필요합니다.","The mobile layout needs improvement.",[["layout","화면 배치 및 간격","Layout and spacing"],["keyboard","키보드 및 입력창","Keyboard and input"],["readability","텍스트 가독성","Text readability"]]],["bug","홈페이지 오류 개선이 필요합니다.","A website issue needs attention.",[["links","링크 오류","Broken links"],["login","로그인 및 계정","Login or account"],["community","커뮤니티","Community"],["contact","문의 양식","Inquiry form"]]],["performance","성능 개선이 필요합니다.","Performance needs improvement.",[["loading","첫 페이지 로딩","Initial page load"],["scroll","스크롤 및 애니메이션","Scrolling and animations"],["images","이미지 로딩","Image loading"],["assistant","챗봇 실행 및 응답","Assistant response or opening"],["archive","아카이브 로딩","Archive loading"]]]];
+        for(const [id,ko,en] of [["","유형을 선택해 주세요","Select a topic"],...rows]){
           const opt=document.createElement("option");opt.value=id;opt.textContent=IS_EN?en:ko;feedbackSelect.append(opt);
         }
-        feedbackField.append(feedbackSelect);form.prepend(feedbackField);
+        const detailField=createElement("label","sss-assistant-field");
+        detailField.append(createElement("span","sss-assistant-field-label",IS_EN?"Specific area (optional)":"세부 항목 (선택)"));
+        const detailSelect=document.createElement("select");detailSelect.name="detail";detailField.append(detailSelect);
+        function updateDetail(){
+          const options=rows.find(row=>row[0]===feedbackSelect.value)?.[3]||[];
+          const show=feedbackDetailsEnabled&&mode==="feedback"&&options.length>0;
+          detailField.hidden=!show;detailField.style.display=show?"":"none";detailSelect.disabled=!show;
+          detailSelect.replaceChildren(new Option(IS_EN?"Select an area":"세부 항목을 선택해 주세요",""));
+          for(const [id,ko,en] of options)detailSelect.add(new Option(IS_EN?en:ko,id));
+        }
+        feedbackSelect.addEventListener("change",updateDetail);
+        feedbackField.append(feedbackSelect);form.prepend(feedbackField,detailField);
         const privacyHint=createElement("p","sss-assistant-form-notice");
         privacyHint.append(document.createTextNode(IS_EN?"No name, email or free text is collected in this mode. Network/security processing may still occur. ":"이 방식은 이름·이메일·자유 입력 내용을 받지 않습니다. 네트워크 및 보안 처리는 발생할 수 있습니다. "),privacyPolicyLink.cloneNode(true));
         form.insertBefore(privacyHint,notice);
@@ -1106,7 +1118,7 @@
         function setInquiryMode(next){
           mode=next;const feedback=next==="feedback";
           for(const field of fields){field.hidden=feedback;field.style.display=feedback?"none":"";for(const el of field.querySelectorAll("input,textarea,select"))el.disabled=feedback;}
-          feedbackField.hidden=!feedback;feedbackField.style.display=feedback?"":"none";feedbackSelect.disabled=!feedback;feedbackSelect.required=feedback;
+          feedbackField.hidden=!feedback;feedbackField.style.display=feedback?"":"none";feedbackSelect.disabled=!feedback;feedbackSelect.required=feedback;updateDetail();
           privacyHint.hidden=!feedback;privacyHint.style.display=feedback?"":"none";
           emailField.querySelector("input").required=!feedback;
           notice.textContent=feedback?(IS_EN?"Select one topic and send. No individual reply is provided.":"유형을 선택해 전송해 주세요. 개별 답변은 제공되지 않습니다."):(IS_EN?"Do not include passwords or sensitive information.":"비밀번호나 민감한 개인정보는 입력하지 마세요.");
@@ -1142,7 +1154,7 @@
         try {
           const response = ownService ? await fetch("/api/support/inquiries",{
             method:"POST",credentials:mode==="feedback"?"omit":"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},
-            body:JSON.stringify(mode==="feedback"?{mode:"feedback",feedback:String(data.get("feedback")||""),botcheck:honeypot.checked}:{name:String(data.get("name")||""),email:String(data.get("email")||""),category:category.value,message:String(data.get("message")||""),consent:consent.checked,overseasConsent:overseasConsent.checked,botcheck:honeypot.checked})
+            body:JSON.stringify(mode==="feedback"?{mode:"feedback",feedback:String(data.get("feedback")||""),botcheck:honeypot.checked,...(feedbackDetailsEnabled&&data.get("detail")?{detail:String(data.get("detail"))}:{})}:{name:String(data.get("name")||""),email:String(data.get("email")||""),category:category.value,message:String(data.get("message")||""),consent:consent.checked,overseasConsent:overseasConsent.checked,botcheck:honeypot.checked})
           }) : await fetch("https://api.web3forms.com/submit", {
             method: "POST",
             body: data,
