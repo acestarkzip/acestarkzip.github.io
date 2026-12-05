@@ -442,7 +442,18 @@
  .sss-unified-footer .sss-card-hint{font-size:15px;color:#c6ef83;margin:0;text-align:center}
  .sss-unified-footer .sss-card-controls{margin:0}
  .sss-unified-footer .sss-card-count{font-size:18px}
- .sss-unified-footer .archive-cta{width:100%;box-sizing:border-box;margin-top:12px}
+ .sss-unified-footer .archive-cta{width:auto;min-width:220px;max-width:100%;min-height:44px;box-sizing:border-box;margin-top:12px;padding:10px 18px!important;display:inline-flex;align-items:center;justify-content:center;gap:16px;border:1px solid #354438!important;border-radius:8px;background:#141c16!important;box-shadow:none!important;color:#c3d3bd!important;text-decoration:none;transition:background .2s,border-color .2s}
+ .sss-unified-footer .archive-cta:hover{background:#1c291d!important;border-color:#66854a!important}
+ .sss-unified-footer .archive-cta::before,.sss-unified-footer .archive-cta::after{display:none!important}
+ .sss-unified-footer .archive-cta .archive-cta-label{font-size:13px!important;letter-spacing:.04em;color:inherit!important}
+ .sss-unified-footer .archive-cta .archive-cta-arrow{width:auto!important;height:auto!important;min-width:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:17px!important;color:#9bbd78!important}
+ .sss-native-loop{touch-action:pan-y}
+ .sss-native-loop>*{scroll-snap-stop:always}
+ @media(max-width:680px){
+ #blog .blog-discovery,#blog .sss-native-loop .post-title,#blog .sss-native-loop .post-tags,#library .sss-native-loop h3,#library .sss-native-loop .post-tags{display:none!important}
+ #blog .sss-native-loop .post-main{min-height:0}
+ #blog .sss-native-loop .post-item,#library .sss-native-loop .en-article-card{min-height:0!important}
+ }
  .sss-unified-dots{display:flex;gap:8px}
  .sss-unified-dots button{width:10px;height:10px;border:0;border-radius:10px;background:#526b38;padding:0;cursor:pointer}
  .sss-unified-dots button[aria-current=true]{width:25px;background:#a4e44c}
@@ -478,7 +489,14 @@
  const nearest=()=>all().reduce((best,c)=>!best||Math.abs(center(c)-grid.scrollLeft)<Math.abs(center(best)-grid.scrollLeft)?c:best,null);
  const paint=()=>{count.textContent=String(index+1).padStart(2,"0")+" / "+String(a.length).padStart(2,"0");Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));};
  const settle=()=>{const c=nearest();if(!c)return;index=Number(c.dataset.loopIndex);paint();if(c.hasAttribute("data-loop-copy"))jump(a[index]);};
- const go=d=>{if(a.length<2)return;const c=nearest(),items=all(),at=items.indexOf(c);jump(items[at+d]||a[(index+d+a.length)%a.length],true);};
+ let moving=false,moveTimer=0;
+ const go=d=>{if(a.length<2||moving)return;const c=nearest(),items=all(),at=items.indexOf(c);moving=true;jump(items[at+d]||a[(index+d+a.length)%a.length],true);clearTimeout(moveTimer);moveTimer=setTimeout(()=>{moving=false;settle();},650);};
+ let gesture=null,blockClick=false;
+ grid.addEventListener("pointerdown",e=>{if(e.button!==0)return;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};blockClick=false;e.stopImmediatePropagation();},true);
+ grid.addEventListener("pointermove",e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){blockClick=true;if(e.cancelable)e.preventDefault();}e.stopImmediatePropagation();},true);
+ const finish=e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){blockClick=true;go(dx<0?1:-1);}else if(blockClick)jump(a[index],true);};
+ window.addEventListener("pointerup",finish,true);window.addEventListener("pointercancel",()=>{gesture=null;},true);
+ grid.addEventListener("click",e=>{if(blockClick){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}},true);
  const build=()=>{
  if(building)return;building=true;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();index=0;dots.replaceChildren();footer.hidden=!a.length;
  if(!a.length){building=false;return;}
