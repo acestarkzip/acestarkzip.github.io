@@ -992,7 +992,7 @@
       }
     }
 
-    function showContactForm(options = {}) {
+    async function showContactForm(options = {}) {
       if (!options.fromPopState) pushContactHistoryEntry();
       messages.hidden = true;
       composer.hidden = true;
@@ -1013,11 +1013,18 @@
       const heading = createElement("h3", "sss-assistant-contact-title", TEXT.contactTitle);
       const description = createElement("p", "sss-assistant-contact-description", TEXT.contactDescription);
       contactView.append(heading, description);
-
+      const loading=createElement("p","sss-assistant-form-notice",IS_EN?"Checking inquiry service…":"문의 서비스 확인 중…");
+      contactView.append(loading);
+      let ownService=false;
+      try{const res=await fetch("/api/support/inquiries",{cache:"no-store",signal:AbortSignal.timeout(5000)});ownService=res.ok&&(await res.json()).available===true;}catch(_){}
+      if(!contactView.contains(loading)||contactView.hidden)return;
+      loading.remove();
+      const ready=ownService||KEY_READY;
+      if(ownService)description.textContent=IS_EN?"Leave feedback without contact details, or include an email if you would like a reply.":"답변이 필요 없으면 연락처 없이 의견을 남기고, 회신을 원하시면 이메일을 입력해 주세요.";
       const form = createElement("form", "sss-assistant-contact-form");
       form.noValidate = false;
-      const nameField = makeField(TEXT.nameLabel, "name", "text", TEXT.namePlaceholder, true);
-      const emailField = makeField(TEXT.emailLabel, "email", "email", "name@example.com", true);
+      const nameField = makeField(ownService?(IS_EN?"Name (optional)":"성함 (선택)"):TEXT.nameLabel, "name", "text", TEXT.namePlaceholder, !ownService);
+      const emailField = makeField(ownService?(IS_EN?"Email (optional, for replies)":"이메일 (선택, 회신용)"):TEXT.emailLabel, "email", "email", "name@example.com", !ownService);
       const categoryWrap = createElement("label", "sss-assistant-field");
       categoryWrap.appendChild(createElement("span", "sss-assistant-field-label", `${TEXT.categoryLabel} *`));
       const category = document.createElement("select");
@@ -1033,13 +1040,15 @@
       categoryWrap.appendChild(category);
       const messageField = makeField(TEXT.messageLabel, "message", "textarea", TEXT.messagePlaceholder, true);
       messageField.classList.add("sss-assistant-field-message");
+      if(ownService){messageField.querySelector("textarea").maxLength=4000;nameField.querySelector("input").maxLength=100;emailField.querySelector("input").maxLength=254;}
 
       const consentLabel = createElement("label", "sss-assistant-consent");
       const consent = document.createElement("input");
       consent.type = "checkbox";
       consent.name = "consent";
       consent.required = true;
-      const consentText = createElement("span", "", TEXT.consent);
+      const ownConsent=IS_EN?"I agree to processing my optional name/email, inquiry type and message for inquiry handling, with retention for up to 90 days.":"문의 처리를 위해 선택 입력한 이름·이메일, 문의 유형·내용을 최대 90일간 처리하는 데 동의합니다.";
+      const consentText = createElement("span", "", ownService?ownConsent:TEXT.consent);
       const privacyPolicyLink = createElement("a", "sss-assistant-privacy-link", IS_EN ? "Privacy Policy" : "개인정보처리방침");
       privacyPolicyLink.href = IS_EN ? "/en/privacy/" : "/privacy/";
       privacyPolicyLink.target = "_blank";
@@ -1053,7 +1062,8 @@
       overseasConsent.type = "checkbox";
       overseasConsent.name = "overseas_transfer_consent";
       overseasConsent.required = true;
-      const overseasConsentText = createElement("span", "", TEXT.overseasConsent);
+      const ownOverseas=IS_EN?"I agree to overseas processing by Cloudflare (Workers and D1) for inquiry handling. See the privacy policy for details. You may decline, but cannot submit this form.":"문의 접수를 위한 Cloudflare(Workers·D1)의 국외 처리에 동의합니다. 자세한 내용은 개인정보처리방침을 확인해 주세요. 거부할 수 있으나 양식 제출은 제한됩니다.";
+      const overseasConsentText = createElement("span", "", ownService?ownOverseas:TEXT.overseasConsent);
       overseasConsentLabel.append(overseasConsent, overseasConsentText);
 
       const honeypot = document.createElement("input");
@@ -1066,14 +1076,14 @@
 
       const notice = createElement(
         "p",
-        `sss-assistant-form-notice${KEY_READY ? "" : " is-pending"}`,
-        KEY_READY ? TEXT.noticeReady : TEXT.noticePending
+        `sss-assistant-form-notice${ready ? "" : " is-pending"}`,
+        ownService?(IS_EN?"Do not include passwords or sensitive personal information.":"비밀번호나 민감한 개인정보는 입력하지 마세요."):ready ? TEXT.noticeReady : TEXT.noticePending
       );
       notice.setAttribute("aria-live", "polite");
 
-      const submit = createElement("button", "sss-assistant-submit", KEY_READY ? TEXT.submit : TEXT.submitPending);
+      const submit = createElement("button", "sss-assistant-submit", ready ? TEXT.submit : TEXT.submitPending);
       submit.type = "submit";
-      submit.disabled = !KEY_READY;
+      submit.disabled = !ready;
 
       form.append(nameField, emailField, categoryWrap, messageField, consentLabel, overseasConsentLabel, honeypot, notice, submit);
       contactView.appendChild(form);
@@ -1081,7 +1091,7 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (!KEY_READY) return;
+        if (!ready) return;
         if (!form.reportValidity()) return;
         if (honeypot.checked) return;
 
@@ -1100,7 +1110,10 @@
         data.set("overseas_transfer_consent", TEXT.consentValue + " / " + TEXT.overseasConsent);
 
         try {
-          const response = await fetch("https://api.web3forms.com/submit", {
+          const response = ownService ? await fetch("/api/support/inquiries",{
+            method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify({name:String(data.get("name")||""),email:String(data.get("email")||""),category:category.value,message:String(data.get("message")||""),consent:consent.checked,overseasConsent:overseasConsent.checked,botcheck:honeypot.checked})
+          }) : await fetch("https://api.web3forms.com/submit", {
             method: "POST",
             body: data,
             headers: { Accept: "application/json" }
@@ -1114,7 +1127,7 @@
           const success = createElement("div", "sss-assistant-form-result is-success");
           success.innerHTML = '<span class="sss-assistant-result-icon" aria-hidden="true">✓</span>';
           success.appendChild(createElement("h3", "", TEXT.successTitle));
-          success.appendChild(createElement("p", "", TEXT.successText));
+          success.appendChild(createElement("p", "", ownService?(IS_EN?"Your inquiry has been received. If you provided an email, we can reply there.":"문의가 접수되었습니다. 이메일을 입력하신 경우 해당 주소로 회신드릴 수 있습니다."):TEXT.successText));
           const backToChat = createElement("button", "sss-assistant-submit", TEXT.backToChat);
           backToChat.type = "button";
           backToChat.addEventListener("click", () => returnToConversation({ reset: true }));
