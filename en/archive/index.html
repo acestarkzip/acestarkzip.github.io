@@ -42,7 +42,7 @@
 try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null");if(saved&&saved.path===location.pathname&&saved.search===location.search&&Date.now()-saved.time<30000&&matchMedia("(max-width:680px)").matches)document.documentElement.classList.add("sss-language-menu-restore");}catch(e){}
 </script>
 <style>@media(max-width:680px){html.sss-language-menu-restore .site-header .primary-nav{display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span{transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span:first-child{transform:translateY(3px) rotate(45deg)}html.sss-language-menu-restore .site-header .menu-toggle span:last-child{transform:translateY(-3px) rotate(-45deg)}}</style>
-<script src="/js/member-auth-ui.js?v=20261205-archive-cta-dot-v15" defer></script>
+<script src="/js/member-auth-ui.js?v=20261205-archive-nav-v16" defer></script>
 <style>
 #archive-pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}#archive-pagination[hidden]{display:none}#archive-pagination button{min-width:36px;min-height:36px;border:1px solid #394831;background:#141b13;color:#b5c4ad;border-radius:5px;cursor:pointer}#archive-pagination button[aria-current=page]{border-color:#76b900;color:#a4e44c;background:#263819}#archive-pagination button:disabled{opacity:.35}
 body.archive-page .archive-actions{display:flex;justify-content:center}body.archive-page .archive-actions .archive-cta{width:auto!important;min-width:0!important;margin:0 auto!important;justify-content:center!important}
@@ -71,7 +71,7 @@ body.archive-page .archive-actions{display:flex;justify-content:center}body.arch
  <section class="blog-section shell archive-blog-section en-archive-section" id="blog" aria-labelledby="archive-title">
   <div class="section-heading">
     <div>
-      <div class="section-kicker"><span>2</span> KNOWLEDGE ARCHIVE</div>
+      <nav class="section-kicker" aria-label="Breadcrumb"><a href="/en/" style="color:inherit;text-decoration:none">HOME</a><span aria-hidden="true"> / </span><span aria-current="page">ARCHIVE</span></nav>
       <h1 id="archive-title">ALL <span class="green">DOCUMENTS.</span></h1>
       <p class="section-description">Technical documentation and engineering records covering robotics simulation, OpenUSD, ROS 2, and Physical AI.</p>
     </div>
