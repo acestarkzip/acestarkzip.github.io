@@ -168,3 +168,21 @@
 .member-account-page:not(.workspace-signed-in) .account-back{justify-content:center}
 .member-account-page:not(.workspace-signed-in) .account-message:not(:empty){margin-top:36px}
 @media(prefers-reduced-motion:reduce){#authPanel .account-mode-switch::before,#authPanel .account-mode-switch button{transition:none}}
+
+/* Signed-out account polish — shared by Korean and English. */
+.member-account-page:not(.workspace-signed-in) .account-main{width:min(calc(100% - 32px),448px);padding:clamp(32px,6vw,76px) 0 44px}
+.member-account-page:not(.workspace-signed-in) .account-card{padding:30px;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(118,185,0,.08),transparent 55%),#141916;border:1px solid #354238;box-shadow:0 24px 80px #0005}
+.member-account-page:not(.workspace-signed-in) .account-card-top{justify-content:center;margin-bottom:22px}
+.member-account-page:not(.workspace-signed-in) .auth-page-hero{text-align:center}
+.member-account-page:not(.workspace-signed-in) #authBenefits{justify-content:center}
+.member-account-page:not(.workspace-signed-in) #authPanel .google-button,.member-account-page:not(.workspace-signed-in) .auth-email-toggle{min-height:52px;border-radius:13px;transition:background .2s,border-color .2s,transform .2s}
+.member-account-page:not(.workspace-signed-in) #authPanel .google-button:enabled:active,.member-account-page:not(.workspace-signed-in) .auth-email-toggle:enabled:active{transform:scale(.985)}
+.member-account-page:not(.workspace-signed-in) #authPanel #continueNotice{margin:24px 0 0;padding:16px 0 0;border-top:1px solid #303b32}
+.member-account-page:not(.workspace-signed-in) #accountMessage:not(:empty){text-align:center;margin:16px 0 0;padding:12px 14px;border:1px solid #3b5132;border-radius:12px;background:#1b281b;color:#c4e5ae;line-height:1.65;word-break:keep-all}
+.member-account-page:not(.workspace-signed-in) #accountMessage.error:not(:empty){color:#efc1b8;border-color:#62443d;background:#352523}
+.member-account-page:not(.workspace-signed-in) .account-bottom-actions{justify-content:center;text-align:center;margin-top:22px}
+.member-account-page:not(.workspace-signed-in) #backLink{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 18px;border:1px solid #354238;border-radius:999px;color:#c8d7c9;transition:background .2s,border-color .2s,color .2s}
+.member-account-page:not(.workspace-signed-in) #backLink:hover{background:#1d291b;border-color:#698b45;color:#d0efa0}
+.member-account-page:not(.workspace-signed-in) :is(button,a):focus-visible{outline:2px solid #a4e44c;outline-offset:3px}
+@media(max-width:520px){.member-account-page:not(.workspace-signed-in) .account-main{width:calc(100% - 24px);padding-top:28px}.member-account-page:not(.workspace-signed-in) .account-card{padding:24px 20px;border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.member-account-page:not(.workspace-signed-in) #authPanel .google-button,.member-account-page:not(.workspace-signed-in) .auth-email-toggle,.member-account-page:not(.workspace-signed-in) #backLink{transition:none}}
