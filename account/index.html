@@ -9,8 +9,14 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
   <link rel="stylesheet" href="/account/account.css?v=20261205-admin-v4">
-  <script src="/account/account.js?v=20261205-session-syntax-fix-v7" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261205-session-guard-v4" defer></script>
+  <script src="/account/account.js?v=20261205-account-actions-v8" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261205-account-nav-v8" defer></script>
+<style>
+.account-bottom-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+#outsideSignout{display:none;width:auto;margin:0;padding:9px 16px;color:#c8d7c9;white-space:nowrap}
+.workspace-signed-in #outsideSignout{display:inline-flex;align-items:center;justify-content:center}
+#outsideSignout:hover{border-color:#698b45;color:#d0efa0}
+</style>
 </head>
 <body class="member-account-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -122,7 +128,7 @@
       <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>
     </section>
 
-    <p class="account-back"><a href="/" id="backLink">← 홈페이지로 돌아가기</a></p>
+    <div class="account-back account-bottom-actions"><a href="/" id="backLink">← 홈페이지로 돌아가기</a><button type="button" id="outsideSignout" class="signout-button">로그아웃</button></div>
   </main>
   <footer class="account-footer">SIMULATE. ENGINEER. BUILD. <span>© 2026 SSS ROBOTICS</span></footer>
 </body>
