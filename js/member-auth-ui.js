@@ -154,9 +154,30 @@
     group.append(...(isEnglish?[other,current]:[current,other]));languageSwitch.after(group);
     const style=document.createElement("style");style.textContent=".sss-language-pair{display:none}@media(max-width:680px){.site-header .primary-nav .language-switch{display:none!important}.sss-language-pair{display:flex;justify-content:center;align-items:center;gap:12px;border-top:1px solid #304337;padding-top:10px}.site-header .primary-nav .sss-language-pair a{display:inline-flex!important;min-height:36px;padding:5px 10px!important;border:0!important;background:none!important}.sss-language-pair a::before,.sss-language-pair a::after{content:none!important}.sss-language-pair a[aria-current=page]{color:#78dc9a!important}}";document.head.append(style);
     current.addEventListener("click",e=>e.preventDefault());
+    const scrollKey="sss-language-scroll-v1";
+    const saveLanguageScroll=()=>{
+      try{const target=new URL(other.href,location.href);if(target.origin!==location.origin)return;
+        const sections=Array.from(document.querySelectorAll("main section[id]"));
+        const section=sections.filter(s=>s.getBoundingClientRect().top<=100).pop();
+        const aliases={blog:"library",library:"blog"};
+        sessionStorage.setItem(scrollKey,JSON.stringify({path:target.pathname,search:target.search,y:window.scrollY,section:section?(aliases[section.id]||section.id):null,offset:section?-section.getBoundingClientRect().top:0,time:Date.now()}));
+      }catch(_){}
+    };
+    const restoreLanguageScroll=()=>{
+      let saved;try{saved=JSON.parse(sessionStorage.getItem(scrollKey)||"null");if(!saved||saved.path!==location.pathname||saved.search!==location.search||Date.now()-saved.time>30000)return;sessionStorage.removeItem(scrollKey);}catch(_){return;}
+      let cancelled=false;const cancel=()=>{cancelled=true;};
+      for(const event of ["wheel","touchstart","pointerdown","keydown"])window.addEventListener(event,cancel,{once:true,passive:true});
+      const restore=()=>{if(cancelled)return;const section=saved.section&&document.getElementById(saved.section);const y=section?window.scrollY+section.getBoundingClientRect().top+saved.offset:saved.y;window.scrollTo({top:Math.max(0,y),behavior:"instant"});};
+      requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});
+      if(document.readyState!=="complete")window.addEventListener("load",restore,{once:true});
+      if(document.fonts?.ready)document.fonts.ready.then(restore);
+    };
+    restoreLanguageScroll();
     let languageNavigating=false;
     other.addEventListener("click",e=>{
-      if(!matchMedia("(min-width:681px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      saveLanguageScroll();
+      if(!matchMedia("(min-width:681px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
       e.preventDefault();if(languageNavigating)return;languageNavigating=true;
       group.dataset.slide=isEnglish?"ko":"en";
       current.removeAttribute("aria-current");other.setAttribute("aria-current","page");
@@ -384,12 +405,15 @@
         .site-header .primary-nav.sss-unified-nav .sss-language-pair::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:47px;border-radius:999px;background:#293b1d;box-shadow:inset 0 0 0 1px #4d6634;transform:translateX(var(--sss-language-slide,0px));transition:transform 220ms cubic-bezier(.22,.8,.24,1);pointer-events:none;z-index:0}
         .site-header .primary-nav.sss-unified-nav .sss-language-pair{margin-left:18px!important;margin-right:0!important}
         .site-header .primary-nav.sss-unified-nav .sss-language-pair::after{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);height:25px;width:1px;background:rgba(190,210,180,.25)}
-        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]{position:relative;margin-left:12px!important;align-self:center}
-        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:1px;height:25px;background:rgba(190,210,180,.25)}
-        .site-header .primary-nav.sss-unified-nav > [data-community-link]::before{content:none}
-        .site-header .primary-nav.sss-unified-nav > [data-community-link]{margin-left:0}
+        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]{position:relative;margin-left:0!important;align-self:center}
+        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]::before{content:none!important}
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]::before{content:"";position:absolute;left:-10px;top:50%;bottom:auto;transform:translateY(-50%);width:1px;height:25px;background:rgba(190,210,180,.25)}
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]{margin-left:12px!important;position:relative;background:transparent!important;border-color:transparent!important;color:inherit!important;box-shadow:none!important}
         .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){display:inline-flex;align-items:center;justify-content:center;align-self:center;white-space:nowrap}
         @media(min-width:1051px){html[lang] .site-header .primary-nav.sss-unified-nav{gap:8px!important}html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:15px!important;padding-inline:13px!important}}
+        html[lang^="en"] .site-header .primary-nav.sss-unified-nav{gap:4px!important}
+        html[lang^="en"] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:13px!important;padding-inline:7px!important;letter-spacing:0!important}
+        html[lang^="en"] .site-header .primary-nav.sss-unified-nav > [data-community-link]:hover{color:#a4e44c!important}
         @media(min-width:681px) and (max-width:1250px){html[lang] .site-header .primary-nav.sss-unified-nav{gap:3px!important}html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:6px!important}.site-header .primary-nav.sss-unified-nav .sss-language-pair{margin-left:12px!important}}
         html[lang^="en"] .sss-language-pair{--sss-language-slide:47px}
         .sss-language-pair[data-slide="ko"]{--sss-language-slide:0px!important}
