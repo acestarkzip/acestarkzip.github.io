@@ -120,7 +120,7 @@
   if (isEnglish) {
     $("continueTerms").textContent = "Terms of Use";
     $("continuePrivacy").textContent = "Privacy Policy";
-    $("continueNotice").replaceChildren("By continuing, you agree to the ", $("continueTerms"), ". See the ", $("continuePrivacy"), ".");
+    $("continueNotice").replaceChildren("By continuing, you agree to the SSS Robotics ", $("continueTerms"), " and ", $("continuePrivacy"), ".");
   }
   const entryTitle = isEnglish ? "Get started" : "SSS Robotics 시작하기";
   $("magicForm").addEventListener("submit", async (event) => {
