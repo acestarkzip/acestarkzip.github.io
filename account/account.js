@@ -78,7 +78,10 @@
   $("pageTitle").textContent = t.pageTitle;
   $("pageDescription").textContent = t.pageDescription;
   $("loginMode").textContent = t.login;
-  $("signupMode").textContent = t.signup;
+  $("signupMode").textContent = isEnglish?"Sign up":"가입하기";
+  $("authBenefits").querySelectorAll("[data-en]").forEach(e=>{if(isEnglish)e.textContent=e.dataset.en;});
+  $("switchMode").addEventListener("click",()=>setMode(mode==="signup"?"login":"signup"));
+  $("emailToggle").addEventListener("click",()=>{if($("emailToggle").disabled)return;$("magicForm").hidden=!$("magicForm").hidden;if(!$("magicForm").hidden)$("magicEmail").focus();});
   $("nameLabel").textContent = t.name;
   $("emailLabel").textContent = t.email;
   $("passwordLabel").textContent = t.password;
@@ -122,7 +125,7 @@
   if (isEnglish) {
     $("continueTerms").textContent = "Terms of Use";
     $("continuePrivacy").textContent = "Privacy Policy";
-    $("continueNotice").replaceChildren("By continuing, you agree to the SSSRobotics ", $("continueTerms"), " and ", $("continuePrivacy"), ".");
+    $("continueNotice").replaceChildren("By continuing, you agree to the SSSRobotics ", $("continueTerms"), " and", document.createElement("br"), $("continuePrivacy"), ".");
   }
   const entryTitle = isEnglish ? "Get started with SSSRobotics" : "S급로봇연구소 시작하기";
   $("magicForm").addEventListener("submit", async (event) => {
@@ -169,16 +172,31 @@
   }
 
   function setMode(nextMode) {
+    const card=document.querySelector(".account-card");
+    const animate=mode!==nextMode&&!document.body.classList.contains("workspace-signed-in")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof card.animate==="function";
+    const from=animate?card.getBoundingClientRect().height:0;
+    if(animate)card.getAnimations().forEach(a=>a.cancel());
     mode = nextMode;
     const signup = mode === "signup";
+    card.dataset.mode=mode;
+    $("loginMode").setAttribute("aria-pressed",String(!signup));$("signupMode").setAttribute("aria-pressed",String(signup));
+    $("authKicker").textContent=signup?"JOIN THE COMMUNITY":"WELCOME BACK";
+    $("authDescription").textContent=signup?(isEnglish?"Become part of a community sharing robotics research.":"로보틱스 연구와 기술을 함께 나누는 멤버가 되어보세요."):(isEnglish?"Sign in to continue your research activity.":"가입한 계정으로 로그인하여 연구 활동을 이어가세요.");
+    $("authBenefits").hidden=!signup;
+    $("googleLabel").textContent=signup?(isEnglish?"Sign up with Google":"Google 계정으로 가입하기"):(isEnglish?"Sign in with Google":"Google 계정으로 로그인");
+    $("emailToggleLabel").textContent=signup?(isEnglish?"Sign up with email":"이메일로 가입하기"):(isEnglish?"Sign in with email":"이메일로 로그인하기");
+    $("magicForm").hidden=true;
+    $("switchCopy").textContent=signup?(isEnglish?"Already have an account?":"이미 계정이 있으신가요?"):(isEnglish?"New to SSS Robotics?":"아직 계정이 없으신가요?");
+    $("switchMode").textContent=signup?t.login:(isEnglish?"Sign up":"가입하기");
     $("loginMode").classList.toggle("active", !signup);
     $("signupMode").classList.toggle("active", signup);
     $("nameField").hidden = !signup;
     $("passwordInput").autocomplete = signup ? "new-password" : "current-password";
-    $("formTitle").textContent = entryTitle;
+    $("formTitle").textContent = signup?(isEnglish?"Join SSS Robotics.":"S급 로봇 연구소에 합류하세요."):(isEnglish?"Welcome back.":"다시 만나 반갑습니다.");
     $("submitButton").textContent = signup ? t.submitSignup : t.submitLogin;
     $("forgotPasswordButton").hidden = signup || $("emailInput").disabled;
     message("");
+    if(animate){const to=card.getBoundingClientRect().height;if(Math.abs(to-from)>1)card.animate([{height:from+"px",overflow:"clip"},{height:to+"px",overflow:"clip"}],{duration:300,easing:"cubic-bezier(.22,.8,.24,1)"});}
   }
 
   function renderTopics(selected) {
@@ -551,18 +569,21 @@
       const config = await request("/api/members/config", { method: "GET" });
       const emailEnabled = Boolean(config.emailPasswordEnabled);
       const googleEnabled = Boolean(config.googleEnabled);
-      $("magicForm").hidden = !config.magicLinkEnabled;
+      $("magicForm").hidden = true;
+      $("emailToggle").disabled=!config.magicLinkEnabled;
+      $("emailNote").hidden=!!config.magicLinkEnabled;
+      $("emailNote").textContent=isEnglish?"Email sign-in is coming soon.":"이메일 인증은 준비 중입니다.";
       $("legacyDetails").hidden = !emailEnabled;
       $("googleButton").hidden = !googleEnabled;
 
       $("googleButton").disabled = !googleEnabled;
-      $("loginMode").disabled = !emailEnabled;
-      $("signupMode").disabled = !emailEnabled;
+      $("loginMode").disabled = false;
+      $("signupMode").disabled = false;
       $("emailInput").disabled = !emailEnabled;
       $("passwordInput").disabled = !emailEnabled;
       $("nameInput").disabled = !emailEnabled;
       $("submitButton").disabled = !emailEnabled;
-      $("forgotPasswordButton").hidden = !emailEnabled;
+      $("forgotPasswordButton").hidden = mode==="signup"||!emailEnabled;
 
       const note = $("authConfigNote");
       if (!emailEnabled && !googleEnabled && !config.magicLinkEnabled) {
@@ -572,8 +593,9 @@
       }
     } catch (error) {
       $("googleButton").disabled = true;
-      $("loginMode").disabled = true;
-      $("signupMode").disabled = true;
+      $("loginMode").disabled = false;
+      $("signupMode").disabled = false;
+      $("emailToggle").disabled=true;
       $("emailInput").disabled = true;
       $("passwordInput").disabled = true;
       $("nameInput").disabled = true;
