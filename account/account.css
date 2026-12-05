@@ -186,3 +186,9 @@
 .member-account-page:not(.workspace-signed-in) :is(button,a):focus-visible{outline:2px solid #a4e44c;outline-offset:3px}
 @media(max-width:520px){.member-account-page:not(.workspace-signed-in) .account-main{width:calc(100% - 24px);padding-top:28px}.member-account-page:not(.workspace-signed-in) .account-card{padding:24px 20px;border-radius:22px}}
 @media(prefers-reduced-motion:reduce){.member-account-page:not(.workspace-signed-in) #authPanel .google-button,.member-account-page:not(.workspace-signed-in) .auth-email-toggle,.member-account-page:not(.workspace-signed-in) #backLink{transition:none}}
+
+/* Consistent signed-out feedback and administrator unread badges. */
+.member-account-page:not(.workspace-signed-in) #accountMessage:not(:empty){text-align:center!important;width:100%;box-sizing:border-box}
+.registration-badge{display:inline-flex!important;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#a4e44c;color:#101b09;font:700 11px/1 system-ui;flex:none;margin-inline-start:6px}
+#adminEntry .registration-badge{margin-inline-start:0;order:1}#adminEntry b{order:2;margin-left:0}#adminEntry>span:first-child{margin-right:auto}
+.admin-tabs button .registration-badge{vertical-align:middle}
