@@ -145,7 +145,7 @@
 
   async function toggleBookmark(post, button) {
     if (!currentUser) {
-      location.href = isEnglish ? "/account/?lang=en" : "/account/";
+      if (window.sssOpenMemberLogin) window.sssOpenMemberLogin(); else location.href = isEnglish ? "/account/?lang=en" : "/account/";
       return;
     }
     const path = "/community/?post=" + encodeURIComponent(post.id);
@@ -306,7 +306,7 @@
   $("postForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!currentUser) {
-      location.href = isEnglish ? "/account/?lang=en" : "/account/";
+      if (window.sssOpenMemberLogin) window.sssOpenMemberLogin(); else location.href = isEnglish ? "/account/?lang=en" : "/account/";
       return;
     }
     const title = $("postTitle").value.trim();
