@@ -117,6 +117,16 @@
             font-size: 11px; padding-inline: 6px;
           }
         }
+        @media (min-width: 1051px) {
+          html[lang^="ko"] .site-header .primary-nav.sss-unified-nav {
+            gap: 8px !important;
+          }
+          html[lang^="ko"] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch) {
+            font-size: 15px !important;
+            font-weight: 600;
+            padding-inline: 13px !important;
+          }
+        }
         .site-header .primary-nav.sss-unified-nav .language-switch {
           position: absolute; top: 5px; right: 0; margin: 0;
           padding: 0 4px; min-height: 18px; border: 0;
