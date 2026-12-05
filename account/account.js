@@ -316,7 +316,7 @@
             for(const row of sorted){const tr=body.insertRow();for(const [i,[,,get]] of columns.entries()){const v=get(row),cell=tr.insertCell();if(i===0&&row.path===v&&typeof v==="string"&&v.startsWith("/")&&!v.startsWith("//")){
               const url=new URL(v,location.origin);if(url.origin!==location.origin){cell.textContent=v;continue;}
               const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.className="analytics-page-link";
-              const fallback=v==="/"?(isEnglish?"Korean home":"한국어 홈"):v==="/en/"?(isEnglish?"English home":"영어 홈"):v.replace(/\\/$/,"").split("/").pop().replace(/-/g," ");
+              const fallback=v==="/"?(isEnglish?"Korean home":"한국어 홈"):v==="/en/"?(isEnglish?"English home":"영어 홈"):v.replace(/\/$/,"").split("/").pop().replace(/-/g," ");
               link.textContent=fallback;link.title=v;cell.append(link);
               fetch(url.href,{credentials:"omit"}).then(res=>res.ok?res.text():null).then(html=>{if(!html)return;const doc=new DOMParser().parseFromString(html,"text/html");const title=doc.querySelector('meta[property="og:title"]')?.content||doc.querySelector("main h1")?.textContent||doc.title;if(title?.trim())link.textContent=title.trim();}).catch(()=>{});
             }else cell.textContent=typeof v==="number"?v.toLocaleString():String(v??"—");}}
