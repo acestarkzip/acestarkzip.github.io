@@ -1,5 +1,7 @@
 (()=>{"use strict";const form=document.querySelector("[data-sss-contact-form]");if(!form)return;const en=document.documentElement.lang.startsWith("en")||location.pathname.startsWith("/en/");const t=(ko,eng)=>en?eng:ko;const msg=form.elements.message,counter=form.querySelector("[data-count]"),status=form.querySelector("[data-status]"),button=form.querySelector("button[type=submit]");const count=()=>{counter.textContent=msg.value.length.toLocaleString()+" / 2,000";};msg.addEventListener("input",count);count();
-let mode="reply",busy=false;
+let mode="reply",busy=false,modeTouched=false;
+const submitLabel=button.querySelector("[data-submit-label]");
+function updateSubmitLabel(){if(submitLabel)submitLabel.textContent=mode==="feedback"?t("피드백 보내기","SEND FEEDBACK"):t("문의 보내기","SEND MESSAGE");}
 const replyFields=form.querySelector("[data-reply-fields]"),feedbackFields=form.querySelector("[data-feedback-fields]"),modeTabs=form.querySelector("[data-contact-modes]"),feedback=form.elements.feedback;
 let feedbackDetailsEnabled=false;
 const detailRows=[["useful","콘텐츠가 유용합니다.","The content is useful.",[["articles","기술 아카이브","Technical articles"],["examples","코드 예제","Code examples"],["explanations","개념 설명","Concept explanations"]]],["more-tutorials","기술 자료가 더 필요합니다.","More tutorials are needed.",[["simulation","Isaac Sim 및 시뮬레이션","Isaac Sim / simulation"],["openusd","OpenUSD","OpenUSD"],["ros","ROS 2","ROS 2"],["physical","Physical AI 및 강화학습","Physical AI / reinforcement learning"]]],["navigation","메뉴 및 탐색 개선이 필요합니다.","Navigation needs improvement.",[["menu","메뉴 구성","Menu structure"],["search","검색 기능","Search"],["archive","아카이브 탐색","Archive navigation"]]],["mobile","모바일 화면 개선이 필요합니다.","The mobile layout needs improvement.",[["layout","화면 배치 및 간격","Layout and spacing"],["keyboard","키보드 및 입력창","Keyboard and input"],["readability","텍스트 가독성","Text readability"]]],["bug","홈페이지 오류 개선이 필요합니다.","A website issue needs attention.",[["links","링크 오류","Broken links"],["login","로그인 및 계정","Login or account"],["community","커뮤니티","Community"],["contact","문의 양식","Inquiry form"]]],["performance","성능 개선이 필요합니다.","Performance needs improvement.",[["loading","첫 페이지 로딩","Initial page load"],["scroll","스크롤 및 애니메이션","Scrolling and animations"],["images","이미지 로딩","Image loading"],["assistant","챗봇 실행 및 응답","Assistant response or opening"],["archive","아카이브 로딩","Archive loading"]]]];
@@ -14,14 +16,16 @@ function updateDetail(){
 feedback?.addEventListener("change",updateDetail);
 function setMode(next){
  if(busy||!replyFields||!feedbackFields)return;
- mode=next;const quick=next==="feedback";
+ mode=next;const quick=next==="feedback";updateSubmitLabel();
  for(const [group,hidden] of [[replyFields,quick],[feedbackFields,!quick]]){group.hidden=hidden;group.disabled=hidden;}
  modeTabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===next)));
  status.textContent="";
 }
 if(modeTabs&&replyFields&&feedbackFields){
- modeTabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
- fetch("/api/support/inquiries",{cache:"no-store",credentials:"omit"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.structuredFeedback===true){feedbackDetailsEnabled=d.feedbackDetails===true;updateDetail();modeTabs.hidden=false;if(!busy&&!Array.from(replyFields.querySelectorAll("input,textarea,select")).some(el=>el.type==="checkbox"?el.checked:el.value.trim()))setMode("feedback");}}).catch(()=>{});
+ form.addEventListener("input",()=>{modeTouched=true;});
+ form.addEventListener("change",()=>{modeTouched=true;});
+ modeTabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{modeTouched=true;setMode(b.dataset.mode);}));
+ fetch("/api/support/inquiries",{cache:"no-store",credentials:"omit"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.structuredFeedback===true){feedbackDetailsEnabled=d.feedbackDetails===true;updateDetail();modeTabs.hidden=false;if(!busy&&!modeTouched&&!Array.from(replyFields.querySelectorAll("input,textarea")).some(el=>el.type==="checkbox"?el.checked:el.value.trim()))setMode("feedback");}}).catch(()=>{});
 }
 function showSuccess(quick){
  const result=document.createElement("section");result.className="sss-contact-result";result.setAttribute("role","status");result.setAttribute("aria-live","polite");result.tabIndex=-1;
@@ -29,7 +33,7 @@ function showSuccess(quick){
  const kicker=document.createElement("p");kicker.className="sss-contact-result-kicker";kicker.textContent=quick?"FEEDBACK RECEIVED":"MESSAGE RECEIVED";
  const title=document.createElement("h3");title.textContent=quick?t("피드백이 전달되었습니다.","Feedback received."):t("메시지가 전달되었습니다.","Message received.");
  const description=document.createElement("p");description.className="sss-contact-result-description";description.textContent=quick?t("소중한 의견 감사합니다. 더 나은 서비스를 만드는 데 참고하겠습니다.","Thank you for helping us improve."):t("문의가 정상적으로 접수되었습니다. 확인 후 입력하신 이메일로 안내드리겠습니다.","Your inquiry has been received. We will respond to the email you provided.");
- const again=document.createElement("button");again.type="button";again.className="sss-contact-result-again";again.textContent=t("새로운 문의 보내기","Send another message");
+ const again=document.createElement("button");again.type="button";again.className="sss-contact-result-again";again.textContent=quick?t("새로운 피드백 보내기","Send another feedback"):t("새로운 문의 보내기","Send another message");
  const children=Array.from(form.children);const originalHidden=children.map(el=>el.hidden);
  for(const el of children)el.hidden=true;
  form.classList.add("is-complete");result.append(icon,kicker,title,description,again);form.append(result);
