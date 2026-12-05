@@ -8,9 +8,14 @@
   <title>커뮤니티 | SSS ROBOTICS</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
-  <link rel="stylesheet" href="/community/community.css?v=20261205-workspace-v1">
-  <script src="/community/community.js?v=20261205-workspace-v1" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261205-single-session-v1" defer></script>
+  <link rel="stylesheet" href="/community/community.css?v=20261205-feed-v2">
+  <script src="/community/community.js?v=20261205-feed-v2" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261205-community-nav-v2" defer></script>
+<style>
+.community-hero[hidden],.community-searchbar[hidden],.community-toolbar[hidden]{display:none!important}
+.community-main{padding-top:32px}
+.community-feed{margin-top:0}
+</style>
 </head>
 <body class="member-community-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -32,15 +37,15 @@
   </header>
 
   <main class="community-main">
-    <section class="community-hero">
+    <section class="community-hero" hidden>
       <p class="community-kicker">SSS ROBOTICS / OPEN COMMUNITY</p>
       <h1 id="communityTitle">로보틱스 연구와 경험을 나누는 공간.</h1>
       <p id="communityDescription">Physical AI, 로봇 시뮬레이션, OpenUSD, ROS 2에 관한 질문과 실험, 구현 경험을 공유하세요.</p>
       <div class="community-hero-meta"><span>SIMULATE.</span><span>ENGINEER.</span><span>BUILD.</span></div>
     </section>
 
-    <div class="community-searchbar"><label for="communitySearch" id="searchLabel">게시글 검색</label><input id="communitySearch" type="search" placeholder="제목, 내용, 작성자 검색"><button id="sortPosts" type="button">댓글 많은 순</button></div>
-    <section class="community-toolbar" aria-label="Community filters">
+    <div class="community-searchbar" hidden><label for="communitySearch" id="searchLabel">게시글 검색</label><input id="communitySearch" type="search" placeholder="제목, 내용, 작성자 검색"><button id="sortPosts" type="button">댓글 많은 순</button></div>
+    <section hidden class="community-toolbar" aria-label="Community filters">
       <div class="community-topics" id="topicFilters">
         <button type="button" class="active" data-topic="">전체</button>
         <button type="button" data-topic="Physical AI">Physical AI</button>
