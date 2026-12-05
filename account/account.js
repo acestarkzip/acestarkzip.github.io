@@ -102,6 +102,8 @@
   $("interestLegend").textContent = t.interests;
   $("saveProfile").textContent = t.save;
   $("signoutButton").textContent = t.logout;
+  $("outsideSignout").textContent = t.logout;
+  $("outsideSignout").addEventListener("click",()=> $("signoutButton").click());
   $("languageLink").href = isEnglish ? "/account/" : "/account/?lang=en";
   $("homeLink").href = isEnglish ? "/en/" : "/";
   $("backLink").href = isEnglish ? "/en/" : "/";
