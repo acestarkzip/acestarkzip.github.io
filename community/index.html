@@ -75,7 +75,7 @@
         <div><p class="community-kicker" id="writeKicker">MEMBER CONTRIBUTION</p><h2 id="writeTitle">새 게시글 작성</h2></div>
         <span class="community-member-pill" id="memberPill">MEMBER</span>
       </div>
-      <form id="postForm">
+      <form id="postForm" autocomplete="off">
         <div class="community-form-row">
           <label class="community-field community-topic-field">
             <span id="topicLabel">주제</span>
@@ -91,12 +91,12 @@
           </label>
           <label class="community-field community-title-field">
             <span id="titleLabel">제목</span>
-            <input id="postTitle" type="text" maxlength="120" required placeholder="공유하고 싶은 내용을 입력하세요.">
+            <input id="postTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="120" required placeholder="공유하고 싶은 내용을 입력하세요.">
           </label>
         </div>
         <label class="community-field">
           <span id="bodyLabel">내용</span>
-          <textarea id="postBody" rows="5" maxlength="12000" required placeholder="질문, 실험 과정, 구현 결과 등을 작성해 주세요."></textarea>
+          <textarea id="postBody" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" rows="5" maxlength="12000" required placeholder="질문, 실험 과정, 구현 결과 등을 작성해 주세요."></textarea>
         </label>
         <div class="community-form-actions">
           <span id="postGuideline">개인정보, 비밀키, 비공개 프로젝트 자료는 게시하지 마세요.</span>
