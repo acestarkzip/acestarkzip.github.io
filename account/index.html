@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-modal">
   <link rel="stylesheet" href="/account/account.css?v=20261205-modal">
-  <script src="/account/account.js?v=20261205-modal" defer></script>
+  <script src="/account/account.js?v=20261205-phase3" defer></script>
 </head>
 <body class="member-account-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -108,6 +108,8 @@
           </fieldset>
           <button class="account-submit" type="submit" id="saveProfile">프로필 저장</button>
         </form>
+        <p><a id="adminLink" href="/account/admin/" hidden>관리자 대시보드</a></p>
+        <button type="button" id="deleteAccount" class="signout-button" hidden>회원 탈퇴</button>
         <button type="button" id="signoutButton" class="signout-button">로그아웃</button>
       </section>
 
