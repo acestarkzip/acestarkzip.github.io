@@ -240,6 +240,12 @@
     const isOpen=()=>visible()&&nav.classList.contains("is-open");
     document.addEventListener("click",e=>{
       if(isOpen()&&!nav.contains(e.target)&&!toggle.contains(e.target)){
+        const brand=e.target.closest(".site-header a.header-brand, .site-header a.brand");
+        if(brand&&brand.hasAttribute("href")){
+          if(marked()){const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);}
+          setOpen(false);
+          return;
+        }
         e.preventDefault();e.stopImmediatePropagation();close();
       }
     },true);
