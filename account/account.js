@@ -269,6 +269,45 @@
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
   let adminTab="overview", adminLoad=0, adminDays=30;
+  let inquiryUnread=0;
+  function paintInquiryAlerts(){
+    document.querySelectorAll("[data-inquiry-badge]").forEach(e=>e.remove());
+    if(!inquiryUnread||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+    for(const target of [$("adminEntry"),document.querySelector('[data-admin-tab="inquiries"]')]){
+      if(!target)continue;const b=document.createElement("span");b.dataset.inquiryBadge="";b.className="registration-badge";b.textContent=inquiryUnread>99?"99+":String(inquiryUnread);b.title=isEnglish?"New inquiries":"새 문의";target.append(b);
+    }
+  }
+  async function refreshInquiryAlerts(){
+    if(String(currentUser?.role).toUpperCase()!=="ADMIN"){inquiryUnread=0;paintInquiryAlerts();return;}
+    const actor=currentUser.id;
+    try{const d=await request("/api/members/admin-inquiries?count=1");if(currentUser?.id!==actor)return;inquiryUnread=Number(d.unread)||0;paintInquiryAlerts();}catch(_){}
+  }
+  async function renderInquiries(root,token,q,page){
+    const d=await request("/api/members/admin-inquiries?q="+encodeURIComponent(q)+"&page="+page);
+    if(token!==adminLoad||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+    inquiryUnread=Number(d.unread)||0;paintInquiryAlerts();
+    const heading=document.createElement("h3");heading.textContent=isEnglish?"Support inbox":"문의 관리";root.append(heading);
+    const form=document.createElement("form");form.className="admin-role-controls";
+    const input=document.createElement("input");input.value=q;input.placeholder=isEnglish?"Search inquiries":"문의 검색";input.setAttribute("autocomplete","off");
+    const search=document.createElement("button");search.textContent=isEnglish?"Search":"검색";form.append(input,search);form.onsubmit=e=>{e.preventDefault();loadAdmin(input.value,0);};root.append(form);
+    const label=document.createElement("p");label.textContent=(isEnglish?"Unread: ":"미확인 문의: ")+inquiryUnread;root.append(label);
+    if(!d.items?.length){const p=document.createElement("p");p.textContent=isEnglish?"No inquiries":"접수된 문의가 없습니다.";root.append(p);}
+    for(const x of d.items||[]){
+      const card=document.createElement("article");card.className="admin-member-row";card.style.cssText="display:block;overflow-wrap:anywhere;padding:14px 0";
+      const title=document.createElement("h4");title.textContent=x.category+" · "+({new:isEnglish?"New":"신규",read:isEnglish?"Read":"확인",resolved:isEnglish?"Resolved":"처리 완료"}[x.status]||x.status);
+      const meta=document.createElement("p");meta.textContent=[x.name|| (isEnglish?"Anonymous":"익명"),x.email,new Date(x.created_at.replace(" ","T")+"Z").toLocaleString(isEnglish?"en":"ko")].filter(Boolean).join(" · ");
+      const body=document.createElement("details"),summary=document.createElement("summary"),message=document.createElement("p");summary.textContent=isEnglish?"View message":"문의 내용 보기";message.textContent=x.message;message.style.whiteSpace="pre-wrap";body.append(summary,message);
+      body.addEventListener("toggle",async()=>{if(body.open&&x.status==="new"){try{await request("/api/members/admin-inquiries",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id,status:"read"})});x.status="read";title.textContent=x.category+" · "+(isEnglish?"Read":"확인");refreshInquiryAlerts();}catch(_){}}});
+      const controls=document.createElement("div");controls.className="admin-role-controls";
+      if(x.email){const a=document.createElement("a");a.textContent=isEnglish?"Reply by email":"이메일 답변";a.href="mailto:"+encodeURIComponent(x.email);controls.append(a);}
+      for(const [method,status,txt] of [["PATCH","resolved",isEnglish?"Mark resolved":"처리 완료"],["DELETE","",isEnglish?"Delete":"삭제"]]){
+        if(status==="resolved"&&x.status==="resolved")continue;
+        const b=document.createElement("button");b.type="button";b.textContent=txt;b.onclick=async()=>{if(method==="DELETE"&&!confirm(isEnglish?"Permanently delete this inquiry?":"문의를 영구 삭제하시겠습니까?"))return;b.disabled=true;try{await request("/api/members/admin-inquiries",{method,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id,status})});loadAdmin(q,page);}catch(e){alert(e.message);b.disabled=false;}};controls.append(b);
+      }card.append(title,meta,body,controls);root.append(card);
+    }
+    const pager=document.createElement("div");pager.className="admin-role-controls";
+    for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=document.createElement("button");b.textContent=label;b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
+  }
   let registrationUnread=0, registrationTimer;
   function paintRegistrationAlerts(){
     document.querySelectorAll("[data-registration-badge]").forEach(el=>el.remove());
@@ -292,8 +331,8 @@
   function startRegistrationAlerts(){
     clearInterval(registrationTimer);registrationUnread=0;paintRegistrationAlerts();
     if(String(currentUser?.role).toUpperCase()!=="ADMIN")return;
-    refreshRegistrationAlerts();
-    registrationTimer=setInterval(()=>{if(!document.hidden)refreshRegistrationAlerts();},30000);
+    refreshRegistrationAlerts();refreshInquiryAlerts();
+    registrationTimer=setInterval(()=>{if(!document.hidden){refreshRegistrationAlerts();refreshInquiryAlerts();}},30000);
   }
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshRegistrationAlerts();});
   async function loadAdmin(q="",page=0){
@@ -304,9 +343,10 @@
       if(token!==adminLoad||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
       root.replaceChildren();
       const nav=document.createElement("nav");nav.className="admin-tabs";nav.setAttribute("aria-label",isEnglish?"Admin sections":"관리자 메뉴");
-      for(const [id,ko,en] of [["overview","운영 현황","Overview"],["analytics","방문자 통계","Visitor analytics"],["members","회원 관리","Members"]]){
+      for(const [id,ko,en] of [["overview","운영 현황","Overview"],["analytics","방문자 통계","Visitor analytics"],["members","회원 관리","Members"],["inquiries","문의 관리","Inquiries"]]){
         const b=document.createElement("button");b.type="button";b.dataset.adminTab=id;b.textContent=isEnglish?en:ko;b.setAttribute("aria-pressed",String(adminTab===id));b.onclick=()=>{adminTab=id;loadAdmin();};nav.append(b);
-      }root.append(nav);paintRegistrationAlerts();
+      }root.append(nav);paintRegistrationAlerts();paintInquiryAlerts();
+      if(adminTab==="inquiries"){await renderInquiries(root,token,q,page);return;}
       if(adminTab==="analytics"){
         const controls=document.createElement("div");controls.className="admin-role-controls";
         const select=document.createElement("select");select.setAttribute("aria-label",isEnglish?"Date range":"조회 기간");
