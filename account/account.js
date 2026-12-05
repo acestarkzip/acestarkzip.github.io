@@ -247,6 +247,22 @@
       });
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
+  function routeWorkspace(){
+    if(!currentUser)return;
+    const key=location.hash.slice(1);
+    const labels={memberPosts:["내 게시글","My posts"],memberComments:["내 댓글","My comments"],memberBookmarks:["북마크","Bookmarks"],memberNotifications:["알림","Notifications"],profileForm:["프로필 수정","Edit profile"],signoutButton:["계정 설정","Account settings"]};
+    const detail=Object.prototype.hasOwnProperty.call(labels,key);
+    document.querySelector(".workspace-overview").hidden=detail;
+    $("workspaceDetail").hidden=!detail;
+    $("memberDashboard").hidden=!detail||!key.startsWith("member");
+    ["memberPosts","memberComments","memberBookmarks","memberNotifications"].forEach(id=>$(id).hidden=id!==key);
+    document.querySelector(".member-welcome").hidden=key!=="signoutButton";
+    $("profileForm").hidden=key!=="profileForm";
+    $("signoutButton").hidden=key!=="signoutButton";
+    if(detail)$("workspaceDetailTitle").textContent=labels[key][isEnglish?1:0];
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",routeWorkspace);
   function showMember(user) {
     currentUser = user;
     document.body.classList.add("workspace-signed-in");
@@ -254,7 +270,17 @@
     loadWorkspace();
     $("authPanel").hidden = true;
     $("memberPanel").hidden = false;
-    $("memberRole").textContent = t.role;
+    const role=String(user.role||"").toLowerCase();
+    const known=["admin","administrator","member","user"].includes(role);
+    const admin=["admin","administrator"].includes(role);
+    const label=admin?(isEnglish?"ADMIN":"관리자"):(isEnglish?"MEMBER":"멤버");
+    $("workspaceName").textContent=user.name||t.welcome;
+    $("workspaceRole").hidden=!known;
+    $("workspaceRole").textContent=known?label:"";
+    $("workspaceRole").classList.toggle("is-admin",admin);
+    $("workspaceEdit").setAttribute("aria-label",isEnglish?"Edit profile":"프로필 수정");
+    $("memberRole").textContent=known?label:"";
+    routeWorkspace();
     $("memberName").textContent = user.name || t.welcome;
     $("memberEmail").textContent = user.email || "";
     $("memberAvatar").textContent = (user.name || user.email || "S").trim().charAt(0).toUpperCase();
