@@ -245,7 +245,7 @@
     const actions = node("div", "community-post-actions");
     const commentsButton = node("button", "", t.comments + " · " + Number(post.comment_count || 0));
     commentsButton.type = "button";
-    const bookmarkButton = node("button", "", bookmarks.has("/archive/" + encodeURIComponent(post.id) + "/") ? t.saved : t.bookmark);
+    const bookmarkButton = node("button", "", bookmarks.has("/community/?post=" + encodeURIComponent(post.id)) ? t.saved : t.bookmark);
     bookmarkButton.type = "button";
     commentsButton.addEventListener("click", () => openComments(post, commentsPanel, commentsButton));
     bookmarkButton.addEventListener("click", () => toggleBookmark(post, bookmarkButton));
@@ -282,6 +282,7 @@
   }
 
   async function initialize() {
+    const feedRequest=loadPosts();
     try {
       const data = await api("/api/members/me", { method: "GET" });
       currentUser = data && data.authenticated ? data.user : null;
@@ -298,7 +299,8 @@
       $("joinLink").hidden = false;
     }
     await loadBookmarks();
-    await loadPosts();
+    await feedRequest;
+    if(loadedPosts.length)renderFeed();
   }
 
   $("topicFilters").addEventListener("click", (event) => {
@@ -328,7 +330,7 @@
       });
       $("postTitle").value = "";
       $("postBody").value = "";
-      currentTopic = "";notice=false;popular=false;$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;
+      currentTopic = "";notice=false;popular=false;selectNav("#feedTitle");$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;
       $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item.dataset.topic === ""));
       showStatus(t.posted);
       await loadPosts();
@@ -345,14 +347,17 @@
   function setPopular(value){popular=value;$("sortPosts").textContent=popular?(isEnglish?"Latest order":"최신순"):(isEnglish?"Most discussed":"댓글 많은 순");renderFeed();}
   $("sortPosts").textContent=isEnglish?"Most discussed":"댓글 많은 순";
   $("sortPosts").addEventListener("click",()=>setPopular(!popular));
+  let selectedNav="#feedTitle";
+  function selectNav(hash){selectedNav=hash;document.querySelectorAll(".primary-nav > a").forEach(a=>{if(!["#notice","#feedTitle","#popular","#qa","#composer"].includes(a.getAttribute("href")))return;const active=a.getAttribute("href")===hash;a.classList.toggle("sss-community-current",active);if(active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});}
+  document.addEventListener("DOMContentLoaded",()=>selectNav(selectedNav),{once:true});
   document.addEventListener("click",e=>{
     const a=e.target.closest(".primary-nav a");if(!a)return;
     const h=a.getAttribute("href");
     if(["#notice","#popular","#qa","#showcase","#feedTitle"].includes(h)){
-      e.preventDefault();$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
+      e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
       $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
       setPopular(h==="#popular");loadPosts();$("feedTitle").scrollIntoView({block:"start"});
-    }else if(h==="#composer"){e.preventDefault();if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;$("postTitle").focus();}
+    }else if(h==="#composer"){e.preventDefault();if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}selectNav(h);$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;$("postTitle").focus();}
   });
   $("refreshButton").addEventListener("click", loadPosts);
   initialize();
