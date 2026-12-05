@@ -247,16 +247,24 @@
       });
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
+  let adminTab="overview", adminLoad=0;
   async function loadAdmin(q="",page=0){
+    const token=++adminLoad;
     const root=$("adminOverview");root.textContent=isEnglish?"Loading…":"불러오는 중…";
     try{
       const d=await request("/api/members/admin-overview?q="+encodeURIComponent(q)+"&page="+page,{method:"GET"});
-      if(String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+      if(token!==adminLoad||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
       root.replaceChildren();
+      const nav=document.createElement("nav");nav.className="admin-tabs";nav.setAttribute("aria-label",isEnglish?"Admin sections":"관리자 메뉴");
+      for(const [id,ko,en] of [["overview","운영 현황","Overview"],["analytics","방문자 통계","Visitor analytics"],["members","회원 관리","Members"]]){
+        const b=document.createElement("button");b.type="button";b.textContent=isEnglish?en:ko;b.setAttribute("aria-pressed",String(adminTab===id));b.onclick=()=>{adminTab=id;loadAdmin();};nav.append(b);
+      }root.append(nav);
       const stats=document.createElement("div");stats.className="workspace-stats";
       for(const [ko,en,v] of [["전체 가입","Registered",d.total],["일반 유저","Users",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
-        const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=v??"—";l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
+        if(adminTab==="members"&&ko.includes("방문")||adminTab==="analytics"&&!ko.includes("방문"))continue;
+        const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=v==null?"—":Number(v).toLocaleString();l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
       }root.append(stats);
+      if(adminTab==="members"){
       const title=document.createElement("h3");title.textContent=isEnglish?"Member management":"회원 관리";root.append(title);
       const form=document.createElement("form"),input=document.createElement("input"),search=document.createElement("button");
       input.value=q;input.placeholder=isEnglish?"Name or email":"이름 또는 이메일";search.textContent=isEnglish?"Search":"검색";form.className="admin-role-controls";form.append(input,search);form.addEventListener("submit",e=>{e.preventDefault();loadAdmin(input.value,0);});root.append(form);
@@ -271,9 +279,18 @@
       }
       const pager=document.createElement("div");pager.className="admin-role-controls";
       for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=document.createElement("button");b.textContent=label;b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
+      }
+      if(adminTab!=="members"){
       const trend=document.createElement("h3");trend.textContent=isEnglish?"Daily visitors (30 days)":"일별 방문자 (30일)";root.append(trend);
-      for(const x of d.analytics?.trend||[]){const p=document.createElement("p");p.textContent=x.day+" · "+x.n;root.append(p);}
-    }catch(e){root.textContent=isEnglish?"Admin data unavailable.":"관리자 데이터를 조회할 수 없습니다.";}
+      if(!d.analytics){const p=document.createElement("p");p.textContent=isEnglish?"Analytics unavailable":"통계 데이터를 불러올 수 없습니다.";root.append(p);}
+      else{
+        const rows=d.analytics.trend||[],max=Math.max(1,...rows.map(x=>Number(x.n)||0));
+        const chart=document.createElement("div");chart.className="admin-chart";
+        for(const x of rows){const col=document.createElement("div"),bar=document.createElement("div"),label=document.createElement("small");col.className="admin-chart-col";bar.className="admin-chart-bar";bar.style.height=Math.max(2,100*Number(x.n)/max)+"%";col.title=x.day+" · "+x.n;col.setAttribute("aria-label",col.title);label.textContent=x.day.slice(5);col.append(bar,label);chart.append(col);}root.append(chart);
+        if(adminTab==="analytics"){const table=document.createElement("table");table.className="admin-traffic-table";const head=table.createTHead().insertRow();for(const label of [isEnglish?"Date":"날짜",isEnglish?"Visitors":"방문자"]){const th=document.createElement("th");th.textContent=label;head.append(th);}const body=table.createTBody();for(const x of [...rows].reverse()){const tr=body.insertRow();tr.insertCell().textContent=x.day;tr.insertCell().textContent=Number(x.n).toLocaleString();}root.append(table);}
+      }}
+
+    }catch(e){if(token===adminLoad)root.textContent=isEnglish?"Admin data unavailable.":"관리자 데이터를 조회할 수 없습니다.";}
   }
   function routeWorkspace(){
     if(!currentUser)return;
