@@ -357,3 +357,74 @@
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
+
+/* Desktop-only archive preview and account-aligned language control. */
+(()=>{
+  const init=()=>{
+    const en=document.documentElement.lang.startsWith("en");
+    const desktop=matchMedia("(min-width:681px)");
+    const style=document.createElement("style");
+    style.textContent=`
+      .sss-desktop-archive-controls{display:none}
+      @media(min-width:681px){
+        .site-header .primary-nav.sss-unified-nav{position:relative;padding-top:34px}
+        .site-header .primary-nav.sss-unified-nav .language-switch{display:none!important}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair{display:flex;position:absolute;top:0;left:var(--sss-language-center,90%);transform:translateX(-50%);align-items:center;gap:7px;white-space:nowrap}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a{font-size:13px;min-height:28px;padding:0 4px;border:0;background:none}
+        .sss-language-pair a[aria-current=page]{color:#a4e44c!important}
+        .sss-language-pair a+a{border-left:1px solid #526b38!important;border-radius:0!important}
+        #blog .blog-discovery{display:none}
+        .sss-desktop-archive-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:100%;gap:16px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#526b38 transparent;padding-bottom:12px;min-width:0}
+        .sss-desktop-archive-track .home-static-fallback{display:contents}
+        .sss-desktop-archive-track a.post-item,.sss-desktop-archive-track a.en-article-card{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;min-width:0;min-height:230px;padding:28px!important;margin:0!important;border:1px solid #394831;border-radius:10px;background:#151c13;scroll-snap-align:start;position:relative}
+        .sss-desktop-archive-track .post-title{font-size:clamp(20px,2vw,30px);white-space:normal}
+        .sss-desktop-archive-track .post-arrow{position:absolute;right:24px;top:24px}
+        .sss-desktop-archive-track .post-memo{white-space:normal}
+        .sss-desktop-archive-track .post-number{display:none}
+        .sss-desktop-archive-controls{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0 24px}
+        .sss-desktop-archive-controls .sss-card-controls{margin:0}
+        .sss-desktop-archive-controls .sss-card-hint,.sss-card-hint{font-size:15px;color:#c6ef83;margin:0 0 12px;text-align:center}
+        .sss-desktop-archive-controls .sss-card-count{font-size:18px}
+        .sss-desktop-archive-dots{display:flex;gap:8px}
+        .sss-desktop-archive-dots button{width:10px;height:10px;border:0;border-radius:10px;background:#526b38;cursor:pointer;padding:0}
+        .sss-desktop-archive-dots button[aria-current=true]{width:25px;background:#a4e44c}
+      }
+    `;
+    document.head.append(style);
+    const nav=document.querySelector(".sss-unified-nav");
+    const account=nav?.querySelector("[data-member-auth-link]");
+    if(nav&&account){
+      const align=()=>{if(desktop.matches)nav.style.setProperty("--sss-language-center",(account.getBoundingClientRect().left-nav.getBoundingClientRect().left+account.offsetWidth/2)+"px");};
+      new ResizeObserver(align).observe(nav);new ResizeObserver(align).observe(account);desktop.addEventListener("change",align);align();
+    }
+    const grid=document.querySelector("#blog #post-list, #library .en-library-grid");
+    if(!grid)return;
+    grid.classList.add("sss-desktop-archive-track");
+    grid.id=grid.id||"sss-home-archive-track";
+    const controls=document.createElement("div");controls.className="sss-desktop-archive-controls";
+    const hint=document.createElement("div");hint.className="sss-card-hint";hint.textContent=en?"Browse cards":"좌우로 넘기기";
+    const row=document.createElement("div");row.className="sss-card-controls";
+    const count=document.createElement("span");count.className="sss-card-count";count.setAttribute("aria-live","polite");
+    const prev=document.createElement("button"),next=document.createElement("button");
+    for(const [b,t,l] of [[prev,"‹",en?"Previous card":"이전 카드"],[next,"›",en?"Next card":"다음 카드"]]){b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);}
+    const dots=document.createElement("div");dots.className="sss-desktop-archive-dots";
+    row.append(prev,count,next);controls.append(hint,row,dots);grid.after(controls);
+    const cards=()=>Array.from(grid.querySelectorAll("a.post-item,a.en-article-card")).slice(0,5);
+    const pos=card=>card.getBoundingClientRect().left-grid.getBoundingClientRect().left+grid.scrollLeft;
+    let index=0;
+    const go=i=>{const a=cards();if(!desktop.matches||!a.length)return;grid.scrollTo({left:pos(a[Math.max(0,Math.min(i,a.length-1))]),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
+    const sync=()=>{
+      if(!desktop.matches)return;
+      const a=cards();controls.style.display=a.length?"":"none";if(!a.length)return;
+      index=a.reduce((best,c,i)=>Math.abs(pos(c)-grid.scrollLeft)<Math.abs(pos(a[best])-grid.scrollLeft)?i:best,0);
+      const pad=n=>String(n).padStart(2,"0");count.textContent=pad(index+1)+" / "+pad(a.length);
+      prev.disabled=index===0;next.disabled=index===a.length-1;
+      if(dots.children.length!==a.length){dots.replaceChildren();a.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>go(i);dots.append(b);});}
+      Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));
+    };
+    prev.onclick=()=>go(index-1);next.onclick=()=>go(index+1);
+    grid.addEventListener("scroll",sync,{passive:true});new ResizeObserver(sync).observe(grid);
+    new MutationObserver(sync).observe(grid,{childList:true,subtree:true});desktop.addEventListener("change",()=>{if(!desktop.matches){controls.style.display="";grid.scrollLeft=0;}else sync();});sync();
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
