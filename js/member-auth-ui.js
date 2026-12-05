@@ -284,16 +284,18 @@
         }else{
           const notice=document.createElement("div");notice.setAttribute("role","status");
           notice.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10000;background:#17221a;color:#e4eee1;border:1px solid #526b38;border-radius:10px;padding:16px;max-width:90vw;box-shadow:0 8px 30px #0008";
-          notice.textContent=tr("로그인 세션이 종료되었습니다. 다시 로그인해 주세요.","Your session has ended. Please sign in again.");
+          notice.textContent=tr("로그인 세션이 종료되었습니다. 다른 기기에서 로그인했거나 세션이 만료되었을 수 있습니다. 다시 로그인해 주세요.","Your session has ended. You may have signed in on another device or your session may have expired. Please sign in again.");
           const close=document.createElement("button");close.type="button";close.textContent=tr("닫기","Close");close.style.cssText="margin-left:12px;color:inherit;background:transparent;border:1px solid #526b38;border-radius:4px;cursor:pointer";close.onclick=()=>notice.remove();notice.append(close);document.body.append(notice);
         }
       }
     }catch(_){}finally{checkingSession=false;}
   };
   const session=checkSession();
-  setInterval(()=>{if(authenticated&&!document.hidden)checkSession();},15000);
+  setInterval(()=>{if(authenticated&&!document.hidden)checkSession();},5000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkSession();});
   window.addEventListener("focus",checkSession);
+  window.addEventListener("pageshow",checkSession);
+  window.addEventListener("online",checkSession);
   const googleIcon='<svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285F4" d="M43 24c0-1.4-.1-2.8-.4-4H24v8h10.6a9 9 0 0 1-4 5.9v5.2h6.8C41 35.8 43 30.4 43 24Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.8-5.2c-1.8 1.2-3.9 1.9-6.6 1.9-5.2 0-9.6-3.5-11.2-8.2h-7v5.4A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.6a12 12 0 0 1 0-7.2V15h-7a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.2c3 0 5.5 1 7.6 3l5.9-5.9A19.4 19.4 0 0 0 24 4 20 20 0 0 0 6 15l7 5.4c1.6-4.7 6-8.2 11-8.2Z"/></svg>';
   const mailIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
   const q=s=>dialog.querySelector(s);
