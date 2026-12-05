@@ -8,8 +8,8 @@
   <title>커뮤니티 | SSS ROBOTICS</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
-  <link rel="stylesheet" href="/community/community.css?v=20261205-publish-button-v4">
-  <script src="/community/community.js?v=20261205-breadcrumb-v4" defer></script>
+  <link rel="stylesheet" href="/community/community.css?v=20261205-floating-write-v5">
+  <script src="/community/community.js?v=20261205-floating-write-v5" defer></script>
   <script src="/js/member-auth-ui.js?v=20261205-brand-menu-close-v12" defer></script>
 <style>
 .community-hero[hidden],.community-searchbar[hidden],.community-toolbar[hidden]{display:none!important}
@@ -25,6 +25,13 @@
 .community-breadcrumb{margin:0 0 20px;display:flex;align-items:center;gap:8px}
 .community-breadcrumb a:hover{color:var(--community-green)!important}
 .community-breadcrumb a:focus-visible{outline:2px solid var(--community-green);outline-offset:3px}
+#postTitle{resize:none;overflow:hidden;white-space:nowrap;line-height:1.5;min-height:43px;height:43px;box-sizing:border-box}
+.community-floating-write{position:fixed;right:max(20px,calc((100vw - 1120px)/2));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:90;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid #a0cf50;border-radius:999px;background:linear-gradient(135deg,#a4d94e,#76b900);color:#10180a;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 6px 24px #0007;cursor:pointer;transition:transform .18s,background .18s}
+.community-floating-write:hover{background:#b5e86a}.community-floating-write:active{transform:scale(.97)}.community-floating-write:focus-visible{outline:2px solid #d4f2ad;outline-offset:3px}.community-floating-write:disabled{opacity:.65}
+body:has(#composer:not([hidden])) .community-floating-write,body:has(.primary-nav.is-open) .community-floating-write,body:has(dialog[open]) .community-floating-write,body:has(.community-comment-form textarea:focus) .community-floating-write{display:none!important}
+#composer{scroll-margin-top:110px}
+@media(max-width:680px){.community-floating-write{right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:50px}.member-community-page .community-footer{padding-bottom:84px}}
+@media(prefers-reduced-motion:reduce){.community-floating-write{transition:none}}
 </style>
 </head>
 <body class="member-community-page">
@@ -91,7 +98,7 @@
           </label>
           <label class="community-field community-title-field">
             <span id="titleLabel">제목</span>
-            <input id="postTitle" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="120" required placeholder="공유하고 싶은 내용을 입력하세요.">
+            <textarea id="postTitle" rows="1" enterkeyhint="next" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="120" required placeholder="공유하고 싶은 내용을 입력하세요."></textarea>
           </label>
         </div>
         <label class="community-field">
@@ -114,6 +121,7 @@
       <div class="community-post-list" id="postList"></div>
     </section>
   </main>
+  <button type="button" id="floatingWrite" class="community-floating-write" aria-label="새 게시글 작성"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>글쓰기</span></button>
 
   <footer class="community-footer">SIMULATE. ENGINEER. BUILD. <span>© 2026 SSS ROBOTICS</span></footer>
 </body>
