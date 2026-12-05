@@ -4454,3 +4454,32 @@ html {
   .site-header .primary-nav [data-member-auth-link] { background: rgba(154,230,0,.08); border: 1px solid rgba(154,230,0,.25); }
   .site-header .primary-nav .language-switch { margin-top: 8px; border-radius: 7px; letter-spacing: 0; }
 }
+
+/* Separate language control from member navigation in both locales. */
+@media (min-width: 681px) {
+  .site-header .primary-nav .language-switch {
+    position: relative;
+    margin-left: 15px;
+  }
+  .site-header .primary-nav .language-switch::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 9px;
+    bottom: 9px;
+    width: 1px;
+    background: rgba(190,210,180,.22);
+  }
+}
+@media (max-width: 680px) {
+  .site-header .primary-nav .language-switch { position: relative; margin-top: 20px; }
+  .site-header .primary-nav .language-switch::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 0;
+    width: min(calc(100vw - 36px), 100vw);
+    height: 1px;
+    background: rgba(190,210,180,.2);
+  }
+}
