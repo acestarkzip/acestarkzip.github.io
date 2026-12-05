@@ -587,13 +587,19 @@ async function purgeInquiries(env){
 }
 // Send a minimal notification only; inquiry contents remain in the authenticated inbox.
 async function notifyInquiryAdmin(env){
-  const to=typeof env.SUPPORT_ADMIN_EMAIL==="string"?env.SUPPORT_ADMIN_EMAIL.trim():"";
-  if(!to||!env.RESEND_API_KEY||!env.RESEND_FROM_EMAIL){
+  if(!env.RESEND_API_KEY||!env.RESEND_FROM_EMAIL){
     console.warn("Support notification email is not configured");
     return;
   }
-  await sendEmail(env,to,"[SSS ROBOTICS] 새로운 문의가 접수되었습니다",
-    '<p>홈페이지에 새로운 문의가 접수되었습니다.</p><p>개인정보 보호를 위해 문의 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/">관리자 센터 열기</a></p>');
+  const rows=await env.DB.prepare("SELECT DISTINCT lower(trim(email)) AS email FROM user WHERE lower(role) IN ('admin','administrator') AND emailVerified=1 AND email IS NOT NULL AND trim(email)<>''").all();
+  const recipients=(rows.results||[]).map(row=>row.email).filter(email=>typeof email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  if(!recipients.length){console.warn("No verified administrator email recipients");return;}
+  for(const to of recipients){
+    try{
+      await sendEmail(env,to,"[SSS ROBOTICS] 새로운 문의가 접수되었습니다",
+        '<p>홈페이지에 새로운 문의가 접수되었습니다.</p><p>개인정보 보호를 위해 문의 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/">관리자 센터 열기</a></p>');
+    }catch{console.error("Support notification email failed for an administrator");}
+  }
 }
 async function supportInquiry(request,env,auth,url){
   const admin=url.pathname==="/api/members/admin-inquiries";
