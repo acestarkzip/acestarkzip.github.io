@@ -4,7 +4,7 @@
   const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
   let currentUser = null;
   let currentTopic = "";
-  let popular=false, loadedPosts=[], loadVersion=0;
+  let notice=false, popular=false, loadedPosts=[], loadVersion=0;
   let bookmarks = new Set();
 
   const topics = ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"];
@@ -260,7 +260,7 @@
 
   function renderFeed(){
     const q=$("communitySearch").value.trim().toLowerCase();
-    const posts=loadedPosts.filter(p=>[p.title,p.body,p.author_name,p.topic].some(v=>String(v||"").toLowerCase().includes(q)));
+    const posts=loadedPosts.filter(p=>!notice || p.topic==="Notice" || p.topic==="공지").filter(p=>[p.title,p.body,p.author_name,p.topic].some(v=>String(v||"").toLowerCase().includes(q)));
     if(popular)posts.sort((a,b)=>Number(b.comment_count||0)-Number(a.comment_count||0));
     $("postList").replaceChildren();
     if(!posts.length)$("postList").append(node("div","community-empty",t.empty));
@@ -289,7 +289,7 @@
       currentUser = null;
     }
     if (currentUser) {
-      $("composer").hidden = false;
+      $("composer").hidden = true;
       $("memberPill").textContent = t.member;
       $("accountLink").textContent = t.account;
       $("joinLink").hidden = true;
@@ -328,7 +328,7 @@
       });
       $("postTitle").value = "";
       $("postBody").value = "";
-      currentTopic = "";
+      currentTopic = "";notice=false;popular=false;$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;
       $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item.dataset.topic === ""));
       showStatus(t.posted);
       await loadPosts();
@@ -348,11 +348,11 @@
   document.addEventListener("click",e=>{
     const a=e.target.closest(".primary-nav a");if(!a)return;
     const h=a.getAttribute("href");
-    if(["#popular","#qa","#showcase","#feedTitle"].includes(h)){
-      e.preventDefault();currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
+    if(["#notice","#popular","#qa","#showcase","#feedTitle"].includes(h)){
+      e.preventDefault();$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
       $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
       setPopular(h==="#popular");loadPosts();$("feedTitle").scrollIntoView({block:"start"});
-    }else if(h==="#composer"&&!currentUser){e.preventDefault();window.sssOpenMemberLogin?.();}
+    }else if(h==="#composer"){e.preventDefault();if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;$("postTitle").focus();}
   });
   $("refreshButton").addEventListener("click", loadPosts);
   initialize();
