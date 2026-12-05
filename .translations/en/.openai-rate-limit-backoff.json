@@ -1,5 +1,5 @@
 {
-  "not_before_utc": "2026-12-05T03:55:45+00:00",
+  "not_before_utc": "2026-12-06T04:04:20+00:00",
   "reason": "OpenAI model rate limit",
-  "detail": "OpenAI model rate-limit window is exhausted (type=tokens, code=rate_limit_exceeded): Rate limit reached for gpt-6-luna in organization org-j8zdc3xtl69I2yKylv8MYfca on tokens per min (TPM): Limit 100000, Used 97866, Requested 2177. Please try again in 18m34.56s. Visit https://platform.openai.com/account/rate-limits to learn more. You can increase your rate limit by adding a payment method to your account at https://platform.openai.com/account/billing."
+  "detail": "OpenAI model rate-limit window is exhausted (type=tokens, code=rate_limit_exceeded): Rate limit reached for gpt-6-luna in organization org-j8zdc3xtl69I2yKylv8MYfca on tokens per min (TPM): Limit 100000, Used 97941, Requested 3353. Please try again in 9h19m0.48s. Visit https://platform.openai.com/account/rate-limits to learn more. You can increase your rate limit by adding a payment method to your account at https://platform.openai.com/account/billing."
 }
