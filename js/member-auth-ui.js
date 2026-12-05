@@ -73,6 +73,47 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){setOpen(false);toggle.focus();}});
     document.addEventListener("click",e=>{if(!e.target.closest(".site-header"))setOpen(false);});
   }
+  // Responsive header: preserve mobile participation order, prioritize research on desktop.
+  if (nav && accountLink) {
+    const community = nav.querySelector("[data-community-link]");
+    const labels = {ABOUT:"소개",DOMAINS:"연구분야",PROJECTS:"프로젝트",ARCHIVE:"아카이브",CONTACT:"문의"};
+    if (!isEnglish) nav.querySelectorAll("a").forEach(a => {
+      const label = a.textContent.trim();
+      if (labels[label]) a.textContent = labels[label];
+    });
+    if (isEnglish) accountLink.textContent = "LOGIN";
+    if (languageSwitch) languageSwitch.textContent = isEnglish ? "한국어" : "ENGLISH";
+    const desktop = matchMedia("(min-width: 681px)");
+    const layout = () => {
+      if (desktop.matches) {
+        if (community) nav.insertBefore(community, languageSwitch || null);
+        nav.insertBefore(accountLink, languageSwitch || null);
+      } else {
+        nav.prepend(accountLink);
+        if (community) accountLink.after(community);
+      }
+    };
+    const style = document.createElement("style");
+    style.textContent = `
+      @media (min-width: 681px) {
+        .site-header .header-inner { position: relative; }
+        .site-header .primary-nav { padding-top: 20px; }
+        .site-header .primary-nav .language-switch {
+          position: absolute; top: 5px; right: 0; margin: 0;
+          padding: 0 4px; min-height: 18px; border: 0;
+          background: transparent; font-size: 10px; color: #a8b7aa;
+        }
+        .site-header .primary-nav .language-switch::before {
+          content: "◎"; position: static; width: auto; height: auto;
+          background: none; margin-right: 5px;
+        }
+        .site-header .primary-nav .language-switch::after { content: none; }
+      }
+    `;
+    document.head.append(style);
+    layout();
+    desktop.addEventListener("change", layout);
+  }
   const session=api("/api/members/me").then(data=>{
     authenticated=!!data.authenticated;
     if(authenticated){if(accountLink)accountLink.textContent=tr("내 계정","MY ACCOUNT");}
