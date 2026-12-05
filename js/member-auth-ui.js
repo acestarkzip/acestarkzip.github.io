@@ -33,20 +33,42 @@
     if(!response.ok)throw new Error(tr("요청을 처리하지 못했습니다. 다시 시도해 주세요.","Unable to complete the request. Please try again."));
     return response.json();
   };
-  let signupLink;
   if(nav&&accountLink){
-    signupLink=document.createElement("a");
-    signupLink.href=accountURL;signupLink.dataset.authMode="signup";
-    signupLink.textContent=tr("가입하기","JOIN");
     accountLink.dataset.authMode="login";
     const communityLink = nav.querySelector("[data-community-link]");
     nav.prepend(accountLink);
     if (communityLink) accountLink.after(communityLink);
-    (communityLink || accountLink).after(signupLink);
+  }
+  if(nav && document.body.matches(".member-account-page, .member-community-page")){
+    const home=isEnglish?"/en/":"/";
+    const labels={about:["소개","ABOUT"],domains:["연구분야","DOMAINS"],projects:["프로젝트","PROJECTS"],archive:["아카이브","ARCHIVE"],contact:["문의","CONTACT"]};
+    nav.querySelectorAll("[data-member-section]").forEach(a=>{
+      const key=a.dataset.memberSection;
+      a.href=home+"#"+(key==="archive"?(isEnglish?"library":"blog"):key);
+      a.textContent=labels[key][isEnglish?1:0];
+    });
+    const brand=document.querySelector(".header-brand");
+    brand.href=home;
+    brand.querySelector(".brand-name").textContent=tr("S급 로봇 연구소","SSS ROBOTICS");
+    brand.querySelector(".brand-tagline").textContent=tr("로봇과 인간이 공존할 미래를 준비합니다.","Preparing a future where humans and robots coexist.");
+    accountLink.href=accountURL;
+    accountLink.textContent=tr("로그인","SIGN IN");
+    const community=nav.querySelector("[data-community-link]");
+    community.href=isEnglish?"/community/?lang=en":"/community/";
+    community.textContent=tr("커뮤니티","COMMUNITY");
+    languageSwitch.textContent=tr("ENGLISH","한국어");
+    languageSwitch.lang=tr("en","ko");
+    const toggle=document.querySelector(".menu-toggle");
+    const setOpen=open=>{nav.classList.toggle("is-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));};
+    setOpen(false);
+    toggle.addEventListener("click",()=>setOpen(!nav.classList.contains("is-open")));
+    nav.addEventListener("click",e=>{if(e.target.closest("a"))setOpen(false);});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){setOpen(false);toggle.focus();}});
+    document.addEventListener("click",e=>{if(!e.target.closest(".site-header"))setOpen(false);});
   }
   const session=api("/api/members/me").then(data=>{
     authenticated=!!data.authenticated;
-    if(authenticated){if(accountLink)accountLink.textContent=tr("내 계정","MY ACCOUNT");if(signupLink)signupLink.remove();}
+    if(authenticated){if(accountLink)accountLink.textContent=tr("내 계정","MY ACCOUNT");}
   }).catch(()=>{});
   const googleIcon='<svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285F4" d="M43 24c0-1.4-.1-2.8-.4-4H24v8h10.6a9 9 0 0 1-4 5.9v5.2h6.8C41 35.8 43 30.4 43 24Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.8-5.2c-1.8 1.2-3.9 1.9-6.6 1.9-5.2 0-9.6-3.5-11.2-8.2h-7v5.4A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.6a12 12 0 0 1 0-7.2V15h-7a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.2c3 0 5.5 1 7.6 3l5.9-5.9A19.4 19.4 0 0 0 24 4 20 20 0 0 0 6 15l7 5.4c1.6-4.7 6-8.2 11-8.2Z"/></svg>';
   const mailIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
