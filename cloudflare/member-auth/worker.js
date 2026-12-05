@@ -119,7 +119,7 @@ function createAuth(env) {
         bio: { type: "string", required: false, defaultValue: "", input: true },
         interests: { type: "string", required: false, defaultValue: "[]", input: true },
         locale: { type: "string", required: false, defaultValue: "ko", input: true },
-        role: { type: "string", required: false, defaultValue: "member", input: false }
+        role: { type: "string", required: false, defaultValue: "user", input: false }
       }
     },
     advanced: {
@@ -193,15 +193,36 @@ async function setupDatabase(request, env, auth) {
 
 async function storedRole(env,id) {
   const row=await env.DB.prepare("SELECT role FROM user WHERE id=?").bind(id).first();
-  return ["admin","administrator"].includes(String(row?.role||"").toLowerCase())?"ADMIN":"MEMBER";
+  const role=String(row?.role||"").toLowerCase();
+  return ["admin","administrator"].includes(role)?"ADMIN":role==="member"?"MEMBER":"USER";
+}
+async function adminRoleChange(request,env,auth){
+  if(request.method!=="PATCH")return json({error:"method_not_allowed"},405);
+  if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
+  const session=await sessionFor(auth,request);
+  if(!session?.user)return json({error:"authentication_required"},401);
+  if(await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
+  let body;try{body=await request.json();}catch(e){return json({error:"invalid_json"},400);}
+  if(!body||typeof body.id!=="string"||body.id.length>128||!["user","member"].includes(body.role)||!["user","member"].includes(body.previous))return json({error:"invalid_request"},400);
+  if(body.id===session.user.id)return json({error:"protected_account"},403);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS member_role_audit (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, target_id TEXT NOT NULL, old_role TEXT NOT NULL, new_role TEXT NOT NULL, changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  const results=await env.DB.batch([
+    env.DB.prepare("UPDATE user SET role=? WHERE id=? AND lower(role)=? AND EXISTS (SELECT 1 FROM user WHERE id=? AND lower(role) IN ('admin','administrator'))").bind(body.role,body.id,body.previous,session.user.id),
+    env.DB.prepare("INSERT INTO member_role_audit(id,actor_id,target_id,old_role,new_role) SELECT ?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),session.user.id,body.id,body.previous,body.role)
+  ]);
+  if(!results[0].meta.changes)return json({error:"role_conflict_or_protected"},409);
+  return json({ok:true});
 }
 async function adminOverview(request,env,auth){
   if(request.method!=="GET")return json({error:"method_not_allowed"},405);
   const session=await sessionFor(auth,request);
   if(!session?.user)return json({error:"authentication_required"},401);
   if(await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
-  const counts=await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN lower(role) IN ('admin','administrator') THEN 1 ELSE 0 END) admins FROM user").first();
-  const members=await env.DB.prepare("SELECT id,name,email,emailVerified,role,createdAt FROM user ORDER BY createdAt DESC LIMIT 100").all();
+  const counts=await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN lower(role) IN ('admin','administrator') THEN 1 ELSE 0 END) admins, SUM(CASE WHEN lower(role)='member' THEN 1 ELSE 0 END) member_count FROM user").first();
+  const url=new URL(request.url);
+  const q=(url.searchParams.get("q")||"").trim().slice(0,100);
+  const page=Math.min(100000,Math.max(0,Math.floor(Number(url.searchParams.get("page"))||0)));
+  const members=await env.DB.prepare("SELECT id,name,email,emailVerified,role,createdAt FROM user WHERE instr(lower(name),lower(?))>0 OR instr(lower(email),lower(?))>0 ORDER BY createdAt DESC,id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
   let analytics=null;
   if(env.ANALYTICS_DB)try{
     const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
@@ -210,7 +231,7 @@ async function adminOverview(request,env,auth){
     const [total,daily,trend]=await db.batch([db.prepare("SELECT COUNT(*) n FROM visitors WHERE last_seen>=?").bind(cutoff),db.prepare("SELECT COUNT(*) n FROM daily_visitors WHERE visit_date=?").bind(today),db.prepare("SELECT visit_date day,COUNT(*) n FROM daily_visitors WHERE visit_date>=date(?,'-29 days') GROUP BY visit_date ORDER BY visit_date").bind(today)]);
     analytics={total:total.results[0].n,today:daily.results[0].n,trend:trend.results};
   }catch(e){console.error("Admin analytics unavailable");}
-  return json({total:counts.total,admins:Number(counts.admins||0),members:members.results,analytics});
+  return json({total:counts.total,admins:Number(counts.admins||0),memberCount:Number(counts.member_count||0),userCount:counts.total-Number(counts.admins||0)-Number(counts.member_count||0),members:members.results.slice(0,50),hasMore:members.results.length>50,analytics});
 }
 async function memberMe(request, auth, env) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
@@ -298,6 +319,7 @@ async function communityPosts(request, env, auth, url) {
     if (length > 16384) return json({ error: "request_too_large" }, 413);
     const session = await sessionFor(auth, request);
     if (!session || !session.user) return json({ error: "authentication_required" }, 401);
+    if(!["MEMBER","ADMIN"].includes(await storedRole(env,session.user.id)))return json({error:"membership_required"},403);
     let body;
     try { body = await request.json(); }
     catch (_) { return json({ error: "invalid_json" }, 400); }
@@ -424,6 +446,7 @@ export default {
         });
       }
       if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
+      if (url.pathname === "/api/members/admin-role") return adminRoleChange(request,env,auth);
       if (url.pathname === "/api/members/admin-overview") return adminOverview(request,env,auth);
       if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
