@@ -586,7 +586,7 @@ async function purgeInquiries(env){
   await env.DB.batch([env.DB.prepare("DELETE FROM support_inquiries WHERE created_at <= datetime('now','-90 days')"),env.DB.prepare("DELETE FROM support_rate WHERE expires_at <= ?").bind(Date.now())]);
 }
 // Send a minimal notification only; inquiry contents remain in the authenticated inbox.
-async function notifyInquiryAdmin(env){
+async function notifyInquiryAdmin(env,kind="inquiry"){
   if(!env.RESEND_API_KEY||!env.RESEND_FROM_EMAIL){
     console.warn("Support notification email is not configured");
     return;
@@ -596,8 +596,8 @@ async function notifyInquiryAdmin(env){
   if(!recipients.length){console.warn("No verified administrator email recipients");return;}
   for(const to of recipients){
     try{
-      await sendEmail(env,to,"[SSS ROBOTICS] 새로운 문의가 접수되었습니다",
-        '<p>홈페이지에 새로운 문의가 접수되었습니다.</p><p>개인정보 보호를 위해 문의 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/">관리자 센터 열기</a></p>');
+      await sendEmail(env,to,kind==="feedback"?"[SSS ROBOTICS] 새로운 익명 피드백이 접수되었습니다":"[SSS ROBOTICS] 새로운 문의가 접수되었습니다",
+        (kind==="feedback"?'<p>새로운 익명 피드백이 접수되었습니다.</p>':'<p>새로운 문의가 접수되었습니다.</p>')+'<p>접수 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/#adminOverview">관리자 센터 열기</a></p>');
     }catch{console.error("Support notification email failed for an administrator");}
   }
 }
@@ -624,6 +624,7 @@ async function supportInquiry(request,env,auth,url){
       const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind("feedback-global:"+hour,(hour+1)*3600000).first();
       if(Number(rate.hits)>200)return json({error:"rate_limited"},429);
       await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),"","","Feedback",choices[data.feedback]+(detail?"\n"+details[data.feedback][detail]:""),"structured-feedback-v2").run();
+      waitUntil(notifyInquiryAdmin(env,"feedback").catch(()=>console.error("Support notification email failed")));
       return json({success:true},201);
     }
     const name=cleanText(data.name,100)||"",email=cleanText(data.email,254)||"",category=cleanText(data.category,80)||"",message=typeof data.message==="string"?data.message.trim():"";
