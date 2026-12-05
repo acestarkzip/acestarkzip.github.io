@@ -300,8 +300,13 @@
   const mailIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
   const q=s=>dialog.querySelector(s);
   const callback=()=>isEnglish?"/account/?lang=en":"/account/";
+  let authResizeAnimation=null;
   function render(next){
-    mode=next==="signup"?"signup":"login";
+    const nextMode=next==="signup"?"signup":"login";
+    const animate=dialog.open&&mode!==nextMode&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof dialog.animate==="function";
+    const from=animate?dialog.getBoundingClientRect().height:0;
+    if(authResizeAnimation){authResizeAnimation.cancel();authResizeAnimation=null;}
+    mode=nextMode;
     dialog.dataset.mode=mode;
     q(".sss-title").textContent=mode==="signup"?tr("S급 로봇 연구소에 합류하세요.","Join SSS Robotics."):tr("다시 만나 반갑습니다.","Welcome back.");
     q(".sss-mode-kicker").textContent=mode==="signup"?"JOIN THE COMMUNITY":"WELCOME BACK";
@@ -317,6 +322,14 @@
     q(".sss-google").disabled=busy||!config?.googleEnabled;
     q(".sss-email-toggle").disabled=busy||!config?.magicLinkEnabled;
     q(".sss-email-note").hidden=!config||!!config.magicLinkEnabled;
+    if(animate){
+      const to=dialog.getBoundingClientRect().height;
+      if(Math.abs(to-from)>1){
+        const animation=dialog.animate([{height:from+"px"},{height:to+"px"}],{duration:300,easing:"cubic-bezier(.22,.8,.24,1)"});
+        authResizeAnimation=animation;
+        animation.onfinish=()=>{if(authResizeAnimation===animation)authResizeAnimation=null;};
+      }
+    }
   }
   function create(){
     const style=document.createElement("style");
@@ -359,8 +372,13 @@
       .sss-auth-dialog .sss-logo{background:#202920}
       .sss-auth-dialog .sss-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #343f36;border-radius:12px;background:#0f1310;margin-bottom:22px}
       .sss-auth-dialog .sss-mode-tabs button{min-height:40px;border:0;border-radius:8px;background:transparent;color:#9ba69c;font-weight:600}
-      .sss-auth-dialog .sss-mode-tabs button[aria-pressed="true"]{background:#29372a;color:#d6edc3;box-shadow:inset 0 0 0 1px #4b6541}
-      .sss-auth-dialog[data-mode="signup"] .sss-mode-tabs button[aria-pressed="true"]{background:#344b20;color:#dbf5b2}
+      .sss-auth-dialog .sss-mode-tabs{position:relative;isolation:isolate}
+      .sss-auth-dialog .sss-mode-tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 12px)/2);border-radius:8px;background:#29372a;box-shadow:inset 0 0 0 1px #4b6541;z-index:0;pointer-events:none;transition:transform 300ms cubic-bezier(.22,.8,.24,1),background-color 300ms}
+      .sss-auth-dialog[data-mode="signup"] .sss-mode-tabs::before{transform:translateX(calc(100% + 4px));background:#344b20}
+      .sss-auth-dialog .sss-mode-tabs button{position:relative;z-index:1;transition:color 220ms;background:transparent}
+      .sss-auth-dialog .sss-mode-tabs button[aria-pressed="true"]{background:transparent;color:#d6edc3;box-shadow:none}
+      .sss-auth-dialog[data-mode="signup"] .sss-mode-tabs button[aria-pressed="true"]{background:transparent;color:#dbf5b2}
+      @media(prefers-reduced-motion:reduce){.sss-auth-dialog .sss-mode-tabs::before,.sss-auth-dialog .sss-mode-tabs button{transition:none}}
       .sss-auth-dialog .sss-mode-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;color:#a4c981;margin-bottom:9px}
       .sss-auth-dialog h2.sss-title{font-size:clamp(22px,5vw,27px);letter-spacing:-.045em;margin-bottom:9px;word-break:keep-all}
       .sss-auth-dialog .sss-description{color:#b1bdb2;word-break:keep-all}
@@ -379,7 +397,7 @@
     document.body.append(dialog);
     q(".sss-close").onclick=()=>dialog.close();
     dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-    dialog.addEventListener("close",()=>trigger?.focus());
+    dialog.addEventListener("close",()=>{if(authResizeAnimation){authResizeAnimation.cancel();authResizeAnimation=null;}trigger?.focus();});
     dialog.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(!busy)render(b.dataset.mode);}));
     q(".sss-switch").onclick=()=>{if(!busy)render(mode==="signup"?"login":"signup");};
     q(".sss-email-toggle").onclick=()=>{q(".sss-email-toggle").hidden=true;q(".sss-magic").hidden=false;q(".sss-email").focus();};
