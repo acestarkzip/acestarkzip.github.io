@@ -4520,8 +4520,7 @@ html {
   }
   .site-header .primary-nav [data-member-auth-link]::after { content: "→"; color: #78dc9a; font-size: 19px; }
   .site-header .primary-nav [data-auth-mode="signup"] { color: #a8b7aa; font-size: 13px; }
-  .site-header .primary-nav a:not([data-member-auth-link]):not([data-community-link]):not([data-auth-mode]):not(.language-switch):nth-child(3),
-  .site-header .primary-nav a:not([data-member-auth-link]):not([data-community-link]):not([data-auth-mode]):not(.language-switch):nth-child(4) {
+  .site-header .primary-nav [data-community-link] + a:not(.language-switch) {
     margin-top: 9px; border-top: 1px solid #29372d; border-radius: 0 0 9px 9px;
   }
   .site-header .primary-nav .language-switch {
