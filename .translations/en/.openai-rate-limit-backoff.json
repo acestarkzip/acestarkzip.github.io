@@ -1,5 +1,5 @@
 {
-  "not_before_utc": "2026-12-05T01:45:00+00:00",
-  "reason": "OpenAI model rate-limit window",
-  "detail": "Backoff seeded from Actions API responses: gpt-6-luna TPM 100000 limit with 99762 used and 2177 requested; the API requested a 13h57m38.88s wait at 2026-12-04T11:43:06Z. A later response also showed RPD 50/50."
+  "not_before_utc": "2026-12-05T03:55:45+00:00",
+  "reason": "OpenAI model rate limit",
+  "detail": "OpenAI model rate-limit window is exhausted (type=tokens, code=rate_limit_exceeded): Rate limit reached for gpt-6-luna in organization org-j8zdc3xtl69I2yKylv8MYfca on tokens per min (TPM): Limit 100000, Used 97866, Requested 2177. Please try again in 18m34.56s. Visit https://platform.openai.com/account/rate-limits to learn more. You can increase your rate limit by adding a payment method to your account at https://platform.openai.com/account/billing."
 }
