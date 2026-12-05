@@ -798,6 +798,7 @@
 (()=>{
  if(!document.body.classList.contains("archive-page"))return;
  const style=document.createElement("style");style.textContent=`
+  body.archive-page .archive-actions .archive-cta{width:auto;min-width:220px;max-width:100%;min-height:44px;box-sizing:border-box;margin-top:12px;padding:10px 18px!important;display:inline-flex;align-items:center;justify-content:center;gap:16px;border:1px solid #354438!important;border-radius:8px;background:#141c16!important;box-shadow:none!important;color:#c3d3bd!important;text-decoration:none;transition:background .2s,border-color .2s}
   body.archive-page .archive-actions .archive-cta:hover{background:#1c291d!important;border-color:#66854a!important}
  body.archive-page .archive-actions .archive-cta::before,body.archive-page .archive-actions .archive-cta::after{display:none!important}
  body.archive-page .archive-actions .archive-cta .archive-cta-label{font-size:13px!important;letter-spacing:.04em;color:inherit!important}
