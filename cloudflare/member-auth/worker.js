@@ -336,6 +336,29 @@ async function getStats(db, days) {
     topArticles: (r[17].results || []).map(x => ({ path: String(x.path || ""), category: String(x.category || "Other"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) }))
   };
 }
+// Per-admin durable registration acknowledgement. Existing members are baselined on first use.
+async function adminRegistrationNotifications(request,env,auth){
+  if(!["GET","POST"].includes(request.method))return json({error:"method_not_allowed"},405);
+  const session=await sessionFor(auth,request);
+  if(!session?.user)return json({error:"authentication_required"},401);
+  if(await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
+  if(request.method==="POST"&&!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
+  const id=session.user.id;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_registration_seen (admin_id TEXT NOT NULL, member_id TEXT NOT NULL, PRIMARY KEY(admin_id,member_id))").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_registration_initialized (admin_id TEXT PRIMARY KEY)").run();
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO admin_registration_seen SELECT ?,id FROM user WHERE NOT EXISTS (SELECT 1 FROM admin_registration_initialized WHERE admin_id=?)").bind(id,id),
+    env.DB.prepare("INSERT OR IGNORE INTO admin_registration_initialized(admin_id) VALUES (?)").bind(id)
+  ]);
+  if(request.method==="POST"){
+    const data=await request.json();
+    if(!Array.isArray(data.ids)||data.ids.length>50||data.ids.some(x=>typeof x!=="string"||x.length>256))return json({error:"invalid_ids"},400);
+    if(data.ids.length)await env.DB.batch(data.ids.map(memberId=>env.DB.prepare("INSERT OR IGNORE INTO admin_registration_seen SELECT ?,id FROM user WHERE id=?").bind(id,memberId)));
+  }
+  const row=await env.DB.prepare("SELECT COUNT(*) n FROM user u WHERE NOT EXISTS (SELECT 1 FROM admin_registration_seen s WHERE s.admin_id=? AND s.member_id=u.id)").bind(id).first();
+  return json({unread:Number(row?.n||0)});
+}
+
 async function adminOverview(request,env,auth){
   if(request.method!=="GET")return json({error:"method_not_allowed"},405);
   const session=await sessionFor(auth,request);
@@ -568,6 +591,7 @@ export default {
       }
       if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
       if (url.pathname === "/api/members/admin-role") return adminRoleChange(request,env,auth);
+      if (url.pathname === "/api/members/admin-registration-notifications") return adminRegistrationNotifications(request,env,auth);
       if (url.pathname === "/api/members/admin-overview") return adminOverview(request,env,auth);
       if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
