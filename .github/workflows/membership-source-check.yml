@@ -1,0 +1,86 @@
+name: Membership source checks
+
+on:
+  pull_request:
+    paths:
+      - "account/**"
+      - "community/**"
+      - "cloudflare/member-auth/**"
+      - "js/member-auth-ui.js"
+      - "index.html"
+      - "en/index.html"
+      - ".github/workflows/membership-source-check.yml"
+  push:
+    branches:
+      - "feat/sss-robotics-membership-release"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-markup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install member Worker dependencies and bundle
+        working-directory: cloudflare/member-auth
+        run: |
+          npm install
+          npx wrangler deploy --dry-run --config wrangler.toml
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check cloudflare/member-auth/worker.js
+          node --check js/member-auth-ui.js
+          node --check account/account.js
+          node --check account/reset-password.js
+          node --check community/community.js
+
+      - name: Check account and community page hooks
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const checks = [
+            ["account/index.html", ["authForm", "googleButton", "consentCheckbox", "termsLink", "privacyLink", "forgotPasswordButton"]],
+            ["account/account.js", ["consentCheckbox", "/api/members/config", "/api/auth/sign-up/email", "/api/auth/sign-in/social"]],
+            ["account/reset-password/index.html", ["resetForm", "newPassword", "confirmPassword"]],
+            ["community/index.html", ["postForm", "postList", "topicFilters"]],
+            ["community/community.js", ["/api/community/posts", "/api/community/bookmarks"]]
+          ];
+
+          for (const [file, markers] of checks) {
+            const text = fs.readFileSync(file, "utf8");
+            for (const marker of markers) {
+              if (!text.includes(marker)) {
+                throw new Error(file + " is missing required marker: " + marker);
+              }
+            }
+          }
+
+          const config = JSON.parse(fs.readFileSync("cloudflare/member-auth/package.json", "utf8"));
+          if (!config.dependencies?.["better-auth"]) {
+            throw new Error("better-auth dependency is missing");
+          }
+
+          const wrangler = fs.readFileSync("cloudflare/member-auth/wrangler.toml", "utf8");
+          for (const marker of [
+            'name = "sssrobotics-members-auth"',
+            'pattern = "www.sssrobotics.com/api/*"',
+            'database_name = "sssrobotics-members"',
+            'database_id = "c980888d-62d1-4e9c-9bc2-fb2ba1901885"'
+          ]) {
+            if (!wrangler.includes(marker)) {
+              throw new Error("Wrangler config is missing: " + marker);
+            }
+          }
+
+          console.log("Membership source checks passed.");
+          NODE
