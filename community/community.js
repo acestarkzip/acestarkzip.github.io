@@ -361,8 +361,19 @@
       e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
       $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
       setPopular(h==="#popular");loadPosts();$("feedTitle").scrollIntoView({block:"start"});
-    }else if(h==="#composer"){e.preventDefault();if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}selectNav(h);$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;$("postTitle").focus();}
+    }else if(h==="#composer"){e.preventDefault();openComposer();}
   });
+  function openComposer(){
+    if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}
+    selectNav("#composer");$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;
+    $("composer").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
+  const floatingWrite=$("floatingWrite");
+  floatingWrite.querySelector("span").textContent=isEnglish?"Write":"글쓰기";
+  floatingWrite.setAttribute("aria-label",isEnglish?"Write a new post":"새 게시글 작성");
+  floatingWrite.addEventListener("click",async()=>{floatingWrite.disabled=true;try{await sessionReady;openComposer();}finally{floatingWrite.disabled=false;}});
+  $("postTitle").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("postBody").focus();}});
+  $("postTitle").addEventListener("input",e=>{const field=e.target;if(/[\r\n]/.test(field.value)){const start=field.selectionStart;const before=field.value.slice(0,start).replace(/[\r\n]+/g," ");field.value=field.value.replace(/[\r\n]+/g," ");field.setSelectionRange(before.length,before.length);}});
   $("refreshButton").addEventListener("click", loadPosts);
-  initialize();
+  const sessionReady=initialize();
 })();
