@@ -550,13 +550,19 @@
  .sss-unified-footer > .archive-cta{grid-column:3;grid-row:1 / 4;justify-self:end;align-self:center;margin:0!important;min-width:0;max-width:100%;white-space:nowrap}
  #blog > .archive-cta-wrap:has(> .sss-unified-old),#library > .archive-cta-wrap:has(> .sss-unified-old){display:none!important}
  .sss-native-loop a.post-item,.sss-native-loop a.en-article-card{min-height:340px}
+ .sss-native-loop{padding-top:10px!important;padding-bottom:10px!important}
+ .sss-native-loop [data-loop-index]{transform:scale(.95);transform-origin:center;transition:transform 260ms cubic-bezier(.22,.8,.24,1),border-color 260ms ease;}
+ .sss-native-loop [data-loop-index].sss-card-focused{transform:scale(1);border-color:#52643d}
+ @media(prefers-reduced-motion:reduce){.sss-native-loop [data-loop-index]{transition:none}}
  #projects .project-section-footer,#blog .blog-footnote{display:none!important}
  .sss-unified-footer > .sss-footer-detail{grid-column:3;grid-row:1 / 4;justify-self:end;align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:100%}
  .sss-unified-footer > .sss-footer-detail .archive-cta{margin:0!important;min-width:0;max-width:100%}
  .sss-footer-note{font-size:10px;line-height:1.5;color:#9aa79a;text-align:right;margin:0;max-width:280px;word-break:keep-all}
  #library .sss-en-archive-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
- #library .sss-en-archive-heading .post-counter{display:flex;align-items:center;gap:10px;flex-shrink:0}
- #library .sss-en-archive-heading .post-counter strong{font-size:clamp(48px,6vw,76px);line-height:1;color:var(--green);letter-spacing:-.06em}
+ #library .sss-en-archive-heading .post-counter{display:flex;align-items:center;gap:14px;flex-shrink:0;padding-bottom:5px}
+ #library .sss-en-archive-intro{font-size:14px;line-height:1.7;color:var(--muted);margin:14px 0 0}
+ #library .sss-en-archive-toolbar + .sss-native-loop{margin-top:0!important}
+ #library .sss-en-archive-heading .post-counter strong{font-size:clamp(64px,6.2vw,78px);font-weight:600;line-height:.9;color:var(--green-bright);letter-spacing:-.075em}
  #library .sss-en-archive-heading .post-counter span{font-family:var(--mono);font-size:9px;line-height:1.6;color:var(--muted-2)}
  
  @media(max-width:680px){.sss-footer-detail{display:contents}.sss-footer-note{display:none}.sss-en-archive-heading .post-counter{display:none}}
@@ -569,9 +575,9 @@
  const archive=grid.classList.contains("sss-desktop-archive-track"),project=section.id==="projects";
  if(archive&&en&&section.id==="library"){
  const heading=section.querySelector(":scope > h2");if(heading&&!section.querySelector(".sss-en-archive-heading")){
- const wrap=document.createElement("div");wrap.className="sss-en-archive-heading";heading.before(wrap);wrap.append(heading);
+ const wrap=document.createElement("div");wrap.className="sss-en-archive-heading";heading.before(wrap);const copy=document.createElement("div");wrap.append(copy);copy.append(heading);heading.innerHTML="KNOWLEDGE <span class=\"green\">&amp; DOCUMENTATION.</span>";const intro=document.createElement("p");intro.className="sss-en-archive-intro";intro.textContent="Technical documents, implementation guides, experimental results, and engineering records.";copy.append(intro);const toolbar=document.createElement("div");toolbar.className="sss-section-toolbar sss-en-archive-toolbar";const left=document.createElement("span"),light=document.createElement("i"),right=document.createElement("span");light.className="status-light";left.append(light,"RECENT TECHNICAL RECORDS");right.textContent="ENGLISH TECHNICAL ARCHIVE";toolbar.append(left,right);grid.before(toolbar);
  const total=document.createElement("div");total.className="post-counter";const number=document.createElement("strong"),label=document.createElement("span");number.textContent="—";label.append("DOCUMENTS",document.createElement("br"),"ARCHIVED");total.append(number,label);wrap.append(total);
- fetch("/en/archive/",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("archive");return r.text();}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const cards=doc.querySelectorAll("a.post-item");if(cards.length)number.textContent=String(cards.length).padStart(2,"0");}).catch(()=>{});
+ fetch("/en/archive/",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("archive");return r.text();}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const cards=doc.querySelectorAll("a.post-item");if(cards.length)number.textContent=String(cards.length);}).catch(()=>{});
  }
  }
  const original=archive?section.querySelector(".archive-cta"):project?section.querySelector(".project-section-footer .text-link"):null;
@@ -584,14 +590,15 @@
  if(original){const link=document.createElement("a");link.className="archive-cta";link.href=original.href;const label=document.createElement("span");label.className="archive-cta-label";label.textContent=archive?"VIEW ALL ARCHIVE":"VIEW ALL PROJECT";const arrow=document.createElement("span");arrow.className="archive-cta-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");link.append(label,arrow);const detail=document.createElement("div");detail.className="sss-footer-detail";detail.append(link);const source=project?section.querySelector(".project-section-footer p"):section.querySelector(".blog-footnote");if(source){const note=document.createElement("p");note.className="sss-footer-note";note.textContent=source.textContent;detail.append(note);}footer.append(detail);original.classList.add("sss-unified-old");}
  let old=grid.nextElementSibling;while(old?.matches(".sss-card-controls,.sss-card-hint,.sss-desktop-archive-controls")){old.classList.add("sss-unified-old");old=old.nextElementSibling;}
  grid.classList.add("sss-native-loop");grid.after(footer);
+ if(section.id==="domains"){const items=Array.from(grid.querySelectorAll(":scope > article"));const rank=c=>{const t=c.querySelector("h3")?.textContent.replace(/\s/g,"").toLowerCase()||"";return ["physicalai","roboticssimulation","openusd","robotsoftware&control"].indexOf(t);};if(items.length===4&&items.every(c=>rank(c)>=0)){items.sort((a,b)=>rank(a)-rank(b));items.forEach((card,i)=>{const meta=card.querySelector(".mono-label")||card.querySelector(":scope > span");if(meta)meta.textContent=meta.textContent.replace(/^\d+/,String(i+1));grid.append(card);});}}
  const originals=()=>Array.from(grid.querySelectorAll(archive?"a.post-item,a.en-article-card":":scope > article")).filter(c=>!c.hasAttribute("data-loop-copy")).slice(0,archive?5:100);
  let a=[],index=0,timer=0,building=false;
  const center=c=>c.getBoundingClientRect().left+c.offsetWidth/2-grid.getBoundingClientRect().left-grid.clientWidth/2+grid.scrollLeft;
  const all=()=>Array.from(grid.querySelectorAll("[data-loop-index]"));
  const jump=(c,smooth=false)=>{if(c)grid.scrollTo({left:center(c),behavior:smooth&&!matchMedia("(prefers-reduced-motion: reduce)").matches?"smooth":"instant"});};
  const nearest=()=>all().reduce((best,c)=>!best||Math.abs(center(c)-grid.scrollLeft)<Math.abs(center(best)-grid.scrollLeft)?c:best,null);
- const paint=()=>{count.textContent=String(index+1).padStart(2,"0")+" / "+String(a.length).padStart(2,"0");Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));};
- const settle=()=>{const c=nearest();if(!c)return;index=Number(c.dataset.loopIndex);paint();if(c.hasAttribute("data-loop-copy"))jump(a[index]);};
+ const paint=()=>{count.textContent=String(index+1)+" / "+String(a.length);const focus=target||nearest();all().forEach(card=>card.classList.toggle("sss-card-focused",card===focus));Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));};
+ const settle=()=>{const c=nearest();if(!c)return;index=Number(c.dataset.loopIndex);if(c.hasAttribute("data-loop-copy"))jump(a[index]);paint();};
  let target=null,moveTimer=0;
  const mobileLoop=()=>matchMedia("(max-width:680px)").matches;
  const completeMobile=()=>{clearTimeout(moveTimer);if(!target){settle();return;}if(Math.abs(center(target)-grid.scrollLeft)>2){jump(target);moveTimer=setTimeout(()=>{target=null;settle();},80);return;}target=null;settle();};
@@ -608,7 +615,7 @@
  if(!a.length){building=false;return;}
  a.forEach((c,i)=>{c.dataset.loopIndex=i;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>mobileLoop()?moveMobile(a[i]):jump(a[i],true);dots.append(b);});
  if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
- prev.disabled=next.disabled=a.length<2;paint();jump(a[0]);building=false;
+ prev.disabled=next.disabled=a.length<2;jump(a[0]);paint();building=false;
  };
  prev.onclick=()=>go(-1);next.onclick=()=>go(1);
  grid.addEventListener("scroll",()=>{if(mobileLoop()){clearTimeout(timer);clearTimeout(moveTimer);timer=setTimeout(completeMobile,160);return;}if(target)return;const c=nearest();if(c){index=Number(c.dataset.loopIndex);paint();}clearTimeout(timer);timer=setTimeout(settle,150);},{passive:true});
@@ -652,7 +659,7 @@
  if(!head){head=document.createElement("div");const copy=document.createElement("div");head.append(copy);const nodes=Array.from(section.children).filter(n=>n!==grid&&n.matches(".section-kicker,h2,.focus-section-intro,.en-section-intro"));if(!nodes.length)continue;nodes[0].before(head);copy.append(...nodes);}
  head.classList.add("sss-section-heading");
  const counter=document.createElement("div");counter.className="post-counter";const number=document.createElement("strong"),caption=document.createElement("span");caption.append(label,document.createElement("br"),sub);counter.append(number,caption);head.append(counter);
- const update=()=>{const total=grid.querySelectorAll(":scope > article:not([data-loop-copy])").length;number.textContent=String(total).padStart(2,"0");};update();new MutationObserver(update).observe(grid,{childList:true});
+ const update=()=>{const total=grid.querySelectorAll(":scope > article:not([data-loop-copy])").length;number.textContent=String(total);};update();new MutationObserver(update).observe(grid,{childList:true});
  const toolbar=document.createElement("div");toolbar.className="sss-section-toolbar";const left=document.createElement("span"),light=document.createElement("i"),right=document.createElement("span");light.className="status-light";left.append(light,section===domains?"TECHNICAL DOMAINS":"FEATURED TECHNICAL WORK");right.textContent=note;toolbar.append(left,right);grid.before(toolbar);
  }
  const links=Array.from(document.querySelectorAll(".primary-nav > a")).map(link=>{const url=new URL(link.href,location.href);return {link,section:url.origin===location.origin&&url.pathname===location.pathname&&url.hash?document.getElementById(decodeURIComponent(url.hash.slice(1))):null};}).filter(x=>x.section);
