@@ -573,7 +573,68 @@ async function bookmarks(request, env, auth) {
   return json({ error: "method_not_allowed" }, 405);
 }
 
+
+async function inquiryTables(env){
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS support_inquiries (id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','read','resolved')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, consent_version TEXT NOT NULL)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_support_inquiries_created ON support_inquiries(created_at DESC)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS support_rate (bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires_at INTEGER NOT NULL)")
+  ]);
+}
+async function purgeInquiries(env){
+  await inquiryTables(env);
+  await env.DB.batch([env.DB.prepare("DELETE FROM support_inquiries WHERE created_at <= datetime('now','-90 days')"),env.DB.prepare("DELETE FROM support_rate WHERE expires_at <= ?").bind(Date.now())]);
+}
+async function supportInquiry(request,env,auth,url){
+  const admin=url.pathname==="/api/members/admin-inquiries";
+  if(!admin){
+    if(request.method==="GET")return json({available:true,retentionDays:90});
+    if(request.method!=="POST")return json({error:"method_not_allowed"},405);
+    if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
+    if(!request.headers.get("content-type")?.includes("application/json"))return json({error:"invalid_content_type"},415);
+    const reader=request.body?.getReader();if(!reader)return json({error:"invalid_body"},400);
+    let bytes=0;const decoder=new TextDecoder();let raw="";
+    while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>24000){await reader.cancel();return json({error:"request_too_large"},413);}raw+=decoder.decode(value,{stream:true});}
+    raw+=decoder.decode();let data;try{data=JSON.parse(raw);}catch{return json({error:"invalid_body"},400);}
+    if(!data||typeof data!=="object"||data.botcheck)return json({error:"invalid_body"},400);
+    const name=cleanText(data.name,100)||"",email=cleanText(data.email,254)||"",category=cleanText(data.category,80)||"",message=typeof data.message==="string"?data.message.trim():"";
+    if(!category||!message||message.length>4000||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"invalid_fields"},400);
+    if(data.consent!==true||data.overseasConsent!==true)return json({error:"consent_required"},400);
+    await purgeInquiries(env);
+    const hour=Math.floor(Date.now()/3600000),ip=request.headers.get("CF-Connecting-IP")||"unknown";
+    const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.BETTER_AUTH_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+    const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(hour+":"+ip));
+    const bucket=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind(bucket,(hour+1)*3600000).first();
+    if(Number(rate.hits)>5)return json({error:"rate_limited"},429);
+    await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),name,email,category,message,"2026-12-05-v1").run();
+    return json({success:true},201);
+  }
+  const session=await sessionFor(auth,request);
+  if(!session?.user||await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
+  await purgeInquiries(env);
+  if(request.method==="GET"){
+    const count=await env.DB.prepare("SELECT COUNT(*) n FROM support_inquiries WHERE status='new'").first();
+    if(url.searchParams.get("count")==="1")return json({unread:Number(count.n)});
+    const page=Math.max(0,Math.min(10000,Number.parseInt(url.searchParams.get("page")||"0",10)||0));
+    const q=(url.searchParams.get("q")||"").slice(0,100);
+    const rows=await env.DB.prepare("SELECT id,name,email,category,message,status,created_at FROM support_inquiries WHERE instr(lower(name||' '||email||' '||category||' '||message),lower(?))>0 OR ?='' ORDER BY created_at DESC,id DESC LIMIT 31 OFFSET ?").bind(q,q,page*30).all();
+    return json({unread:Number(count.n),items:rows.results.slice(0,30),hasMore:rows.results.length>30});
+  }
+  if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
+  if(!["PATCH","DELETE"].includes(request.method))return json({error:"method_not_allowed"},405);
+  const data=await request.json().catch(()=>null);
+  if(!data||typeof data.id!=="string"||data.id.length>64)return json({error:"invalid_fields"},400);
+  if(request.method==="DELETE")await env.DB.prepare("DELETE FROM support_inquiries WHERE id=?").bind(data.id).run();
+  else{
+    if(!["read","resolved"].includes(data.status))return json({error:"invalid_status"},400);
+    await env.DB.prepare("UPDATE support_inquiries SET status=? WHERE id=? AND (status!='resolved' OR ?='resolved')").bind(data.status,data.id,data.status).run();
+  }
+  return json({success:true});
+}
+
 export default {
+  async scheduled(controller,env,ctx){ctx.waitUntil(purgeInquiries(env));},
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
@@ -596,6 +657,7 @@ export default {
           googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         });
       }
+      if (["/api/support/inquiries","/api/members/admin-inquiries"].includes(url.pathname)) return await supportInquiry(request,env,auth,url);
       if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
       if (url.pathname === "/api/members/admin-role") return adminRoleChange(request,env,auth);
       if (url.pathname === "/api/members/admin-registration-notifications") return adminRegistrationNotifications(request,env,auth);
