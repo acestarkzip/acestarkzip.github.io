@@ -95,7 +95,7 @@
   $("privacyLink").href = isEnglish ? "/en/privacy/" : "/privacy/";
   $("privacyLink").textContent = isEnglish ? "Privacy Policy" : "개인정보처리방침";
   $("consentCheckbox").checked = hasStoredConsent();
-  $("homeLink").textContent = t.home;
+
   $("backLink").textContent = t.back;
   $("profileNameLabel").textContent = t.profileName;
   $("bioLabel").textContent = t.bio;
@@ -349,6 +349,8 @@
       currentUser = null;
       setMode("login");
       message(t.logoutSuccess);
+      const navAccount = document.querySelector("[data-member-auth-link]");
+      if (navAccount) navAccount.textContent = isEnglish ? "SIGN IN" : "로그인";
     } catch (error) {
       message(error.message || t.genericError, true);
     }
