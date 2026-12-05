@@ -4,6 +4,7 @@
   const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
   let currentUser = null;
   let currentTopic = "";
+  let popular=false, loadedPosts=[], loadVersion=0;
   let bookmarks = new Set();
 
   const topics = ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"];
@@ -257,19 +258,24 @@
     return card;
   }
 
+  function renderFeed(){
+    const q=$("communitySearch").value.trim().toLowerCase();
+    const posts=loadedPosts.filter(p=>[p.title,p.body,p.author_name,p.topic].some(v=>String(v||"").toLowerCase().includes(q)));
+    if(popular)posts.sort((a,b)=>Number(b.comment_count||0)-Number(a.comment_count||0));
+    $("postList").replaceChildren();
+    if(!posts.length)$("postList").append(node("div","community-empty",t.empty));
+    else posts.forEach(p=>$("postList").append(renderPost(p)));
+    showStatus(posts.length+(isEnglish?" posts":"개 게시글"));
+  }
   async function loadPosts() {
+    const version=++loadVersion;
     showStatus(t.loading);
     $("postList").replaceChildren();
     try {
       const url = "/api/community/posts" + (currentTopic ? "?topic=" + encodeURIComponent(currentTopic) : "");
       const result = await api(url, { method: "GET" });
-      const posts = result.posts || [];
-      if (!posts.length) {
-        $("postList").append(node("div", "community-empty", t.empty));
-      } else {
-        posts.forEach((post) => $("postList").append(renderPost(post)));
-      }
-      showStatus((posts.length || 0) + (isEnglish ? " posts" : "개 게시글"));
+      if(version!==loadVersion)return;
+      loadedPosts=result.posts||[];renderFeed();
     } catch (error) {
       showStatus(error.message || t.loadFailed, true);
     }
@@ -333,6 +339,21 @@
     }
   });
 
+  $("searchLabel").textContent=isEnglish?"Search posts":"게시글 검색";
+  $("communitySearch").placeholder=isEnglish?"Title, content, author":"제목, 내용, 작성자 검색";
+  $("communitySearch").addEventListener("input",renderFeed);
+  function setPopular(value){popular=value;$("sortPosts").textContent=popular?(isEnglish?"Latest order":"최신순"):(isEnglish?"Most discussed":"댓글 많은 순");renderFeed();}
+  $("sortPosts").textContent=isEnglish?"Most discussed":"댓글 많은 순";
+  $("sortPosts").addEventListener("click",()=>setPopular(!popular));
+  document.addEventListener("click",e=>{
+    const a=e.target.closest(".primary-nav a");if(!a)return;
+    const h=a.getAttribute("href");
+    if(["#popular","#qa","#showcase","#feedTitle"].includes(h)){
+      e.preventDefault();currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
+      $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
+      setPopular(h==="#popular");loadPosts();$("feedTitle").scrollIntoView({block:"start"});
+    }else if(h==="#composer"&&!currentUser){e.preventDefault();window.sssOpenMemberLogin?.();}
+  });
   $("refreshButton").addEventListener("click", loadPosts);
   initialize();
 })();
