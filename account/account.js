@@ -4,6 +4,7 @@
   const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
   let mode = "login";
   let currentUser = null;
+  let selfDeleteEnabled = false;
   const CONSENT_KEY = "sssrobotics-membership-legal-consent-v1";
 
   function hasStoredConsent() {
@@ -199,7 +200,12 @@
     currentUser = user;
     $("authPanel").hidden = true;
     $("memberPanel").hidden = false;
-    $("memberRole").textContent = t.role;
+    $("formTitle").textContent = isEnglish ? "My account" : "내 계정";
+    $("memberRole").textContent = user.role === "ADMIN" ? "ADMIN" : t.role;
+    $("adminLink").hidden = user.role !== "ADMIN";
+    $("adminLink").textContent = isEnglish ? "Administration" : "관리자 대시보드";
+    $("deleteAccount").hidden = !selfDeleteEnabled || user.role !== "MEMBER";
+    $("deleteAccount").textContent = isEnglish ? "Delete account" : "회원 탈퇴";
     $("memberName").textContent = user.name || t.welcome;
     $("memberEmail").textContent = user.email || "";
     $("memberAvatar").textContent = (user.name || user.email || "S").trim().charAt(0).toUpperCase();
@@ -209,8 +215,8 @@
   }
 
   async function refreshSession() {
-    const data = await request("/api/auth/get-session", { method: "GET" });
-    const user = data && data.user ? data.user : null;
+    const data = await request("/api/members/me", { method: "GET" });
+    const user = data && data.authenticated && data.user ? Object.assign({},data.user,{role:data.role}) : null;
     if (user) {
       let interests = [];
       try {
@@ -341,6 +347,20 @@
     }
   });
 
+  $("deleteAccount").addEventListener("click", async () => {
+    if (!selfDeleteEnabled || currentUser?.role !== "MEMBER") return;
+    const phrase = isEnglish ? "DELETE" : "탈퇴";
+    if (prompt(isEnglish ? "Account deletion is permanent. Type DELETE to confirm." : "계정 삭제는 되돌릴 수 없습니다. 확인하려면 탈퇴를 입력하세요.") !== phrase) return;
+    $("deleteAccount").disabled = true;
+    try {
+      await request("/api/auth/delete-user", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});
+      const me = await request("/api/members/me");
+      if (me.authenticated) throw new Error(isEnglish ? "Deletion not confirmed." : "탈퇴 완료를 확인하지 못했습니다.");
+      location.replace(isEnglish ? "/en/" : "/");
+    } catch(e) { message(e.message,true); }
+    finally { $("deleteAccount").disabled = false; }
+  });
+
   $("signoutButton").addEventListener("click", async () => {
     try {
       await request("/api/auth/sign-out", { method: "POST" });
@@ -358,6 +378,7 @@
     setMode("login");
     try {
       const config = await request("/api/members/config", { method: "GET" });
+      selfDeleteEnabled = config.selfDeleteEnabled === true;
       const emailEnabled = Boolean(config.emailPasswordEnabled);
       const googleEnabled = Boolean(config.googleEnabled);
       $("magicForm").hidden = !config.magicLinkEnabled;
