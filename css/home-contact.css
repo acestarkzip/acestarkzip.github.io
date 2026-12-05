@@ -18,3 +18,20 @@
 .sss-contact-result-again:hover{background:#b9f065}
 @keyframes sss-contact-result-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.sss-contact-result{animation:none}.sss-contact-result-again{transition:none}}
+
+/* Shared contact controls: identical appearance and accessible touch targets at every width. */
+.sss-contact-form [hidden]{display:none!important}
+.sss-contact-form,.sss-contact-mode-fields,.sss-contact-fields>*,.sss-contact-grid>*{min-width:0}
+.sss-contact-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sss-contact-modes button{box-sizing:border-box;min-height:48px;padding:10px 8px;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.sss-contact-form select,.sss-contact-form input:not([type=checkbox]),.sss-contact-form textarea{font-size:16px;min-height:48px}
+.sss-contact-form select{max-width:100%;text-overflow:ellipsis}
+.sss-contact-mode-fields[data-feedback-fields] [data-feedback-detail]{margin-top:4px}
+.sss-contact-note{overflow-wrap:anywhere}
+.sss-contact-submit{min-height:50px;padding-inline:36px;line-height:1.4;text-align:center}
+.sss-contact-submit>[data-submit-label]{position:static;transform:none}
+.sss-contact-status:empty{display:none}
+.sss-contact-status:not(:empty){padding:10px 12px;border:1px solid #414c3c;border-radius:8px;background:#0b100d;color:#d4dfcf}
+.sss-contact-result-again{box-sizing:border-box;white-space:normal;text-align:center;padding:10px 14px}
+@media(max-width:720px){.sss-contact-form{padding:20px}.sss-contact-form.is-complete{min-height:340px}.sss-contact-modes button{font-size:13px}.sss-contact-result{padding-inline:0}}
+@media(max-width:360px){.sss-contact-form{padding:14px}.sss-contact-modes{gap:6px}.sss-contact-modes button{padding-inline:5px}}
