@@ -6,6 +6,7 @@ on:
       - "account/**"
       - "community/**"
       - "cloudflare/member-auth/**"
+      - "cloudflare/admin-worker.js"
       - "js/member-auth-ui.js"
       - "index.html"
       - "en/index.html"
@@ -39,9 +40,13 @@ jobs:
         run: |
           node --check cloudflare/member-auth/worker.js
           node --check js/member-auth-ui.js
+          node --check account/admin/admin.js
           node --check account/account.js
           node --check account/reset-password.js
           node --check community/community.js
+
+      - name: Verify member database migrations in isolated SQLite
+        run: python3 -m unittest discover -s cloudflare/member-auth/tests -p 'test_*.py' -v
 
       - name: Check account and community page hooks
         run: |
