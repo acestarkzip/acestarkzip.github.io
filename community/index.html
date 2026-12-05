@@ -9,8 +9,8 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-membership">
   <link rel="stylesheet" href="/community/community.css?v=20261205-v1">
-  <script src="/community/community.js?v=20261205-v1" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261205-modal" defer></script>
+  <script src="/community/community.js?v=20261205-auth-v4" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261205-auth-v4" defer></script>
 </head>
 <body class="member-community-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -21,7 +21,7 @@
     </a>
     <nav class="community-nav" aria-label="Main navigation">
       <a href="/" id="homeLink">홈</a>
-      <a href="/account/" id="accountLink">로그인</a>
+      <a href="/account/" id="accountLink" data-auth-mode="login">로그인</a>
       <a href="/community/?lang=en" id="languageLink" lang="en">EN</a>
     </nav>
   </header>
@@ -45,7 +45,7 @@
         <button type="button" data-topic="Q&A">Q&amp;A</button>
         <button type="button" data-topic="Showcase">Showcase</button>
       </div>
-      <a class="community-new-link" href="/account/" id="joinLink">회원가입 / 로그인</a>
+      <a class="community-new-link" href="/account/" id="joinLink" data-auth-mode="signup">가입하기</a>
     </section>
 
     <section class="community-composer" id="composer" hidden>
