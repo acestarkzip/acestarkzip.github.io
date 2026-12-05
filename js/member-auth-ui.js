@@ -359,6 +359,8 @@
 
 /* Shared homepage card carousel (KO / EN). */
 (()=>{
+ if(document.body.classList.contains("archive-page"))return;
+
   const init=()=>{
     const grids=document.querySelectorAll("#domains .focus-grid, #domains .en-domain-grid, #projects .project-grid");
     if(!grids.length)return;
@@ -416,6 +418,8 @@
 
 /* Desktop-only archive preview and account-aligned language control. */
 (()=>{
+ if(document.body.classList.contains("archive-page"))return;
+
   const init=()=>{
     const en=document.documentElement.lang.startsWith("en");
     const desktop=matchMedia("(min-width:681px)");
@@ -507,6 +511,8 @@
 
 /* One native scrolling track per section, with circular navigation. */
 (()=>{
+ if(document.body.classList.contains("archive-page"))return;
+
  const init=()=>{
  const en=document.documentElement.lang.startsWith("en");
  const style=document.createElement("style");style.textContent=`
@@ -636,6 +642,8 @@
 
 /* Shared desktop section headers and scroll-aware navigation. */
 (()=>{
+ if(document.body.classList.contains("archive-page"))return;
+
  const init=()=>{
  const domains=document.querySelector("#domains"),projects=document.querySelector("#projects"),archive=document.querySelector("#blog,#library");
  if(!domains||!projects||!archive)return;
@@ -683,6 +691,8 @@
 
 /* Mobile-only homepage footer and compact archive statistics. */
 (()=>{
+ if(document.body.classList.contains("archive-page"))return;
+
  const style=document.createElement("style");
  style.textContent=`
  @media(max-width:680px){
@@ -710,6 +720,8 @@
 
 /* Mobile archive card metadata layout. */
 (()=>{
+ if(document.body.classList.contains("archive-page"))return;
+
  const style=document.createElement("style");style.textContent=`
  @media(max-width:680px){
  :is(#blog,#library) .sss-native-loop :is(a.post-item,a.en-article-card){position:relative!important;justify-content:flex-start!important;padding-top:20px!important}
