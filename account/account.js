@@ -265,8 +265,8 @@
         for(const days of [7,30,90]){const o=document.createElement("option");o.value=days;o.textContent=isEnglish?"Last "+days+" days":"최근 "+days+"일";o.selected=days===adminDays;select.append(o);}
         select.onchange=()=>{adminDays=Number(select.value);loadAdmin();};
         const refresh=document.createElement("button");refresh.type="button";refresh.textContent=isEnglish?"Refresh":"새로고침";refresh.onclick=()=>loadAdmin();
-        const link=document.createElement("a");link.href="https://sssrobotics-admin.acestark-zip.workers.dev/";link.target="_blank";link.rel="noopener noreferrer";link.textContent=isEnglish?"Full desktop analytics ↗":"데스크톱 상세 통계 ↗";
-        controls.classList.add("analytics-toolbar");link.className="analytics-desktop-link";controls.append(select,refresh);root.append(controls,link);
+        const link=document.createElement("a");link.href="https://sssrobotics-admin.acestark-zip.workers.dev/admin/analytics/";link.target="_blank";link.rel="noopener noreferrer";link.textContent=isEnglish?"Full desktop analytics ↗":"데스크톱 상세 통계 ↗";
+        controls.classList.add("analytics-toolbar");link.className="analytics-desktop-link";controls.append(select,refresh);root.append(link,controls);
       }
       const stats=document.createElement("div");stats.className="workspace-stats";
       for(const [ko,en,v] of [["전체 가입","Registered",d.total],["일반 유저","Users",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
