@@ -376,12 +376,21 @@
     style.textContent=`
       .sss-desktop-archive-controls{display:none}
       @media(min-width:681px){
-        .site-header .primary-nav.sss-unified-nav{position:relative;padding-top:43px}
+        .site-header .primary-nav.sss-unified-nav{position:relative;padding-top:0!important;align-items:center!important;flex-wrap:nowrap}
         .site-header .primary-nav.sss-unified-nav .language-switch{display:none!important}
-        .site-header .primary-nav.sss-unified-nav .sss-language-pair{display:flex;position:absolute;top:0;left:var(--sss-language-center,90%);transform:translateX(-50%);align-items:center;gap:0;white-space:nowrap;padding:2px;border:1px solid #34432d;border-radius:999px;background:#111812;isolation:isolate}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair{display:flex;position:relative;top:auto;left:auto;transform:none;flex:0 0 auto;align-self:center;align-items:center;gap:0;white-space:nowrap;padding:2px;border:1px solid #34432d;border-radius:999px;background:#111812;isolation:isolate}
         .site-header .primary-nav.sss-unified-nav .sss-language-pair a{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;letter-spacing:.01em;min-height:18px;width:47px;box-sizing:border-box;position:relative;z-index:1;padding:0!important;border:0!important;border-radius:999px!important;background:transparent;color:#a5afa3;transition:background .18s,color .18s;text-decoration:none}
         .site-header .primary-nav.sss-unified-nav .sss-language-pair a[aria-current=page]{color:#d1f5a1!important;background:transparent!important;box-shadow:none} .site-header .primary-nav.sss-unified-nav .sss-language-pair a:hover{color:#e5f4d7;background:transparent} .site-header .primary-nav.sss-unified-nav .sss-language-pair a:focus-visible{outline:2px solid #a4e44c;outline-offset:2px}
         .site-header .primary-nav.sss-unified-nav .sss-language-pair::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:47px;border-radius:999px;background:#293b1d;box-shadow:inset 0 0 0 1px #4d6634;transform:translateX(var(--sss-language-slide,0px));transition:transform 220ms cubic-bezier(.22,.8,.24,1);pointer-events:none;z-index:0}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair{margin-left:18px!important;margin-right:0!important}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair::after{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);height:25px;width:1px;background:rgba(190,210,180,.25)}
+        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]{position:relative;margin-left:12px!important;align-self:center}
+        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]::before{content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:1px;height:25px;background:rgba(190,210,180,.25)}
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]::before{content:none}
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]{margin-left:0}
+        .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){display:inline-flex;align-items:center;justify-content:center;align-self:center;white-space:nowrap}
+        @media(min-width:1051px){html[lang] .site-header .primary-nav.sss-unified-nav{gap:8px!important}html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:15px!important;padding-inline:13px!important}}
+        @media(min-width:681px) and (max-width:1250px){html[lang] .site-header .primary-nav.sss-unified-nav{gap:3px!important}html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:6px!important}.site-header .primary-nav.sss-unified-nav .sss-language-pair{margin-left:12px!important}}
         html[lang^="en"] .sss-language-pair{--sss-language-slide:47px}
         .sss-language-pair[data-slide="ko"]{--sss-language-slide:0px!important}
         .sss-language-pair[data-slide="en"]{--sss-language-slide:47px!important}
