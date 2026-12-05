@@ -282,35 +282,47 @@
     const actor=currentUser.id;
     try{const d=await request("/api/members/admin-inquiries?count=1");if(currentUser?.id!==actor)return;inquiryUnread=Number(d.unread)||0;paintInquiryAlerts();}catch(_){}
   }
-  const feedbackLabels={"Useful content":"유용한 콘텐츠","More tutorials requested":"튜토리얼 추가 요청","Navigation improvement":"메뉴 및 탐색 개선","Mobile layout improvement":"모바일 화면 개선","Website issue":"홈페이지 오류 제보","Performance improvement":"성능 개선"};
-  function inquiryCategory(x){return x.category==="Feedback"&&!isEnglish?"익명 피드백":x.category;}
-  function inquiryMessage(x){return x.category==="Feedback"&&!isEnglish?(feedbackLabels[x.message]||x.message):x.message;}
+  const feedbackLabels={"Useful content":"콘텐츠가 유용합니다.","More tutorials requested":"기술 자료가 더 필요합니다.","Navigation improvement":"메뉴 및 탐색 개선이 필요합니다.","Mobile layout improvement":"모바일 화면 개선이 필요합니다.","Website issue":"홈페이지 오류 개선이 필요합니다.","Performance improvement":"성능 개선이 필요합니다."};
+  const feedbackDetails={"Technical articles":"기술 아카이브","Code examples":"코드 예제","Concept explanations":"개념 설명","Isaac Sim / simulation":"Isaac Sim 및 시뮬레이션","OpenUSD":"OpenUSD","ROS 2":"ROS 2","Physical AI / reinforcement learning":"Physical AI 및 강화학습","Menu structure":"메뉴 구성","Search":"검색 기능","Archive navigation":"아카이브 탐색","Layout and spacing":"화면 배치 및 간격","Keyboard and input":"키보드 및 입력창","Text readability":"텍스트 가독성","Broken links":"링크 오류","Login or account":"로그인 및 계정","Community":"커뮤니티","Inquiry form":"문의 양식","Initial page load":"첫 페이지 로딩","Scrolling and animations":"스크롤 및 애니메이션","Image loading":"이미지 로딩","Assistant response or opening":"챗봇 실행 및 응답","Archive loading":"아카이브 로딩"};
+  const inquiryCategories={"Feedback":"익명 피드백","Research & technical collaboration":"연구 및 기술 협업","Business & partnerships":"비즈니스 및 파트너십","Education & content":"교육 및 콘텐츠","Website support & bug reports":"서비스 이용 및 오류 제보","General inquiries":"일반 문의"};
+  const englishFeedback={"Useful content":"The content is useful.","More tutorials requested":"More tutorials are needed.","Navigation improvement":"Navigation needs improvement.","Mobile layout improvement":"The mobile layout needs improvement.","Website issue":"A website issue needs attention.","Performance improvement":"Performance needs improvement."};
+  let inquiryFilter="all";
+  function inquiryCategory(x){return isEnglish?x.category:(inquiryCategories[x.category]||x.category);}
+  function inquiryMessage(x){if(x.category!=="Feedback")return x.message;const [topic,...details]=x.message.split("\n");return [(isEnglish?englishFeedback:feedbackLabels)[topic]||topic,...details.map(v=>(isEnglish?"Area: ":"세부 항목: ")+(isEnglish?v:feedbackDetails[v]||v))].join("\n");}
   async function renderInquiries(root,token,q,page){
-    const query=!isEnglish?(Object.keys(feedbackLabels).find(k=>feedbackLabels[k]===q)||(q==="익명 피드백"?"Feedback":q)):q;
-    const d=await request("/api/members/admin-inquiries?q="+encodeURIComponent(query)+"&page="+page);
+    const query=!isEnglish?(Object.keys({...feedbackLabels,...feedbackDetails,...inquiryCategories}).find(k=>({...feedbackLabels,...feedbackDetails,...inquiryCategories})[k]===q)||q):q;
+    const d=await request("/api/members/admin-inquiries?q="+encodeURIComponent(query)+"&page="+page+"&status="+inquiryFilter);
     if(token!==adminLoad||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
     inquiryUnread=Number(d.unread)||0;paintInquiryAlerts();
-    const heading=document.createElement("h3");heading.textContent=isEnglish?"Support inbox":"문의 관리";root.append(heading);
-    const form=document.createElement("form");form.className="admin-role-controls";
-    const input=document.createElement("input");input.value=q;input.placeholder=isEnglish?"Search inquiries":"문의 검색";input.setAttribute("autocomplete","off");
-    const search=document.createElement("button");search.textContent=isEnglish?"Search":"검색";form.append(input,search);form.onsubmit=e=>{e.preventDefault();loadAdmin(input.value,0);};root.append(form);
-    const label=document.createElement("p");label.textContent=(isEnglish?"Unread: ":"미확인 문의: ")+inquiryUnread;root.append(label);
-    if(!d.items?.length){const p=document.createElement("p");p.textContent=isEnglish?"No inquiries":"접수된 문의가 없습니다.";root.append(p);}
-    for(const x of d.items||[]){
-      const card=document.createElement("article");card.className="admin-member-row";card.style.cssText="display:block;overflow-wrap:anywhere;padding:14px 0";
-      const title=document.createElement("h4");title.textContent=inquiryCategory(x)+" · "+({new:isEnglish?"New":"신규",read:isEnglish?"Read":"확인",resolved:isEnglish?"Resolved":"처리 완료"}[x.status]||x.status);
-      const meta=document.createElement("p");meta.textContent=[x.name|| (isEnglish?"Anonymous":"익명"),x.email,new Date(x.created_at.replace(" ","T")+"Z").toLocaleString(isEnglish?"en":"ko")].filter(Boolean).join(" · ");
-      const body=document.createElement("details"),summary=document.createElement("summary"),message=document.createElement("p");summary.textContent=isEnglish?"View message":"문의 내용 보기";message.textContent=inquiryMessage(x);message.style.whiteSpace="pre-wrap";body.append(summary,message);
-      body.addEventListener("toggle",async()=>{if(body.open&&x.status==="new"){try{await request("/api/members/admin-inquiries",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id,status:"read"})});x.status="read";title.textContent=inquiryCategory(x)+" · "+(isEnglish?"Read":"확인");refreshInquiryAlerts();}catch(_){}}});
-      const controls=document.createElement("div");controls.className="admin-role-controls";
-      if(x.email){const a=document.createElement("a");a.textContent=isEnglish?"Reply by email":"이메일 답변";a.href="mailto:"+encodeURIComponent(x.email);controls.append(a);}
+    const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;};
+    const heading=el("h3","",""+(isEnglish?"Support inbox":"문의 관리"));root.append(heading);
+    const stats=el("div","inquiry-stats");
+    const counts=[["new",isEnglish?"Unread":"미확인",d.unread],["pending",isEnglish?"Action required":"처리 필요",d.pending],["resolved",isEnglish?"Resolved":"처리 완료",d.resolved]];
+    for(const [key,label,value] of counts){const cell=el("div","inquiry-stat "+key);cell.append(el("small","",label),el("strong","",value==null?"—":Number(value)));stats.append(cell);}root.append(stats);
+    const filters=el("div","inquiry-filters");
+    for(const [key,label] of [["all",isEnglish?"All":"전체"],...counts.map(([k,l])=>[k,l])]){const b=el("button","",label);b.type="button";b.setAttribute("aria-pressed",String(key===inquiryFilter));b.onclick=()=>{inquiryFilter=key;loadAdmin(q,0);};filters.append(b);}root.append(filters);
+    const form=el("form","admin-role-controls");const input=el("input");input.value=q;input.placeholder=isEnglish?"Search inquiries":"문의 검색";input.setAttribute("autocomplete","off");
+    const search=el("button","",isEnglish?"Search":"검색");form.append(input,search);form.onsubmit=e=>{e.preventDefault();loadAdmin(input.value,0);};root.append(form);
+    const items=(d.items||[]).filter(x=>inquiryFilter==="all"||inquiryFilter==="pending"&&x.status!=="resolved"||inquiryFilter==="new"&&x.status==="new"||inquiryFilter==="resolved"&&x.status==="resolved");
+    const list=el("div","inquiry-list");root.append(list);
+    if(!items.length)list.append(el("p","inquiry-empty",isEnglish?"No matching inquiries":"해당 조건의 문의가 없습니다."));
+    for(const x of items){
+      const card=el("article","inquiry-card "+x.status);
+      const head=el("div","inquiry-card-head"),title=el("h4","",inquiryCategory(x)),badge=el("span","inquiry-status "+x.status);
+      const statusText=()=>x.status==="resolved"?(isEnglish?"Resolved":"처리 완료"):x.status==="new"?(isEnglish?"Unread":"미확인 · 처리 필요"):(isEnglish?"Action required":"처리 필요");
+      badge.textContent=statusText();head.append(title,badge);
+      const meta=el("p","inquiry-meta",[x.name||(isEnglish?"Anonymous":"익명"),x.email,new Date(x.created_at.replace(" ","T")+"Z").toLocaleString(isEnglish?"en":"ko")].filter(Boolean).join(" · "));
+      const body=el("details","inquiry-body"),summary=el("summary","",isEnglish?"View message":"문의 내용 보기"),message=el("p","",inquiryMessage(x));body.append(summary,message);
+      body.addEventListener("toggle",async()=>{if(body.open&&x.status==="new"){try{await request("/api/members/admin-inquiries",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id,status:"read"})});x.status="read";card.className="inquiry-card read";badge.className="inquiry-status read";badge.textContent=statusText();inquiryUnread=Math.max(0,inquiryUnread-1);stats.querySelector(".new strong").textContent=inquiryUnread;paintInquiryAlerts();refreshInquiryAlerts();}catch(_){}}});
+      const controls=el("div","inquiry-actions");
+      if(x.email){const a=el("a","inquiry-reply",isEnglish?"Reply by email":"이메일 답변");a.href="mailto:"+encodeURIComponent(x.email);controls.append(a);}
       for(const [method,status,txt] of [["PATCH","resolved",isEnglish?"Mark resolved":"처리 완료"],["DELETE","",isEnglish?"Delete":"삭제"]]){
         if(status==="resolved"&&x.status==="resolved")continue;
-        const b=document.createElement("button");b.type="button";b.textContent=txt;b.onclick=async()=>{if(method==="DELETE"&&!confirm(isEnglish?"Permanently delete this inquiry?":"문의를 영구 삭제하시겠습니까?"))return;b.disabled=true;try{await request("/api/members/admin-inquiries",{method,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id,status})});loadAdmin(q,page);}catch(e){alert(e.message);b.disabled=false;}};controls.append(b);
-      }card.append(title,meta,body,controls);root.append(card);
+        const b=el("button",method==="DELETE"?"inquiry-delete":"inquiry-resolve",txt);b.type="button";b.onclick=async()=>{if(method==="DELETE"&&!confirm(isEnglish?"Permanently delete this inquiry?":"문의를 영구 삭제하시겠습니까?"))return;b.disabled=true;try{await request("/api/members/admin-inquiries",{method,headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id,status})});loadAdmin(q,page);}catch(e){alert(e.message);b.disabled=false;}};controls.append(b);
+      }card.append(head,meta,body,controls);list.append(card);
     }
-    const pager=document.createElement("div");pager.className="admin-role-controls";
-    for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=document.createElement("button");b.textContent=label;b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
+    const pager=el("div","admin-role-controls inquiry-pager");
+    for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=el("button","",label);b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
   }
   let registrationUnread=0, registrationTimer;
   function paintRegistrationAlerts(){
