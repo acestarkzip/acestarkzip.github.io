@@ -302,11 +302,16 @@
   const callback=()=>isEnglish?"/account/?lang=en":"/account/";
   function render(next){
     mode=next==="signup"?"signup":"login";
-    q(".sss-title").textContent=mode==="signup"?tr("S급로봇연구소에 가입하기.","Join SSSRobotics."):tr("시작하기","Welcome back");
-    q(".sss-description").textContent=mode==="signup"?tr("로보틱스 연구와 기술을 함께 나누세요.","Share your robotics research and experience."):tr("가입한 방법으로 로그인해 주세요.","Sign in using your preferred method.");
+    dialog.dataset.mode=mode;
+    q(".sss-title").textContent=mode==="signup"?tr("S급 로봇 연구소에 합류하세요.","Join SSS Robotics."):tr("다시 만나 반갑습니다.","Welcome back.");
+    q(".sss-mode-kicker").textContent=mode==="signup"?"JOIN THE COMMUNITY":"WELCOME BACK";
+    q(".sss-benefits").hidden=mode!=="signup";
+    q(".sss-google-label").textContent=mode==="signup"?tr("Google 계정으로 가입하기","Sign up with Google"):tr("Google 계정으로 로그인","Sign in with Google");
+    dialog.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.setAttribute("aria-pressed",String(active));});
+    q(".sss-description").textContent=mode==="signup"?tr("로보틱스 연구와 기술을 함께 나누는 멤버가 되어보세요.","Become part of a community sharing robotics research."):tr("가입한 계정으로 로그인하여 연구 활동을 이어가세요.","Sign in to continue your research activity.");
     q(".sss-switch-copy").textContent=mode==="signup"?tr("이미 계정이 있으신가요? ","Already have an account? "):tr("아직 계정이 없으신가요? ","New to SSSRobotics? ");
     q(".sss-switch").textContent=mode==="signup"?tr("로그인","Sign in"):tr("가입하기","Join");
-    q(".sss-email-label").textContent=mode==="signup"?tr("이메일로 계속하기","Continue with email"):tr("이메일로 로그인하기","Sign in with email");
+    q(".sss-email-label").textContent=mode==="signup"?tr("이메일로 가입하기","Sign up with email"):tr("이메일로 로그인하기","Sign in with email");
     q(".sss-magic").hidden=true;q(".sss-email-toggle").hidden=false;q(".sss-status").textContent="";
     q(".sss-legacy").hidden=mode!=="login"||!config?.emailPasswordEnabled;
     q(".sss-google").disabled=busy||!config?.googleEnabled;
@@ -348,15 +353,32 @@
       .sss-auth-dialog a{color:inherit;text-decoration:underline;text-underline-offset:3px}
       .sss-auth-dialog a::before,.sss-auth-dialog a::after{content:none!important;display:none!important}
       .sss-auth-dialog .sss-legacy{display:block;text-align:center;margin-top:10px;color:#bdbdbd;font-size:12px}
+      dialog.sss-auth-dialog{width:min(420px,calc(100vw - 28px));background:#151917;border-color:#354139;border-radius:22px}
+      dialog.sss-auth-dialog[data-mode="signup"]{background:radial-gradient(ellipse at 15% 0%,#25391b 0%,#151917 54%);border-color:#4d6634}
+      .sss-auth-dialog .sss-top{margin-bottom:18px}
+      .sss-auth-dialog .sss-logo{background:#202920}
+      .sss-auth-dialog .sss-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #343f36;border-radius:12px;background:#0f1310;margin-bottom:22px}
+      .sss-auth-dialog .sss-mode-tabs button{min-height:40px;border:0;border-radius:8px;background:transparent;color:#9ba69c;font-weight:600}
+      .sss-auth-dialog .sss-mode-tabs button[aria-pressed="true"]{background:#29372a;color:#d6edc3;box-shadow:inset 0 0 0 1px #4b6541}
+      .sss-auth-dialog[data-mode="signup"] .sss-mode-tabs button[aria-pressed="true"]{background:#344b20;color:#dbf5b2}
+      .sss-auth-dialog .sss-mode-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;color:#a4c981;margin-bottom:9px}
+      .sss-auth-dialog h2.sss-title{font-size:clamp(22px,5vw,27px);letter-spacing:-.045em;margin-bottom:9px;word-break:keep-all}
+      .sss-auth-dialog .sss-description{color:#b1bdb2;word-break:keep-all}
+      .sss-auth-dialog .sss-benefits{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+      .sss-auth-dialog .sss-benefits span{font-size:11px;color:#c6e5ad;border:1px solid #42573a;background:#1d2b1b;border-radius:7px;padding:5px 8px}
+      .sss-auth-dialog .sss-action{min-height:49px;border-radius:11px}
+      .sss-auth-dialog .sss-email-toggle{border-color:#465448}
+      .sss-auth-dialog .sss-legal{border-color:#303b32;word-break:keep-all}
       .sss-auth-dialog :focus-visible{outline:2px solid #a3e635;outline-offset:3px}
     `;
     document.head.append(style);
     dialog=document.createElement("dialog");dialog.className="sss-auth-dialog";dialog.setAttribute("aria-labelledby","sss-auth-title");
-    dialog.innerHTML='<div class="sss-body"><div class="sss-top"><img class="sss-logo" src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="54" height="54"><button class="sss-close" type="button" aria-label="'+tr("닫기","Close")+'"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><h2 id="sss-auth-title" class="sss-title"></h2><p class="sss-description"></p><div class="sss-actions"><button type="button" class="sss-action sss-google" disabled>'+googleIcon+tr("Google 계정으로 계속하기","Continue with Google")+'</button><button type="button" class="sss-action sss-email-toggle" disabled>'+mailIcon+'<span class="sss-email-label"></span></button><form class="sss-magic" hidden><label>'+tr("이메일","Email")+'<input class="sss-email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"></label><button class="sss-action sss-send" type="submit">'+tr("인증 링크 받기","Send sign-in link")+'</button></form></div><p class="sss-email-note" hidden>'+tr("이메일 인증은 준비 중입니다.","Email sign-in is coming soon.")+'</p><p class="sss-status" role="status" aria-live="polite"></p><p class="sss-switch-row"><span class="sss-switch-copy"></span><button type="button" class="sss-switch"></button></p><a class="sss-legacy" hidden href="'+accountURL+'">'+tr("기존 비밀번호로 로그인","Use an existing password")+'</a></div><p class="sss-legal">'+(isEnglish?'By continuing, you agree to the SSSRobotics <a href="/en/terms/" target="_blank" rel="noopener">Terms of Use</a> and <a href="/en/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.':'계속 진행하면 S급로봇연구소의 <a href="/terms/" target="_blank" rel="noopener">이용약관</a>과 <a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하게 됩니다.')+'</p>';
+    dialog.innerHTML='<div class="sss-body"><div class="sss-top"><img class="sss-logo" src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="54" height="54"><button class="sss-close" type="button" aria-label="'+tr("닫기","Close")+'"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="sss-mode-tabs" role="group" aria-label="'+tr("인증 방식","Authentication mode")+'"><button type="button" data-mode="login">'+tr("로그인","Sign in")+'</button><button type="button" data-mode="signup">'+tr("가입하기","Sign up")+'</button></div><div class="sss-hero"><p class="sss-mode-kicker"></p><h2 id="sss-auth-title" class="sss-title"></h2><p class="sss-description"></p></div><div class="sss-benefits" hidden><span>✓ '+tr("커뮤니티 참여","Join discussions")+'</span><span>✓ '+tr("북마크 저장","Save bookmarks")+'</span><span>✓ '+tr("활동 기록","Track activity")+'</span></div><div class="sss-actions"><button type="button" class="sss-action sss-google" disabled>'+googleIcon+'<span class="sss-google-label"></span>'+'</button><button type="button" class="sss-action sss-email-toggle" disabled>'+mailIcon+'<span class="sss-email-label"></span></button><form class="sss-magic" hidden><label>'+tr("이메일","Email")+'<input class="sss-email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"></label><button class="sss-action sss-send" type="submit">'+tr("인증 링크 받기","Send sign-in link")+'</button></form></div><p class="sss-email-note" hidden>'+tr("이메일 인증은 준비 중입니다.","Email sign-in is coming soon.")+'</p><p class="sss-status" role="status" aria-live="polite"></p><p class="sss-switch-row"><span class="sss-switch-copy"></span><button type="button" class="sss-switch"></button></p><a class="sss-legacy" hidden href="'+accountURL+'">'+tr("기존 비밀번호로 로그인","Use an existing password")+'</a></div><p class="sss-legal">'+(isEnglish?'By continuing, you agree to the SSSRobotics <a href="/en/terms/" target="_blank" rel="noopener">Terms of Use</a> and<br><a href="/en/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.':'계속 진행하면 S급로봇연구소의 <a href="/terms/" target="_blank" rel="noopener">이용약관</a>과<br><a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하게 됩니다.')+'</p>';
     document.body.append(dialog);
     q(".sss-close").onclick=()=>dialog.close();
     dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
     dialog.addEventListener("close",()=>trigger?.focus());
+    dialog.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(!busy)render(b.dataset.mode);}));
     q(".sss-switch").onclick=()=>{if(!busy)render(mode==="signup"?"login":"signup");};
     q(".sss-email-toggle").onclick=()=>{q(".sss-email-toggle").hidden=true;q(".sss-magic").hidden=false;q(".sss-email").focus();};
     q(".sss-google").onclick=async()=>{busy=true;q(".sss-google").disabled=true;q(".sss-email-toggle").disabled=true;try{const data=await api("/api/auth/sign-in/social",{provider:"google",callbackURL:callback()});if(!data.url)throw new Error(tr("인증 주소를 확인할 수 없습니다.","Sign-in URL unavailable."));location.assign(data.url);}catch(e){busy=false;render(mode);q(".sss-status").textContent=e.message;}};
