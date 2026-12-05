@@ -39,6 +39,7 @@ jobs:
         run: |
           node --check cloudflare/member-auth/worker.js
           node --check js/member-auth-ui.js
+          node --check account/admin/admin.js
           node --check account/account.js
           node --check account/reset-password.js
           node --check community/community.js
