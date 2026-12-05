@@ -430,7 +430,7 @@ async function management(request, env, auth, url) {
   }
   const match = url.pathname.match(/^\/api\/members\/manage\/(posts|comments)\/([0-9a-f-]{36})$/i);
   if (!match) return json({error:"not_found"},404);
-  const isPost = match[1] === "posts";
+  const isPost = match[1].toLowerCase() === "posts";
   const table = isPost ? "community_posts" : "community_comments";
   const row = await env.DB.prepare("SELECT author_id FROM "+table+" WHERE id=?").bind(match[2]).first();
   if (!row) return json({error:"not_found"},404);
