@@ -702,3 +702,22 @@
  const init=()=>{document.querySelectorAll("#blog.blog-section .post-counter span,#library.en-library-preview .post-counter span").forEach(el=>{for(const br of el.querySelectorAll("br"))br.before(document.createTextNode(" "));});};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
+
+/* Mobile archive card metadata layout. */
+(()=>{
+ const style=document.createElement("style");style.textContent=`
+ @media(max-width:680px){
+ :is(#blog,#library) .sss-native-loop :is(a.post-item,a.en-article-card){position:relative!important;justify-content:flex-start!important;padding-top:20px!important}
+ :is(#blog,#library) .sss-native-loop :is(.post-arrow,.en-card-link){position:absolute!important;top:16px!important;right:16px!important;left:auto!important;bottom:auto!important;margin:0!important;transform:none!important;color:#a4e44c!important;line-height:1!important}
+ #library .sss-native-loop .en-card-link{font-size:0!important}
+ #library .sss-native-loop .en-card-link::after{content:"↗";font-size:20px}
+ :is(#blog,#library) .sss-native-loop :is(.post-number,.post-date,.en-card-meta){padding-right:26px;max-width:100%;box-sizing:border-box}
+ :is(#blog,#library) .sss-native-loop .post-tags{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px!important;order:99;margin-top:auto!important;padding-top:8px!important;width:100%}
+ :is(#blog,#library) .sss-native-loop .post-tag-chip{font-size:11px;line-height:1.4;padding:4px 8px;border-radius:4px}
+ #library .sss-native-loop .sss-en-mobile-tags .post-tag-chip{background:#263a24;color:#c0d9ad}
+ }
+ @media(min-width:681px){.sss-en-mobile-tags{display:none!important}}
+ `;document.head.append(style);
+ const init=()=>{const section=document.querySelector("#library");if(!section)return;const add=()=>{section.querySelectorAll("a.en-article-card").forEach(card=>{if(card.querySelector(".post-tags"))return;const meta=card.querySelector(".en-card-meta")?.textContent||"";const tags=meta.split("·")[0].split("/").map(x=>x.trim()).filter(Boolean);if(!tags.length)return;const row=document.createElement("span");row.className="post-tags sss-en-mobile-tags";for(const tag of tags){const chip=document.createElement("span");chip.className="post-tag-chip";chip.textContent=tag;row.append(chip);}card.append(row);});};add();new MutationObserver(add).observe(section,{childList:true,subtree:true});};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
