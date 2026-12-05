@@ -440,7 +440,7 @@
 
 /* Desktop-only archive preview and account-aligned language control. */
 (()=>{
- if(document.body.classList.contains("archive-page"))return;
+
 
   const init=()=>{
     const en=document.documentElement.lang.startsWith("en");
@@ -496,6 +496,7 @@
       const align=()=>{if(desktop.matches)nav.style.setProperty("--sss-language-center",(account.getBoundingClientRect().left-nav.getBoundingClientRect().left+account.offsetWidth/2)+"px");};
       new ResizeObserver(align).observe(nav);new ResizeObserver(align).observe(account);desktop.addEventListener("change",align);align();
     }
+    if(document.body.classList.contains("archive-page"))return;
     const grid=document.querySelector("#blog #post-list, #library .en-library-grid");
     if(!grid)return;
     grid.classList.add("sss-desktop-archive-track");
