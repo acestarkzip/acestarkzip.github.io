@@ -111,6 +111,32 @@
   $("nameInput").autocomplete = "name";
   $("passwordInput").autocomplete = "current-password";
 
+  $("magicDivider").textContent = isEnglish ? "Or verify your email" : "또는 이메일 인증";
+  $("magicLabel").textContent = t.email;
+  $("magicButton").textContent = isEnglish ? "Continue with email" : "이메일로 계속하기";
+  $("legacyLabel").textContent = isEnglish ? "Use an existing password" : "기존 비밀번호로 로그인";
+  $("continueTerms").href = $("termsLink").href;
+  $("continuePrivacy").href = $("privacyLink").href;
+  if (isEnglish) {
+    $("continueTerms").textContent = "Terms of Use";
+    $("continuePrivacy").textContent = "Privacy Policy";
+    $("continueNotice").replaceChildren("By continuing, you agree to the SSSRobotics ", $("continueTerms"), " and ", $("continuePrivacy"), ".");
+  }
+  const entryTitle = isEnglish ? "Get started with SSSRobotics" : "S급로봇연구소 시작하기";
+  $("magicForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!$("magicForm").reportValidity()) return;
+    $("magicButton").disabled = true;
+    try {
+      await request("/api/auth/sign-in/magic-link", {
+        method: "POST", headers: {"Content-Type":"application/json","Accept":"application/json"},
+        body: JSON.stringify({email: $("magicEmail").value.trim(), callbackURL: isEnglish ? "/account/?lang=en" : "/account/"})
+      });
+      message(isEnglish ? "Check your inbox for a sign-in link." : "이메일로 전송된 인증 링크를 확인해 주세요.");
+    } catch (error) { message(error.message || t.genericError, true); }
+    finally { $("magicButton").disabled = false; }
+  });
+
   function message(text, error) {
     $("accountMessage").textContent = text || "";
     $("accountMessage").classList.toggle("error", Boolean(error));
@@ -146,7 +172,7 @@
     $("signupMode").classList.toggle("active", signup);
     $("nameField").hidden = !signup;
     $("passwordInput").autocomplete = signup ? "new-password" : "current-password";
-    $("formTitle").textContent = signup ? t.signup : t.login;
+    $("formTitle").textContent = entryTitle;
     $("submitButton").textContent = signup ? t.submitSignup : t.submitLogin;
     $("forgotPasswordButton").hidden = signup || $("emailInput").disabled;
     message("");
@@ -272,11 +298,6 @@
   });
 
   $("googleButton").addEventListener("click", async () => {
-    if (!$("consentCheckbox").checked) {
-      message(t.consentRequired, true);
-      $("consentCheckbox").focus();
-      return;
-    }
     $("googleButton").disabled = true;
     try {
       const data = await request("/api/auth/sign-in/social", {
@@ -339,6 +360,9 @@
       const config = await request("/api/members/config", { method: "GET" });
       const emailEnabled = Boolean(config.emailPasswordEnabled);
       const googleEnabled = Boolean(config.googleEnabled);
+      $("magicForm").hidden = !config.magicLinkEnabled;
+      $("legacyDetails").hidden = !emailEnabled;
+      $("googleButton").hidden = !googleEnabled;
 
       $("googleButton").disabled = !googleEnabled;
       $("loginMode").disabled = !emailEnabled;
@@ -350,13 +374,10 @@
       $("forgotPasswordButton").hidden = !emailEnabled;
 
       const note = $("authConfigNote");
-      if (!emailEnabled && !googleEnabled) {
+      if (!emailEnabled && !googleEnabled && !config.magicLinkEnabled) {
         note.textContent = t.bothUnavailable;
       } else {
-        const unavailable = [];
-        if (!emailEnabled) unavailable.push(t.emailUnavailable);
-        if (!googleEnabled) unavailable.push(t.googleUnavailable);
-        note.textContent = unavailable.join(" ");
+        note.textContent = "";
       }
     } catch (error) {
       $("googleButton").disabled = true;

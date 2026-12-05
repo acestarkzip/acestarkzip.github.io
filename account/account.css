@@ -90,3 +90,19 @@
   .interest-options { grid-template-columns: 1fr; }
   .account-status { font-size: 8px; }
 }
+
+/* Compact unified sign-in */
+.account-main { width: min(100% - 32px, 440px); padding-top: clamp(24px,6vw,64px); }
+.account-intro { display:none; }
+.account-card { border-radius:20px; background:#151918; }
+.account-card-top { margin-bottom:24px; }
+.account-card-top h2 { font-size:clamp(20px,5vw,26px); }
+.account-status { display:none; }
+.google-button { min-height:50px; border-radius:11px; font-size:14px; }
+.account-legacy { margin-top:22px; border-top:1px solid var(--account-line); padding-top:16px; }
+.account-legacy summary { cursor:pointer; color:var(--account-muted); font-size:12px; text-align:center; }
+.account-legacy[open] summary { margin-bottom:16px; }
+#continueNotice { text-align:center; font-size:12px; line-height:1.7; }
+#continueNotice a { color:#d3ddd3; text-decoration:underline; text-underline-offset:3px; }
+#authPanel [hidden] { display:none !important; }
+.account-message:empty { display:none; }

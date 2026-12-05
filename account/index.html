@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#080b09">
   <title>회원 로그인 | SSS ROBOTICS</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/css/style.css?v=20261204-membership">
-  <link rel="stylesheet" href="/account/account.css?v=20261204-membership">
-  <script src="/account/account.js?v=20261204-membership" defer></script>
+  <link rel="stylesheet" href="/css/style.css?v=20261205-modal">
+  <link rel="stylesheet" href="/account/account.css?v=20261205-modal">
+  <script src="/account/account.js?v=20261205-modal" defer></script>
 </head>
 <body class="member-account-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -41,6 +41,20 @@
       </div>
 
       <div id="authPanel">
+        <button disabled type="button" id="googleButton" class="google-button">
+          <svg class="google-mark" width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43 24c0-1.4-.1-2.8-.4-4H24v8h10.6a9 9 0 0 1-4 5.9v5.2h6.8C41 35.8 43 30.4 43 24Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.8-5.2c-1.8 1.2-3.9 1.9-6.6 1.9-5.2 0-9.6-3.5-11.2-8.2h-7v5.4A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.6a12 12 0 0 1 0-7.2V15h-7a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.2c3 0 5.5 1 7.6 3l5.9-5.9A19.4 19.4 0 0 0 24 4 20 20 0 0 0 6 15l7 5.4c1.6-4.7 6-8.2 11-8.2Z"/></svg>
+          <span id="googleLabel">Google 계정으로 계속하기</span>
+        </button>
+
+        <form id="magicForm" hidden>
+          <div class="account-divider"><span id="magicDivider">또는 이메일 인증</span></div>
+          <label class="account-field"><span id="magicLabel">이메일</span><input id="magicEmail" type="email" autocomplete="email" maxlength="254" placeholder="name@example.com" required></label>
+          <button type="submit" class="account-submit" id="magicButton">이메일로 계속하기</button>
+        </form>
+        <p class="account-legal" id="continueNotice">계속 진행하면 S급로봇연구소의 <a id="continueTerms" href="/terms/">이용약관</a>과 <a id="continuePrivacy" href="/privacy/">개인정보처리방침</a>에 동의하게 됩니다.</p>
+        <p id="authConfigNote" class="account-config-note" aria-live="polite"></p>
+        <details id="legacyDetails" class="account-legacy">
+          <summary id="legacyLabel">기존 비밀번호로 로그인</summary>
         <div class="account-consent" id="consentField">
           <label><input id="consentCheckbox" type="checkbox"><span id="consentText">회원가입 또는 Google 계정 연결 시 이용약관과 개인정보처리방침에 동의합니다.</span></label>
           <div><a id="termsLink" href="/terms/">이용약관</a><span> · </span><a id="privacyLink" href="/privacy/">개인정보처리방침</a></div>
@@ -50,12 +64,7 @@
           <button type="button" id="signupMode">회원가입</button>
         </div>
 
-        <button type="button" id="googleButton" class="google-button">
-          <span class="google-mark" aria-hidden="true">G</span>
-          <span id="googleLabel">Google 계정으로 계속하기</span>
-        </button>
 
-        <p id="authConfigNote" class="account-config-note" aria-live="polite"></p>
         <div class="account-divider"><span id="orLabel">또는 이메일로 계속하기</span></div>
 
         <form id="authForm" novalidate>
@@ -75,7 +84,8 @@
           <button class="account-submit" type="submit" id="submitButton">로그인</button>
           <button type="button" class="forgot-password-button" id="forgotPasswordButton" hidden>비밀번호를 잊으셨나요?</button>
         </form>
-        <p class="account-legal" id="legalText">계정을 만들면 SSS ROBOTICS의 서비스 이용 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.</p>
+        </details>
+        <p hidden class="account-legal" id="legalText">계정을 만들면 SSS ROBOTICS의 서비스 이용 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.</p>
       </div>
 
       <section id="memberPanel" class="member-panel" hidden>
