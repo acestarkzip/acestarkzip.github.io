@@ -1,0 +1,10 @@
+(()=>{"use strict";const root=document.querySelector("[data-home-promotion]");if(!root)return;
+const slides=[...root.querySelectorAll(".sss-promo-slide")],dots=root.querySelector(".sss-promo-dots"),controls=root.querySelector(".sss-promo-controls"),toggle=root.querySelector("[data-promo-pause]"),en=document.documentElement.lang.startsWith("en"),motion=matchMedia("(prefers-reduced-motion: reduce)");if(slides.length<2)return;
+let index=0,timer=null,paused=motion.matches,hover=false,focused=false;
+const buttons=slides.map((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",en?"Slide "+(i+1):"슬라이드 "+(i+1));b.onclick=()=>{show(i);restart()};dots.append(b);return b});
+function show(i){index=(i+slides.length)%slides.length;slides.forEach((s,n)=>{const active=n===index;s.classList.toggle("is-active",active);s.setAttribute("aria-hidden",String(!active));s.tabIndex=active?0:-1;buttons[n].setAttribute("aria-current",String(active))})}
+function restart(){clearInterval(timer);timer=null;if(!paused&&!hover&&!focused&&!document.hidden)timer=setInterval(()=>show(index+1),5000)}
+function syncPause(){toggle.textContent=paused?"▶":"Ⅱ";toggle.setAttribute("aria-label",paused?(en?"Play slideshow":"슬라이드 재생"):(en?"Pause slideshow":"슬라이드 일시정지"));restart()}
+root.querySelector("[data-promo-prev]").onclick=()=>{show(index-1);restart()};root.querySelector("[data-promo-next]").onclick=()=>{show(index+1);restart()};
+toggle.onclick=()=>{paused=!paused;syncPause()};root.addEventListener("mouseenter",()=>{hover=true;restart()});root.addEventListener("mouseleave",()=>{hover=false;restart()});root.addEventListener("focusin",()=>{focused=true;restart()});root.addEventListener("focusout",e=>{if(!root.contains(e.relatedTarget)){focused=false;restart()}});document.addEventListener("visibilitychange",restart);motion.addEventListener("change",e=>{paused=e.matches;syncPause()});controls.hidden=false;show(0);syncPause();
+})();

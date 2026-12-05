@@ -190,6 +190,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
 <link rel="stylesheet" href="/css/home-contact.css?v=20261206-contact-parity-v1">
+<link rel="stylesheet" href="/css/home-promotion.css?v=20261206-v1">
 </head>
 <body>
 
@@ -227,6 +228,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
     <a href="/#projects">프로젝트</a>
     <a href="/#blog">아카이브</a>
     <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
     <a class="language-switch" href="https://www.sssrobotics.com/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
   </nav>
 
@@ -270,66 +272,15 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <div class="hero-side">
 
-<div class="hero-social-section">
-
-<p class="hero-social-heading"><span class="status-light"></span> FEATURED CHANNELS / EXTERNAL</p>
-
-<div class="hero-social-links" aria-label="S급 로봇 연구소 외부 채널">
-
-<a class="social-banner-link" href="https://www.youtube.com/@sssrobotics"
-
-target="_blank" rel="noopener noreferrer"
-
-aria-label="YouTube: SSS Robotics의 로봇 시뮬레이션 및 Physical AI 기술 영상">
-
-<img src="/images/optimized/sssrobotics_youtube_banner-640.webp"
-
-srcset="/images/optimized/sssrobotics_youtube_banner-640.webp 640w, /images/optimized/sssrobotics_youtube_banner-768.webp 768w, /images/optimized/sssrobotics_youtube_banner-1280.webp 1280w"
-
-sizes="(max-width: 900px) calc(100vw - 40px), 660px"
-
-alt="SSS Robotics 공식 YouTube 채널 배너" width="1280" height="265" loading="lazy" decoding="async">
-
-<span class="social-banner-caption">
-
-<strong>YOUTUBE</strong>
-
-<span>로봇 시뮬레이션 · Physical AI 기술 영상</span>
-
-</span>
-
-</a>
-
-<a class="social-banner-link" href="https://github.com/acestarkzip"
-
-target="_blank" rel="noopener noreferrer"
-
-aria-label="GitHub: SSS Robotics의 프로젝트 소스 코드와 기술 구현 기록">
-
-<img src="/images/optimized/sssrobotics_github_banner-640.webp"
-
-srcset="/images/optimized/sssrobotics_github_banner-640.webp 640w, /images/optimized/sssrobotics_github_banner-768.webp 768w, /images/optimized/sssrobotics_github_banner-1280.webp 1280w"
-
-sizes="(max-width: 900px) calc(100vw - 40px), 660px"
-
-alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="265" loading="lazy" decoding="async">
-
-<span class="social-banner-caption">
-
-<strong>GITHUB</strong>
-
-<span>프로젝트 소스 코드 · 기술 구현 기록</span>
-
-</span>
-
-</a>
-
+<div class="sss-promotion" data-home-promotion role="region" aria-label="주요 홍보 콘텐츠">
+<p class="hero-social-heading"><span class="status-light"></span> FEATURED / PROMOTION</p>
+<!-- Add future advertisement slides as additional sss-promo-slide links, optionally with an image. -->
+<div class="sss-promo-stage">
+<a class="sss-promo-slide is-active" href="/#projects"><span class="sss-promo-label">01 / RESEARCH &amp; ENGINEERING</span><strong>FROM SIMULATION<br>TO REALITY.</strong><p>로봇 시뮬레이션과 Physical AI 연구 프로젝트를 만나보세요.</p><span class="sss-promo-action">EXPLORE PROJECTS ↗</span></a>
+<a class="sss-promo-slide" href="/archive/" aria-hidden="true" tabindex="-1"><span class="sss-promo-label">02 / TECHNICAL ARCHIVE</span><strong>LEARN. BUILD.<br>REPEAT.</strong><p>OpenUSD, ROS 2 및 로보틱스 기술 연구 기록을 확인하세요.</p><span class="sss-promo-action">VIEW ARCHIVE ↗</span></a>
+<a class="sss-promo-slide" href="/#community" aria-hidden="true" tabindex="-1"><span class="sss-promo-label">03 / COMMUNITY</span><strong>BUILD THE FUTURE<br>TOGETHER.</strong><p>로보틱스의 미래를 함께 연구하고 기술을 공유하세요.</p><span class="sss-promo-action">DISCOVER COMMUNITY ↗</span></a>
+</div><div class="sss-promo-controls" hidden><div class="sss-promo-dots"></div><div class="sss-promo-buttons"><button type="button" data-promo-prev aria-label="이전 슬라이드">←</button><button type="button" data-promo-pause aria-label="슬라이드 일시정지">Ⅱ</button><button type="button" data-promo-next aria-label="다음 슬라이드">→</button></div></div></div>
 </div>
-
-</div>
-
-</div>
-
 <div class="hero-bottom-line" aria-hidden="true">
 
 <span>INDEPENDENT ROBOTICS RESEARCH</span>
@@ -676,6 +627,64 @@ alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="265" load
 <label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>Cloudflare를 통한 문의 데이터 국외 처리 안내를 확인하고 동의합니다. (필수) <a href="/privacy/">상세 안내</a></span></label>
 </fieldset>
 <button type="submit" class="sss-contact-submit"><span data-submit-label>문의 보내기</span> <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>문의 접수에는 JavaScript가 필요합니다.</noscript></form></div></section>
+<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker"><span>07</span> COMMUNITY / CONNECT</div><div class="sss-community-panel"><div><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>로보틱스, 시뮬레이션, Physical AI에 대한 기술과 경험을 공유하고 함께 성장하는 공간입니다.</p><a class="sss-community-cta" href="/community/">커뮤니티 입장하기 <span aria-hidden="true">↗</span></a></div><div class="sss-community-features"><div><span>01</span>자유로운 소통</div><div><span>02</span>기술 정보 공유 및 Q&A</div><div><span>03</span>프로젝트 및 연구 교류</div></div></div></section>
+<section class="sss-bottom-channels shell" aria-label="외부 채널"><div class="hero-social-section">
+
+<p class="hero-social-heading"><span class="status-light"></span> FEATURED CHANNELS / EXTERNAL</p>
+
+<div class="hero-social-links" aria-label="S급 로봇 연구소 외부 채널">
+
+<a class="social-banner-link" href="https://www.youtube.com/@sssrobotics"
+
+target="_blank" rel="noopener noreferrer"
+
+aria-label="YouTube: SSS Robotics의 로봇 시뮬레이션 및 Physical AI 기술 영상">
+
+<img src="/images/optimized/sssrobotics_youtube_banner-640.webp"
+
+srcset="/images/optimized/sssrobotics_youtube_banner-640.webp 640w, /images/optimized/sssrobotics_youtube_banner-768.webp 768w, /images/optimized/sssrobotics_youtube_banner-1280.webp 1280w"
+
+sizes="(max-width: 900px) calc(100vw - 40px), 660px"
+
+alt="SSS Robotics 공식 YouTube 채널 배너" width="1280" height="265" loading="lazy" decoding="async">
+
+<span class="social-banner-caption">
+
+<strong>YOUTUBE</strong>
+
+<span>로봇 시뮬레이션 · Physical AI 기술 영상</span>
+
+</span>
+
+</a>
+
+<a class="social-banner-link" href="https://github.com/acestarkzip"
+
+target="_blank" rel="noopener noreferrer"
+
+aria-label="GitHub: SSS Robotics의 프로젝트 소스 코드와 기술 구현 기록">
+
+<img src="/images/optimized/sssrobotics_github_banner-640.webp"
+
+srcset="/images/optimized/sssrobotics_github_banner-640.webp 640w, /images/optimized/sssrobotics_github_banner-768.webp 768w, /images/optimized/sssrobotics_github_banner-1280.webp 1280w"
+
+sizes="(max-width: 900px) calc(100vw - 40px), 660px"
+
+alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="265" loading="lazy" decoding="async">
+
+<span class="social-banner-caption">
+
+<strong>GITHUB</strong>
+
+<span>프로젝트 소스 코드 · 기술 구현 기록</span>
+
+</span>
+
+</a>
+
+</div>
+
+</div></section>
 </main>
 
 <footer class="site-footer shell">
@@ -685,50 +694,8 @@ alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="265" load
 <h2 class="footer-social-heading" id="footer-social-title"><span class="status-light" aria-hidden="true"></span> CONNECT / SOCIAL CHANNELS</h2>
 
 <div class="social-profile-links social-profile-links-footer" aria-label="S급 로봇 연구소 공식 채널">
-<a class="social-profile-link" href="https://www.youtube.com/@sssrobotics"
 
-target="_blank" rel="noopener noreferrer"
 
-aria-label="YouTube SSS Robotics 공식 채널 열기">
-
-<span class="social-brand-icon social-brand-icon--youtube" aria-hidden="true">
-
-<svg viewBox="0 0 24 24" focusable="false">
-
-<path fill="currentColor" d="M21.58 7.19a2.98 2.98 0 0 0-2.1-2.11C17.62 4.57 12 4.57 12 4.57s-5.62 0-7.48.51a2.98 2.98 0 0 0-2.1 2.11A31.1 31.1 0 0 0 1.9 12a31.1 31.1 0 0 0 .52 4.81 2.98 2.98 0 0 0 2.1 2.11c1.86.51 7.48.51 7.48.51s5.62 0 7.48-.51a2.98 2.98 0 0 0 2.1-2.11A31.1 31.1 0 0 0 22.1 12a31.1 31.1 0 0 0-.52-4.81Z"/>
-
-<path fill="#080b09" d="m10 15.3 5.2-3.3L10 8.7v6.6Z"/>
-
-</svg>
-
-</span>
-
-<span class="social-profile-copy"><strong>YOUTUBE</strong><small>@sssrobotics</small></span>
-
-<span class="social-profile-arrow" aria-hidden="true">↗</span>
-
-</a>
-<a class="social-profile-link" href="https://github.com/acestarkzip"
-
-target="_blank" rel="noopener noreferrer"
-
-aria-label="GitHub acestarkzip 공식 프로필 열기">
-
-<span class="social-brand-icon social-brand-icon--github" aria-hidden="true">
-
-<svg viewBox="0 0 24 24" focusable="false">
-
-<path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.92.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.51 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.23 2.67.11 2.95.72.78 1.15 1.77 1.15 2.99 0 4.28-2.6 5.22-5.08 5.5.4.35.75 1.02.75 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
-
-</svg>
-
-</span>
-
-<span class="social-profile-copy"><strong>GITHUB</strong><small>acestarkzip</small></span>
-
-<span class="social-profile-arrow" aria-hidden="true">↗</span>
-
-</a>
 <a class="social-profile-link" href="https://www.instagram.com/sssrobotics_global/"
 
 target="_blank" rel="noopener noreferrer"
@@ -981,5 +948,6 @@ addScript("/js/sss-assistant.js?v=20261205-detail-v8");
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
 <script src="/js/home-contact.js?v=20261206-contact-parity-v1" defer></script>
+<script src="/js/home-promotion.js?v=20261206-v1" defer></script>
 </body>
 </html>
