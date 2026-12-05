@@ -793,3 +793,18 @@
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
+
+/* Archive navigation and shared homepage CTA appearance, without changing archive content. */
+(()=>{
+ if(!document.body.classList.contains("archive-page"))return;
+ const style=document.createElement("style");style.textContent=`
+  body.archive-page .archive-actions .archive-cta:hover{background:#1c291d!important;border-color:#66854a!important}
+ body.archive-page .archive-actions .archive-cta::before,body.archive-page .archive-actions .archive-cta::after{display:none!important}
+ body.archive-page .archive-actions .archive-cta .archive-cta-label{font-size:13px!important;letter-spacing:.04em;color:inherit!important}
+ body.archive-page .archive-actions .archive-cta .archive-cta-arrow{width:auto!important;height:auto!important;min-width:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:17px!important;color:#9bbd78!important}
+ body.archive-page .archive-actions .archive-cta{margin:8px auto 0!important;width:auto!important;min-width:0!important;max-width:100%;justify-content:center!important}
+ body.archive-page .primary-nav a.active .nav-dot{display:inline-block!important;flex:0 0 5px;width:5px;height:5px;margin:0 0 0 6px;border-radius:50%;background:var(--green,#76b900);box-shadow:0 0 9px var(--green,#76b900);vertical-align:middle}
+ `;document.head.append(style);
+ const sync=()=>{const a=document.querySelector('.primary-nav a[href="/#blog"],.primary-nav a[href="/en/#library"]');if(!a)return;a.classList.add("active");a.setAttribute("aria-current","page");if(!a.querySelector(".nav-dot")){const dot=document.createElement("span");dot.className="nav-dot";dot.setAttribute("aria-hidden","true");a.append(dot);}};
+ sync();document.addEventListener("DOMContentLoaded",sync,{once:true});window.addEventListener("pageshow",sync);
+})();
