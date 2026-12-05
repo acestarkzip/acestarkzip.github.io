@@ -650,7 +650,7 @@ async function supportInquiry(request,env,auth,url){
     const page=Math.max(0,Math.min(10000,Number.parseInt(url.searchParams.get("page")||"0",10)||0));
     const q=(url.searchParams.get("q")||"").slice(0,100);
     const filter=url.searchParams.get("status")||"all";
-    const rows=await env.DB.prepare("SELECT id,name,email,category,message,status,created_at FROM support_inquiries WHERE (instr(lower(name||' '||email||' '||category||' '||message),lower(?))>0 OR ?='') AND (?='all' OR (?='pending' AND status!='resolved') OR (?='resolved' AND status='resolved') OR (?='new' AND status='new')) ORDER BY created_at DESC,id DESC LIMIT 31 OFFSET ?").bind(q,q,filter,filter,filter,filter,page*30).all();
+    const rows=await env.DB.prepare("SELECT id,name,email,category,message,status,created_at FROM support_inquiries WHERE (instr(lower(name||' '||email||' '||category||' '||message),lower(?))>0 OR ?='') AND (?='all' OR (?='pending' AND status!='resolved') OR (?='resolved' AND status='resolved') OR (?='new' AND status='new')) ORDER BY CASE WHEN status='resolved' THEN 1 ELSE 0 END ASC, created_at DESC,id DESC LIMIT 31 OFFSET ?").bind(q,q,filter,filter,filter,filter,page*30).all();
     return json({unread:Number(count.n||0),pending:Number(count.pending||0),resolved:Number(count.resolved||0),items:rows.results.slice(0,30),hasMore:rows.results.length>30});
   }
   if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
