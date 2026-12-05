@@ -726,3 +726,36 @@
  const init=()=>{const section=document.querySelector("#library");if(!section)return;const add=()=>{section.querySelectorAll("a.en-article-card").forEach(card=>{if(card.querySelector(".post-tags"))return;const meta=card.querySelector(".en-card-meta")?.textContent||"";const tags=meta.split("·")[0].split("/").map(x=>x.trim()).filter(Boolean);if(!tags.length)return;const row=document.createElement("span");row.className="post-tags sss-en-mobile-tags";for(const tag of tags){const chip=document.createElement("span");chip.className="post-tag-chip";chip.textContent=tag;row.append(chip);}card.append(row);});};add();new MutationObserver(add).observe(section,{childList:true,subtree:true});};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
+
+/* Account navigation: public header until session is confirmed, compact workspace after login. */
+(()=>{
+ const init=()=>{
+ if(!document.body.matches(".member-account-page"))return;
+ const nav=document.querySelector(".primary-nav");if(!nav)return;
+ const en=new URLSearchParams(location.search).get("lang")==="en";
+ const home=en?"/en/":"/";
+ const workspace=Array.from(nav.querySelectorAll('a[href^="#"]'));
+ const publicLinks=[["about","소개","ABOUT"],["domains","연구분야","DOMAINS"],["projects","프로젝트","PROJECTS"],[en?"library":"blog","아카이브","ARCHIVE"],["contact","문의","CONTACT"]].map(([id,ko,eng])=>{const a=document.createElement("a");a.href=home+"#"+id;a.textContent=en?eng:ko;a.className="sss-account-public";return a;});
+ const anchor=workspace[0]||nav.querySelector("[data-community-link]");publicLinks.forEach(a=>nav.insertBefore(a,anchor||null));
+ const homeLink=Array.from(nav.querySelectorAll("a")).find(a=>a.getAttribute("href")===home&&!a.classList.contains("sss-account-public"));
+ if(homeLink)workspace.push(homeLink);
+ workspace.forEach(a=>a.classList.add("sss-account-workspace"));
+ const style=document.createElement("style");style.textContent=`
+ .member-account-page:not(.workspace-signed-in) .sss-account-workspace{display:none!important}
+ .member-account-page.workspace-signed-in .sss-account-public{display:none!important}
+ @media(min-width:681px){
+ .member-account-page .header-brand{flex-shrink:0}
+ .member-account-page .header-brand .brand-name{white-space:nowrap}
+ .member-account-page .header-brand .brand-tagline{white-space:nowrap;font-size:9px}
+ .member-account-page .primary-nav.sss-unified-nav{gap:3px!important;min-width:0}
+ html[lang] .member-account-page .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:7px!important;min-height:34px}
+ .member-account-page.workspace-signed-in .primary-nav.sss-unified-nav > .sss-account-workspace{font-size:11px!important;padding-inline:5px!important}
+ .member-account-page.workspace-signed-in .primary-nav.sss-unified-nav > .sss-account-workspace.sss-workspace-current{color:var(--green-bright)!important;background:rgba(180,220,150,.09);border-radius:6px}
+ @media(max-width:1100px){.member-account-page .header-brand .brand-tagline{display:none}.member-account-page.workspace-signed-in .primary-nav.sss-unified-nav{flex-wrap:wrap;justify-content:flex-end}}
+ }
+ `;document.head.append(style);
+ const sync=()=>{const signed=document.body.classList.contains("workspace-signed-in"),account=nav.querySelector("[data-member-auth-link]");if(account)account.textContent=signed?(en?"MY ACCOUNT":"내 계정"):(en?"LOGIN":"로그인");workspace.forEach(a=>a.classList.toggle("sss-workspace-current",signed&&a.hash&&(a.hash===location.hash||(!location.hash&&a.hash==="#memberDashboard"))));};
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});window.addEventListener("hashchange",sync);sync();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
