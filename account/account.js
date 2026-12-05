@@ -120,9 +120,9 @@
   if (isEnglish) {
     $("continueTerms").textContent = "Terms of Use";
     $("continuePrivacy").textContent = "Privacy Policy";
-    $("continueNotice").replaceChildren("By continuing, you agree to the SSS Robotics ", $("continueTerms"), " and ", $("continuePrivacy"), ".");
+    $("continueNotice").replaceChildren("By continuing, you agree to the SSSRobotics ", $("continueTerms"), " and ", $("continuePrivacy"), ".");
   }
-  const entryTitle = isEnglish ? "Get started" : "SSS Robotics 시작하기";
+  const entryTitle = isEnglish ? "Get started with SSSRobotics" : "S급로봇연구소 시작하기";
   $("magicForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!$("magicForm").reportValidity()) return;
