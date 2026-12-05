@@ -269,6 +269,33 @@
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
   let adminTab="overview", adminLoad=0, adminDays=30;
+  let registrationUnread=0, registrationTimer;
+  function paintRegistrationAlerts(){
+    document.querySelectorAll("[data-registration-badge]").forEach(el=>el.remove());
+    if(!registrationUnread||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+    for(const target of [$("adminEntry"),document.querySelector('.admin-tabs button[data-admin-tab="members"]')]){
+      if(!target)continue;
+      const badge=document.createElement("span");badge.dataset.registrationBadge="";badge.className="registration-badge";
+      badge.textContent=registrationUnread>99?"99+":String(registrationUnread);
+      badge.setAttribute("aria-label",isEnglish?registrationUnread+" new members":"신규 회원 "+registrationUnread+"명");target.append(badge);
+    }
+  }
+  async function refreshRegistrationAlerts(ids){
+    const actor=currentUser?.id;
+    if(String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+    try{
+      const d=await request("/api/members/admin-registration-notifications",ids?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})}:{method:"GET"});
+      if(currentUser?.id!==actor)return;
+      registrationUnread=Number(d.unread)||0;paintRegistrationAlerts();
+    }catch(e){console.warn("Registration notifications unavailable");}
+  }
+  function startRegistrationAlerts(){
+    clearInterval(registrationTimer);registrationUnread=0;paintRegistrationAlerts();
+    if(String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+    refreshRegistrationAlerts();
+    registrationTimer=setInterval(()=>{if(!document.hidden)refreshRegistrationAlerts();},30000);
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshRegistrationAlerts();});
   async function loadAdmin(q="",page=0){
     const token=++adminLoad;
     const root=$("adminOverview");root.textContent=isEnglish?"Loading…":"불러오는 중…";
@@ -278,8 +305,8 @@
       root.replaceChildren();
       const nav=document.createElement("nav");nav.className="admin-tabs";nav.setAttribute("aria-label",isEnglish?"Admin sections":"관리자 메뉴");
       for(const [id,ko,en] of [["overview","운영 현황","Overview"],["analytics","방문자 통계","Visitor analytics"],["members","회원 관리","Members"]]){
-        const b=document.createElement("button");b.type="button";b.textContent=isEnglish?en:ko;b.setAttribute("aria-pressed",String(adminTab===id));b.onclick=()=>{adminTab=id;loadAdmin();};nav.append(b);
-      }root.append(nav);
+        const b=document.createElement("button");b.type="button";b.dataset.adminTab=id;b.textContent=isEnglish?en:ko;b.setAttribute("aria-pressed",String(adminTab===id));b.onclick=()=>{adminTab=id;loadAdmin();};nav.append(b);
+      }root.append(nav);paintRegistrationAlerts();
       if(adminTab==="analytics"){
         const controls=document.createElement("div");controls.className="admin-role-controls";
         const select=document.createElement("select");select.setAttribute("aria-label",isEnglish?"Date range":"조회 기간");
@@ -316,6 +343,7 @@
       }
       const pager=document.createElement("div");pager.className="admin-role-controls";
       for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=document.createElement("button");b.textContent=label;b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
+      await refreshRegistrationAlerts((d.members||[]).map(u=>u.id));
       }
       if(adminTab!=="members"){
       const trend=document.createElement("h3");trend.textContent=isEnglish?"Daily visitors ("+adminDays+" days)":"일별 방문자 ("+adminDays+"일)";root.append(trend);
@@ -394,6 +422,7 @@
     const known=["admin","administrator","member","user"].includes(role);
     const admin=["admin","administrator"].includes(role);
     $("adminEntry").hidden=!admin;
+    startRegistrationAlerts();
     const label=admin?(isEnglish?"ADMIN":"관리자"):role==="user"?(isEnglish?"RESEARCHER":"연구원"):(isEnglish?"MEMBER":"멤버");
     $("workspaceName").textContent=user.name||t.welcome;
     $("workspaceRole").hidden=!known;
@@ -426,6 +455,7 @@
     $("authPanel").hidden = false;
     $("memberPanel").hidden = true;
     currentUser = null;
+    clearInterval(registrationTimer);registrationUnread=0;paintRegistrationAlerts();
     document.body.classList.remove("workspace-signed-in");
     return false;
   }
@@ -552,6 +582,7 @@
       $("authPanel").hidden = false;
       $("memberPanel").hidden = true;
       currentUser = null;
+    clearInterval(registrationTimer);registrationUnread=0;paintRegistrationAlerts();
     document.body.classList.remove("workspace-signed-in");
       setMode("login");
       message(t.logoutSuccess);
