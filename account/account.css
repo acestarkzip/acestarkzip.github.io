@@ -106,3 +106,6 @@
 #continueNotice a { color:#d3ddd3; text-decoration:underline; text-underline-offset:3px; }
 #authPanel [hidden] { display:none !important; }
 .account-message:empty { display:none; }
+
+.member-account-page .account-main{width:min(100% - 32px,760px)}
+.member-workspace{display:grid;gap:14px;padding:20px 0;border-bottom:1px solid #304337;margin-bottom:24px}.member-workspace h2{font-size:24px}.member-workspace a{color:#78dc9a}.member-workspace #memberBookmarks{padding:16px;border:1px solid #304337;border-radius:12px}.member-workspace #bookmarkList>div{padding:10px 0;border-top:1px solid #304337;overflow-wrap:anywhere}.member-workspace [role=status]{color:#a8b7aa;font-size:13px}
