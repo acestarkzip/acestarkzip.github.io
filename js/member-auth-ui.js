@@ -143,6 +143,48 @@
     layout();
     desktop.addEventListener("change", layout);
   }
+
+  // Treat an open mobile navigation as a transient browser-history entry.
+  if(nav && document.querySelector(".menu-toggle")){
+    const toggle=document.querySelector(".menu-toggle");
+    const mobile=matchMedia("(max-width: 680px)");
+    const marker="sssMobileMenu";
+    let returning=false;
+    const marked=()=>history.state?.[marker]===true;
+    const close=()=>{
+      nav.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded","false");
+      toggle.setAttribute("aria-label",tr("메뉴 열기","Open menu"));
+    };
+    const sync=()=>{
+      if(returning)return;
+      const open=mobile.matches&&nav.classList.contains("is-open");
+      if(open&&!marked()){
+        history.pushState({...history.state,[marker]:true},"",location.href);
+      }else if(!open&&marked()){
+        returning=true;history.back();
+      }
+    };
+    window.addEventListener("popstate",()=>{
+      returning=false;
+      if(marked()&&mobile.matches){
+        nav.classList.add("is-open");
+        toggle.setAttribute("aria-expanded","true");
+        toggle.setAttribute("aria-label",tr("메뉴 닫기","Close menu"));
+      }else close();
+    });
+    // Remove the transient marker before following a link, without racing navigation.
+    nav.addEventListener("click",e=>{
+      if(!e.target.closest("a[href]")||!marked())return;
+      const state={...history.state};delete state[marker];
+      history.replaceState(state,"",location.href);
+      close();
+    },true);
+    new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:["class"]});
+    mobile.addEventListener("change",()=>{if(!mobile.matches)close();sync();});
+    if(marked()){const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);}
+  }
+
   const session=api("/api/members/me").then(data=>{
     authenticated=!!data.authenticated;
     if(authenticated){if(accountLink)accountLink.textContent=tr("내 계정","MY ACCOUNT");}
