@@ -247,18 +247,30 @@
       });
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
-  async function loadAdmin(){
+  async function loadAdmin(q="",page=0){
     const root=$("adminOverview");root.textContent=isEnglish?"Loading…":"불러오는 중…";
     try{
-      const d=await request("/api/members/admin-overview",{method:"GET"});
+      const d=await request("/api/members/admin-overview?q="+encodeURIComponent(q)+"&page="+page,{method:"GET"});
       if(String(currentUser?.role).toUpperCase()!=="ADMIN")return;
       root.replaceChildren();
       const stats=document.createElement("div");stats.className="workspace-stats";
-      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["멤버","Members",d.total-d.admins],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
+      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["일반 유저","Users",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
         const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=v??"—";l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
       }root.append(stats);
-      const title=document.createElement("h3");title.textContent=isEnglish?"Recent registrations (up to 100)":"최근 가입 회원 (최대 100명)";root.append(title);
-      for(const u of d.members||[]){const p=document.createElement("p");p.className="admin-member-row";p.textContent=[u.name,u.email,u.role,u.emailVerified?(isEnglish?"Verified":"인증 완료"):(isEnglish?"Unverified":"미인증"),new Date(u.createdAt).toLocaleString(isEnglish?"en":"ko")].join(" · ");root.append(p);}
+      const title=document.createElement("h3");title.textContent=isEnglish?"Member management":"회원 관리";root.append(title);
+      const form=document.createElement("form"),input=document.createElement("input"),search=document.createElement("button");
+      input.value=q;input.placeholder=isEnglish?"Name or email":"이름 또는 이메일";search.textContent=isEnglish?"Search":"검색";form.className="admin-role-controls";form.append(input,search);form.addEventListener("submit",e=>{e.preventDefault();loadAdmin(input.value,0);});root.append(form);
+      for(const u of d.members||[]){
+        const p=document.createElement("div");p.className="admin-member-row";
+        const info=document.createElement("p");info.textContent=[u.name,u.email,u.role,u.emailVerified?(isEnglish?"Verified":"인증 완료"):(isEnglish?"Unverified":"미인증"),new Date(u.createdAt).toLocaleString(isEnglish?"en":"ko")].join(" · ");p.append(info);
+        const role=String(u.role||"").toLowerCase();
+        if(["user","member"].includes(role)){
+          const b=document.createElement("button");b.type="button";b.textContent=role==="user"?(isEnglish?"Promote to member":"멤버로 승급"):(isEnglish?"Change to user":"일반 유저로 변경");
+          b.addEventListener("click",async()=>{if(!confirm(u.name+" — "+b.textContent+"?"))return;b.disabled=true;try{await request("/api/members/admin-role",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:u.id,previous:role,role:role==="user"?"member":"user"})});await loadAdmin(q,page);}catch(e){alert(isEnglish?"Change failed. Refresh and retry.":"변경 실패. 새로고침 후 다시 시도하세요.");b.disabled=false;}});p.append(b);
+        }root.append(p);
+      }
+      const pager=document.createElement("div");pager.className="admin-role-controls";
+      for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=document.createElement("button");b.textContent=label;b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
       const trend=document.createElement("h3");trend.textContent=isEnglish?"Daily visitors (30 days)":"일별 방문자 (30일)";root.append(trend);
       for(const x of d.analytics?.trend||[]){const p=document.createElement("p");p.textContent=x.day+" · "+x.n;root.append(p);}
     }catch(e){root.textContent=isEnglish?"Admin data unavailable.":"관리자 데이터를 조회할 수 없습니다.";}
@@ -293,7 +305,7 @@
     const known=["admin","administrator","member","user"].includes(role);
     const admin=["admin","administrator"].includes(role);
     $("adminEntry").hidden=!admin;
-    const label=admin?(isEnglish?"ADMIN":"관리자"):(isEnglish?"MEMBER":"멤버");
+    const label=admin?(isEnglish?"ADMIN":"관리자"):role==="user"?(isEnglish?"USER":"일반 유저"):(isEnglish?"MEMBER":"멤버");
     $("workspaceName").textContent=user.name||t.welcome;
     $("workspaceRole").hidden=!known;
     $("workspaceRole").textContent=known?label:"";
