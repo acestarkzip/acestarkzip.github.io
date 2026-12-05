@@ -585,6 +585,16 @@ async function purgeInquiries(env){
   await inquiryTables(env);
   await env.DB.batch([env.DB.prepare("DELETE FROM support_inquiries WHERE created_at <= datetime('now','-90 days')"),env.DB.prepare("DELETE FROM support_rate WHERE expires_at <= ?").bind(Date.now())]);
 }
+// Send a minimal notification only; inquiry contents remain in the authenticated inbox.
+async function notifyInquiryAdmin(env){
+  const to=typeof env.SUPPORT_ADMIN_EMAIL==="string"?env.SUPPORT_ADMIN_EMAIL.trim():"";
+  if(!to||!env.RESEND_API_KEY||!env.RESEND_FROM_EMAIL){
+    console.warn("Support notification email is not configured");
+    return;
+  }
+  await sendEmail(env,to,"[SSS ROBOTICS] 새로운 문의가 접수되었습니다",
+    '<p>홈페이지에 새로운 문의가 접수되었습니다.</p><p>개인정보 보호를 위해 문의 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/">관리자 센터 열기</a></p>');
+}
 async function supportInquiry(request,env,auth,url){
   const admin=url.pathname==="/api/members/admin-inquiries";
   if(!admin){
@@ -618,6 +628,7 @@ async function supportInquiry(request,env,auth,url){
     const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind(bucket,(hour+1)*3600000).first();
     if(Number(rate.hits)>5)return json({error:"rate_limited"},429);
     await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),name,email,category,message,"2026-12-05-v1").run();
+    waitUntil(notifyInquiryAdmin(env).catch(()=>console.error("Support notification email failed")));
     return json({success:true},201);
   }
   const session=await sessionFor(auth,request);
