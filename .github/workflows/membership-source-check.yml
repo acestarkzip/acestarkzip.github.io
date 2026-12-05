@@ -44,6 +44,9 @@ jobs:
           node --check account/reset-password.js
           node --check community/community.js
 
+      - name: Verify member database migrations in isolated SQLite
+        run: python3 -m unittest discover -s cloudflare/member-auth/tests -p 'test_*.py' -v
+
       - name: Check account and community page hooks
         run: |
           node --input-type=module <<'NODE'
