@@ -481,6 +481,7 @@ export default {
     try {
       if (url.pathname === "/api/members/config" && request.method === "GET") {
         return json({
+          selfDeleteEnabled: env.MEMBER_SELF_DELETE_ENABLED === "true",
           emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
           googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         });
