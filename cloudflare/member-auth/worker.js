@@ -115,6 +115,13 @@ function createAuth(env) {
       }
     })] : [],
     user: {
+      deleteUser: {
+        enabled: env.MEMBER_SELF_DELETE_ENABLED === "true",
+        beforeDelete: async (user) => {
+          const row = await env.DB.prepare("SELECT role FROM user WHERE id=?").bind(user.id).first();
+          if (!row || row.role === "admin") throw new Error("Administrator accounts require operator review.");
+        }
+      },
       additionalFields: {
         bio: { type: "string", required: false, defaultValue: "", input: true },
         interests: { type: "string", required: false, defaultValue: "[]", input: true },
@@ -140,7 +147,7 @@ function createAuth(env) {
         "/sign-in/magic-link": { window: 3600, max: 5 }
       }
     },
-    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 }
+    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24, freshAge: 300 }
   });
 }
 
@@ -191,7 +198,7 @@ async function setupDatabase(request, env, auth) {
   }
 }
 
-async function memberMe(request, auth) {
+async function memberMe(request, auth, env) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   const data = await sessionFor(auth, request);
   if (!data || !data.user) return json({ authenticated: false, role: "GUEST" });
@@ -204,7 +211,7 @@ async function memberMe(request, auth) {
 
   return json({
     authenticated: true,
-    role: "MEMBER",
+    role: (await env.DB.prepare("SELECT role FROM user WHERE id=?").bind(data.user.id).first())?.role === "admin" ? "ADMIN" : "MEMBER",
     user: {
       id: data.user.id,
       name: data.user.name,
@@ -267,7 +274,10 @@ async function communityPosts(request, env, auth, url) {
       ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic=? ORDER BY p.created_at DESC LIMIT 30").bind(topic)
       : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
     const result = await statement.all();
-    return json({ posts: result.results || [] });
+    const viewer = await sessionFor(auth, request);
+    const owned = viewer?.user ? await env.DB.prepare("SELECT id FROM community_posts WHERE author_id=?").bind(viewer.user.id).all() : {results:[]};
+    const ids = new Set(owned.results.map(x=>x.id));
+    return json({ posts: (result.results || []).map(p=>({...p,owned:ids.has(p.id)})) });
   }
 
   if (request.method === "POST" && url.pathname === "/api/community/posts") {
@@ -300,7 +310,10 @@ async function communityPosts(request, env, auth, url) {
     const post = await env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=? AND p.status='published'").bind(detail[1]).first();
     if (!post) return json({ error: "post_not_found" }, 404);
     const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC LIMIT 100").bind(detail[1]).all();
-    return json({ post: post, comments: comments.results || [] });
+    const viewer = await sessionFor(auth, request);
+    const owned = viewer?.user ? await env.DB.prepare("SELECT id FROM community_comments WHERE post_id=? AND author_id=?").bind(detail[1],viewer.user.id).all() : {results:[]};
+    const ids = new Set(owned.results.map(x=>x.id));
+    return json({ post: post, comments: (comments.results || []).map(c=>({...c,owned:ids.has(c.id)})) });
   }
 
   const comment = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/comments$/i);
@@ -365,6 +378,99 @@ async function bookmarks(request, env, auth) {
   return json({ error: "method_not_allowed" }, 405);
 }
 
+async function auditedMutation(env, actor, statement, action, target) {
+  const results = await env.DB.batch([
+    statement,
+    env.DB.prepare("INSERT INTO admin_audit_log(id,actor_id,action,target_id) SELECT ?,?,?,? WHERE changes()>0").bind(crypto.randomUUID(),actor.id,action,target)
+  ]);
+  return results[0];
+}
+
+async function management(request, env, auth, url) {
+  const session = await sessionFor(auth, request);
+  if (!session?.user) return json({error:"authentication_required"},401);
+  const actor = await env.DB.prepare("SELECT id,role FROM user WHERE id=?").bind(session.user.id).first();
+  if (!actor) return json({error:"authentication_required"},401);
+  const admin = actor.role === "admin";
+  if (request.method !== "GET" && !requireSameOrigin(request)) return json({error:"origin_not_allowed"},403);
+  if (url.pathname === "/api/members/admin/audit" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows=await env.DB.prepare("SELECT id,actor_id,action,target_id,created_at FROM admin_audit_log ORDER BY created_at DESC,id DESC LIMIT 100").all();
+    return json({logs:rows.results || []});
+  }
+  if (url.pathname === "/api/members/admin/users" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows = await env.DB.prepare("SELECT id,name,email,role,createdAt FROM user ORDER BY createdAt DESC LIMIT 100").all();
+    return json({users:rows.results || []});
+  }
+  if (url.pathname === "/api/members/admin/posts" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows = await env.DB.prepare("SELECT id,title,status,created_at FROM community_posts ORDER BY created_at DESC LIMIT 100").all();
+    return json({posts:rows.results || []});
+  }
+  if (url.pathname === "/api/members/manage/reports" && request.method === "POST") {
+    const raw = await request.text();
+    if (raw.length > 4096) return json({error:"request_too_large"},413);
+    let body; try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
+    const reason=cleanText(body?.reason,500);
+    if (!reason || typeof body?.postId !== "string") return json({error:"invalid_report"},400);
+    const post=await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(body.postId).first();
+    if (!post) return json({error:"not_found"},404);
+    const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM community_reports WHERE reporter_id=? AND created_at>=datetime('now','-1 hour')").bind(actor.id).first();
+    if (count.n>=5) return json({error:"report_rate_limited"},429);
+    await env.DB.prepare("INSERT INTO community_reports(id,reporter_id,post_id,reason) VALUES(?,?,?,?) ON CONFLICT(reporter_id,post_id) DO NOTHING").bind(crypto.randomUUID(),actor.id,post.id,reason).run();
+    return json({success:true});
+  }
+  if (url.pathname === "/api/members/admin/reports" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows=await env.DB.prepare("SELECT r.id,r.post_id,r.reason,r.status,r.created_at,p.title FROM community_reports r JOIN community_posts p ON p.id=r.post_id ORDER BY r.created_at DESC LIMIT 100").all();
+    return json({reports:rows.results || []});
+  }
+  const report=url.pathname.match(/^\/api\/members\/admin\/reports\/([0-9a-f-]{36})$/i);
+  if (report && request.method === "PATCH") {
+    if (!admin) return json({error:"forbidden"},403);
+    const raw=await request.text();
+    if (raw.length>1024) return json({error:"request_too_large"},413);
+    let body; try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
+    if (!["resolved","dismissed"].includes(body?.status)) return json({error:"invalid_status"},400);
+    const result=await auditedMutation(env,actor,env.DB.prepare("UPDATE community_reports SET status=? WHERE id=? AND status='pending' AND EXISTS(SELECT 1 FROM user WHERE id=? AND role='admin')").bind(body.status,report[1],actor.id),"report_"+body.status,report[1]);
+    return result.meta.changes ? json({success:true}) : json({error:"not_found_or_closed"},404);
+  }
+  const match = url.pathname.match(/^\/api\/members\/manage\/(posts|comments)\/([0-9a-f-]{36})$/i);
+  if (!match) return json({error:"not_found"},404);
+  const isPost = match[1].toLowerCase() === "posts";
+  const table = isPost ? "community_posts" : "community_comments";
+  const row = await env.DB.prepare("SELECT author_id FROM "+table+" WHERE id=?").bind(match[2]).first();
+  if (!row) return json({error:"not_found"},404);
+  if (row.author_id !== actor.id && !admin) return json({error:"forbidden"},403);
+  if (request.method === "DELETE") {
+    const statement=env.DB.prepare("DELETE FROM "+table+" WHERE id=? AND (author_id=? OR EXISTS(SELECT 1 FROM user WHERE id=? AND role='admin'))").bind(match[2],actor.id,actor.id);
+    const result=admin ? await auditedMutation(env,actor,statement,match[1]+"_delete",match[2]) : await statement.run();
+    return result.meta.changes ? json({success:true}) : json({error:"not_found_or_forbidden"},404);
+  }
+  if (request.method !== "PATCH") return json({error:"method_not_allowed"},405);
+  const raw = await request.text();
+  if (raw.length > 16384) return json({error:"request_too_large"},413);
+  let body;
+  try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({error:"invalid_request_body"},400);
+  if (admin && isPost && ["published","hidden"].includes(body.status)) {
+    const result=await auditedMutation(env,actor,env.DB.prepare("UPDATE community_posts SET status=? WHERE id=? AND status<>? AND EXISTS(SELECT 1 FROM user WHERE id=? AND role='admin')").bind(body.status,match[2],body.status,actor.id),"post_"+body.status,match[2]);
+    return result.meta.changes ? json({success:true}) : json({error:"not_found_or_unchanged"},409);
+  }
+  if (row.author_id !== actor.id) return json({error:"forbidden"},403);
+  const content=cleanText(body.body,isPost?12000:3000);
+  if (!content) return json({error:"invalid_content"},400);
+  if (isPost) {
+    const title=cleanText(body.title,120);
+    if (!title) return json({error:"invalid_title"},400);
+    await env.DB.prepare("UPDATE community_posts SET title=?,body=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND author_id=?").bind(title,content,match[2],actor.id).run();
+  } else {
+    await env.DB.prepare("UPDATE community_comments SET body=? WHERE id=? AND author_id=?").bind(content,match[2],actor.id).run();
+  }
+  return json({success:true});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -383,12 +489,14 @@ export default {
     try {
       if (url.pathname === "/api/members/config" && request.method === "GET") {
         return json({
+          selfDeleteEnabled: env.MEMBER_SELF_DELETE_ENABLED === "true",
           magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
           emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
           googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         });
       }
-      if (url.pathname === "/api/members/me") return memberMe(request, auth);
+      if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
+      if (url.pathname.startsWith("/api/members/admin/") || url.pathname.startsWith("/api/members/manage/")) return await management(request, env, auth, url);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
       if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
         return communityPosts(request, env, auth, url);
