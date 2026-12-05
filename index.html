@@ -189,6 +189,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
+<link rel="stylesheet" href="/css/home-contact.css?v=20261205-1">
 </head>
 <body>
 
@@ -655,9 +656,25 @@ alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="265" load
 
 </section>
 
+<section class="sss-contact shell" id="contact" aria-labelledby="sss-contact-title">
+<div class="section-kicker"><span>06</span> CONTACT / INQUIRIES</div>
+<h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
+<p class="sss-contact-intro">기술과 아이디어가 만나는 곳. 새로운 가능성을 함께 만들어갑니다.</p>
+<div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>연구 및 기술 협업</h3><p>로봇 시뮬레이션, Physical AI, OpenUSD 관련 연구 및 프로젝트 협업</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>비즈니스 및 파트너십</h3><p>교육, 기술 콘텐츠, 제품 및 솔루션 관련 제안</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>일반 문의</h3><p>서비스 이용, 기술 콘텐츠 및 기타 문의</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
+<form class="sss-contact-form" data-sss-contact-form method="post">
+<h3>문의하기</h3><p class="sss-contact-note">로그인 없이 문의할 수 있습니다. * 필수 입력 항목</p>
+<label for="contact-category">문의 유형 *</label><select id="contact-category" name="category" required><option value="">문의 유형을 선택해 주세요</option><option value="Research & technical collaboration">연구 및 기술 협업</option><option value="Business & partnerships">비즈니스 및 파트너십</option><option value="Education & content">교육 및 콘텐츠</option><option value="Website support & bug reports">서비스 이용 및 오류 제보</option><option value="General inquiries">일반 문의</option></select>
+<div class="sss-contact-fields"><div><label for="contact-name">이름 *</label><input id="contact-name" name="name" type="text" maxlength="100" required autocomplete="name"></div><div><label for="contact-company">소속 / 회사 (선택)</label><input id="contact-company" name="company" type="text" maxlength="100"  autocomplete="organization"></div></div>
+<label for="contact-email">이메일 *</label><input id="contact-email" name="email" type="email" maxlength="254" required autocomplete="email"><label for="contact-subject">제목 *</label><input id="contact-subject" name="subject" type="text" maxlength="180" required >
+<label for="contact-message">문의 내용 *</label><textarea id="contact-message" name="message" required maxlength="2000" placeholder="문의하실 내용을 작성해 주세요." aria-describedby="contact-count"></textarea><div class="sss-contact-counter" id="contact-count" data-count>0 / 2,000</div>
+<div class="sss-contact-trap" aria-hidden="true"><label for="contact-botcheck">Leave empty</label><input id="contact-botcheck" name="botcheck" tabindex="-1" autocomplete="off"></div>
+<p class="sss-contact-note">문의 처리 및 회신을 위해 이름, 이메일, 문의 유형과 제목·내용(선택 입력한 소속 포함)을 수집하며, 접수일부터 90일간 보관 후 삭제합니다. 동의를 거부할 수 있으나 문의 접수가 제한됩니다. <a href="/privacy/">개인정보처리방침</a></p>
+<label class="sss-contact-consent"><input type="checkbox" name="consent" required><span>개인정보 수집 및 이용에 동의합니다. (필수)</span></label>
+<label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>Cloudflare를 통한 문의 데이터 국외 처리 안내를 확인하고 동의합니다. (필수) <a href="/privacy/">상세 안내</a></span></label>
+<button type="submit" class="sss-contact-submit">문의 보내기 <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>문의 접수에는 JavaScript가 필요합니다.</noscript></form></div></section>
 </main>
 
-<footer class="site-footer shell" id="contact">
+<footer class="site-footer shell">
 
 <section class="footer-social-section" aria-labelledby="footer-social-title">
 
@@ -959,5 +976,6 @@ addScript("/js/sss-assistant.js?v=20261205-feedback-mode-v7");
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
+<script src="/js/home-contact.js?v=20261205-1" defer></script>
 </body>
 </html>
