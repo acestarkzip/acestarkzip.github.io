@@ -164,8 +164,8 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="preload" href="/css/style.css?v=20261204-visitor-counter-v1" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261204-visitor-counter-v1">
+<link rel="preload" href="/css/style.css?v=20261206-contact-parity-v1" as="style">
+<link rel="stylesheet" href="/css/style.css?v=20261206-contact-parity-v1">
 
 <noscript>
 
@@ -189,7 +189,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
-<link rel="stylesheet" href="/css/home-contact.css?v=20261205-success-card-v5">
+<link rel="stylesheet" href="/css/home-contact.css?v=20261206-contact-parity-v1">
 </head>
 <body>
 
@@ -222,11 +222,11 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </button>
 
 <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
-    <a href="/#about">ABOUT</a>
-    <a href="/#domains">DOMAINS</a>
-    <a href="/#projects">PROJECTS</a>
-    <a href="/#blog">ARCHIVE</a>
-    <a href="/#contact">CONTACT</a>
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#blog">아카이브</a>
+    <a href="/#contact">문의</a>
     <a class="language-switch" href="https://www.sssrobotics.com/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
   </nav>
 
@@ -675,7 +675,7 @@ alt="SSS Robotics 공식 GitHub 프로필 배너" width="1280" height="265" load
 <label class="sss-contact-consent"><input type="checkbox" name="consent" required><span>개인정보 수집 및 이용에 동의합니다. (필수)</span></label>
 <label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>Cloudflare를 통한 문의 데이터 국외 처리 안내를 확인하고 동의합니다. (필수) <a href="/privacy/">상세 안내</a></span></label>
 </fieldset>
-<button type="submit" class="sss-contact-submit">문의 보내기 <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>문의 접수에는 JavaScript가 필요합니다.</noscript></form></div></section>
+<button type="submit" class="sss-contact-submit"><span data-submit-label>문의 보내기</span> <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>문의 접수에는 JavaScript가 필요합니다.</noscript></form></div></section>
 </main>
 
 <footer class="site-footer shell">
@@ -980,6 +980,6 @@ addScript("/js/sss-assistant.js?v=20261205-detail-v8");
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script src="/js/home-contact.js?v=20261205-success-card-v5" defer></script>
+<script src="/js/home-contact.js?v=20261206-contact-parity-v1" defer></script>
 </body>
 </html>
