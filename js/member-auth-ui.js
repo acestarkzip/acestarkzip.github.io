@@ -39,7 +39,10 @@
     signupLink.href=accountURL;signupLink.dataset.authMode="signup";
     signupLink.textContent=tr("가입하기","JOIN");
     accountLink.dataset.authMode="login";
-    nav.insertBefore(signupLink,accountLink);
+    const communityLink = nav.querySelector("[data-community-link]");
+    nav.prepend(accountLink);
+    if (communityLink) accountLink.after(communityLink);
+    (communityLink || accountLink).after(signupLink);
   }
   const session=api("/api/members/me").then(data=>{
     authenticated=!!data.authenticated;
