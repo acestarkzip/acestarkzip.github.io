@@ -84,6 +84,7 @@
     });
     if (isEnglish) accountLink.textContent = "LOGIN";
     if (languageSwitch) languageSwitch.textContent = isEnglish ? "한국어" : "ENGLISH";
+    nav.classList.add("sss-unified-nav");
     const desktop = matchMedia("(min-width: 681px)");
     const layout = () => {
       if (desktop.matches) {
@@ -98,17 +99,34 @@
     style.textContent = `
       @media (min-width: 681px) {
         .site-header .header-inner { position: relative; }
-        .site-header .primary-nav { padding-top: 20px; }
-        .site-header .primary-nav .language-switch {
+        .site-header .primary-nav.sss-unified-nav { padding-top: 20px; gap: 3px; }
+        html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch) {
+          font-family: "Pretendard Variable", Pretendard, Arial, sans-serif;
+          font-size: 13px; font-weight: 600; letter-spacing: 0;
+          line-height: 1.2; padding: 0 9px; min-height: 36px;
+        }
+        .site-header .primary-nav.sss-unified-nav > [data-community-link] {
+          margin-left: 9px; position: relative;
+        }
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]::before {
+          content: ""; position: absolute; left: -7px; top: 9px; bottom: 9px;
+          width: 1px; height: auto; background: rgba(190,210,180,.22);
+        }
+        @media (max-width: 1050px) {
+          html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch) {
+            font-size: 11px; padding-inline: 6px;
+          }
+        }
+        .site-header .primary-nav.sss-unified-nav .language-switch {
           position: absolute; top: 5px; right: 0; margin: 0;
           padding: 0 4px; min-height: 18px; border: 0;
           background: transparent; font-size: 10px; color: #a8b7aa;
         }
-        .site-header .primary-nav .language-switch::before {
+        .site-header .primary-nav.sss-unified-nav .language-switch::before {
           content: "◎"; position: static; width: auto; height: auto;
           background: none; margin-right: 5px;
         }
-        .site-header .primary-nav .language-switch::after { content: none; }
+        .site-header .primary-nav.sss-unified-nav .language-switch::after { content: none; }
       }
     `;
     document.head.append(style);
