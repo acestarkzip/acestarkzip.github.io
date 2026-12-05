@@ -3,6 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
   let currentUser = null;
+  let currentRole = "GUEST";
   let currentTopic = "";
   let bookmarks = new Set();
 
@@ -105,7 +106,7 @@
   }
 
   function formatDate(value) {
-    const date = new Date(value);
+    const date = new Date(typeof value === "string" && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? value.replace(" ", "T")+"Z" : value);
     if (!Number.isFinite(date.getTime())) return "";
     return new Intl.DateTimeFormat(isEnglish ? "en-US" : "ko-KR", {
       dateStyle: "medium", timeStyle: "short"
@@ -119,6 +120,34 @@
     return element;
   }
 
+  function addManage(root, item, kind) {
+    if (!currentUser || (!item.owned && currentRole !== "ADMIN")) return;
+    const endpoint = "/api/members/manage/" + kind + "/" + encodeURIComponent(item.id);
+    const action = (label, handler) => {
+      const b = node("button", "", label);
+      b.type = "button";
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await handler(); } catch (e) { showStatus(e.message, true); }
+        finally { b.disabled = false; }
+      });
+      root.append(b);
+    };
+    if (item.owned) action(isEnglish ? "Edit" : "수정", async () => {
+      const title = kind === "posts" ? prompt(isEnglish ? "Title" : "제목", item.title) : undefined;
+      if (title === null) return;
+      const body = prompt(isEnglish ? "Content" : "내용", item.body);
+      if (body === null) return;
+      await api(endpoint, {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,body})});
+      await loadPosts();
+    });
+    action(isEnglish ? "Delete" : "삭제", async () => {
+      if (!confirm(isEnglish ? "Permanently delete this content?" : "이 콘텐츠를 영구 삭제하시겠습니까?")) return;
+      await api(endpoint,{method:"DELETE"});
+      await loadPosts();
+    });
+  }
+
   function makeComment(comment) {
     const item = node("div", "community-comment");
     const meta = node("div");
@@ -127,6 +156,7 @@
       node("span", "community-comment-date", formatDate(comment.created_at))
     );
     item.append(meta, node("p", "community-comment-body", comment.body || ""));
+    addManage(item, comment, "comments");
     return item;
   }
 
@@ -244,11 +274,28 @@
     const actions = node("div", "community-post-actions");
     const commentsButton = node("button", "", t.comments + " · " + Number(post.comment_count || 0));
     commentsButton.type = "button";
-    const bookmarkButton = node("button", "", bookmarks.has("/archive/" + encodeURIComponent(post.id) + "/") ? t.saved : t.bookmark);
+    const bookmarkButton = node("button", "", bookmarks.has("/community/?post=" + encodeURIComponent(post.id)) ? t.saved : t.bookmark);
     bookmarkButton.type = "button";
     commentsButton.addEventListener("click", () => openComments(post, commentsPanel, commentsButton));
     bookmarkButton.addEventListener("click", () => toggleBookmark(post, bookmarkButton));
     actions.append(commentsButton, bookmarkButton);
+    addManage(actions, post, "posts");
+    if (currentUser && !post.owned) {
+      const reportButton = node("button", "", isEnglish ? "Report" : "신고");
+      reportButton.type = "button";
+      reportButton.addEventListener("click", async () => {
+        const reason = prompt(isEnglish ? "Reason for reporting (up to 500 characters)" : "신고 사유를 입력하세요 (최대 500자)");
+        if (!reason || !reason.trim()) return;
+        if (reason.length > 500) { showStatus(isEnglish ? "Reason is too long." : "신고 사유는 500자 이내로 입력하세요.", true); return; }
+        reportButton.disabled = true;
+        try {
+          await api("/api/members/manage/reports", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postId:post.id,reason:reason.trim()})});
+          showStatus(isEnglish ? "Report received." : "신고가 접수되었습니다.");
+        } catch (e) { showStatus(e.message,true); }
+        finally { reportButton.disabled = false; }
+      });
+      actions.append(reportButton);
+    }
     card.append(actions);
 
     const commentsPanel = node("section", "community-comments");
@@ -279,6 +326,7 @@
     try {
       const data = await api("/api/members/me", { method: "GET" });
       currentUser = data && data.authenticated ? data.user : null;
+      currentRole = data.role || "GUEST";
     } catch (_) {
       currentUser = null;
     }
