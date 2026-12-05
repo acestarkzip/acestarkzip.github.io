@@ -7,23 +7,28 @@
   <meta name="theme-color" content="#080b09">
   <title>커뮤니티 | SSS ROBOTICS</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/css/style.css?v=20261205-membership">
+  <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
   <link rel="stylesheet" href="/community/community.css?v=20261205-v1">
-  <script src="/community/community.js?v=20261205-auth-v4" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261205-auth-v4" defer></script>
+  <script src="/community/community.js?v=20261205-nav-v6" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261205-nav-v6" defer></script>
 </head>
 <body class="member-community-page">
   <div class="site-noise" aria-hidden="true"></div>
-  <header class="community-header">
-    <a class="community-brand" href="/">
-      <img src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="42" height="42">
-      <span><strong>S급 로봇 연구소</strong><small>SSS ROBOTICS / COMMUNITY</small></span>
-    </a>
-    <nav class="community-nav" aria-label="Main navigation">
-      <a href="/" id="homeLink">홈</a>
-      <a href="/account/" id="accountLink" data-auth-mode="login">로그인</a>
-      <a href="/community/?lang=en" id="languageLink" lang="en">EN</a>
-    </nav>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" id="homeLink" href="/"><img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="90" height="90"><span class="brand-copy"><span class="brand-name">S급 로봇 연구소</span><span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span></span></a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+        <a id="accountLink" class="member-auth-nav-link" data-member-auth-link="true" data-auth-mode="login" href="/account/">로그인</a>
+        <a data-community-link="true" href="/community/">커뮤니티</a>
+        <a data-member-section="about" href="/#about">소개</a>
+        <a data-member-section="domains" href="/#domains">연구분야</a>
+        <a data-member-section="projects" href="/#projects">프로젝트</a>
+        <a data-member-section="archive" href="/#blog">아카이브</a>
+        <a data-member-section="contact" href="/#contact">문의</a>
+        <a id="languageLink" class="language-switch" href="/community/?lang=en" lang="en">ENGLISH</a>
+      </nav>
+    </div>
   </header>
 
   <main class="community-main">
