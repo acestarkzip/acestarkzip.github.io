@@ -330,6 +330,19 @@ async function communityPosts(request, env, auth, url) {
   return json({ error: "not_found" }, 404);
 }
 
+async function memberActivity(request, env, auth) {
+  if(request.method!=="GET")return json({error:"method_not_allowed"},405);
+  const session=await sessionFor(auth,request);
+  if(!session?.user)return json({error:"authentication_required"},401);
+  const id=session.user.id;
+  const [posts,comments,notifications]=await env.DB.batch([
+    env.DB.prepare("SELECT id,title,topic,status,created_at FROM community_posts WHERE author_id=? ORDER BY created_at DESC LIMIT 100").bind(id),
+    env.DB.prepare("SELECT c.id,c.post_id,c.body,c.created_at,p.title FROM community_comments c JOIN community_posts p ON p.id=c.post_id WHERE c.author_id=? AND p.status='published' ORDER BY c.created_at DESC LIMIT 100").bind(id),
+    env.DB.prepare("SELECT c.id,c.post_id,c.created_at,p.title,u.name AS author_name FROM community_comments c JOIN community_posts p ON p.id=c.post_id JOIN user u ON u.id=c.author_id WHERE p.author_id=? AND c.author_id<>? AND p.status='published' ORDER BY c.created_at DESC LIMIT 50").bind(id,id)
+  ]);
+  return json({posts:posts.results||[],comments:comments.results||[],notifications:notifications.results||[]});
+}
+
 async function bookmarks(request, env, auth) {
   if (request.method !== "GET") {
     if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
@@ -388,6 +401,7 @@ export default {
           googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         });
       }
+      if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
       if (url.pathname === "/api/members/me") return memberMe(request, auth);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
       if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
