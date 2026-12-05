@@ -380,6 +380,34 @@ async function management(request, env, auth, url) {
     const rows = await env.DB.prepare("SELECT id,title,status,created_at FROM community_posts ORDER BY created_at DESC LIMIT 100").all();
     return json({posts:rows.results || []});
   }
+  if (url.pathname === "/api/members/manage/reports" && request.method === "POST") {
+    const raw = await request.text();
+    if (raw.length > 4096) return json({error:"request_too_large"},413);
+    let body; try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
+    const reason=cleanText(body?.reason,500);
+    if (!reason || typeof body?.postId !== "string") return json({error:"invalid_report"},400);
+    const post=await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(body.postId).first();
+    if (!post) return json({error:"not_found"},404);
+    const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM community_reports WHERE reporter_id=? AND created_at>=datetime('now','-1 hour')").bind(actor.id).first();
+    if (count.n>=5) return json({error:"report_rate_limited"},429);
+    await env.DB.prepare("INSERT INTO community_reports(id,reporter_id,post_id,reason) VALUES(?,?,?,?) ON CONFLICT(reporter_id,post_id) DO NOTHING").bind(crypto.randomUUID(),actor.id,post.id,reason).run();
+    return json({success:true});
+  }
+  if (url.pathname === "/api/members/admin/reports" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows=await env.DB.prepare("SELECT r.id,r.post_id,r.reason,r.status,r.created_at,p.title FROM community_reports r JOIN community_posts p ON p.id=r.post_id ORDER BY r.created_at DESC LIMIT 100").all();
+    return json({reports:rows.results || []});
+  }
+  const report=url.pathname.match(/^\/api\/members\/admin\/reports\/([0-9a-f-]{36})$/i);
+  if (report && request.method === "PATCH") {
+    if (!admin) return json({error:"forbidden"},403);
+    const raw=await request.text();
+    if (raw.length>1024) return json({error:"request_too_large"},413);
+    let body; try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
+    if (!["resolved","dismissed"].includes(body?.status)) return json({error:"invalid_status"},400);
+    const result=await env.DB.prepare("UPDATE community_reports SET status=? WHERE id=? AND status='pending'").bind(body.status,report[1]).run();
+    return result.meta.changes ? json({success:true}) : json({error:"not_found_or_closed"},404);
+  }
   const match = url.pathname.match(/^\/api\/members\/manage\/(posts|comments)\/([0-9a-f-]{36})$/i);
   if (!match) return json({error:"not_found"},404);
   const isPost = match[1] === "posts";
