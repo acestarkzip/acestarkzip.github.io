@@ -5,3 +5,16 @@
 .sss-contact-status { text-align: center; width: 100%; box-sizing: border-box; }
 
 .sss-contact-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 12px}.sss-contact-modes[hidden],.sss-contact-mode-fields[hidden]{display:none!important}.sss-contact-mode-fields{border:0;padding:0;margin:0 0 16px;min-width:0}.sss-contact-modes button{min-width:0;min-height:46px;padding:10px 8px;border:1px solid #414c3c;border-radius:8px;background:#0b100d;color:#c9d0c6;font:inherit;font-size:13px;font-weight:600;cursor:pointer;word-break:keep-all;line-height:1.4}.sss-contact-modes button[aria-pressed=true]{background:#a5e52c;color:#111a08;border-color:#a5e52c}.sss-contact-modes button:disabled{opacity:.65;cursor:wait}.sss-contact-mode-fields[data-feedback-fields] .sss-contact-note{margin-top:16px;margin-bottom:4px}.sss-contact-mode-fields[data-feedback-fields] select{min-height:46px}
+
+.sss-contact-form.is-complete>[hidden]{display:none!important}
+.sss-contact-form.is-complete{display:grid;align-content:center;min-height:clamp(340px,35vw,460px)}
+.sss-contact-result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(20px,4vw,40px) 4px;outline:none!important;animation:sss-contact-result-in .38s ease both}
+.sss-contact-result-icon{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;color:#b2ef47;background:radial-gradient(circle,#253e16,#142317);border:1px solid #597f32;box-shadow:0 0 32px #a5e52c16;margin-bottom:5px}
+.sss-contact-result-icon svg{width:36px;height:36px}
+.sss-contact-result-kicker{font:11px/1.5 monospace;letter-spacing:.16em;color:#a5e52c;margin:0}
+.sss-contact-result h3{font-size:clamp(21px,3vw,29px);line-height:1.35;margin:0;word-break:keep-all}
+.sss-contact-result-description{color:#bac6b7;line-height:1.75;font-size:14px;max-width:340px;margin:0;word-break:keep-all}
+.sss-contact-result-again{display:inline-flex;align-items:center;justify-content:center;width:min(100%,290px);min-height:46px;margin-top:12px;background:#a5e52c;color:#111a08;border:1px solid #a5e52c;border-radius:8px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .18s}
+.sss-contact-result-again:hover{background:#b9f065}
+@keyframes sss-contact-result-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.sss-contact-result{animation:none}.sss-contact-result-again{transition:none}}
