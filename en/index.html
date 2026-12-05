@@ -46,6 +46,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
+<link rel="stylesheet" href="/css/home-contact.css?v=20261205-1">
 </head>
 <body class="en-page">
 <div class="site-noise" aria-hidden="true"></div>
@@ -213,7 +214,22 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </a>
 </div>
 </section>
-<section class="en-contact shell" id="contact"><div class="section-kicker"><span>04</span> CONTACT &amp; CHANNELS</div><h2>BUILD WITH <span class="green">PURPOSE.</span></h2><p>Follow SSS Robotics for technical videos, source code, and robotics engineering updates.</p><div class="en-contact-links"><a href="https://www.youtube.com/@sssrobotics">YOUTUBE ↗</a><a href="https://github.com/acestarkzip">GITHUB ↗</a><a href="https://www.sssrobotics.com/">KOREAN WEBSITE ↗</a></div></section>
+<section class="sss-contact shell" id="contact" aria-labelledby="sss-contact-title">
+<div class="section-kicker"><span>04</span> CONTACT / INQUIRIES</div>
+<h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
+<p class="sss-contact-intro">Where technology meets ideas. Let's explore new possibilities together.</p>
+<div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>Research & technical collaboration</h3><p>Research and projects in robotics simulation, Physical AI and OpenUSD.</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>Business & partnerships</h3><p>Proposals for education, technical content, products and solutions.</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>General inquiries</h3><p>Website, technical content and other questions.</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
+<form class="sss-contact-form" data-sss-contact-form method="post">
+<h3>Send an inquiry</h3><p class="sss-contact-note">No account required. * Required fields</p>
+<label for="contact-category">Inquiry type *</label><select id="contact-category" name="category" required><option value="">Select an inquiry type</option><option value="Research & technical collaboration">Research & technical collaboration</option><option value="Business & partnerships">Business & partnerships</option><option value="Education & content">Education & content</option><option value="Website support & bug reports">Website support & bug reports</option><option value="General inquiries">General inquiries</option></select>
+<div class="sss-contact-fields"><div><label for="contact-name">Name *</label><input id="contact-name" name="name" type="text" maxlength="100" required autocomplete="name"></div><div><label for="contact-company">Organization (optional)</label><input id="contact-company" name="company" type="text" maxlength="100"  autocomplete="organization"></div></div>
+<label for="contact-email">Email *</label><input id="contact-email" name="email" type="email" maxlength="254" required autocomplete="email"><label for="contact-subject">Subject *</label><input id="contact-subject" name="subject" type="text" maxlength="180" required >
+<label for="contact-message">Message *</label><textarea id="contact-message" name="message" required maxlength="2000" placeholder="Tell us how we can help." aria-describedby="contact-count"></textarea><div class="sss-contact-counter" id="contact-count" data-count>0 / 2,000</div>
+<div class="sss-contact-trap" aria-hidden="true"><label for="contact-botcheck">Leave empty</label><input id="contact-botcheck" name="botcheck" tabindex="-1" autocomplete="off"></div>
+<p class="sss-contact-note">Name, email, inquiry type, subject and message (including optional organization) are collected to process and respond to inquiries and retained for 90 days. You may decline consent, but submission will be unavailable. <a href="/en/privacy/">Privacy Policy</a></p>
+<label class="sss-contact-consent"><input type="checkbox" name="consent" required><span>I consent to the collection and use of personal information. (Required)</span></label>
+<label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>I have read and consent to international processing of inquiry data by Cloudflare. (Required) <a href="/en/privacy/">Details</a></span></label>
+<button type="submit" class="sss-contact-submit">SEND MESSAGE <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>JavaScript is required to submit an inquiry.</noscript></form></div></section>
 </main>
 <footer class="site-footer shell"><div class="footer-bottom"><span>© 2026 SSS Robotics</span><nav class="footer-legal-links" aria-label="Legal information"><a href="/en/terms/">Terms of Use</a><a href="/en/privacy/">Privacy Policy</a></nav></div></footer>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
@@ -328,4 +344,5 @@ addScript("/js/sss-assistant.js?v=20261205-feedback-mode-v7");
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
+<script src="/js/home-contact.js?v=20261205-1" defer></script>
 </body></html>
