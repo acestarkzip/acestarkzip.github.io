@@ -812,3 +812,15 @@
  const sync=()=>{const a=document.querySelector('.primary-nav a[href="/#blog"],.primary-nav a[href="/en/#library"]');if(!a)return;a.classList.add("active");a.setAttribute("aria-current","page");if(!a.querySelector(".nav-dot")){const dot=document.createElement("span");dot.className="nav-dot";dot.setAttribute("aria-hidden","true");a.append(dot);}};
  sync();document.addEventListener("DOMContentLoaded",sync,{once:true});window.addEventListener("pageshow",sync);
 })();
+
+/* Current community navigation indicator, shared by both languages. */
+(()=>{
+ if(!document.body.classList.contains("member-community-page"))return;
+ const style=document.createElement("style");style.textContent=`
+ body.member-community-page .site-header .primary-nav > a[data-community-link].active{color:var(--green-bright,#a4e44c)!important}
+ body.member-community-page .primary-nav a[data-community-link].active .nav-dot{display:inline-block!important;flex:0 0 5px;width:5px;height:5px;margin:0 0 0 6px;border-radius:50%;background:var(--green,#76b900);box-shadow:0 0 9px var(--green,#76b900);vertical-align:middle}
+ `;document.head.append(style);
+ const sync=()=>{const a=document.querySelector(".primary-nav a[data-community-link]");if(!a)return;a.classList.add("active");a.setAttribute("aria-current","page");if(!a.querySelector(".nav-dot")){const dot=document.createElement("span");dot.className="nav-dot";dot.setAttribute("aria-hidden","true");a.append(dot);}};
+ sync();document.addEventListener("DOMContentLoaded",sync,{once:true});window.addEventListener("pageshow",sync);
+ const nav=document.querySelector(".primary-nav");if(nav)new MutationObserver(sync).observe(nav,{childList:true,subtree:true});
+})();
