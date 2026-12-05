@@ -153,6 +153,17 @@
     other.href=original;other.textContent=tr("ENGLISH","한국어");
     group.append(...(isEnglish?[other,current]:[current,other]));languageSwitch.after(group);
     const style=document.createElement("style");style.textContent=".sss-language-pair{display:none}@media(max-width:680px){.site-header .primary-nav .language-switch{display:none!important}.sss-language-pair{display:flex;justify-content:center;align-items:center;gap:12px;border-top:1px solid #304337;padding-top:10px}.site-header .primary-nav .sss-language-pair a{display:inline-flex!important;min-height:36px;padding:5px 10px!important;border:0!important;background:none!important}.sss-language-pair a::before,.sss-language-pair a::after{content:none!important}.sss-language-pair a[aria-current=page]{color:#78dc9a!important}}";document.head.append(style);
+    const mobileStyle=document.createElement("style");
+    mobileStyle.textContent=`
+    @media(max-width:680px){
+      .site-header .primary-nav .sss-language-pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;align-self:center;justify-self:center;width:min(240px,100%);margin:10px auto;padding:3px;border:1px solid #354438;border-radius:999px;background:#141c16;isolation:isolate;box-sizing:border-box}
+      .site-header .primary-nav .sss-language-pair::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:999px;background:#293e1d;box-shadow:inset 0 0 0 1px #607b40;transform:translateX(${isEnglish?"100%":"0"});transition:transform 230ms cubic-bezier(.22,.8,.24,1);z-index:-1;pointer-events:none}
+      .site-header .primary-nav .sss-language-pair[data-slide=ko]::before{transform:translateX(0)}
+      .site-header .primary-nav .sss-language-pair[data-slide=en]::before{transform:translateX(100%)}
+      .site-header .primary-nav .sss-language-pair a{justify-content:center;align-items:center;min-height:44px;font-size:14px;font-weight:600;letter-spacing:0;color:#a8b7aa!important;transition:color 230ms}
+      .site-header .primary-nav .sss-language-pair a[aria-current=page]{color:#d0efa0!important}
+      @media(prefers-reduced-motion:reduce){.site-header .primary-nav .sss-language-pair::before,.site-header .primary-nav .sss-language-pair a{transition:none}}
+    }`;document.head.append(mobileStyle);
     current.addEventListener("click",e=>e.preventDefault());
     const scrollKey="sss-language-scroll-v1";
     const saveLanguageScroll=()=>{
@@ -177,7 +188,10 @@
     other.addEventListener("click",e=>{
       if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
       saveLanguageScroll();
-      if(!matchMedia("(min-width:681px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+      if(mobile.matches&&nav?.classList.contains("is-open")){
+        try{const target=new URL(other.href,location.href);if(target.origin===location.origin)sessionStorage.setItem("sss-language-menu-v1",JSON.stringify({path:target.pathname,search:target.search,time:Date.now()}));}catch(_){}
+      }
+      if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
       e.preventDefault();if(languageNavigating)return;languageNavigating=true;
       group.dataset.slide=isEnglish?"ko":"en";
       current.removeAttribute("aria-current");other.setAttribute("aria-current","page");
@@ -214,6 +228,7 @@
     });
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){close();toggle.focus();}},true);
     nav.addEventListener("click",e=>{
+      if(e.target.closest(".sss-language-pair"))return;
       if(!e.target.closest("a[href]")||!marked())return;
       const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);setOpen(false);
     },true);
@@ -239,6 +254,13 @@
     document.addEventListener("touchend",resetGesture,{passive:true});
     document.addEventListener("touchcancel",resetGesture,{passive:true});
     window.addEventListener("resize",()=>{if(!visible()&&marked())close();});
+    try{
+      const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null");
+      if(saved&&saved.path===location.pathname&&saved.search===location.search){
+        sessionStorage.removeItem("sss-language-menu-v1");
+        if(visible()&&Date.now()-saved.time<30000&&!marked())history.pushState({...history.state,[marker]:true},"",location.href);
+      }
+    }catch(_){}
     if(marked())setOpen(visible());
   }
 
