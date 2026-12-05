@@ -258,7 +258,10 @@ async function communityPosts(request, env, auth, url) {
       ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic=? ORDER BY p.created_at DESC LIMIT 30").bind(topic)
       : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
     const result = await statement.all();
-    return json({ posts: result.results || [] });
+    const viewer = await sessionFor(auth, request);
+    const owned = viewer?.user ? await env.DB.prepare("SELECT id FROM community_posts WHERE author_id=?").bind(viewer.user.id).all() : {results:[]};
+    const ids = new Set(owned.results.map(x=>x.id));
+    return json({ posts: (result.results || []).map(p=>({...p,owned:ids.has(p.id)})) });
   }
 
   if (request.method === "POST" && url.pathname === "/api/community/posts") {
@@ -291,7 +294,10 @@ async function communityPosts(request, env, auth, url) {
     const post = await env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=? AND p.status='published'").bind(detail[1]).first();
     if (!post) return json({ error: "post_not_found" }, 404);
     const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC LIMIT 100").bind(detail[1]).all();
-    return json({ post: post, comments: comments.results || [] });
+    const viewer = await sessionFor(auth, request);
+    const owned = viewer?.user ? await env.DB.prepare("SELECT id FROM community_comments WHERE post_id=? AND author_id=?").bind(detail[1],viewer.user.id).all() : {results:[]};
+    const ids = new Set(owned.results.map(x=>x.id));
+    return json({ post: post, comments: (comments.results || []).map(c=>({...c,owned:ids.has(c.id)})) });
   }
 
   const comment = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/comments$/i);
