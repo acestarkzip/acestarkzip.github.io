@@ -588,7 +588,7 @@ async function purgeInquiries(env){
 async function supportInquiry(request,env,auth,url){
   const admin=url.pathname==="/api/members/admin-inquiries";
   if(!admin){
-    if(request.method==="GET")return json({available:true,retentionDays:90});
+    if(request.method==="GET")return json({available:true,retentionDays:90,structuredFeedback:true});
     if(request.method!=="POST")return json({error:"method_not_allowed"},405);
     if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
     if(!request.headers.get("content-type")?.includes("application/json"))return json({error:"invalid_content_type"},415);
@@ -597,6 +597,16 @@ async function supportInquiry(request,env,auth,url){
     while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>24000){await reader.cancel();return json({error:"request_too_large"},413);}raw+=decoder.decode(value,{stream:true});}
     raw+=decoder.decode();let data;try{data=JSON.parse(raw);}catch{return json({error:"invalid_body"},400);}
     if(!data||typeof data!=="object"||data.botcheck)return json({error:"invalid_body"},400);
+    if(data.mode==="feedback"){
+      const choices={"useful":"Useful content","more-tutorials":"More tutorials requested","navigation":"Navigation improvement","mobile":"Mobile layout improvement","bug":"Website issue","performance":"Performance improvement"};
+      if(!Object.hasOwn(choices,data.feedback)||Object.keys(data).some(k=>!["mode","feedback","botcheck"].includes(k)))return json({error:"invalid_feedback"},400);
+      await purgeInquiries(env);
+      const hour=Math.floor(Date.now()/3600000);
+      const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind("feedback-global:"+hour,(hour+1)*3600000).first();
+      if(Number(rate.hits)>200)return json({error:"rate_limited"},429);
+      await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),"","","Feedback",choices[data.feedback],"structured-feedback-v1").run();
+      return json({success:true},201);
+    }
     const name=cleanText(data.name,100)||"",email=cleanText(data.email,254)||"",category=cleanText(data.category,80)||"",message=typeof data.message==="string"?data.message.trim():"";
     if(!category||!message||message.length>4000||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"invalid_fields"},400);
     if(data.consent!==true||data.overseasConsent!==true)return json({error:"consent_required"},400);
