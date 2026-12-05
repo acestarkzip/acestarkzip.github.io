@@ -266,7 +266,7 @@
         select.onchange=()=>{adminDays=Number(select.value);loadAdmin();};
         const refresh=document.createElement("button");refresh.type="button";refresh.textContent=isEnglish?"Refresh":"새로고침";refresh.onclick=()=>loadAdmin();
         const link=document.createElement("a");link.href="https://sssrobotics-admin.acestark-zip.workers.dev/";link.target="_blank";link.rel="noopener noreferrer";link.textContent=isEnglish?"Full desktop analytics ↗":"데스크톱 상세 통계 ↗";
-        controls.append(select,refresh,link);root.append(controls);
+        controls.classList.add("analytics-toolbar");link.className="analytics-desktop-link";controls.append(select,refresh);root.append(controls,link);
       }
       const stats=document.createElement("div");stats.className="workspace-stats";
       for(const [ko,en,v] of [["전체 가입","Registered",d.total],["일반 유저","Users",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
@@ -301,17 +301,24 @@
       else{
         const rows=d.analytics.trend||[],max=Math.max(1,...rows.map(x=>Number(x.n)||0));
         const chart=document.createElement("div");chart.className="admin-chart";
-        for(const x of rows){const col=document.createElement("div"),bar=document.createElement("div"),label=document.createElement("small");col.className="admin-chart-col";bar.className="admin-chart-bar";bar.style.height=Math.max(2,100*Number(x.n)/max)+"%";col.title=x.day+" · "+x.n;col.setAttribute("aria-label",col.title);label.textContent=x.day.slice(5);col.append(bar,label);chart.append(col);}root.append(chart);
+        for(const [i,x] of rows.entries()){const col=document.createElement("div"),bar=document.createElement("div"),label=document.createElement("small");col.className="admin-chart-col";bar.className="admin-chart-bar";bar.style.height=Math.max(2,100*Number(x.n)/max)+"%";col.title=x.day+" · "+x.n;col.setAttribute("aria-label",col.title);label.textContent=(i===rows.length-1||((rows.length-1-i)%7===0))?x.day.slice(5):"";col.append(bar,label);chart.append(col);}root.append(chart);requestAnimationFrame(()=>{chart.scrollLeft=chart.scrollWidth;});
         if(adminTab==="analytics"&&d.analytics.summary){
           const a=d.analytics;
           const tableFor=(ko,en,rows,columns)=>{
             const h=document.createElement("h3");h.textContent=isEnglish?en:ko;root.append(h);
-            const wrap=document.createElement("div");wrap.style.overflowX="auto";
+            const wrap=document.createElement("div");wrap.className="analytics-table-wrap";
             const table=document.createElement("table");table.className="admin-traffic-table";
             const head=table.createTHead().insertRow();
             for(const [k,e] of columns){const th=document.createElement("th");th.textContent=isEnglish?e:k;head.append(th);}
             const body=table.createTBody();
-            for(const row of rows||[]){const tr=body.insertRow();for(const [,,get] of columns){const v=get(row);tr.insertCell().textContent=typeof v==="number"?v.toLocaleString():String(v??"—");}}
+            const sorted=[...(rows||[])].sort((a,b)=>Number(b.pageViews??b.visitors??0)-Number(a.pageViews??a.visitors??0)||Number(b.visitors??0)-Number(a.visitors??0));
+            for(const row of sorted){const tr=body.insertRow();for(const [i,[,,get]] of columns.entries()){const v=get(row),cell=tr.insertCell();if(i===0&&row.path===v&&typeof v==="string"&&v.startsWith("/")&&!v.startsWith("//")){
+              const url=new URL(v,location.origin);if(url.origin!==location.origin){cell.textContent=v;continue;}
+              const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.className="analytics-page-link";
+              const fallback=v==="/"?(isEnglish?"Korean home":"한국어 홈"):v==="/en/"?(isEnglish?"English home":"영어 홈"):v.replace(/\\/$/,"").split("/").pop().replace(/-/g," ");
+              link.textContent=fallback;link.title=v;cell.append(link);
+              fetch(url.href,{credentials:"omit"}).then(res=>res.ok?res.text():null).then(html=>{if(!html)return;const doc=new DOMParser().parseFromString(html,"text/html");const title=doc.querySelector('meta[property="og:title"]')?.content||doc.querySelector("main h1")?.textContent||doc.title;if(title?.trim())link.textContent=title.trim();}).catch(()=>{});
+            }else cell.textContent=typeof v==="number"?v.toLocaleString():String(v??"—");}}
             if(!rows?.length){const cell=body.insertRow().insertCell();cell.colSpan=columns.length;cell.textContent=isEnglish?"No data":"수집된 데이터 없음";}
             wrap.append(table);root.append(wrap);
           };
