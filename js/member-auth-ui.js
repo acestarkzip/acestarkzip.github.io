@@ -144,6 +144,17 @@
     desktop.addEventListener("change", layout);
   }
 
+  if(languageSwitch){
+    const mobile=matchMedia("(max-width: 680px)");
+    const original=languageSwitch.getAttribute("href");
+    const group=document.createElement("span");group.className="sss-language-pair";
+    const current=document.createElement("a"),other=document.createElement("a");
+    current.href=location.pathname+location.search+location.hash;current.textContent=tr("한국어","ENGLISH");current.setAttribute("aria-current","page");
+    other.href=original;other.textContent=tr("ENGLISH","한국어");
+    group.append(...(isEnglish?[other,current]:[current,other]));languageSwitch.after(group);
+    const style=document.createElement("style");style.textContent=".sss-language-pair{display:none}@media(max-width:680px){.site-header .primary-nav .language-switch{display:none!important}.sss-language-pair{display:flex;justify-content:center;align-items:center;gap:12px;border-top:1px solid #304337;padding-top:10px}.site-header .primary-nav .sss-language-pair a{display:inline-flex!important;min-height:36px;padding:5px 10px!important;border:0!important;background:none!important}.sss-language-pair a::before,.sss-language-pair a::after{content:none!important}.sss-language-pair a[aria-current=page]{color:#78dc9a!important}}";document.head.append(style);
+    current.addEventListener("click",e=>e.preventDefault());
+  }
   // Own mobile menu toggling synchronously during the trusted click.
   if(nav && document.querySelector(".menu-toggle")){
     const toggle=document.querySelector(".menu-toggle");
