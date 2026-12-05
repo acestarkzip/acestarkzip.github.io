@@ -1,0 +1,15 @@
+{
+  "name": "sssrobotics-members-auth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "dev": "wrangler dev --config wrangler.toml"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.29"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}
