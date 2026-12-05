@@ -213,6 +213,115 @@ async function adminRoleChange(request,env,auth){
   if(!results[0].meta.changes)return json({error:"role_conflict_or_protected"},409);
   return json({ok:true});
 }
+function kstDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const v = Object.fromEntries(parts.map(x => [x.type, x.value]));
+  return v.year + "-" + v.month + "-" + v.day;
+}
+function shiftDate(s, n) {
+  const p = s.split("-").map(Number);
+  return new Date(Date.UTC(p[0], p[1]-1, p[2]+n)).toISOString().slice(0,10);
+}
+async function getStats(db, days) {
+  const today = kstDate();
+  const yesterday = shiftDate(today, -1);
+  const start = shiftDate(today, -(days - 1));
+  const rollingCutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+
+  const categoryExpr = "CASE " +
+    "WHEN LOWER(page_path) LIKE '%dli-%' THEN 'NVIDIA DLI' " +
+    "WHEN LOWER(page_path) LIKE '%openusd%' THEN 'OpenUSD' " +
+    "WHEN LOWER(page_path) LIKE '%isaac-sim%' THEN 'Isaac Sim' " +
+    "WHEN LOWER(page_path) LIKE '%ros2%' OR LOWER(page_path) LIKE '%ros-2%' THEN 'ROS 2' " +
+    "WHEN LOWER(page_path) LIKE '%physical-ai%' THEN 'Physical AI' " +
+    "WHEN LOWER(page_path) LIKE '%deep-learning%' THEN 'Deep Learning' " +
+    "WHEN LOWER(page_path) LIKE '%machine-learning%' THEN 'Machine Learning' " +
+    "WHEN LOWER(page_path) LIKE '%python%' THEN 'Python' " +
+    "WHEN LOWER(page_path) LIKE '%linux%' THEN 'Linux' " +
+    "WHEN LOWER(page_path) LIKE '%llm%' THEN 'LLM / AI' " +
+    "WHEN LOWER(page_path) LIKE '%cpp%' OR LOWER(page_path) LIKE '%c-plus-plus%' THEN 'C++' " +
+    "WHEN LOWER(page_path) LIKE '%project%' THEN 'Projects' " +
+    "WHEN LOWER(page_path) LIKE '%nvidia%' THEN 'NVIDIA' " +
+    "ELSE 'Other' END";
+
+  const rangeFilter = "date(visited_at,'+9 hours') >= ? AND date(visited_at,'+9 hours') <= ?";
+  const archiveFilter = "(page_path LIKE '/archive/%' OR page_path LIKE '/en/archive/%') AND page_path NOT IN ('/archive/','/en/archive/')";
+  const q = [
+    db.prepare("SELECT COUNT(*) n FROM visitors WHERE last_seen >= ?").bind(rollingCutoff),
+    db.prepare("SELECT COUNT(*) n FROM daily_visitors WHERE visit_date=?").bind(today),
+    db.prepare("SELECT COUNT(*) n FROM daily_visitors WHERE visit_date=?").bind(yesterday),
+    db.prepare("SELECT COUNT(*) n FROM page_views WHERE visited_at >= ?").bind(rollingCutoff),
+    db.prepare("SELECT COUNT(*) n FROM page_views WHERE date(visited_at,'+9 hours')=?").bind(today),
+    db.prepare("SELECT visit_date d,COUNT(*) n FROM daily_visitors WHERE visit_date>=? AND visit_date<=? GROUP BY visit_date").bind(start,today),
+    db.prepare("SELECT date(visited_at,'+9 hours') d,COUNT(*) n FROM page_views WHERE " + rangeFilter + " GROUP BY date(visited_at,'+9 hours')").bind(start,today),
+    db.prepare("SELECT page_path p,COUNT(*) n FROM page_views WHERE " + rangeFilter + " GROUP BY page_path ORDER BY n DESC LIMIT 12").bind(start,today),
+    db.prepare("SELECT CASE WHEN page_path='/en' OR page_path LIKE '/en/%' THEN 'English' ELSE 'Korean' END lang,COUNT(*) n FROM page_views WHERE " + rangeFilter + " GROUP BY lang").bind(start,today),
+    db.prepare("SELECT country,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE country IS NOT NULL AND country<>'XX' AND " + rangeFilter + " GROUP BY country ORDER BY visitors DESC,pageViews DESC LIMIT 15").bind(start,today),
+    db.prepare("SELECT country,region,city,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE city IS NOT NULL AND city<>'' AND " + rangeFilter + " GROUP BY country,region,city ORDER BY visitors DESC,pageViews DESC LIMIT 15").bind(start,today),
+    db.prepare("SELECT device_type device,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE device_type IS NOT NULL AND " + rangeFilter + " GROUP BY device_type ORDER BY visitors DESC").bind(start,today),
+    db.prepare("SELECT browser,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE browser IS NOT NULL AND " + rangeFilter + " GROUP BY browser ORDER BY visitors DESC").bind(start,today),
+    db.prepare("SELECT operating_system os,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE operating_system IS NOT NULL AND " + rangeFilter + " GROUP BY operating_system ORDER BY visitors DESC").bind(start,today),
+    db.prepare("SELECT CASE WHEN utm_source IS NOT NULL AND utm_source<>'' THEN utm_source || CASE WHEN utm_medium IS NOT NULL AND utm_medium<>'' THEN ' / ' || utm_medium ELSE '' END WHEN referrer_host IS NOT NULL AND referrer_host<>'' THEN referrer_host ELSE 'No external referrer / Unattributed' END source,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE " + rangeFilter + " GROUP BY source ORDER BY visitors DESC,pageViews DESC LIMIT 15").bind(start,today),
+    db.prepare("SELECT utm_source source,utm_medium medium,utm_campaign campaign,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE utm_campaign IS NOT NULL AND utm_campaign<>'' AND " + rangeFilter + " GROUP BY utm_source,utm_medium,utm_campaign ORDER BY pageViews DESC LIMIT 15").bind(start,today),
+    db.prepare("SELECT " + categoryExpr + " category,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE " + archiveFilter + " AND " + rangeFilter + " GROUP BY category ORDER BY pageViews DESC,visitors DESC").bind(start,today),
+    db.prepare("SELECT page_path path," + categoryExpr + " category,COUNT(DISTINCT visitor_id) visitors,COUNT(*) pageViews FROM page_views WHERE " + archiveFilter + " AND " + rangeFilter + " GROUP BY page_path ORDER BY pageViews DESC LIMIT 15").bind(start,today),
+    db.prepare("SELECT COUNT(*) total, SUM(CASE WHEN device_type IS NOT NULL AND device_type<>'' AND device_type<>'unknown' THEN 1 ELSE 0 END) device, SUM(CASE WHEN country IS NOT NULL AND country<>'' AND country<>'XX' THEN 1 ELSE 0 END) geo, SUM(CASE WHEN (referrer_host IS NOT NULL AND referrer_host<>'') OR (utm_source IS NOT NULL AND utm_source<>'') THEN 1 ELSE 0 END) attributed FROM page_views WHERE " + rangeFilter).bind(start,today)
+  ];
+
+  const r = await db.batch(q);
+  const n = index => Number(r[index].results[0] && r[index].results[0].n || 0);
+  const vd = new Map((r[5].results || []).map(x => [x.d, Number(x.n)]));
+  const pv = new Map((r[6].results || []).map(x => [x.d, Number(x.n)]));
+  const daily = [];
+  for (let i = 0; i < days; i++) {
+    const date = shiftDate(start, i);
+    daily.push({ date, visitors: vd.get(date) || 0, pageViews: pv.get(date) || 0 });
+  }
+  const deviceRows = (r[11].results || []).map(x => ({
+    device: String(x.device || "unknown"),
+    visitors: Number(x.visitors || 0),
+    pageViews: Number(x.pageViews || 0)
+  }));
+  const periodPageViews = Number(r[18].results[0] && r[18].results[0].total || 0);
+  const classifiedDevicePageViews = Number(r[18].results[0] && r[18].results[0].device || 0);
+  const mobilePageViews = deviceRows.filter(row => row.device === "mobile").reduce((sum, row) => sum + row.pageViews, 0);
+  const geoPageViews = Number(r[18].results[0] && r[18].results[0].geo || 0);
+  const attributedPageViews = Number(r[18].results[0] && r[18].results[0].attributed || 0);
+
+  return {
+    date: today, timeZone: "Asia/Seoul", generatedAt: new Date().toISOString(),
+    rangeDays: days, retentionDays: 365,
+    summary: {
+      totalVisitors: n(0), todayVisitors: n(1), yesterdayVisitors: n(2),
+      totalPageViews: n(3), todayPageViews: n(4)
+    },
+    daily,
+    topPages: (r[7].results || []).map(x => ({ path: String(x.p || "/"), pageViews: Number(x.n) })),
+    languageBreakdown: (r[8].results || []).map(x => ({ language: String(x.lang), pageViews: Number(x.n) })),
+    countries: (r[9].results || []).map(x => ({ country: String(x.country || "XX"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    cities: (r[10].results || []).map(x => ({ country: String(x.country || "XX"), region: String(x.region || ""), city: String(x.city || ""), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    devices: deviceRows,
+    deviceSummary: {
+      periodPageViews,
+      classifiedDevicePageViews,
+      mobilePageViews,
+      mobileSharePercent: classifiedDevicePageViews ? Math.round(mobilePageViews / classifiedDevicePageViews * 100) : 0,
+      deviceCoveragePercent: periodPageViews ? Math.round(classifiedDevicePageViews / periodPageViews * 100) : 0,
+      geoPageViews,
+      geoCoveragePercent: periodPageViews ? Math.round(geoPageViews / periodPageViews * 100) : 0,
+      attributedPageViews,
+      attributionCoveragePercent: periodPageViews ? Math.round(attributedPageViews / periodPageViews * 100) : 0
+    },
+    browsers: (r[12].results || []).map(x => ({ browser: String(x.browser || "unknown"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    operatingSystems: (r[13].results || []).map(x => ({ os: String(x.os || "unknown"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    trafficSources: (r[14].results || []).map(x => ({ source: String(x.source || "Direct / Unknown"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    campaigns: (r[15].results || []).map(x => ({ source: String(x.source || ""), medium: String(x.medium || ""), campaign: String(x.campaign || ""), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    categoryBreakdown: (r[16].results || []).map(x => ({ category: String(x.category || "Other"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) })),
+    topArticles: (r[17].results || []).map(x => ({ path: String(x.path || ""), category: String(x.category || "Other"), visitors: Number(x.visitors || 0), pageViews: Number(x.pageViews || 0) }))
+  };
+}
 async function adminOverview(request,env,auth){
   if(request.method!=="GET")return json({error:"method_not_allowed"},405);
   const session=await sessionFor(auth,request);
@@ -225,11 +334,9 @@ async function adminOverview(request,env,auth){
   const members=await env.DB.prepare("SELECT id,name,email,emailVerified,role,createdAt FROM user WHERE instr(lower(name),lower(?))>0 OR instr(lower(email),lower(?))>0 ORDER BY createdAt DESC,id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
   let analytics=null;
   if(env.ANALYTICS_DB)try{
-    const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
-    const cutoff=new Date(Date.now()-365*86400000).toISOString();
-    const db=env.ANALYTICS_DB;
-    const [total,daily,trend]=await db.batch([db.prepare("SELECT COUNT(*) n FROM visitors WHERE last_seen>=?").bind(cutoff),db.prepare("SELECT COUNT(*) n FROM daily_visitors WHERE visit_date=?").bind(today),db.prepare("SELECT visit_date day,COUNT(*) n FROM daily_visitors WHERE visit_date>=date(?,'-29 days') GROUP BY visit_date ORDER BY visit_date").bind(today)]);
-    analytics={total:total.results[0].n,today:daily.results[0].n,trend:trend.results};
+    const days=[7,30,90].includes(Number(url.searchParams.get("days")))?Number(url.searchParams.get("days")):30;
+    const detail=await getStats(env.ANALYTICS_DB,days);
+    analytics={...detail,total:detail.summary.totalVisitors,today:detail.summary.todayVisitors,trend:detail.daily.map(x=>({day:x.date,n:x.visitors}))};
   }catch(e){console.error("Admin analytics unavailable");}
   return json({total:counts.total,admins:Number(counts.admins||0),memberCount:Number(counts.member_count||0),userCount:counts.total-Number(counts.admins||0)-Number(counts.member_count||0),members:members.results.slice(0,50),hasMore:members.results.length>50,analytics});
 }
