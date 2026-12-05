@@ -535,7 +535,21 @@
  #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop{grid-auto-columns:85%!important;gap:12px!important}
  .sss-native-loop a.post-item,.sss-native-loop a.en-article-card{display:flex!important;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:20px!important;border:1px solid #394831;background:#101710}
  }
- @media(min-width:681px){.sss-native-loop a.post-item,.sss-native-loop a.en-article-card{min-height:340px}}
+ @media(min-width:681px){
+ /* The global html scroll-padding already clears the sticky header. */
+ #blog.blog-section,#library.en-library-preview{scroll-margin-top:0!important;padding-top:clamp(30px,3.4vw,40px)!important}
+ #blog.blog-section > .section-heading{padding-top:0!important}
+ #blog.blog-section .blog-toolbar{margin-top:24px}
+ .sss-unified-footer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:8px;align-items:center;justify-items:center;margin:20px 0 24px}
+ .sss-unified-footer > .sss-card-hint{grid-column:2;grid-row:1}
+ .sss-unified-footer > .sss-card-controls{grid-column:2;grid-row:2}
+ .sss-unified-footer > .sss-unified-dots{grid-column:2;grid-row:3}
+ .sss-unified-footer > .archive-cta{grid-column:3;grid-row:1 / 4;justify-self:end;align-self:center;margin:0!important;min-width:0;max-width:100%;white-space:nowrap}
+ #blog > .archive-cta-wrap:has(> .sss-unified-old),#library > .archive-cta-wrap:has(> .sss-unified-old){display:none!important}
+ .sss-native-loop a.post-item,.sss-native-loop a.en-article-card{min-height:340px}
+ @media(max-width:900px){.sss-unified-footer > .archive-cta{gap:6px;padding:8px!important}.sss-unified-footer > .archive-cta .archive-cta-label{font-size:10px!important;white-space:normal}}
+ }
+ 
  `;document.head.append(style);
  document.querySelectorAll("#domains .sss-card-track,#projects .sss-card-track,.sss-desktop-archive-track").forEach(grid=>{
  const section=grid.closest("section");if(!section)return;
