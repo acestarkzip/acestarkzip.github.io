@@ -64,7 +64,7 @@
     const entries=accountPage?
       [["#memberDashboard","대시보드","Dashboard"],["#memberPosts","내 게시글","My posts"],["#memberComments","내 댓글","My comments"],["#memberNotifications","알림","Notifications"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]:
       [["#notice","공지","Notice"],["#feedTitle","전체","All"],["#popular","인기","Popular"],["#qa","Q&A","Q&A"],["#composer","글쓰기","Write"]];
-    if(accountPage) entries.push([home,"홈페이지","Home"]);
+
     entries.forEach(([href,ko,en])=>{const a=document.createElement("a");a.href=href;a.textContent=tr(ko,en);nav.insertBefore(a,languageSwitch);});
     const toggle=document.querySelector(".menu-toggle");
     const setOpen=open=>{nav.classList.toggle("is-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));};
@@ -775,13 +775,13 @@
  const publicLinks=[["about","소개","ABOUT"],["domains","연구분야","DOMAINS"],["projects","프로젝트","PROJECTS"],[en?"library":"blog","아카이브","ARCHIVE"],["contact","문의","CONTACT"]].map(([id,ko,eng])=>{const a=document.createElement("a");a.href=home+"#"+id;a.textContent=en?eng:ko;a.className="sss-account-public";return a;});
  const anchor=workspace[0]||nav.querySelector("[data-community-link]");publicLinks.forEach(a=>nav.insertBefore(a,anchor||null));
  const homeLink=Array.from(nav.querySelectorAll("a")).find(a=>a.getAttribute("href")===home&&!a.classList.contains("sss-account-public"));
- if(homeLink)workspace.push(homeLink);
+ if(homeLink)homeLink.remove();
  workspace.forEach(a=>a.classList.add("sss-account-workspace"));
  const style=document.createElement("style");style.textContent=`
  .member-account-page:not(.workspace-signed-in) .sss-account-workspace{display:none!important}
  .member-account-page.workspace-signed-in .sss-account-public{display:none!important}
  @media(min-width:681px){
- .member-account-page .header-brand{flex-shrink:0}
+ .member-account-page .primary-nav > a.sss-account-current{color:var(--green-bright,#a4e44c)!important;display:inline-flex;align-items:center;gap:6px}\n .member-account-page .primary-nav > a.sss-account-current::after{content:""!important;display:inline-block!important;position:static!important;flex:0 0 5px;width:5px;height:5px;border-radius:50%;background:#a4e44c;box-shadow:0 0 8px #a4e44c;transform:none!important}\n .member-account-page .header-brand{flex-shrink:0}
  .member-account-page .header-brand .brand-name{white-space:nowrap}
  .member-account-page .header-brand .brand-tagline{white-space:nowrap;font-size:9px}
  .member-account-page .primary-nav.sss-unified-nav{gap:3px!important;min-width:0}
@@ -791,7 +791,7 @@
  @media(max-width:1100px){.member-account-page .header-brand .brand-tagline{display:none}.member-account-page.workspace-signed-in .primary-nav.sss-unified-nav{flex-wrap:wrap;justify-content:flex-end}}
  }
  `;document.head.append(style);
- const sync=()=>{const signed=document.body.classList.contains("workspace-signed-in"),account=nav.querySelector("[data-member-auth-link]");if(account)account.textContent=signed?(en?"MY ACCOUNT":"내 계정"):(en?"LOGIN":"로그인");workspace.forEach(a=>a.classList.toggle("sss-workspace-current",signed&&a.hash&&(a.hash===location.hash||(!location.hash&&a.hash==="#memberDashboard"))));};
+ const sync=()=>{const signed=document.body.classList.contains("workspace-signed-in"),account=nav.querySelector("[data-member-auth-link]");if(account){const label=signed?(en?"MY ACCOUNT":"내 계정"):(en?"LOGIN":"로그인");if(account.textContent!==label)account.textContent=label;account.classList.toggle("sss-account-current",signed);if(signed)account.setAttribute("aria-current","page");else account.removeAttribute("aria-current");}workspace.forEach(a=>a.classList.toggle("sss-workspace-current",signed&&a.hash&&(a.hash===location.hash||(!location.hash&&a.hash==="#memberDashboard"))));};
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});window.addEventListener("hashchange",sync);sync();
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
