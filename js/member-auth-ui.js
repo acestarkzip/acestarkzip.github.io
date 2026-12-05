@@ -262,6 +262,7 @@
       }
     }catch(_){}
     if(marked())setOpen(visible());
+    if(document.documentElement.classList.contains("sss-language-menu-restore")){requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sss-language-menu-restore")));}
   }
 
   const session=api("/api/members/me").then(data=>{

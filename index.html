@@ -179,6 +179,10 @@
 
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
 
+<script>
+try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null");if(saved&&saved.path===location.pathname&&saved.search===location.search&&Date.now()-saved.time<30000&&matchMedia("(max-width:680px)").matches)document.documentElement.classList.add("sss-language-menu-restore");}catch(e){}
+</script>
+<style>@media(max-width:680px){html.sss-language-menu-restore .site-header .primary-nav{display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span{transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span:first-child{transform:translateY(3px) rotate(45deg)}html.sss-language-menu-restore .site-header .menu-toggle span:last-child{transform:translateY(-3px) rotate(-45deg)}}</style>
 </head>
 <body>
 
@@ -944,7 +948,7 @@ addScript("/js/sss-assistant.js?v=20261205-privacy-consent-v4");
 
 </script> 
 <script src="/js/visitor-counter.js?v=20261205-footer-legal-v4" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261205-mobile-language-v6" defer></script>
+<script src="/js/member-auth-ui.js?v=20261205-language-restore-v7" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
