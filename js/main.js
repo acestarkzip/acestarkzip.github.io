@@ -56,7 +56,8 @@
       nav.classList.toggle("is-open", !expanded);
     });
     nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", (event) => {
+        if (event.defaultPrevented || link.closest(".sss-language-pair") || link.classList.contains("language-switch")) return;
         nav.classList.remove("is-open");
         menuButton.setAttribute("aria-expanded", "false");
         menuButton.setAttribute("aria-label", menuLabels.open);

@@ -164,7 +164,7 @@
       .site-header .primary-nav .sss-language-pair a[aria-current=page]{color:#d0efa0!important}
       @media(prefers-reduced-motion:reduce){.site-header .primary-nav .sss-language-pair::before,.site-header .primary-nav .sss-language-pair a{transition:none}}
     }`;document.head.append(mobileStyle);
-    current.addEventListener("click",e=>e.preventDefault());
+    current.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});
     const scrollKey="sss-language-scroll-v1";
     const saveLanguageScroll=()=>{
       try{const target=new URL(other.href,location.href);if(target.origin!==location.origin)return;
@@ -189,6 +189,7 @@
     let languageNavigating=false;
     other.addEventListener("click",e=>{
       if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      if(mobile.matches)e.stopImmediatePropagation();
       saveLanguageScroll();
       if(mobile.matches&&nav?.classList.contains("is-open")){
         try{const target=new URL(other.href,location.href);if(target.origin===location.origin)sessionStorage.setItem("sss-language-menu-v1",JSON.stringify({path:target.pathname,search:target.search,time:Date.now()}));}catch(_){}
@@ -198,7 +199,7 @@
       group.dataset.slide=isEnglish?"ko":"en";
       current.removeAttribute("aria-current");other.setAttribute("aria-current","page");
       setTimeout(()=>location.assign(other.href),230);
-    });
+    },true);
     window.addEventListener("pageshow",()=>{languageNavigating=false;delete group.dataset.slide;other.removeAttribute("aria-current");current.setAttribute("aria-current","page");});
   }
   // Own mobile menu toggling synchronously during the trusted click.
@@ -263,7 +264,7 @@
         if(visible()&&Date.now()-saved.time<30000&&!marked())history.pushState({...history.state,[marker]:true},"",location.href);
       }
     }catch(_){}
-    if(marked())setOpen(visible());
+    if(marked()||document.documentElement.classList.contains("sss-language-menu-restore"))setOpen(visible());
     if(document.documentElement.classList.contains("sss-language-menu-restore")){requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sss-language-menu-restore")));}
   }
 
