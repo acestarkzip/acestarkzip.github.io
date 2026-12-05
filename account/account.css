@@ -138,3 +138,33 @@
 #adminOverview .analytics-desktop-link{display:flex;justify-content:center;align-items:center;min-height:46px;padding:10px 14px;margin:0 0 18px;border:1px solid #78dc9a;border-radius:9px;color:#a5efba;background:#17291f;text-decoration:none;font-weight:600}
 #adminOverview .analytics-desktop-link:hover{background:#233b2b}
 @media(max-width:480px){#adminOverview .admin-traffic-table th:not(:first-child),#adminOverview .admin-traffic-table td:not(:first-child){width:64px;padding-inline:6px}#adminOverview .admin-traffic-table th,#adminOverview .admin-traffic-table td{font-size:12px}}
+
+/* Signed-out account: match shared authentication modal, without changing workspace. */
+.member-account-page:not(.workspace-signed-in) .account-main{width:min(calc(100% - 28px),420px);padding-top:clamp(28px,6vw,64px)}
+.member-account-page:not(.workspace-signed-in) .account-card{box-sizing:border-box;padding:24px;background:#151917;border:1px solid #354139;border-radius:22px}
+.member-account-page:not(.workspace-signed-in) .account-card[data-mode="signup"]{background:radial-gradient(ellipse at 15% 0%,#25391b 0%,#151917 54%);border-color:#4d6634}
+.auth-brand-mark{width:54px;height:54px;object-fit:contain;background:#202920;border-radius:16px;padding:5px;box-sizing:border-box}
+.member-account-page:not(.workspace-signed-in) .account-card-top{margin-bottom:18px}
+#authPanel .account-mode-switch{position:relative;isolation:isolate;gap:4px;padding:4px;background:#0f1310;border:1px solid #343f36;border-radius:12px;margin-bottom:22px}
+#authPanel .account-mode-switch::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 12px)/2);border-radius:8px;background:#29372a;box-shadow:inset 0 0 0 1px #4b6541;pointer-events:none;transition:transform 300ms cubic-bezier(.22,.8,.24,1),background-color 300ms}
+.account-card[data-mode="signup"] #authPanel .account-mode-switch::before{transform:translateX(calc(100% + 4px));background:#344b20}
+#authPanel .account-mode-switch button{position:relative;z-index:1;min-height:40px;padding:8px;background:transparent;box-shadow:none;border-radius:8px;font-weight:600;color:#9ba69c;transition:color 220ms}
+#authPanel .account-mode-switch button.active{background:transparent;box-shadow:none;color:#d6edc3}
+#authKicker{margin:0 0 9px;color:#a4c981;font-size:10px;letter-spacing:.14em;font-weight:700}
+.auth-page-hero #formTitle{margin:0 0 9px;font-size:clamp(22px,5vw,27px);line-height:1.3;letter-spacing:-.045em;word-break:keep-all;color:#f5f5f5}
+#authDescription{margin:0;color:#b1bdb2;font-size:13px;line-height:1.65;word-break:keep-all}
+#authBenefits{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+#authBenefits span{font-size:11px;color:#c6e5ad;border:1px solid #42573a;background:#1d2b1b;border-radius:7px;padding:5px 8px}
+#authPanel .google-button{margin-top:22px;min-height:49px;border:1px solid #f4f4f4;background:#f4f4f4;color:#202124;border-radius:11px}
+#authPanel .google-button:hover{background:#dedede}
+.auth-email-toggle{display:flex;width:100%;min-height:49px;align-items:center;justify-content:center;gap:10px;margin-top:9px;border:1px solid #465448;border-radius:11px;background:transparent;color:#e8e8e8;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.auth-email-toggle:disabled{opacity:.55;cursor:not-allowed}
+.auth-email-toggle:enabled:hover{background:#29332a}
+#emailNote,#authConfigNote{text-align:center;color:#a9b4aa;font-size:12px;line-height:1.65;margin:10px 0 0}
+.auth-switch-row{text-align:center;margin:18px 0 0;color:#b8b8b8;font-size:12px;line-height:1.65}
+#switchMode{border:0;background:none;color:#f2f2f2;text-decoration:underline;text-underline-offset:3px;font:inherit;padding:4px;cursor:pointer}
+#authPanel #continueNotice{margin:22px -24px -24px;padding:16px 12px 18px;border-top:1px solid #303b32;color:#a9a9a9;text-align:center;font-size:11.5px;line-height:1.8;word-break:keep-all}
+#authPanel #continueNotice a::before,#authPanel #continueNotice a::after{content:none!important;display:none!important}
+.member-account-page:not(.workspace-signed-in) .account-back{justify-content:center}
+.member-account-page:not(.workspace-signed-in) .account-message:not(:empty){margin-top:36px}
+@media(prefers-reduced-motion:reduce){#authPanel .account-mode-switch::before,#authPanel .account-mode-switch button{transition:none}}
