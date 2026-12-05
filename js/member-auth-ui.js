@@ -61,7 +61,7 @@
     const accountPage=document.body.matches(".member-account-page");
     nav.querySelectorAll("[data-member-section]").forEach(a=>a.remove());
     const entries=accountPage?
-      [["#memberDashboard","대시보드","Dashboard"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]:
+      [["#memberDashboard","대시보드","Dashboard"],["#memberPosts","내 게시글","My posts"],["#memberComments","내 댓글","My comments"],["#memberNotifications","알림","Notifications"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]:
       [["#feedTitle","전체 게시글","All posts"],["#popular","인기 토론","Popular discussions"],["#qa","기술 Q&A","Technical Q&A"],["#showcase","프로젝트 공유","Showcase"],["#composer","글쓰기","Write"]];
     entries.push([home,"홈페이지","Home"]);
     entries.forEach(([href,ko,en])=>{const a=document.createElement("a");a.href=href;a.textContent=tr(ko,en);nav.insertBefore(a,languageSwitch);});
