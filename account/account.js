@@ -205,6 +205,7 @@
       groups.forEach(([key,,list])=>{
         const root=$(list);root.replaceChildren();
         const rows=data[key]||[];
+        const count=$("count-"+key);if(count)count.textContent=String(rows.length)+(rows.length===100?"+":"");
         if(!rows.length){root.textContent=isEnglish?"No activity yet.":"아직 활동 내역이 없습니다.";return;}
         rows.forEach(item=>{
           const row=document.createElement("p");
@@ -215,6 +216,7 @@
     }catch(e){if(currentUser?.id===owner)groups.forEach(([, ,list])=>$(list).textContent=isEnglish?"Activity unavailable.":"활동 내역을 불러올 수 없습니다.");}
   }
   async function loadWorkspace(){
+    ["posts","comments","bookmarks"].forEach(k=>$("count-"+k).textContent="—");
     loadActivity();
     $("workspaceTitle").textContent=isEnglish?"Activity dashboard":"활동 대시보드";
     $("workspaceDescription").textContent=isEnglish?"Manage your saved technical content.":"저장한 기술 콘텐츠를 관리합니다.";
@@ -227,6 +229,7 @@
       const data=await request("/api/community/bookmarks",{method:"GET"});
       if(!currentUser)return;
       const items=data.bookmarks||[];
+      $("count-bookmarks").textContent=String(items.length)+(items.length===100?"+":"");
       status.textContent=items.length+(isEnglish?" saved items":"개 저장 항목");
       items.forEach(item=>{
         const row=document.createElement("div"),link=document.createElement("a");
@@ -246,6 +249,8 @@
   }
   function showMember(user) {
     currentUser = user;
+    document.body.classList.add("workspace-signed-in");
+    document.querySelectorAll("[data-wko]").forEach(el=>el.textContent=isEnglish?el.dataset.wen:el.dataset.wko);
     loadWorkspace();
     $("authPanel").hidden = true;
     $("memberPanel").hidden = false;
@@ -273,6 +278,7 @@
     $("authPanel").hidden = false;
     $("memberPanel").hidden = true;
     currentUser = null;
+    document.body.classList.remove("workspace-signed-in");
     return false;
   }
 
@@ -397,6 +403,7 @@
       $("authPanel").hidden = false;
       $("memberPanel").hidden = true;
       currentUser = null;
+    document.body.classList.remove("workspace-signed-in");
       setMode("login");
       message(t.logoutSuccess);
       const navAccount = document.querySelector("[data-member-auth-link]");
