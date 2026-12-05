@@ -182,7 +182,7 @@ async function setupDatabase(request, env, auth) {
   }
 }
 
-async function memberMe(request, auth) {
+async function memberMe(request, auth, env) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   const data = await sessionFor(auth, request);
   if (!data || !data.user) return json({ authenticated: false, role: "GUEST" });
@@ -195,7 +195,7 @@ async function memberMe(request, auth) {
 
   return json({
     authenticated: true,
-    role: "MEMBER",
+    role: (await env.DB.prepare("SELECT role FROM user WHERE id=?").bind(data.user.id).first())?.role === "admin" ? "ADMIN" : "MEMBER",
     user: {
       id: data.user.id,
       name: data.user.name,
@@ -356,6 +356,58 @@ async function bookmarks(request, env, auth) {
   return json({ error: "method_not_allowed" }, 405);
 }
 
+
+async function management(request, env, auth, url) {
+  const session = await sessionFor(auth, request);
+  if (!session?.user) return json({error:"authentication_required"},401);
+  const actor = await env.DB.prepare("SELECT id,role FROM user WHERE id=?").bind(session.user.id).first();
+  if (!actor) return json({error:"authentication_required"},401);
+  const admin = actor.role === "admin";
+  if (request.method !== "GET" && !requireSameOrigin(request)) return json({error:"origin_not_allowed"},403);
+  if (url.pathname === "/api/members/admin/users" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows = await env.DB.prepare("SELECT id,name,email,role,createdAt FROM user ORDER BY createdAt DESC LIMIT 100").all();
+    return json({users:rows.results || []});
+  }
+  if (url.pathname === "/api/members/admin/posts" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows = await env.DB.prepare("SELECT id,title,status,created_at FROM community_posts ORDER BY created_at DESC LIMIT 100").all();
+    return json({posts:rows.results || []});
+  }
+  const match = url.pathname.match(/^\/api\/members\/manage\/(posts|comments)\/([0-9a-f-]{36})$/i);
+  if (!match) return json({error:"not_found"},404);
+  const isPost = match[1] === "posts";
+  const table = isPost ? "community_posts" : "community_comments";
+  const row = await env.DB.prepare("SELECT author_id FROM "+table+" WHERE id=?").bind(match[2]).first();
+  if (!row) return json({error:"not_found"},404);
+  if (row.author_id !== actor.id && !admin) return json({error:"forbidden"},403);
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM "+table+" WHERE id=?").bind(match[2]).run();
+    return json({success:true});
+  }
+  if (request.method !== "PATCH") return json({error:"method_not_allowed"},405);
+  const raw = await request.text();
+  if (raw.length > 16384) return json({error:"request_too_large"},413);
+  let body;
+  try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({error:"invalid_request_body"},400);
+  if (admin && isPost && ["published","hidden"].includes(body.status)) {
+    await env.DB.prepare("UPDATE community_posts SET status=? WHERE id=?").bind(body.status,match[2]).run();
+    return json({success:true});
+  }
+  if (row.author_id !== actor.id) return json({error:"forbidden"},403);
+  const content=cleanText(body.body,isPost?12000:3000);
+  if (!content) return json({error:"invalid_content"},400);
+  if (isPost) {
+    const title=cleanText(body.title,120);
+    if (!title) return json({error:"invalid_title"},400);
+    await env.DB.prepare("UPDATE community_posts SET title=?,body=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND author_id=?").bind(title,content,match[2],actor.id).run();
+  } else {
+    await env.DB.prepare("UPDATE community_comments SET body=? WHERE id=? AND author_id=?").bind(content,match[2],actor.id).run();
+  }
+  return json({success:true});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -378,7 +430,8 @@ export default {
           googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         });
       }
-      if (url.pathname === "/api/members/me") return memberMe(request, auth);
+      if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
+      if (url.pathname.startsWith("/api/members/admin/") || url.pathname.startsWith("/api/members/manage/")) return await management(request, env, auth, url);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
       if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
         return communityPosts(request, env, auth, url);
