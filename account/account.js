@@ -408,6 +408,7 @@
     document.querySelector(".member-welcome").hidden=key!=="signoutButton";
     $("profileForm").hidden=key!=="profileForm";
     $("signoutButton").hidden=key!=="signoutButton";
+    $("withdrawSection").hidden=key!=="signoutButton"||["admin","administrator"].includes(String(currentUser.role||"").toLowerCase());
     if(detail)$("workspaceDetailTitle").textContent=labels[key][isEnglish?1:0];
     window.scrollTo(0,0);
   }
@@ -576,6 +577,23 @@
     }
   });
 
+  $("withdrawTitle").textContent=isEnglish?"Delete account":"회원 탈퇴";
+  $("withdrawDescription").textContent=isEnglish?"Your account, posts, comments and bookmarks will be deleted permanently. Comments on your deleted posts will also be removed.":"계정, 작성한 게시글과 댓글, 북마크가 영구 삭제됩니다. 삭제되는 게시글에 달린 댓글도 함께 삭제됩니다.";
+  $("withdrawButton").textContent=isEnglish?"Delete my account":"탈퇴하기";
+  $("withdrawButton").addEventListener("click",async()=>{
+    if(!currentUser||["admin","administrator"].includes(String(currentUser.role||"").toLowerCase()))return;
+    const word=isEnglish?"DELETE":"탈퇴";
+    const answer=prompt(isEnglish?"This action cannot be undone. Type DELETE to confirm.":"탈퇴하면 복구할 수 없습니다. 계속하려면 '탈퇴'를 입력해 주세요.");
+    if(answer!==word)return;
+    const button=$("withdrawButton");button.disabled=true;
+    try{
+      const data=await request("/api/auth/delete-user",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({})});
+      if(data.success!==true)throw new Error(isEnglish?"Account deletion could not be confirmed.":"계정 삭제를 확인하지 못했습니다.");
+      currentUser=null;clearInterval(registrationTimer);registrationUnread=0;
+      const next=new URL(isEnglish?"/account/?lang=en":"/account/",location.origin);next.searchParams.set("withdrawn","1");location.replace(next.href);
+    }catch(error){message(isEnglish?"Could not delete your account. Please sign in again if your session is older than 10 minutes, then retry.":"탈퇴하지 못했습니다. 로그인한 지 10분이 지났다면 다시 로그인한 후 시도해 주세요.",true);button.disabled=false;}
+  });
+
   $("signoutButton").addEventListener("click", async () => {
     try {
       await request("/api/auth/sign-out", { method: "POST" });
@@ -640,5 +658,6 @@
 
   }
 
-  initialize().finally(()=>{if(new URLSearchParams(location.search).get("session")==="ended"&&!currentUser){message(isEnglish?"Your session has ended. Please sign in again.":"로그인 세션이 종료되었습니다. 다시 로그인해 주세요.",true);const url=new URL(location.href);url.searchParams.delete("session");history.replaceState(history.state,"",url);}});
+  initialize().finally(()=>{if(new URLSearchParams(location.search).get("withdrawn")==="1"&&!currentUser){message(isEnglish?"Your account has been deleted.":"회원 탈퇴가 완료되었습니다.");const next=new URL(location.href);next.searchParams.delete("withdrawn");history.replaceState(history.state,"",next);}
+if(new URLSearchParams(location.search).get("session")==="ended"&&!currentUser){message(isEnglish?"Your session has ended. Please sign in again.":"로그인 세션이 종료되었습니다. 다시 로그인해 주세요.",true);const url=new URL(location.href);url.searchParams.delete("session");history.replaceState(history.state,"",url);}});
 })();
