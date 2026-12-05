@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
   <link rel="stylesheet" href="/account/account.css?v=20261205-registration-alert-v11">
-  <script src="/account/account.js?v=20261205-registration-alert-v11" defer></script>
+  <script src="/account/account.js?v=20261205-withdraw-v11" defer></script>
   <script src="/js/member-auth-ui.js?v=20261205-brand-menu-close-v12" defer></script>
 <style>
 .account-bottom-actions{display:none!important;align-items:center;justify-content:space-between;gap:12px;text-align:left}
@@ -17,6 +17,7 @@
 #outsideSignout{display:none;width:auto;margin:0;padding:9px 16px;color:#c8d7c9;white-space:nowrap}
 .workspace-signed-in #outsideSignout{display:inline-flex;align-items:center;justify-content:center}
 #outsideSignout:hover{border-color:#698b45;color:#d0efa0}
+.withdraw-section{margin-top:24px;padding-top:20px;border-top:1px solid #49332f}.withdraw-section h3{font-size:16px;color:#efa7a0;margin:0 0 8px}.withdraw-section p{font-size:12px;color:#aeb8af;line-height:1.7;margin:0 0 12px;word-break:keep-all}#withdrawButton{width:100%;min-height:44px;border:1px solid #83504b;border-radius:10px;background:#2a1b1a;color:#f0aba5;font:inherit;font-weight:600;cursor:pointer}#withdrawButton:disabled{opacity:.5;cursor:wait}.withdraw-section[hidden]{display:none!important}
 </style>
 </head>
 <body class="member-account-page">
@@ -124,7 +125,7 @@
           </fieldset>
           <button class="account-submit" type="submit" id="saveProfile">프로필 저장</button>
         </form>
-        <button type="button" id="signoutButton" class="signout-button">로그아웃</button></div>
+        <button type="button" id="signoutButton" class="signout-button">로그아웃</button><section id="withdrawSection" class="withdraw-section" hidden><h3 id="withdrawTitle">회원 탈퇴</h3><p id="withdrawDescription">계정과 작성한 게시글, 댓글, 북마크가 삭제되며 복구할 수 없습니다.</p><button type="button" id="withdrawButton">탈퇴하기</button></section></div>
       </section>
 
       <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>
