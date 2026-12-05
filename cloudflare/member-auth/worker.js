@@ -1,5 +1,6 @@
 import { waitUntil } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { getMigrations } from "better-auth/db/migration";
 
@@ -115,6 +116,12 @@ function createAuth(env) {
       }
     })] : [],
     user: {
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async (user) => {
+          if (await storedRole(env,user.id)==="ADMIN") throw new APIError("FORBIDDEN",{message:"Administrator accounts cannot be deleted through self-service."});
+        }
+      },
       additionalFields: {
         bio: { type: "string", required: false, defaultValue: "", input: true },
         interests: { type: "string", required: false, defaultValue: "[]", input: true },
@@ -154,7 +161,7 @@ function createAuth(env) {
         }
       }
     },
-    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24, cookieCache: { enabled: false } }
+    session: { freshAge: 600, expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24, cookieCache: { enabled: false } }
   });
 }
 
