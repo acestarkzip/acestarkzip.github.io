@@ -63,8 +63,8 @@
     nav.querySelectorAll("[data-member-section]").forEach(a=>a.remove());
     const entries=accountPage?
       [["#memberDashboard","대시보드","Dashboard"],["#memberPosts","내 게시글","My posts"],["#memberComments","내 댓글","My comments"],["#memberNotifications","알림","Notifications"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]:
-      [["#feedTitle","전체 게시글","All posts"],["#popular","인기 토론","Popular discussions"],["#qa","기술 Q&A","Technical Q&A"],["#showcase","프로젝트 공유","Showcase"],["#composer","글쓰기","Write"]];
-    entries.push([home,"홈페이지","Home"]);
+      [["#notice","공지","Notice"],["#feedTitle","전체","All"],["#popular","인기","Popular"],["#qa","Q&A","Q&A"],["#composer","글쓰기","Write"]];
+    if(accountPage) entries.push([home,"홈페이지","Home"]);
     entries.forEach(([href,ko,en])=>{const a=document.createElement("a");a.href=href;a.textContent=tr(ko,en);nav.insertBefore(a,languageSwitch);});
     const toggle=document.querySelector(".menu-toggle");
     const setOpen=open=>{nav.classList.toggle("is-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));};
