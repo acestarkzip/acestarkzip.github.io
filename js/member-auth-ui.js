@@ -144,45 +144,41 @@
     desktop.addEventListener("change", layout);
   }
 
-  // Treat an open mobile navigation as a transient browser-history entry.
+  // Own mobile menu toggling synchronously during the trusted click.
   if(nav && document.querySelector(".menu-toggle")){
     const toggle=document.querySelector(".menu-toggle");
-    const mobile=matchMedia("(max-width: 680px)");
-    const marker="sssMobileMenu";
-    let returning=false;
+    const marker="sssMobileMenuV2";
     const marked=()=>history.state?.[marker]===true;
-    const close=()=>{
-      nav.classList.remove("is-open");
-      toggle.setAttribute("aria-expanded","false");
-      toggle.setAttribute("aria-label",tr("메뉴 열기","Open menu"));
+    const visible=()=>getComputedStyle(toggle).display!=="none";
+    const setOpen=open=>{
+      nav.classList.toggle("is-open",open);
+      toggle.setAttribute("aria-expanded",String(open));
+      toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));
     };
-    const sync=()=>{
-      if(returning)return;
-      const open=mobile.matches&&nav.classList.contains("is-open");
-      if(open&&!marked()){
-        history.pushState({...history.state,[marker]:true},"",location.href);
-      }else if(!open&&marked()){
-        returning=true;history.back();
-      }
-    };
+    let pending=false;
+    function close(){
+      setOpen(false);
+      if(marked()&&!pending){pending=true;history.back();}
+    }
+    toggle.addEventListener("click",e=>{
+      if(!visible())return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(pending)return;
+      if(nav.classList.contains("is-open")){close();return;}
+      if(!marked())history.pushState({...history.state,[marker]:true},"",location.href);
+      setOpen(true);
+    },true);
     window.addEventListener("popstate",()=>{
-      returning=false;
-      if(marked()&&mobile.matches){
-        nav.classList.add("is-open");
-        toggle.setAttribute("aria-expanded","true");
-        toggle.setAttribute("aria-label",tr("메뉴 닫기","Close menu"));
-      }else close();
+      pending=false;setOpen(marked()&&visible());
     });
-    // Remove the transient marker before following a link, without racing navigation.
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){close();toggle.focus();}},true);
     nav.addEventListener("click",e=>{
       if(!e.target.closest("a[href]")||!marked())return;
-      const state={...history.state};delete state[marker];
-      history.replaceState(state,"",location.href);
-      close();
+      const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);setOpen(false);
     },true);
-    new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:["class"]});
-    mobile.addEventListener("change",()=>{if(!mobile.matches)close();sync();});
-    if(marked()){const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);}
+    new MutationObserver(()=>{if(!nav.classList.contains("is-open")&&marked()&&!pending)close();}).observe(nav,{attributes:true,attributeFilter:["class"]});
+    window.addEventListener("resize",()=>{if(!visible()&&marked())close();});
+    if(marked())setOpen(visible());
   }
 
   const session=api("/api/members/me").then(data=>{
