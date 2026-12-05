@@ -4539,3 +4539,17 @@ html {
   .site-header .primary-nav .language-switch::after { content: none; }
   .site-header .primary-nav a:focus-visible { outline: 2px solid #78dc9a; outline-offset: -2px; }
 }
+
+/* Homepage anchor alignment: use one offset, not scroll padding plus margin. */
+body:has(main > #domains) main > :is(#domains,#projects,#blog,#library,#contact) {
+  scroll-margin-top: 0 !important;
+  padding-top: 24px !important;
+}
+body:has(main > #domains) main > #blog > .section-heading {
+  padding-top: 0 !important;
+}
+@media(max-width:680px){
+  body:has(main > #domains) main > :is(#domains,#projects,#blog,#library,#contact) {
+    padding-top: 16px !important;
+  }
+}
