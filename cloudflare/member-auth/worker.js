@@ -191,7 +191,28 @@ async function setupDatabase(request, env, auth) {
   }
 }
 
-async function memberMe(request, auth) {
+async function storedRole(env,id) {
+  const row=await env.DB.prepare("SELECT role FROM user WHERE id=?").bind(id).first();
+  return ["admin","administrator"].includes(String(row?.role||"").toLowerCase())?"ADMIN":"MEMBER";
+}
+async function adminOverview(request,env,auth){
+  if(request.method!=="GET")return json({error:"method_not_allowed"},405);
+  const session=await sessionFor(auth,request);
+  if(!session?.user)return json({error:"authentication_required"},401);
+  if(await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
+  const counts=await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN lower(role) IN ('admin','administrator') THEN 1 ELSE 0 END) admins FROM user").first();
+  const members=await env.DB.prepare("SELECT id,name,email,emailVerified,role,createdAt FROM user ORDER BY createdAt DESC LIMIT 100").all();
+  let analytics=null;
+  if(env.ANALYTICS_DB)try{
+    const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+    const cutoff=new Date(Date.now()-365*86400000).toISOString();
+    const db=env.ANALYTICS_DB;
+    const [total,daily,trend]=await db.batch([db.prepare("SELECT COUNT(*) n FROM visitors WHERE last_seen>=?").bind(cutoff),db.prepare("SELECT COUNT(*) n FROM daily_visitors WHERE visit_date=?").bind(today),db.prepare("SELECT visit_date day,COUNT(*) n FROM daily_visitors WHERE visit_date>=date(?,'-29 days') GROUP BY visit_date ORDER BY visit_date").bind(today)]);
+    analytics={total:total.results[0].n,today:daily.results[0].n,trend:trend.results};
+  }catch(e){console.error("Admin analytics unavailable");}
+  return json({total:counts.total,admins:Number(counts.admins||0),members:members.results,analytics});
+}
+async function memberMe(request, auth, env) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   const data = await sessionFor(auth, request);
   if (!data || !data.user) return json({ authenticated: false, role: "GUEST" });
@@ -204,8 +225,9 @@ async function memberMe(request, auth) {
 
   return json({
     authenticated: true,
-    role: "MEMBER",
+    role: await storedRole(env,data.user.id),
     user: {
+      role: await storedRole(env,data.user.id),
       id: data.user.id,
       name: data.user.name,
       email: data.user.email,
@@ -402,7 +424,8 @@ export default {
         });
       }
       if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
-      if (url.pathname === "/api/members/me") return memberMe(request, auth);
+      if (url.pathname === "/api/members/admin-overview") return adminOverview(request,env,auth);
+      if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
       if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
         return communityPosts(request, env, auth, url);
