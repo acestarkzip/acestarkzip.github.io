@@ -1,5 +1,6 @@
 import { waitUntil } from "cloudflare:workers";
 import { betterAuth } from "better-auth";
+import { magicLink } from "better-auth/plugins";
 import { getMigrations } from "better-auth/db/migration";
 
 const SITE_URL = "https://www.sssrobotics.com";
@@ -106,6 +107,13 @@ function createAuth(env) {
         requireEmailVerification: true
       }
     } : {},
+    plugins: mailEnabled ? [magicLink({
+      expiresIn: 600,
+      sendMagicLink: async ({ email, url }) => {
+        await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
+          "<p>아래 링크로 로그인하세요. / Use the link below to sign in.</p><p><a href=\"" + escapeHtml(url) + "\">로그인 / Sign in</a></p><p>10분 후 만료됩니다. / Expires in 10 minutes.</p>");
+      }
+    })] : [],
     user: {
       additionalFields: {
         bio: { type: "string", required: false, defaultValue: "", input: true },
@@ -128,7 +136,8 @@ function createAuth(env) {
         "/sign-in/email": { window: 60, max: 8 },
         "/sign-up/email": { window: 3600, max: 5 },
         "/request-password-reset": { window: 3600, max: 3 },
-        "/sign-in/social": { window: 60, max: 10 }
+        "/sign-in/social": { window: 60, max: 10 },
+        "/sign-in/magic-link": { window: 3600, max: 5 }
       }
     },
     session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 }
@@ -374,6 +383,7 @@ export default {
     try {
       if (url.pathname === "/api/members/config" && request.method === "GET") {
         return json({
+          magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
           emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
           googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
         });
