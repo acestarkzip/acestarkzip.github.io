@@ -188,6 +188,26 @@
       const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);setOpen(false);
     },true);
     new MutationObserver(()=>{if(!nav.classList.contains("is-open")&&marked()&&!pending)close();}).observe(nav,{attributes:true,attributeFilter:["class"]});
+    // Dismiss the mobile menu on outside taps and intentional vertical swipes.
+    const isOpen=()=>visible()&&nav.classList.contains("is-open");
+    document.addEventListener("click",e=>{
+      if(isOpen()&&!nav.contains(e.target)&&!toggle.contains(e.target)){
+        e.preventDefault();e.stopImmediatePropagation();close();
+      }
+    },true);
+    let gesture=null;
+    document.addEventListener("touchstart",e=>{
+      gesture=isOpen()&&e.touches.length===1?
+        {x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+    },{passive:true,capture:true});
+    document.addEventListener("touchmove",e=>{
+      if(!gesture||!isOpen()||e.touches.length!==1)return;
+      const t=e.touches[0],dx=Math.abs(t.clientX-gesture.x),dy=Math.abs(t.clientY-gesture.y);
+      if(dy>=24&&dy>dx){gesture=null;close();}
+    },{passive:true,capture:true});
+    const resetGesture=()=>{gesture=null;};
+    document.addEventListener("touchend",resetGesture,{passive:true});
+    document.addEventListener("touchcancel",resetGesture,{passive:true});
     window.addEventListener("resize",()=>{if(!visible()&&marked())close();});
     if(marked())setOpen(visible());
   }
