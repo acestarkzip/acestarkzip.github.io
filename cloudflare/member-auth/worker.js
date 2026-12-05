@@ -363,6 +363,14 @@ async function bookmarks(request, env, auth) {
 }
 
 
+async function auditedMutation(env, actor, statement, action, target) {
+  const results = await env.DB.batch([
+    statement,
+    env.DB.prepare("INSERT INTO admin_audit_log(id,actor_id,action,target_id) SELECT ?,?,?,? WHERE changes()>0").bind(crypto.randomUUID(),actor.id,action,target)
+  ]);
+  return results[0];
+}
+
 async function management(request, env, auth, url) {
   const session = await sessionFor(auth, request);
   if (!session?.user) return json({error:"authentication_required"},401);
@@ -370,6 +378,11 @@ async function management(request, env, auth, url) {
   if (!actor) return json({error:"authentication_required"},401);
   const admin = actor.role === "admin";
   if (request.method !== "GET" && !requireSameOrigin(request)) return json({error:"origin_not_allowed"},403);
+  if (url.pathname === "/api/members/admin/audit" && request.method === "GET") {
+    if (!admin) return json({error:"forbidden"},403);
+    const rows=await env.DB.prepare("SELECT id,actor_id,action,target_id,created_at FROM admin_audit_log ORDER BY created_at DESC,id DESC LIMIT 100").all();
+    return json({logs:rows.results || []});
+  }
   if (url.pathname === "/api/members/admin/users" && request.method === "GET") {
     if (!admin) return json({error:"forbidden"},403);
     const rows = await env.DB.prepare("SELECT id,name,email,role,createdAt FROM user ORDER BY createdAt DESC LIMIT 100").all();
@@ -405,7 +418,7 @@ async function management(request, env, auth, url) {
     if (raw.length>1024) return json({error:"request_too_large"},413);
     let body; try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
     if (!["resolved","dismissed"].includes(body?.status)) return json({error:"invalid_status"},400);
-    const result=await env.DB.prepare("UPDATE community_reports SET status=? WHERE id=? AND status='pending'").bind(body.status,report[1]).run();
+    const result=await auditedMutation(env,actor,env.DB.prepare("UPDATE community_reports SET status=? WHERE id=? AND status='pending' AND EXISTS(SELECT 1 FROM user WHERE id=? AND role='admin')").bind(body.status,report[1],actor.id),"report_"+body.status,report[1]);
     return result.meta.changes ? json({success:true}) : json({error:"not_found_or_closed"},404);
   }
   const match = url.pathname.match(/^\/api\/members\/manage\/(posts|comments)\/([0-9a-f-]{36})$/i);
@@ -416,8 +429,9 @@ async function management(request, env, auth, url) {
   if (!row) return json({error:"not_found"},404);
   if (row.author_id !== actor.id && !admin) return json({error:"forbidden"},403);
   if (request.method === "DELETE") {
-    await env.DB.prepare("DELETE FROM "+table+" WHERE id=?").bind(match[2]).run();
-    return json({success:true});
+    const statement=env.DB.prepare("DELETE FROM "+table+" WHERE id=? AND (author_id=? OR EXISTS(SELECT 1 FROM user WHERE id=? AND role='admin'))").bind(match[2],actor.id,actor.id);
+    const result=admin ? await auditedMutation(env,actor,statement,match[1]+"_delete",match[2]) : await statement.run();
+    return result.meta.changes ? json({success:true}) : json({error:"not_found_or_forbidden"},404);
   }
   if (request.method !== "PATCH") return json({error:"method_not_allowed"},405);
   const raw = await request.text();
@@ -426,8 +440,8 @@ async function management(request, env, auth, url) {
   try { body=JSON.parse(raw); } catch (_) { return json({error:"invalid_json"},400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({error:"invalid_request_body"},400);
   if (admin && isPost && ["published","hidden"].includes(body.status)) {
-    await env.DB.prepare("UPDATE community_posts SET status=? WHERE id=?").bind(body.status,match[2]).run();
-    return json({success:true});
+    const result=await auditedMutation(env,actor,env.DB.prepare("UPDATE community_posts SET status=? WHERE id=? AND status<>? AND EXISTS(SELECT 1 FROM user WHERE id=? AND role='admin')").bind(body.status,match[2],body.status,actor.id),"post_"+body.status,match[2]);
+    return result.meta.changes ? json({success:true}) : json({error:"not_found_or_unchanged"},409);
   }
   if (row.author_id !== actor.id) return json({error:"forbidden"},403);
   const content=cleanText(body.body,isPost?12000:3000);
