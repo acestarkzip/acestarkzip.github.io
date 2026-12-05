@@ -290,7 +290,7 @@
         controls.classList.add("analytics-toolbar");link.className="analytics-desktop-link";controls.append(select,refresh);root.append(link,controls);
       }
       const stats=document.createElement("div");stats.className="workspace-stats";
-      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["일반 유저","Users",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
+      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["연구원","Researchers",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
         if(adminTab==="members"&&ko.includes("방문")||adminTab==="analytics"&&!ko.includes("방문"))continue;
         const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=v==null?"—":Number(v).toLocaleString();l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
       }
@@ -306,10 +306,11 @@
       input.value=q;input.placeholder=isEnglish?"Name or email":"이름 또는 이메일";search.textContent=isEnglish?"Search":"검색";form.className="admin-role-controls";form.append(input,search);form.addEventListener("submit",e=>{e.preventDefault();loadAdmin(input.value,0);});root.append(form);
       for(const u of d.members||[]){
         const p=document.createElement("div");p.className="admin-member-row";
-        const info=document.createElement("p");info.textContent=[u.name,u.email,u.role,u.emailVerified?(isEnglish?"Verified":"인증 완료"):(isEnglish?"Unverified":"미인증"),new Date(u.createdAt).toLocaleString(isEnglish?"en":"ko")].join(" · ");p.append(info);
+        const displayRole=({user:isEnglish?"RESEARCHER":"연구원",member:isEnglish?"MEMBER":"멤버",admin:isEnglish?"ADMIN":"관리자",administrator:isEnglish?"ADMIN":"관리자"})[String(u.role||"").toLowerCase()]||u.role;
+        const info=document.createElement("p");info.textContent=[u.name,u.email,displayRole,u.emailVerified?(isEnglish?"Verified":"인증 완료"):(isEnglish?"Unverified":"미인증"),new Date(u.createdAt).toLocaleString(isEnglish?"en":"ko")].join(" · ");p.append(info);
         const role=String(u.role||"").toLowerCase();
         if(["user","member"].includes(role)){
-          const b=document.createElement("button");b.type="button";b.textContent=role==="user"?(isEnglish?"Promote to member":"멤버로 승급"):(isEnglish?"Change to user":"일반 유저로 변경");
+          const b=document.createElement("button");b.type="button";b.textContent=role==="user"?(isEnglish?"Promote to member":"멤버로 승급"):(isEnglish?"Change to researcher":"연구원으로 변경");
           b.addEventListener("click",async()=>{if(!confirm(u.name+" — "+b.textContent+"?"))return;b.disabled=true;try{await request("/api/members/admin-role",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:u.id,previous:role,role:role==="user"?"member":"user"})});await loadAdmin(q,page);}catch(e){alert(isEnglish?"Change failed. Refresh and retry.":"변경 실패. 새로고침 후 다시 시도하세요.");b.disabled=false;}});p.append(b);
         }root.append(p);
       }
@@ -393,7 +394,7 @@
     const known=["admin","administrator","member","user"].includes(role);
     const admin=["admin","administrator"].includes(role);
     $("adminEntry").hidden=!admin;
-    const label=admin?(isEnglish?"ADMIN":"관리자"):role==="user"?(isEnglish?"USER":"일반 유저"):(isEnglish?"MEMBER":"멤버");
+    const label=admin?(isEnglish?"ADMIN":"관리자"):role==="user"?(isEnglish?"RESEARCHER":"연구원"):(isEnglish?"MEMBER":"멤버");
     $("workspaceName").textContent=user.name||t.welcome;
     $("workspaceRole").hidden=!known;
     $("workspaceRole").textContent=known?label:"";
