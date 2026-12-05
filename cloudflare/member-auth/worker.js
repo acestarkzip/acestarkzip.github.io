@@ -140,7 +140,21 @@ function createAuth(env) {
         "/sign-in/magic-link": { window: 3600, max: 5 }
       }
     },
-    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24 }
+    // New sign-ins replace prior sessions for the same account.
+    // A single atomic DELETE keeps the newest persisted row, including
+    // concurrent sign-ins (rowid breaks equal creation timestamp ties).
+    databaseHooks: {
+      session: {
+        create: {
+          after: async (session) => {
+            await env.DB.prepare(
+              'DELETE FROM "session" WHERE "userId" = ? AND "id" <> (SELECT "id" FROM "session" WHERE "userId" = ? ORDER BY "createdAt" DESC, rowid DESC LIMIT 1)'
+            ).bind(session.userId, session.userId).run();
+          }
+        }
+      }
+    },
+    session: { expiresIn: 60 * 60 * 24 * 14, updateAge: 60 * 60 * 24, cookieCache: { enabled: false } }
   });
 }
 
