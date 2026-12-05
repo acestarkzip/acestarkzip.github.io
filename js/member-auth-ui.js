@@ -516,7 +516,7 @@
         .sss-language-pair[data-slide="en"]{--sss-language-slide:47px!important}
         @media(prefers-reduced-motion:reduce){.site-header .primary-nav.sss-unified-nav .sss-language-pair::before{transition:none}}
         .site-header .primary-nav.sss-unified-nav .sss-language-pair a::before,.site-header .primary-nav.sss-unified-nav .sss-language-pair a::after{content:none!important}
-        #blog .blog-discovery{display:none}
+        body:not(.archive-page) #blog .blog-discovery{display:none}
         .sss-desktop-archive-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:100%;gap:16px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#526b38 transparent;padding-bottom:12px;min-width:0}
         .sss-desktop-archive-track .home-static-fallback{display:contents}
         .sss-desktop-archive-track a.post-item,.sss-desktop-archive-track a.en-article-card{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;min-width:0;min-height:230px;padding:28px!important;margin:0!important;border:1px solid #394831;border-radius:10px;background:#151c13;scroll-snap-align:start;position:relative}
@@ -601,7 +601,7 @@
  @media(prefers-reduced-motion:reduce){.sss-native-loop [data-loop-index]{transition:none!important}}
  .sss-native-loop>*{scroll-snap-stop:always}
  @media(max-width:680px){
- #blog .blog-discovery,#blog .sss-native-loop .post-title,#blog .sss-native-loop .post-tags,#library .sss-native-loop h3,#library .sss-native-loop .post-tags{display:none!important}
+ body:not(.archive-page) #blog .blog-discovery,#blog .sss-native-loop .post-title,#blog .sss-native-loop .post-tags,#library .sss-native-loop h3,#library .sss-native-loop .post-tags{display:none!important}
  #blog .sss-native-loop .post-main{min-height:0}
  #blog .sss-native-loop .post-item,#library .sss-native-loop .en-article-card{min-height:0!important}
  }
@@ -777,7 +777,7 @@
  #blog.blog-section .post-counter br,#library.en-library-preview .post-counter br{display:none}
  #blog.blog-section .post-counter br::after,#library.en-library-preview .post-counter br::after{content:" "}
  #blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{margin-top:16px!important;padding:10px 0!important}
- #blog.blog-section .blog-discovery{display:none!important}
+ body:not(.archive-page) #blog.blog-section .blog-discovery{display:none!important}
  #blog.blog-section .section-heading{margin-bottom:0!important}
  }
  `;document.head.append(style);
