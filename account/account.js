@@ -195,7 +195,27 @@
     });
   }
 
+  async function loadActivity(){
+    const groups=[["posts","myPostsTitle","myPostsList","내 게시글","My posts"],["comments","myCommentsTitle","myCommentsList","내 댓글","My comments"],["notifications","notificationsTitle","notificationsList","내 게시글의 댓글","Replies to my posts"]];
+    groups.forEach(([,title,list,ko,en])=>{$(title).textContent=isEnglish?en:ko;$(list).textContent=isEnglish?"Loading…":"불러오는 중…";});
+    const owner=currentUser?.id;
+    try{
+      const data=await request("/api/members/activity",{method:"GET"});
+      if(!owner||currentUser?.id!==owner)return;
+      groups.forEach(([key,,list])=>{
+        const root=$(list);root.replaceChildren();
+        const rows=data[key]||[];
+        if(!rows.length){root.textContent=isEnglish?"No activity yet.":"아직 활동 내역이 없습니다.";return;}
+        rows.forEach(item=>{
+          const row=document.createElement("p");
+          row.textContent=[item.title,item.body,item.author_name,item.created_at].filter(Boolean).join(" · ");
+          root.append(row);
+        });
+      });
+    }catch(e){if(currentUser?.id===owner)groups.forEach(([, ,list])=>$(list).textContent=isEnglish?"Activity unavailable.":"활동 내역을 불러올 수 없습니다.");}
+  }
   async function loadWorkspace(){
+    loadActivity();
     $("workspaceTitle").textContent=isEnglish?"Activity dashboard":"활동 대시보드";
     $("workspaceDescription").textContent=isEnglish?"Manage your saved technical content.":"저장한 기술 콘텐츠를 관리합니다.";
     $("workspaceCommunity").textContent=isEnglish?"Community →":"커뮤니티 →";
@@ -214,7 +234,13 @@
         if(!path.startsWith("/")||path.startsWith("//"))return;
         const url=new URL(path,location.origin);if(url.origin!==location.origin)return;
         link.href=url.href;link.textContent=item.title||item.target_title||path;
-        row.append(link);list.append(row);
+        const remove=document.createElement("button");remove.type="button";remove.textContent=isEnglish?"Remove":"삭제";
+        remove.addEventListener("click",async()=>{
+          remove.disabled=true;
+          try{await request("/api/community/bookmarks",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({path})});await loadWorkspace();}
+          catch(e){remove.disabled=false;status.textContent=isEnglish?"Unable to remove bookmark.":"북마크 삭제에 실패했습니다.";}
+        });
+        row.append(link,remove);list.append(row);
       });
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
