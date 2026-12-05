@@ -247,10 +247,29 @@
       });
     }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
   }
+  async function loadAdmin(){
+    const root=$("adminOverview");root.textContent=isEnglish?"Loading…":"불러오는 중…";
+    try{
+      const d=await request("/api/members/admin-overview",{method:"GET"});
+      if(String(currentUser?.role).toUpperCase()!=="ADMIN")return;
+      root.replaceChildren();
+      const stats=document.createElement("div");stats.className="workspace-stats";
+      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["멤버","Members",d.total-d.admins],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
+        const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=v??"—";l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
+      }root.append(stats);
+      const title=document.createElement("h3");title.textContent=isEnglish?"Recent registrations (up to 100)":"최근 가입 회원 (최대 100명)";root.append(title);
+      for(const u of d.members||[]){const p=document.createElement("p");p.className="admin-member-row";p.textContent=[u.name,u.email,u.role,u.emailVerified?(isEnglish?"Verified":"인증 완료"):(isEnglish?"Unverified":"미인증"),new Date(u.createdAt).toLocaleString(isEnglish?"en":"ko")].join(" · ");root.append(p);}
+      const trend=document.createElement("h3");trend.textContent=isEnglish?"Daily visitors (30 days)":"일별 방문자 (30일)";root.append(trend);
+      for(const x of d.analytics?.trend||[]){const p=document.createElement("p");p.textContent=x.day+" · "+x.n;root.append(p);}
+    }catch(e){root.textContent=isEnglish?"Admin data unavailable.":"관리자 데이터를 조회할 수 없습니다.";}
+  }
   function routeWorkspace(){
     if(!currentUser)return;
     const key=location.hash.slice(1);
     const labels={memberPosts:["내 게시글","My posts"],memberComments:["내 댓글","My comments"],memberBookmarks:["북마크","Bookmarks"],memberNotifications:["알림","Notifications"],profileForm:["프로필 수정","Edit profile"],signoutButton:["계정 설정","Account settings"]};
+    const adminView=key==="adminOverview"&&String(currentUser.role).toUpperCase()==="ADMIN";
+    $("adminOverview").hidden=!adminView;
+    if(adminView){labels.adminOverview=["관리자 센터","Admin console"];loadAdmin();}
     const detail=Object.prototype.hasOwnProperty.call(labels,key);
     document.querySelector(".workspace-overview").hidden=detail;
     $("workspaceDetail").hidden=!detail;
@@ -273,6 +292,7 @@
     const role=String(user.role||"").toLowerCase();
     const known=["admin","administrator","member","user"].includes(role);
     const admin=["admin","administrator"].includes(role);
+    $("adminEntry").hidden=!admin;
     const label=admin?(isEnglish?"ADMIN":"관리자"):(isEnglish?"MEMBER":"멤버");
     $("workspaceName").textContent=user.name||t.welcome;
     $("workspaceRole").hidden=!known;
@@ -290,7 +310,7 @@
   }
 
   async function refreshSession() {
-    const data = await request("/api/auth/get-session", { method: "GET" });
+    const data = await request("/api/members/me", { method: "GET" });
     const user = data && data.user ? data.user : null;
     if (user) {
       let interests = [];
