@@ -195,8 +195,32 @@
     });
   }
 
+  async function loadWorkspace(){
+    $("workspaceTitle").textContent=isEnglish?"Activity dashboard":"활동 대시보드";
+    $("workspaceDescription").textContent=isEnglish?"Manage your saved technical content.":"저장한 기술 콘텐츠를 관리합니다.";
+    $("workspaceCommunity").textContent=isEnglish?"Community →":"커뮤니티 →";
+    $("workspaceCommunity").href=isEnglish?"/community/?lang=en":"/community/";
+    $("bookmarksTitle").textContent=isEnglish?"Bookmarks":"북마크";
+    const list=$("bookmarkList"),status=$("bookmarksStatus");
+    list.replaceChildren();status.textContent=isEnglish?"Loading…":"불러오는 중…";
+    try{
+      const data=await request("/api/community/bookmarks",{method:"GET"});
+      if(!currentUser)return;
+      const items=data.bookmarks||[];
+      status.textContent=items.length+(isEnglish?" saved items":"개 저장 항목");
+      items.forEach(item=>{
+        const row=document.createElement("div"),link=document.createElement("a");
+        const path=String(item.target_path||"");
+        if(!path.startsWith("/")||path.startsWith("//"))return;
+        const url=new URL(path,location.origin);if(url.origin!==location.origin)return;
+        link.href=url.href;link.textContent=item.title||item.target_title||path;
+        row.append(link);list.append(row);
+      });
+    }catch(e){status.textContent=isEnglish?"Unable to load bookmarks.":"북마크를 불러오지 못했습니다.";}
+  }
   function showMember(user) {
     currentUser = user;
+    loadWorkspace();
     $("authPanel").hidden = true;
     $("memberPanel").hidden = false;
     $("memberRole").textContent = t.role;
