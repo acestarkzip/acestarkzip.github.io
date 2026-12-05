@@ -49,9 +49,9 @@
   document.title = t.title;
   $("communityTitle").textContent = t.heading;
   $("communityDescription").textContent = t.description;
-  $("homeLink").textContent = t.home;
+
   $("homeLink").href = isEnglish ? "/en/" : "/";
-  $("accountLink").textContent = t.account;
+  $("accountLink").textContent = t.signin;
   $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
   $("languageLink").href = isEnglish ? "/community/" : "/community/?lang=en";
   $("languageLink").textContent = isEnglish ? "한국어" : "EN";
