@@ -1015,11 +1015,12 @@
       contactView.append(heading, description);
       const loading=createElement("p","sss-assistant-form-notice",IS_EN?"Checking inquiry service…":"문의 서비스 확인 중…");
       contactView.append(loading);
-      let ownService=false;
-      try{const res=await fetch("/api/support/inquiries",{cache:"no-store",signal:AbortSignal.timeout(5000)});ownService=res.ok&&(await res.json()).available===true;}catch(_){}
+      let ownService=false,structuredFeedback=false;
+      try{const res=await fetch("/api/support/inquiries",{cache:"no-store",signal:AbortSignal.timeout(5000)});const config=await res.json();ownService=res.ok&&config.available===true;structuredFeedback=ownService&&config.structuredFeedback===true;}catch(_){}
       if(!contactView.contains(loading)||contactView.hidden)return;
       loading.remove();
       const ready=ownService||KEY_READY;
+      let mode="reply";
       if(ownService)description.textContent=IS_EN?"Leave feedback without contact details, or include an email if you would like a reply.":"답변이 필요 없으면 연락처 없이 의견을 남기고, 회신을 원하시면 이메일을 입력해 주세요.";
       const form = createElement("form", "sss-assistant-contact-form");
       form.noValidate = false;
@@ -1086,6 +1087,35 @@
       submit.disabled = !ready;
 
       form.append(nameField, emailField, categoryWrap, messageField, consentLabel, overseasConsentLabel, honeypot, notice, submit);
+      if(structuredFeedback){
+        const choiceGroup=createElement("div","sss-assistant-mode-choice");
+        choiceGroup.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px";
+        const feedbackBtn=createElement("button","sss-assistant-submit",IS_EN?"Quick feedback":"익명 피드백");
+        const replyBtn=createElement("button","sss-assistant-submit",IS_EN?"Request a reply":"답변이 필요한 문의");
+        const feedbackField=createElement("label","sss-assistant-field");
+        feedbackField.appendChild(createElement("span","sss-assistant-field-label",IS_EN?"Feedback topic":"피드백 유형"));
+        const feedbackSelect=document.createElement("select");feedbackSelect.name="feedback";
+        for(const [id,ko,en] of [["","유형을 선택해 주세요","Select a topic"],["useful","콘텐츠가 유용합니다","Useful content"],["more-tutorials","기술 자료 추가 요청","More tutorials"],["navigation","메뉴·탐색 개선","Navigation"],["mobile","모바일 화면 개선","Mobile layout"],["bug","사이트 오류 개선","Website issue"],["performance","속도 개선","Performance"]]){
+          const opt=document.createElement("option");opt.value=id;opt.textContent=IS_EN?en:ko;feedbackSelect.append(opt);
+        }
+        feedbackField.append(feedbackSelect);form.prepend(feedbackField);
+        const privacyHint=createElement("p","sss-assistant-form-notice");
+        privacyHint.append(document.createTextNode(IS_EN?"No name, email or free text is collected in this mode. Network/security processing may still occur. ":"이 방식은 이름·이메일·자유 입력 내용을 받지 않습니다. 네트워크 및 보안 처리는 발생할 수 있습니다. "),privacyPolicyLink.cloneNode(true));
+        form.insertBefore(privacyHint,notice);
+        const fields=[nameField,emailField,categoryWrap,messageField,consentLabel,overseasConsentLabel];
+        function setInquiryMode(next){
+          mode=next;const feedback=next==="feedback";
+          for(const field of fields){field.hidden=feedback;field.style.display=feedback?"none":"";for(const el of field.querySelectorAll("input,textarea,select"))el.disabled=feedback;}
+          feedbackField.hidden=!feedback;feedbackField.style.display=feedback?"":"none";feedbackSelect.disabled=!feedback;feedbackSelect.required=feedback;
+          privacyHint.hidden=!feedback;privacyHint.style.display=feedback?"":"none";
+          emailField.querySelector("input").required=!feedback;
+          notice.textContent=feedback?(IS_EN?"Select one topic and send. No individual reply is provided.":"유형을 선택해 전송해 주세요. 개별 답변은 제공되지 않습니다."):(IS_EN?"Do not include passwords or sensitive information.":"비밀번호나 민감한 개인정보는 입력하지 마세요.");
+          description.textContent=feedback?(IS_EN?"Send quick feedback without contact information.":"연락처 없이 간편하게 개선 의견을 전달합니다."):(IS_EN?"Enter your email to receive a reply.":"회신받을 이메일과 문의 내용을 입력해 주세요.");
+          for(const [btn,active] of [[feedbackBtn,feedback],[replyBtn,!feedback]]){btn.setAttribute("aria-pressed",String(active));btn.style.cssText=active?"min-height:42px;padding:7px;font-size:12px;white-space:normal":"min-height:42px;padding:7px;font-size:12px;white-space:normal;background:#17221a;color:#b9c7b9;border:1px solid #354539";}
+        }
+        for(const [btn,next] of [[feedbackBtn,"feedback"],[replyBtn,"reply"]]){btn.type="button";btn.addEventListener("click",()=>setInquiryMode(next));choiceGroup.append(btn);}
+        contactView.append(choiceGroup);setInquiryMode("feedback");
+      }
       contactView.appendChild(form);
       contactView.scrollTop = 0;
 
@@ -1111,8 +1141,8 @@
 
         try {
           const response = ownService ? await fetch("/api/support/inquiries",{
-            method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},
-            body:JSON.stringify({name:String(data.get("name")||""),email:String(data.get("email")||""),category:category.value,message:String(data.get("message")||""),consent:consent.checked,overseasConsent:overseasConsent.checked,botcheck:honeypot.checked})
+            method:"POST",credentials:mode==="feedback"?"omit":"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify(mode==="feedback"?{mode:"feedback",feedback:String(data.get("feedback")||""),botcheck:honeypot.checked}:{name:String(data.get("name")||""),email:String(data.get("email")||""),category:category.value,message:String(data.get("message")||""),consent:consent.checked,overseasConsent:overseasConsent.checked,botcheck:honeypot.checked})
           }) : await fetch("https://api.web3forms.com/submit", {
             method: "POST",
             body: data,
@@ -1127,7 +1157,7 @@
           const success = createElement("div", "sss-assistant-form-result is-success");
           success.innerHTML = '<span class="sss-assistant-result-icon" aria-hidden="true">✓</span>';
           success.appendChild(createElement("h3", "", TEXT.successTitle));
-          success.appendChild(createElement("p", "", ownService?(IS_EN?"Your inquiry has been received. If you provided an email, we can reply there.":"문의가 접수되었습니다. 이메일을 입력하신 경우 해당 주소로 회신드릴 수 있습니다."):TEXT.successText));
+          success.appendChild(createElement("p", "", mode==="feedback"?(IS_EN?"Thank you. Your feedback has been received.":"감사합니다. 개선 의견이 접수되었습니다."):ownService?(IS_EN?"Your inquiry has been received. If you provided an email, we can reply there.":"문의가 접수되었습니다. 이메일을 입력하신 경우 해당 주소로 회신드릴 수 있습니다."):TEXT.successText));
           const backToChat = createElement("button", "sss-assistant-submit", TEXT.backToChat);
           backToChat.type = "button";
           backToChat.addEventListener("click", () => returnToConversation({ reset: true }));
