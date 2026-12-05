@@ -29,6 +29,9 @@
   let loadedTotalCount = 0;
   let postsReady = false;
   let currentSort = "newest";
+  let archivePage = 1;
+  const archivePageSize = 10;
+  let archiveSignature = "";
   let homeArchiveActivated = IS_ARCHIVE_PAGE;
   let homeArchiveObserver = null;
   let postsLoadStarted = false;
@@ -37,7 +40,7 @@
   let staticArchiveIntact = IS_ARCHIVE_PAGE && Boolean(list && list.querySelector("a.post-item"));
 
   if (staticArchiveIntact && count) {
-    count.textContent = String(list.querySelectorAll("a.post-item").length).padStart(2, "0");
+    count.textContent = String(list.querySelectorAll("a.post-item").length);
   }
 
   if (year) year.textContent = String(new Date().getFullYear());
@@ -133,7 +136,7 @@
       }
 
       list.setAttribute("aria-busy", "false");
-      if (count) count.textContent = String(filtered.length).padStart(2, "0");
+      if (count) count.textContent = String(filtered.length);
       if (tagReset) tagReset.disabled = selectedEnglishTopics.size === 0 && !normalizedQuery;
     }
 
@@ -373,7 +376,7 @@
     const chip = document.createElement("span");
     chip.className = "post-tag-chip";
     chip.textContent = tag.name;
-    chip.style.setProperty("--tag-color", tagColor(tag.color));
+    chip.style.setProperty("--tag-color", IS_ARCHIVE_PAGE ? ({"가이드":"#5b9d56","리서치":"#416e9d","인사이트":"#76518f","프로젝트":"#a96732","DLI":"#76b900","OpenUSD":"#5b9d56","ROS":"#416e9d","Linux":"#9a812d","Python":"#416e9d","C++":"#76518f","DL":"#a96732","ML":"#5b9d56","LLM":"#76518f"}[tag.name] || tagColor(tag.color)) : tagColor(tag.color));
     return chip;
   }
 
@@ -390,7 +393,7 @@
 
     const number = document.createElement("span");
     number.className = "post-number";
-    number.textContent = String(post.number).padStart(2, "0");
+    number.textContent = String(post.number);
 
     const date = document.createElement("time");
     date.className = "post-date";
@@ -429,13 +432,13 @@
   }
 
   function renderPosts(posts, totalCount = posts.length) {
-    if (count) count.textContent = String(totalCount).padStart(2, "0");
+    if (count) count.textContent = String(totalCount);
 
     // The default archive order is already present in crawlable HTML. Reusing it
     // avoids rebuilding 46 rows during the initial mobile render and LCP window.
     if (
       staticArchiveIntact &&
-      IS_ARCHIVE_PAGE &&
+      !IS_ARCHIVE_PAGE &&
       currentSort === "newest" &&
       selectedTags.size === 0 &&
       !searchQuery
@@ -467,8 +470,21 @@
     if (!postsReady) return;
     const filtered = getFilteredPosts();
     const ordered = currentSort === "oldest" ? [...filtered].reverse() : filtered;
-    const visible = IS_ARCHIVE_PAGE ? ordered : ordered.slice(0, MAX_HOME_POSTS);
+    const signature=JSON.stringify([currentSort,searchQuery,[...selectedTags]]);
+    if(signature!==archiveSignature){archivePage=1;archiveSignature=signature;}
+    const pages=Math.max(1,Math.ceil(ordered.length/archivePageSize));
+    archivePage=Math.min(archivePage,pages);
+    const visible = IS_ARCHIVE_PAGE ? ordered.slice((archivePage-1)*archivePageSize,archivePage*archivePageSize) : ordered.slice(0, MAX_HOME_POSTS);
     renderPosts(visible, filtered.length);
+    if(IS_ARCHIVE_PAGE){
+      let pager=document.getElementById("archive-pagination");
+      if(!pager){pager=document.createElement("nav");pager.id="archive-pagination";pager.setAttribute("aria-label","게시글 페이지");list.after(pager);}
+      pager.replaceChildren();pager.hidden=pages<=1;
+      const add=(label,page,disabled=false)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;if(page===archivePage&&label===String(page))b.setAttribute("aria-current","page");b.onclick=()=>{archivePage=page;renderSortedPosts();list.scrollIntoView({block:"start",behavior:"instant"});};pager.append(b);};
+      add("‹",archivePage-1,archivePage===1);
+      for(let n=Math.max(1,archivePage-2);n<=Math.min(pages,Math.max(5,archivePage+2));n++)add(String(n),n);
+      add("›",archivePage+1,archivePage===pages);
+    }
     if (tagReset) tagReset.disabled = selectedTags.size === 0 && !searchQuery;
   }
 
@@ -520,7 +536,7 @@
     // The archive and homepage already contain crawlable static article anchors.
     if (list.querySelector(".home-static-fallback") || (staticArchiveIntact && list.querySelector("a.post-item"))) {
       if (count && staticArchiveIntact) {
-        count.textContent = String(list.querySelectorAll("a.post-item").length).padStart(2, "0");
+        count.textContent = String(list.querySelectorAll("a.post-item").length);
       }
       list.setAttribute("aria-busy", "false");
       return;

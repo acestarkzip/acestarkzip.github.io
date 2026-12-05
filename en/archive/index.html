@@ -35,7 +35,7 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="../../css/style.css?v=20261205-anchor-align-v1" as="style">
 <link rel="stylesheet" href="../../css/style.css?v=20261205-anchor-align-v1">
-<script src="/js/main.js?v=20261205-language-symmetric-v10" defer></script>
+<script src="/js/main.js?v=20261205-archive-pagination-v13" defer></script>
 <!-- SSS_ROBOTICS_ARCHIVE_JSONLD -->
 <script type="application/ld+json" id="sss-robotics-archive-schema">{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://www.sssrobotics.com/en/archive/#collection","url":"https://www.sssrobotics.com/en/archive/","name":"Technical Archive | SSS Robotics","description":"Technical documentation and implementation case studies on Isaac Sim, OpenUSD, ROS 2, and Physical AI robotics.","inLanguage":"en","mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":5,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/isaac-sim-03-sensors-ros2/#article","headline":"Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration","url":"https://www.sssrobotics.com/en/archive/isaac-sim-03-sensors-ros2/"}},{"@type":"ListItem","position":2,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/isaac-sim-04-urdf-carter-import/#article","headline":"Isaac Sim #04 | Importing and Simulating the Carter Mobile Robot with URDF","url":"https://www.sssrobotics.com/en/archive/isaac-sim-04-urdf-carter-import/"}},{"@type":"ListItem","position":3,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/isaac-sim-05-openusd-robot-assets-ik/#article","headline":"Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics","url":"https://www.sssrobotics.com/en/archive/isaac-sim-05-openusd-robot-assets-ik/"}},{"@type":"ListItem","position":4,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/#article","headline":"OpenUSD #01 | Why OpenUSD Matters for Physical AI and the Omniverse Ecosystem","url":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/"}},{"@type":"ListItem","position":5,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/#article","headline":"OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy","url":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/"}}]}}</script>
 <script>
@@ -43,6 +43,11 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </script>
 <style>@media(max-width:680px){html.sss-language-menu-restore .site-header .primary-nav{display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span{transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span:first-child{transform:translateY(3px) rotate(45deg)}html.sss-language-menu-restore .site-header .menu-toggle span:last-child{transform:translateY(-3px) rotate(-45deg)}}</style>
 <script src="/js/member-auth-ui.js?v=20261205-archive-nav-only-v12" defer></script>
+<style>
+#archive-pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}#archive-pagination[hidden]{display:none}#archive-pagination button{min-width:36px;min-height:36px;border:1px solid #394831;background:#141b13;color:#b5c4ad;border-radius:5px;cursor:pointer}#archive-pagination button[aria-current=page]{border-color:#76b900;color:#a4e44c;background:#263819}#archive-pagination button:disabled{opacity:.35}
+body.archive-page .archive-actions{display:flex;justify-content:center}body.archive-page .archive-actions .archive-cta{width:auto!important;min-width:0!important;margin:0 auto!important;justify-content:center!important}
+@media(max-width:680px){body.archive-page main>.archive-blog-section{padding-top:16px!important;margin-top:0!important}body.archive-page .archive-blog-section>.section-heading{padding-top:0!important;margin-top:0!important;gap:12px!important}body.archive-page .archive-blog-section .section-heading h1,body.archive-page .archive-blog-section .section-heading h2{margin-top:12px!important;margin-bottom:8px!important}body.archive-page .archive-blog-section .blog-toolbar{margin-top:20px!important}body.archive-page #post-list{scroll-margin-top:100px}}
+</style>
 </head>
 <body class="en-page archive-page">
 <div class="site-noise" aria-hidden="true"></div>
@@ -66,11 +71,11 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
  <section class="blog-section shell archive-blog-section en-archive-section" id="blog" aria-labelledby="archive-title">
   <div class="section-heading">
     <div>
-      <div class="section-kicker"><span>02</span> KNOWLEDGE ARCHIVE</div>
+      <div class="section-kicker"><span>2</span> KNOWLEDGE ARCHIVE</div>
       <h1 id="archive-title">ALL <span class="green">DOCUMENTS.</span></h1>
       <p class="section-description">Technical documentation and engineering records covering robotics simulation, OpenUSD, ROS 2, and Physical AI.</p>
     </div>
-    <div class="post-counter"><strong id="post-count">05</strong><span>DOCUMENTS<br>ARCHIVED</span></div>
+    <div class="post-counter"><strong id="post-count">5</strong><span>DOCUMENTS<br>ARCHIVED</span></div>
   </div>
 
   <div class="blog-discovery" aria-label="Document search and topic filters">
@@ -100,7 +105,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
   <div class="post-list" id="post-list" aria-live="polite" aria-busy="false">
     <!-- SSS_ENGLISH_STATIC_ARCHIVE_START -->
     <a class="post-item" href="/en/archive/isaac-sim-05-openusd-robot-assets-ik/" data-date="2026-11-27" data-topics="Isaac Sim|OpenUSD|Inverse Kinematics" aria-label="Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics, November 27, 2026">
-      <span class="post-number">05</span>
+      <span class="post-number">5</span>
       <time class="post-date" datetime="2026-11-27">2026.11.27</time>
       <span class="post-main"><span class="post-category">ISAAC SIM / OPENUSD / IK</span><span class="post-title">Isaac Sim #05 | Robot Asset Optimization with OpenUSD and Inverse Kinematics</span></span>
       <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#76b900">Isaac Sim</span><span class="post-tag-chip" style="--tag-color:#5b9d56">OpenUSD</span><span class="post-tag-chip" style="--tag-color:#9a812d">Inverse Kinematics</span></span>
@@ -108,7 +113,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
       <span class="post-arrow" aria-hidden="true">↗</span>
     </a>
     <a class="post-item" href="/en/archive/isaac-sim-04-urdf-carter-import/" data-date="2026-11-26" data-topics="Isaac Sim|URDF" aria-label="Isaac Sim #04 | Importing and Simulating the Carter Mobile Robot with URDF, November 26, 2026">
-      <span class="post-number">04</span>
+      <span class="post-number">4</span>
       <time class="post-date" datetime="2026-11-26">2026.11.26</time>
       <span class="post-main"><span class="post-category">ISAAC SIM / URDF</span><span class="post-title">Isaac Sim #04 | Importing and Simulating the Carter Mobile Robot with URDF</span></span>
       <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#76b900">Isaac Sim</span><span class="post-tag-chip" style="--tag-color:#a96732">URDF</span></span>
@@ -116,7 +121,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
       <span class="post-arrow" aria-hidden="true">↗</span>
     </a>
     <a class="post-item" href="/en/archive/isaac-sim-03-sensors-ros2/" data-date="2026-11-25" data-topics="Isaac Sim|ROS 2" aria-label="Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration, November 25, 2026">
-      <span class="post-number">03</span>
+      <span class="post-number">3</span>
       <time class="post-date" datetime="2026-11-25">2026.11.25</time>
       <span class="post-main"><span class="post-category">ISAAC SIM / ROS 2</span><span class="post-title">Isaac Sim #03 | Robot Sensors, LiDAR and ROS 2 Integration</span></span>
       <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#76b900">Isaac Sim</span><span class="post-tag-chip" style="--tag-color:#416e9d">ROS 2</span></span>
@@ -124,7 +129,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
       <span class="post-arrow" aria-hidden="true">↗</span>
     </a>
     <a class="post-item" href="/en/archive/openusd-02-stage-scene-graph/" data-date="2026-11-22" data-topics="OpenUSD|Scene Composition" aria-label="OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy, November 22, 2026">
-      <span class="post-number">02</span>
+      <span class="post-number">2</span>
       <time class="post-date" datetime="2026-11-22">2026.11.22</time>
       <span class="post-main"><span class="post-category">OPENUSD / SCENE COMPOSITION</span><span class="post-title">OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy</span></span>
       <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#5b9d56">OpenUSD</span><span class="post-tag-chip" style="--tag-color:#686868">Scene Composition</span></span>
@@ -132,7 +137,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
       <span class="post-arrow" aria-hidden="true">↗</span>
     </a>
     <a class="post-item" href="/en/archive/openusd-01-physical-ai-omniverse/" data-date="2026-11-21" data-topics="OpenUSD|Physical AI" aria-label="OpenUSD #01 | Why OpenUSD Matters for Physical AI and the Omniverse Ecosystem, November 21, 2026">
-      <span class="post-number">01</span>
+      <span class="post-number">1</span>
       <time class="post-date" datetime="2026-11-21">2026.11.21</time>
       <span class="post-main"><span class="post-category">OPENUSD / PHYSICAL AI</span><span class="post-title">OpenUSD #01 | Why OpenUSD Matters for Physical AI and the Omniverse Ecosystem</span></span>
       <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#5b9d56">OpenUSD</span><span class="post-tag-chip" style="--tag-color:#76518f">Physical AI</span></span>
