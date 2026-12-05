@@ -584,5 +584,5 @@
 
   }
 
-  initialize();
+  initialize().finally(()=>{if(new URLSearchParams(location.search).get("session")==="ended"&&!currentUser){message(isEnglish?"Your session has ended. Please sign in again.":"로그인 세션이 종료되었습니다. 다시 로그인해 주세요.",true);const url=new URL(location.href);url.searchParams.delete("session");history.replaceState(history.state,"",url);}});
 })();
