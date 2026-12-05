@@ -309,11 +309,13 @@
     const en=document.documentElement.lang.startsWith("en");
     const style=document.createElement("style");
     style.textContent=`
-      .sss-card-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:18px 0 10px;color:#a8b7aa;font-size:12px}
+      .sss-card-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 18px;color:#a8b7aa;font-size:12px}
+      .sss-card-count{min-width:82px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:.06em;color:#c6ef83}
+      .sss-card-hint{text-align:center;color:#a8b7aa;font-size:11px;margin:-8px 0 16px}
       .sss-card-controls button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #526b38;border-radius:9px;background:#111a13;color:#c6ef83;font-size:24px;cursor:pointer}
       .sss-card-controls button:disabled{opacity:.32;cursor:default}
       .sss-card-controls button:focus-visible{outline:2px solid #a4e44c;outline-offset:2px}
-      #domains .sss-card-track,#projects .sss-card-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:14px!important;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#526b38 transparent;margin-top:0!important;padding-bottom:12px;cursor:grab;min-width:0}
+      #domains .sss-card-track,#projects .sss-card-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:14px!important;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#526b38 transparent;margin-top:22px!important;padding-bottom:12px;cursor:grab;min-width:0}
       .sss-card-track>article{scroll-snap-align:start;min-width:0;max-width:none!important;margin:0!important}
       .sss-card-track.sss-dragging{scroll-snap-type:none!important;cursor:grabbing!important;user-select:none}
       @media(max-width:1000px){#domains .sss-card-track,#projects .sss-card-track{grid-auto-columns:calc((100% - 38px)/2)}}
@@ -325,11 +327,22 @@
       grid.classList.add("sss-card-track");grid.id=grid.id||"sss-card-track-"+i;
       grid.tabIndex=0;grid.setAttribute("aria-label",en?"Scrollable cards":"가로 스크롤 카드");
       const controls=document.createElement("div");controls.className="sss-card-controls";
-      const hint=document.createElement("span");hint.textContent=en?"Swipe or drag":"좌우로 넘기기";
+      const hint=document.createElement("span");hint.textContent=en?"Swipe or drag":"좌우로 넘기기";hint.className="sss-card-hint";
       const prev=document.createElement("button"),next=document.createElement("button");
       [[prev,"‹",en?"Previous card":"이전 카드"],[next,"›",en?"Next card":"다음 카드"]].forEach(([b,t,l])=>{b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);});
-      controls.append(hint,prev,next);grid.before(controls);
-      const sync=()=>{prev.disabled=grid.scrollLeft<=2;next.disabled=grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-2;};
+      const count=document.createElement("span");count.className="sss-card-count";count.setAttribute("aria-live","polite");
+      controls.append(prev,count,next);grid.after(controls,hint);
+      const sync=()=>{
+        const cards=Array.from(grid.children),left=grid.scrollLeft,max=grid.scrollWidth-grid.clientWidth;
+        prev.disabled=left<=2;next.disabled=left>=max-2;
+        const origin=cards[0].offsetLeft;
+        let index=0;
+        cards.forEach((card,i)=>{if(Math.abs(card.offsetLeft-origin-left)<Math.abs(cards[index].offsetLeft-origin-left))index=i;});
+        const last=next.disabled?cards.length:Math.max(index+1,...cards.map((card,i)=>card.offsetLeft-origin+card.offsetWidth<=left+grid.clientWidth+2?i+1:0));
+        const pad=n=>String(n).padStart(2,"0");
+        const value=(last>index+1?pad(index+1)+"–"+pad(last):pad(index+1))+" / "+pad(cards.length);
+        if(count.textContent!==value)count.textContent=value;
+      };
       const step=dir=>{const a=grid.children[0],b=grid.children[1];grid.scrollBy({left:dir*Math.abs(b.offsetLeft-a.offsetLeft),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
       prev.onclick=()=>step(-1);next.onclick=()=>step(1);
       grid.addEventListener("scroll",sync,{passive:true});new ResizeObserver(sync).observe(grid);sync();
