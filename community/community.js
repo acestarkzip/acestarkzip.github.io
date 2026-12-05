@@ -280,6 +280,22 @@
     bookmarkButton.addEventListener("click", () => toggleBookmark(post, bookmarkButton));
     actions.append(commentsButton, bookmarkButton);
     addManage(actions, post, "posts");
+    if (currentUser && !post.owned) {
+      const reportButton = node("button", "", isEnglish ? "Report" : "신고");
+      reportButton.type = "button";
+      reportButton.addEventListener("click", async () => {
+        const reason = prompt(isEnglish ? "Reason for reporting (up to 500 characters)" : "신고 사유를 입력하세요 (최대 500자)");
+        if (!reason || !reason.trim()) return;
+        if (reason.length > 500) { showStatus(isEnglish ? "Reason is too long." : "신고 사유는 500자 이내로 입력하세요.", true); return; }
+        reportButton.disabled = true;
+        try {
+          await api("/api/members/manage/reports", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postId:post.id,reason:reason.trim()})});
+          showStatus(isEnglish ? "Report received." : "신고가 접수되었습니다.");
+        } catch (e) { showStatus(e.message,true); }
+        finally { reportButton.disabled = false; }
+      });
+      actions.append(reportButton);
+    }
     card.append(actions);
 
     const commentsPanel = node("section", "community-comments");
