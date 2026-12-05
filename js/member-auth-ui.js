@@ -3,7 +3,8 @@
   const nav = document.querySelector(".primary-nav");
 
 
-  const isEnglish = new URLSearchParams(location.search).get("lang") === "en" || (document.documentElement.lang || "ko").toLowerCase().startsWith("en");
+  const isMemberPage = /^\/(account|community)(\/|$)/.test(location.pathname);
+  const isEnglish = isMemberPage ? new URLSearchParams(location.search).get("lang") === "en" : /^\/en(\/|$)/.test(location.pathname);
   const languageSwitch = nav?.querySelector(".language-switch");
 
   if (nav && !nav.querySelector("[data-community-link]")) {
@@ -76,9 +77,9 @@
   // Responsive header: preserve mobile participation order, prioritize research on desktop.
   if (nav && accountLink) {
     const community = nav.querySelector("[data-community-link]");
-    const labels = {ABOUT:"소개",DOMAINS:"연구분야",PROJECTS:"프로젝트",ARCHIVE:"아카이브",CONTACT:"문의"};
+    const labels = {ABOUT:"소개",INTRO:"소개",DOMAINS:"연구분야",PROJECTS:"프로젝트",ARCHIVE:"아카이브",CONTACT:"문의",COMMUNITY:"커뮤니티",LOGIN:"로그인","SIGN IN":"로그인","MY ACCOUNT":"내 계정",DASHBOARD:"대시보드","MY POSTS":"내 게시글","MY COMMENTS":"내 댓글",BOOKMARKS:"북마크",NOTIFICATIONS:"알림",PROFILE:"프로필",SETTINGS:"계정 설정",HOME:"홈페이지","ALL POSTS":"전체 게시글","POPULAR DISCUSSIONS":"인기 토론","TECHNICAL Q&A":"기술 Q&A",SHOWCASE:"프로젝트 공유",WRITE:"글쓰기"};
     if (!isEnglish) nav.querySelectorAll("a").forEach(a => {
-      const label = a.textContent.trim();
+      const label = a.textContent.trim().toUpperCase();
       if (labels[label]) a.textContent = labels[label];
     });
     if (isEnglish) accountLink.textContent = "LOGIN";
