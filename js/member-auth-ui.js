@@ -369,10 +369,10 @@
       @media(min-width:681px){
         .site-header .primary-nav.sss-unified-nav{position:relative;padding-top:34px}
         .site-header .primary-nav.sss-unified-nav .language-switch{display:none!important}
-        .site-header .primary-nav.sss-unified-nav .sss-language-pair{display:flex;position:absolute;top:0;left:var(--sss-language-center,90%);transform:translateX(-50%);align-items:center;gap:7px;white-space:nowrap}
-        .site-header .primary-nav.sss-unified-nav .sss-language-pair a{font-size:13px;min-height:28px;padding:0 4px;border:0;background:none}
-        .sss-language-pair a[aria-current=page]{color:#a4e44c!important}
-        .sss-language-pair a+a{border-left:1px solid #526b38!important;border-radius:0!important}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair{display:flex;position:absolute;top:0;left:var(--sss-language-center,90%);transform:translateX(-50%);align-items:center;gap:2px;white-space:nowrap;padding:3px;border:1px solid #34432d;border-radius:999px;background:#111812;box-shadow:0 2px 8px #0003}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;letter-spacing:.02em;min-height:23px;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent;color:#a5afa3;transition:background .18s,color .18s;text-decoration:none}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a[aria-current=page]{color:#d1f5a1!important;background:#293b1d!important;box-shadow:inset 0 0 0 1px #4d6634} .site-header .primary-nav.sss-unified-nav .sss-language-pair a:hover{color:#e5f4d7;background:#202c1d} .site-header .primary-nav.sss-unified-nav .sss-language-pair a:focus-visible{outline:2px solid #a4e44c;outline-offset:2px}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a::before,.site-header .primary-nav.sss-unified-nav .sss-language-pair a::after{content:none!important}
         #blog .blog-discovery{display:none}
         .sss-desktop-archive-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:100%;gap:16px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#526b38 transparent;padding-bottom:12px;min-width:0}
         .sss-desktop-archive-track .home-static-fallback{display:contents}
