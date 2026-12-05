@@ -232,7 +232,7 @@
     : ["연구소 소개", "운영 목적", "공식 채널"];
 
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261205-privacy-consent-v4";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261205-textarea-v5";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -428,7 +428,7 @@
       </section>
       <form class="sss-assistant-composer" autocomplete="off">
         <label class="sss-assistant-sr-only" for="sss-assistant-question">${TEXT.questionLabel}</label>
-        <input id="sss-assistant-question" type="text" maxlength="500" placeholder="${TEXT.inputPlaceholder}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <textarea id="sss-assistant-question" rows="1" wrap="off" maxlength="500" placeholder="${TEXT.inputPlaceholder}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"></textarea>
         <button type="submit" aria-label="${TEXT.sendAria}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-5.8 18-3.5-7.2L3 11.5Z"/><path d="m11.7 13.8 4.2-4.2"/></svg></button>
       </form>
       <div class="sss-assistant-footnote">${TEXT.footnote}</div>
@@ -1324,6 +1324,12 @@
     closeButton.addEventListener("click", closePanel);
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !panel.hidden) closePanel();
+    });
+    questionInput.addEventListener("keydown", (event) => {
+      if(event.key==="Enter"&&!event.isComposing&&event.keyCode!==229){
+        event.preventDefault();
+        if(!event.repeat)composer.requestSubmit();
+      }
     });
     composer.addEventListener("submit", (event) => {
       event.preventDefault();
