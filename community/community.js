@@ -48,6 +48,10 @@
 
   document.documentElement.lang = isEnglish ? "en" : "ko";
   document.title = t.title;
+  $("communityBreadcrumb").setAttribute("aria-label",isEnglish?"Breadcrumb":"현재 위치");
+  $("breadcrumbHome").href=isEnglish?"/en/":"/";
+  $("breadcrumbHome").textContent=isEnglish?"HOME":"홈";
+  $("breadcrumbCommunity").textContent=isEnglish?"COMMUNITY":"커뮤니티";
   $("communityTitle").textContent = t.heading;
   $("communityDescription").textContent = t.description;
 
