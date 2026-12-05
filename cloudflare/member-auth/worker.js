@@ -604,7 +604,7 @@ async function notifyInquiryAdmin(env){
 async function supportInquiry(request,env,auth,url){
   const admin=url.pathname==="/api/members/admin-inquiries";
   if(!admin){
-    if(request.method==="GET")return json({available:true,retentionDays:90,structuredFeedback:true});
+    if(request.method==="GET")return json({available:true,retentionDays:90,structuredFeedback:true,feedbackDetails:true,inquiryFilters:true});
     if(request.method!=="POST")return json({error:"method_not_allowed"},405);
     if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
     if(!request.headers.get("content-type")?.includes("application/json"))return json({error:"invalid_content_type"},415);
@@ -615,12 +615,15 @@ async function supportInquiry(request,env,auth,url){
     if(!data||typeof data!=="object"||data.botcheck)return json({error:"invalid_body"},400);
     if(data.mode==="feedback"){
       const choices={"useful":"Useful content","more-tutorials":"More tutorials requested","navigation":"Navigation improvement","mobile":"Mobile layout improvement","bug":"Website issue","performance":"Performance improvement"};
-      if(!Object.hasOwn(choices,data.feedback)||Object.keys(data).some(k=>!["mode","feedback","botcheck"].includes(k)))return json({error:"invalid_feedback"},400);
+      if(!Object.hasOwn(choices,data.feedback)||Object.keys(data).some(k=>!["mode","feedback","detail","botcheck"].includes(k)))return json({error:"invalid_feedback"},400);
+      const details={useful:{articles:"Technical articles",examples:"Code examples",explanations:"Concept explanations"}, "more-tutorials":{simulation:"Isaac Sim / simulation",openusd:"OpenUSD",ros:"ROS 2",physical:"Physical AI / reinforcement learning"},navigation:{menu:"Menu structure",search:"Search",archive:"Archive navigation"},mobile:{layout:"Layout and spacing",keyboard:"Keyboard and input",readability:"Text readability"},bug:{links:"Broken links",login:"Login or account",community:"Community",contact:"Inquiry form"},performance:{loading:"Initial page load",scroll:"Scrolling and animations",images:"Image loading",assistant:"Assistant response or opening",archive:"Archive loading"}};
+      const detail=data.detail??"";
+      if(typeof detail!=="string"||(detail&&!Object.hasOwn(details[data.feedback],detail)))return json({error:"invalid_feedback_detail"},400);
       await purgeInquiries(env);
       const hour=Math.floor(Date.now()/3600000);
       const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind("feedback-global:"+hour,(hour+1)*3600000).first();
       if(Number(rate.hits)>200)return json({error:"rate_limited"},429);
-      await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),"","","Feedback",choices[data.feedback],"structured-feedback-v1").run();
+      await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),"","","Feedback",choices[data.feedback]+(detail?"\n"+details[data.feedback][detail]:""),"structured-feedback-v2").run();
       return json({success:true},201);
     }
     const name=cleanText(data.name,100)||"",email=cleanText(data.email,254)||"",category=cleanText(data.category,80)||"",message=typeof data.message==="string"?data.message.trim():"";
@@ -641,12 +644,13 @@ async function supportInquiry(request,env,auth,url){
   if(!session?.user||await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
   await purgeInquiries(env);
   if(request.method==="GET"){
-    const count=await env.DB.prepare("SELECT COUNT(*) n FROM support_inquiries WHERE status='new'").first();
-    if(url.searchParams.get("count")==="1")return json({unread:Number(count.n)});
+    const count=await env.DB.prepare("SELECT SUM(CASE WHEN status='new' THEN 1 ELSE 0 END) n,SUM(CASE WHEN status!='resolved' THEN 1 ELSE 0 END) pending,SUM(CASE WHEN status='resolved' THEN 1 ELSE 0 END) resolved FROM support_inquiries").first();
+    if(url.searchParams.get("count")==="1")return json({unread:Number(count.n||0),pending:Number(count.pending||0),resolved:Number(count.resolved||0)});
     const page=Math.max(0,Math.min(10000,Number.parseInt(url.searchParams.get("page")||"0",10)||0));
     const q=(url.searchParams.get("q")||"").slice(0,100);
-    const rows=await env.DB.prepare("SELECT id,name,email,category,message,status,created_at FROM support_inquiries WHERE instr(lower(name||' '||email||' '||category||' '||message),lower(?))>0 OR ?='' ORDER BY created_at DESC,id DESC LIMIT 31 OFFSET ?").bind(q,q,page*30).all();
-    return json({unread:Number(count.n),items:rows.results.slice(0,30),hasMore:rows.results.length>30});
+    const filter=url.searchParams.get("status")||"all";
+    const rows=await env.DB.prepare("SELECT id,name,email,category,message,status,created_at FROM support_inquiries WHERE (instr(lower(name||' '||email||' '||category||' '||message),lower(?))>0 OR ?='') AND (?='all' OR (?='pending' AND status!='resolved') OR (?='resolved' AND status='resolved') OR (?='new' AND status='new')) ORDER BY created_at DESC,id DESC LIMIT 31 OFFSET ?").bind(q,q,filter,filter,filter,filter,page*30).all();
+    return json({unread:Number(count.n||0),pending:Number(count.pending||0),resolved:Number(count.resolved||0),items:rows.results.slice(0,30),hasMore:rows.results.length>30});
   }
   if(!requireSameOrigin(request))return json({error:"origin_not_allowed"},403);
   if(!["PATCH","DELETE"].includes(request.method))return json({error:"method_not_allowed"},405);
