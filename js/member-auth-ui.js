@@ -300,3 +300,47 @@
     openModal(a.dataset.authMode==="signup"||a.id==="joinLink"?"signup":"login");
   });
 })();
+
+/* Shared homepage card carousel (KO / EN). */
+(()=>{
+  const init=()=>{
+    const grids=document.querySelectorAll("#domains .focus-grid, #domains .en-domain-grid, #projects .project-grid");
+    if(!grids.length)return;
+    const en=document.documentElement.lang.startsWith("en");
+    const style=document.createElement("style");
+    style.textContent=`
+      .sss-card-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:18px 0 10px;color:#a8b7aa;font-size:12px}
+      .sss-card-controls button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #526b38;border-radius:9px;background:#111a13;color:#c6ef83;font-size:24px;cursor:pointer}
+      .sss-card-controls button:disabled{opacity:.32;cursor:default}
+      .sss-card-controls button:focus-visible{outline:2px solid #a4e44c;outline-offset:2px}
+      #domains .sss-card-track,#projects .sss-card-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:14px!important;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#526b38 transparent;margin-top:0!important;padding-bottom:12px;cursor:grab;min-width:0}
+      .sss-card-track>article{scroll-snap-align:start;min-width:0;max-width:none!important;margin:0!important}
+      .sss-card-track.sss-dragging{scroll-snap-type:none!important;cursor:grabbing!important;user-select:none}
+      @media(max-width:1000px){#domains .sss-card-track,#projects .sss-card-track{grid-auto-columns:calc((100% - 38px)/2)}}
+      @media(max-width:680px){#domains .sss-card-track,#projects .sss-card-track{grid-auto-columns:85%;gap:12px!important}.sss-card-controls{margin-top:14px}}
+    `;
+    document.head.append(style);
+    grids.forEach((grid,i)=>{
+      if(grid.classList.contains("sss-card-track")||grid.children.length<2)return;
+      grid.classList.add("sss-card-track");grid.id=grid.id||"sss-card-track-"+i;
+      grid.tabIndex=0;grid.setAttribute("aria-label",en?"Scrollable cards":"가로 스크롤 카드");
+      const controls=document.createElement("div");controls.className="sss-card-controls";
+      const hint=document.createElement("span");hint.textContent=en?"Swipe or drag":"좌우로 넘기기";
+      const prev=document.createElement("button"),next=document.createElement("button");
+      [[prev,"‹",en?"Previous card":"이전 카드"],[next,"›",en?"Next card":"다음 카드"]].forEach(([b,t,l])=>{b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);});
+      controls.append(hint,prev,next);grid.before(controls);
+      const sync=()=>{prev.disabled=grid.scrollLeft<=2;next.disabled=grid.scrollLeft+grid.clientWidth>=grid.scrollWidth-2;};
+      const step=dir=>{const a=grid.children[0],b=grid.children[1];grid.scrollBy({left:dir*Math.abs(b.offsetLeft-a.offsetLeft),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
+      prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+      grid.addEventListener("scroll",sync,{passive:true});new ResizeObserver(sync).observe(grid);sync();
+      let drag=null,suppress=false;
+      grid.addEventListener("dragstart",e=>e.preventDefault());
+      grid.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;suppress=false;drag={x:e.clientX,left:grid.scrollLeft,id:e.pointerId};});
+      grid.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6&&!suppress){suppress=true;grid.classList.add("sss-dragging");grid.setPointerCapture(e.pointerId);}if(suppress){e.preventDefault();grid.scrollLeft=drag.left-dx;}});
+      const end=()=>{if(!drag)return;drag=null;grid.classList.remove("sss-dragging");};
+      window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+      grid.addEventListener("click",e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);
+    });
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
