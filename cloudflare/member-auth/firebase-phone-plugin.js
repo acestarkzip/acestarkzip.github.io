@@ -100,6 +100,7 @@ export function firebasePhonePlugin(env) {
           if (ctx.body?.register !== true) {
             return ctx.json({ status: "registration_required" });
           }
+          if (ctx.body?.consent !== true) failure("consent_required");
           user = await registerPhoneUser(ctx, env, identity, ctx.body?.name);
           newUser = true;
         }
