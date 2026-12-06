@@ -2,6 +2,7 @@ name = "sssrobotics-counter"
 main = "visitor-counter-worker.js"
 compatibility_date = "2026-12-04"
 workers_dev = true
+preview_urls = false
 
 [[d1_databases]]
 binding = "DB"
