@@ -721,6 +721,18 @@ export default {
     // Never expose production-style member, admin or community handlers on workers.dev.
     if (env.PHONE_TEST_ORIGIN) {
       if (request.method === "GET" && url.origin === env.PHONE_TEST_ORIGIN) {
+        if (url.pathname === "/phone-network-check") {
+          try {
+            const upstream = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY || ""), {
+              method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({idToken:"invalid-diagnostic-token"}), redirect:"error"
+            });
+            return json({ reachedGoogle:true, upstreamStatus:upstream.status });
+          } catch (error) {
+            const message = String(error?.message || "");
+            const category = /illegal invocation/i.test(message) ? "illegal_invocation" : /redirect/i.test(message) ? "redirect" : /network|connect|dns|fetch failed/i.test(message) ? "network" : /subrequest/i.test(message) ? "subrequest" : "other";
+            return json({ reachedGoogle:false, category, errorType:error instanceof TypeError ? "TypeError" : "Error" });
+          }
+        }
         if (url.pathname === "/phone-test") return phoneTestPage();
         if (url.pathname === "/phone-test.js") return phoneTestScript();
       }
