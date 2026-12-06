@@ -81,13 +81,31 @@ function corsHeaders(origin) {
   };
 }
 
+// Cache aggregate results only; never cache authenticated responses or sessions.
+const aggregateCache = new WeakMap();
 async function readPublicStats(db, today) {
+  let entries = aggregateCache.get(db);
+  if (!entries) { entries = new Map(); aggregateCache.set(db, entries); }
+  const key = today;
+  const now = Date.now();
+  const existing = entries.get(key);
+  if (existing && existing.expires > now) return existing.value;
+  for (const [k, entry] of entries) if (entry.expires <= now) entries.delete(k);
+  const value = await readPublicStatsUncached(db, today);
+  entries.set(key, { expires: Date.now() + 60 * 1000, value });
+  return value;
+}
+
+function koreaMidnightUtc(day) {
+  return new Date(Date.parse(day + "T00:00:00+09:00")).toISOString();
+}
+async function readPublicStatsUncached(db, today) {
   const cutoff = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
   const results = await db.batch([
     db.prepare("SELECT COUNT(*) AS count FROM visitors WHERE last_seen >= ?").bind(cutoff),
     db.prepare("SELECT COUNT(*) AS count FROM daily_visitors WHERE visit_date = ?").bind(today),
     db.prepare("SELECT COUNT(*) AS count FROM page_views WHERE visited_at >= ?").bind(cutoff),
-    db.prepare("SELECT COUNT(*) AS count FROM page_views WHERE date(visited_at, '+9 hours') = ?").bind(today)
+    db.prepare("SELECT COUNT(*) AS count FROM page_views WHERE visited_at >= ? AND visited_at < ?").bind(koreaMidnightUtc(today), new Date(Date.parse(koreaMidnightUtc(today)) + 86400000).toISOString())
   ]);
   const count = index => Number(results[index].results[0] && results[index].results[0].count || 0);
   return {
