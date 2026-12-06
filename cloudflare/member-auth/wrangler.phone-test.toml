@@ -7,6 +7,7 @@ preview_urls = false
 
 [vars]
 PHONE_AUTH_ENABLED = "false"
+# Keep staging phone auth disabled until browser E2E checks are prepared.
 PHONE_TEST_ORIGIN = "https://sssrobotics-members-phone-test.acestark-zip.workers.dev"
 
 [[d1_databases]]
