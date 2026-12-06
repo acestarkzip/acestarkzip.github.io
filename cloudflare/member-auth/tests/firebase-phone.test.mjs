@@ -15,3 +15,16 @@ test("rejects failed remote validation",async()=>assert.rejects(verifyFirebasePh
 for(const role of ["admin","administrator"]){
  test("blocks "+role,async()=>assert.rejects(resolvePhoneSignIn({env:{DB:{prepare:()=>({bind:()=>({first:async()=>({id:"u",role})})})}},idToken:"test",verify:async()=>({uid:"test-uid",phoneNumber:claims.phone_number})})));
 }
+
+test("uses manual redirects to avoid forwarding the Firebase ID token", async () => {
+  let redirectMode;
+  const fakeFetch = async (_url, options) => {
+    redirectMode = options.redirect;
+    return new Response(null, {status: 302, headers: {Location: "https://example.invalid"}});
+  };
+  await assert.rejects(verifyFirebasePhone(token(), env, fakeFetch), /firebase_redirect_rejected/);
+  assert.equal(redirectMode, "manual");
+});
+test("classifies upstream network errors without revealing token", async () => {
+  await assert.rejects(verifyFirebasePhone(token(), env, async () => {throw new TypeError("network disconnected")}), /firebase_network_error/);
+});
