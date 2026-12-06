@@ -710,7 +710,36 @@
  const build=()=>{
  if(building)return;building=true;cancelAnimationFrame(frame);frame=0;target=null;queue=[];grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();index=0;dots.replaceChildren();footer.hidden=!a.length;
  if(!a.length){building=false;restart();return;}
- a.forEach((c,i)=>{c.dataset.loopIndex=i;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>select(i);dots.append(b);});
+ const decorateCard=c=>{
+ if(c.classList.contains("sss-design-card"))return;
+ c.classList.add("sss-design-card");
+ const make=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n;};
+ const head=make("div","sss-design-meta"),body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
+ let visual,title,desc,meta,status,oldTags;
+ if(archive){
+ const english=c.classList.contains("en-article-card");
+ meta=c.querySelector(english?".en-card-meta":".post-category");status=english?null:c.querySelector(".post-date");
+ title=c.querySelector(english?"h3":".post-title");desc=c.querySelector(english?"p":".post-memo");oldTags=c.querySelector(".post-tags");
+ const source=c.querySelector("img");visual=make("div","sss-design-visual sss-design-document");
+ if(source){visual.classList.remove("sss-design-document");visual.append(source);}
+ else{const mark=make("span","sss-document-mark");mark.setAttribute("aria-hidden","true");mark.textContent="⌘";const label=make("span","sss-document-label");label.textContent="TECHNICAL / DOCUMENTATION";visual.append(mark,label);}
+ if(english&&!oldTags){const raw=meta?.textContent||"";raw.split("·")[0].split("/").map(v=>v.trim()).filter(Boolean).forEach(v=>{const chip=make("span","sss-design-chip");chip.textContent=v;tags.append(chip);});}
+ if(english&&meta){const raw=meta.textContent;const parts=raw.split("·");if(parts.length>1){status=make("span","sss-design-status");status.textContent=parts.pop().trim();meta.textContent=parts.join("·").trim();}}
+ }else if(project){
+ visual=c.querySelector(".project-card-visual");meta=c.querySelector(".project-card-meta > span:first-child");status=c.querySelector(".project-status");title=c.querySelector("h3");desc=c.querySelector(".project-card-content p");oldTags=c.querySelector(".project-tech-tags");
+ }else{
+ visual=c.querySelector(".domain-art");meta=c.querySelector(".mono-label")||c.querySelector(":scope > span");title=c.querySelector("h3");desc=c.querySelector("p");oldTags=c.querySelector(".en-domain-tags,.focus-card-foot");
+ }
+ if(!visual||!title||!desc){c.classList.remove("sss-design-card");return;}
+ const arrow=make("span","sss-design-arrow");arrow.textContent=archive?"↗":"";arrow.setAttribute("aria-hidden","true");
+ if(meta){meta.classList.add("sss-design-category");head.append(meta);}
+ if(status){status.classList.add("sss-design-status");head.append(status);}
+ if(archive)head.append(arrow);
+ visual.classList.add("sss-design-visual");title.classList.add("sss-design-title");desc.classList.add("sss-design-description");
+ if(oldTags){const chips=oldTags.querySelectorAll("span");if(chips.length){chips.forEach(chip=>{chip.classList.add("sss-design-chip");tags.append(chip);});}else oldTags.textContent.split("·").map(v=>v.trim()).filter(Boolean).forEach(v=>{const chip=make("span","sss-design-chip");chip.textContent=v;tags.append(chip);});}
+ body.append(title,desc,tags);c.replaceChildren(head,visual,body);
+ };
+ a.forEach((c,i)=>{decorateCard(c);c.dataset.loopIndex=i;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>select(i);dots.append(b);});
  if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
  prev.disabled=next.disabled=pause.disabled=a.length<2;normalize(a[0]);building=false;syncPause();
  };
@@ -820,7 +849,7 @@
  }
  @media(min-width:681px){.sss-en-mobile-tags{display:none!important}}
  `;document.head.append(style);
- const init=()=>{const section=document.querySelector("#library");if(!section)return;const add=()=>{section.querySelectorAll("a.en-article-card").forEach(card=>{if(card.querySelector(".post-tags"))return;const meta=card.querySelector(".en-card-meta")?.textContent||"";const tags=meta.split("·")[0].split("/").map(x=>x.trim()).filter(Boolean);if(!tags.length)return;const row=document.createElement("span");row.className="post-tags sss-en-mobile-tags";for(const tag of tags){const chip=document.createElement("span");chip.className="post-tag-chip";chip.textContent=tag;row.append(chip);}card.append(row);});};add();new MutationObserver(add).observe(section,{childList:true,subtree:true});};
+ const init=()=>{const section=document.querySelector("#library");if(!section)return;const add=()=>{section.querySelectorAll("a.en-article-card").forEach(card=>{if(card.classList.contains("sss-design-card")||card.querySelector(".post-tags"))return;const meta=card.querySelector(".en-card-meta")?.textContent||"";const tags=meta.split("·")[0].split("/").map(x=>x.trim()).filter(Boolean);if(!tags.length)return;const row=document.createElement("span");row.className="post-tags sss-en-mobile-tags";for(const tag of tags){const chip=document.createElement("span");chip.className="post-tag-chip";chip.textContent=tag;row.append(chip);}card.append(row);});};add();new MutationObserver(add).observe(section,{childList:true,subtree:true});};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 
