@@ -73,6 +73,14 @@
     }
   };
   const t = i18n[isEnglish ? "en" : "ko"];
+  const phoneLabels = isEnglish ? {
+    phoneLabel:"Continue with phone number", phoneNumberLabel:"Phone number", phoneSend:"Send verification code",
+    phoneCodeLabel:"Verification code", phoneVerify:"Verify code", phoneNameLabel:"Name",
+    phoneConsentLabel:"I agree to the Terms of Use and Privacy Policy.", phoneRegister:"Create account", phoneCancel:"Cancel"
+  } : {};
+  for (const [id,label] of Object.entries(phoneLabels)) $(id).textContent=label;
+  $("phoneForm").addEventListener("submit", event => event.preventDefault());
+
   document.documentElement.lang = isEnglish ? "en" : "ko";
   document.title = t.title;
   $("pageTitle").textContent = t.pageTitle;
