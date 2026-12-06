@@ -519,6 +519,12 @@
     const status=await response.json();
     if(currentUser?.id!==userId)return;
     $("memberPhoneStatus").textContent=status.linked ? status.maskedPhone : (isEnglish?"No mobile number linked":"등록된 휴대폰 번호가 없습니다.");
+    $("memberPhoneLink").hidden=true;
+    if(status.canLink && config.phoneLinkEnabled){
+      const module=await import("/account/phone-auth.js");
+      if(currentUser?.id!==userId)return;
+      module.mountPhoneAuth(config,isEnglish,true);
+    }
     phoneSecurityReady=true;
     $("memberPhoneSecurity").hidden=location.hash!=="#signoutButton";
   }
