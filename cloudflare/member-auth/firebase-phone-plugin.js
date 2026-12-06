@@ -66,7 +66,9 @@ async function registerPhoneUser(ctx, env, identity, name) {
       env.DB.prepare('INSERT INTO "user" (id,name,email,emailVerified,createdAt,updatedAt,role,locale,bio,interests) VALUES (?,?,?,?,?,?,?,?,?,?)')
         .bind(id,name.trim(),email,0,now,now,"user","ko","","[]"),
       env.DB.prepare("INSERT INTO member_phone_identities(firebase_uid,user_id,phone_number) VALUES (?,?,?)")
-        .bind(identity.uid,id,identity.phoneNumber)
+        .bind(identity.uid,id,identity.phoneNumber),
+      env.DB.prepare("INSERT INTO member_phone_consents(user_id,policy_version) VALUES (?,?)")
+        .bind(id,env.PHONE_TEST_ORIGIN ? "staging-test-v1" : "phone-registration-v1")
     ]);
   } catch {
     failure("phone_registration_failed", "CONFLICT");
