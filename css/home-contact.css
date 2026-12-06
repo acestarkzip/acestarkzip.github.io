@@ -58,3 +58,6 @@
 .sss-contact-form a{color:#aab4a6;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .sss-contact-form a:hover,.sss-contact-form a:focus-visible{color:#dce6d9}
 .sss-contact-form .sss-contact-note a{display:inline-block;margin-top:4px}
+
+/* Compact mobile inquiries; preserve form controls and consent. */
+@media(max-width:720px){.sss-contact{padding-block:24px 28px}.sss-contact h2{margin:10px 0}.sss-contact-grid{margin-top:16px;gap:14px}.sss-contact-info article{padding:10px 0}.sss-contact-info h3{font-size:16px;margin:4px 0}.sss-contact-info p{font-size:12px;line-height:1.5;margin:4px 0 0}.sss-contact-index{font-size:10px}.sss-contact-form{padding:14px}.sss-contact-modes{margin:10px 0}.sss-contact-mode-fields{margin-bottom:10px}.sss-contact-mode-fields[data-feedback-fields] .sss-contact-note{margin-top:8px;line-height:1.55}.sss-contact-info > :last-child{margin-bottom:0}}

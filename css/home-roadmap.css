@@ -31,3 +31,6 @@
 @media(max-width:900px){.sss-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sss-method-step:nth-child(2)::after{display:none}}
 @media(max-width:680px){.sss-method,.sss-roadmap{padding-top:16px;padding-bottom:48px}.sss-road-heading{margin-bottom:18px}.sss-road-grid{grid-template-columns:1fr;gap:12px}.sss-method-grid{gap:10px}.sss-method-step{padding:13px;min-height:150px;gap:8px}.sss-method-step:not(:last-child)::after{right:-9px}.sss-road-card{padding:15px}.sss-road-toolbar{font-size:8px}.sss-road-heading h2{font-size:clamp(30px,8vw,42px)}}
 @media(prefers-reduced-motion:reduce){.sss-method-step{animation:none}.sss-road-card,.sss-road-visual img{transition:none}.sss-road-card:hover img{transform:none}}
+
+/* Compact mobile roadmap */
+@media(max-width:680px){.sss-roadmap{padding-bottom:28px}.sss-roadmap .sss-road-heading{margin:12px 0 14px}.sss-roadmap .sss-road-heading p{line-height:1.55}.sss-roadmap .sss-road-toolbar{padding:8px 0}.sss-road-card{padding:12px;gap:8px}.sss-road-visual{aspect-ratio: 2.6/1}.sss-road-badge{font-size:26px}.sss-road-card h3{font-size:18px}.sss-road-card p{font-size:12px;line-height:1.5}.sss-road-status{padding-top:7px}.sss-road-tags span{padding:3px 6px}}

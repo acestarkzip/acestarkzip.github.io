@@ -144,9 +144,6 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
 .site-footer .sss-compact-social a{color:#c5cfc0;font-size:13px;font-weight:500;text-decoration:none;padding:8px 0}
 .site-footer .sss-compact-social a:hover{color:#a4e44c}
 .site-footer .sss-compact-social a:focus-visible{outline:2px solid #a4e44c;outline-offset:4px}
-body:has(main > #domains) .sss-assistant-root:not(.is-open) .sss-assistant-launcher{width:48px!important;height:48px!important;background:#172219!important;border:1px solid #304333!important;box-shadow:none!important}
-body:has(main > #domains) .sss-assistant-root:not(.is-open) .sss-assistant-launcher::before{content:"?";display:block;color:#a4e44c;font-size:20px;font-weight:600;position:absolute;inset:0;display:grid;place-items:center}
-body:has(main > #domains) .sss-assistant-root:not(.is-open) :is(.sss-assistant-launcher-logo,.sss-assistant-launcher-halo,.sss-assistant-launcher-dot),body:has(main > #domains) .sss-assistant-launcher-label{display:none!important}
 @media(max-width:680px){#community .sss-community-heading{margin-bottom:18px}#community .sss-community-feature{min-height:0;padding:14px}#community .sss-community-actions{align-items:flex-start}.sss-compact-channels{grid-template-columns:1fr;gap:10px}.sss-channel-card{min-height:92px;gap:10px;grid-template-columns:34% minmax(0,1fr) auto}.sss-channel-art{min-height:92px}.sss-channel-copy strong{font-size:15px}.sss-channel-copy small{font-size:10px}.sss-channel-copy p{font-size:11px}.sss-channel-arrow{padding-right:10px}.site-footer .sss-compact-social{gap:8px 20px}}
 @media(prefers-reduced-motion:reduce){.sss-channel-card{transition:none}}
 
@@ -155,3 +152,5 @@ body:has(main > #domains) .sss-assistant-root:not(.is-open) :is(.sss-assistant-l
 .sss-channel-art img{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:cover;object-position:center 32%}
 .sss-channel-art img[data-legacy-banner]{width:auto;max-width:none;object-position:left center}
 @media(max-width:680px){#community .sss-community-actions{align-items:flex-end!important}}
+
+@media(max-width:680px){.sss-compact-channels > .sss-channel-card[href*="youtube.com"]{order:-1}}
