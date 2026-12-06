@@ -725,6 +725,10 @@ export default {
     }
 
 
+    if (env.PHONE_TEST_ORIGIN && url.pathname === "/") {
+      return new Response(null, {status: 302, headers: {Location: "/api/members/config", "Cache-Control": "no-store"}});
+    }
+
     if (url.pathname === "/api/members/config" && request.method === "GET") {
       return json({
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
