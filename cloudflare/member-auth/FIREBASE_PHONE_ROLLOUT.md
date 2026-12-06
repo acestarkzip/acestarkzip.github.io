@@ -41,3 +41,16 @@ npx wrangler deploy --dry-run --outdir /tmp/sss-phone-auth-build
 6. Run actual SMS -> registration_required -> explicit consent -> user and mapping creation -> session cookie -> get-session -> sign-out -> sign-in. Before release, validate duplicate/race behavior and retention/deletion requirements in PHONE_PRIVACY_DRAFT.md.
 
 **Never merge this branch to main or deploy the production Worker based solely on unit tests or a config response.**
+
+## Staging acceptance evidence and remaining release gates
+
+Manual staging evidence supplied by operator: Korean SMS, new registration, session lookup, logout, no session after logout, and repeat sign-in with the same member ID for a second phone number. Firebase also returned too-many-requests during repeated testing. The 18 automated tests passed before the UI cooldown change. Do not repeat real SMS until necessary.
+
+Release blockers:
+- Verify existing Google/email sign-in and explicit fresh-session phone linking in isolated staging; no automatic account merging.
+- Verify account deletion cascades to phone mapping and define Firebase identity deletion/recovery, number reassignment and number change policy. Do not enable unsupported self-service number changes.
+- Resolve non-atomic user creation and phone mapping writes, including concurrent registration and orphan recovery.
+- Persist required consent evidence and approve actual Korean/English privacy disclosures, retention and transfer details before public registration.
+- Verify mobile/desktop UI, cooldown and error handling; client cooldown is not a security boundary.
+- Protect staging access, remove diagnostic routes and setup credentials when no longer needed, and review Firebase SMS quota and billing controls.
+- Keep production feature disabled until all gates pass; do not merge staging data into production.
