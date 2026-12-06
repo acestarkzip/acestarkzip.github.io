@@ -52,8 +52,8 @@
   $("breadcrumbHome").href=isEnglish?"/en/":"/";
   $("breadcrumbHome").textContent=isEnglish?"HOME":"홈";
   $("breadcrumbCommunity").textContent=isEnglish?"COMMUNITY":"커뮤니티";
-  $("communityTitle").textContent = t.heading;
-  $("communityDescription").textContent = t.description;
+  $("communityTitle").textContent = isEnglish?"Community":"커뮤니티";
+  $("communityDescription").textContent = isEnglish?"Connect, share robotics projects, and build together.":"로보틱스 기술과 경험을 공유하고 함께 연구합니다.";
 
   $("homeLink").href = isEnglish ? "/en/" : "/";
   $("accountLink").textContent = t.signin;
@@ -262,7 +262,12 @@
     bookmarkButton.type = "button";
     commentsButton.addEventListener("click", () => openComments(post, commentsPanel, commentsButton));
     bookmarkButton.addEventListener("click", () => toggleBookmark(post, bookmarkButton));
-    actions.append(commentsButton, bookmarkButton);
+    const likeButton=node("button","community-like");
+    likeButton.type="button";
+    const updateLike=()=>{likeButton.replaceChildren();const heart=document.createElementNS("http://www.w3.org/2000/svg","svg");heart.setAttribute("viewBox","0 0 24 24");heart.setAttribute("width","17");heart.setAttribute("height","17");heart.setAttribute("aria-hidden","true");heart.setAttribute("fill",post.liked?"currentColor":"none");heart.setAttribute("stroke","currentColor");heart.setAttribute("stroke-width","1.7");const shape=document.createElementNS("http://www.w3.org/2000/svg","path");shape.setAttribute("d","M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z");heart.append(shape);likeButton.append(heart,document.createTextNode((isEnglish?"Like":"좋아요")+" · "+Number(post.like_count||0)));likeButton.setAttribute("aria-pressed",String(Boolean(post.liked)));};
+    updateLike();
+    likeButton.addEventListener("click",async()=>{await sessionReady;if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}likeButton.disabled=true;try{const result=await api("/api/community/posts/"+encodeURIComponent(post.id)+"/like",{method:post.liked?"DELETE":"PUT"});post.liked=result.liked;post.like_count=result.like_count;updateLike();}catch(error){showStatus(error.message,true);}finally{likeButton.disabled=false;}});
+    actions.append(likeButton, commentsButton, bookmarkButton);
     card.append(actions);
 
     const commentsPanel = node("section", "community-comments");
@@ -274,7 +279,7 @@
   function renderFeed(){
     const q=$("communitySearch").value.trim().toLowerCase();
     const posts=loadedPosts.filter(p=>!currentTopic || categoryOf(p.topic)===currentTopic).filter(p=>[p.title,p.body,p.author_name,p.topic,categoryLabel(p.topic)].some(v=>String(v||"").toLowerCase().includes(q)));
-    if(popular)posts.sort((a,b)=>Number(b.comment_count||0)-Number(a.comment_count||0));
+    const sort=$("sortPosts").value;if(sort==="comments")posts.sort((a,b)=>Number(b.comment_count||0)-Number(a.comment_count||0));else if(sort==="likes")posts.sort((a,b)=>Number(b.like_count||0)-Number(a.like_count||0));else posts.sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
     $("postList").replaceChildren();
     if(!posts.length)$("postList").append(node("div","community-empty",t.empty));
     else posts.forEach(p=>$("postList").append(renderPost(p)));
@@ -320,7 +325,7 @@
   $("topicFilters").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-topic]");
     if (!button) return;
-    currentTopic = button.dataset.topic || "";
+    currentTopic = button.dataset.topic || "";selectNav(Object.keys(navTopics).find(h=>navTopics[h]===currentTopic)||"#feedTitle");
     $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
     loadPosts();
   });
@@ -344,7 +349,7 @@
       });
       $("postTitle").value = "";
       $("postBody").value = "";
-      currentTopic = "";notice=false;popular=false;selectNav("#feedTitle");$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;
+      currentTopic = "";$("sortPosts").value="latest";notice=false;popular=false;selectNav("#feedTitle");$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;
       $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item.dataset.topic === ""));
       showStatus(t.posted);
       await loadPosts();
@@ -358,19 +363,21 @@
   $("searchLabel").textContent=isEnglish?"Search posts":"게시글 검색";
   $("communitySearch").placeholder=isEnglish?"Title, content, author":"제목, 내용, 작성자 검색";
   $("communitySearch").addEventListener("input",renderFeed);
-  function setPopular(value){popular=value;$("sortPosts").textContent=popular?(isEnglish?"Latest order":"최신순"):(isEnglish?"Most discussed":"댓글 많은 순");renderFeed();}
-  $("sortPosts").textContent=isEnglish?"Most discussed":"댓글 많은 순";
-  $("sortPosts").addEventListener("click",()=>setPopular(!popular));
+  const sortLabels=isEnglish?["Latest","Most liked","Most discussed"]:["최신순","좋아요 많은 순","댓글 많은 순"];
+  Array.from($("sortPosts").options).forEach((option,i)=>option.textContent=sortLabels[i]);
+  $("sortPosts").setAttribute("aria-label",isEnglish?"Sort posts":"게시글 정렬");
+  $("sortPosts").addEventListener("change",renderFeed);
+  const navTopics={"#feedTitle":"","#notice":"Announcements","#discussion":"Discussion","#showcase":"Projects","#collaboration":"Collaboration"};
   let selectedNav="#feedTitle";
-  function selectNav(hash){selectedNav=hash;document.querySelectorAll(".primary-nav > a").forEach(a=>{if(!["#notice","#feedTitle","#popular","#qa","#composer"].includes(a.getAttribute("href")))return;const active=a.getAttribute("href")===hash;a.classList.toggle("sss-community-current",active);if(active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});}
+  function selectNav(hash){selectedNav=hash;document.querySelectorAll(".primary-nav > a").forEach(a=>{if(![...Object.keys(navTopics),"#composer"].includes(a.getAttribute("href")))return;const active=a.getAttribute("href")===hash;a.classList.toggle("sss-community-current",active);if(active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});}
   document.addEventListener("DOMContentLoaded",()=>selectNav(selectedNav),{once:true});
   document.addEventListener("click",e=>{
     const a=e.target.closest(".primary-nav a");if(!a)return;
     const h=a.getAttribute("href");
-    if(["#notice","#popular","#qa","#showcase","#feedTitle"].includes(h)){
-      e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#notice"?"Announcements":h==="#qa"?"Discussion":h==="#showcase"?"Projects":"";
+    if(Object.hasOwn(navTopics,h)){
+      e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=navTopics[h];
       $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
-      setPopular(h==="#popular");loadPosts();$("feedTitle").scrollIntoView({block:"start"});
+      loadPosts();$("feedTitle").scrollIntoView({block:"start"});
     }else if(h==="#composer"){e.preventDefault();openComposer();}
   });
   function openComposer(){
