@@ -1,0 +1,41 @@
+name: Firebase phone auth checks
+
+on:
+  push:
+    branches:
+      - feat/firebase-phone-auth-integration
+    paths:
+      - "cloudflare/member-auth/**"
+      - ".github/workflows/firebase-phone-auth-checks.yml"
+  pull_request:
+    paths:
+      - "cloudflare/member-auth/**"
+      - ".github/workflows/firebase-phone-auth-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  phone-auth:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/member-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: JavaScript syntax checks
+        run: |
+          node --check worker.js
+          node --check firebase-phone-plugin.js
+          node --check firebase-phone.js
+          node --check phone-account-link.js
+          node --check phone-sign-in.js
+      - name: Identity and linking tests
+        run: node --test tests/firebase-phone.test.mjs tests/phone-account-link.test.mjs
+      - name: Install Better Auth and Wrangler
+        run: npm install --no-audit --no-fund
+      - name: Compile Worker without deploying
+        run: npx wrangler deploy --dry-run --outdir /tmp/sss-phone-auth-build
