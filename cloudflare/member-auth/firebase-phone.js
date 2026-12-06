@@ -1,14 +1,16 @@
 // Server-only verification; no account or session mutation.
 const PROJECT = "sssrobotics-auth";
-export async function verifyFirebasePhone(idToken, env, fetcher = fetch) {
+export async function verifyFirebasePhone(idToken, env, fetcher = (...args) => fetch(...args)) {
   if (typeof idToken !== "string" || idToken.length > 8192 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(idToken)) throw new Error("invalid_token");
   if (!env.FIREBASE_WEB_API_KEY) throw new Error("firebase_not_configured");
   // Identity Toolkit validates the ID token and returns the current account.
-  const response = await fetcher("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY), {
+  let response;
+  try { response = await fetcher("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY), {
     method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({idToken}), redirect:"error"
-  });
+  }); } catch { throw new Error("firebase_network_error"); }
   if (!response.ok) throw new Error("firebase_verification_failed");
-  const data = await response.json();
+  let data;
+  try { data = await response.json(); } catch { throw new Error("firebase_response_error"); }
   const user = data.users?.length === 1 ? data.users[0] : null;
   // Claims are inspected only after successful remote token validation.
   let claims;
