@@ -9,9 +9,14 @@ export async function linkPhoneAccount({env, session, idToken, verify = verifyFi
   const id = session.user.id;
   const identity = await verify(idToken, env);
   // Atomic insert: uniqueness constraints prevent concurrent claims or replacement.
-  await env.DB.prepare(
+  await env.DB.batch([
+    env.DB.prepare(
     "INSERT INTO member_phone_identities (firebase_uid,user_id,phone_number) SELECT ?,id,? FROM user WHERE id=? AND lower(role) IN ('user','member') ON CONFLICT DO NOTHING"
-  ).bind(identity.uid, identity.phoneNumber, id).run();
+  ).bind(identity.uid, identity.phoneNumber, id),
+    env.DB.prepare(
+      "INSERT INTO member_phone_consents(user_id,policy_version) SELECT p.user_id,? FROM member_phone_identities p JOIN user u ON u.id=p.user_id WHERE p.user_id=? AND p.firebase_uid=? AND p.phone_number=? AND lower(u.role) IN ('user','member') ON CONFLICT(user_id) DO NOTHING"
+    ).bind(env.PHONE_TEST_ORIGIN ? "staging-link-v1" : "phone-link-v1", id, identity.uid, identity.phoneNumber)
+  ]);
   const row = await env.DB.prepare(
     "SELECT firebase_uid,user_id,phone_number FROM member_phone_identities WHERE user_id=?"
   ).bind(id).first();
