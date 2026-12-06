@@ -76,7 +76,7 @@
   const phoneLabels = isEnglish ? {
     phoneLabel:"Continue with phone number", phoneNumberLabel:"Phone number", phoneSend:"Send verification code",
     phoneCodeLabel:"Verification code", phoneVerify:"Verify code", phoneNameLabel:"Name",
-    phoneConsentLabel:"I agree to the Terms of Use and Privacy Policy.", phoneRegister:"Create account", phoneCancel:"Cancel"
+    phoneProcessingNotice:"Your mobile number and information necessary for SMS verification are sent to Google Firebase. You can also continue with email or Google.", phoneConsentLabel:"I agree to the Terms of Use and Privacy Policy.", phoneRegister:"Create account", phoneCancel:"Cancel"
   } : {};
   for (const [id,label] of Object.entries(phoneLabels)) $(id).textContent=label;
   $("phoneForm").addEventListener("submit", event => event.preventDefault());
