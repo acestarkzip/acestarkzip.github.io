@@ -730,6 +730,12 @@ export default {
 
     if (url.pathname === "/api/members/config" && request.method === "GET") {
       return json({
+        ...(env.PHONE_TEST_ORIGIN ? { stagingDiagnostics: {
+          phoneFlagType: typeof env.PHONE_AUTH_ENABLED,
+          phoneFlagMatches: env.PHONE_AUTH_ENABLED === "true",
+          firebaseKeyPresent: typeof env.FIREBASE_WEB_API_KEY === "string" && env.FIREBASE_WEB_API_KEY.trim().length > 0,
+          authSecretPresent: Boolean(env.BETTER_AUTH_SECRET)
+        }} : {}),
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
