@@ -35,3 +35,19 @@
 .sss-contact-result-again{box-sizing:border-box;white-space:normal;text-align:center;padding:10px 14px}
 @media(max-width:720px){.sss-contact-form{padding:20px}.sss-contact-form.is-complete{min-height:340px}.sss-contact-modes button{font-size:13px}.sss-contact-result{padding-inline:0}}
 @media(max-width:360px){.sss-contact-form{padding:14px}.sss-contact-modes{gap:6px}.sss-contact-modes button{padding-inline:5px}}
+
+/* Contact design system: restrained accent, shared technical-card surfaces. */
+.sss-contact-form{background:linear-gradient(155deg,#161e18,#101612 80%);border-color:#303d32;border-radius:14px;box-shadow:none}
+.sss-contact-form h3{letter-spacing:-.035em;font-weight:650}
+.sss-contact-modes{padding:4px;gap:4px;background:#0c120e;border:1px solid #303d32;border-radius:10px;margin:18px 0 14px}
+.sss-contact-modes button{border:1px solid transparent;background:transparent;color:#aab7a9;border-radius:7px;font-weight:550;transition:background .18s,border-color .18s,color .18s}
+.sss-contact-modes button[aria-pressed=true]{background:#202e1d;border-color:#52643d;color:#b9e77c}
+.sss-contact-modes button:hover{color:#d4e9bf;background:#1a2719}
+.sss-contact-form input:not([type=checkbox]),.sss-contact-form select,.sss-contact-form textarea{background:#0e1510;border-color:#344337;border-radius:8px}
+.sss-contact-form label:not(.sss-contact-consent){color:#d2ded0;font-weight:500}
+.sss-contact-submit,.sss-contact-result-again{background:#1b291c;color:#b9e77c;border:1px solid #52643d;border-radius:8px;font-weight:600;transition:background .18s,border-color .18s,color .18s}
+.sss-contact-submit:hover,.sss-contact-result-again:hover{background:#263b20;border-color:#91bc55;color:#d6f5b1}
+.sss-contact-modes + .sss-contact-note:not([hidden]){font-size:12px;line-height:1.55;color:#aab4a6;border-left:2px solid #62724b;padding:6px 10px;margin:0 0 12px;background:#141c15;border-radius:0 5px 5px 0}
+.sss-contact-mode-fields[data-feedback-fields] .sss-contact-note{font-size:12px;line-height:1.65;margin-top:12px}
+@media(max-width:720px){.sss-contact-form{padding:18px}.sss-contact-modes button{min-height:44px;font-size:13px}.sss-contact-form label:not(.sss-contact-consent){margin-top:12px}.sss-contact-submit{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.sss-contact-modes button,.sss-contact-submit,.sss-contact-result-again{transition:none}}
