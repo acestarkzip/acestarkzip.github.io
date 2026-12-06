@@ -716,6 +716,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
+    // The isolated staging Worker must not expose operational member/community APIs.
+    // Only the config, Better Auth endpoints and one-time database setup are needed.
+    if (env.PHONE_TEST_ORIGIN && ![
+      "/api/members/config", "/api/members/setup-database"
+    ].includes(url.pathname) && !url.pathname.startsWith("/api/auth/")) {
+      return json({ error: "staging_endpoint_unavailable" }, 404);
+    }
+
 
     if (url.pathname === "/api/members/config" && request.method === "GET") {
       return json({
