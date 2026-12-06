@@ -8,8 +8,8 @@
   <title>커뮤니티 | SSS ROBOTICS</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
-  <link rel="stylesheet" href="/community/community.css?v=20261205-floating-write-v5">
-  <script src="/community/community.js?v=20261205-floating-write-v5" defer></script>
+  <link rel="stylesheet" href="/community/community.css?v=20261206-categories-v1">
+  <script src="/community/community.js?v=20261206-categories-v1" defer></script>
   <script src="/js/member-auth-ui.js?v=20261205-brand-menu-close-v12" defer></script>
 <style>
 .community-hero[hidden],.community-searchbar[hidden],.community-toolbar[hidden]{display:none!important}
@@ -30,6 +30,9 @@
 .community-floating-write:hover{background:#b5e86a}.community-floating-write:active{transform:scale(.97)}.community-floating-write:focus-visible{outline:2px solid #d4f2ad;outline-offset:3px}.community-floating-write:disabled{opacity:.65}
 body:has(#composer:not([hidden])) .community-floating-write,body:has(.primary-nav.is-open) .community-floating-write,body:has(dialog[open]) .community-floating-write,body:has(.community-comment-form textarea:focus) .community-floating-write{display:none!important}
 #composer{scroll-margin-top:110px}
+body:has(#composer:not([hidden])) .community-searchbar,body:has(#composer:not([hidden])) .community-toolbar{display:none!important}
+.community-topics{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:680px){.community-topics{gap:6px}.community-topics button{white-space:nowrap;font-size:12px;padding:7px 10px}}
 @media(max-width:680px){.community-floating-write{right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:50px}.member-community-page .community-footer{padding-bottom:84px}}
 @media(prefers-reduced-motion:reduce){.community-floating-write{transition:none}}
 </style>
@@ -62,17 +65,14 @@ body:has(#composer:not([hidden])) .community-floating-write,body:has(.primary-na
       <div class="community-hero-meta"><span>SIMULATE.</span><span>ENGINEER.</span><span>BUILD.</span></div>
     </section>
 
-    <div class="community-searchbar" hidden><label for="communitySearch" id="searchLabel">게시글 검색</label><input id="communitySearch" type="search" placeholder="제목, 내용, 작성자 검색"><button id="sortPosts" type="button">댓글 많은 순</button></div>
-    <section hidden class="community-toolbar" aria-label="Community filters">
+    <div class="community-searchbar"><label for="communitySearch" id="searchLabel">게시글 검색</label><input id="communitySearch" type="search" placeholder="제목, 내용, 작성자 검색"><button id="sortPosts" type="button">댓글 많은 순</button></div>
+    <section class="community-toolbar" aria-label="Community filters">
       <div class="community-topics" id="topicFilters">
         <button type="button" class="active" data-topic="">전체</button>
-        <button type="button" data-topic="Physical AI">Physical AI</button>
-        <button type="button" data-topic="Simulation">Simulation</button>
-        <button type="button" data-topic="ROS 2">ROS 2</button>
-        <button type="button" data-topic="OpenUSD">OpenUSD</button>
-        <button type="button" data-topic="Humanoid">Humanoid</button>
-        <button type="button" data-topic="Q&A">Q&amp;A</button>
-        <button type="button" data-topic="Showcase">Showcase</button>
+        <button type="button" data-topic="Announcements">공지사항</button>
+        <button type="button" data-topic="Discussion">자유토론</button>
+        <button type="button" data-topic="Projects">프로젝트 공유</button>
+        <button type="button" data-topic="Collaboration">협업 및 모집</button>
       </div>
       <a class="community-new-link" href="/account/" id="joinLink" data-auth-mode="signup">가입하기</a>
     </section>
@@ -85,15 +85,9 @@ body:has(#composer:not([hidden])) .community-floating-write,body:has(.primary-na
       <form id="postForm" autocomplete="off">
         <div class="community-form-row">
           <label class="community-field community-topic-field">
-            <span id="topicLabel">주제</span>
+            <span id="topicLabel">카테고리</span>
             <select id="postTopic" required>
-              <option value="Physical AI">Physical AI</option>
-              <option value="Simulation">Simulation</option>
-              <option value="ROS 2">ROS 2</option>
-              <option value="OpenUSD">OpenUSD</option>
-              <option value="Humanoid">Humanoid</option>
-              <option value="Q&A">Q&amp;A</option>
-              <option value="Showcase">Showcase</option>
+              <option value="Discussion">자유토론</option><option value="Projects">프로젝트 공유</option><option value="Collaboration">협업 및 모집</option>
             </select>
           </label>
           <label class="community-field community-title-field">
