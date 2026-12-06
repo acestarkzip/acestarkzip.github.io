@@ -6,10 +6,12 @@ on:
       - feat/firebase-phone-auth-integration
     paths:
       - "cloudflare/member-auth/**"
+      - "account/**"
       - ".github/workflows/firebase-phone-auth-checks.yml"
   pull_request:
     paths:
       - "cloudflare/member-auth/**"
+      - "account/**"
       - ".github/workflows/firebase-phone-auth-checks.yml"
 
 permissions:
@@ -33,6 +35,8 @@ jobs:
           node --check firebase-phone.js
           node --check phone-account-link.js
           node --check phone-sign-in.js
+          node --check ../../account/account.js
+          node --input-type=module --check < ../../account/phone-auth.js
       - name: Identity and linking tests
         run: node --test tests/firebase-phone.test.mjs tests/phone-account-link.test.mjs
       - name: Install Better Auth and Wrangler
