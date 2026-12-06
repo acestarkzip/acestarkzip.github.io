@@ -68,3 +68,26 @@
 .sss-promo-dots button[aria-current=true]::after{content:"";display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:inherit;background:#a4e44c;transform:scaleX(var(--sss-progress));transform-origin:left center;transition:none}
 .sss-promo-dots button:focus-visible{outline:2px solid #a4e44c;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.sss-promo-dots button{transition:none}.sss-promo-dots button[aria-current=true]::after{transform:none}}
+
+/* Refined editorial community bento and shared detail CTA. */
+@media(min-width:681px){#domains .post-counter,#projects .post-counter{display:none!important}}
+.sss-home-community > .section-kicker{margin-bottom:24px!important}
+.sss-community-panel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"copy features" "copy cta";gap:18px 36px;padding:clamp(24px,4vw,48px);border-radius:18px;background:radial-gradient(ellipse at 5% 10%,#23341c 0,transparent 58%),linear-gradient(135deg,#141c15,#0d130f);border:1px solid #344438}
+.sss-community-panel > .sss-community-copy{grid-area:copy;min-width:0;align-self:center}
+.sss-community-copy .sss-community-eyebrow{display:flex;align-items:center;gap:8px;color:#a4e44c;font:10px var(--mono,monospace);letter-spacing:.12em;margin-bottom:20px}
+.sss-community-panel h2{font-size:clamp(32px,4.1vw,57px);line-height:1.06;letter-spacing:-.045em;margin:0 0 20px;overflow-wrap:normal}
+.sss-community-panel h2 .green{display:block}
+.sss-community-panel p{margin:0;max-width:48ch;line-height:1.75;color:#b4c2b0;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+.sss-community-panel > .sss-community-features{grid-area:features;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.sss-community-features > .sss-community-feature{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;padding:16px;border:1px solid #344438;border-radius:12px;background:#111a14}
+.sss-community-feature:first-child{grid-column:1/-1}
+.sss-community-feature .sss-community-icon{display:grid;place-items:center;width:34px;height:34px;margin:0;border:1px solid #42583a;border-radius:9px;background:#1b2a1a;color:#a4e44c}
+.sss-community-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sss-community-feature strong{font-size:14px;font-weight:600;line-height:1.4;color:#edf2eb}
+.sss-community-feature small{font-size:11px;line-height:1.5;color:#a3b09e;word-break:keep-all}
+.sss-community-panel > .sss-community-cta.archive-cta{grid-area:cta;justify-self:end;align-self:end;display:inline-flex!important;align-items:center;justify-content:center;gap:16px;width:auto;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;margin:0!important;padding:10px 18px!important;border:1px solid #354438!important;border-radius:8px;background:#141c16!important;box-shadow:none!important;color:#c3d3bd!important;text-decoration:none;transition:background .2s,border-color .2s}
+.sss-community-cta.archive-cta:hover{background:#1c291d!important;border-color:#66854a!important}
+.sss-community-cta.archive-cta::before,.sss-community-cta.archive-cta::after{display:none!important}
+.sss-community-cta.archive-cta .archive-cta-label{font-size:13px!important;letter-spacing:.04em;color:inherit!important}
+.sss-community-cta.archive-cta .archive-cta-arrow{width:auto!important;height:auto!important;min-width:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:17px!important;color:#9bbd78!important}
+@media(max-width:680px){.sss-home-community > .section-kicker{margin-bottom:18px!important}.sss-community-panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "features" "cta";padding:22px 16px;gap:18px;border-radius:14px}.sss-community-panel h2{font-size:clamp(30px,8vw,42px)}.sss-community-panel > .sss-community-cta.archive-cta{justify-self:end}.sss-community-features > .sss-community-feature{padding:12px}.sss-community-feature small{font-size:11px}}

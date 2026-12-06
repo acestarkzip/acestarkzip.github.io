@@ -687,13 +687,17 @@
  const all=()=>Array.from(grid.querySelectorAll("[data-loop-index]"));
  const nearest=()=>all().reduce((best,c)=>!best||Math.abs(center(c)-grid.scrollLeft)<Math.abs(center(best)-grid.scrollLeft)?c:best,null);
  let target=null,frame=0,queue=[],normalizing=false;
- const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null;
+ const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null,resumeTimer=0,manualUntil=0;
+ const manual=()=>{manualUntil=performance.now()+1200;clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{manualUntil=0;restart();},1200);restart();};
  const gauge=()=>{dots.style.setProperty("--sss-progress",String(Math.min(1,elapsed/5000)));};
- const eligible=()=>a.length>1&&!motion.matches&&!hover&&!focused&&!gesture&&inView&&!document.hidden&&!target&&!queue.length&&!building;
+ const eligible=()=>a.length>1&&!motion.matches&&!hover&&!focused&&!gesture&&performance.now()>=manualUntil&&inView&&!document.hidden&&!target&&!queue.length&&!building;
  const tickAuto=now=>{autoFrame=0;if(!eligible()){last=null;return;}if(last!==null)elapsed+=now-last;last=now;gauge();if(elapsed>=5000){elapsed=0;last=null;go(1);return;}autoFrame=requestAnimationFrame(tickAuto);};
  const restart=()=>{if(!eligible()){if(autoFrame)cancelAnimationFrame(autoFrame);autoFrame=0;last=null;return;}if(!autoFrame){last=null;autoFrame=requestAnimationFrame(tickAuto);}};
  const resetGauge=()=>{elapsed=0;last=null;gauge();restart();};
- for(const el of [grid,footer]){el.addEventListener("mouseenter",()=>{hover=true;restart();});el.addEventListener("mouseleave",e=>{hover=grid.contains(e.relatedTarget)||footer.contains(e.relatedTarget);restart();});el.addEventListener("focusin",()=>{focused=true;restart();});el.addEventListener("focusout",e=>{focused=grid.contains(e.relatedTarget)||footer.contains(e.relatedTarget);restart();});}
+ grid.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;restart();}});
+ grid.addEventListener("pointerleave",()=>{hover=false;restart();});
+ grid.addEventListener("focusin",e=>{focused=e.target.matches(":focus-visible");restart();});
+ grid.addEventListener("focusout",e=>{focused=!!e.relatedTarget&&grid.contains(e.relatedTarget)&&e.relatedTarget.matches(":focus-visible");restart();});
  document.addEventListener("visibilitychange",restart);motion.addEventListener("change",restart);
  if("IntersectionObserver" in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.25;restart();},{threshold:.25}).observe(grid);else inView=true;
  const reduced=()=>motion.matches;
@@ -702,11 +706,11 @@
  const normalize=c=>{if(!c)return;index=Number(c.dataset.loopIndex);const original=a[index];normalizing=true;grid.classList.add("sss-loop-reset");paint(original);jump(original);grid.getBoundingClientRect();grid.classList.remove("sss-loop-reset");normalizing=false;};
  const drain=()=>{if(target||!queue.length)return;const request=queue.shift();const items=all();const base=a[index];let dest;if(request.dot!==undefined){const nextIndex=request.dot;const diff=nextIndex-index;const shortest=diff>a.length/2?diff-a.length:diff< -a.length/2?diff+a.length:diff;dest=items[items.indexOf(base)+shortest];}else dest=items[items.indexOf(base)+request.dir];if(!dest||dest===base){drain();return;}target=dest;const nextIndex=Number(dest.dataset.loopIndex);const from=grid.scrollLeft,to=center(dest);const duration=reduced()?0:850;let start=null;const tick=now=>{if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1;const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;grid.scrollLeft=from+(to-from)*eased;if(t<1){frame=requestAnimationFrame(tick);return;}index=nextIndex;normalize(dest);target=null;frame=0;drain();resetGauge();};all().forEach(card=>card.classList.toggle("sss-card-focused",card===dest));frame=requestAnimationFrame(tick);};
  const go=d=>{if(a.length<2)return;if(queue.length<2)queue.push({dir:d});drain();resetGauge();};
- const select=i=>{if(a.length<2)return;queue=[{dot:i}];drain();resetGauge();};
+ const select=i=>{if(a.length<2)return;manual();queue=[{dot:i}];drain();resetGauge();};
  let blockClick=false;
  grid.addEventListener("pointerdown",e=>{if(e.button!==0)return;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};blockClick=false;restart();e.stopImmediatePropagation();},true);
  grid.addEventListener("pointermove",e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){blockClick=true;if(e.cancelable)e.preventDefault();}e.stopImmediatePropagation();},true);
- const finish=e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;restart();if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){blockClick=true;go(dx<0?1:-1);}else if(blockClick&&!target)normalize(a[index]);};
+ const finish=e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;restart();if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){blockClick=true;manual();go(dx<0?1:-1);}else if(blockClick&&!target)normalize(a[index]);};
  window.addEventListener("pointerup",finish,true);window.addEventListener("pointercancel",()=>{gesture=null;restart();},true);
  grid.addEventListener("click",e=>{if(blockClick){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}},true);
  const build=()=>{
@@ -745,7 +749,7 @@
  if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
  prev.disabled=next.disabled=a.length<2;normalize(a[0]);building=false;resetGauge();
  };
- prev.onclick=()=>go(-1);next.onclick=()=>go(1);
+ prev.onclick=()=>{manual();go(-1);};next.onclick=()=>{manual();go(1);};
  grid.addEventListener("scroll",()=>{if(target||normalizing||building)return;clearTimeout(timer);timer=setTimeout(()=>{if(target||building)return;const card=nearest();if(card&&Number(card.dataset.loopIndex)!==index){normalize(card);resetGauge();}},150);},{passive:true});
  let observer;if(archive){observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).some(n=>n.nodeType===1&&!n.hasAttribute("data-loop-copy")))){observer.disconnect();build();observer.observe(grid,{childList:true,subtree:true});}});}
  build();if(observer)observer.observe(grid,{childList:true,subtree:true});
