@@ -112,6 +112,20 @@ export function firebasePhonePlugin(env) {
         await setSessionCookie(ctx, { session, user });
         return ctx.json({ status: "authenticated", newUser, user: { id: user.id, name: user.name } });
       }),
+      phoneStatus: createAuthEndpoint("/sss-phone/status", {
+        method: "POST", requireHeaders: true
+      }, async ctx => {
+        requireOrigin(ctx, env);
+        const current = await getSessionFromCtx(ctx);
+        if (!current?.user) failure("authentication_required", "UNAUTHORIZED");
+        const row = await env.DB.prepare(
+          "SELECT p.phone_number,u.role FROM user u LEFT JOIN member_phone_identities p ON p.user_id=u.id WHERE u.id=?"
+        ).bind(current.user.id).first();
+        if (!row) failure("authentication_required", "UNAUTHORIZED");
+        const linked = Boolean(row.phone_number);
+        const maskedPhone = linked ? "010-****-" + row.phone_number.slice(-4) : null;
+        return ctx.json({ linked, maskedPhone, canLink: !linked && env.PHONE_LINK_ENABLED === "true" && ["user","member"].includes(String(row.role).toLowerCase()) });
+      }),
       phoneLink: createAuthEndpoint("/sss-phone/link", {
         method: "POST", requireHeaders: true
       }, async ctx => {
@@ -134,6 +148,7 @@ export function firebasePhonePlugin(env) {
       })
     },
     rateLimit: [
+      { pathMatcher: path => path === "/sss-phone/status", window: 60, max: 20 },
       { pathMatcher: path => path === "/sss-phone/sign-in", window: 60, max: 6 },
       { pathMatcher: path => path === "/sss-phone/link", window: 60, max: 4 }
     ]
