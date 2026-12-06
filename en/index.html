@@ -46,7 +46,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
-<link rel="stylesheet" href="/css/home-contact.css?v=20261206-natural-copy-v1">
+<link rel="stylesheet" href="/css/home-contact.css?v=20261206-privacy-refinement-v1">
 <link rel="stylesheet" href="/css/home-promotion.css?v=20261206-robotics-video-v1">
 <link rel="stylesheet" href="/css/home-cards.css?v=20261206-report-cover-v1">
 <link rel="stylesheet" href="/css/home-roadmap.css?v=20261206-compact-restore-v1">
