@@ -799,6 +799,14 @@ export default {
         allowed.add("/api/auth/sign-in/magic-link");
         allowed.add("/api/auth/magic-link/verify");
       }
+      if (env.PHONE_TEST_GOOGLE_ENABLED === "true" && env.PHONE_AUTH_ENABLED === "true" && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+        if (url.pathname === "/api/auth/sign-in/social" && request.method === "POST") {
+          const body = await request.clone().json().catch(()=>null);
+          if (request.headers.get("origin") !== env.PHONE_TEST_ORIGIN || body?.provider !== "google" || body?.callbackURL !== env.PHONE_TEST_ORIGIN + "/phone-test" || body?.idToken) return json({error:"staging_google_request_denied"},403);
+          allowed.add(url.pathname);
+        }
+        if (url.pathname === "/api/auth/callback/google" && request.method === "GET") allowed.add(url.pathname);
+      }
       if (!allowed.has(url.pathname)) return json({error:"staging_auth_endpoint_unavailable"},404);
     }
     if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
