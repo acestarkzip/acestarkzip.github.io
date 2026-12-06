@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { getMigrations } from "better-auth/db/migration";
 import { firebasePhonePlugin } from "./firebase-phone-plugin.js";
+import { phoneTestPage, phoneTestScript } from "./phone-test-page.js";
 
 const SITE_URL = "https://www.sssrobotics.com";
 const ALLOWED_ORIGINS = new Set(["https://www.sssrobotics.com", "https://sssrobotics.com"]);
@@ -719,6 +720,10 @@ export default {
     // Staging exposes only health/config and the Better Auth test endpoints.
     // Never expose production-style member, admin or community handlers on workers.dev.
     if (env.PHONE_TEST_ORIGIN) {
+      if (request.method === "GET" && url.origin === env.PHONE_TEST_ORIGIN) {
+        if (url.pathname === "/phone-test") return phoneTestPage();
+        if (url.pathname === "/phone-test.js") return phoneTestScript();
+      }
       if (url.pathname === "/") {
         return new Response(null, {status: 302, headers: {Location: "/api/members/config", "Cache-Control": "no-store"}});
       }
