@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { getMigrations } from "better-auth/db/migration";
+import { firebasePhonePlugin } from "./firebase-phone-plugin.js";
 
 const SITE_URL = "https://www.sssrobotics.com";
 const ALLOWED_ORIGINS = new Set(["https://www.sssrobotics.com", "https://sssrobotics.com"]);
@@ -108,13 +109,13 @@ function createAuth(env) {
         requireEmailVerification: true
       }
     } : {},
-    plugins: mailEnabled ? [magicLink({
+    plugins: [...(mailEnabled ? [magicLink({
       expiresIn: 600,
       sendMagicLink: async ({ email, url }) => {
         await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
           "<p>아래 링크로 로그인하세요. / Use the link below to sign in.</p><p><a href=\"" + escapeHtml(url) + "\">로그인 / Sign in</a></p><p>10분 후 만료됩니다. / Expires in 10 minutes.</p>");
       }
-    })] : [],
+    })] : []), ...(env.PHONE_AUTH_ENABLED === "true" && env.FIREBASE_WEB_API_KEY ? [firebasePhonePlugin(env)] : [])],
     user: {
       deleteUser: {
         enabled: true,
@@ -204,6 +205,7 @@ async function setupDatabase(request, env, auth) {
       "CREATE INDEX IF NOT EXISTS idx_community_comments_post ON community_comments(post_id,created_at ASC)",
       "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)"
     ];
+    sql.push("CREATE TABLE IF NOT EXISTS member_phone_identities (firebase_uid TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL UNIQUE REFERENCES user(id) ON DELETE CASCADE, phone_number TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, CHECK(length(phone_number)=13 AND substr(phone_number,1,5)=\'+8210\' AND substr(phone_number,6) NOT GLOB \'*[^0-9]*\'))");
     await env.DB.batch(sql.map(function (statement) { return env.DB.prepare(statement); }));
     return json({ success: true, message: "Member authentication and community tables are ready." });
   } catch (error) {
@@ -719,7 +721,8 @@ export default {
       return json({
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
-        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+        phoneEnabled: env.PHONE_AUTH_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY)
       });
     }
 
