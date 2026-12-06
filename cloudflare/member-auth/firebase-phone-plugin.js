@@ -47,17 +47,20 @@ async function registerPhoneUser(ctx, env, identity, name) {
   // Domain .invalid is reserved and cannot receive password reset or magic-link mail.
   // A synthetic email must never be considered verified or used to link other accounts.
   const email = await syntheticEmail(identity.uid);
-  let user = (await ctx.context.internalAdapter.findUserByEmail(email))?.user;
-  if (!user) {
-    try {
-      user = await ctx.context.internalAdapter.createUser({
-        email, emailVerified: false, name: name.trim(), role: "user",
-        locale: "ko", bio: "", interests: "[]"
-      }, { method: "firebase-phone" });
-    } catch {
-      // Another simultaneous signup may have created the same deterministic account.
-      user = (await ctx.context.internalAdapter.findUserByEmail(email))?.user;
-    }
+  // Never reuse a pre-existing synthetic email account: it might have been
+  // registered through a different sign-in provider and must not be taken over.
+  // Concurrent sign-ups for the same phone are retried as sign-in instead.
+  if ((await ctx.context.internalAdapter.findUserByEmail(email))?.user) {
+    failure("phone_identity_conflict", "CONFLICT");
+  }
+  let user;
+  try {
+    user = await ctx.context.internalAdapter.createUser({
+      email, emailVerified: false, name: name.trim(), role: "user",
+      locale: "ko", bio: "", interests: "[]"
+    }, { method: "firebase-phone" });
+  } catch {
+    failure("phone_registration_failed", "CONFLICT");
   }
   if (!user || String(user.role ?? "user").toLowerCase() !== "user" || user.email !== email) {
     failure("phone_registration_failed", "CONFLICT");
