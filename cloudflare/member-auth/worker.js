@@ -724,9 +724,9 @@ export default {
         if (url.pathname === "/phone-network-check") {
           try {
             const upstream = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY || ""), {
-              method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({idToken:"invalid-diagnostic-token"}), redirect:"error"
+              method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({idToken:"invalid-diagnostic-token"}), redirect:"manual"
             });
-            return json({ reachedGoogle:true, upstreamStatus:upstream.status });
+            return json({ reachedGoogle:true, upstreamStatus:upstream.status, redirectRejected:upstream.status >= 300 && upstream.status < 400 });
           } catch (error) {
             const message = String(error?.message || "");
             const category = /illegal invocation/i.test(message) ? "illegal_invocation" : /redirect/i.test(message) ? "redirect" : /network|connect|dns|fetch failed/i.test(message) ? "network" : /subrequest/i.test(message) ? "subrequest" : "other";
