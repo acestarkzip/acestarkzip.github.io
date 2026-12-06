@@ -1393,7 +1393,7 @@
     backMenu.style.cssText = "background:transparent;color:inherit;border:0;cursor:pointer;padding:8px";
     closeButton.before(backMenu);
     const home = IS_EN ? "/en/" : "/";
-    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Engineering approach","approach"],["Roadmap","future"],["Community","community"],["Contact","contact"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["연구 방식","approach"],["로드맵","future"],["커뮤니티","community"],["문의하기","contact"]];
+    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["문의하기","contact"],["커뮤니티","community"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
       panel.classList.add("is-menu-view");
@@ -1415,7 +1415,7 @@
       const symbols = {about:"⌂",domains:"◈",projects:"▦",blog:"▤",library:"▤",approach:"◎",future:"↗",community:"♧",contact:"✉"};
       const mark = createElement("span", "sss-menu-icon", symbols[id]);
       mark.setAttribute("aria-hidden","true");
-      a.append(mark,createElement("span","",label),createElement("span","sss-menu-arrow","›"));
+      a.append(createElement("span","",label));
       a.href = home + "#" + id;
 
       a.addEventListener("click", event => {
@@ -1434,22 +1434,35 @@
       });
       menu.append(a);
     }
-    const chat = createElement("button", "", IS_EN ? "Chat with Assistant" : "Assistant와 대화하기");
+    const chat = createElement("button", "", IS_EN ? "Chat with Assistant" : "챗봇과 대화하기");
     chat.type = "button";
     chat.className = "sss-menu-chat";
     chat.addEventListener("click", showConversationView);
     menu.append(chat);
+    const login = createElement("button", "sss-menu-link sss-menu-login", IS_EN ? "Login" : "로그인");
+    login.type = "button";
+    login.addEventListener("click", () => {
+      closePanel();
+      window.setTimeout(() => {
+        const account = document.querySelector("[data-member-auth-link]");
+        if (account) account.click();
+        else if (typeof window.sssOpenMemberLogin === "function") window.sssOpenMemberLogin("login");
+      }, 400);
+    });
+    menu.append(login);
     const menuStyle = createElement("style");
     menuStyle.textContent = `
       #${ROOT_ID} .sss-assistant-panel.is-menu-view {height:auto!important;min-height:0!important;max-height:calc(100dvh - 88px)!important;width:min(264px,calc(100vw - 32px))!important;left:auto!important;right:0!important;top:auto!important;}
-      #${ROOT_ID} .sss-assistant-menu {padding:12px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:minmax(0,1fr);gap:5px;overscroll-behavior:contain;}
-      #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:15px;margin:2px 0 5px;font-weight:700;}
-      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.3;}
+      #${ROOT_ID} .sss-assistant-menu {padding:10px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:minmax(0,1fr);gap:6px;overscroll-behavior:contain;}
+      #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:14px;margin:2px 0 5px;font-weight:700;text-align:center;}
+      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;justify-content:center;text-align:center;min-height:38px;box-sizing:border-box;gap:7px;min-width:0;padding:8px 10px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.3;}
       #${ROOT_ID} .sss-menu-link:hover,#${ROOT_ID} .sss-menu-link:focus-visible {border-color:var(--sss-accent);background:#202b19;}
       #${ROOT_ID} .sss-menu-icon {display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:6px;background:rgba(145,228,0,.09);color:var(--sss-accent);font-size:16px;}
       #${ROOT_ID} .sss-menu-arrow {margin-left:auto;color:var(--sss-muted);}
       #${ROOT_ID} .sss-menu-chat {grid-column:1/-1;padding:11px;border:0;border-radius:9px;background:var(--sss-accent);color:#101608;font-size:13px;font-weight:750;cursor:pointer;margin-top:3px;}
-      @media(max-width:360px){#${ROOT_ID} .sss-menu-link{padding:7px 5px;gap:5px;font-size:11px;}}
+      #${ROOT_ID} .sss-menu-login {width:100%;cursor:pointer;font-family:inherit;border-color:var(--sss-accent);color:var(--sss-accent);background:transparent;}
+      #${ROOT_ID} .sss-menu-chat {text-align:center;min-height:40px;}
+      @media(max-width:360px){#${ROOT_ID} .sss-menu-link{padding:7px 5px;font-size:12px;}}
     `;
     document.head.append(menuStyle);
     panel.querySelector(".sss-assistant-content").before(menu);
