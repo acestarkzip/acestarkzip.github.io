@@ -25,6 +25,12 @@ export default {
     } catch {
       return new Response("Forbidden", {status:403, headers});
     }
+    if (url.pathname.startsWith("/api/") && env.MEMBER_AUTH) {
+      const response = await env.MEMBER_AUTH.fetch(request);
+      const h = new Headers(response.headers);
+      for (const [key, value] of Object.entries(headers)) h.set(key, value);
+      return new Response(response.body, {status:response.status, statusText:response.statusText, headers:h});
+    }
     if (url.pathname === "/api" || url.pathname.startsWith("/api/") || !["GET", "HEAD"].includes(request.method)) {
       return new Response(JSON.stringify({error:"staging_ui_only", message:"No backend connected"}), {status: 503, headers:{...headers,"Content-Type":"application/json"}});
     }

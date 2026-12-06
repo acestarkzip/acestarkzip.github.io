@@ -1,0 +1,22 @@
+name = "sssrobotics-staging-ui"
+main = "remote-worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "staging.sssrobotics.com"
+custom_domain = true
+
+[assets]
+directory = "../../.staging-build"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
+
+[vars]
+POLICY_AUD = "5aa08aea1dd968a3072e62daf7cf911859f117232ed8e3baccf549cf503b7f6b"
+
+[[services]]
+binding = "MEMBER_AUTH"
+service = "sssrobotics-staging-auth"
