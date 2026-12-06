@@ -722,7 +722,8 @@ export default {
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
-        phoneEnabled: env.PHONE_AUTH_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY)
+        phoneEnabled: env.PHONE_AUTH_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY),
+        firebasePhoneApiKey: env.PHONE_AUTH_ENABLED === "true" ? env.FIREBASE_WEB_API_KEY || null : null
       });
     }
 
