@@ -51,3 +51,10 @@
 .sss-contact-mode-fields[data-feedback-fields] .sss-contact-note{font-size:12px;line-height:1.65;margin-top:12px}
 @media(max-width:720px){.sss-contact-form{padding:18px}.sss-contact-modes button{min-height:44px;font-size:13px}.sss-contact-form label:not(.sss-contact-consent){margin-top:12px}.sss-contact-submit{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.sss-contact-modes button,.sss-contact-submit,.sss-contact-result-again{transition:none}}
+
+.sss-contact-form :is(p,label,button),.sss-contact-info p,.sss-contact-intro{word-break:keep-all;overflow-wrap:break-word;line-height:1.65}
+.sss-contact-form .sss-contact-note{overflow-wrap:break-word;word-break:keep-all;line-height:1.75}
+.sss-contact-form .sss-contact-note span{display:block}
+.sss-contact-form a{color:#aab4a6;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.sss-contact-form a:hover,.sss-contact-form a:focus-visible{color:#dce6d9}
+.sss-contact-form .sss-contact-note a{display:inline-block;margin-top:4px}
