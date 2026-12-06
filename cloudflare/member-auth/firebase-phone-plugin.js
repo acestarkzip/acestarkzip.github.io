@@ -57,29 +57,23 @@ async function registerPhoneUser(ctx, env, identity, name) {
   if ((await ctx.context.internalAdapter.findUserByEmail(email))?.user) {
     failure("phone_identity_conflict", "CONFLICT");
   }
-  let user;
+  // D1 batch is transactional: either both rows are inserted or neither is.
+  // Explicitly populate the Better Auth user schema and its additional fields.
+  const id = crypto.randomUUID();
+  const now = Date.now();
   try {
-    user = await ctx.context.internalAdapter.createUser({
-      email, emailVerified: false, name: name.trim(), role: "user",
-      locale: "ko", bio: "", interests: "[]"
-    }, { method: "firebase-phone" });
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO "user" (id,name,email,emailVerified,createdAt,updatedAt,role,locale,bio,interests) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .bind(id,name.trim(),email,0,now,now,"user","ko","","[]"),
+      env.DB.prepare("INSERT INTO member_phone_identities(firebase_uid,user_id,phone_number) VALUES (?,?,?)")
+        .bind(identity.uid,id,identity.phoneNumber)
+    ]);
   } catch {
     failure("phone_registration_failed", "CONFLICT");
   }
-  if (!user || String(user.role ?? "user").toLowerCase() !== "user" || user.email !== email) {
+  const user = await ctx.context.internalAdapter.findUserById(id);
+  if (!user || user.email !== email || String(user.role).toLowerCase() !== "user") {
     failure("phone_registration_failed", "CONFLICT");
-  }
-
-  await env.DB.prepare(
-    "INSERT INTO member_phone_identities(firebase_uid,user_id,phone_number) " +
-    "SELECT ?,id,? FROM user WHERE id=? AND lower(role)='user' ON CONFLICT DO NOTHING"
-  ).bind(identity.uid, identity.phoneNumber, user.id).run();
-
-  const linked = await env.DB.prepare(
-    "SELECT user_id,phone_number FROM member_phone_identities WHERE firebase_uid=?"
-  ).bind(identity.uid).first();
-  if (!linked || linked.user_id !== user.id || linked.phone_number !== identity.phoneNumber) {
-    failure("phone_identity_conflict", "CONFLICT");
   }
   return user;
 }
