@@ -1,5 +1,6 @@
 import memberApi from "./member-api.js";
 import { mockPrefix, validMockEmail, checkVerificationLink } from "./mock-policy.js";
+import { communityRoute } from "./community-policy.js";
 const ORIGIN = "https://staging.sssrobotics.com";
 const READ_ONLY = new Set(["/api/members/config","/api/members/me","/api/auth/get-session","/api/community/posts","/api/support/inquiries"]);
 function json(body,status=200) {
@@ -29,6 +30,19 @@ export default {
     if(path==="/api/staging/mailbox" && request.method==="GET" && enabled) {
       const result=await env.DB.prepare("SELECT email,link,created_at FROM staging_mailbox WHERE owner=? AND expires_at>? ORDER BY created_at DESC LIMIT 10").bind(prefix,Date.now()).all();
       return json({prefix,example:prefix+"-01@example.invalid",messages:result.results||[]});
+    }
+    if(communityRoute(path,request.method)) {
+      if(!enabled)return json({error:"staging_mock_not_ready"},503);
+      if(request.method!=="GET" && request.headers.get("Origin")!==ORIGIN)return json({error:"origin_not_allowed"},403);
+      if(request.body){
+        const reader=request.body.getReader();let total=0;const chunks=[];
+        while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;
+          if(total>16384){await reader.cancel();return json({error:"request_too_large"},413)} chunks.push(value);}
+        const body=new Uint8Array(total);let offset=0;for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.length;}
+        const headers=new Headers(request.headers);headers.set("Content-Length",String(total));
+        return memberApi.fetch(new Request(url,{method:request.method,headers,body}),apiEnv);
+      }
+      return memberApi.fetch(request,apiEnv);
     }
     if(request.method==="GET" && READ_ONLY.has(path)) return memberApi.fetch(request,apiEnv);
     if(!enabled)return json({error:"staging_mock_not_ready"},503);
