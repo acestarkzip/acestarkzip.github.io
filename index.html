@@ -704,21 +704,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261205-language-symmetric-v10"), 
 
 }, 180);
 
-// The floating assistant is non-critical to the first viewport.
-
-window.setTimeout(() => {
-
-scheduleIdle(() => {
-
-addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-
-addScript("/js/sss-assistant.js?v=20261205-detail-v8");
-
-});
-
-}, 1800);
-
-}, 3800);
+// Assistant loads immediately, independently of idle work.
 
 });
 
@@ -733,5 +719,7 @@ addScript("/js/sss-assistant.js?v=20261205-detail-v8");
 <!-- End Cloudflare Web Analytics -->
 <script src="/js/home-contact.js?v=20261206-feedback-first-v2" defer></script>
 <script src="/js/home-promotion.js?v=20261206-robotics-video-v1" defer></script>
+<script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>
+<script src="/js/sss-assistant.js?v=20261206-menu-v1" defer></script>
 </body>
 </html>
