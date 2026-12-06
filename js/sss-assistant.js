@@ -407,8 +407,8 @@
       <header class="sss-assistant-header">
         <div class="sss-assistant-brand-mark"><img src="/images/optimized/sss-robotics-logo-96.webp" alt=""></div>
         <div class="sss-assistant-header-copy">
-          <div class="sss-assistant-brand-title">SSS ROBOTICS</div>
-          <div class="sss-assistant-status"><i aria-hidden="true"></i><span>RESEARCH KNOWLEDGE DESK</span></div>
+          <div class="sss-assistant-brand-title"><i aria-hidden="true"></i>SSS ROBOTICS</div>
+          <div class="sss-assistant-status">${IS_EN ? "Robotics Research Assistant" : "로봇 연구 지원 어시스턴트"}</div>
         </div>
         <button type="button" class="sss-assistant-close" aria-label="${TEXT.closeAria}">×</button>
       </header>
@@ -1399,6 +1399,7 @@
       panel.classList.add("is-menu-view");
       menu.hidden = false;
       menu.style.display = "grid";
+      syncMenuLocation();
       backMenu.hidden = true;
       messages.hidden = contactView.hidden = composer.hidden = tools.hidden = footnote.hidden = true;
       panel.querySelector(".sss-assistant-content").hidden = true;
@@ -1416,7 +1417,8 @@
       const mark = createElement("span", "sss-menu-icon", symbols[id]);
       mark.setAttribute("aria-hidden","true");
       a.append(createElement("span","",label));
-      a.href = home + "#" + id;
+      a.dataset.menuSection = id;
+      a.href = id === "community" ? "/community/" + (IS_EN ? "?lang=en" : "") : home + "#" + id;
 
       a.addEventListener("click", event => {
         const target = document.getElementById(id);
@@ -1450,12 +1452,46 @@
       }, 400);
     });
     menu.append(login);
+    login.dataset.menuSection = "account";
+    function syncMenuLocation() {
+      const route = location.pathname.replace(/^\/en(?=\/|$)/,"").replace(/index\.html$/,"").replace(/\/$/,"") || "/";
+      let active = "";
+      if (/^\/community(\/|$)/.test(route)) active = "community";
+      else if (/^\/(account|login|register|signup)(\/|$)/.test(route)) active = "account";
+      else if (/^\/(archive|posts|articles)(\/|$)/.test(route) || document.body.classList.contains("archive-page")) active = IS_EN ? "library" : "blog";
+      else if (route === "/") {
+        const sections = items.map(([,id])=>({id,el:document.getElementById(id)})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
+        active = sections[0]?.id || "about";
+        for (const x of sections) if(x.el.getBoundingClientRect().top <= Math.min(160,innerHeight*.25)) active=x.id;
+        if(innerHeight+scrollY>=document.documentElement.scrollHeight-4 && sections.length) active=sections[sections.length-1].id;
+      } else if (/^\/projects(\/|$)/.test(route)) active="projects";
+      const account=document.querySelector("[data-member-auth-link]");
+      const signed=account && /^(내 계정|MY ACCOUNT)$/i.test(account.textContent.trim());
+      login.textContent=signed?(IS_EN?"My account":"내 계정"):(IS_EN?"Login":"로그인");
+      for(const link of menu.querySelectorAll("[data-menu-section]")){
+        const selected=link.dataset.menuSection===active;
+        link.classList.toggle("sss-menu-current",selected);
+        if(selected)link.setAttribute("aria-current",route==="/"?"location":"page");else link.removeAttribute("aria-current");
+      }
+    }
+    let locationQueued=false;
+    const scheduleLocation=()=>{if(!locationQueued){locationQueued=true;requestAnimationFrame(()=>{locationQueued=false;if(!menu.hidden)syncMenuLocation();});}};
+    window.addEventListener("scroll",scheduleLocation,{passive:true});
+    window.addEventListener("hashchange",scheduleLocation);
+    window.addEventListener("pageshow",scheduleLocation);
+    window.addEventListener("resize",scheduleLocation);
     const menuStyle = createElement("style");
     menuStyle.textContent = `
       #${ROOT_ID} .sss-assistant-panel.is-menu-view {height:auto!important;min-height:0!important;max-height:calc(100dvh - 88px)!important;width:min(264px,calc(100vw - 32px))!important;left:auto!important;right:0!important;top:auto!important;}
       #${ROOT_ID} .sss-assistant-menu {padding:10px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:minmax(0,1fr);gap:6px;overscroll-behavior:contain;}
       #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:18px;margin:2px 0 5px;font-weight:700;text-align:center;}
       #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;justify-content:center;text-align:center;min-height:38px;box-sizing:border-box;gap:7px;min-width:0;padding:8px 10px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:14px;font-weight:600;line-height:1.3;}
+      #${ROOT_ID} .sss-assistant-header-copy {padding-left:12px;min-width:0;}
+      #${ROOT_ID} .sss-assistant-brand-title {position:relative;letter-spacing:.025em;line-height:1.3;}
+      #${ROOT_ID} .sss-assistant-brand-title i {position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--sss-accent);box-shadow:0 0 9px var(--sss-accent);}
+      #${ROOT_ID} .sss-assistant-status {display:block;font-family:inherit;font-size:11px;line-height:1.4;letter-spacing:0;margin-top:4px;color:#aebdb1;overflow-wrap:normal;}
+      #${ROOT_ID} .sss-menu-link.sss-menu-current {position:relative;color:var(--sss-accent);background:#26341c;border-color:#607e34;padding-inline:24px;}
+      #${ROOT_ID} .sss-menu-link.sss-menu-current::before {content:"";position:absolute;left:13px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--sss-accent);box-shadow:0 0 9px var(--sss-accent);}
       #${ROOT_ID} .sss-menu-link:hover,#${ROOT_ID} .sss-menu-link:focus-visible {border-color:var(--sss-accent);background:#202b19;}
       #${ROOT_ID} .sss-menu-icon {display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:6px;background:rgba(145,228,0,.09);color:var(--sss-accent);font-size:16px;}
       #${ROOT_ID} .sss-menu-arrow {margin-left:auto;color:var(--sss-muted);}
