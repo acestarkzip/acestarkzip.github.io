@@ -703,6 +703,11 @@
     document.body.classList.remove("workspace-signed-in");
       setMode("login");
       message(t.logoutSuccess);
+      // Reload only after server sign-out succeeds: discard Firebase memory, form handlers and member-only state.
+      if ($("phoneButton") && ($("phoneButton").hidden === false || phoneSecurityReady)) {
+        location.replace(isEnglish ? "/account/?lang=en" : "/account/");
+        return;
+      }
       const navAccount = document.querySelector("[data-member-auth-link]");
       if (navAccount) navAccount.textContent = isEnglish ? "SIGN IN" : "로그인";
     } catch (error) {
@@ -716,7 +721,7 @@
     try {if(await refreshSession()){$("authConfigNote").textContent="";return;}} catch(error){message(error.message,true);}
     try {
       const config = await request("/api/members/config", { method: "GET" });
-      if(config.phoneEnabled) import("/account/phone-auth.js").then(m=>m.mountPhoneAuth(config,isEnglish)).catch(()=>{});
+      if(config.phoneEnabled) import("/account/phone-auth.js").then(m=>{if(!currentUser)m.mountPhoneAuth(config,isEnglish);}).catch(()=>{});
       const emailEnabled = Boolean(config.emailPasswordEnabled);
       const googleEnabled = Boolean(config.googleEnabled);
       $("magicForm").hidden = true;
@@ -736,7 +741,7 @@
       $("forgotPasswordButton").hidden = mode==="signup"||!emailEnabled;
 
       const note = $("authConfigNote");
-      if (!emailEnabled && !googleEnabled && !config.magicLinkEnabled) {
+      if (!emailEnabled && !googleEnabled && !config.magicLinkEnabled && !config.phoneEnabled) {
         note.textContent = t.bothUnavailable;
       } else {
         note.textContent = "";
