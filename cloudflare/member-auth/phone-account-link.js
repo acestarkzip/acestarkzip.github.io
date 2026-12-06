@@ -5,6 +5,7 @@ export async function linkPhoneAccount({env, session, idToken, verify = verifyFi
   if (!session?.user?.id || !session?.session?.createdAt) throw new Error("authentication_required");
   const age = Date.now() - new Date(session.session.createdAt).getTime();
   if (!Number.isFinite(age) || age < 0 || age > 300000) throw new Error("recent_login_required");
+  if (!["user", "member"].includes(String(session.user.role ?? "user").toLowerCase())) throw new Error("phone_link_conflict_or_protected");
   const id = session.user.id;
   const identity = await verify(idToken, env);
   // Atomic insert: uniqueness constraints prevent concurrent claims or replacement.
