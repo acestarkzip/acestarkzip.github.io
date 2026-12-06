@@ -2,9 +2,9 @@ export function mountPhoneAuth(config, isEnglish) {
   const $ = id => document.getElementById(id);
   if (!config.phoneEnabled || !config.firebasePhoneApiKey || location.protocol !== "https:") return;
   const say = (ko,en) => $("phoneStatus").textContent = isEnglish ? en : ko;
-  let auth, sdk, verifier, confirmation, token, busy=false, generation=0;
+  let auth, sdk, verifier, confirmation, token, busy=false;
   const clear = async () => {
-    generation++; confirmation=null; token=null;
+    confirmation=null; token=null;
     verifier?.clear(); verifier=null;
     $("phoneCode").value=""; $("phoneNumber").value=""; $("phoneName").value="";
     $("phoneConsent").checked=false; $("phoneCodeFields").hidden=true; $("phoneRegistration").hidden=true;
@@ -17,7 +17,7 @@ export function mountPhoneAuth(config, isEnglish) {
     finally {busy=false;}
   };
   const exchange = async (register=false) => {
-    const response=await fetch("/api/auth/sss-phone/sign-in",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token,register,name:register?$("phoneName").value.trim():undefined})});
+    const response=await fetch("/api/auth/sss-phone/sign-in",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token,register,consent:register && $("phoneConsent").checked,name:register?$("phoneName").value.trim():undefined})});
     if(!response.ok)throw Error("exchange_failed");
     const data=await response.json();
     if(data.status==="registration_required"){
