@@ -4578,3 +4578,32 @@ body:has(main > #domains) main > #blog > .section-heading {
   .site-header .primary-nav a:not(.language-switch) .nav-dot { position: absolute; left: 14px; }
   .site-header .primary-nav .language-switch { justify-content: center; text-align: center; }
 }
+
+/* Mobile navigation: separate language, public sections and member links. */
+@media (max-width: 680px) {
+  .site-header .primary-nav > .sss-language-pair {
+    margin-bottom: 22px;
+  }
+  .site-header .primary-nav > .sss-language-pair::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + 11px);
+    left: 50%;
+    width: calc(100vw - 40px);
+    height: 1px;
+    transform: translateX(-50%);
+    background: #354438;
+    pointer-events: none;
+  }
+  .site-header .primary-nav > a[data-community-link] {
+    margin-top: 14px;
+    box-shadow: 0 -1px 0 0 #354438;
+  }
+  .site-header .primary-nav > a[data-community-link] + a:not(.language-switch):not([data-member-auth-link]) {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .site-header .primary-nav > a[data-member-auth-link] {
+    margin-top: 0;
+  }
+}
