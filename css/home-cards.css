@@ -26,3 +26,14 @@
 @media(min-width:681px){:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{min-height:clamp(385px,34vw,450px)!important}}
 @media(max-width:680px){:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{padding:12px!important;min-height:350px!important;gap:10px!important}.sss-design-card .sss-design-title{font-size:19px!important}.sss-design-card .sss-design-description{font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){.sss-design-card .sss-design-visual img{transition:none!important;transform:none!important}}
+
+/* Isolate archive cards from legacy list-column and grid-area rules. */
+:is(#blog,#library) .sss-native-loop a.sss-design-card{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-auto-flow:row!important;grid-template-rows:24px auto 1fr!important;justify-items:stretch!important}
+:is(#blog,#library) .sss-native-loop a.sss-design-card > *{grid-column:1!important;grid-row:auto!important;min-width:0!important;width:100%!important}
+:is(#blog,#library) .sss-native-loop a.sss-design-card .sss-design-body{position:static!important}
+:is(#blog,#library) .sss-native-loop a.sss-design-card .sss-design-title{display:-webkit-box!important}
+:is(#blog,#library) .sss-native-loop a.sss-design-card .sss-design-description{display:-webkit-box!important}
+.sss-unified-footer .sss-unified-dots button{position:relative;overflow:hidden;background:#526b38!important}
+.sss-unified-footer .sss-unified-dots button[aria-current=true]{width:25px;background:#34492c!important}
+.sss-unified-footer .sss-unified-dots button[aria-current=true]::after{content:"";position:absolute;inset:0;background:#a4e44c;border-radius:inherit;transform:scaleX(var(--sss-progress,0));transform-origin:left center}
+@media(prefers-reduced-motion:reduce){.sss-unified-footer .sss-unified-dots button[aria-current=true]::after{transform:none}}

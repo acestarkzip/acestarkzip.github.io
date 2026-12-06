@@ -674,9 +674,9 @@
  const footer=document.createElement("div");footer.className="sss-unified-footer";
  const hint=document.createElement("div");hint.className="sss-card-hint";hint.textContent=en?"Swipe or drag":"좌우로 넘기기";
  const row=document.createElement("div");row.className="sss-card-controls";
- const prev=document.createElement("button"),next=document.createElement("button"),pause=document.createElement("button"),count=document.createElement("span");count.className="sss-card-count";count.setAttribute("aria-live","off");pause.type="button";pause.dataset.loopPause="";pause.setAttribute("aria-controls",grid.id);
+ const prev=document.createElement("button"),next=document.createElement("button"),count=document.createElement("span");count.className="sss-card-count";count.setAttribute("aria-live","off");
  for(const [b,t,l] of [[prev,"←",en?"Previous card":"이전 카드"],[next,"→",en?"Next card":"다음 카드"]]){b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);}
- const dots=document.createElement("div");dots.className="sss-unified-dots";row.append(prev,count,pause,next);footer.append(hint,row,dots);
+ const dots=document.createElement("div");dots.className="sss-unified-dots";row.append(prev,count,next);footer.append(hint,row,dots);
  if(original){const link=document.createElement("a");link.className="archive-cta";link.href=original.href;const label=document.createElement("span");label.className="archive-cta-label";label.textContent=archive?"VIEW ALL ARCHIVE":"VIEW ALL PROJECT";const arrow=document.createElement("span");arrow.className="archive-cta-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");link.append(label,arrow);const detail=document.createElement("div");detail.className="sss-footer-detail";detail.append(link);const source=project?section.querySelector(".project-section-footer p"):section.querySelector(".blog-footnote");if(source){const note=document.createElement("p");note.className="sss-footer-note";note.textContent=source.textContent;detail.append(note);}footer.append(detail);original.classList.add("sss-unified-old");}
  let old=grid.nextElementSibling;while(old?.matches(".sss-card-controls,.sss-card-hint,.sss-desktop-archive-controls")){old.classList.add("sss-unified-old");old=old.nextElementSibling;}
  grid.classList.add("sss-native-loop");grid.after(footer);
@@ -687,20 +687,22 @@
  const all=()=>Array.from(grid.querySelectorAll("[data-loop-index]"));
  const nearest=()=>all().reduce((best,c)=>!best||Math.abs(center(c)-grid.scrollLeft)<Math.abs(center(best)-grid.scrollLeft)?c:best,null);
  let target=null,frame=0,queue=[],normalizing=false;
- const motion=matchMedia("(prefers-reduced-motion: reduce)");let paused=motion.matches,hover=false,focused=false,inView=false,autoTimer=0,gesture=null;
- const restart=()=>{clearTimeout(autoTimer);autoTimer=0;if(a.length>1&&!paused&&!hover&&!focused&&!gesture&&inView&&!document.hidden)autoTimer=setTimeout(()=>{if(!target&&!queue.length)go(1);restart();},5000);};
- const syncPause=()=>{pause.textContent=paused?"▶":"Ⅱ";pause.setAttribute("aria-label",paused?(en?"Play cards":"카드 자동 재생"):(en?"Pause cards":"카드 일시정지"));restart();};
- pause.onclick=()=>{paused=!paused;syncPause();};
+ const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null;
+ const gauge=()=>{dots.style.setProperty("--sss-progress",String(Math.min(1,elapsed/5000)));};
+ const eligible=()=>a.length>1&&!motion.matches&&!hover&&!focused&&!gesture&&inView&&!document.hidden&&!target&&!queue.length&&!building;
+ const tickAuto=now=>{autoFrame=0;if(!eligible()){last=null;return;}if(last!==null)elapsed+=now-last;last=now;gauge();if(elapsed>=5000){elapsed=0;last=null;go(1);return;}autoFrame=requestAnimationFrame(tickAuto);};
+ const restart=()=>{if(!eligible()){if(autoFrame)cancelAnimationFrame(autoFrame);autoFrame=0;last=null;return;}if(!autoFrame){last=null;autoFrame=requestAnimationFrame(tickAuto);}};
+ const resetGauge=()=>{elapsed=0;last=null;gauge();restart();};
  for(const el of [grid,footer]){el.addEventListener("mouseenter",()=>{hover=true;restart();});el.addEventListener("mouseleave",e=>{hover=grid.contains(e.relatedTarget)||footer.contains(e.relatedTarget);restart();});el.addEventListener("focusin",()=>{focused=true;restart();});el.addEventListener("focusout",e=>{focused=grid.contains(e.relatedTarget)||footer.contains(e.relatedTarget);restart();});}
- document.addEventListener("visibilitychange",restart);motion.addEventListener("change",e=>{paused=e.matches;syncPause();});
- if("IntersectionObserver" in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;restart();},{threshold:.25}).observe(grid);else inView=true;
+ document.addEventListener("visibilitychange",restart);motion.addEventListener("change",restart);
+ if("IntersectionObserver" in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.25;restart();},{threshold:.25}).observe(grid);else inView=true;
  const reduced=()=>motion.matches;
  const paint=(focus=a[index])=>{const value=(index+1)+" / "+a.length;if(count.textContent!==value)count.textContent=value;all().forEach(card=>card.classList.toggle("sss-card-focused",card===focus));Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));};
  const jump=c=>{if(!c)return;grid.scrollLeft=center(c);};
  const normalize=c=>{if(!c)return;index=Number(c.dataset.loopIndex);const original=a[index];normalizing=true;grid.classList.add("sss-loop-reset");paint(original);jump(original);grid.getBoundingClientRect();grid.classList.remove("sss-loop-reset");normalizing=false;};
- const drain=()=>{if(target||!queue.length)return;const request=queue.shift();const items=all();const base=a[index];let dest;if(request.dot!==undefined){const nextIndex=request.dot;const diff=nextIndex-index;const shortest=diff>a.length/2?diff-a.length:diff< -a.length/2?diff+a.length:diff;dest=items[items.indexOf(base)+shortest];}else dest=items[items.indexOf(base)+request.dir];if(!dest||dest===base){drain();return;}target=dest;const nextIndex=Number(dest.dataset.loopIndex);const from=grid.scrollLeft,to=center(dest);const duration=reduced()?0:850;let start=null;const tick=now=>{if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1;const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;grid.scrollLeft=from+(to-from)*eased;if(t<1){frame=requestAnimationFrame(tick);return;}index=nextIndex;normalize(dest);target=null;frame=0;drain();restart();};all().forEach(card=>card.classList.toggle("sss-card-focused",card===dest));frame=requestAnimationFrame(tick);};
- const go=d=>{if(a.length<2)return;if(queue.length<2)queue.push({dir:d});drain();restart();};
- const select=i=>{if(a.length<2)return;queue=[{dot:i}];drain();restart();};
+ const drain=()=>{if(target||!queue.length)return;const request=queue.shift();const items=all();const base=a[index];let dest;if(request.dot!==undefined){const nextIndex=request.dot;const diff=nextIndex-index;const shortest=diff>a.length/2?diff-a.length:diff< -a.length/2?diff+a.length:diff;dest=items[items.indexOf(base)+shortest];}else dest=items[items.indexOf(base)+request.dir];if(!dest||dest===base){drain();return;}target=dest;const nextIndex=Number(dest.dataset.loopIndex);const from=grid.scrollLeft,to=center(dest);const duration=reduced()?0:850;let start=null;const tick=now=>{if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1;const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;grid.scrollLeft=from+(to-from)*eased;if(t<1){frame=requestAnimationFrame(tick);return;}index=nextIndex;normalize(dest);target=null;frame=0;drain();resetGauge();};all().forEach(card=>card.classList.toggle("sss-card-focused",card===dest));frame=requestAnimationFrame(tick);};
+ const go=d=>{if(a.length<2)return;if(queue.length<2)queue.push({dir:d});drain();resetGauge();};
+ const select=i=>{if(a.length<2)return;queue=[{dot:i}];drain();resetGauge();};
  let blockClick=false;
  grid.addEventListener("pointerdown",e=>{if(e.button!==0)return;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};blockClick=false;restart();e.stopImmediatePropagation();},true);
  grid.addEventListener("pointermove",e=>{if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){blockClick=true;if(e.cancelable)e.preventDefault();}e.stopImmediatePropagation();},true);
@@ -737,14 +739,14 @@
  if(archive)head.append(arrow);
  visual.classList.add("sss-design-visual");title.classList.add("sss-design-title");desc.classList.add("sss-design-description");
  if(oldTags){const chips=oldTags.querySelectorAll("span");if(chips.length){chips.forEach(chip=>{chip.classList.add("sss-design-chip");tags.append(chip);});}else oldTags.textContent.split("·").map(v=>v.trim()).filter(Boolean).forEach(v=>{const chip=make("span","sss-design-chip");chip.textContent=v;tags.append(chip);});}
- body.append(title,desc,tags);c.replaceChildren(head,visual,body);
+ if(archive){for(const node of [meta,status,title,desc,...tags.children]){if(!node)continue;for(const cls of Array.from(node.classList)){if(!cls.startsWith("sss-design-"))node.classList.remove(cls);}}}body.append(title,desc,tags);c.replaceChildren(head,visual,body);
  };
  a.forEach((c,i)=>{decorateCard(c);c.dataset.loopIndex=i;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>select(i);dots.append(b);});
  if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
- prev.disabled=next.disabled=pause.disabled=a.length<2;normalize(a[0]);building=false;syncPause();
+ prev.disabled=next.disabled=a.length<2;normalize(a[0]);building=false;resetGauge();
  };
  prev.onclick=()=>go(-1);next.onclick=()=>go(1);
- grid.addEventListener("scroll",()=>{if(target||normalizing||building)return;clearTimeout(timer);timer=setTimeout(()=>{if(target||building)return;const card=nearest();if(card)normalize(card);},150);},{passive:true});
+ grid.addEventListener("scroll",()=>{if(target||normalizing||building)return;clearTimeout(timer);timer=setTimeout(()=>{if(target||building)return;const card=nearest();if(card&&Number(card.dataset.loopIndex)!==index){normalize(card);resetGauge();}},150);},{passive:true});
  let observer;if(archive){observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).some(n=>n.nodeType===1&&!n.hasAttribute("data-loop-copy")))){observer.disconnect();build();observer.observe(grid,{childList:true,subtree:true});}});}
  build();if(observer)observer.observe(grid,{childList:true,subtree:true});
  let width=grid.clientWidth;new ResizeObserver(()=>{if(grid.clientWidth!==width){width=grid.clientWidth;cancelAnimationFrame(frame);frame=0;target=null;normalize(a[index]);drain();restart();}}).observe(grid);

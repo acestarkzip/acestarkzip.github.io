@@ -54,3 +54,8 @@
 @media(max-width:900px){.site-footer .social-profile-links-footer{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.sss-bottom-channels{padding-bottom:16px}.site-footer .footer-social-section{margin-bottom:20px}.site-footer .social-profile-links-footer{gap:9px}.site-footer .social-profile-links-footer > .social-profile-link{min-height:104px;padding:12px;gap:8px}.site-footer .social-profile-copy small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.site-footer .social-profile-links-footer > .social-profile-link,.site-footer .social-profile-arrow{transition:none;transform:none!important}}
+
+.sss-home-community > .section-kicker{margin-bottom:20px!important}
+.sss-community-panel > .sss-community-cta{grid-column:2;justify-self:end;align-self:end}
+.sss-community-panel{row-gap:20px}
+@media(max-width:680px){.sss-community-panel > .sss-community-cta{grid-column:1;justify-self:end}.sss-home-community > .section-kicker{margin-bottom:16px!important}}

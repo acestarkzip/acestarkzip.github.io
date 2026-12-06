@@ -190,8 +190,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
 <link rel="stylesheet" href="/css/home-contact.css?v=20261206-contact-parity-v1">
-<link rel="stylesheet" href="/css/home-promotion.css?v=20261206-social-v2">
-<link rel="stylesheet" href="/css/home-cards.css?v=20261206-v1">
+<link rel="stylesheet" href="/css/home-promotion.css?v=20261206-card-fix-v2">
+<link rel="stylesheet" href="/css/home-cards.css?v=20261206-card-fix-v2">
 </head>
 <body>
 
@@ -628,7 +628,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>Cloudflare를 통한 문의 데이터 국외 처리 안내를 확인하고 동의합니다. (필수) <a href="/privacy/">상세 안내</a></span></label>
 </fieldset>
 <button type="submit" class="sss-contact-submit"><span data-submit-label>문의 보내기</span> <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>문의 접수에는 JavaScript가 필요합니다.</noscript></form></div></section>
-<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker"><span>07</span> COMMUNITY / CONNECT</div><div class="sss-community-panel"><div><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>로보틱스, 시뮬레이션, Physical AI에 대한 기술과 경험을 공유하고 함께 성장하는 공간입니다.</p><a class="sss-community-cta" href="/community/">커뮤니티 입장하기 <span aria-hidden="true">↗</span></a></div><div class="sss-community-features"><div><span>01</span>자유로운 소통</div><div><span>02</span>기술 정보 공유 및 Q&A</div><div><span>03</span>프로젝트 및 연구 교류</div></div></div></section>
+<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker"><span>07</span> COMMUNITY / CONNECT</div><div class="sss-community-panel"><div><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>로보틱스, 시뮬레이션, Physical AI에 대한 기술과 경험을 공유하고 함께 성장하는 공간입니다.</p></div><div class="sss-community-features"><div><span>01</span>자유로운 소통</div><div><span>02</span>기술 정보 공유 및 Q&A</div><div><span>03</span>프로젝트 및 연구 교류</div></div><a class="sss-community-cta" href="/community/">커뮤니티 입장하기 <span aria-hidden="true">↗</span></a></div></section>
 <section class="sss-bottom-channels shell" aria-label="외부 채널"><div class="hero-social-section">
 
 <p class="hero-social-heading"><span class="status-light"></span> FEATURED CHANNELS / EXTERNAL</p>
@@ -943,7 +943,7 @@ addScript("/js/sss-assistant.js?v=20261205-detail-v8");
 
 </script> 
 <script src="/js/visitor-counter.js?v=20261205-footer-legal-v4" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261206-card-system-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261206-card-fix-v2" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
