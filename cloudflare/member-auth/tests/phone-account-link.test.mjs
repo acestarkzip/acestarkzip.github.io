@@ -7,7 +7,7 @@ const id = { uid:"firebase-user-1", phoneNumber:"+821000000000" };
 const verify = async () => id;
 const freshSession = () => ({ user:{id:"user-1"}, session:{createdAt:new Date()} });
 
-function db({ role="user", mappedUser=null, allowInsert=true }={}) {
+function db({ role="user", mappedUser=null, allowInsert=true, emailVerified=true }={}) {
   let mapping=mappedUser;
   return {
     async batch(statements) { return Promise.all(statements.map(s => s.run())); },
@@ -16,7 +16,7 @@ function db({ role="user", mappedUser=null, allowInsert=true }={}) {
         bind(...params) {
           return {
             async run() {
-              if (sql.startsWith("INSERT INTO member_phone_identities") && allowInsert && role!=="admin" && !mapping) {
+              if (sql.startsWith("INSERT INTO member_phone_identities") && allowInsert && emailVerified && role!=="admin" && !mapping) {
                 mapping={firebase_uid:params[0], user_id:params[2],phone_number:params[1]};
               }
               return {success:true};
@@ -64,3 +64,5 @@ test("privileged session cannot link a phone number",async()=>{
   const session=freshSession();session.user.role="administrator";
   await assert.rejects(linkPhoneAccount({env:{DB:db()},session,idToken:"token",verify}),/phone_link_conflict_or_protected/);
 });
+
+test("unverified email member cannot link phone",async()=>{await assert.rejects(linkPhoneAccount({env:{DB:db({emailVerified:false})},session:freshSession(),idToken:"token",verify}),/phone_link_conflict_or_protected/);});
