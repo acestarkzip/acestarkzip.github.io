@@ -716,8 +716,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
-    // The isolated staging Worker must not expose operational member/community APIs.
-    // Only the config, Better Auth endpoints and one-time database setup are needed.
     // Staging exposes only health/config and the Better Auth test endpoints.
     // Never expose production-style member, admin or community handlers on workers.dev.
     if (env.PHONE_TEST_ORIGIN) {
