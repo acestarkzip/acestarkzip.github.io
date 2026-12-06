@@ -457,8 +457,10 @@ async function updateProfile(request, auth) {
 async function communityPosts(request, env, auth, url) {
   if (request.method === "GET" && url.pathname === "/api/community/posts") {
     const topic = cleanText(url.searchParams.get("topic") || "", 60);
+    const categoryAliases = {Announcements:["Announcements","Notice","공지","공지사항"],Discussion:["Discussion","Physical AI","Simulation","ROS 2","OpenUSD","Humanoid","Q&A","자유토론"],Projects:["Projects","Showcase","프로젝트 공유"],Collaboration:["Collaboration","협업 및 모집"]};
+    const values = Object.hasOwn(categoryAliases,topic) ? categoryAliases[topic] : [topic];
     const statement = topic
-      ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic=? ORDER BY p.created_at DESC LIMIT 30").bind(topic)
+      ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic IN ("+values.map(()=>"?").join(",")+") ORDER BY p.created_at DESC LIMIT 30").bind(...values)
       : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
     const result = await statement.all();
     return json({ posts: result.results || [] });
@@ -479,7 +481,8 @@ async function communityPosts(request, env, auth, url) {
     const title = cleanText(body.title, 120);
     const content = cleanText(body.body, 12000);
     const topic = cleanText(body.topic, 60);
-    const allowedTopics = new Set(["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"]);
+    const allowedTopics = new Set(["Announcements", "Discussion", "Projects", "Collaboration"]);
+    if (topic === "Announcements" && await storedRole(env,session.user.id) !== "ADMIN") return json({error:"admin_required"},403);
     if (!title || !content || !allowedTopics.has(topic)) return json({ error: "invalid_post" }, 400);
 
     const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_posts WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(session.user.id).first();
