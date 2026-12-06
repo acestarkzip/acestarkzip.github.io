@@ -4613,3 +4613,16 @@ body:has(main > #domains) main > #blog > .section-heading {
 #domains .focus-card p,#domains .en-domain-card p,#projects .project-card p{font-size:var(--sss-type-body);line-height:var(--sss-leading-body)}
 .footer-legal-links{flex-wrap:wrap;white-space:normal}
 @media(min-width:681px) and (max-width:1200px){.site-header .header-inner{flex-wrap:wrap;justify-content:center}.site-header .primary-nav{flex:1 1 100%;flex-wrap:wrap;justify-content:center}}
+
+/* Mobile homepage: keep footer copy and carousel metadata in normal flow. */
+@media (max-width: 680px) {
+  .site-footer .footer-brand-block {width:100%;min-width:0;}
+  .site-footer .footer-brand {width:100%;min-width:0;}
+  .site-footer .footer-brand-copy {flex:1 1 0;min-width:0;}
+  .site-footer .footer-brand-copy .footer-caption {max-width:none;font-family:var(--sans);font-size:13px;letter-spacing:0;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;}
+  .hero:has(.hero-bottom-line) {padding-bottom:24px;}
+  .hero .hero-bottom-line {position:static;inset:auto;width:100%;margin-top:18px;padding-top:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:11px;line-height:1.5;letter-spacing:.025em;}
+  .hero .hero-bottom-line span:first-child {flex:1 1 0;min-width:0;}
+  .hero .hero-bottom-line span:last-child {flex:0 0 auto;white-space:nowrap;text-align:right;}
+  .hero .hero-bottom-line span:nth-child(2) {display:none;}
+}
