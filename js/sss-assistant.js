@@ -232,7 +232,7 @@
     : ["연구소 소개", "운영 목적", "공식 채널"];
 
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261206-privacy-refinement-v1";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261206-typography-v1";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
@@ -1125,7 +1125,7 @@
           emailField.querySelector("input").required=!feedback;
           notice.textContent=feedback?(IS_EN?"Select one topic and send. No individual reply is provided.":"유형을 선택해 전송해 주세요. 개별 답변은 제공되지 않습니다."):(IS_EN?"Do not include passwords or sensitive information.":"비밀번호나 민감한 개인정보는 입력하지 마세요.");
           description.textContent=feedback?(IS_EN?"Send quick feedback without contact information.":"연락처 없이 간편하게 개선 의견을 전달합니다."):(IS_EN?"Enter your email to receive a reply.":"회신받을 이메일과 문의 내용을 입력해 주세요.");
-          for(const [btn,active] of [[feedbackBtn,feedback],[replyBtn,!feedback]]){btn.setAttribute("aria-pressed",String(active));btn.style.cssText=active?"min-height:42px;padding:7px;font-size:12px;white-space:normal":"min-height:42px;padding:7px;font-size:12px;white-space:normal;background:#17221a;color:#b9c7b9;border:1px solid #354539";}
+          for(const [btn,active] of [[feedbackBtn,feedback],[replyBtn,!feedback]]){btn.setAttribute("aria-pressed",String(active));btn.style.cssText=active?"min-height:42px;padding:7px;font-size:14px;white-space:normal":"min-height:42px;padding:7px;font-size:14px;white-space:normal;background:#17221a;color:#b9c7b9;border:1px solid #354539";}
         }
         for(const [btn,next] of [[feedbackBtn,"feedback"],[replyBtn,"reply"]]){btn.type="button";btn.addEventListener("click",()=>setInquiryMode(next));choiceGroup.append(btn);}
         contactView.append(choiceGroup);setInquiryMode("feedback");
@@ -1454,15 +1454,15 @@
     menuStyle.textContent = `
       #${ROOT_ID} .sss-assistant-panel.is-menu-view {height:auto!important;min-height:0!important;max-height:calc(100dvh - 88px)!important;width:min(264px,calc(100vw - 32px))!important;left:auto!important;right:0!important;top:auto!important;}
       #${ROOT_ID} .sss-assistant-menu {padding:10px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:minmax(0,1fr);gap:6px;overscroll-behavior:contain;}
-      #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:14px;margin:2px 0 5px;font-weight:700;text-align:center;}
-      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;justify-content:center;text-align:center;min-height:38px;box-sizing:border-box;gap:7px;min-width:0;padding:8px 10px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.3;}
+      #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:18px;margin:2px 0 5px;font-weight:700;text-align:center;}
+      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;justify-content:center;text-align:center;min-height:38px;box-sizing:border-box;gap:7px;min-width:0;padding:8px 10px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:14px;font-weight:600;line-height:1.3;}
       #${ROOT_ID} .sss-menu-link:hover,#${ROOT_ID} .sss-menu-link:focus-visible {border-color:var(--sss-accent);background:#202b19;}
       #${ROOT_ID} .sss-menu-icon {display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:6px;background:rgba(145,228,0,.09);color:var(--sss-accent);font-size:16px;}
       #${ROOT_ID} .sss-menu-arrow {margin-left:auto;color:var(--sss-muted);}
-      #${ROOT_ID} .sss-menu-chat {grid-column:1/-1;padding:11px;border:0;border-radius:9px;background:var(--sss-accent);color:#101608;font-size:13px;font-weight:750;cursor:pointer;margin-top:3px;}
+      #${ROOT_ID} .sss-menu-chat {grid-column:1/-1;padding:11px;border:0;border-radius:9px;background:var(--sss-accent);color:#101608;font-size:14px;font-weight:750;cursor:pointer;margin-top:3px;}
       #${ROOT_ID} .sss-menu-login {width:100%;cursor:pointer;font-family:inherit;border-color:var(--sss-accent);color:var(--sss-accent);background:transparent;}
       #${ROOT_ID} .sss-menu-chat {text-align:center;min-height:40px;}
-      @media(max-width:360px){#${ROOT_ID} .sss-menu-link{padding:7px 5px;font-size:12px;}}
+      @media(max-width:360px){#${ROOT_ID} .sss-menu-link{padding:7px 5px;font-size:14px;}}
     `;
     document.head.append(menuStyle);
     panel.querySelector(".sss-assistant-content").before(menu);
