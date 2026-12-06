@@ -7,13 +7,13 @@
   let notice=false, popular=false, loadedPosts=[], loadVersion=0;
   let bookmarks = new Set();
 
-  const topics = ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"];
+  const topics = ["Announcements", "Discussion", "Projects", "Collaboration"];
   const t = isEnglish ? {
     title: "Community | SSS ROBOTICS",
     heading: "A place to share robotics research and experience.",
     description: "Share questions, experiments, and engineering experience across Physical AI, robot simulation, OpenUSD, and ROS 2.",
     home: "Home", account: "My account", signin: "Sign in", join: "Join",
-    all: "All", write: "Write a post", recent: "Latest posts", topic: "Topic",
+    all: "All", write: "Write a post", recent: "Latest posts", topic: "Category",
     postTitle: "Title", body: "Post", titlePlaceholder: "Give your post a clear title.",
     bodyPlaceholder: "Share a question, experiment, implementation, or result.",
     guideline: "Do not post personal data, credentials, API keys, or private project material.",
@@ -25,13 +25,13 @@
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.",
     commentAdded: "Comment added.", postBy: "by", member: "MEMBER",
-    topics: ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"]
+    topics: ["Announcements", "Discussion", "Projects", "Collaboration"]
   } : {
     title: "커뮤니티 | SSS ROBOTICS",
     heading: "로보틱스 연구와 경험을 나누는 공간.",
     description: "Physical AI, 로봇 시뮬레이션, OpenUSD, ROS 2에 관한 질문과 실험, 구현 경험을 공유하세요.",
     home: "홈", account: "내 계정", signin: "로그인", join: "가입하기",
-    all: "전체", write: "새 게시글 작성", recent: "최근 게시글", topic: "주제",
+    all: "전체", write: "새 게시글 작성", recent: "최근 게시글", topic: "카테고리",
     postTitle: "제목", body: "내용", titlePlaceholder: "공유하고 싶은 내용을 입력하세요.",
     bodyPlaceholder: "질문, 실험 과정, 구현 결과 등을 작성해 주세요.",
     guideline: "개인정보, 비밀키, API 키, 비공개 프로젝트 자료는 게시하지 마세요.",
@@ -43,7 +43,7 @@
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.",
     commentAdded: "댓글이 등록되었습니다.", postBy: "작성자", member: "MEMBER",
-    topics: ["Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "Showcase"]
+    topics: ["공지사항", "자유토론", "프로젝트 공유", "협업 및 모집"]
   };
 
   document.documentElement.lang = isEnglish ? "en" : "ko";
@@ -77,14 +77,23 @@
     const topic = button.dataset.topic || "";
     button.textContent = topic ? t.topics[topics.indexOf(topic)] : t.all;
   });
-  $("postTopic").replaceChildren();
-  topics.forEach((topic, index) => {
-    const option = document.createElement("option");
-    option.value = topic;
-    option.textContent = t.topics[index];
-    $("postTopic").append(option);
-  });
+  syncPostTopics();
 
+  function categoryOf(topic) {
+    if (["Announcements","Notice","공지","공지사항"].includes(topic)) return "Announcements";
+    if (["Projects","Showcase","프로젝트 공유"].includes(topic)) return "Projects";
+    if (["Collaboration","협업 및 모집"].includes(topic)) return "Collaboration";
+    return "Discussion";
+  }
+  function categoryLabel(topic) { return t.topics[topics.indexOf(categoryOf(topic))]; }
+  function syncPostTopics() {
+    const admin = String(currentUser?.role || "").toLowerCase();
+    const allowed = ["admin","administrator"].includes(admin) ? topics : topics.slice(1);
+    $("postTopic").replaceChildren(...allowed.map(topic => {
+      const option=document.createElement("option");option.value=topic;option.textContent=categoryLabel(topic);return option;
+    }));
+    $("postTopic").value="Discussion";
+  }
   function showStatus(text, isError) {
     $("feedStatus").textContent = text || "";
     $("feedStatus").classList.toggle("is-error", Boolean(isError));
@@ -239,7 +248,7 @@
     const card = node("article", "community-post-card");
     const meta = node("div", "community-post-meta");
     meta.append(
-      node("span", "community-post-topic", post.topic || "Robotics"),
+      node("span", "community-post-topic", categoryLabel(post.topic)),
       node("span", "", (post.author_name || "Member") + " · " + formatDate(post.created_at))
     );
     card.append(meta);
@@ -264,7 +273,7 @@
 
   function renderFeed(){
     const q=$("communitySearch").value.trim().toLowerCase();
-    const posts=loadedPosts.filter(p=>!notice || p.topic==="Notice" || p.topic==="공지").filter(p=>[p.title,p.body,p.author_name,p.topic].some(v=>String(v||"").toLowerCase().includes(q)));
+    const posts=loadedPosts.filter(p=>!currentTopic || categoryOf(p.topic)===currentTopic).filter(p=>[p.title,p.body,p.author_name,p.topic,categoryLabel(p.topic)].some(v=>String(v||"").toLowerCase().includes(q)));
     if(popular)posts.sort((a,b)=>Number(b.comment_count||0)-Number(a.comment_count||0));
     $("postList").replaceChildren();
     if(!posts.length)$("postList").append(node("div","community-empty",t.empty));
@@ -293,6 +302,7 @@
     } catch (_) {
       currentUser = null;
     }
+    syncPostTopics();
     if (currentUser) {
       $("composer").hidden = true;
       $("memberPill").textContent = t.member;
@@ -358,13 +368,14 @@
     const a=e.target.closest(".primary-nav a");if(!a)return;
     const h=a.getAttribute("href");
     if(["#notice","#popular","#qa","#showcase","#feedTitle"].includes(h)){
-      e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#qa"?"Q&A":h==="#showcase"?"Showcase":"";
+      e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=h==="#notice"?"Announcements":h==="#qa"?"Discussion":h==="#showcase"?"Projects":"";
       $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
       setPopular(h==="#popular");loadPosts();$("feedTitle").scrollIntoView({block:"start"});
     }else if(h==="#composer"){e.preventDefault();openComposer();}
   });
   function openComposer(){
     if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}
+    syncPostTopics();
     selectNav("#composer");$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;
     $("composer").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   }
