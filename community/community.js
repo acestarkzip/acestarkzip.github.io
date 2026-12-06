@@ -36,7 +36,7 @@
     bodyPlaceholder: "질문, 실험 과정, 구현 결과 등을 작성해 주세요.",
     guideline: "개인정보, 비밀키, API 키, 비공개 프로젝트 자료는 게시하지 마세요.",
     publish: "게시하기", refresh: "새로고침", loading: "게시글을 불러오는 중입니다.",
-    loadFailed: "게시글을 불러오지 못했습니다. 회원 API 배포 여부를 확인해 주세요.",
+    loadFailed: "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     empty: "아직 게시글이 없습니다. 첫 번째 기술 토론을 시작해 보세요.",
     posted: "게시글이 등록되었습니다.", postFailed: "게시글을 등록하지 못했습니다.",
     comments: "댓글", bookmark: "북마크", saved: "저장됨", signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.",
@@ -110,10 +110,12 @@
     } catch (_) {
       throw new Error(t.loadFailed);
     }
-    const data = await response.json().catch(() => ({}));
+    const fallback = (!options || !options.method || options.method === "GET") ? t.loadFailed : t.postFailed;
+    const data = await response.json().catch(() => null);
+    if (!data || typeof data !== "object") throw new Error(fallback);
     if (!response.ok) {
       if (response.status === 401) throw new Error(t.signInToWrite);
-      throw new Error(data.message || data.error || t.postFailed);
+      throw new Error(data.message || fallback);
     }
     return data;
   }
@@ -293,9 +295,10 @@
       const url = "/api/community/posts" + (currentTopic ? "?topic=" + encodeURIComponent(currentTopic) : "");
       const result = await api(url, { method: "GET" });
       if(version!==loadVersion)return;
-      loadedPosts=result.posts||[];renderFeed();
+      if (!Array.isArray(result.posts)) throw new Error(t.loadFailed);
+      loadedPosts=result.posts;renderFeed();
     } catch (error) {
-      showStatus(error.message || t.loadFailed, true);
+      if(version===loadVersion) showStatus(t.loadFailed, true);
     }
   }
 
