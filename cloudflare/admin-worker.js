@@ -33,13 +33,11 @@ async function getStats(db, days) {
   const key = kstDate() + ':' + days;
   const now = Date.now();
   const existing = entries.get(key);
-  if (existing && existing.expires > now) return existing.promise;
+  if (existing && existing.expires > now) return existing.value;
   for (const [k, entry] of entries) if (entry.expires <= now) entries.delete(k);
-  const promise = getStatsUncached(db, days);
-  const entry = { expires: now + 120 * 1000, promise };
-  entries.set(key, entry);
-  try { return await promise; }
-  catch (error) { if (entries.get(key) === entry) entries.delete(key); throw error; }
+  const value = await getStatsUncached(db, days);
+  entries.set(key, { expires: Date.now() + 120 * 1000, value });
+  return value;
 }
 
 function koreaMidnightUtc(day) {
