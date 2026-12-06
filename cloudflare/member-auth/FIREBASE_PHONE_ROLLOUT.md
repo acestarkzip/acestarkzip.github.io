@@ -4,7 +4,7 @@
 
 - Existing Google/email flows continue unchanged.
 - Plugin endpoints are registered only when `PHONE_AUTH_ENABLED="true"` AND `FIREBASE_WEB_API_KEY` is set.
-- `POST /api/auth/sss-phone/sign-in`: accepts JSON `{ "idToken": "<Firebase ID token>" }`; returns `registration_required` for an unlinked phone. For registration, submit `{ "idToken": "...", "register": true, "name": "..." }`. Uses Better Auth's native session cookie.
+- `POST /api/auth/sss-phone/sign-in`: accepts JSON `{ "idToken": "<Firebase ID token>" }`; returns `registration_required` for an unlinked phone. For registration, submit `{ "idToken": "...", "register": true, "consent": true, "name": "..." }`. Uses Better Auth's native session cookie.
 - `POST /api/auth/sss-phone/link`: accepts JSON `{ "idToken": "..." }` from a logged-in user with a session created in the last five minutes.
 - Requests require Origin `https://www.sssrobotics.com` or `https://sssrobotics.com`.
 - Admin/administrator accounts cannot use phone sign-in or link.
@@ -30,3 +30,14 @@ node --test tests/firebase-phone.test.mjs tests/phone-account-link.test.mjs
 npm install
 npx wrangler deploy --dry-run --outdir /tmp/sss-phone-auth-build
 ```
+
+## Staging smoke verification (after Firebase binding confirmed)
+
+1. On the staging Worker only, verify `GET /api/members/config` shows `"phoneEnabled":true`. The Firebase web API key is client configuration; never print or share server-side secrets.
+2. Verify `POST /api/auth/sss-phone/sign-in` without `Origin` fails with a forbidden status.
+3. Verify a correctly originated request carrying an invalid `idToken` fails with an authentication error; a `404` or `500` means endpoint registration/body parsing must be fixed.
+4. Verify the staging-only `/api/community/posts` restriction still returns `staging_endpoint_unavailable` (404).
+5. A valid Firebase phone ID token must be obtained from a Firebase-authorized HTTPS page on the SAME origin as the staging Worker for same-origin cookie testing. The existing Worker has no HTML test page yet. Do not test via the production account screen.
+6. Run actual SMS -> registration_required -> explicit consent -> user and mapping creation -> session cookie -> get-session -> sign-out -> sign-in. Before release, validate duplicate/race behavior and retention/deletion requirements in PHONE_PRIVACY_DRAFT.md.
+
+**Never merge this branch to main or deploy the production Worker based solely on unit tests or a config response.**
