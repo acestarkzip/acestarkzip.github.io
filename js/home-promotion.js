@@ -9,13 +9,18 @@ const buttons=slides.map((_,i)=>{const b=document.createElement("button");b.type
 function paint(){dots.style.setProperty("--sss-progress",String(Math.min(1,elapsed/duration)));}
 function eligible(){return !paused&&!motion.matches&&!hover&&!focused&&performance.now()>=manualUntil&&inView&&!document.hidden;}
 function tick(now){frame=0;if(!eligible()){last=null;return;}if(last!==null)elapsed+=now-last;last=now;paint();if(elapsed>=duration){show(index+1);return;}frame=requestAnimationFrame(tick);}
-function sync(){if(!eligible()){if(frame)cancelAnimationFrame(frame);frame=0;last=null;return;}if(!frame){last=null;frame=requestAnimationFrame(tick);}}
+function sync(){syncVideo();if(!eligible()){if(frame)cancelAnimationFrame(frame);frame=0;last=null;return;}if(!frame){last=null;frame=requestAnimationFrame(tick);}}
 function show(i){index=(i+slides.length)%slides.length;elapsed=0;last=null;slides.forEach((s,n)=>{const active=n===index;s.classList.toggle("is-active",active);s.setAttribute("aria-hidden",String(!active));s.tabIndex=active?0:-1;buttons[n].setAttribute("aria-current",String(active));});paint();sync();}
 function syncPause(){if(toggle){toggle.textContent=paused?"▶":"Ⅱ";toggle.setAttribute("aria-label",paused?(en?"Play slideshow":"슬라이드 재생"):(en?"Pause slideshow":"슬라이드 일시정지"));}sync();}
 root.querySelector("[data-promo-prev]").onclick=()=>{manual();show(index-1);};
 root.querySelector("[data-promo-next]").onclick=()=>{manual();show(index+1);};
 if(toggle)toggle.onclick=()=>{paused=!paused;syncPause();};
 const stage=root.querySelector(".sss-promo-stage");
+const video=document.createElement("video");
+video.className="sss-promo-video";video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload="none";video.poster="/videos/robotics-promotion.jpg";video.setAttribute("aria-hidden","true");video.setAttribute("playsinline","");video.setAttribute("muted","");
+stage.prepend(video);stage.classList.add("has-promo-video");
+function syncVideo(){if(!paused&&!motion.matches&&inView&&!document.hidden){if(!video.getAttribute("src"))video.src="/videos/robotics-promotion.mp4";if(video.paused)video.play().catch(()=>{});}else video.pause();}
+
 stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;sync();}});
 stage.addEventListener("pointerleave",()=>{hover=false;sync();});
 root.addEventListener("focusin",e=>{focused=stage.contains(e.target)&&e.target.matches(":focus-visible");sync();});

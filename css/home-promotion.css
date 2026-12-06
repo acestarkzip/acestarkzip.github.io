@@ -154,3 +154,11 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
 @media(max-width:680px){#community .sss-community-actions{align-items:flex-end!important}}
 
 @media(max-width:680px){.sss-compact-channels > .sss-channel-card[href*="youtube.com"]{order:-1}}
+
+
+/* Robotics promotion video v1 */
+.sss-promo-stage{background:#101810 url('/videos/robotics-promotion.jpg') center/cover no-repeat}
+.sss-promo-stage>.sss-promo-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
+.sss-promo-stage.has-promo-video .sss-promo-slide{position:relative;background:linear-gradient(90deg,rgba(7,12,9,.78),rgba(7,12,9,.34)),linear-gradient(0deg,rgba(7,12,9,.65),transparent 90%)}
+.sss-promo-stage.has-promo-video .sss-promo-slide.is-active{z-index:1}
+@media(prefers-reduced-motion:reduce){.sss-promo-video{display:none}}
