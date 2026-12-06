@@ -681,6 +681,7 @@
     try {if(await refreshSession()){$("authConfigNote").textContent="";return;}} catch(error){message(error.message,true);}
     try {
       const config = await request("/api/members/config", { method: "GET" });
+      if(config.phoneEnabled) import("/account/phone-auth.js").then(m=>m.mountPhoneAuth(config,isEnglish)).catch(()=>{});
       const emailEnabled = Boolean(config.emailPasswordEnabled);
       const googleEnabled = Boolean(config.googleEnabled);
       $("magicForm").hidden = true;
