@@ -1223,28 +1223,12 @@
     }
 
     function restoreAssistantPagePosition() {
-      if (!assistantScrollSnapshot) return;
-      const snapshot = { ...assistantScrollSnapshot };
-      const token = ++scrollRestoreToken;
-      const restore = () => window.scrollTo(snapshot.x, snapshot.y);
-      window.requestAnimationFrame(() => {
-        if (token !== scrollRestoreToken) return;
-        restore();
-        window.requestAnimationFrame(() => {
-          if (token === scrollRestoreToken) restore();
-        });
-      });
       window.clearTimeout(scrollRestoreTimer);
-      scrollRestoreTimer = window.setTimeout(() => {
-        if (token !== scrollRestoreToken) return;
-        restore();
-        if (previousScrollRestoration && "scrollRestoration" in history) {
-          history.scrollRestoration = previousScrollRestoration;
-        }
-        assistantScrollSnapshot = null;
-        previousScrollRestoration = null;
-        scrollRestoreTimer = null;
-      }, 360);
+      scrollRestoreToken += 1;
+      assistantScrollSnapshot = null;
+      scrollRestoreTimer = null;
+      if (previousScrollRestoration && "scrollRestoration" in history) history.scrollRestoration = previousScrollRestoration;
+      previousScrollRestoration = null;
     }
 
     function pushAssistantHistoryEntry() {
@@ -1400,9 +1384,9 @@
 
     const menu = createElement("nav", "sss-assistant-menu");
     menu.setAttribute("aria-label", IS_EN ? "Quick navigation" : "빠른 메뉴");
-    menu.style.cssText = "padding:14px;overflow:auto;min-height:0;flex:1;display:grid;align-content:start;gap:7px";
+    menu.style.cssText = "";
     const menuTitle = createElement("strong", "", IS_EN ? "How can we help?" : "무엇을 도와드릴까요?");
-    menuTitle.style.cssText = "font-size:17px;margin:0 0 5px";
+    menuTitle.className = "sss-menu-title";
     menu.append(menuTitle);
     const backMenu = createElement("button", "", IS_EN ? "← Menu" : "← 메뉴");
     backMenu.type = "button";
@@ -1412,6 +1396,7 @@
     const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Engineering approach","approach"],["Roadmap","future"],["Community","community"],["Contact","contact"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["연구 방식","approach"],["로드맵","future"],["커뮤니티","community"],["문의하기","contact"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
+      panel.classList.add("is-menu-view");
       menu.hidden = false;
       menu.style.display = "grid";
       backMenu.hidden = true;
@@ -1419,15 +1404,20 @@
       panel.querySelector(".sss-assistant-content").hidden = true;
     }
     function leaveMenu() {
+      panel.classList.remove("is-menu-view");
       menu.hidden = true;
       menu.style.display = "none";
       backMenu.hidden = false;
       panel.querySelector(".sss-assistant-content").hidden = false;
     }
     for (const [label,id] of items) {
-      const a = createElement("a", "", label + "  ›");
+      const a = createElement("a", "sss-menu-link");
+      const symbols = {about:"⌂",domains:"◈",projects:"▦",blog:"▤",library:"▤",approach:"◎",future:"↗",community:"♧",contact:"✉"};
+      const mark = createElement("span", "sss-menu-icon", symbols[id]);
+      mark.setAttribute("aria-hidden","true");
+      a.append(mark,createElement("span","",label),createElement("span","sss-menu-arrow","›"));
       a.href = home + "#" + id;
-      a.style.cssText = "display:block;padding:10px 12px;border:1px solid #43534a;border-radius:9px;color:inherit;text-decoration:none;font-size:14px";
+
       a.addEventListener("click", event => {
         const target = document.getElementById(id);
         if (!target || (location.pathname !== home && location.pathname !== home+"index.html") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -1446,9 +1436,22 @@
     }
     const chat = createElement("button", "", IS_EN ? "Chat with Assistant" : "Assistant와 대화하기");
     chat.type = "button";
-    chat.style.cssText = "padding:12px;border:0;border-radius:9px;background:#65e991;color:#102219;font-weight:700;cursor:pointer;margin-top:5px";
+    chat.className = "sss-menu-chat";
     chat.addEventListener("click", showConversationView);
     menu.append(chat);
+    const menuStyle = createElement("style");
+    menuStyle.textContent = `
+      #${ROOT_ID} .sss-assistant-panel.is-menu-view {height:auto!important;min-height:0!important;max-height:calc(100dvh - 88px)!important;}
+      #${ROOT_ID} .sss-assistant-menu {padding:12px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overscroll-behavior:contain;}
+      #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:15px;margin:2px 0 5px;font-weight:700;}
+      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.3;}
+      #${ROOT_ID} .sss-menu-link:hover,#${ROOT_ID} .sss-menu-link:focus-visible {border-color:var(--sss-accent);background:#202b19;}
+      #${ROOT_ID} .sss-menu-icon {display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:6px;background:rgba(145,228,0,.09);color:var(--sss-accent);font-size:16px;}
+      #${ROOT_ID} .sss-menu-arrow {margin-left:auto;color:var(--sss-muted);}
+      #${ROOT_ID} .sss-menu-chat {grid-column:1/-1;padding:11px;border:0;border-radius:9px;background:var(--sss-accent);color:#101608;font-size:13px;font-weight:750;cursor:pointer;margin-top:3px;}
+      @media(max-width:360px){#${ROOT_ID} .sss-menu-link{padding:7px 5px;gap:5px;font-size:11px;}}
+    `;
+    document.head.append(menuStyle);
     panel.querySelector(".sss-assistant-content").before(menu);
     backMenu.addEventListener("click", () => {
       if (assistantContactHistoryEntry) { returnToConversation(); return; }
