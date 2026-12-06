@@ -11,7 +11,7 @@ async function requirePhoneIdentity(ctx, env) {
   if (typeof token !== "string" || token.length > 8192) failure("invalid_token");
   try { return await verifyFirebasePhone(token, env); }
   catch (error) {
-    const known = new Set(["invalid_token","firebase_not_configured","firebase_verification_failed","invalid_claims","invalid_phone_identity"]);
+    const known = new Set(["invalid_token","firebase_not_configured","firebase_verification_failed","invalid_claims","invalid_phone_identity","firebase_network_error","firebase_response_error"]);
     const reason = known.has(error?.message) ? error.message : "unexpected_verification_error";
     failure(env.PHONE_TEST_ORIGIN ? "phone_verification_failed:" + reason : "phone_verification_failed", "UNAUTHORIZED");
   }
