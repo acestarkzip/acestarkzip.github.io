@@ -1,0 +1,14 @@
+name = "sssrobotics-members-phone-test"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+PHONE_AUTH_ENABLED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sssrobotics-members-phone-test"
+database_id = "3693f2cc-0c18-49bd-8133-16cb07d651cf"
