@@ -1,0 +1,25 @@
+name: Website content contract
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "en/index.html"
+      - "archive/index.html"
+      - "en/archive/index.html"
+      - "post.html"
+      - "scripts/check_site_contract.py"
+      - ".github/workflows/site-content-contract.yml"
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_site_contract.py
