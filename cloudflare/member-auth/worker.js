@@ -748,6 +748,17 @@ export default {
     }
 
     if (url.pathname === "/api/members/setup-database") return setupDatabase(request, env, auth);
+    if (env.PHONE_TEST_ORIGIN && url.pathname.startsWith("/api/auth/")) {
+      // Staging is intentionally phone-only: do not expose other auth providers
+      // or Better Auth management endpoints on the public workers.dev hostname.
+      const allowed = new Set([
+        "/api/auth/sss-phone/sign-in",
+        "/api/auth/sss-phone/link",
+        "/api/auth/get-session",
+        "/api/auth/sign-out"
+      ]);
+      if (!allowed.has(url.pathname)) return json({error:"staging_auth_endpoint_unavailable"},404);
+    }
     if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
 
     try {
