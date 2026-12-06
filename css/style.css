@@ -4553,3 +4553,16 @@ body:has(main > #domains) main > #blog > .section-heading {
     padding-top: 16px !important;
   }
 }
+
+/* Mobile header follows the document, preserving the full reading viewport.
+   Keep the header anchored while its navigation panel is open. */
+@media (max-width: 680px) {
+  html { scroll-padding-top: 0 !important; }
+  .site-header { position: relative; top: auto; }
+  .site-header:has(.menu-toggle[aria-expanded="true"]),
+  .site-header:has(.primary-nav.is-open),
+  html.sss-language-menu-restore .site-header {
+    position: sticky;
+    top: 0;
+  }
+}
