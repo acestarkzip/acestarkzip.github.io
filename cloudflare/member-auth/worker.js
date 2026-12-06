@@ -116,7 +116,10 @@ function createAuth(env) {
         await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
           "<p>아래 링크로 로그인하세요. / Use the link below to sign in.</p><p><a href=\"" + escapeHtml(url) + "\">로그인 / Sign in</a></p><p>10분 후 만료됩니다. / Expires in 10 minutes.</p>");
       }
-    })] : []), ...(env.PHONE_AUTH_ENABLED === "true" && env.FIREBASE_WEB_API_KEY ? [firebasePhonePlugin(env)] : [])],
+    })] : []), ...(env.PHONE_AUTH_ENABLED === "true" && env.FIREBASE_WEB_API_KEY ? [firebasePhonePlugin(env, mailEnabled && env.PHONE_TEST_ORIGIN ? async ({email,token}) => {
+      await sendEmail(env,email,"SSS ROBOTICS 복구 이메일 인증 / Recovery email verification",
+        "<p>복구 이메일 인증 코드 / Recovery email verification code:</p><p><code>"+escapeHtml(token)+"</code></p><p>10분 이내에 요청한 화면에서 입력해 주세요. / Enter this code in the requesting screen within 10 minutes.</p><p>요청하지 않았다면 무시해 주세요. / Ignore this email if you did not request it.</p>");
+    } : undefined)] : [])],
     user: {
       deleteUser: {
         enabled: true,
@@ -214,6 +217,8 @@ async function setupDatabase(request, env, auth) {
       "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)"
     ];
     sql.push("CREATE TABLE IF NOT EXISTS member_phone_identities (firebase_uid TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL UNIQUE REFERENCES user(id) ON DELETE CASCADE, phone_number TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, CHECK(length(phone_number)=13 AND substr(phone_number,1,5)=\'+8210\' AND substr(phone_number,6) NOT GLOB \'*[^0-9]*\'))");
+    sql.push("CREATE TABLE IF NOT EXISTS member_phone_recovery_challenges (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE,email TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash)=64),created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL CHECK(expires_at>created_at),CHECK(email=lower(trim(email))));");
+    sql.push("CREATE INDEX IF NOT EXISTS idx_phone_recovery_expiry ON member_phone_recovery_challenges(expires_at);");
     sql.push("CREATE TABLE IF NOT EXISTS member_phone_consents (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, consented_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);");
     await env.DB.batch(sql.map(function (statement) { return env.DB.prepare(statement); }));
     return json({ success: true, message: "Member authentication and community tables are ready." });
@@ -779,6 +784,9 @@ export default {
       const allowed = new Set([
         "/api/auth/sss-phone/sign-in",
         "/api/auth/sss-phone/link",
+        "/api/auth/sss-phone/status",
+        "/api/auth/sss-phone/recovery/request",
+        "/api/auth/sss-phone/recovery/complete",
         "/api/auth/get-session",
         "/api/auth/sign-out"
       ]);
