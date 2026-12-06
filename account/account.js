@@ -497,7 +497,7 @@
     $("memberRole").textContent=known?label:"";
     routeWorkspace();
     $("memberName").textContent = user.name || t.welcome;
-    $("memberEmail").textContent = user.email || "";
+    $("memberEmail").textContent = /@users\.invalid$/i.test(user.email || "") ? (isEnglish ? "Phone account" : "휴대폰 인증 계정") : (user.email || "");
     $("memberAvatar").textContent = (user.name || user.email || "S").trim().charAt(0).toUpperCase();
     $("profileName").value = user.name || "";
     $("profileBio").value = user.bio || "";
