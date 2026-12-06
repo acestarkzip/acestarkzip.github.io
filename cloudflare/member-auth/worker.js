@@ -122,6 +122,12 @@ function createAuth(env) {
         enabled: true,
         beforeDelete: async (user) => {
           if (await storedRole(env,user.id)==="ADMIN") throw new APIError("FORBIDDEN",{message:"Administrator accounts cannot be deleted through self-service."});
+          // Until coordinated Firebase deletion is implemented, fail closed for linked accounts.
+          // Preserve existing email/Google deletion behavior when phone auth is disabled.
+          if (env.PHONE_AUTH_ENABLED === "true") {
+            const linked = await env.DB.prepare("SELECT 1 AS linked FROM member_phone_identities WHERE user_id=?").bind(user.id).first();
+            if (linked) throw new APIError("FORBIDDEN",{message:"Phone-linked account deletion requires assisted processing."});
+          }
         }
       },
       additionalFields: {
