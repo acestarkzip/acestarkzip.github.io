@@ -38,3 +38,19 @@
 @media(prefers-reduced-motion:reduce){.sss-promo-slide,.sss-promo-dots button::after{transition:none}}
 
 .sss-promo-controls[hidden]{display:none}
+
+/* Homepage social channels: balanced four-card layout, shared across locales. */
+.sss-bottom-channels{padding-bottom:24px}
+.site-footer .footer-social-section{margin:0 0 24px;padding:0;border:0}
+.site-footer .social-profile-links-footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.site-footer .social-profile-links-footer > .social-profile-link{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:12px 8px;width:100%;height:auto;min-height:116px;padding:16px;border:1px solid #303b2b;border-radius:14px;background:linear-gradient(145deg,#151e12,#0e140e);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease,background .3s ease;text-decoration:none}
+.site-footer .social-brand-icon{grid-column:1;grid-row:1;width:38px;height:38px;justify-self:start;color:#a4e44c}
+.site-footer .social-profile-copy{grid-column:1/-1;grid-row:2;min-width:0}
+.site-footer .social-profile-copy strong{font-size:11px;letter-spacing:.06em;color:#edf2eb}
+.site-footer .social-profile-copy small{font-size:11px;color:#aebdab;white-space:normal;overflow-wrap:anywhere;line-height:1.4;margin-top:4px}
+.site-footer .social-profile-arrow{grid-column:2;grid-row:1;justify-self:end;align-self:start;font-size:16px;color:#a4e44c}
+.site-footer .social-profile-link:focus-visible{outline:2px solid #a4e44c;outline-offset:3px;border-color:#76b900}
+@media(hover:hover){.site-footer .social-profile-links-footer > .social-profile-link:hover{transform:translateY(-3px);border-color:#76b900;box-shadow:0 8px 22px #76b90018;background:linear-gradient(145deg,#1b2b15,#101710)}}
+@media(max-width:900px){.site-footer .social-profile-links-footer{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.sss-bottom-channels{padding-bottom:16px}.site-footer .footer-social-section{margin-bottom:20px}.site-footer .social-profile-links-footer{gap:9px}.site-footer .social-profile-links-footer > .social-profile-link{min-height:104px;padding:12px;gap:8px}.site-footer .social-profile-copy small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.site-footer .social-profile-links-footer > .social-profile-link,.site-footer .social-profile-arrow{transition:none;transform:none!important}}
