@@ -525,6 +525,14 @@
       if(currentUser?.id!==userId)return;
       module.mountPhoneAuth(config,isEnglish,true);
     }
+    let recoveryHost=$("memberRecoveryHost");
+    if(!recoveryHost){recoveryHost=document.createElement("div");recoveryHost.id="memberRecoveryHost";$("memberPhoneSecurity").append(recoveryHost);}
+    recoveryHost.hidden=!status.canRecover;
+    if(status.canRecover){
+      const module=await import("/account/recovery-email.js");
+      if(currentUser?.id!==userId)return;
+      module.mountRecoveryEmail(recoveryHost,isEnglish);
+    }else{recoveryHost.replaceChildren();delete recoveryHost.dataset.mounted;}
     phoneSecurityReady=true;
     $("memberPhoneSecurity").hidden=location.hash!=="#signoutButton";
   }
