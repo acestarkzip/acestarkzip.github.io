@@ -41,13 +41,26 @@ function escapeHtml(value) {
   });
 }
 
-async function sendEmail() {
-  throw new Error("Real email is disabled in staging.");
+async function sendEmail(env, to, subject, html) {
+  if (env.MOCK_EMAIL_ENABLED !== true || !env.MOCK_PREFIX || !validMockEmail(to, env.MOCK_PREFIX))
+    throw new Error("Mock email recipient rejected.");
+  const match = html.match(/href="([^"]+)"/);
+  if (!match) throw new Error("Missing mock email link.");
+  const url = new URL(match[1].replace(/&amp;/g, "&"));
+  if (url.origin !== SITE_URL || url.pathname !== "/api/auth/verify-email" || !url.searchParams.get("token"))
+    throw new Error("Unsupported mock email link.");
+  await env.DB.prepare("DELETE FROM staging_mailbox WHERE expires_at <= ?").bind(Date.now()).run();
+  await env.DB.prepare("INSERT INTO staging_mailbox(id,owner,email,link,created_at,expires_at) VALUES(?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(),env.MOCK_PREFIX,to,url.href,Date.now(),Date.now()+600000).run();
+}
+function validMockEmail(value,prefix) {
+  return typeof value === "string" && value.startsWith(prefix+"-") &&
+    /^[a-z0-9-]{1,60}@example\.invalid$/.test(value);
 }
 
 function createAuth(env) {
   if (!env.BETTER_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET is not configured.");
-  const mailEnabled = false; // Phase 2A: real email delivery is never enabled.
+  const mailEnabled = env.MOCK_EMAIL_ENABLED === true; // Test mailbox only; never sends mail.
   const googleEnabled = false;
 
   return betterAuth({
@@ -76,8 +89,8 @@ function createAuth(env) {
     },
     emailVerification: mailEnabled ? {
       sendOnSignUp: true,
-      sendOnSignIn: true,
-      autoSignInAfterVerification: true,
+      sendOnSignIn: false,
+      autoSignInAfterVerification: false,
       sendVerificationEmail: function ({ user, url }) {
         waitUntil(sendEmail(
           env,
@@ -96,7 +109,7 @@ function createAuth(env) {
         requireEmailVerification: true
       }
     } : {},
-    plugins: mailEnabled ? [magicLink({
+    plugins: false ? [magicLink({
       expiresIn: 600,
       sendMagicLink: async ({ email, url }) => {
         await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
@@ -707,7 +720,7 @@ export default {
     if (url.pathname === "/api/members/config" && request.method === "GET") {
       return json({
         magicLinkEnabled: false,
-        emailPasswordEnabled: false,
+        emailPasswordEnabled: env.MOCK_EMAIL_ENABLED === true, mockEmailEnabled: env.MOCK_EMAIL_ENABLED === true,
         googleEnabled: false, staging: true
       });
     }

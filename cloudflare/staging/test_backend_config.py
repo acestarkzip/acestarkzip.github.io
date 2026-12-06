@@ -24,7 +24,7 @@ class StagingConfigTests(unittest.TestCase):
         c = (ROOT / "member-api.js").read_text()
         self.assertNotIn("api.resend.com", c)
         self.assertNotIn("https://www.sssrobotics.com", c)
-        self.assertIn("const mailEnabled = false", c)
+        self.assertIn("const mailEnabled = env.MOCK_EMAIL_ENABLED === true", c)
         self.assertIn("const googleEnabled = false", c)
     def test_gateway_auth_precedes_forwarding(self):
         c = (ROOT / "remote-worker.js").read_text()

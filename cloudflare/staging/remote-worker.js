@@ -14,6 +14,7 @@ export default {
     if (url.hostname !== "staging.sssrobotics.com" || url.protocol !== "https:" || !env.POLICY_AUD) {
       return new Response("Forbidden", {status:403, headers});
     }
+    let accessSubject;
     try {
       const token = request.headers.get("Cf-Access-Jwt-Assertion");
       if (!token) throw new Error("missing token");
@@ -21,12 +22,15 @@ export default {
         issuer, audience: env.POLICY_AUD, algorithms:["RS256"],
         requiredClaims:["exp","iat","sub"]
       });
-      if (typeof payload.email !== "string" || !payload.email) throw new Error("missing identity");
+      if (typeof payload.email !== "string" || !payload.email || typeof payload.sub !== "string" || !payload.sub) throw new Error("missing identity");
+      accessSubject = payload.sub;
     } catch {
       return new Response("Forbidden", {status:403, headers});
     }
     if (url.pathname.startsWith("/api/") && env.MEMBER_AUTH) {
-      const response = await env.MEMBER_AUTH.fetch(request);
+      const forwarded = new Headers(request.headers);
+      forwarded.set("X-SSS-Staging-Subject", accessSubject);
+      const response = await env.MEMBER_AUTH.fetch(new Request(request, {headers:forwarded}));
       const h = new Headers(response.headers);
       for (const [key, value] of Object.entries(headers)) h.set(key, value);
       return new Response(response.body, {status:response.status, statusText:response.statusText, headers:h});
