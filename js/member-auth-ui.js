@@ -728,7 +728,7 @@
  title=c.querySelector(english?"h3":".post-title");desc=c.querySelector(english?"p":".post-memo");oldTags=c.querySelector(".post-tags");
  const source=c.querySelector("img");visual=make("div","sss-design-visual sss-design-document");
  if(source){visual.classList.remove("sss-design-document");visual.append(source);}
- else{const mark=make("span","sss-document-mark");mark.setAttribute("aria-hidden","true");mark.textContent="⌘";const label=make("span","sss-document-label");label.textContent="TECHNICAL / DOCUMENTATION";visual.append(mark,label);}
+ else{const cover=document.createElement("img");cover.className="sss-report-cover";cover.src="/images/archive-report-cover.svg";cover.alt="";cover.width=640;cover.height=360;cover.loading="lazy";cover.decoding="async";visual.append(cover);visual.setAttribute("aria-hidden","true");}
  if(english&&!oldTags){const raw=meta?.textContent||"";raw.split("·")[0].split("/").map(v=>v.trim()).filter(Boolean).forEach(v=>{const chip=make("span","sss-design-chip");chip.textContent=v;tags.append(chip);});}
  if(english&&meta){const raw=meta.textContent;const parts=raw.split("·");if(parts.length>1){status=make("span","sss-design-status");status.textContent=parts.pop().trim();meta.textContent=parts.join("·").trim();}}
  }else if(project){

@@ -48,3 +48,7 @@
 #blog .post-counter{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:12px!important;justify-content:flex-start!important;width:auto!important}
 #blog .post-counter strong{font-size:clamp(30px,5vw,44px)!important;line-height:1.1}
 #blog .post-counter span{font-size:11px!important;letter-spacing:.1em}
+
+/* Design C: research-report cover, only for archives without a source thumbnail. */
+:is(#blog,#library) .sss-design-card .sss-design-document{display:block!important;background:#142018!important;padding:0!important}
+:is(#blog,#library) .sss-design-card .sss-design-document .sss-report-cover{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
