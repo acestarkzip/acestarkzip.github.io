@@ -190,7 +190,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
 <link rel="stylesheet" href="/css/home-contact.css?v=20261206-readable-contact-v4">
-<link rel="stylesheet" href="/css/home-promotion.css?v=20261206-community-layout-v2">
+<link rel="stylesheet" href="/css/home-promotion.css?v=20261206-action-pulse-v1">
 <link rel="stylesheet" href="/css/home-cards.css?v=20261206-mobile-layout-v3">
 </head>
 <body>
@@ -450,7 +450,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <p>프로젝트 상태와 설명은 실제 수행 범위 및 공개 가능한 결과에 맞춰 업데이트합니다.</p>
 
-<a class="text-link" href="#blog">VIEW TECHNICAL RECORDS <span aria-hidden="true">↗</span></a>
+<a class="text-link" href="#blog">프로젝트 상세보기 <span aria-hidden="true">↗</span></a>
 
 </div>
 
@@ -522,9 +522,9 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <div class="blog-actions archive-cta-wrap">
 
-<a class="archive-cta" href="/archive/" aria-label="View all archive">
+<a class="archive-cta" href="/archive/" aria-label="아카이브 전체보기">
 
-<span class="archive-cta-label">VIEW ALL ARCHIVE</span>
+<span class="archive-cta-label">아카이브 전체보기</span>
 
 <span class="archive-cta-arrow" aria-hidden="true">↗</span>
 
@@ -943,7 +943,7 @@ addScript("/js/sss-assistant.js?v=20261205-detail-v8");
 
 </script> 
 <script src="/js/visitor-counter.js?v=20261205-footer-legal-v4" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261206-community-resume-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261206-action-pulse-v1" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
