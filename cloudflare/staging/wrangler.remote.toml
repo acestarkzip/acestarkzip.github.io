@@ -1,0 +1,15 @@
+name = "sssrobotics-staging-ui"
+main = "remote-worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "staging.sssrobotics.com"
+custom_domain = true
+
+[assets]
+directory = "../../.staging-build"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
