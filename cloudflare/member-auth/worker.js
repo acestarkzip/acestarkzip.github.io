@@ -769,7 +769,7 @@ export default {
       return json({
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
-        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && (!env.PHONE_TEST_ORIGIN || (env.PHONE_TEST_GOOGLE_ENABLED === "true" && env.PHONE_AUTH_ENABLED === "true"))),
         phoneEnabled: env.PHONE_AUTH_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY),
         phoneLinkEnabled: env.PHONE_AUTH_ENABLED === "true" && env.PHONE_LINK_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY),
         firebasePhoneApiKey: env.PHONE_AUTH_ENABLED === "true" ? env.FIREBASE_WEB_API_KEY || null : null
