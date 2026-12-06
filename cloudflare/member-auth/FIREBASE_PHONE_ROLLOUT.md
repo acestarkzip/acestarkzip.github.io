@@ -54,3 +54,13 @@ Release blockers:
 - Verify mobile/desktop UI, cooldown and error handling; client cooldown is not a security boundary.
 - Protect staging access, remove diagnostic routes and setup credentials when no longer needed, and review Firebase SMS quota and billing controls.
 - Keep production feature disabled until all gates pass; do not merge staging data into production.
+
+## Recovery and number-change release policy (proposed, not implemented)
+
+- Keep self-service number changes disabled until a separately verified recovery factor is available. A fresh session issued by SMS alone is not sufficient to authorize changing the phone identity.
+- Require a fresh verified Google or email authentication for an existing account, followed by verification of the new phone. Never merge accounts or transfer a mapping based on SMS possession alone.
+- Phone-only accounts must enroll a verified independent recovery factor before public launch; otherwise provide an assisted recovery process without promising recovery based on a phone number alone.
+- Number recycling remains a risk even for ordinary SMS login. Require an independent factor for sensitive operations and establish a risk-based reauthentication policy before launch.
+- Reject a new phone already mapped to another member. Preserve member ID and content; atomically replace the mapping only after all checks, revoke existing sessions, and notify verified recovery channels.
+- Deletion must coordinate Firebase identity revocation/deletion with D1 cleanup, retry safely on partial failure, and follow the approved retention policy. Do not silently delete or reassign Firebase identities.
+- Acceptance tests: stolen SMS-only session, stale session, duplicate number, recycled number, concurrent change, revoked session, partial upstream failure, and recovery without old phone. No production enablement until these pass.
