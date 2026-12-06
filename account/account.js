@@ -472,6 +472,7 @@
     document.querySelector(".member-welcome").hidden=key!=="signoutButton";
     $("profileForm").hidden=key!=="profileForm";
     $("signoutButton").hidden=key!=="signoutButton";
+    $("memberPhoneSecurity").hidden=key!=="signoutButton"||!phoneSecurityReady;
     $("withdrawSection").hidden=key!=="signoutButton"||["admin","administrator"].includes(String(currentUser.role||"").toLowerCase());
     if(detail)$("workspaceDetailTitle").textContent=labels[key][isEnglish?1:0];
     window.scrollTo(0,0);
@@ -505,6 +506,23 @@
     loadWorkspace().catch(()=>{});
   }
 
+  let phoneSecurityReady=false;
+  async function refreshPhoneSecurity() {
+    phoneSecurityReady=false;
+    $("memberPhoneSecurity").hidden=true;
+    const userId=currentUser?.id;
+    if(!userId)return;
+    const config=await request("/api/members/config",{method:"GET"});
+    if(!config.phoneEnabled)return;
+    const response=await fetch("/api/auth/sss-phone/status",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:"{}"});
+    if(!response.ok)return;
+    const status=await response.json();
+    if(currentUser?.id!==userId)return;
+    $("memberPhoneStatus").textContent=status.linked ? status.maskedPhone : (isEnglish?"No mobile number linked":"등록된 휴대폰 번호가 없습니다.");
+    phoneSecurityReady=true;
+    $("memberPhoneSecurity").hidden=location.hash!=="#signoutButton";
+  }
+
   async function refreshSession() {
     const data = await request("/api/members/me", { method: "GET" });
     const user = data && data.user ? data.user : null;
@@ -515,8 +533,11 @@
         if (Array.isArray(parsed)) interests = parsed;
       } catch (_) {}
       showMember(Object.assign({}, user, { interests: interests }));
+      refreshPhoneSecurity().catch(()=>{});
       return true;
     }
+    phoneSecurityReady=false;
+    $("memberPhoneSecurity").hidden=true;
     $("authPanel").hidden = false;
     $("memberPanel").hidden = true;
     currentUser = null;
