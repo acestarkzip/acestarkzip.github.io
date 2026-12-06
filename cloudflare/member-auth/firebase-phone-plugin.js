@@ -3,6 +3,9 @@ import { setSessionCookie } from "better-auth/cookies";
 import { verifyFirebasePhone } from "./firebase-phone.js";
 import { linkPhoneAccount } from "./phone-account-link.js";
 
+import { requestRecoveryEmail } from "./phone-recovery-request.js";
+import { completeRecoveryEmail } from "./phone-recovery-complete.js";
+
 const ALLOWED_ORIGINS = new Set(["https://www.sssrobotics.com", "https://sssrobotics.com"]);
 const failure = (code, status = "BAD_REQUEST") => { throw new APIError(status, { message: code }); };
 
@@ -84,7 +87,7 @@ async function registerPhoneUser(ctx, env, identity, name) {
  * Opt-in Better Auth server plugin. Never enable in production until staging E2E
  * validation, migration deployment, SMS quota checks and consent/UI review.
  */
-export function firebasePhonePlugin(env) {
+export function firebasePhonePlugin(env, deliverRecovery) {
   return {
     id: "sss-firebase-phone",
     endpoints: {
@@ -126,6 +129,28 @@ export function firebasePhonePlugin(env) {
         const maskedPhone = linked ? "010-****-" + row.phone_number.slice(-4) : null;
         return ctx.json({ linked, maskedPhone, canLink: !linked && env.PHONE_LINK_ENABLED === "true" && ["user","member"].includes(String(row.role).toLowerCase()) });
       }),
+      recoveryRequest: createAuthEndpoint("/sss-phone/recovery/request", {
+        method: "POST", requireHeaders: true
+      }, async ctx => {
+        requireOrigin(ctx, env);
+        if (env.PHONE_RECOVERY_ENABLED !== "true" || !env.PHONE_TEST_ORIGIN || typeof deliverRecovery !== "function") failure("recovery_unavailable","FORBIDDEN");
+        const current = await getSessionFromCtx(ctx);
+        if (!current?.user) failure("authentication_required","UNAUTHORIZED");
+        try {
+          return ctx.json(await requestRecoveryEmail({env,session:current,email:ctx.body?.email,deliver:deliverRecovery}));
+        } catch { failure("recovery_request_failed"); }
+      }),
+      recoveryComplete: createAuthEndpoint("/sss-phone/recovery/complete", {
+        method: "POST", requireHeaders: true
+      }, async ctx => {
+        requireOrigin(ctx, env);
+        if (env.PHONE_RECOVERY_ENABLED !== "true" || !env.PHONE_TEST_ORIGIN || typeof deliverRecovery !== "function") failure("recovery_unavailable","FORBIDDEN");
+        const current = await getSessionFromCtx(ctx);
+        if (!current?.user) failure("authentication_required","UNAUTHORIZED");
+        try {
+          return ctx.json(await completeRecoveryEmail({env,session:current,token:ctx.body?.token}));
+        } catch { failure("recovery_verification_failed"); }
+      }),
       phoneLink: createAuthEndpoint("/sss-phone/link", {
         method: "POST", requireHeaders: true
       }, async ctx => {
@@ -148,6 +173,8 @@ export function firebasePhonePlugin(env) {
       })
     },
     rateLimit: [
+      { pathMatcher: path => path === "/sss-phone/recovery/request", window: 60, max: 2 },
+      { pathMatcher: path => path === "/sss-phone/recovery/complete", window: 60, max: 5 },
       { pathMatcher: path => path === "/sss-phone/status", window: 60, max: 20 },
       { pathMatcher: path => path === "/sss-phone/sign-in", window: 60, max: 6 },
       { pathMatcher: path => path === "/sss-phone/link", window: 60, max: 4 }
