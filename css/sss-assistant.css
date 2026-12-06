@@ -1603,3 +1603,9 @@
 
 /* Single-line chat textarea: same appearance and keyboard layout as the old input. */
 .sss-assistant-composer #sss-assistant-question{display:block;flex:1;min-width:0;width:100%;height:1.5em;min-height:1.5em;max-height:1.5em;line-height:1.5;padding:0;margin:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;white-space:nowrap;box-shadow:none;box-sizing:border-box}
+
+/* Readable secondary privacy guidance, shared across languages and viewports. */
+.sss-assistant-root .sss-assistant-consent{color:#9ca3af;font-size:12px;line-height:1.55}
+.sss-assistant-root .sss-assistant-form-notice:has(.sss-assistant-privacy-link){color:#9ca3af;font-size:12px;line-height:1.55}
+.sss-assistant-root .sss-assistant-consent a.sss-assistant-privacy-link,.sss-assistant-root .sss-assistant-form-notice a.sss-assistant-privacy-link{color:#a1a1aa;text-decoration:underline;text-underline-offset:3px;white-space:normal}
+.sss-assistant-root a.sss-assistant-privacy-link:hover,.sss-assistant-root a.sss-assistant-privacy-link:focus-visible{color:#e5e7eb;text-decoration-color:currentColor}

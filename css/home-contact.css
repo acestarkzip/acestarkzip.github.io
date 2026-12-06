@@ -65,3 +65,8 @@
 /* Let contact guidance flow naturally at all viewport widths. */
 .sss-contact-form .sss-contact-note{line-height:1.65;word-break:normal;overflow-wrap:break-word;font-size:12px}
 .sss-contact-form .sss-contact-note a{white-space:normal}
+
+/* Privacy guidance: secondary hierarchy with readable contrast and visible links. */
+.sss-contact-form .sss-contact-note:has(a[href$="/privacy/"]){font-size:13px;line-height:1.65;color:#9ca3af;background:none;border:0;padding:0;border-radius:0}
+.sss-contact-form .sss-contact-note a[href$="/privacy/"],.sss-contact-form .sss-contact-consent a[href$="/privacy/"]{color:#a1a1aa;text-decoration:underline;text-underline-offset:3px;white-space:normal}
+.sss-contact-form .sss-contact-note a[href$="/privacy/"]:hover,.sss-contact-form .sss-contact-consent a[href$="/privacy/"]:hover,.sss-contact-form a[href$="/privacy/"]:focus-visible{color:#e5e7eb}
