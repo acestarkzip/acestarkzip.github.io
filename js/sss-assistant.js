@@ -911,6 +911,7 @@
     }
 
     function showWelcome() {
+      leaveMenu();
       messages.replaceChildren();
       addMessage(TEXT.welcome, "bot");
       contactView.hidden = true;
@@ -948,6 +949,7 @@
     }
 
     function showConversationView() {
+      leaveMenu();
       if (isEditableField(document.activeElement) && panel.contains(document.activeElement)) {
         document.activeElement.blur();
       }
@@ -1277,6 +1279,7 @@
       // Establish the final open geometry while the panel is still visually
       // hidden. This prevents the panel from jumping as its height/bottom and
       // the launcher size change at the same time as the entrance motion.
+      showMenu();
       panel.hidden = false;
       panel.classList.remove("is-closing", "is-opening", "is-visible");
       root.classList.remove("is-closing");
@@ -1393,6 +1396,65 @@
       ask(value);
       questionInput.value = "";
     });
+
+
+    const menu = createElement("nav", "sss-assistant-menu");
+    menu.setAttribute("aria-label", IS_EN ? "Quick navigation" : "빠른 메뉴");
+    menu.style.cssText = "padding:14px;overflow:auto;min-height:0;flex:1;display:grid;align-content:start;gap:7px";
+    const menuTitle = createElement("strong", "", IS_EN ? "How can we help?" : "무엇을 도와드릴까요?");
+    menuTitle.style.cssText = "font-size:17px;margin:0 0 5px";
+    menu.append(menuTitle);
+    const backMenu = createElement("button", "", IS_EN ? "← Menu" : "← 메뉴");
+    backMenu.type = "button";
+    backMenu.style.cssText = "background:transparent;color:inherit;border:0;cursor:pointer;padding:8px";
+    closeButton.before(backMenu);
+    const home = IS_EN ? "/en/" : "/";
+    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Engineering approach","approach"],["Roadmap","future"],["Community","community"],["Contact","contact"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["연구 방식","approach"],["로드맵","future"],["커뮤니티","community"],["문의하기","contact"]];
+    function showMenu() {
+      if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
+      menu.hidden = false;
+      menu.style.display = "grid";
+      backMenu.hidden = true;
+      messages.hidden = contactView.hidden = composer.hidden = tools.hidden = footnote.hidden = true;
+      panel.querySelector(".sss-assistant-content").hidden = true;
+    }
+    function leaveMenu() {
+      menu.hidden = true;
+      menu.style.display = "none";
+      backMenu.hidden = false;
+      panel.querySelector(".sss-assistant-content").hidden = false;
+    }
+    for (const [label,id] of items) {
+      const a = createElement("a", "", label + "  ›");
+      a.href = home + "#" + id;
+      a.style.cssText = "display:block;padding:10px 12px;border:1px solid #43534a;border-radius:9px;color:inherit;text-decoration:none;font-size:14px";
+      a.addEventListener("click", event => {
+        const target = document.getElementById(id);
+        if (!target || (location.pathname !== home && location.pathname !== home+"index.html") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        window.clearTimeout(scrollRestoreTimer);
+        scrollRestoreToken += 1;
+        assistantScrollSnapshot = null;
+        if (previousScrollRestoration && "scrollRestoration" in history) history.scrollRestoration = previousScrollRestoration;
+        previousScrollRestoration = null;
+        closePanel();
+        window.setTimeout(() => {
+          target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+        }, 400);
+      });
+      menu.append(a);
+    }
+    const chat = createElement("button", "", IS_EN ? "Chat with Assistant" : "Assistant와 대화하기");
+    chat.type = "button";
+    chat.style.cssText = "padding:12px;border:0;border-radius:9px;background:#65e991;color:#102219;font-weight:700;cursor:pointer;margin-top:5px";
+    chat.addEventListener("click", showConversationView);
+    menu.append(chat);
+    panel.querySelector(".sss-assistant-content").before(menu);
+    backMenu.addEventListener("click", () => {
+      if (assistantContactHistoryEntry) { returnToConversation(); return; }
+      showMenu();
+    });
+    leaveMenu();
 
     showWelcome();
     // Start with the invitation hidden, then reveal it after the initial idle delay.
