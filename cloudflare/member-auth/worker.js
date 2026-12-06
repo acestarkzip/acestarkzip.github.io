@@ -123,8 +123,9 @@ function createAuth(env) {
         beforeDelete: async (user) => {
           if (await storedRole(env,user.id)==="ADMIN") throw new APIError("FORBIDDEN",{message:"Administrator accounts cannot be deleted through self-service."});
           // Until coordinated Firebase deletion is implemented, fail closed for linked accounts.
-          // Preserve existing email/Google deletion behavior when phone auth is disabled.
-          if (env.PHONE_AUTH_ENABLED === "true") {
+          // Check persisted mappings even when the feature flag is disabled.
+          const phoneTable = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='member_phone_identities'").first();
+          if (phoneTable) {
             const linked = await env.DB.prepare("SELECT 1 AS linked FROM member_phone_identities WHERE user_id=?").bind(user.id).first();
             if (linked) throw new APIError("FORBIDDEN",{message:"Phone-linked account deletion requires assisted processing."});
           }
@@ -728,6 +729,7 @@ export default {
     // Never expose production-style member, admin or community handlers on workers.dev.
     if (env.PHONE_TEST_ORIGIN) {
       if (request.method === "GET" && url.origin === env.PHONE_TEST_ORIGIN) {
+        if (["/phone-network-check", "/phone-test"].includes(url.pathname) && env.PHONE_AUTH_ENABLED !== "true") return json({error:"staging_phone_disabled"},404);
         if (url.pathname === "/phone-network-check") {
           try {
             const upstream = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY || ""), {
