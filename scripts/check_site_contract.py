@@ -22,7 +22,7 @@ def text(path):
 def nav_links(document):
     match = NAV.search(document)
     require(match, "Missing primary-nav")
-    return [href for href in re.findall(r'<a\b[^>]*href="([^"]+)"', match.group()) if not href.startswith("https://www.sssrobotics.com/")]
+    return [re.search(r'\bhref="([^"]+)"', tag).group(1) for tag in re.findall(r"<a\b[^>]*>", match.group()) if "language-switch" not in tag and re.search(r'\bhref="([^"]+)"', tag)]
 
 def asset(document, name):
     matches = set(re.findall(r'/js/' + re.escape(name) + r'\?v=[\w.-]+', document))
