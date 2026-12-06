@@ -2,19 +2,31 @@ export function mountPhoneAuth(config, isEnglish) {
   const $ = id => document.getElementById(id);
   if (!config.phoneEnabled || !config.firebasePhoneApiKey || location.protocol !== "https:") return;
   const say = (ko,en) => $("phoneStatus").textContent = isEnglish ? en : ko;
-  let auth, sdk, verifier, confirmation, token, busy=false;
+  let auth, sdk, verifier, confirmation, token, busy=false, resendAt=0, timer;
+  const refreshSend = () => {
+    const seconds=Math.max(0,Math.ceil((resendAt-Date.now())/1000));
+    $("phoneSend").disabled=busy||seconds>0||Boolean(token);
+    $("phoneSend").textContent=seconds ? (isEnglish ? `Resend in ${seconds}s` : `${seconds}초 후 재발송`) : (isEnglish ? "Send verification code" : "인증번호 발송");
+    if(seconds===0){clearInterval(timer);timer=undefined;}
+  };
   const clear = async () => {
     confirmation=null; token=null;
     verifier?.clear(); verifier=null;
     $("phoneCode").value=""; $("phoneNumber").value=""; $("phoneName").value="";
     $("phoneConsent").checked=false; $("phoneCodeFields").hidden=true; $("phoneRegistration").hidden=true;
-    $("phoneNumber").disabled=false; $("phoneSend").disabled=false; $("phoneStatus").textContent="";
+    $("phoneNumber").disabled=false; refreshSend(); $("phoneStatus").textContent="";
     if(auth) await sdk.signOut(auth).catch(()=>{});
   };
   const run = async fn => {
-    if(busy)return; busy=true;
-    try {await fn();} catch(e){say("인증 요청을 완료하지 못했습니다. 다시 시도해 주세요.","Verification could not be completed. Please retry.");}
-    finally {busy=false;}
+    if(busy)return; busy=true;refreshSend();
+    try {await fn();} catch(e){
+      if(e.code==="auth/too-many-requests" || e.code==="auth/quota-exceeded") say("인증 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.","Verification request limit reached. Try again later.");
+      else if(e.code==="auth/invalid-verification-code") say("인증번호가 올바르지 않습니다.","Incorrect verification code.");
+      else if(e.code==="auth/code-expired" || e.code==="auth/session-expired") say("인증번호가 만료되었습니다. 다시 발송해 주세요.","Code expired. Request a new code.");
+      else if(e.code==="auth/network-request-failed" || e instanceof TypeError) say("네트워크 연결을 확인하고 다시 시도해 주세요.","Check your network connection and retry.");
+      else say("인증 요청을 완료하지 못했습니다. 다시 시도해 주세요.","Verification could not be completed. Please retry.");
+    }
+    finally {busy=false;refreshSend();}
   };
   const exchange = async (register=false) => {
     const response=await fetch("/api/auth/sss-phone/sign-in",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token,register,consent:register && $("phoneConsent").checked,name:register?$("phoneName").value.trim():undefined})});
@@ -31,6 +43,7 @@ export function mountPhoneAuth(config, isEnglish) {
   $("phoneButton").onclick=()=>{if(busy)return;$("phoneForm").hidden=false;$("magicForm").hidden=true;$("phoneNumber").focus();};
   $("phoneCancel").onclick=()=>run(async()=>{await clear();$("phoneForm").hidden=true;});
   $("phoneSend").onclick=()=>run(async()=>{
+    if(Date.now()<resendAt || token)return;
     const raw=$("phoneNumber").value.trim().replace(/[\s-]/g,"");
     const phone=raw.startsWith("010")?"+82"+raw.slice(1):raw;
     if(!/^\+8210\d{8}$/.test(phone)){say("한국 휴대폰 번호를 입력해 주세요.","Enter a Korean mobile number.");return;}
@@ -43,12 +56,15 @@ export function mountPhoneAuth(config, isEnglish) {
         await sdk.setPersistence(auth,sdk.inMemoryPersistence);
       }
       verifier?.clear();verifier=new sdk.RecaptchaVerifier(auth,"phoneCaptcha",{size:"normal"});
+      confirmation=null;
+      resendAt=Date.now()+60000;clearInterval(timer);timer=setInterval(refreshSend,1000);refreshSend();
       confirmation=await sdk.signInWithPhoneNumber(auth,phone,verifier);
       $("phoneNumber").disabled=true;$("phoneCodeFields").hidden=false;$("phoneCode").focus();
       say("문자로 받은 6자리 인증번호를 입력해 주세요.","Enter the six-digit code sent by SMS.");
-    }catch(e){verifier?.clear();verifier=null;$("phoneSend").disabled=false;throw e;}
+    }catch(e){verifier?.clear();verifier=null;refreshSend();throw e;}
   });
   $("phoneVerify").onclick=()=>run(async()=>{
+    if(token){await exchange();return;}
     if(!confirmation||!/^\d{6}$/.test($("phoneCode").value)){say("6자리 인증번호를 입력해 주세요.","Enter a six-digit code.");return;}
     const result=await confirmation.confirm($("phoneCode").value);
     $("phoneCode").value="";token=await result.user.getIdToken();await exchange();
