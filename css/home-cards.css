@@ -37,3 +37,14 @@
 .sss-unified-footer .sss-unified-dots button[aria-current=true]{width:25px;background:#34492c!important}
 .sss-unified-footer .sss-unified-dots button[aria-current=true]::after{content:"";position:absolute;inset:0;background:#a4e44c;border-radius:inherit;transform:scaleX(var(--sss-progress,0));transform-origin:left center}
 @media(prefers-reduced-motion:reduce){.sss-unified-footer .sss-unified-dots button[aria-current=true]::after{transform:none}}
+
+@media(max-width:680px){
+ #projects .sss-native-loop .sss-design-card{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-auto-flow:row!important;grid-template-rows:auto auto 1fr!important;min-height:0!important;justify-items:stretch!important}
+ #projects .sss-native-loop .sss-design-card > *{grid-column:1!important;grid-row:auto!important;min-width:0!important;width:100%!important}
+ #projects .sss-native-loop .sss-design-card .sss-design-body{position:static!important}
+ #projects .sss-native-loop .sss-design-card .sss-design-title{min-height:0!important;max-height:none!important;-webkit-line-clamp:3}
+ #projects .sss-native-loop .sss-design-card .sss-design-description{min-height:0!important;max-height:none!important;-webkit-line-clamp:3}
+}
+#blog .post-counter{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:12px!important;justify-content:flex-start!important;width:auto!important}
+#blog .post-counter strong{font-size:clamp(30px,5vw,44px)!important;line-height:1.1}
+#blog .post-counter span{font-size:11px!important;letter-spacing:.1em}
