@@ -43,7 +43,7 @@ jobs:
           node --check ../../account/account.js
           node --input-type=module --check < ../../account/phone-auth.js
       - name: Identity and linking tests
-        run: node --test tests/firebase-phone.test.mjs tests/phone-account-link.test.mjs tests/phone-recovery-token.test.mjs
+        run: node --test tests/firebase-phone.test.mjs tests/phone-account-link.test.mjs tests/phone-recovery-token.test.mjs tests/recovery-sql.test.mjs
       - name: SQLite migration and atomic registration checks
         run: |
           python3 - <<'PY'
