@@ -112,8 +112,13 @@ function createAuth(env) {
     } : {},
     plugins: [...(mailEnabled ? [magicLink({
       expiresIn: 600,
-      ...(env.PHONE_TEST_ORIGIN ? { disableSignUp: true } : {}),
+      ...(env.PHONE_TEST_ORIGIN ? { disableSignUp: !env.PHONE_TEST_SIGNUP_EMAIL } : {}),
       sendMagicLink: async ({ email, url }) => {
+        if (env.PHONE_TEST_ORIGIN) {
+          const normalized = String(email).trim().toLowerCase();
+          const existing = await env.DB.prepare('SELECT id FROM "user" WHERE lower(email)=? LIMIT 1').bind(normalized).first();
+          if (!existing && (!env.PHONE_TEST_SIGNUP_EMAIL || normalized !== env.PHONE_TEST_SIGNUP_EMAIL.trim().toLowerCase())) return;
+        }
         await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
           "<p>아래 링크로 로그인하세요. / Use the link below to sign in.</p><p><a href=\"" + escapeHtml(url) + "\">로그인 / Sign in</a></p><p>10분 후 만료됩니다. / Expires in 10 minutes.</p>");
       }
