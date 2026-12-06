@@ -1,0 +1,134 @@
+import { createAuthEndpoint, APIError, getSessionFromCtx } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
+import { verifyFirebasePhone } from "./firebase-phone.js";
+import { linkPhoneAccount } from "./phone-account-link.js";
+
+const ALLOWED_ORIGINS = new Set(["https://www.sssrobotics.com", "https://sssrobotics.com"]);
+const failure = (code, status = "BAD_REQUEST") => { throw new APIError(status, { message: code }); };
+
+async function requirePhoneIdentity(ctx, env) {
+  const token = ctx.body?.idToken;
+  if (typeof token !== "string" || token.length > 8192) failure("invalid_token");
+  try { return await verifyFirebasePhone(token, env); }
+  catch { failure("phone_verification_failed", "UNAUTHORIZED"); }
+}
+
+function requireOrigin(ctx) {
+  if (!ALLOWED_ORIGINS.has(ctx.headers?.get("origin"))) failure("origin_not_allowed", "FORBIDDEN");
+}
+
+async function syntheticEmail(uid) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(uid));
+  const hex = Array.from(new Uint8Array(hash), x => x.toString(16).padStart(2, "0")).join("");
+  return "phone-" + hex + "@users.invalid";
+}
+
+async function mappedUser(ctx, env, identity) {
+  const row = await env.DB.prepare(
+    "SELECT user_id FROM member_phone_identities WHERE firebase_uid=? AND phone_number=?"
+  ).bind(identity.uid, identity.phoneNumber).first();
+  if (!row) return null;
+  const user = await ctx.context.internalAdapter.findUserById(row.user_id);
+  if (!user || !["user", "member"].includes(String(user.role ?? "user").toLowerCase())) {
+    failure("phone_login_unavailable", "FORBIDDEN");
+  }
+  return user;
+}
+
+async function registerPhoneUser(ctx, env, identity, name) {
+  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 60) {
+    failure("invalid_name");
+  }
+  const existingPhone = await env.DB.prepare(
+    "SELECT user_id FROM member_phone_identities WHERE phone_number=? OR firebase_uid=? LIMIT 1"
+  ).bind(identity.phoneNumber, identity.uid).first();
+  if (existingPhone) failure("phone_identity_already_linked", "CONFLICT");
+
+  // Domain .invalid is reserved and cannot receive password reset or magic-link mail.
+  // A synthetic email must never be considered verified or used to link other accounts.
+  const email = await syntheticEmail(identity.uid);
+  let user = (await ctx.context.internalAdapter.findUserByEmail(email))?.user;
+  if (!user) {
+    try {
+      user = await ctx.context.internalAdapter.createUser({
+        email, emailVerified: false, name: name.trim(), role: "user",
+        locale: "ko", bio: "", interests: "[]"
+      }, { method: "firebase-phone" });
+    } catch {
+      // Another simultaneous signup may have created the same deterministic account.
+      user = (await ctx.context.internalAdapter.findUserByEmail(email))?.user;
+    }
+  }
+  if (!user || String(user.role ?? "user").toLowerCase() !== "user" || user.email !== email) {
+    failure("phone_registration_failed", "CONFLICT");
+  }
+
+  await env.DB.prepare(
+    "INSERT INTO member_phone_identities(firebase_uid,user_id,phone_number) " +
+    "SELECT ?,id,? FROM user WHERE id=? AND lower(role)='user' ON CONFLICT DO NOTHING"
+  ).bind(identity.uid, identity.phoneNumber, user.id).run();
+
+  const linked = await env.DB.prepare(
+    "SELECT user_id,phone_number FROM member_phone_identities WHERE firebase_uid=?"
+  ).bind(identity.uid).first();
+  if (!linked || linked.user_id !== user.id || linked.phone_number !== identity.phoneNumber) {
+    failure("phone_identity_conflict", "CONFLICT");
+  }
+  return user;
+}
+
+/**
+ * Opt-in Better Auth server plugin. Never enable in production until staging E2E
+ * validation, migration deployment, SMS quota checks and consent/UI review.
+ */
+export function firebasePhonePlugin(env) {
+  return {
+    id: "sss-firebase-phone",
+    endpoints: {
+      phoneSignIn: createAuthEndpoint("/sss-phone/sign-in", {
+        method: "POST", requireHeaders: true
+      }, async ctx => {
+        requireOrigin(ctx);
+        const identity = await requirePhoneIdentity(ctx, env);
+        let user = await mappedUser(ctx, env, identity);
+        const current = await getSessionFromCtx(ctx);
+        if (current?.user && (!user || current.user.id !== user.id)) {
+          failure("sign_out_or_link_phone_first", "CONFLICT");
+        }
+        let newUser = false;
+        if (!user) {
+          if (ctx.body?.register !== true) {
+            return ctx.json({ status: "registration_required" });
+          }
+          user = await registerPhoneUser(ctx, env, identity, ctx.body?.name);
+          newUser = true;
+        }
+        const session = await ctx.context.internalAdapter.createSession(user.id);
+        if (!session) failure("session_creation_failed", "INTERNAL_SERVER_ERROR");
+        await setSessionCookie(ctx, { session, user });
+        return ctx.json({ status: "authenticated", newUser, user: { id: user.id, name: user.name } });
+      }),
+      phoneLink: createAuthEndpoint("/sss-phone/link", {
+        method: "POST", requireHeaders: true
+      }, async ctx => {
+        requireOrigin(ctx);
+        const current = await getSessionFromCtx(ctx);
+        if (!current?.user) failure("authentication_required", "UNAUTHORIZED");
+        const identity = await requirePhoneIdentity(ctx, env);
+        try {
+          await linkPhoneAccount({
+            env, session: current, idToken: ctx.body.idToken,
+            verify: async () => identity
+          });
+        } catch {
+          failure("phone_link_denied", "CONFLICT");
+        }
+        return ctx.json({ linked: true });
+      })
+    },
+    rateLimit: [
+      { pathMatcher: path => path === "/sss-phone/sign-in", window: 60, max: 6 },
+      { pathMatcher: path => path === "/sss-phone/link", window: 60, max: 4 }
+    ]
+  };
+}
