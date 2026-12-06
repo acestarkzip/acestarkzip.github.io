@@ -1,0 +1,11 @@
+name = "sssrobotics-staging-ui"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "../../.staging-build"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
