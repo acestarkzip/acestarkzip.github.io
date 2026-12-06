@@ -1475,8 +1475,24 @@
       if (event.target instanceof Node && root.contains(event.target)) return;
       closePanel();
     }
-    document.addEventListener("pointerdown", dismissMenuOnOutside, true);
-    window.addEventListener("scroll", dismissMenuOnOutside, {capture:true,passive:true});
+    document.addEventListener("click", event => { if (event.isTrusted) dismissMenuOnOutside(event); }, true);
+    document.addEventListener("wheel", event => {
+      if (event.isTrusted && Math.abs(event.deltaY) > Math.abs(event.deltaX)) dismissMenuOnOutside(event);
+    }, {capture:true,passive:true});
+    let menuGesture = null;
+    document.addEventListener("touchstart", event => {
+      menuGesture = event.isTrusted && event.touches.length === 1 && !root.contains(event.target) ?
+        {x:event.touches[0].clientX,y:event.touches[0].clientY} : null;
+    }, {capture:true,passive:true});
+    document.addEventListener("touchmove", event => {
+      if (!menuGesture || !event.isTrusted || event.touches.length !== 1) return;
+      const t=event.touches[0], dx=Math.abs(t.clientX-menuGesture.x), dy=Math.abs(t.clientY-menuGesture.y);
+      if (dy >= 24 && dy > dx) { menuGesture=null; dismissMenuOnOutside(event); }
+    }, {capture:true,passive:true});
+    for (const type of ["touchend","touchcancel"]) document.addEventListener(type,()=>{menuGesture=null;},{passive:true});
+    document.addEventListener("keydown", event => {
+      if (event.isTrusted && !isEditableField(event.target) && ["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(event.key)) dismissMenuOnOutside(event);
+    }, true);
     leaveMenu();
 
     showWelcome();
