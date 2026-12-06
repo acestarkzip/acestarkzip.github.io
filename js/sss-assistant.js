@@ -1441,10 +1441,10 @@
     menu.append(chat);
     const menuStyle = createElement("style");
     menuStyle.textContent = `
-      #${ROOT_ID} .sss-assistant-panel.is-menu-view {height:auto!important;min-height:0!important;max-height:calc(100dvh - 88px)!important;}
-      #${ROOT_ID} .sss-assistant-menu {padding:12px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overscroll-behavior:contain;}
+      #${ROOT_ID} .sss-assistant-panel.is-menu-view {height:auto!important;min-height:0!important;max-height:calc(100dvh - 88px)!important;width:min(264px,calc(100vw - 32px))!important;left:auto!important;right:0!important;top:auto!important;}
+      #${ROOT_ID} .sss-assistant-menu {padding:12px;overflow:auto;min-height:0;flex:0 1 auto;grid-template-columns:minmax(0,1fr);gap:5px;overscroll-behavior:contain;}
       #${ROOT_ID} .sss-menu-title {grid-column:1/-1;font-size:15px;margin:2px 0 5px;font-weight:700;}
-      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;gap:7px;min-width:0;padding:8px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.3;}
+      #${ROOT_ID} .sss-menu-link {display:flex;align-items:center;gap:7px;min-width:0;padding:7px 9px;border:1px solid var(--sss-line);border-radius:9px;background:var(--sss-panel-soft);color:var(--sss-text);text-decoration:none;font-size:12px;font-weight:600;line-height:1.3;}
       #${ROOT_ID} .sss-menu-link:hover,#${ROOT_ID} .sss-menu-link:focus-visible {border-color:var(--sss-accent);background:#202b19;}
       #${ROOT_ID} .sss-menu-icon {display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:6px;background:rgba(145,228,0,.09);color:var(--sss-accent);font-size:16px;}
       #${ROOT_ID} .sss-menu-arrow {margin-left:auto;color:var(--sss-muted);}
@@ -1457,6 +1457,13 @@
       if (assistantContactHistoryEntry) { returnToConversation(); return; }
       showMenu();
     });
+    function dismissMenuOnOutside(event) {
+      if (panel.hidden || !panel.classList.contains("is-menu-view") || panel.classList.contains("is-closing")) return;
+      if (event.target instanceof Node && root.contains(event.target)) return;
+      closePanel();
+    }
+    document.addEventListener("pointerdown", dismissMenuOnOutside, true);
+    window.addEventListener("scroll", dismissMenuOnOutside, {capture:true,passive:true});
     leaveMenu();
 
     showWelcome();
