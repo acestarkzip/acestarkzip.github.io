@@ -10,6 +10,7 @@ const freshSession = () => ({ user:{id:"user-1"}, session:{createdAt:new Date()}
 function db({ role="user", mappedUser=null, allowInsert=true }={}) {
   let mapping=mappedUser;
   return {
+    async batch(statements) { return Promise.all(statements.map(s => s.run())); },
     prepare(sql) {
       return {
         bind(...params) {
@@ -57,4 +58,9 @@ test("linked regular member resolves to existing ID",async()=>{
 test("admin accounts remain blocked from phone sign-in",async()=>{
   const mappedUser={firebase_uid:id.uid,user_id:"admin-1",phone_number:id.phoneNumber};
   await assert.rejects(resolvePhoneSignIn({env:{DB:db({mappedUser,role:"admin"})},idToken:"token",verify}),/phone_sign_in_not_allowed/);
+});
+
+test("privileged session cannot link a phone number",async()=>{
+  const session=freshSession();session.user.role="administrator";
+  await assert.rejects(linkPhoneAccount({env:{DB:db()},session,idToken:"token",verify}),/phone_link_conflict_or_protected/);
 });
