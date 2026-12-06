@@ -715,6 +715,14 @@ export default {
     const url = new URL(request.url);
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
 
+    if (url.pathname === "/api/members/config" && request.method === "GET") {
+      return json({
+        magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
+        emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
+        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+      });
+    }
+
     let auth;
     try { auth = createAuth(env); }
     catch (error) {
@@ -726,13 +734,6 @@ export default {
     if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
 
     try {
-      if (url.pathname === "/api/members/config" && request.method === "GET") {
-        return json({
-          magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
-          emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
-          googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
-        });
-      }
       if (["/api/support/inquiries","/api/members/admin-inquiries"].includes(url.pathname)) return await supportInquiry(request,env,auth,url);
       if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
       if (url.pathname === "/api/members/admin-role") return adminRoleChange(request,env,auth);
