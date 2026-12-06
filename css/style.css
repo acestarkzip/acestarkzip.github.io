@@ -4566,3 +4566,15 @@ body:has(main > #domains) main > #blog > .section-heading {
     top: 0;
   }
 }
+
+/* Center mobile header menu labels independently of side indicators. */
+@media (max-width: 680px) {
+  .site-header .primary-nav a:not(.language-switch),
+  .site-header .primary-nav a:not(.language-switch):is(:hover,:focus-visible,.active) {
+    position: relative; justify-content: center; text-align: center; padding-inline: 42px;
+  }
+  .site-header .primary-nav a:not(.language-switch)::after { position: absolute; right: 14px; margin-left: 0; }
+  .site-header .primary-nav a:not(.language-switch)::before,
+  .site-header .primary-nav a:not(.language-switch) .nav-dot { position: absolute; left: 14px; }
+  .site-header .primary-nav .language-switch { justify-content: center; text-align: center; }
+}
