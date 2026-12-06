@@ -116,8 +116,11 @@ export function firebasePhonePlugin(env) {
         method: "POST", requireHeaders: true
       }, async ctx => {
         requireOrigin(ctx, env);
+        // Linking existing accounts is a separate release gate; never enable implicitly.
+        if (env.PHONE_LINK_ENABLED !== "true") failure("phone_link_unavailable", "FORBIDDEN");
         const current = await getSessionFromCtx(ctx);
         if (!current?.user) failure("authentication_required", "UNAUTHORIZED");
+        if (ctx.body?.consent !== true) failure("consent_required");
         const identity = await requirePhoneIdentity(ctx, env);
         try {
           await linkPhoneAccount({
