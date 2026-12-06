@@ -460,10 +460,17 @@ async function communityPosts(request, env, auth, url) {
     const categoryAliases = {Announcements:["Announcements","Notice","공지","공지사항"],Discussion:["Discussion","Physical AI","Simulation","ROS 2","OpenUSD","Humanoid","Q&A","자유토론"],Projects:["Projects","Showcase","프로젝트 공유"],Collaboration:["Collaboration","협업 및 모집"]};
     const values = Object.hasOwn(categoryAliases,topic) ? categoryAliases[topic] : [topic];
     const statement = topic
-      ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic IN ("+values.map(()=>"?").join(",")+") ORDER BY p.created_at DESC LIMIT 30").bind(...values)
-      : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
+      ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count,(SELECT COUNT(*) FROM community_reactions r WHERE r.post_id=p.id AND r.reaction='like') AS like_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic IN ("+values.map(()=>"?").join(",")+") ORDER BY p.created_at DESC LIMIT 30").bind(...values)
+      : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count,(SELECT COUNT(*) FROM community_reactions r WHERE r.post_id=p.id AND r.reaction='like') AS like_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
     const result = await statement.all();
-    return json({ posts: result.results || [] });
+    const posts = result.results || [];
+    const session = await sessionFor(auth, request).catch(() => null);
+    if (session?.user && posts.length) {
+      const liked = await env.DB.prepare("SELECT post_id FROM community_reactions WHERE user_id=? AND reaction='like' AND post_id IN ("+posts.map(()=>"?").join(",")+")").bind(session.user.id,...posts.map(p=>p.id)).all();
+      const ids = new Set((liked.results||[]).map(r=>r.post_id));
+      for (const p of posts) p.liked=ids.has(p.id);
+    }
+    return json({ posts });
   }
 
   if (request.method === "POST" && url.pathname === "/api/community/posts") {
@@ -491,6 +498,21 @@ async function communityPosts(request, env, auth, url) {
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, session.user.id, title, content, topic).run();
     return json({ success: true, id }, 201);
+  }
+
+  const like = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/like$/i);
+  if (like && ["PUT","DELETE"].includes(request.method)) {
+    if (!requireSameOrigin(request)) return json({error:"origin_not_allowed"},403);
+    const session=await sessionFor(auth,request);
+    if (!session?.user) return json({error:"authentication_required"},401);
+    if (!["MEMBER","ADMIN"].includes(await storedRole(env,session.user.id))) return json({error:"membership_required"},403);
+    const id=like[1], user=session.user.id;
+    const post=await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(id).first();
+    if (!post) return json({error:"not_found"},404);
+    if (request.method==="PUT") await env.DB.prepare("INSERT OR IGNORE INTO community_reactions(user_id,post_id,reaction) VALUES (?,?,'like')").bind(user,id).run();
+    else await env.DB.prepare("DELETE FROM community_reactions WHERE user_id=? AND post_id=? AND reaction='like'").bind(user,id).run();
+    const count=await env.DB.prepare("SELECT COUNT(*) AS count, MAX(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS liked FROM community_reactions WHERE post_id=? AND reaction='like'").bind(user,id).first();
+    return json({like_count:Number(count?.count||0),liked:Boolean(count?.liked)});
   }
 
   const detail = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})$/i);
