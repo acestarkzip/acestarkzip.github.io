@@ -122,12 +122,12 @@ export function firebasePhonePlugin(env, deliverRecovery) {
         const current = await getSessionFromCtx(ctx);
         if (!current?.user) failure("authentication_required", "UNAUTHORIZED");
         const row = await env.DB.prepare(
-          "SELECT p.phone_number,u.role FROM user u LEFT JOIN member_phone_identities p ON p.user_id=u.id WHERE u.id=?"
+          "SELECT p.phone_number,u.role,u.email,u.emailVerified FROM user u LEFT JOIN member_phone_identities p ON p.user_id=u.id WHERE u.id=?"
         ).bind(current.user.id).first();
         if (!row) failure("authentication_required", "UNAUTHORIZED");
         const linked = Boolean(row.phone_number);
         const maskedPhone = linked ? "010-****-" + row.phone_number.slice(-4) : null;
-        return ctx.json({ linked, maskedPhone, canLink: !linked && env.PHONE_LINK_ENABLED === "true" && ["user","member"].includes(String(row.role).toLowerCase()) });
+        return ctx.json({ linked, maskedPhone, canRecover: linked && env.PHONE_RECOVERY_ENABLED === "true" && Boolean(env.PHONE_TEST_ORIGIN) && typeof deliverRecovery === "function" && ["user","member"].includes(String(row.role).toLowerCase()) && /^phone-[a-f0-9]{64}@users\.invalid$/.test(row.email || "") && !row.emailVerified, canLink: !linked && env.PHONE_LINK_ENABLED === "true" && ["user","member"].includes(String(row.role).toLowerCase()) });
       }),
       recoveryRequest: createAuthEndpoint("/sss-phone/recovery/request", {
         method: "POST", requireHeaders: true
