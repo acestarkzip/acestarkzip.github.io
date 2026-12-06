@@ -1,7 +1,15 @@
+let disposePhoneAuth;
 export function mountPhoneAuth(config, isEnglish, linking=false) {
   const $ = id => document.getElementById(id);
   if (!config.phoneEnabled || !config.firebasePhoneApiKey || location.protocol !== "https:") return;
   if(linking && !config.phoneLinkEnabled)return;
+  disposePhoneAuth?.();
+  const form = $("phoneForm");
+  const home = document.getElementById("phoneFormHome") || (() => { const marker=document.createElement("span"); marker.id="phoneFormHome"; marker.hidden=true; form.before(marker); return marker; })();
+  home.after(form);
+  const nameLabel=$("phoneName").closest("label") || $("phoneName");
+  nameLabel.hidden=false; $("phoneRegister").hidden=false;
+  form.hidden=true; $("phoneRegistration").hidden=true;
   const say = (ko,en) => $("phoneStatus").textContent = isEnglish ? en : ko;
   let auth, sdk, verifier, confirmation, token, busy=false, resendAt=0, timer;
   const refreshSend = () => {
@@ -18,8 +26,10 @@ export function mountPhoneAuth(config, isEnglish, linking=false) {
     $("phoneNumber").disabled=false; refreshSend(); $("phoneStatus").textContent="";
     if(auth) await sdk.signOut(auth).catch(()=>{});
   };
+  let disposed=false;
+  disposePhoneAuth=()=>{disposed=true;clearInterval(timer);verifier?.clear();if(auth) sdk.signOut(auth).catch(()=>{});home.after(form);form.hidden=true;nameLabel.hidden=false;$("phoneRegister").hidden=false;};
   const run = async fn => {
-    if(busy)return; busy=true;refreshSend();
+    if(busy||disposed)return; busy=true;refreshSend();
     try {await fn();} catch(e){
       if(e.code==="auth/too-many-requests" || e.code==="auth/quota-exceeded") say("인증 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.","Verification request limit reached. Try again later.");
       else if(e.code==="auth/invalid-verification-code") say("인증번호가 올바르지 않습니다.","Incorrect verification code.");
@@ -31,7 +41,7 @@ export function mountPhoneAuth(config, isEnglish, linking=false) {
   };
   const exchange = async (register=false) => {
     const response=await fetch(linking?"/api/auth/sss-phone/link":"/api/auth/sss-phone/sign-in",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token,register,consent:(linking||register) && $("phoneConsent").checked,name:register?$("phoneName").value.trim():undefined})});
-    if(!response.ok)throw Error("exchange_failed");
+    if(!response.ok){if(response.status===409){say(linking?"번호가 이미 연결되어 있거나 최근 로그인 확인이 필요합니다.":"기존 계정에서 로그아웃하거나 번호를 연결해 주세요.",linking?"The number may already be linked or a recent sign-in may be required.":"Sign out or link the number to your existing account.");return;}throw Error("exchange_failed");}
     const data=await response.json();
     if(linking && data.linked===true){await clear();location.reload();return;}
     if(data.status==="registration_required"){
@@ -47,12 +57,12 @@ export function mountPhoneAuth(config, isEnglish, linking=false) {
     if(linking){
       $("memberPhoneFormHost").append($("phoneForm"));
       $("phoneRegistration").hidden=false;
-      $("phoneName").closest("label").hidden=true;
+      nameLabel.hidden=true;
       $("phoneRegister").hidden=true;
     }
     $("phoneForm").hidden=false;$("magicForm").hidden=true;$("phoneNumber").focus();
   };
-  $("phoneCancel").onclick=()=>run(async()=>{await clear();$("phoneForm").hidden=true;});
+  $("phoneCancel").onclick=()=>run(async()=>{await clear();$("phoneForm").hidden=true;home.after(form);nameLabel.hidden=false;$("phoneRegister").hidden=false;});
   $("phoneSend").onclick=()=>run(async()=>{
     if(Date.now()<resendAt || token)return;
     if(linking&&!$("phoneConsent").checked){say("개인정보 처리 안내 및 동의를 확인해 주세요.","Please review and accept the privacy notice.");return;}
@@ -64,7 +74,7 @@ export function mountPhoneAuth(config, isEnglish, linking=false) {
       if(!auth){
         const app=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
         sdk=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
-        auth=sdk.getAuth(app.initializeApp({apiKey:config.firebasePhoneApiKey,authDomain:"sssrobotics-auth.firebaseapp.com",projectId:"sssrobotics-auth"},"sss-phone"));
+        auth=sdk.getAuth(app.getApps().find(a=>a.name==="sss-phone") || app.initializeApp({apiKey:config.firebasePhoneApiKey,authDomain:"sssrobotics-auth.firebaseapp.com",projectId:"sssrobotics-auth"},"sss-phone"));
         await sdk.setPersistence(auth,sdk.inMemoryPersistence);
       }
       verifier?.clear();verifier=new sdk.RecaptchaVerifier(auth,"phoneCaptcha",{size:"normal"});
