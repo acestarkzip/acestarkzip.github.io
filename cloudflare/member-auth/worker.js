@@ -65,10 +65,10 @@ function createAuth(env) {
 
   return betterAuth({
     appName: "SSS ROBOTICS",
-    baseURL: SITE_URL,
+    baseURL: env.PHONE_TEST_ORIGIN || SITE_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: env.DB,
-    trustedOrigins: [SITE_URL, "https://sssrobotics.com"],
+    trustedOrigins: env.PHONE_TEST_ORIGIN ? [env.PHONE_TEST_ORIGIN] : [SITE_URL, "https://sssrobotics.com"],
     emailAndPassword: {
       // Do not expose password registration until transactional email is configured.
       // This guarantees every password account can verify its email and reset its password.
