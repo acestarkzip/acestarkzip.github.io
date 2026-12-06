@@ -13,8 +13,8 @@ async function requirePhoneIdentity(ctx, env) {
   catch { failure("phone_verification_failed", "UNAUTHORIZED"); }
 }
 
-function requireOrigin(ctx) {
-  if (!ALLOWED_ORIGINS.has(ctx.headers?.get("origin"))) failure("origin_not_allowed", "FORBIDDEN");
+function requireOrigin(ctx, env) {
+  if (!(env.PHONE_TEST_ORIGIN ? ctx.headers?.get("origin") === env.PHONE_TEST_ORIGIN : ALLOWED_ORIGINS.has(ctx.headers?.get("origin")))) failure("origin_not_allowed", "FORBIDDEN");
 }
 
 async function syntheticEmail(uid) {
@@ -88,7 +88,7 @@ export function firebasePhonePlugin(env) {
       phoneSignIn: createAuthEndpoint("/sss-phone/sign-in", {
         method: "POST", requireHeaders: true
       }, async ctx => {
-        requireOrigin(ctx);
+        requireOrigin(ctx, env);
         const identity = await requirePhoneIdentity(ctx, env);
         let user = await mappedUser(ctx, env, identity);
         const current = await getSessionFromCtx(ctx);
@@ -112,7 +112,7 @@ export function firebasePhonePlugin(env) {
       phoneLink: createAuthEndpoint("/sss-phone/link", {
         method: "POST", requireHeaders: true
       }, async ctx => {
-        requireOrigin(ctx);
+        requireOrigin(ctx, env);
         const current = await getSessionFromCtx(ctx);
         if (!current?.user) failure("authentication_required", "UNAUTHORIZED");
         const identity = await requirePhoneIdentity(ctx, env);
