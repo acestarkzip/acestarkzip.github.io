@@ -1,6 +1,7 @@
-export function mountPhoneAuth(config, isEnglish) {
+export function mountPhoneAuth(config, isEnglish, linking=false) {
   const $ = id => document.getElementById(id);
   if (!config.phoneEnabled || !config.firebasePhoneApiKey || location.protocol !== "https:") return;
+  if(linking && !config.phoneLinkEnabled)return;
   const say = (ko,en) => $("phoneStatus").textContent = isEnglish ? en : ko;
   let auth, sdk, verifier, confirmation, token, busy=false, resendAt=0, timer;
   const refreshSend = () => {
@@ -29,9 +30,10 @@ export function mountPhoneAuth(config, isEnglish) {
     finally {busy=false;refreshSend();}
   };
   const exchange = async (register=false) => {
-    const response=await fetch("/api/auth/sss-phone/sign-in",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token,register,consent:register && $("phoneConsent").checked,name:register?$("phoneName").value.trim():undefined})});
+    const response=await fetch(linking?"/api/auth/sss-phone/link":"/api/auth/sss-phone/sign-in",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:token,register,consent:(linking||register) && $("phoneConsent").checked,name:register?$("phoneName").value.trim():undefined})});
     if(!response.ok)throw Error("exchange_failed");
     const data=await response.json();
+    if(linking && data.linked===true){await clear();location.reload();return;}
     if(data.status==="registration_required"){
       $("phoneRegistration").hidden=false; $("phoneCodeFields").hidden=true;
       say("가입을 완료하려면 이름과 약관 동의를 입력해 주세요.","Enter your name and accept the terms to complete registration.");
@@ -39,11 +41,21 @@ export function mountPhoneAuth(config, isEnglish) {
       await clear(); location.reload();
     }else throw Error("unexpected_response");
   };
-  $("phoneButton").hidden=false; $("phoneButton").disabled=false;
-  $("phoneButton").onclick=()=>{if(busy)return;$("phoneForm").hidden=false;$("magicForm").hidden=true;$("phoneNumber").focus();};
+  const trigger=$(linking?"memberPhoneLink":"phoneButton");
+  trigger.hidden=false;trigger.disabled=false;
+  trigger.onclick=()=>{if(busy)return;
+    if(linking){
+      $("memberPhoneFormHost").append($("phoneForm"));
+      $("phoneRegistration").hidden=false;
+      $("phoneName").closest("label").hidden=true;
+      $("phoneRegister").hidden=true;
+    }
+    $("phoneForm").hidden=false;$("magicForm").hidden=true;$("phoneNumber").focus();
+  };
   $("phoneCancel").onclick=()=>run(async()=>{await clear();$("phoneForm").hidden=true;});
   $("phoneSend").onclick=()=>run(async()=>{
     if(Date.now()<resendAt || token)return;
+    if(linking&&!$("phoneConsent").checked){say("개인정보 처리 안내 및 동의를 확인해 주세요.","Please review and accept the privacy notice.");return;}
     const raw=$("phoneNumber").value.trim().replace(/[\s-]/g,"");
     const phone=raw.startsWith("010")?"+82"+raw.slice(1):raw;
     if(!/^\+8210\d{8}$/.test(phone)){say("한국 휴대폰 번호를 입력해 주세요.","Enter a Korean mobile number.");return;}
@@ -64,6 +76,7 @@ export function mountPhoneAuth(config, isEnglish) {
     }catch(e){verifier?.clear();verifier=null;refreshSend();throw e;}
   });
   $("phoneVerify").onclick=()=>run(async()=>{
+    if(linking&&!$("phoneConsent").checked){say("동의를 확인해 주세요.","Please confirm your consent.");return;}
     if(token){await exchange();return;}
     if(!confirmation||!/^\d{6}$/.test($("phoneCode").value)){say("6자리 인증번호를 입력해 주세요.","Enter a six-digit code.");return;}
     const result=await confirmation.confirm($("phoneCode").value);
