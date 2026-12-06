@@ -8,9 +8,9 @@
   <title>커뮤니티 | SSS ROBOTICS</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261205-nav-v6">
-  <link rel="stylesheet" href="/community/community.css?v=20261206-categories-v1">
-  <script src="/community/community.js?v=20261206-categories-v1" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261205-brand-menu-close-v12" defer></script>
+  <link rel="stylesheet" href="/community/community.css?v=20261206-community-v2">
+  <script src="/community/community.js?v=20261206-community-v2" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261206-community-nav-v2" defer></script>
 <style>
 .community-hero[hidden],.community-searchbar[hidden],.community-toolbar[hidden]{display:none!important}
 .community-main{padding-top:32px}
@@ -30,7 +30,7 @@
 .community-floating-write:hover{background:#b5e86a}.community-floating-write:active{transform:scale(.97)}.community-floating-write:focus-visible{outline:2px solid #d4f2ad;outline-offset:3px}.community-floating-write:disabled{opacity:.65}
 body:has(#composer:not([hidden])) .community-floating-write,body:has(.primary-nav.is-open) .community-floating-write,body:has(dialog[open]) .community-floating-write,body:has(.community-comment-form textarea:focus) .community-floating-write{display:none!important}
 #composer{scroll-margin-top:110px}
-body:has(#composer:not([hidden])) .community-searchbar,body:has(#composer:not([hidden])) .community-toolbar{display:none!important}
+body:has(#composer:not([hidden])) .community-hero,body:has(#composer:not([hidden])) .community-searchbar,body:has(#composer:not([hidden])) .community-toolbar{display:none!important}
 .community-topics{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:680px){.community-topics{gap:6px}.community-topics button{white-space:nowrap;font-size:12px;padding:7px 10px}}
 @media(max-width:680px){.community-floating-write{right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:50px}.member-community-page .community-footer{padding-bottom:84px}}
@@ -58,14 +58,14 @@ body:has(#composer:not([hidden])) .community-searchbar,body:has(#composer:not([h
 
   <main class="community-main">
     <nav class="section-kicker community-breadcrumb" aria-label="현재 위치" id="communityBreadcrumb"><a id="breadcrumbHome" href="/" style="color:inherit;text-decoration:none">홈</a><span aria-hidden="true"> / </span><span aria-current="page" id="breadcrumbCommunity">커뮤니티</span></nav>
-    <section class="community-hero" hidden>
+    <section class="community-hero">
       <p class="community-kicker">SSS ROBOTICS / OPEN COMMUNITY</p>
       <h1 id="communityTitle">로보틱스 연구와 경험을 나누는 공간.</h1>
       <p id="communityDescription">Physical AI, 로봇 시뮬레이션, OpenUSD, ROS 2에 관한 질문과 실험, 구현 경험을 공유하세요.</p>
-      <div class="community-hero-meta"><span>SIMULATE.</span><span>ENGINEER.</span><span>BUILD.</span></div>
+      
     </section>
 
-    <div class="community-searchbar"><label for="communitySearch" id="searchLabel">게시글 검색</label><input id="communitySearch" type="search" placeholder="제목, 내용, 작성자 검색"><button id="sortPosts" type="button">댓글 많은 순</button></div>
+    <div class="community-searchbar"><label for="communitySearch" id="searchLabel">게시글 검색</label><input id="communitySearch" type="search" placeholder="제목, 내용, 작성자 검색"><select id="sortPosts" aria-label="게시글 정렬"><option value="latest">최신순</option><option value="likes">좋아요 많은 순</option><option value="comments">댓글 많은 순</option></select></div>
     <section class="community-toolbar" aria-label="Community filters">
       <div class="community-topics" id="topicFilters">
         <button type="button" class="active" data-topic="">전체</button>
