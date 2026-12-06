@@ -59,3 +59,12 @@
 .sss-community-panel > .sss-community-cta{grid-column:2;justify-self:end;align-self:end}
 .sss-community-panel{row-gap:20px}
 @media(max-width:680px){.sss-community-panel > .sss-community-cta{grid-column:1;justify-self:end}.sss-home-community > .section-kicker{margin-bottom:16px!important}}
+
+/* Same elapsed-time capsule as the research/project/archive carousels. */
+.sss-promo-dots{--sss-progress:0;gap:6px}
+.sss-promo-dots button{width:10px;min-width:10px;min-height:10px;height:10px;padding:0;border:0;border-radius:10px;background:#526b38;overflow:hidden;position:relative;transition:width .35s ease,background .35s ease}
+.sss-promo-dots button::after{content:none}
+.sss-promo-dots button[aria-current=true]{width:25px;background:#34492c}
+.sss-promo-dots button[aria-current=true]::after{content:"";display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:inherit;background:#a4e44c;transform:scaleX(var(--sss-progress));transform-origin:left center;transition:none}
+.sss-promo-dots button:focus-visible{outline:2px solid #a4e44c;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.sss-promo-dots button{transition:none}.sss-promo-dots button[aria-current=true]::after{transform:none}}
