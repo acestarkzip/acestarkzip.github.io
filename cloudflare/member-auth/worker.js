@@ -112,6 +112,7 @@ function createAuth(env) {
     } : {},
     plugins: [...(mailEnabled ? [magicLink({
       expiresIn: 600,
+      ...(env.PHONE_TEST_ORIGIN ? { disableSignUp: true } : {}),
       sendMagicLink: async ({ email, url }) => {
         await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
           "<p>아래 링크로 로그인하세요. / Use the link below to sign in.</p><p><a href=\"" + escapeHtml(url) + "\">로그인 / Sign in</a></p><p>10분 후 만료됩니다. / Expires in 10 minutes.</p>");
@@ -779,8 +780,7 @@ export default {
 
     if (url.pathname === "/api/members/setup-database") return setupDatabase(request, env, auth);
     if (env.PHONE_TEST_ORIGIN && url.pathname.startsWith("/api/auth/")) {
-      // Staging is intentionally phone-only: do not expose other auth providers
-      // or Better Auth management endpoints on the public workers.dev hostname.
+      // Staging permits phone and existing-member magic-link tests only.
       const allowed = new Set([
         "/api/auth/sss-phone/sign-in",
         "/api/auth/sss-phone/link",
@@ -790,6 +790,10 @@ export default {
         "/api/auth/get-session",
         "/api/auth/sign-out"
       ]);
+      if (env.PHONE_RECOVERY_ENABLED === "true" && env.PHONE_AUTH_ENABLED === "true") {
+        allowed.add("/api/auth/sign-in/magic-link");
+        allowed.add("/api/auth/magic-link/verify");
+      }
       if (!allowed.has(url.pathname)) return json({error:"staging_auth_endpoint_unavailable"},404);
     }
     if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
