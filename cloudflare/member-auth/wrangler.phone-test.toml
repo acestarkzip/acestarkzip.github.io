@@ -6,7 +6,9 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-PHONE_AUTH_ENABLED = "false"
+PHONE_AUTH_ENABLED = "true"
+PHONE_RECOVERY_ENABLED = "true"
+PHONE_LINK_ENABLED = "false"
 # Staging only: never enable the production Worker without E2E security approval.
 PHONE_TEST_ORIGIN = "https://sssrobotics-members-phone-test.acestark-zip.workers.dev"
 
