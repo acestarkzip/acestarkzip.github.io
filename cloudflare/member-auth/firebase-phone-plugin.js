@@ -127,8 +127,8 @@ export function firebasePhonePlugin(env) {
       })
     },
     rateLimit: [
-      { pathMatcher: path => path === "/sss-phone/sign-in", window: 60, max: 6 },
-      { pathMatcher: path => path === "/sss-phone/link", window: 60, max: 4 }
+      { pathMatcher: path => path === "/sss-phone/sign-in", window: 60, limit: 6 },
+      { pathMatcher: path => path === "/sss-phone/link", window: 60, limit: 4 }
     ]
   };
 }
