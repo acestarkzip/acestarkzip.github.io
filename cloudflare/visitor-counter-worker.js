@@ -89,13 +89,11 @@ async function readPublicStats(db, today) {
   const key = today;
   const now = Date.now();
   const existing = entries.get(key);
-  if (existing && existing.expires > now) return existing.promise;
+  if (existing && existing.expires > now) return existing.value;
   for (const [k, entry] of entries) if (entry.expires <= now) entries.delete(k);
-  const promise = readPublicStatsUncached(db, today);
-  const entry = { expires: now + 60 * 1000, promise };
-  entries.set(key, entry);
-  try { return await promise; }
-  catch (error) { if (entries.get(key) === entry) entries.delete(key); throw error; }
+  const value = await readPublicStatsUncached(db, today);
+  entries.set(key, { expires: Date.now() + 60 * 1000, value });
+  return value;
 }
 
 function koreaMidnightUtc(day) {
