@@ -922,3 +922,40 @@
  sync();document.addEventListener("DOMContentLoaded",sync,{once:true});window.addEventListener("pageshow",sync);
  const nav=document.querySelector(".primary-nav");if(nav)new MutationObserver(sync).observe(nav,{childList:true,subtree:true});
 })();
+
+
+/* Shared mobile current-location indicator. */
+(()=>{
+ const init=()=>{
+  const nav=document.querySelector(".site-header .primary-nav");if(!nav)return;
+  const mobile=matchMedia("(max-width:680px)");
+  const style=document.createElement("style");
+  style.textContent="@media(max-width:680px){.site-header .primary-nav > a.sss-mobile-current{position:relative;color:var(--green-bright,#a4e44c)!important;background:rgba(180,220,150,.09)!important;border-radius:8px}.site-header .primary-nav > a.sss-mobile-current::before{content:''!important;display:block!important;position:absolute!important;left:18px!important;top:50%!important;bottom:auto!important;width:5px!important;height:5px!important;border-radius:50%;background:#a4e44c!important;box-shadow:0 0 9px #76b900;transform:translateY(-50%)!important}.site-header .primary-nav > a.sss-mobile-current .nav-dot{display:none!important}}";
+  document.head.append(style);
+  let queued=false;
+  const normalize=p=>p.replace(/index\.html$/,"").replace(/\/$/,"")||"/";
+  const sync=()=>{
+   queued=false;
+   const links=Array.from(nav.querySelectorAll(":scope > a:not(.language-switch)"));
+   const path=normalize(location.pathname),route=path.replace(/^\/en(?=\/|$)/,"")||"/";
+   const url=a=>new URL(a.href,location.href);
+   let current=null;
+   if(mobile.matches){
+    if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
+    else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
+    else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>["#blog","#library"].includes(url(a).hash)||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
+    else if(route==="/"){
+     const sections=links.map(a=>({a,u:url(a)})).filter(x=>x.u.origin===location.origin&&normalize(x.u.pathname)===path&&x.u.hash).map(x=>({a:x.a,el:document.getElementById(x.u.hash.slice(1))})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
+     current=sections[0]?.a||null;
+     for(const x of sections)if(x.el.getBoundingClientRect().top<=Math.min(160,innerHeight*.25))current=x.a;
+     if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&sections.length)current=sections[sections.length-1].a;
+    }else current=links.find(a=>url(a).origin===location.origin&&normalize(url(a).pathname)===path&&!url(a).hash);
+   }
+   for(const a of links)a.classList.toggle("sss-mobile-current",a===current);
+  };
+  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};
+  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
+  new MutationObserver(schedule).observe(nav,{childList:true,subtree:true});schedule();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
