@@ -22,6 +22,7 @@ function db({ role="user", mappedUser=null, allowInsert=true }={}) {
             },
             async first() {
               if (sql.includes("JOIN user u")) return mapping ? {id:mapping.user_id,role}:null;
+              if (sql.includes("WHERE user_id=?") && mapping?.user_id !== params[0]) return null;
               return mapping;
             }
           };
