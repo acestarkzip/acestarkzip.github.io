@@ -64,3 +64,12 @@ Release blockers:
 - Reject a new phone already mapped to another member. Preserve member ID and content; atomically replace the mapping only after all checks, revoke existing sessions, and notify verified recovery channels.
 - Deletion must coordinate Firebase identity revocation/deletion with D1 cleanup, retry safely on partial failure, and follow the approved retention policy. Do not silently delete or reassign Firebase identities.
 - Acceptance tests: stolen SMS-only session, stale session, duplicate number, recycled number, concurrent change, revoked session, partial upstream failure, and recovery without old phone. No production enablement until these pass.
+
+
+## 2026-12-06 staging browser evidence
+- Independent email magic-link signup succeeded; existing member linked a real Korean mobile number and retained the same member ID after logout and phone-only sign-in.
+- Existing-session sign-in conflict returned HTTP 409; link denial observed before test data cleanup (exact cause not isolated).
+- Firebase throttling observed; avoid repeated real SMS requests.
+- Isolated D1 cleanup verified one remaining email member and zero mappings before successful linking.
+- Production remains disabled. Google linking, actual account UI regression, recovery/reassignment and deletion policy, privacy review and final security checks remain release gates.
+- Remove PHONE_TEST_SIGNUP_EMAIL from staging after fixture creation.
