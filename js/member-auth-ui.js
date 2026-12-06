@@ -63,7 +63,7 @@
     nav.querySelectorAll("[data-member-section]").forEach(a=>a.remove());
     const entries=accountPage?
       [["#memberDashboard","대시보드","Dashboard"],["#memberPosts","내 게시글","My posts"],["#memberComments","내 댓글","My comments"],["#memberNotifications","알림","Notifications"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]:
-      [["#notice","공지","Notice"],["#feedTitle","전체","All"],["#popular","인기","Popular"],["#qa","Q&A","Q&A"],["#composer","글쓰기","Write"]];
+      [["#feedTitle","전체","All"],["#notice","공지사항","Announcements"],["#discussion","자유토론","Discussion"],["#showcase","프로젝트 공유","Projects"],["#collaboration","협업 및 모집","Collaboration"]];
 
     entries.forEach(([href,ko,en])=>{const a=document.createElement("a");a.href=href;a.textContent=tr(ko,en);nav.insertBefore(a,languageSwitch);});
     const toggle=document.querySelector(".menu-toggle");
