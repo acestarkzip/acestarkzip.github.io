@@ -25,7 +25,11 @@ if(modeTabs&&replyFields&&feedbackFields){
  form.addEventListener("input",()=>{modeTouched=true;});
  form.addEventListener("change",()=>{modeTouched=true;});
  modeTabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{modeTouched=true;setMode(b.dataset.mode);}));
- fetch("/api/support/inquiries",{cache:"no-store",credentials:"omit"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.structuredFeedback===true){feedbackDetailsEnabled=d.feedbackDetails===true;updateDetail();modeTabs.hidden=false;if(!busy&&!modeTouched&&!Array.from(replyFields.querySelectorAll("input,textarea")).some(el=>el.type==="checkbox"?el.checked:el.value.trim()))setMode("feedback");}}).catch(()=>{});
+ modeTabs.hidden=false;
+ setMode("feedback");
+ const capabilityNotice=document.createElement("p");capabilityNotice.className="sss-contact-note";capabilityNotice.setAttribute("role","status");capabilityNotice.hidden=true;modeTabs.after(capabilityNotice);
+ const checkCapability=()=>fetch("/api/support/inquiries",{cache:"no-store",credentials:"omit"}).then(r=>{if(!r.ok)throw Error("Unavailable");return r.json();}).then(d=>{if(d?.structuredFeedback!==true)throw Error("Unavailable");feedbackDetailsEnabled=d.feedbackDetails===true;updateDetail();capabilityNotice.hidden=true;}).catch(()=>{capabilityNotice.textContent=t("익명 피드백 서비스 연결을 확인하지 못했습니다. 전송에 실패하면 잠시 후 다시 시도해 주세요.","Could not verify feedback service availability. If submission fails, please try again later.");capabilityNotice.hidden=false;});
+ checkCapability();
 }
 function showSuccess(quick){
  const result=document.createElement("section");result.className="sss-contact-result";result.setAttribute("role","status");result.setAttribute("aria-live","polite");result.tabIndex=-1;
