@@ -12,9 +12,10 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase
 import {getAuth,setPersistence,inMemoryPersistence,RecaptchaVerifier,signInWithPhoneNumber,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 const el=id=>document.getElementById(id), show=s=>el('status').textContent=s;
 let auth, verifier, confirmation;
-if(!['localhost','127.0.0.1'].includes(location.hostname)){el('send').disabled=true;show('로컬 테스트 전용입니다.');}
+const allowed=location.protocol==='https:' && /^sssrobotics-auth--phone-test-[a-z0-9-]+\.web\.app$/.test(location.hostname);
+if(!allowed){el('send').disabled=true;show('승인된 Firebase Hosting 미리보기 전용입니다.');}
 el('send').onclick=async()=>{
- if(!['localhost','127.0.0.1'].includes(location.hostname))return;
+ if(!allowed)return;
  el('send').disabled=true;
  try{
  const raw=el('phone').value.trim().replace(/[\s-]/g,'');
@@ -23,11 +24,11 @@ el('send').onclick=async()=>{
  if(!window.confirm('실제 인증 문자를 발송합니다. 계속할까요?')){el('send').disabled=false;return;}
  if(!auth){const key=el('config').value.trim();if(!key)throw new Error('웹 API Key를 입력하세요.');
  auth=getAuth(initializeApp({apiKey:key,authDomain:'sssrobotics-auth.firebaseapp.com',projectId:'sssrobotics-auth'}));await setPersistence(auth,inMemoryPersistence);}
- if(verifier)verifier.clear();
+ if(verifier){verifier.clear();verifier=null;}
  verifier=new RecaptchaVerifier(auth,'captcha',{size:'normal'});
  confirmation=await signInWithPhoneNumber(auth,phone,verifier);
  el('phone').disabled=true;el('config').disabled=true;el('verify').disabled=false;show('SMS 요청 성공. 휴대폰으로 받은 코드를 입력하세요.');
- }catch(e){show(e.code||e.message);el('send').disabled=false;}
+ }catch(e){if(verifier){verifier.clear();verifier=null;}show(e.code||e.message);el('send').disabled=false;}
 };
 el('verify').onclick=async()=>{if(!confirmation||!/^\d{6}$/.test(el('otp').value))return show('6자리 코드를 입력하세요.');el('verify').disabled=true;try{await confirmation.confirm(el('otp').value);el('otp').value='';show('Firebase 인증 성공. 연구소 회원 및 세션은 생성하지 않았습니다.');el('logout').disabled=false;}catch(e){show(e.code||e.message);el('verify').disabled=false;}};
 el('logout').onclick=async()=>{await signOut(auth);confirmation=null;el('logout').disabled=true;el('verify').disabled=true;el('phone').disabled=false;el('phone').value='';el('send').disabled=false;show('로그아웃 완료');};
