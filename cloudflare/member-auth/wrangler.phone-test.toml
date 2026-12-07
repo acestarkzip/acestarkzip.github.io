@@ -1,0 +1,19 @@
+name = "sssrobotics-members-phone-test"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+PHONE_AUTH_ENABLED = "true"
+PHONE_RECOVERY_ENABLED = "true"
+PHONE_LINK_ENABLED = "true"
+PHONE_TEST_GOOGLE_ENABLED = "true"
+# Staging only: never enable the production Worker without E2E security approval.
+PHONE_TEST_ORIGIN = "https://sssrobotics-members-phone-test.acestark-zip.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sssrobotics-members-phone-test"
+database_id = "3693f2cc-0c18-49bd-8133-16cb07d651cf"
