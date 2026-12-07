@@ -931,11 +931,12 @@
   const mobile=matchMedia("(max-width:680px)");
   const style=document.createElement("style");
   style.textContent=`
- .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){position:relative;color:#96e400!important;background:#26341c!important;box-shadow:inset 0 0 0 1px #607e34!important;border-radius:8px}
- .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)::before{content:""!important;display:block!important;position:absolute!important;left:13px!important;top:50%!important;bottom:auto!important;width:6px!important;height:6px!important;border-radius:50%;background:#96e400!important;box-shadow:0 0 9px #96e400;transform:translateY(-50%)!important}
- .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current .nav-dot{display:none!important}
- @media(min-width:681px){html[lang] .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding-left:24px!important}.site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
- @media(max-width:680px){.site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding-inline:42px!important}}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){position:relative!important;color:#96e400!important;background:#26341c!important;box-shadow:inset 0 0 0 1px #607e34!important;border-radius:8px!important}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{display:block!important;position:absolute!important;left:13px!important;top:50%!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#96e400!important;box-shadow:0 0 9px #96e400!important;transform:translateY(-50%)!important;pointer-events:none}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) .nav-dot{display:none!important}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::before{content:none!important}
+ @media(min-width:681px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){padding-left:24px!important}html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
+ @media(max-width:680px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){padding-inline:42px!important}}
  `;
   document.head.append(style);
   let queued=false;
@@ -957,7 +958,13 @@
      if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&sections.length)current=sections[sections.length-1].a;
     }else current=links.find(a=>url(a).origin===location.origin&&normalize(url(a).pathname)===path&&!url(a).hash);
    }
-   for(const a of links)a.classList.toggle("sss-mobile-current",a===current);
+   for(const a of links){
+    const selected=a===current;
+    a.classList.toggle("sss-mobile-current",selected);
+    const led=a.querySelector(".sss-current-led");
+    if(selected&&!led){const dot=document.createElement("span");dot.className="sss-current-led";dot.setAttribute("aria-hidden","true");a.append(dot);}
+    else if(!selected&&led)led.remove();
+   }
   };
   const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
