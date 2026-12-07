@@ -1,25 +1,52 @@
-# 📚 Daily Learning Record (TIL)
+# SSS ROBOTICS | S급로봇연구소
 
-> **"Consistency builds expertise."** — 꾸준한 기록과 실험을 통해 엔지니어링 역량을 축적합니다.
+> SIMULATE. ENGINEER. BUILD.
 
-이 저장소는 **Notion**에 기록한 일일 학습 내용, 트러블슈팅 로그, 그리고 연구 노트를 **GitHub Actions** 파이프라인을 통해 자동으로 동기화하고 버전 관리하는 기술 아카이브입니다.
+S급로봇연구소는 로봇 시뮬레이션, OpenUSD, Physical AI, 로봇 소프트웨어 및 제어를 연구하고 기술 구현 사례를 공유하는 독립 기술 플랫폼입니다.
 
----
+SSS Robotics is an independent technical platform for robotics simulation, OpenUSD, Physical AI, and robot software and control. We document practical implementations, reproducible experiments, and engineering insights.
 
-## 🛠 Core Tech Stack & Environment
+## Official website
 
-* **Languages:** `Python`, `C++`
-* **Robotics & Middleware:** `ROS 2`
-* **Simulation & Digital Twin:** `NVIDIA Omniverse`, `Isaac Sim`
-* **DevOps & Automation:** `Git`, `GitHub Actions`, `Notion API`
+- [한국어 | Korean](https://www.sssrobotics.com/)
+- [English](https://www.sssrobotics.com/en/)
+- [Technical Archive](https://www.sssrobotics.com/archive/)
+- [Community](https://www.sssrobotics.com/community/)
+- [YouTube](https://www.youtube.com/@sssrobotics)
 
----
+## Research domains
 
-## ⚙️ Workflow Architecture
+| Domain | Focus |
+| --- | --- |
+| Robotics Simulation | NVIDIA Isaac Sim, Isaac Lab, digital twins |
+| OpenUSD | Scene composition, asset pipelines, interoperability |
+| Physical AI | Reinforcement learning, robot behavior, simulation-to-real workflows |
+| Robot Software & Control | ROS 2, sensors, motion and control integration |
 
-```text
-[Notion Database] ──(Webhook / Schedule)──▶ [GitHub Actions] ──(Auto Commit)──▶ [TIL Repository]
-```
+## Platform
 
-* **Automated Sync:** Notion에 정리된 기술 문서가 정해진 스케줄 또는 트리거에 따라 Markdown 형식으로 자동 변환되어 이 저장소에 반영됩니다.
-* **Structured Logging:** 단순 개념 정리를 넘어, 환경 설정(Setup), 오류 해결 과정(Troubleshooting), 시뮬레이션 테스트 결과를 체계적으로 기록합니다.
+- Research and engineering projects
+- Technical archive and implementation documentation
+- Member accounts and community discussions
+- Korean and English website experiences
+
+## Repository structure
+
+This repository contains the official website source code and deployment assets.
+
+| Path | Purpose |
+| --- | --- |
+| `index.html`, `en/` | Korean and English website |
+| `archive/`, `posts/`, `TIL/` | Technical content and archive |
+| `community/`, `account/` | Community and member interfaces |
+| `css/`, `js/`, `images/`, `videos/` | Shared frontend assets |
+| `cloudflare/` | Backend services and deployment configuration |
+| `.github/workflows/` | Repository automation and checks |
+
+The platform uses GitHub Pages for the static website and Cloudflare Workers and D1 for backend services. Content publishing and website development should remain separated to protect production stability.
+
+## Contact
+
+For research collaboration, technical inquiries, or feedback, visit the [official contact section](https://www.sssrobotics.com/#contact).
+
+SSS Robotics is an independent technical platform and is not affiliated with NVIDIA or other referenced technology providers.
