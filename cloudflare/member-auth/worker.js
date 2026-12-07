@@ -3,6 +3,8 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { getMigrations } from "better-auth/db/migration";
+import { firebasePhonePlugin } from "./firebase-phone-plugin.js";
+import { phoneTestPage, phoneTestScript } from "./phone-test-page.js";
 
 const SITE_URL = "https://www.sssrobotics.com";
 const ALLOWED_ORIGINS = new Set(["https://www.sssrobotics.com", "https://sssrobotics.com"]);
@@ -64,10 +66,10 @@ function createAuth(env) {
 
   return betterAuth({
     appName: "SSS ROBOTICS",
-    baseURL: SITE_URL,
+    baseURL: env.PHONE_TEST_ORIGIN || SITE_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: env.DB,
-    trustedOrigins: [SITE_URL, "https://sssrobotics.com"],
+    trustedOrigins: env.PHONE_TEST_ORIGIN ? [env.PHONE_TEST_ORIGIN] : [SITE_URL, "https://sssrobotics.com"],
     emailAndPassword: {
       // Do not expose password registration until transactional email is configured.
       // This guarantees every password account can verify its email and reset its password.
@@ -108,18 +110,34 @@ function createAuth(env) {
         requireEmailVerification: true
       }
     } : {},
-    plugins: mailEnabled ? [magicLink({
+    plugins: [...(mailEnabled ? [magicLink({
       expiresIn: 600,
+      ...(env.PHONE_TEST_ORIGIN ? { disableSignUp: !env.PHONE_TEST_SIGNUP_EMAIL } : {}),
       sendMagicLink: async ({ email, url }) => {
+        if (env.PHONE_TEST_ORIGIN) {
+          const normalized = String(email).trim().toLowerCase();
+          const existing = await env.DB.prepare('SELECT id FROM "user" WHERE lower(email)=? LIMIT 1').bind(normalized).first();
+          if (!existing && (!env.PHONE_TEST_SIGNUP_EMAIL || normalized !== env.PHONE_TEST_SIGNUP_EMAIL.trim().toLowerCase())) return;
+        }
         await sendEmail(env, email, "SSS ROBOTICS 로그인 / Sign in",
           "<p>아래 링크로 로그인하세요. / Use the link below to sign in.</p><p><a href=\"" + escapeHtml(url) + "\">로그인 / Sign in</a></p><p>10분 후 만료됩니다. / Expires in 10 minutes.</p>");
       }
-    })] : [],
+    })] : []), ...(env.PHONE_AUTH_ENABLED === "true" && env.FIREBASE_WEB_API_KEY ? [firebasePhonePlugin(env, mailEnabled && env.PHONE_TEST_ORIGIN ? async ({email,token}) => {
+      await sendEmail(env,email,"SSS ROBOTICS 복구 이메일 인증 / Recovery email verification",
+        "<p>복구 이메일 인증 코드 / Recovery email verification code:</p><p><code>"+escapeHtml(token)+"</code></p><p>10분 이내에 요청한 화면에서 입력해 주세요. / Enter this code in the requesting screen within 10 minutes.</p><p>요청하지 않았다면 무시해 주세요. / Ignore this email if you did not request it.</p>");
+    } : undefined)] : [])],
     user: {
       deleteUser: {
         enabled: true,
         beforeDelete: async (user) => {
           if (await storedRole(env,user.id)==="ADMIN") throw new APIError("FORBIDDEN",{message:"Administrator accounts cannot be deleted through self-service."});
+          // Until coordinated Firebase deletion is implemented, fail closed for linked accounts.
+          // Check persisted mappings even when the feature flag is disabled.
+          const phoneTable = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='member_phone_identities'").first();
+          if (phoneTable) {
+            const linked = await env.DB.prepare("SELECT 1 AS linked FROM member_phone_identities WHERE user_id=?").bind(user.id).first();
+            if (linked) throw new APIError("FORBIDDEN",{message:"Phone-linked account deletion requires assisted processing."});
+          }
         }
       },
       additionalFields: {
@@ -204,6 +222,10 @@ async function setupDatabase(request, env, auth) {
       "CREATE INDEX IF NOT EXISTS idx_community_comments_post ON community_comments(post_id,created_at ASC)",
       "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)"
     ];
+    sql.push("CREATE TABLE IF NOT EXISTS member_phone_identities (firebase_uid TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL UNIQUE REFERENCES user(id) ON DELETE CASCADE, phone_number TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, CHECK(length(phone_number)=13 AND substr(phone_number,1,5)=\'+8210\' AND substr(phone_number,6) NOT GLOB \'*[^0-9]*\'))");
+    sql.push("CREATE TABLE IF NOT EXISTS member_phone_recovery_challenges (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE,email TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash)=64),created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL CHECK(expires_at>created_at),CHECK(email=lower(trim(email))));");
+    sql.push("CREATE INDEX IF NOT EXISTS idx_phone_recovery_expiry ON member_phone_recovery_challenges(expires_at);");
+    sql.push("CREATE TABLE IF NOT EXISTS member_phone_consents (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user(id) ON DELETE CASCADE, policy_version TEXT NOT NULL, consented_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);");
     await env.DB.batch(sql.map(function (statement) { return env.DB.prepare(statement); }));
     return json({ success: true, message: "Member authentication and community tables are ready." });
   } catch (error) {
@@ -714,12 +736,43 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
+    // Staging exposes only health/config and the Better Auth test endpoints.
+    // Never expose production-style member, admin or community handlers on workers.dev.
+    if (env.PHONE_TEST_ORIGIN) {
+      if (request.method === "GET" && url.origin === env.PHONE_TEST_ORIGIN) {
+        if (["/phone-network-check", "/phone-test"].includes(url.pathname) && env.PHONE_AUTH_ENABLED !== "true") return json({error:"staging_phone_disabled"},404);
+        if (url.pathname === "/phone-network-check") {
+          try {
+            const upstream = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY || ""), {
+              method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({idToken:"invalid-diagnostic-token"}), redirect:"manual"
+            });
+            return json({ reachedGoogle:true, upstreamStatus:upstream.status, redirectRejected:upstream.status >= 300 && upstream.status < 400 });
+          } catch (error) {
+            const message = String(error?.message || "");
+            const category = /illegal invocation/i.test(message) ? "illegal_invocation" : /redirect/i.test(message) ? "redirect" : /network|connect|dns|fetch failed/i.test(message) ? "network" : /subrequest/i.test(message) ? "subrequest" : "other";
+            return json({ reachedGoogle:false, category, errorType:error instanceof TypeError ? "TypeError" : "Error" });
+          }
+        }
+        if (url.pathname === "/phone-test") return phoneTestPage();
+        if (url.pathname === "/phone-test.js") return phoneTestScript();
+      }
+      if (url.pathname === "/") {
+        return new Response(null, {status: 302, headers: {Location: "/api/members/config", "Cache-Control": "no-store"}});
+      }
+      if (!["/api/members/config", "/api/members/setup-database"].includes(url.pathname)
+          && !url.pathname.startsWith("/api/auth/")) {
+        return json({ error: "staging_endpoint_unavailable" }, 404);
+      }
+    }
 
     if (url.pathname === "/api/members/config" && request.method === "GET") {
       return json({
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
         emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
-        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+        googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && (!env.PHONE_TEST_ORIGIN || (env.PHONE_TEST_GOOGLE_ENABLED === "true" && env.PHONE_AUTH_ENABLED === "true"))),
+        phoneEnabled: env.PHONE_AUTH_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY),
+        phoneLinkEnabled: env.PHONE_AUTH_ENABLED === "true" && env.PHONE_LINK_ENABLED === "true" && Boolean(env.FIREBASE_WEB_API_KEY),
+        firebasePhoneApiKey: env.PHONE_AUTH_ENABLED === "true" ? env.FIREBASE_WEB_API_KEY || null : null
       });
     }
 
@@ -731,6 +784,31 @@ export default {
     }
 
     if (url.pathname === "/api/members/setup-database") return setupDatabase(request, env, auth);
+    if (env.PHONE_TEST_ORIGIN && url.pathname.startsWith("/api/auth/")) {
+      // Staging permits phone and existing-member magic-link tests only.
+      const allowed = new Set([
+        "/api/auth/sss-phone/sign-in",
+        "/api/auth/sss-phone/link",
+        "/api/auth/sss-phone/status",
+        "/api/auth/sss-phone/recovery/request",
+        "/api/auth/sss-phone/recovery/complete",
+        "/api/auth/get-session",
+        "/api/auth/sign-out"
+      ]);
+      if (env.PHONE_RECOVERY_ENABLED === "true" && env.PHONE_AUTH_ENABLED === "true") {
+        allowed.add("/api/auth/sign-in/magic-link");
+        allowed.add("/api/auth/magic-link/verify");
+      }
+      if (env.PHONE_TEST_GOOGLE_ENABLED === "true" && env.PHONE_AUTH_ENABLED === "true" && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+        if (url.pathname === "/api/auth/sign-in/social" && request.method === "POST") {
+          const body = await request.clone().json().catch(()=>null);
+          if (request.headers.get("origin") !== env.PHONE_TEST_ORIGIN || body?.provider !== "google" || body?.callbackURL !== env.PHONE_TEST_ORIGIN + "/phone-test" || body?.idToken) return json({error:"staging_google_request_denied"},403);
+          allowed.add(url.pathname);
+        }
+        if (url.pathname === "/api/auth/callback/google" && request.method === "GET") allowed.add(url.pathname);
+      }
+      if (!allowed.has(url.pathname)) return json({error:"staging_auth_endpoint_unavailable"},404);
+    }
     if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
 
     try {
