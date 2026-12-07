@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; manifest-src 'self'">
+  <meta name="theme-color" content="#080b09">
+  <meta name="description" content="NVIDIA DLI·Physical AI 학습 로드맵과 진도 체크. 공식 코스 링크와 한국어 학습 노트를 한곳에서.">
+  <link rel="canonical" href="https://www.sssrobotics.com/study/">
+  <title>DLI 학습 | SSS ROBOTICS</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/study/study.css?v=20261207-1">
+  <script src="/study/study.js?v=20261207-1" defer></script>
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SSS Robotics">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="/js/pwa-register.js" defer></script>
+</head>
+<body>
+  <header class="st-header">
+    <a class="st-brand" href="/"><img src="/images/pwa/icon-192.png" alt="" width="36" height="36"><span>S급 로봇 연구소</span></a>
+    <nav class="st-nav" aria-label="주 메뉴">
+      <a href="/community/">커뮤니티</a>
+      <a href="/#blog">아카이브</a>
+      <a href="/account/">계정</a>
+    </nav>
+  </header>
+
+  <main class="st-main">
+    <section class="st-hero">
+      <p class="st-kicker">SSS ROBOTICS / STUDY</p>
+      <h1>DLI 학습 로드맵</h1>
+      <p class="st-lead">NVIDIA 공식 무료 코스를 순서대로 따라가고, 진도와 메모를 이 기기에 저장하세요. 강의와 실습은 NVIDIA 공식 페이지에서 진행되고, 여기서는 길잡이와 한국어 노트를 제공합니다.</p>
+      <div class="st-progress" role="group" aria-label="전체 진도">
+        <div class="st-progress-top"><strong id="progressText">0 / 0 완료</strong><span id="progressPercent">0%</span></div>
+        <div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div>
+      </div>
+      <div class="st-next" id="nextBox" hidden>
+        <small>다음 추천 코스</small>
+        <a id="nextLink" class="st-next-link" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </section>
+
+    <div class="st-filters" id="filters" role="tablist" aria-label="분야 선택"></div>
+    <div id="courseList" class="st-list"></div>
+
+    <section class="st-foot">
+      <p id="updated"></p>
+      <p>진도와 메모는 이 기기의 브라우저에만 저장됩니다. 로그인하지 않아도 사용할 수 있고, 다른 기기와는 동기화되지 않습니다.</p>
+      <p>이 사이트는 NVIDIA와 제휴하지 않은 비공식 학습 정리 페이지입니다. NVIDIA 및 관련 이름은 해당 소유자의 상표입니다. 코스 정보는 공식 페이지 기준이며 변경될 수 있으니 시작 전 공식 페이지에서 확인하세요.</p>
+      <button type="button" id="resetButton" class="st-reset">진도 초기화</button>
+    </section>
+  </main>
+  <noscript><p class="st-noscript">이 페이지는 JavaScript가 필요합니다.</p></noscript>
+</body>
+</html>

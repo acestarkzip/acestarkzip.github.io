@@ -1,0 +1,31 @@
+{
+  "updated": "2026-12-07",
+  "source": "https://docs.nvidia.com/learning/physical-ai/index.html",
+  "tracks": [
+    { "id": "usd", "title": "OpenUSD 기초", "desc": "3D 장면 데이터 표준. 모든 Isaac·Omniverse 학습의 출발점입니다." },
+    { "id": "sim", "title": "Isaac Sim · 로봇 시뮬레이션", "desc": "시뮬레이터 사용법, 센서, 물리, ROS 2 연동을 익힙니다." },
+    { "id": "learn", "title": "로봇 학습 · Isaac Lab", "desc": "강화학습과 GPU 가속 물리 기반 정책 학습입니다." },
+    { "id": "deploy", "title": "배포 · Isaac ROS", "desc": "실제 로봇용 ROS 2 가속 패키지와 파이프라인입니다." },
+    { "id": "adv", "title": "심화 · 응용", "desc": "에셋 최적화, 엔터프라이즈 배포, 휴머노이드, 헬스케어 등입니다." },
+    { "id": "cert", "title": "자격 인증", "desc": "OpenUSD 개발자 인증 준비입니다." }
+  ],
+  "courses": [
+    { "id": "learn-openusd", "track": "usd", "order": 1, "title": "Learn OpenUSD", "level": "입문~고급", "time": "자율 학습", "skills": ["USD 기본 개념", "에셋 모듈화", "데이터 교환"], "url": "https://docs.nvidia.com/learn-openusd/latest/index.html",
+      "notes": [ { "t": "NVIDIA OpenUSD 개요: 물리 시뮬레이션과 3D 데이터 표준", "u": "/archive/nvidia-openusd-overview-simulation-3d-data-standard/" }, { "t": "OpenUSD 포맷 비교: USD, USDA, USDC, USDZ", "u": "/archive/nvidia-openusd-comparison-usd-usda-usdc-usdz/" }, { "t": "OpenUSD #02 Stage와 씬 그래프 계층 구조", "u": "/archive/openusd-02-stage-3d-scene-graph-hierarchy-structure/" } ] },
+    { "id": "digital-twins", "track": "usd", "order": 2, "title": "Assembling Digital Twins With Omniverse and OpenUSD", "level": "중급", "time": "3~4시간", "skills": ["씬 구성", "에셋 정리", "파이프라인 개발"], "url": "https://docs.nvidia.com/learning/physical-ai/assembling-digital-twins/latest/index.html",
+      "notes": [ { "t": "OpenUSD #01 Physical AI 시대의 OpenUSD와 Omniverse", "u": "/archive/openusd-01-physical-ai-omniverse/" } ] },
+    { "id": "isaac-sim", "track": "sim", "order": 1, "title": "Getting Started With Isaac Sim", "level": "입문", "time": "2~3시간", "skills": ["물리 시뮬레이션", "센서 연동", "환경 구성"], "url": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-sim/latest/index.html",
+      "notes": [ { "t": "DLI 1 #01 자율로봇 아키텍처와 시뮬레이션 환경", "u": "/archive/isaac-sim-01-architecture-simulation-environment-guide/" }, { "t": "DLI 1 #02 4륜 로봇 모델링과 물리·제어", "u": "/archive/isaac-sim-02-4-model-control-guide/" }, { "t": "DLI 1 #03 카메라·LiDAR와 ROS 2 연동", "u": "/archive/isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time/" }, { "t": "DLI 1 #04 URDF 모바일 로봇(Carter) 임포트", "u": "/archive/isaac-sim-04-urdf-carter-simulation-guide/" }, { "t": "DLI 1 #05 OpenUSD 로봇 에셋 최적화와 IK", "u": "/archive/isaac-sim-05-openusd-assets-optimization-ik-guide/" }, { "t": "ROS 2 #01 Jazzy 핵심 아키텍처", "u": "/archive/ros2-01-jazzy-core-architecture-5-communication-structure-guide-ros/" } ] },
+    { "id": "isaac-lab", "track": "learn", "order": 1, "title": "Getting Started With Isaac Lab", "level": "중급", "time": "3~4시간", "skills": ["강화학습", "GPU 가속", "정책 학습"], "url": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-lab/latest/index.html", "notes": [] },
+    { "id": "newton", "track": "learn", "order": 2, "title": "Accelerating Robot Learning With Isaac Lab and Newton", "level": "중급", "time": "2시간", "skills": ["Newton 물리 엔진", "역기구학", "강화학습"], "url": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-newton/latest/index.html", "notes": [] },
+    { "id": "isaac-ros", "track": "deploy", "order": 1, "title": "Getting Started With Isaac ROS", "level": "중급", "time": "2~3시간", "skills": ["ROS 2", "NITROS 가속", "실무 로보틱스"], "url": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-ros/latest/index.html",
+      "notes": [ { "t": "DLI 2 #06 SIL·HIL 개념과 ROS 2 기반 로봇 구동", "u": "/archive/dli-2-06-sil-hil-ros2-guide/" }, { "t": "DLI 2 #07 SIL 기반 Isaac ROS 영상 분할", "u": "/archive/dli-2-07-sil-isaac-ros-guide/" }, { "t": "DLI 2 #08 HIL 인식 검증과 합성 데이터", "u": "/archive/dli-2-08-hil-validation-data-guide/" } ] },
+    { "id": "going-further", "track": "adv", "order": 1, "title": "Going Further With Robotics", "level": "고급", "time": "4~5시간", "skills": ["USD 상호운용", "에셋 최적화", "엔터프라이즈 배포"], "url": "https://docs.nvidia.com/learning/physical-ai/going-further-with-robotics/latest/index.html",
+      "notes": [ { "t": "DLI 2 #09 Kit App Streaming", "u": "/archive/dli-2-09-kit-app-streaming-guide/" } ] },
+    { "id": "healthcare", "track": "adv", "order": 2, "title": "Getting Started With Isaac for Healthcare", "level": "중급", "time": "3~4시간", "skills": ["헬스케어 로보틱스", "안전 규정", "도메인 적응"], "url": "https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-for-healthcare/latest/index.html", "notes": [] },
+    { "id": "so101", "track": "adv", "order": 3, "title": "Train an SO-101 Robot From Sim-to-Real With NVIDIA Isaac", "level": "중급", "time": "6~10시간", "skills": ["Isaac Lab", "GR00T", "LeRobot", "Sim-to-Real"], "url": "https://docs.nvidia.com/learning/physical-ai/sim-to-real-so-101/latest/index.html", "notes": [] },
+    { "id": "gr00t", "track": "adv", "order": 4, "title": "How to Develop and Deploy Humanoid Robots End-to-End With NVIDIA Isaac GR00T and Unitree G1", "level": "중급", "time": "4~12시간", "skills": ["GR00T", "Isaac Teleop", "Jetson Thor", "Unitree G1"], "url": "https://docs.nvidia.com/learning/physical-ai/gr00t-e2e-workflow/latest/index.html", "notes": [] },
+    { "id": "agent-bootcamp", "track": "adv", "order": 5, "title": "Physical AI Agent Bootcamp", "level": "입문", "time": "자율 학습", "skills": ["AI 에이전트 워크플로", "OpenUSD", "RTX 렌더링", "SimReady 물리"], "url": "https://docs.nvidia.com/learning/physical-ai/physical-ai-agent-bootcamp/latest/index.html", "notes": [] },
+    { "id": "openusd-cert", "track": "cert", "order": 1, "title": "OpenUSD Development Professional (인증)", "level": "자격", "time": "시험", "skills": ["OpenUSD 개발 전반"], "url": "https://www.nvidia.com/en-us/learn/certification/openusd-development-professional/", "notes": [] }
+  ]
+}
