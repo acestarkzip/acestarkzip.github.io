@@ -939,10 +939,19 @@
  @media(max-width:680px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){padding-inline:42px!important}}
  `;
   document.head.append(style);
+  const dividerStyle=document.createElement("style");
+  dividerStyle.textContent="@media(max-width:680px){html[lang] body .site-header .primary-nav > .sss-member-divider{display:block!important;flex:0 0 1px;width:calc(100vw - 40px);max-width:100%;height:1px;min-height:1px;align-self:center;margin:8px 0;background:#354438;border:0;pointer-events:none}html[lang] body .site-header .primary-nav > a[data-community-link]{margin-top:0!important;border-top:0!important;box-shadow:none}html[lang] body .site-header .primary-nav > a[data-community-link].sss-mobile-current{box-shadow:inset 0 0 0 1px #607e34!important}}";
+  document.head.append(dividerStyle);
   let queued=false;
   const normalize=p=>p.replace(/index\.html$/,"").replace(/\/$/,"")||"/";
   const sync=()=>{
    queued=false;
+   const communityLink=nav.querySelector(":scope > a[data-community-link]");
+   let divider=nav.querySelector(":scope > .sss-member-divider");
+   if(mobile.matches&&communityLink){
+    if(!divider){divider=document.createElement("span");divider.className="sss-member-divider";divider.setAttribute("aria-hidden","true");}
+    if(divider.nextElementSibling!==communityLink)communityLink.before(divider);
+   }else if(divider)divider.remove();
    const links=Array.from(nav.querySelectorAll(":scope > a:not(.language-switch)"));
    const path=normalize(location.pathname),route=path.replace(/^\/en(?=\/|$)/,"")||"/";
    const url=a=>new URL(a.href,location.href);
