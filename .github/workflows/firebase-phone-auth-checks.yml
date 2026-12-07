@@ -1,0 +1,84 @@
+name: Firebase phone auth checks
+
+on:
+  push:
+    branches:
+      - feat/firebase-phone-auth-integration
+      - integration/firebase-phone-auth-production
+    paths:
+      - "cloudflare/member-auth/**"
+      - "account/**"
+      - ".github/workflows/firebase-phone-auth-checks.yml"
+  pull_request:
+    paths:
+      - "cloudflare/member-auth/**"
+      - "account/**"
+      - ".github/workflows/firebase-phone-auth-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  phone-auth:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/member-auth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: JavaScript syntax checks
+        run: |
+          node --check worker.js
+          node --check phone-test-page.js
+          node --check firebase-phone-plugin.js
+          node --check firebase-phone.js
+          node --check phone-account-link.js
+          node --check phone-sign-in.js
+          node --check phone-recovery-token.js
+          node --check phone-recovery-request.js
+          node --check phone-recovery-complete.js
+          node --input-type=module --check < ../../account/recovery-email.js
+          node --check ../../account/account.js
+          node --input-type=module --check < ../../account/phone-auth.js
+      - name: Identity and linking tests
+        run: node --test tests/firebase-phone.test.mjs tests/phone-account-link.test.mjs tests/phone-recovery-token.test.mjs tests/recovery-sql.test.mjs
+      - name: SQLite migration and atomic registration checks
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db = sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys=ON")
+          db.execute("CREATE TABLE user(id TEXT PRIMARY KEY)")
+          for name in ("firebase-phone-identities.sql", "firebase-phone-consents.sql", "phone-recovery-challenges.sql"):
+              sql = Path("migrations", name).read_text()
+              db.executescript(sql)
+              db.executescript(sql)
+          with db:
+              db.execute("INSERT INTO user VALUES ('u1')")
+              db.execute("INSERT INTO member_phone_identities(firebase_uid,user_id,phone_number) VALUES ('f1','u1','+821000000000')")
+              db.execute("INSERT INTO member_phone_consents(user_id,policy_version) VALUES ('u1','staging-test-v1')")
+          with db:
+              db.execute("INSERT INTO member_phone_recovery_challenges VALUES (?,?,?,?,?)", ("u1","test@example.com","a"*64,1000,2000))
+          try:
+              with db:
+                  db.execute("INSERT INTO user VALUES ('u2')")
+                  db.execute("INSERT INTO member_phone_identities(firebase_uid,user_id,phone_number) VALUES ('f2','u2','+821000000000')")
+          except sqlite3.IntegrityError:
+              pass
+          else:
+              raise AssertionError("duplicate phone accepted")
+          assert db.execute("SELECT count(*) FROM user WHERE id='u2'").fetchone()[0] == 0
+          with db:
+              db.execute("DELETE FROM user WHERE id='u1'")
+          for table in ("member_phone_identities","member_phone_consents","member_phone_recovery_challenges"):
+              assert db.execute("SELECT count(*) FROM "+table).fetchone()[0] == 0
+          print("SQLite migration, rollback and cascade checks passed")
+          PY
+      - name: Install Better Auth and Wrangler
+        run: npm install --no-audit --no-fund
+      - name: Compile Worker without deploying
+        run: npx wrangler deploy --dry-run --outdir /tmp/sss-phone-auth-build
