@@ -1,16 +1,14 @@
-# SSS ROBOTICS | S급로봇연구소
+# SSS Robotics
 
 > SIMULATE. ENGINEER. BUILD.
 
-S급로봇연구소는 로봇 시뮬레이션, OpenUSD, Physical AI, 로봇 소프트웨어 및 제어를 연구하고 기술 구현 사례를 공유하는 독립 기술 플랫폼입니다.
+SSS Robotics is an independent technical platform focused on robotics simulation, OpenUSD, Physical AI, and robot software and control. Our goal is to share practical implementations, reproducible experiments, and engineering insights that connect simulation with real-world robotics.
 
-SSS Robotics is an independent technical platform for robotics simulation, OpenUSD, Physical AI, and robot software and control. We document practical implementations, reproducible experiments, and engineering insights.
+## Explore the platform
 
-## Official website
-
-- [한국어 | Korean](https://www.sssrobotics.com/)
-- [English](https://www.sssrobotics.com/en/)
-- [Technical Archive](https://www.sssrobotics.com/archive/)
+- [Official website — Korean](https://www.sssrobotics.com/)
+- [Official website — English](https://www.sssrobotics.com/en/)
+- [Technical archive](https://www.sssrobotics.com/archive/)
 - [Community](https://www.sssrobotics.com/community/)
 - [YouTube](https://www.youtube.com/@sssrobotics)
 
@@ -23,30 +21,28 @@ SSS Robotics is an independent technical platform for robotics simulation, OpenU
 | Physical AI | Reinforcement learning, robot behavior, simulation-to-real workflows |
 | Robot Software & Control | ROS 2, sensors, motion and control integration |
 
-## Platform
+## Platform capabilities
 
-- Research and engineering projects
-- Technical archive and implementation documentation
+- Research projects and engineering demonstrations
+- Searchable technical documentation and implementation records
 - Member accounts and community discussions
 - Korean and English website experiences
 
 ## Repository structure
 
-This repository contains the official website source code and deployment assets.
-
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `en/` | Korean and English website |
-| `archive/`, `posts/`, `TIL/` | Technical content and archive |
+| `index.html`, `en/` | Website pages |
+| `archive/`, `posts/`, `TIL/` | Technical content |
 | `community/`, `account/` | Community and member interfaces |
-| `css/`, `js/`, `images/`, `videos/` | Shared frontend assets |
+| `css/`, `js/`, `images/`, `videos/` | Frontend assets |
 | `cloudflare/` | Backend services and deployment configuration |
-| `.github/workflows/` | Repository automation and checks |
+| `.github/workflows/` | Automation and checks |
 
-The platform uses GitHub Pages for the static website and Cloudflare Workers and D1 for backend services. Content publishing and website development should remain separated to protect production stability.
+The current platform uses GitHub Pages for static hosting and Cloudflare Workers and D1 for backend services. Website development and content publishing should remain separate to protect production stability.
 
 ## Contact
 
-For research collaboration, technical inquiries, or feedback, visit the [official contact section](https://www.sssrobotics.com/#contact).
+For research collaboration, technical inquiries, or feedback, use the [official contact section](https://www.sssrobotics.com/#contact).
 
-SSS Robotics is an independent technical platform and is not affiliated with NVIDIA or other referenced technology providers.
+SSS Robotics is independent and is not affiliated with NVIDIA or other referenced technology providers.
