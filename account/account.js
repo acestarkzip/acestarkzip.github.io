@@ -73,6 +73,14 @@
     }
   };
   const t = i18n[isEnglish ? "en" : "ko"];
+  const phoneLabels = isEnglish ? {
+    phoneLabel:"Continue with phone number", phoneNumberLabel:"Phone number", phoneSend:"Send verification code",
+    phoneCodeLabel:"Verification code", phoneVerify:"Verify code", phoneNameLabel:"Name",
+    phoneProcessingNotice:"Your mobile number and information necessary for SMS verification are sent to Google Firebase. You can also continue with email or Google.", phoneConsentLabel:"I agree to the Terms of Use and Privacy Policy.", phoneRegister:"Create account", phoneCancel:"Cancel"
+  } : {};
+  for (const [id,label] of Object.entries(phoneLabels)) $(id).textContent=label;
+  $("phoneForm").addEventListener("submit", event => event.preventDefault());
+
   document.documentElement.lang = isEnglish ? "en" : "ko";
   document.title = t.title;
   $("pageTitle").textContent = t.pageTitle;
@@ -464,6 +472,7 @@
     document.querySelector(".member-welcome").hidden=key!=="signoutButton";
     $("profileForm").hidden=key!=="profileForm";
     $("signoutButton").hidden=key!=="signoutButton";
+    $("memberPhoneSecurity").hidden=key!=="signoutButton"||!phoneSecurityReady;
     $("withdrawSection").hidden=key!=="signoutButton"||["admin","administrator"].includes(String(currentUser.role||"").toLowerCase());
     if(detail)$("workspaceDetailTitle").textContent=labels[key][isEnglish?1:0];
     window.scrollTo(0,0);
@@ -489,12 +498,43 @@
     $("memberRole").textContent=known?label:"";
     routeWorkspace();
     $("memberName").textContent = user.name || t.welcome;
-    $("memberEmail").textContent = user.email || "";
+    $("memberEmail").textContent = /@users\.invalid$/i.test(user.email || "") ? (isEnglish ? "Phone account" : "휴대폰 인증 계정") : (user.email || "");
     $("memberAvatar").textContent = (user.name || user.email || "S").trim().charAt(0).toUpperCase();
     $("profileName").value = user.name || "";
     $("profileBio").value = user.bio || "";
     renderTopics(Array.isArray(user.interests) ? user.interests : []);
     loadWorkspace().catch(()=>{});
+  }
+
+  let phoneSecurityReady=false;
+  async function refreshPhoneSecurity() {
+    phoneSecurityReady=false;
+    $("memberPhoneSecurity").hidden=true;
+    const userId=currentUser?.id;
+    if(!userId)return;
+    const config=await request("/api/members/config",{method:"GET"});
+    if(!config.phoneEnabled)return;
+    const response=await fetch("/api/auth/sss-phone/status",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:"{}"});
+    if(!response.ok)return;
+    const status=await response.json();
+    if(currentUser?.id!==userId)return;
+    $("memberPhoneStatus").textContent=status.linked ? status.maskedPhone : (isEnglish?"No mobile number linked":"등록된 휴대폰 번호가 없습니다.");
+    $("memberPhoneLink").hidden=true;
+    if(status.canLink && config.phoneLinkEnabled){
+      const module=await import("/account/phone-auth.js");
+      if(currentUser?.id!==userId)return;
+      module.mountPhoneAuth(config,isEnglish,true);
+    }
+    let recoveryHost=$("memberRecoveryHost");
+    if(!recoveryHost){recoveryHost=document.createElement("div");recoveryHost.id="memberRecoveryHost";$("memberPhoneSecurity").append(recoveryHost);}
+    recoveryHost.hidden=!status.canRecover;
+    if(status.canRecover){
+      const module=await import("/account/recovery-email.js");
+      if(currentUser?.id!==userId)return;
+      module.mountRecoveryEmail(recoveryHost,isEnglish);
+    }else{recoveryHost.replaceChildren();delete recoveryHost.dataset.mounted;}
+    phoneSecurityReady=true;
+    $("memberPhoneSecurity").hidden=location.hash!=="#signoutButton";
   }
 
   async function refreshSession() {
@@ -507,8 +547,11 @@
         if (Array.isArray(parsed)) interests = parsed;
       } catch (_) {}
       showMember(Object.assign({}, user, { interests: interests }));
+      refreshPhoneSecurity().catch(()=>{});
       return true;
     }
+    phoneSecurityReady=false;
+    $("memberPhoneSecurity").hidden=true;
     $("authPanel").hidden = false;
     $("memberPanel").hidden = true;
     currentUser = null;
@@ -660,6 +703,11 @@
     document.body.classList.remove("workspace-signed-in");
       setMode("login");
       message(t.logoutSuccess);
+      // Reload only after server sign-out succeeds: discard Firebase memory, form handlers and member-only state.
+      if ($("phoneButton") && ($("phoneButton").hidden === false || phoneSecurityReady)) {
+        location.replace(isEnglish ? "/account/?lang=en" : "/account/");
+        return;
+      }
       const navAccount = document.querySelector("[data-member-auth-link]");
       if (navAccount) navAccount.textContent = isEnglish ? "SIGN IN" : "로그인";
     } catch (error) {
@@ -673,6 +721,7 @@
     try {if(await refreshSession()){$("authConfigNote").textContent="";return;}} catch(error){message(error.message,true);}
     try {
       const config = await request("/api/members/config", { method: "GET" });
+      if(config.phoneEnabled) import("/account/phone-auth.js").then(m=>{if(!currentUser)m.mountPhoneAuth(config,isEnglish);}).catch(()=>{});
       const emailEnabled = Boolean(config.emailPasswordEnabled);
       const googleEnabled = Boolean(config.googleEnabled);
       $("magicForm").hidden = true;
@@ -692,7 +741,7 @@
       $("forgotPasswordButton").hidden = mode==="signup"||!emailEnabled;
 
       const note = $("authConfigNote");
-      if (!emailEnabled && !googleEnabled && !config.magicLinkEnabled) {
+      if (!emailEnabled && !googleEnabled && !config.magicLinkEnabled && !config.phoneEnabled) {
         note.textContent = t.bothUnavailable;
       } else {
         note.textContent = "";
