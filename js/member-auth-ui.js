@@ -930,7 +930,13 @@
   const nav=document.querySelector(".site-header .primary-nav");if(!nav)return;
   const mobile=matchMedia("(max-width:680px)");
   const style=document.createElement("style");
-  style.textContent="@media(max-width:680px){.site-header .primary-nav > a.sss-mobile-current{position:relative;color:var(--green-bright,#a4e44c)!important;background:rgba(180,220,150,.09)!important;border-radius:8px}.site-header .primary-nav > a.sss-mobile-current::before{content:''!important;display:block!important;position:absolute!important;left:18px!important;top:50%!important;bottom:auto!important;width:5px!important;height:5px!important;border-radius:50%;background:#a4e44c!important;box-shadow:0 0 9px #76b900;transform:translateY(-50%)!important}.site-header .primary-nav > a.sss-mobile-current .nav-dot{display:none!important}}";
+  style.textContent=`
+ .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){position:relative;color:#96e400!important;background:#26341c!important;box-shadow:inset 0 0 0 1px #607e34!important;border-radius:8px}
+ .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)::before{content:""!important;display:block!important;position:absolute!important;left:13px!important;top:50%!important;bottom:auto!important;width:6px!important;height:6px!important;border-radius:50%;background:#96e400!important;box-shadow:0 0 9px #96e400;transform:translateY(-50%)!important}
+ .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current .nav-dot{display:none!important}
+ @media(min-width:681px){html[lang] .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding-left:24px!important}.site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
+ @media(max-width:680px){.site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding-inline:42px!important}}
+ `;
   document.head.append(style);
   let queued=false;
   const normalize=p=>p.replace(/index\.html$/,"").replace(/\/$/,"")||"/";
@@ -940,7 +946,7 @@
    const path=normalize(location.pathname),route=path.replace(/^\/en(?=\/|$)/,"")||"/";
    const url=a=>new URL(a.href,location.href);
    let current=null;
-   if(mobile.matches){
+   {
     if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
     else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
     else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>["#blog","#library"].includes(url(a).hash)||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
