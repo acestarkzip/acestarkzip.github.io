@@ -570,9 +570,10 @@ async function communityViewer(env, auth, request) {
   return { id: session.user.id, role: await storedRole(env, session.user.id) };
 }
 
-function canWrite(viewer) { return viewer.role === "MEMBER" || viewer.role === "ADMIN"; }
+// Any signed-in account (researcher or admin) can write. MEMBER is kept for legacy rows.
+function canWrite(viewer) { return Boolean(viewer.id) && ["USER", "MEMBER", "ADMIN"].includes(viewer.role); }
 
-// Shared write guard: same origin, signed in, member or admin.
+// Shared write guard: same origin, signed in, not suspended.
 async function writeViewer(env, auth, request) {
   if (!requireSameOrigin(request)) return { error: json({ error: "origin_not_allowed" }, 403) };
   const viewer = await communityViewer(env, auth, request);

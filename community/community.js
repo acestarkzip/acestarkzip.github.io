@@ -176,7 +176,7 @@
   }
   function categoryLabel(topic) { return t.topics[topics.indexOf(categoryOf(topic))]; }
   const isAdmin = () => state.role === "ADMIN";
-  const canWrite = () => state.role === "MEMBER" || state.role === "ADMIN";
+  const canWrite = () => Boolean(state.user) && ["USER", "MEMBER", "ADMIN"].includes(state.role);
 
   function syncPostTopics(selected) {
     const allowed = isAdmin() ? topics : topics.slice(1);
