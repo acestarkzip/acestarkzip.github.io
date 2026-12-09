@@ -137,3 +137,34 @@
  :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-section-tag{font-size:7px!important;padding:3px 5px!important}
 }
 @media(prefers-reduced-motion:reduce){:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{transition:none!important}}
+
+/* The reference artwork supplies the machined rails, aperture and indicator lights. */
+:is(#blog,#library,#projects,#domains) .sss-native-loop .sss-design-card.sss-design-card {
+ position:relative!important; display:block!important; container-type:inline-size;
+ aspect-ratio:306/427!important; height:auto!important; align-self:start!important;
+ min-height:0!important; max-height:none!important; padding:0!important; border:0!important;
+ background: url("vault-panel.webp") center/100% 100% no-repeat!important;
+ border-radius:0!important; box-shadow:none!important; clip-path:none!important; opacity:1!important;
+}
+:is(#blog,#library,#projects,#domains) .sss-native-loop .sss-design-card.sss-design-card {
+ &::before,&::after,.sss-design-meta::before,.sss-design-arrow,.sss-design-visual::before,.sss-design-visual::after,.sss-design-indexbar::before {display:none!important}
+ .sss-design-meta,.sss-design-indexbar,.sss-design-body,.sss-design-tags,.vault-facts,.sss-design-visual {
+ position:absolute!important; margin:0!important;padding:0!important;border:0!important;min-height:0!important;box-shadow:none!important;background:transparent!important;
+ }
+ .sss-design-meta {inset:5.5% 9% auto auto!important;height:5%!important;display:flex!important}
+ .sss-design-section-tag {font:500 3cqw/1 monospace!important;letter-spacing:.15em!important;border:0!important;background:none!important;padding:0!important;color:#cdd5c7!important}
+ .sss-design-visual {inset:13.6% 5.8% auto 6.2%!important;width:auto!important;height:38.7%!important;aspect-ratio:auto!important;clip-path:polygon(6% 0,94% 0,100% 9%,100% 91%,94% 100%,6% 100%,0 91%,0 9%)!important}
+ .sss-design-visual img {object-fit:cover!important}
+ .sss-design-indexbar {inset:55.8% 23% auto 34%!important;height:4.5%!important;display:grid!important;grid-template-columns:1fr!important;place-items:center;color:#b6e05b;font:600 3.6cqw/1 monospace}
+ .sss-design-body {inset:62.4% 8% 6.8% 10%!important;display:block!important}
+ .sss-design-title {margin:0!important;padding:0 0 0 6%!important;min-height:0!important;font:600 5.2cqw/1.24 var(--sans,Arial,sans-serif)!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;color:#edf1e6!important}
+ .sss-design-description {display:none!important}
+ .vault-facts {inset:76.8% 9% auto 10%!important;height:5.5%;display:flex;align-items:center;gap:5%;overflow:hidden}
+ .vault-facts span {font:500 3cqw/1.2 monospace!important;color:#d0d6cc!important;white-space:nowrap}
+ .vault-facts span::before {content:"◇";margin-right:.5em}
+ .sss-design-tags {inset:auto 0 3% 0!important;display:flex!important;gap:4%!important;flex-wrap:nowrap!important;overflow:hidden}
+ .sss-design-chip {border:1px solid #62735d!important;border-radius:4px!important;background:#0a160f!important;color:#dee5d7!important;font:500 3cqw/1.2 monospace!important;padding:1.6% 4%!important;white-space:nowrap}
+ &:focus-visible {outline:2px solid #b6e05b!important;outline-offset:-2px}
+}
+:is(#blog,#library) .section-kicker {font:600 clamp(19px,2.1vw,32px)/1.25 var(--sans,Arial,sans-serif)!important;letter-spacing:.08em}
+#blog .section-heading h2,#library > h2,#blog .section-heading .section-description,#blog .section-heading .post-counter {display:none}

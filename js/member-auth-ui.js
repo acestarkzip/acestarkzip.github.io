@@ -756,9 +756,14 @@
  visual.classList.add("sss-design-visual");title.classList.add("sss-design-title");desc.classList.add("sss-design-description");
  if(oldTags){const chips=oldTags.querySelectorAll("span");if(chips.length){chips.forEach(chip=>{chip.classList.add("sss-design-chip");tags.append(chip);});}else oldTags.textContent.split("·").map(v=>v.trim()).filter(Boolean).forEach(v=>{const chip=make("span","sss-design-chip");chip.textContent=v;tags.append(chip);});}
  if(archive){for(const node of [meta,status,title,desc,...tags.children]){if(!node)continue;for(const cls of Array.from(node.classList)){if(!cls.startsWith("sss-design-"))node.classList.remove(cls);}}}body.append(title,desc,tags);
- const armor=make("svg","sss-card-chassis");armor.setAttribute("viewBox","0 0 400 600");armor.setAttribute("preserveAspectRatio","none");armor.setAttribute("aria-hidden","true");
- armor.innerHTML='<path d="M27 3H344L397 31V563L364 597H35L3 566V31Z" fill="none" stroke="#465049" stroke-width="7"/><path d="M27 8H341L390 34V559L360 589H38L10 562V35Z" fill="none" stroke="#b4bcb6" stroke-width="2"/><path d="M31 17H338L382 40V554L355 581H42L18 556V40Z" fill="none" stroke="#657068" stroke-width="3"/><path d="M13 88V39L38 15H122M387 88V39L361 15H279M12 502V558L39 584H119M388 501V558L359 584H283" fill="none" stroke="#89928b" stroke-width="3"/><path d="M17 140V215M17 248V324M383 138V210M383 246V324" fill="none" stroke="#737d75" stroke-width="5"/><path d="M17 174V201M383 250V278" fill="none" stroke="#a4e44c" stroke-width="5"/><path d="M145 4H257L244 18H158Z" fill="#252c27" stroke="#939b95" stroke-width="2"/><path d="M166 7H237L229 12H173Z" fill="#a4e44c"/><path d="M147 596H258L245 582H160Z" fill="#242b26" stroke="#939b95" stroke-width="2"/><path d="M174 592H231L225 586H180Z" fill="#a4e44c"/><g fill="#171c18" stroke="#bcc3bd" stroke-width="2"><circle cx="24" cy="28" r="5"/><circle cx="376" cy="29" r="5"/><circle cx="24" cy="571" r="5"/><circle cx="376" cy="570" r="5"/></g><g stroke="#a4e44c" stroke-width="2"><path d="M20 28h8M24 24v8M372 29h8M376 25v8M20 571h8M24 567v8M372 570h8M376 566v8"/></g><path d="M52 4H132M268 596H345" stroke="#d1d6d2" stroke-width="2" opacity=".7"/>';
- c.replaceChildren(head,visual,indexbar,body,armor);
+ const identifier=make("span","vault-id");
+ identifier.textContent=sectionTag.textContent+" #"+String(a.indexOf(c)+1).padStart(2,"0");
+ indexbar.replaceChildren(identifier);
+ const facts=make("div","vault-facts");
+ if(status)facts.append(status);
+ if(meta)facts.append(meta);
+ c.replaceChildren(head,visual,indexbar,body,facts);
+
  };
  a.forEach((c,i)=>{
  decorateCard(c);
