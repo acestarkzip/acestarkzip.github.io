@@ -202,7 +202,8 @@ async function setupDatabase(request, env, auth) {
       "CREATE INDEX IF NOT EXISTS idx_community_posts_topic ON community_posts(topic,status,created_at DESC)",
       "CREATE TABLE IF NOT EXISTS community_comments (id TEXT PRIMARY KEY, post_id TEXT NOT NULL, author_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(author_id) REFERENCES user(id) ON DELETE CASCADE)",
       "CREATE INDEX IF NOT EXISTS idx_community_comments_post ON community_comments(post_id,created_at ASC)",
-      "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)"
+      "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)",
+      ...COMMUNITY_SCHEMA
     ];
     await env.DB.batch(sql.map(function (statement) { return env.DB.prepare(statement); }));
     return json({ success: true, message: "Member authentication and community tables are ready." });
@@ -473,98 +474,342 @@ async function updateProfile(request, auth) {
   }
 }
 
+// Keeps line breaks and tabs in long-form text; strips other control characters.
+function cleanMultiline(value, max) {
+  if (typeof value !== "string") return null;
+  const valueClean = value.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{4,}/g, "\n\n\n").trim();
+  return valueClean ? valueClean.slice(0, max) : "";
+}
+
+const COMMUNITY_PAGE_SIZE = 20;
+const COMMUNITY_PREVIEW_CHARS = 320;
+const COMMUNITY_TOPICS = new Set(["Announcements", "Discussion", "Projects", "Collaboration"]);
+const COMMUNITY_CATEGORY_ALIASES = {
+  Announcements: ["Announcements", "Notice", "공지", "공지사항"],
+  Discussion: ["Discussion", "Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "자유토론"],
+  Projects: ["Projects", "Showcase", "프로젝트 공유"],
+  Collaboration: ["Collaboration", "협업 및 모집"]
+};
+const REPORT_REASONS = new Set(["spam", "abuse", "privacy", "illegal", "other"]);
+const COMMUNITY_SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS community_pins (post_id TEXT PRIMARY KEY, pinned_by TEXT NOT NULL, pinned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY, reporter_id TEXT NOT NULL, target_type TEXT NOT NULL CHECK(target_type IN ('post','comment')), target_id TEXT NOT NULL, post_id TEXT NOT NULL, reason TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','resolved')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_by TEXT, resolved_at TEXT, UNIQUE(reporter_id,target_type,target_id))",
+  "CREATE INDEX IF NOT EXISTS idx_community_reports_status ON community_reports(status,created_at DESC)"
+];
+let communitySchemaReady = false;
+
+async function ensureCommunitySchema(env) {
+  if (communitySchemaReady) return;
+  await env.DB.batch(COMMUNITY_SCHEMA.map((statement) => env.DB.prepare(statement)));
+  communitySchemaReady = true;
+}
+
+async function readJsonBody(request, maxBytes) {
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > maxBytes) return { error: json({ error: "request_too_large" }, 413) };
+  let body;
+  try { body = await request.json(); }
+  catch (_) { return { error: json({ error: "invalid_json" }, 400) }; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { error: json({ error: "invalid_request_body" }, 400) };
+  return { body };
+}
+
+// Resolves the caller once per request: session, user id and stored role.
+async function communityViewer(env, auth, request) {
+  const session = await sessionFor(auth, request).catch(() => null);
+  if (!session || !session.user) return { id: null, role: "GUEST" };
+  return { id: session.user.id, role: await storedRole(env, session.user.id) };
+}
+
+function canWrite(viewer) { return viewer.role === "MEMBER" || viewer.role === "ADMIN"; }
+
+// Shared write guard: same origin, signed in, member or admin.
+async function writeViewer(env, auth, request) {
+  if (!requireSameOrigin(request)) return { error: json({ error: "origin_not_allowed" }, 403) };
+  const viewer = await communityViewer(env, auth, request);
+  if (!viewer.id) return { error: json({ error: "authentication_required" }, 401) };
+  if (!canWrite(viewer)) return { error: json({ error: "membership_required" }, 403) };
+  return { viewer };
+}
+
+const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image," +
+  "(p.author_id=?1) AS mine," +
+  "EXISTS(SELECT 1 FROM community_pins pin WHERE pin.post_id=p.id) AS pinned," +
+  "(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count," +
+  "(SELECT COUNT(*) FROM community_reactions r WHERE r.post_id=p.id AND r.reaction='like') AS like_count," +
+  "EXISTS(SELECT 1 FROM community_reactions r2 WHERE r2.post_id=p.id AND r2.reaction='like' AND r2.user_id=?1) AS liked";
+
+function normalizePost(row) {
+  row.mine = Boolean(row.mine);
+  row.pinned = Boolean(row.pinned);
+  row.liked = Boolean(row.liked);
+  row.comment_count = Number(row.comment_count || 0);
+  row.like_count = Number(row.like_count || 0);
+  if (row.body_length !== undefined) {
+    row.body_length = Number(row.body_length || 0);
+    row.truncated = row.body_length > COMMUNITY_PREVIEW_CHARS;
+  }
+  return row;
+}
+
+async function listCommunityPosts(env, viewer, url) {
+  const topic = cleanText(url.searchParams.get("topic") || "", 60) || "";
+  const q = (cleanText(url.searchParams.get("q") || "", 80) || "").toLowerCase();
+  const sort = ["latest", "likes", "comments"].includes(url.searchParams.get("sort")) ? url.searchParams.get("sort") : "latest";
+  const page = Math.min(Math.max(parseInt(url.searchParams.get("page") || "0", 10) || 0, 0), 500);
+  const viewerId = viewer.id || "";
+
+  const where = ["p.status='published'"];
+  const binds = [viewerId];
+  if (topic) {
+    const values = Object.hasOwn(COMMUNITY_CATEGORY_ALIASES, topic) ? COMMUNITY_CATEGORY_ALIASES[topic] : [topic];
+    where.push("p.topic IN (" + values.map(() => "?").join(",") + ")");
+    binds.push(...values);
+  }
+  if (q) {
+    where.push("(instr(lower(p.title),?)>0 OR instr(lower(p.body),?)>0 OR instr(lower(u.name),?)>0)");
+    binds.push(q, q, q);
+  }
+  // Pinned posts are shown in their own block on the unfiltered first page.
+  const showPinned = !q && (!topic || topic === "Announcements");
+  if (showPinned) where.push("NOT EXISTS(SELECT 1 FROM community_pins pin WHERE pin.post_id=p.id)");
+  const order = sort === "likes" ? "like_count DESC, p.created_at DESC, p.id DESC"
+    : sort === "comments" ? "comment_count DESC, p.created_at DESC, p.id DESC"
+    : "p.created_at DESC, p.id DESC";
+
+  const sql = "SELECT " + POST_COLUMNS + ",substr(p.body,1," + COMMUNITY_PREVIEW_CHARS + ") AS body,length(p.body) AS body_length " +
+    "FROM community_posts p JOIN user u ON u.id=p.author_id WHERE " + where.join(" AND ") +
+    " ORDER BY " + order + " LIMIT " + (COMMUNITY_PAGE_SIZE + 1) + " OFFSET " + (page * COMMUNITY_PAGE_SIZE);
+  // ?1 is the viewer id; positional ? placeholders after it are numbered from 2.
+  const rows = (await env.DB.prepare(sql).bind(...binds).all()).results || [];
+  const hasMore = rows.length > COMMUNITY_PAGE_SIZE;
+  const posts = rows.slice(0, COMMUNITY_PAGE_SIZE).map(normalizePost);
+
+  let pinned = [];
+  if (showPinned && page === 0) {
+    const pinnedSql = "SELECT " + POST_COLUMNS + ",substr(p.body,1," + COMMUNITY_PREVIEW_CHARS + ") AS body,length(p.body) AS body_length " +
+      "FROM community_pins pin JOIN community_posts p ON p.id=pin.post_id JOIN user u ON u.id=p.author_id " +
+      "WHERE p.status='published' ORDER BY pin.pinned_at DESC LIMIT 5";
+    pinned = ((await env.DB.prepare(pinnedSql).bind(viewerId).all()).results || []).map(normalizePost);
+  }
+  return json({ posts, pinned, page, has_more: hasMore, viewer: { role: viewer.role, can_write: canWrite(viewer) } });
+}
+
+async function createCommunityPost(env, auth, request) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  const viewer = guard.viewer;
+  const parsed = await readJsonBody(request, 16384);
+  if (parsed.error) return parsed.error;
+  const title = cleanText(parsed.body.title, 120);
+  const content = cleanMultiline(parsed.body.body, 12000);
+  const topic = cleanText(parsed.body.topic, 60);
+  if (!title || !content || !COMMUNITY_TOPICS.has(topic)) return json({ error: "invalid_post" }, 400);
+  if (topic === "Announcements" && viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_posts WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(viewer.id).first();
+  if (viewer.role !== "ADMIN" && Number(recent && recent.count || 0) >= 5) return json({ error: "posting_rate_limited" }, 429);
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, viewer.id, title, content, topic).run();
+  return json({ success: true, id }, 201);
+}
+
+async function getCommunityPost(env, viewer, id) {
+  const visibility = viewer.role === "ADMIN" ? "" : " AND p.status='published'";
+  const post = await env.DB.prepare("SELECT " + POST_COLUMNS + ",p.body FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=?2" + visibility)
+    .bind(viewer.id || "", id).first();
+  if (!post) return json({ error: "post_not_found" }, 404);
+  const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image,(c.author_id=?) AS mine FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC, c.id ASC LIMIT 300")
+    .bind(viewer.id || "", id).all();
+  return json({
+    post: normalizePost(post),
+    comments: (comments.results || []).map((c) => Object.assign(c, { mine: Boolean(c.mine) })),
+    viewer: { role: viewer.role, can_write: canWrite(viewer), can_moderate: viewer.role === "ADMIN" }
+  });
+}
+
+async function updateCommunityPost(env, auth, request, id) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  const viewer = guard.viewer;
+  const parsed = await readJsonBody(request, 16384);
+  if (parsed.error) return parsed.error;
+  const existing = await env.DB.prepare("SELECT author_id,topic FROM community_posts WHERE id=?").bind(id).first();
+  if (!existing) return json({ error: "post_not_found" }, 404);
+  if (existing.author_id !== viewer.id) return json({ error: "forbidden" }, 403);
+  const title = cleanText(parsed.body.title, 120);
+  const content = cleanMultiline(parsed.body.body, 12000);
+  const topic = cleanText(parsed.body.topic, 60);
+  if (!title || !content || !COMMUNITY_TOPICS.has(topic)) return json({ error: "invalid_post" }, 400);
+  if (topic === "Announcements" && viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
+  await env.DB.prepare("UPDATE community_posts SET title=?,body=?,topic=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND author_id=?")
+    .bind(title, content, topic, id, viewer.id).run();
+  return json({ success: true });
+}
+
+async function deleteCommunityPost(env, auth, request, id) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  const viewer = guard.viewer;
+  const existing = await env.DB.prepare("SELECT author_id FROM community_posts WHERE id=?").bind(id).first();
+  if (!existing) return json({ error: "post_not_found" }, 404);
+  if (existing.author_id !== viewer.id && viewer.role !== "ADMIN") return json({ error: "forbidden" }, 403);
+  // Explicit cleanup so the result does not depend on foreign-key enforcement.
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM community_reports WHERE post_id=?").bind(id),
+    env.DB.prepare("DELETE FROM community_pins WHERE post_id=?").bind(id),
+    env.DB.prepare("DELETE FROM community_reactions WHERE post_id=?").bind(id),
+    env.DB.prepare("DELETE FROM community_comments WHERE post_id=?").bind(id),
+    env.DB.prepare("DELETE FROM member_bookmarks WHERE target_path=?").bind("/community/?post=" + id),
+    env.DB.prepare("DELETE FROM community_posts WHERE id=?").bind(id)
+  ]);
+  return json({ success: true });
+}
+
+async function moderateCommunityPost(env, auth, request, id) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  if (guard.viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
+  const parsed = await readJsonBody(request, 1024);
+  if (parsed.error) return parsed.error;
+  const action = parsed.body.action;
+  const existing = await env.DB.prepare("SELECT id FROM community_posts WHERE id=?").bind(id).first();
+  if (!existing) return json({ error: "post_not_found" }, 404);
+  if (action === "hide" || action === "unhide") {
+    await env.DB.prepare("UPDATE community_posts SET status=? WHERE id=?").bind(action === "hide" ? "hidden" : "published", id).run();
+  } else if (action === "pin") {
+    await env.DB.prepare("INSERT OR IGNORE INTO community_pins (post_id,pinned_by) VALUES (?,?)").bind(id, guard.viewer.id).run();
+  } else if (action === "unpin") {
+    await env.DB.prepare("DELETE FROM community_pins WHERE post_id=?").bind(id).run();
+  } else {
+    return json({ error: "invalid_action" }, 400);
+  }
+  return json({ success: true });
+}
+
+async function createCommunityComment(env, auth, request, postId) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  const viewer = guard.viewer;
+  const parsed = await readJsonBody(request, 8192);
+  if (parsed.error) return parsed.error;
+  const content = cleanMultiline(parsed.body.body, 3000);
+  if (!content) return json({ error: "invalid_comment" }, 400);
+  const post = await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(postId).first();
+  if (!post) return json({ error: "post_not_found" }, 404);
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_comments WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(viewer.id).first();
+  if (viewer.role !== "ADMIN" && Number(recent && recent.count || 0) >= 20) return json({ error: "comment_rate_limited" }, 429);
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO community_comments (id,post_id,author_id,body) VALUES (?,?,?,?)").bind(id, postId, viewer.id, content).run();
+  return json({ success: true, id }, 201);
+}
+
+async function deleteCommunityComment(env, auth, request, postId, commentId) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  const viewer = guard.viewer;
+  const existing = await env.DB.prepare("SELECT author_id FROM community_comments WHERE id=? AND post_id=?").bind(commentId, postId).first();
+  if (!existing) return json({ error: "comment_not_found" }, 404);
+  if (existing.author_id !== viewer.id && viewer.role !== "ADMIN") return json({ error: "forbidden" }, 403);
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM community_reports WHERE target_type='comment' AND target_id=?").bind(commentId),
+    env.DB.prepare("DELETE FROM community_comments WHERE id=?").bind(commentId)
+  ]);
+  return json({ success: true });
+}
+
+async function toggleCommunityLike(env, auth, request, id) {
+  const guard = await writeViewer(env, auth, request);
+  if (guard.error) return guard.error;
+  const user = guard.viewer.id;
+  const post = await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(id).first();
+  if (!post) return json({ error: "not_found" }, 404);
+  if (request.method === "PUT") await env.DB.prepare("INSERT OR IGNORE INTO community_reactions(user_id,post_id,reaction) VALUES (?,?,'like')").bind(user, id).run();
+  else await env.DB.prepare("DELETE FROM community_reactions WHERE user_id=? AND post_id=? AND reaction='like'").bind(user, id).run();
+  const count = await env.DB.prepare("SELECT COUNT(*) AS count, MAX(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS liked FROM community_reactions WHERE post_id=? AND reaction='like'").bind(user, id).first();
+  return json({ like_count: Number(count?.count || 0), liked: Boolean(count?.liked) });
+}
+
+// Any signed-in account may report; reports are reviewed by administrators.
+async function createCommunityReport(env, auth, request) {
+  if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const viewer = await communityViewer(env, auth, request);
+  if (!viewer.id) return json({ error: "authentication_required" }, 401);
+  const parsed = await readJsonBody(request, 4096);
+  if (parsed.error) return parsed.error;
+  const type = parsed.body.target_type;
+  const targetId = typeof parsed.body.target_id === "string" ? parsed.body.target_id : "";
+  const reason = parsed.body.reason;
+  const detail = cleanMultiline(parsed.body.detail || "", 500) || "";
+  if (!["post", "comment"].includes(type) || !/^[0-9a-f-]{36}$/i.test(targetId) || !REPORT_REASONS.has(reason)) return json({ error: "invalid_report" }, 400);
+  const target = type === "post"
+    ? await env.DB.prepare("SELECT id AS post_id, author_id FROM community_posts WHERE id=?").bind(targetId).first()
+    : await env.DB.prepare("SELECT post_id, author_id FROM community_comments WHERE id=?").bind(targetId).first();
+  if (!target) return json({ error: "not_found" }, 404);
+  if (target.author_id === viewer.id) return json({ error: "cannot_report_own" }, 400);
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_reports WHERE reporter_id=? AND created_at>=datetime('now','-1 hour')").bind(viewer.id).first();
+  if (Number(recent && recent.count || 0) >= 10) return json({ error: "report_rate_limited" }, 429);
+  const result = await env.DB.prepare("INSERT OR IGNORE INTO community_reports (id,reporter_id,target_type,target_id,post_id,reason,detail) VALUES (?,?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(), viewer.id, type, targetId, target.post_id, reason, detail).run();
+  return json({ success: true, duplicate: !result.meta.changes });
+}
+
+async function communityModeration(env, auth, request, url) {
+  const viewer = await communityViewer(env, auth, request);
+  if (!viewer.id) return json({ error: "authentication_required" }, 401);
+  if (viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
+  if (request.method === "GET") {
+    const [reports, hidden] = await env.DB.batch([
+      env.DB.prepare("SELECT r.target_type,r.target_id,r.post_id,COUNT(*) AS report_count,GROUP_CONCAT(DISTINCT r.reason) AS reasons,MAX(r.created_at) AS last_reported_at," +
+        "substr(GROUP_CONCAT(NULLIF(r.detail,''),' / '),1,600) AS details," +
+        "p.title AS post_title,p.status AS post_status,CASE WHEN r.target_type='comment' THEN (SELECT substr(c.body,1,200) FROM community_comments c WHERE c.id=r.target_id) ELSE substr(p.body,1,200) END AS excerpt " +
+        "FROM community_reports r LEFT JOIN community_posts p ON p.id=r.post_id WHERE r.status='open' GROUP BY r.target_type,r.target_id ORDER BY last_reported_at DESC LIMIT 100"),
+      env.DB.prepare("SELECT p.id,p.title,p.updated_at,p.created_at,u.name AS author_name FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='hidden' ORDER BY p.updated_at DESC LIMIT 100")
+    ]);
+    return json({ reports: reports.results || [], hidden: hidden.results || [] });
+  }
+  if (request.method === "POST") {
+    if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+    const parsed = await readJsonBody(request, 1024);
+    if (parsed.error) return parsed.error;
+    const { target_type: type, target_id: targetId } = parsed.body;
+    if (!["post", "comment"].includes(type) || typeof targetId !== "string" || !/^[0-9a-f-]{36}$/i.test(targetId)) return json({ error: "invalid_request" }, 400);
+    await env.DB.prepare("UPDATE community_reports SET status='resolved',resolved_by=?,resolved_at=CURRENT_TIMESTAMP WHERE target_type=? AND target_id=? AND status='open'")
+      .bind(viewer.id, type, targetId).run();
+    return json({ success: true });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
 async function communityPosts(request, env, auth, url) {
-  if (request.method === "GET" && url.pathname === "/api/community/posts") {
-    const topic = cleanText(url.searchParams.get("topic") || "", 60);
-    const categoryAliases = {Announcements:["Announcements","Notice","공지","공지사항"],Discussion:["Discussion","Physical AI","Simulation","ROS 2","OpenUSD","Humanoid","Q&A","자유토론"],Projects:["Projects","Showcase","프로젝트 공유"],Collaboration:["Collaboration","협업 및 모집"]};
-    const values = Object.hasOwn(categoryAliases,topic) ? categoryAliases[topic] : [topic];
-    const statement = topic
-      ? env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count,(SELECT COUNT(*) FROM community_reactions r WHERE r.post_id=p.id AND r.reaction='like') AS like_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' AND p.topic IN ("+values.map(()=>"?").join(",")+") ORDER BY p.created_at DESC LIMIT 30").bind(...values)
-      : env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image,(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count,(SELECT COUNT(*) FROM community_reactions r WHERE r.post_id=p.id AND r.reaction='like') AS like_count FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30");
-    const result = await statement.all();
-    const posts = result.results || [];
-    const session = await sessionFor(auth, request).catch(() => null);
-    if (session?.user && posts.length) {
-      const liked = await env.DB.prepare("SELECT post_id FROM community_reactions WHERE user_id=? AND reaction='like' AND post_id IN ("+posts.map(()=>"?").join(",")+")").bind(session.user.id,...posts.map(p=>p.id)).all();
-      const ids = new Set((liked.results||[]).map(r=>r.post_id));
-      for (const p of posts) p.liked=ids.has(p.id);
-    }
-    return json({ posts });
+  await ensureCommunitySchema(env);
+  const path = url.pathname;
+  const method = request.method;
+
+  if (path === "/api/community/reports" && method === "POST") return createCommunityReport(env, auth, request);
+  if (path === "/api/community/moderation") return communityModeration(env, auth, request, url);
+
+  if (path === "/api/community/posts") {
+    if (method === "GET") return listCommunityPosts(env, await communityViewer(env, auth, request), url);
+    if (method === "POST") return createCommunityPost(env, auth, request);
+    return json({ error: "method_not_allowed" }, 405);
   }
 
-  if (request.method === "POST" && url.pathname === "/api/community/posts") {
-    if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
-    const length = Number(request.headers.get("Content-Length") || 0);
-    if (length > 16384) return json({ error: "request_too_large" }, 413);
-    const session = await sessionFor(auth, request);
-    if (!session || !session.user) return json({ error: "authentication_required" }, 401);
-    if(!["MEMBER","ADMIN"].includes(await storedRole(env,session.user.id)))return json({error:"membership_required"},403);
-    let body;
-    try { body = await request.json(); }
-    catch (_) { return json({ error: "invalid_json" }, 400); }
-    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request_body" }, 400);
-
-    const title = cleanText(body.title, 120);
-    const content = cleanText(body.body, 12000);
-    const topic = cleanText(body.topic, 60);
-    const allowedTopics = new Set(["Announcements", "Discussion", "Projects", "Collaboration"]);
-    if (topic === "Announcements" && await storedRole(env,session.user.id) !== "ADMIN") return json({error:"admin_required"},403);
-    if (!title || !content || !allowedTopics.has(topic)) return json({ error: "invalid_post" }, 400);
-
-    const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_posts WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(session.user.id).first();
-    if (Number(recent && recent.count || 0) >= 5) return json({ error: "posting_rate_limited" }, 429);
-
-    const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, session.user.id, title, content, topic).run();
-    return json({ success: true, id }, 201);
+  const ID = "([0-9a-f-]{36})";
+  let match = path.match(new RegExp("^/api/community/posts/" + ID + "$", "i"));
+  if (match) {
+    if (method === "GET") return getCommunityPost(env, await communityViewer(env, auth, request), match[1]);
+    if (method === "PATCH") return updateCommunityPost(env, auth, request, match[1]);
+    if (method === "DELETE") return deleteCommunityPost(env, auth, request, match[1]);
+    return json({ error: "method_not_allowed" }, 405);
   }
-
-  const like = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/like$/i);
-  if (like && ["PUT","DELETE"].includes(request.method)) {
-    if (!requireSameOrigin(request)) return json({error:"origin_not_allowed"},403);
-    const session=await sessionFor(auth,request);
-    if (!session?.user) return json({error:"authentication_required"},401);
-    if (!["MEMBER","ADMIN"].includes(await storedRole(env,session.user.id))) return json({error:"membership_required"},403);
-    const id=like[1], user=session.user.id;
-    const post=await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(id).first();
-    if (!post) return json({error:"not_found"},404);
-    if (request.method==="PUT") await env.DB.prepare("INSERT OR IGNORE INTO community_reactions(user_id,post_id,reaction) VALUES (?,?,'like')").bind(user,id).run();
-    else await env.DB.prepare("DELETE FROM community_reactions WHERE user_id=? AND post_id=? AND reaction='like'").bind(user,id).run();
-    const count=await env.DB.prepare("SELECT COUNT(*) AS count, MAX(CASE WHEN user_id=? THEN 1 ELSE 0 END) AS liked FROM community_reactions WHERE post_id=? AND reaction='like'").bind(user,id).first();
-    return json({like_count:Number(count?.count||0),liked:Boolean(count?.liked)});
-  }
-
-  const detail = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})$/i);
-  if (detail && request.method === "GET") {
-    const post = await env.DB.prepare("SELECT p.id,p.title,p.body,p.topic,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=? AND p.status='published'").bind(detail[1]).first();
-    if (!post) return json({ error: "post_not_found" }, 404);
-    const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC LIMIT 100").bind(detail[1]).all();
-    return json({ post: post, comments: comments.results || [] });
-  }
-
-  const comment = url.pathname.match(/^\/api\/community\/posts\/([0-9a-f-]{36})\/comments$/i);
-  if (comment && request.method === "POST") {
-    if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
-    const length = Number(request.headers.get("Content-Length") || 0);
-    if (length > 8192) return json({ error: "request_too_large" }, 413);
-    const session = await sessionFor(auth, request);
-    if (!session || !session.user) return json({ error: "authentication_required" }, 401);
-    let body;
-    try { body = await request.json(); }
-    catch (_) { return json({ error: "invalid_json" }, 400); }
-    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request_body" }, 400);
-    const content = cleanText(body.body, 3000);
-    if (!content) return json({ error: "invalid_comment" }, 400);
-
-    const post = await env.DB.prepare("SELECT id FROM community_posts WHERE id=? AND status='published'").bind(comment[1]).first();
-    if (!post) return json({ error: "post_not_found" }, 404);
-    const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_comments WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(session.user.id).first();
-    if (Number(recent && recent.count || 0) >= 20) return json({ error: "comment_rate_limited" }, 429);
-
-    const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO community_comments (id,post_id,author_id,body) VALUES (?,?,?,?)").bind(id, comment[1], session.user.id, content).run();
-    return json({ success: true, id }, 201);
-  }
+  match = path.match(new RegExp("^/api/community/posts/" + ID + "/like$", "i"));
+  if (match && ["PUT", "DELETE"].includes(method)) return toggleCommunityLike(env, auth, request, match[1]);
+  match = path.match(new RegExp("^/api/community/posts/" + ID + "/moderate$", "i"));
+  if (match && method === "POST") return moderateCommunityPost(env, auth, request, match[1]);
+  match = path.match(new RegExp("^/api/community/posts/" + ID + "/comments$", "i"));
+  if (match && method === "POST") return createCommunityComment(env, auth, request, match[1]);
+  match = path.match(new RegExp("^/api/community/posts/" + ID + "/comments/" + ID + "$", "i"));
+  if (match && method === "DELETE") return deleteCommunityComment(env, auth, request, match[1], match[2]);
 
   return json({ error: "not_found" }, 404);
 }
@@ -741,7 +986,7 @@ export default {
       if (url.pathname === "/api/members/admin-overview") return adminOverview(request,env,auth);
       if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
       if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
-      if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/")) {
+      if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/") || url.pathname === "/api/community/reports" || url.pathname === "/api/community/moderation") {
         return communityPosts(request, env, auth, url);
       }
       if (url.pathname === "/api/community/bookmarks") return bookmarks(request, env, auth);

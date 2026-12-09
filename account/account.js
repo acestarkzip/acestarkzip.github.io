@@ -230,7 +230,14 @@
         if(!rows.length){root.textContent=isEnglish?"No activity yet.":"아직 활동 내역이 없습니다.";return;}
         rows.forEach(item=>{
           const row=document.createElement("p");
-          row.textContent=[item.title,item.body,item.author_name,item.created_at].filter(Boolean).join(" · ");
+          const text=[item.title,item.body,item.author_name,item.created_at].filter(Boolean).join(" · ");
+          const postId=String(key==="posts"?item.id:item.post_id||"");
+          if(/^[0-9a-f-]{36}$/i.test(postId)&&item.status!=="hidden"){
+            const link=document.createElement("a");
+            link.href="/community/?post="+encodeURIComponent(postId)+(isEnglish?"&lang=en":"");
+            link.textContent=text;
+            row.append(link);
+          }else row.textContent=text;
           root.append(row);
         });
       });

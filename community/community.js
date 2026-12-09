@@ -1,67 +1,122 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const isEnglish = new URLSearchParams(location.search).get("lang") === "en";
-  let currentUser = null;
-  let currentTopic = "";
-  let notice=false, popular=false, loadedPosts=[], loadVersion=0;
+  const params = new URLSearchParams(location.search);
+  const isEnglish = params.get("lang") === "en";
+  const UUID = /^[0-9a-f-]{36}$/i;
+  const topics = ["Announcements", "Discussion", "Projects", "Collaboration"];
+
+  const state = {
+    user: null,          // { id, name, role } when signed in
+    role: "GUEST",       // GUEST | USER | MEMBER | ADMIN
+    topic: "",
+    sort: "latest",
+    q: "",
+    page: 0,
+    hasMore: false,
+    posts: [],
+    pinned: [],
+    editingId: null,
+    view: "list",        // list | detail | moderation
+    loadVersion: 0
+  };
   let bookmarks = new Set();
 
-  const topics = ["Announcements", "Discussion", "Projects", "Collaboration"];
   const t = isEnglish ? {
     title: "Community | SSS ROBOTICS",
-    heading: "A place to share robotics research and experience.",
-    description: "Share questions, experiments, and engineering experience across Physical AI, robot simulation, OpenUSD, and ROS 2.",
     home: "Home", account: "My account", signin: "Sign in", join: "Join",
-    all: "All", write: "Write a post", recent: "Latest posts", topic: "Category",
+    all: "All", write: "Write a post", edit: "Edit post", recent: "Latest posts", topic: "Category",
     postTitle: "Title", body: "Post", titlePlaceholder: "Give your post a clear title.",
     bodyPlaceholder: "Share a question, experiment, implementation, or result.",
     guideline: "Do not post personal data, credentials, API keys, or private project material.",
-    publish: "Publish", refresh: "Refresh", loading: "Loading posts…",
-    loadFailed: "Could not load posts. The membership API may not be deployed yet.",
+    publish: "Publish", saveEdit: "Save changes", cancel: "Cancel", refresh: "Refresh", loading: "Loading posts…",
+    loadFailed: "Could not load posts. Please try again shortly.",
     empty: "No posts yet. Start a useful discussion with the community.",
-    posted: "Your post has been published.", postFailed: "Could not publish this post.",
-    comments: "Comments", bookmark: "Save", saved: "Saved", signInToWrite: "Sign in to write or comment.",
+    noResults: "No posts match your search.",
+    posted: "Your post has been published.", updated: "Your post has been updated.", postFailed: "Could not save this post.",
+    comments: "Comments", bookmark: "Save", saved: "Saved", like: "Like",
+    signInToWrite: "Sign in to write or comment.", memberOnly: "Writing is available after your membership is approved.",
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
-    sendComment: "Send", commentFailed: "Could not add the comment.",
-    commentAdded: "Comment added.", postBy: "by", member: "MEMBER",
+    sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
+    member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "← Back to list",
+    copyLink: "Copy link", copied: "Link copied.", editAction: "Edit", deleteAction: "Delete", report: "Report",
+    pin: "Pin", unpin: "Unpin", hide: "Hide", unhide: "Unhide", pinned: "PINNED", hiddenBadge: "HIDDEN", edited: "edited",
+    confirmDeletePost: "Delete this post? Comments and likes will also be removed.",
+    confirmDeleteComment: "Delete this comment?", confirmHide: "Hide this post from the community?",
+    deleted: "Deleted.", postNotFound: "This post was deleted or is no longer available.",
+    moderation: "Moderation", moderationTitle: "Reports and hidden posts", reportsHeading: "Open reports", hiddenHeading: "Hidden posts",
+    noReports: "No open reports.", noHidden: "No hidden posts.", resolve: "Mark resolved", view: "View",
+    reportTitle: "Report", reportReason: "Reason", reportDetail: "Details (optional)", reportSubmit: "Submit report",
+    reportDone: "Thank you. An administrator will review it.", reportDuplicate: "You have already reported this.",
+    reasons: { spam: "Spam / advertising", abuse: "Abuse / harassment", privacy: "Personal data exposure", illegal: "Illegal content", other: "Other" },
+    targetPost: "Post", targetComment: "Comment", reportsCount: "reports", postsUnit: " posts",
     topics: ["Announcements", "Discussion", "Projects", "Collaboration"]
   } : {
     title: "커뮤니티 | SSS ROBOTICS",
-    heading: "로보틱스 연구와 경험을 나누는 공간.",
-    description: "Physical AI, 로봇 시뮬레이션, OpenUSD, ROS 2에 관한 질문과 실험, 구현 경험을 공유하세요.",
     home: "홈", account: "내 계정", signin: "로그인", join: "가입하기",
-    all: "전체", write: "새 게시글 작성", recent: "최근 게시글", topic: "카테고리",
+    all: "전체", write: "새 게시글 작성", edit: "게시글 수정", recent: "최근 게시글", topic: "카테고리",
     postTitle: "제목", body: "내용", titlePlaceholder: "공유하고 싶은 내용을 입력하세요.",
     bodyPlaceholder: "질문, 실험 과정, 구현 결과 등을 작성해 주세요.",
     guideline: "개인정보, 비밀키, API 키, 비공개 프로젝트 자료는 게시하지 마세요.",
-    publish: "게시하기", refresh: "새로고침", loading: "게시글을 불러오는 중입니다.",
+    publish: "게시하기", saveEdit: "수정 완료", cancel: "취소", refresh: "새로고침", loading: "게시글을 불러오는 중입니다.",
     loadFailed: "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     empty: "아직 게시글이 없습니다. 첫 번째 기술 토론을 시작해 보세요.",
-    posted: "게시글이 등록되었습니다.", postFailed: "게시글을 등록하지 못했습니다.",
-    comments: "댓글", bookmark: "북마크", saved: "저장됨", signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.",
+    noResults: "검색 결과가 없습니다.",
+    posted: "게시글이 등록되었습니다.", updated: "게시글이 수정되었습니다.", postFailed: "게시글을 저장하지 못했습니다.",
+    comments: "댓글", bookmark: "북마크", saved: "저장됨", like: "좋아요",
+    signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.", memberOnly: "정회원 승인 후 글쓰기와 댓글 작성이 가능합니다.",
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
-    sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.",
-    commentAdded: "댓글이 등록되었습니다.", postBy: "작성자", member: "MEMBER",
+    sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
+    member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "← 목록으로",
+    copyLink: "링크 복사", copied: "링크를 복사했습니다.", editAction: "수정", deleteAction: "삭제", report: "신고",
+    pin: "상단 고정", unpin: "고정 해제", hide: "숨기기", unhide: "숨김 해제", pinned: "고정", hiddenBadge: "숨김", edited: "수정됨",
+    confirmDeletePost: "이 게시글을 삭제할까요? 댓글과 좋아요도 함께 삭제됩니다.",
+    confirmDeleteComment: "이 댓글을 삭제할까요?", confirmHide: "이 게시글을 커뮤니티에서 숨길까요?",
+    deleted: "삭제되었습니다.", postNotFound: "삭제되었거나 볼 수 없는 게시글입니다.",
+    moderation: "관리", moderationTitle: "신고 및 숨김 관리", reportsHeading: "처리 대기 신고", hiddenHeading: "숨긴 게시글",
+    noReports: "처리할 신고가 없습니다.", noHidden: "숨긴 게시글이 없습니다.", resolve: "처리 완료", view: "보기",
+    reportTitle: "신고하기", reportReason: "신고 사유", reportDetail: "상세 내용 (선택)", reportSubmit: "신고 접수",
+    reportDone: "신고가 접수되었습니다. 관리자가 확인합니다.", reportDuplicate: "이미 신고한 항목입니다.",
+    reasons: { spam: "스팸 / 광고", abuse: "욕설 / 괴롭힘", privacy: "개인정보 노출", illegal: "불법 콘텐츠", other: "기타" },
+    targetPost: "게시글", targetComment: "댓글", reportsCount: "건", postsUnit: "개 게시글",
     topics: ["공지사항", "자유토론", "프로젝트 공유", "협업 및 모집"]
   };
 
+  const errorMessages = isEnglish ? {
+    authentication_required: t.signInToWrite, membership_required: t.memberOnly,
+    admin_required: "Administrator permission is required.", forbidden: "You do not have permission for this action.",
+    posting_rate_limited: "You can publish up to 5 posts per hour. Please try again later.",
+    comment_rate_limited: "You can add up to 20 comments per hour. Please try again later.",
+    report_rate_limited: "Too many reports. Please try again later.", cannot_report_own: "You cannot report your own content.",
+    post_not_found: t.postNotFound, comment_not_found: "The comment no longer exists.",
+    invalid_post: "Please enter a title, content and category.", request_too_large: "The content is too long.",
+    origin_not_allowed: "Please use the official site address."
+  } : {
+    authentication_required: t.signInToWrite, membership_required: t.memberOnly,
+    admin_required: "관리자 권한이 필요합니다.", forbidden: "이 작업을 할 권한이 없습니다.",
+    posting_rate_limited: "게시글은 1시간에 5개까지 작성할 수 있습니다. 잠시 후 다시 시도해 주세요.",
+    comment_rate_limited: "댓글은 1시간에 20개까지 작성할 수 있습니다. 잠시 후 다시 시도해 주세요.",
+    report_rate_limited: "신고가 너무 많습니다. 잠시 후 다시 시도해 주세요.", cannot_report_own: "본인 글은 신고할 수 없습니다.",
+    post_not_found: t.postNotFound, comment_not_found: "이미 삭제된 댓글입니다.",
+    invalid_post: "제목, 내용, 카테고리를 모두 입력해 주세요.", request_too_large: "내용이 너무 깁니다.",
+    origin_not_allowed: "공식 사이트 주소에서 이용해 주세요."
+  };
+
+  // ---------- static labels ----------
   document.documentElement.lang = isEnglish ? "en" : "ko";
   document.title = t.title;
-  $("communityBreadcrumb").setAttribute("aria-label",isEnglish?"Breadcrumb":"현재 위치");
-  $("breadcrumbHome").href=isEnglish?"/en/":"/";
-  $("breadcrumbHome").textContent=isEnglish?"HOME":"홈";
-  $("breadcrumbCommunity").textContent=isEnglish?"COMMUNITY":"커뮤니티";
-  $("communityTitle").textContent = isEnglish?"Community":"커뮤니티";
-  $("communityDescription").textContent = isEnglish?"Connect, share robotics projects, and build together.":"로보틱스 기술과 경험을 공유하고 함께 연구합니다.";
-
+  $("communityBreadcrumb").setAttribute("aria-label", isEnglish ? "Breadcrumb" : "현재 위치");
+  $("breadcrumbHome").href = isEnglish ? "/en/" : "/";
+  $("breadcrumbHome").textContent = isEnglish ? "HOME" : "홈";
+  $("breadcrumbCommunity").textContent = isEnglish ? "COMMUNITY" : "커뮤니티";
+  $("communityTitle").textContent = isEnglish ? "Community" : "커뮤니티";
+  $("communityDescription").textContent = isEnglish ? "Connect, share robotics projects, and build together." : "로보틱스 기술과 경험을 공유하고 함께 연구합니다.";
   $("homeLink").href = isEnglish ? "/en/" : "/";
   $("accountLink").textContent = t.signin;
   $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
   $("languageLink").href = isEnglish ? "/community/" : "/community/?lang=en";
   $("languageLink").textContent = isEnglish ? "한국어" : "EN";
   $("joinLink").href = isEnglish ? "/account/?lang=en" : "/account/";
-  $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
   $("writeTitle").textContent = t.write;
   $("topicLabel").textContent = t.topic;
   $("titleLabel").textContent = t.postTitle;
@@ -71,135 +126,281 @@
   $("postGuideline").textContent = t.guideline;
   $("publishButton").textContent = t.publish;
   $("feedTitle").textContent = t.recent;
-  $("refreshButton").textContent = t.refresh;
+  $("refreshButton").textContent = t.refresh + " ↻";
   $("joinLink").textContent = t.join;
+  $("searchLabel").textContent = isEnglish ? "Search posts" : "게시글 검색";
+  $("communitySearch").placeholder = isEnglish ? "Title, content, author" : "제목, 내용, 작성자 검색";
+  const sortLabels = isEnglish ? ["Latest", "Most liked", "Most discussed"] : ["최신순", "좋아요 많은 순", "댓글 많은 순"];
+  Array.from($("sortPosts").options).forEach((option, i) => { option.textContent = sortLabels[i]; });
+  $("sortPosts").setAttribute("aria-label", isEnglish ? "Sort posts" : "게시글 정렬");
   $("topicFilters").querySelectorAll("button[data-topic]").forEach((button) => {
     const topic = button.dataset.topic || "";
     button.textContent = topic ? t.topics[topics.indexOf(topic)] : t.all;
   });
-  syncPostTopics();
 
-  function categoryOf(topic) {
-    if (["Announcements","Notice","공지","공지사항"].includes(topic)) return "Announcements";
-    if (["Projects","Showcase","프로젝트 공유"].includes(topic)) return "Projects";
-    if (["Collaboration","협업 및 모집"].includes(topic)) return "Collaboration";
-    return "Discussion";
-  }
-  function categoryLabel(topic) { return t.topics[topics.indexOf(categoryOf(topic))]; }
-  function syncPostTopics() {
-    const admin = String(currentUser?.role || "").toLowerCase();
-    const allowed = ["admin","administrator"].includes(admin) ? topics : topics.slice(1);
-    $("postTopic").replaceChildren(...allowed.map(topic => {
-      const option=document.createElement("option");option.value=topic;option.textContent=categoryLabel(topic);return option;
-    }));
-    $("postTopic").value="Discussion";
-  }
-  function showStatus(text, isError) {
-    $("feedStatus").textContent = text || "";
-    $("feedStatus").classList.toggle("is-error", Boolean(isError));
-  }
+  // Elements added by this script.
+  const moreButton = node("button", "community-more", t.more);
+  moreButton.type = "button";
+  moreButton.hidden = true;
+  $("postList").after(moreButton);
 
-  async function api(path, options) {
-    let response;
-    try {
-      response = await fetch(path, Object.assign({
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { "Accept": "application/json" }
-      }, options || {}));
-    } catch (_) {
-      throw new Error(t.loadFailed);
-    }
-    const fallback = (!options || !options.method || options.method === "GET") ? t.loadFailed : t.postFailed;
-    const data = await response.json().catch(() => null);
-    if (!data || typeof data !== "object") throw new Error(fallback);
-    if (!response.ok) {
-      if (response.status === 401) throw new Error(t.signInToWrite);
-      throw new Error(data.message || fallback);
-    }
-    return data;
-  }
+  const moderationButton = node("button", "community-moderation-toggle", t.moderation);
+  moderationButton.type = "button";
+  moderationButton.hidden = true;
+  $("topicFilters").append(moderationButton);
 
-  function formatDate(value) {
-    const date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return "";
-    return new Intl.DateTimeFormat(isEnglish ? "en-US" : "ko-KR", {
-      dateStyle: "medium", timeStyle: "short"
-    }).format(date);
-  }
+  const cancelEditButton = node("button", "community-cancel-edit", t.cancel);
+  cancelEditButton.type = "button";
+  $("publishButton").before(cancelEditButton);
 
+  // ---------- helpers ----------
   function node(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
   }
+  function button(label, className, onClick) {
+    const b = node("button", className || "", label);
+    b.type = "button";
+    if (onClick) b.addEventListener("click", onClick);
+    return b;
+  }
+  function categoryOf(topic) {
+    if (["Announcements", "Notice", "공지", "공지사항"].includes(topic)) return "Announcements";
+    if (["Projects", "Showcase", "프로젝트 공유"].includes(topic)) return "Projects";
+    if (["Collaboration", "협업 및 모집"].includes(topic)) return "Collaboration";
+    return "Discussion";
+  }
+  function categoryLabel(topic) { return t.topics[topics.indexOf(categoryOf(topic))]; }
+  const isAdmin = () => state.role === "ADMIN";
+  const canWrite = () => state.role === "MEMBER" || state.role === "ADMIN";
 
-  function makeComment(comment) {
+  function syncPostTopics(selected) {
+    const allowed = isAdmin() ? topics : topics.slice(1);
+    $("postTopic").replaceChildren(...allowed.map((topic) => {
+      const option = document.createElement("option");
+      option.value = topic;
+      option.textContent = categoryLabel(topic);
+      return option;
+    }));
+    $("postTopic").value = allowed.includes(selected) ? selected : "Discussion";
+  }
+  function showStatus(text, isError) {
+    $("feedStatus").textContent = text || "";
+    $("feedStatus").classList.toggle("is-error", Boolean(isError));
+  }
+
+  // D1 stores UTC as "YYYY-MM-DD HH:MM:SS" without a zone; Safari rejects that form.
+  function parseDate(value) {
+    if (!value) return null;
+    let text = String(value);
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(text)) text = text.replace(" ", "T") + "Z";
+    const date = new Date(text);
+    return Number.isFinite(date.getTime()) ? date : null;
+  }
+  function formatDate(value) {
+    const date = parseDate(value);
+    if (!date) return "";
+    return new Intl.DateTimeFormat(isEnglish ? "en-US" : "ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }).format(date);
+  }
+
+  function postUrl(id) {
+    const query = new URLSearchParams();
+    if (id) query.set("post", id);
+    if (isEnglish) query.set("lang", "en");
+    const qs = query.toString();
+    return "/community/" + (qs ? "?" + qs : "");
+  }
+  function bookmarkPath(id) { return "/community/?post=" + encodeURIComponent(id); }
+
+  async function api(path, options) {
+    const opts = Object.assign({ credentials: "same-origin", cache: "no-store" }, options || {});
+    opts.headers = Object.assign({ "Accept": "application/json" }, opts.body ? { "Content-Type": "application/json" } : {}, opts.headers || {});
+    let response;
+    try { response = await fetch(path, opts); }
+    catch (_) { throw new Error(t.loadFailed); }
+    const data = await response.json().catch(() => null);
+    const fallback = (!opts.method || opts.method === "GET") ? t.loadFailed : t.postFailed;
+    if (!response.ok || !data || typeof data !== "object") {
+      const code = data && data.error;
+      const error = new Error(errorMessages[code] || (data && data.message) || fallback);
+      error.code = code;
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function requireSignIn() {
+    if (window.sssOpenMemberLogin) window.sssOpenMemberLogin("login");
+    else location.href = $("accountLink").href;
+  }
+  // Returns true when the caller may write; otherwise guides the user.
+  function ensureWriter() {
+    if (!state.user) { requireSignIn(); return false; }
+    if (!canWrite()) { showStatus(t.memberOnly, true); return false; }
+    return true;
+  }
+
+  // ---------- views ----------
+  function setView(view) {
+    state.view = view;
+    const list = view === "list";
+    document.querySelector(".community-searchbar").hidden = !list;
+    document.querySelector(".community-toolbar").hidden = view === "detail";
+    $("refreshButton").hidden = view === "detail";
+    moreButton.hidden = !list || !state.hasMore;
+    moderationButton.classList.toggle("active", view === "moderation");
+    $("feedTitle").textContent = view === "moderation" ? t.moderationTitle : t.recent;
+  }
+
+  function hideComposer() {
+    $("composer").hidden = true;
+    document.querySelector(".community-feed").hidden = false;
+  }
+
+  // ---------- post rendering ----------
+  function badge(text, className) { return node("span", "community-badge " + (className || ""), text); }
+
+  function renderLikeButton(post) {
+    const likeButton = button("", "community-like");
+    const update = () => {
+      likeButton.replaceChildren();
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("width", "17");
+      svg.setAttribute("height", "17");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("fill", post.liked ? "currentColor" : "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.7");
+      const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      shape.setAttribute("d", "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z");
+      svg.append(shape);
+      likeButton.append(svg, document.createTextNode(t.like + " · " + Number(post.like_count || 0)));
+      likeButton.setAttribute("aria-pressed", String(Boolean(post.liked)));
+    };
+    update();
+    likeButton.addEventListener("click", async () => {
+      if (!ensureWriter()) return;
+      likeButton.disabled = true;
+      try {
+        const result = await api("/api/community/posts/" + encodeURIComponent(post.id) + "/like", { method: post.liked ? "DELETE" : "PUT" });
+        post.liked = result.liked;
+        post.like_count = result.like_count;
+        update();
+      } catch (error) { showStatus(error.message, true); }
+      finally { likeButton.disabled = false; }
+    });
+    return likeButton;
+  }
+
+  function renderPost(post, options) {
+    const detail = Boolean(options && options.detail);
+    const card = node("article", "community-post-card" + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
+    card.dataset.postId = post.id;
+
+    const meta = node("div", "community-post-meta");
+    if (post.pinned) meta.append(badge(t.pinned, "is-pin"));
+    if (post.status === "hidden") meta.append(badge(t.hiddenBadge, "is-hidden"));
+    meta.append(node("span", "community-post-topic", categoryLabel(post.topic)));
+    const byline = (post.author_name || "Member") + " · " + formatDate(post.created_at);
+    meta.append(node("span", "", byline));
+    if (post.updated_at && post.created_at && post.updated_at !== post.created_at) meta.append(node("span", "community-edited", "(" + t.edited + ")"));
+    card.append(meta);
+
+    const heading = node(detail ? "h1" : "h3", "community-post-title");
+    if (detail) heading.textContent = post.title || "";
+    else {
+      const link = node("a", "community-post-link", post.title || "");
+      link.href = postUrl(post.id);
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        openPost(post.id, true);
+      });
+      heading.append(link);
+    }
+    card.append(heading);
+
+    const body = node("p", "community-post-body" + (detail ? " is-full" : ""), (post.body || "") + (!detail && post.truncated ? "…" : ""));
+    card.append(body);
+    if (!detail && post.truncated) {
+      card.append(button(t.readMore, "community-read-more", () => openPost(post.id, true)));
+    }
+
+    const actions = node("div", "community-post-actions");
+    const commentsPanel = node("section", "community-comments");
+    commentsPanel.hidden = true;
+    const commentsButton = button(t.comments + " · " + Number(post.comment_count || 0), "", () => toggleComments(post, commentsPanel, commentsButton));
+    const saved = () => bookmarks.has(bookmarkPath(post.id));
+    const bookmarkButton = button(saved() ? t.saved : t.bookmark, "", () => toggleBookmark(post, bookmarkButton));
+    const shareButton = button(t.copyLink, "", () => copyLink(post.id));
+    actions.append(renderLikeButton(post), commentsButton, bookmarkButton, shareButton);
+
+    const manage = node("div", "community-post-manage");
+    if (post.mine) {
+      manage.append(button(t.editAction, "", () => startEdit(post)));
+      manage.append(button(t.deleteAction, "is-danger", () => deletePost(post)));
+    }
+    if (isAdmin()) {
+      manage.append(button(post.pinned ? t.unpin : t.pin, "", () => moderatePost(post, post.pinned ? "unpin" : "pin")));
+      manage.append(button(post.status === "hidden" ? t.unhide : t.hide, "", () => moderatePost(post, post.status === "hidden" ? "unhide" : "hide")));
+      if (!post.mine) manage.append(button(t.deleteAction, "is-danger", () => deletePost(post)));
+    }
+    if (state.user && !post.mine) manage.append(button(t.report, "is-quiet", () => openReport("post", post.id)));
+    if (manage.childElementCount) actions.append(manage);
+
+    card.append(actions, commentsPanel);
+    if (detail) toggleComments(post, commentsPanel, commentsButton);
+    return card;
+  }
+
+  function renderComment(post, comment, refresh) {
     const item = node("div", "community-comment");
-    const meta = node("div");
-    meta.append(
-      node("span", "community-comment-name", comment.author_name || "Member"),
-      node("span", "community-comment-date", formatDate(comment.created_at))
-    );
+    const meta = node("div", "community-comment-meta");
+    meta.append(node("span", "community-comment-name", comment.author_name || "Member"), node("span", "community-comment-date", formatDate(comment.created_at)));
+    const tools = node("span", "community-comment-tools");
+    if (comment.mine || isAdmin()) {
+      tools.append(button(t.deleteAction, "is-danger", async () => {
+        if (!confirm(t.confirmDeleteComment)) return;
+        try {
+          await api("/api/community/posts/" + encodeURIComponent(post.id) + "/comments/" + encodeURIComponent(comment.id), { method: "DELETE" });
+          post.comment_count = Math.max(0, Number(post.comment_count || 0) - 1);
+          showStatus(t.deleted);
+          refresh();
+        } catch (error) { showStatus(error.message, true); }
+      }));
+    }
+    if (state.user && !comment.mine) tools.append(button(t.report, "is-quiet", () => openReport("comment", comment.id)));
+    meta.append(tools);
     item.append(meta, node("p", "community-comment-body", comment.body || ""));
     return item;
   }
 
-  async function loadBookmarks() {
-    if (!currentUser) {
-      bookmarks = new Set();
-      return;
-    }
-    try {
-      const result = await api("/api/community/bookmarks", { method: "GET" });
-      bookmarks = new Set((result.bookmarks || []).map((item) => item.target_path));
-    } catch (_) {
-      bookmarks = new Set();
-    }
-  }
-
-  async function toggleBookmark(post, button) {
-    if (!currentUser) {
-      if (window.sssOpenMemberLogin) window.sssOpenMemberLogin(); else location.href = isEnglish ? "/account/?lang=en" : "/account/";
-      return;
-    }
-    const path = "/community/?post=" + encodeURIComponent(post.id);
-    const isSaved = bookmarks.has(path);
-    button.disabled = true;
-    try {
-      await api("/api/community/bookmarks", {
-        method: isSaved ? "DELETE" : "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ path: path, title: post.title })
-      });
-      if (isSaved) bookmarks.delete(path);
-      else bookmarks.add(path);
-      button.textContent = bookmarks.has(path) ? t.saved : t.bookmark;
-    } catch (error) {
-      showStatus(error.message, true);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  async function openComments(post, panel, button) {
-    if (!panel.hidden) {
-      panel.hidden = true;
-      return;
-    }
+  async function toggleComments(post, panel, countButton) {
+    if (!panel.hidden && state.view !== "detail") { panel.hidden = true; return; }
     panel.hidden = false;
-    button.disabled = true;
+    countButton.disabled = true;
     panel.replaceChildren(node("p", "community-feed-status", t.loading));
+    const refresh = async () => {
+      panel.hidden = true;
+      await toggleComments(post, panel, countButton);
+      panel.hidden = false;
+    };
     try {
       const result = await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" });
+      const comments = result.comments || [];
+      post.comment_count = comments.length;
+      countButton.textContent = t.comments + " · " + comments.length;
       panel.replaceChildren();
       const list = node("div");
-      if (!result.comments || !result.comments.length) list.append(node("p", "community-feed-status", t.noComments));
-      else result.comments.forEach((comment) => list.append(makeComment(comment)));
+      if (!comments.length) list.append(node("p", "community-feed-status", t.noComments));
+      else comments.forEach((comment) => list.append(renderComment(post, comment, refresh)));
       panel.append(list);
 
-      if (currentUser) {
+      if (canWrite()) {
         const form = node("form", "community-comment-form");
         const textarea = node("textarea");
         textarea.required = true;
@@ -214,187 +415,445 @@
           if (!textarea.value.trim()) return;
           submit.disabled = true;
           try {
-            await api("/api/community/posts/" + encodeURIComponent(post.id) + "/comments", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Accept": "application/json" },
-              body: JSON.stringify({ body: textarea.value.trim() })
-            });
-            textarea.value = "";
-            showStatus(t.commentAdded, false);
-            const oldCount = Number(post.comment_count || 0);
-            post.comment_count = oldCount + 1;
-            button.textContent = t.comments + " · " + post.comment_count;
-            panel.hidden = true;
-            await openComments(post, panel, button);
-            panel.hidden = false;
+            await api("/api/community/posts/" + encodeURIComponent(post.id) + "/comments", { method: "POST", body: JSON.stringify({ body: textarea.value.trim() }) });
+            showStatus(t.commentAdded);
+            await refresh();
           } catch (error) {
             showStatus(error.message || t.commentFailed, true);
-          } finally {
             submit.disabled = false;
           }
         });
         panel.append(form);
       } else {
-        const signIn = node("a", "community-new-link", t.signInToWrite);
-        signIn.href = isEnglish ? "/account/?lang=en" : "/account/";
-        panel.append(signIn);
+        const notice = node("a", "community-new-link", state.user ? t.memberOnly : t.signInToWrite);
+        notice.href = $("accountLink").href;
+        if (!state.user) notice.addEventListener("click", (event) => { event.preventDefault(); requireSignIn(); });
+        panel.append(notice);
       }
     } catch (error) {
       panel.replaceChildren(node("p", "community-feed-status", error.message || t.loadFailed));
     } finally {
-      button.disabled = false;
+      countButton.disabled = false;
     }
   }
 
-  function renderPost(post) {
-    const card = node("article", "community-post-card");
-    const meta = node("div", "community-post-meta");
-    meta.append(
-      node("span", "community-post-topic", categoryLabel(post.topic)),
-      node("span", "", (post.author_name || "Member") + " · " + formatDate(post.created_at))
-    );
-    card.append(meta);
-    card.append(node("h3", "community-post-title", post.title || ""));
-    card.append(node("p", "community-post-body", post.body || ""));
-
-    const actions = node("div", "community-post-actions");
-    const commentsButton = node("button", "", t.comments + " · " + Number(post.comment_count || 0));
-    commentsButton.type = "button";
-    const bookmarkButton = node("button", "", bookmarks.has("/community/?post=" + encodeURIComponent(post.id)) ? t.saved : t.bookmark);
-    bookmarkButton.type = "button";
-    commentsButton.addEventListener("click", () => openComments(post, commentsPanel, commentsButton));
-    bookmarkButton.addEventListener("click", () => toggleBookmark(post, bookmarkButton));
-    const likeButton=node("button","community-like");
-    likeButton.type="button";
-    const updateLike=()=>{likeButton.replaceChildren();const heart=document.createElementNS("http://www.w3.org/2000/svg","svg");heart.setAttribute("viewBox","0 0 24 24");heart.setAttribute("width","17");heart.setAttribute("height","17");heart.setAttribute("aria-hidden","true");heart.setAttribute("fill",post.liked?"currentColor":"none");heart.setAttribute("stroke","currentColor");heart.setAttribute("stroke-width","1.7");const shape=document.createElementNS("http://www.w3.org/2000/svg","path");shape.setAttribute("d","M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z");heart.append(shape);likeButton.append(heart,document.createTextNode((isEnglish?"Like":"좋아요")+" · "+Number(post.like_count||0)));likeButton.setAttribute("aria-pressed",String(Boolean(post.liked)));};
-    updateLike();
-    likeButton.addEventListener("click",async()=>{await sessionReady;if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}likeButton.disabled=true;try{const result=await api("/api/community/posts/"+encodeURIComponent(post.id)+"/like",{method:post.liked?"DELETE":"PUT"});post.liked=result.liked;post.like_count=result.like_count;updateLike();}catch(error){showStatus(error.message,true);}finally{likeButton.disabled=false;}});
-    actions.append(likeButton, commentsButton, bookmarkButton);
-    card.append(actions);
-
-    const commentsPanel = node("section", "community-comments");
-    commentsPanel.hidden = true;
-    card.append(commentsPanel);
-    return card;
-  }
-
-  function renderFeed(){
-    const q=$("communitySearch").value.trim().toLowerCase();
-    const posts=loadedPosts.filter(p=>!currentTopic || categoryOf(p.topic)===currentTopic).filter(p=>[p.title,p.body,p.author_name,p.topic,categoryLabel(p.topic)].some(v=>String(v||"").toLowerCase().includes(q)));
-    const sort=$("sortPosts").value;if(sort==="comments")posts.sort((a,b)=>Number(b.comment_count||0)-Number(a.comment_count||0));else if(sort==="likes")posts.sort((a,b)=>Number(b.like_count||0)-Number(a.like_count||0));else posts.sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
-    $("postList").replaceChildren();
-    if(!posts.length)$("postList").append(node("div","community-empty",t.empty));
-    else posts.forEach(p=>$("postList").append(renderPost(p)));
-    showStatus(posts.length+(isEnglish?" posts":"개 게시글"));
-  }
-  async function loadPosts() {
-    const version=++loadVersion;
-    showStatus(t.loading);
-    $("postList").replaceChildren();
+  // ---------- actions ----------
+  async function loadBookmarks() {
+    if (!state.user) { bookmarks = new Set(); return; }
     try {
-      const url = "/api/community/posts" + (currentTopic ? "?topic=" + encodeURIComponent(currentTopic) : "");
-      const result = await api(url, { method: "GET" });
-      if(version!==loadVersion)return;
-      if (!Array.isArray(result.posts)) throw new Error(t.loadFailed);
-      loadedPosts=result.posts;renderFeed();
+      const result = await api("/api/community/bookmarks", { method: "GET" });
+      bookmarks = new Set((result.bookmarks || []).map((item) => item.target_path));
+    } catch (_) { bookmarks = new Set(); }
+  }
+
+  async function toggleBookmark(post, target) {
+    if (!state.user) { requireSignIn(); return; }
+    const path = bookmarkPath(post.id);
+    const isSaved = bookmarks.has(path);
+    target.disabled = true;
+    try {
+      await api("/api/community/bookmarks", { method: isSaved ? "DELETE" : "POST", body: JSON.stringify({ path: path, title: post.title }) });
+      if (isSaved) bookmarks.delete(path); else bookmarks.add(path);
+      target.textContent = bookmarks.has(path) ? t.saved : t.bookmark;
+    } catch (error) { showStatus(error.message, true); }
+    finally { target.disabled = false; }
+  }
+
+  async function copyLink(id) {
+    const url = location.origin + postUrl(id);
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ url: url }); return; }
+      await navigator.clipboard.writeText(url);
+      showStatus(t.copied);
     } catch (error) {
-      if(version===loadVersion) showStatus(t.loadFailed, true);
+      if (error && error.name === "AbortError") return;
+      window.prompt(t.copyLink, url);
     }
   }
 
-  async function initialize() {
-    const feedRequest=loadPosts();
+  async function deletePost(post) {
+    if (!confirm(t.confirmDeletePost)) return;
     try {
-      const data = await api("/api/members/me", { method: "GET" });
-      currentUser = data && data.authenticated ? data.user : null;
-    } catch (_) {
-      currentUser = null;
-    }
-    syncPostTopics();
-    if (currentUser) {
-      $("composer").hidden = true;
-      $("memberPill").textContent = t.member;
-      $("accountLink").textContent = t.account;
-      $("joinLink").hidden = true;
-    } else {
-      $("composer").hidden = true;
-      $("joinLink").hidden = false;
-    }
-    await loadBookmarks();
-    await feedRequest;
-    if(loadedPosts.length)renderFeed();
+      await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "DELETE" });
+      bookmarks.delete(bookmarkPath(post.id));
+      if (state.view === "detail") { history.replaceState(null, "", postUrl()); await showList(); }
+      else if (state.view === "moderation") await openModeration();
+      else await loadPosts(true);
+      showStatus(t.deleted);
+    } catch (error) { showStatus(error.message, true); }
   }
 
-  $("topicFilters").addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-topic]");
-    if (!button) return;
-    currentTopic = button.dataset.topic || "";selectNav(Object.keys(navTopics).find(h=>navTopics[h]===currentTopic)||"#feedTitle");
-    $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
-    loadPosts();
+  async function moderatePost(post, action) {
+    if (action === "hide" && !confirm(t.confirmHide)) return;
+    try {
+      await api("/api/community/posts/" + encodeURIComponent(post.id) + "/moderate", { method: "POST", body: JSON.stringify({ action: action }) });
+      if (state.view === "detail") await openPost(post.id, false);
+      else if (state.view === "moderation") await openModeration();
+      else await loadPosts(true);
+    } catch (error) { showStatus(error.message, true); }
+  }
+
+  // ---------- composer ----------
+  function openComposer() {
+    if (!ensureWriter()) return;
+    state.editingId = null;
+    $("writeTitle").textContent = t.write;
+    $("publishButton").textContent = t.publish;
+    cancelEditButton.hidden = true;
+    syncPostTopics(state.topic && state.topic !== "Announcements" ? state.topic : "Discussion");
+    showComposer("#composer");
+  }
+  function startEdit(post) {
+    state.editingId = post.id;
+    $("writeTitle").textContent = t.edit;
+    $("publishButton").textContent = t.saveEdit;
+    cancelEditButton.hidden = false;
+    syncPostTopics(categoryOf(post.topic));
+    $("postTitle").value = post.title || "";
+    const fill = (full) => { $("postBody").value = full; };
+    if (post.truncated) {
+      api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" }).then((r) => fill(r.post.body || "")).catch((e) => showStatus(e.message, true));
+      fill(post.body || "");
+    } else fill(post.body || "");
+    showComposer(null);
+  }
+  function showComposer(navHash) {
+    if (navHash) selectNav(navHash);
+    $("composer").hidden = false;
+    document.querySelector(".community-feed").hidden = true;
+    $("composer").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  cancelEditButton.addEventListener("click", () => {
+    const id = state.editingId;
+    state.editingId = null;
+    $("postTitle").value = "";
+    $("postBody").value = "";
+    hideComposer();
+    if (id && state.view === "detail") $("feedTitle").scrollIntoView({ block: "start" });
   });
 
   $("postForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!currentUser) {
-      if (window.sssOpenMemberLogin) window.sssOpenMemberLogin(); else location.href = isEnglish ? "/account/?lang=en" : "/account/";
-      return;
-    }
+    if (!ensureWriter()) return;
     const title = $("postTitle").value.trim();
     const body = $("postBody").value.trim();
     if (!title || !body) return;
+    const editingId = state.editingId;
     $("publishButton").disabled = true;
-    showStatus(isEnglish ? "Publishing…" : "게시글을 등록하고 있습니다.");
     try {
-      await api("/api/community/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ title: title, body: body, topic: $("postTopic").value })
-      });
+      const payload = JSON.stringify({ title: title, body: body, topic: $("postTopic").value });
+      let id = editingId;
+      if (editingId) await api("/api/community/posts/" + encodeURIComponent(editingId), { method: "PATCH", body: payload });
+      else id = (await api("/api/community/posts", { method: "POST", body: payload })).id;
       $("postTitle").value = "";
       $("postBody").value = "";
-      currentTopic = "";$("sortPosts").value="latest";notice=false;popular=false;selectNav("#feedTitle");$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;
-      $("topicFilters").querySelectorAll("button").forEach((item) => item.classList.toggle("active", item.dataset.topic === ""));
-      showStatus(t.posted);
-      await loadPosts();
+      state.editingId = null;
+      hideComposer();
+      if (id) await openPost(id, !editingId || state.view !== "detail");
+      else await showList();
+      showStatus(editingId ? t.updated : t.posted);
     } catch (error) {
       showStatus(error.message || t.postFailed, true);
+      alertComposer(error.message || t.postFailed);
     } finally {
       $("publishButton").disabled = false;
     }
   });
-
-  $("searchLabel").textContent=isEnglish?"Search posts":"게시글 검색";
-  $("communitySearch").placeholder=isEnglish?"Title, content, author":"제목, 내용, 작성자 검색";
-  $("communitySearch").addEventListener("input",renderFeed);
-  const sortLabels=isEnglish?["Latest","Most liked","Most discussed"]:["최신순","좋아요 많은 순","댓글 많은 순"];
-  Array.from($("sortPosts").options).forEach((option,i)=>option.textContent=sortLabels[i]);
-  $("sortPosts").setAttribute("aria-label",isEnglish?"Sort posts":"게시글 정렬");
-  $("sortPosts").addEventListener("change",renderFeed);
-  const navTopics={"#feedTitle":"","#notice":"Announcements","#discussion":"Discussion","#showcase":"Projects","#collaboration":"Collaboration"};
-  let selectedNav="#feedTitle";
-  function selectNav(hash){selectedNav=hash;document.querySelectorAll(".primary-nav > a").forEach(a=>{if(![...Object.keys(navTopics),"#composer"].includes(a.getAttribute("href")))return;const active=a.getAttribute("href")===hash;a.classList.toggle("sss-community-current",active);if(active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});}
-  document.addEventListener("DOMContentLoaded",()=>selectNav(selectedNav),{once:true});
-  document.addEventListener("click",e=>{
-    const a=e.target.closest(".primary-nav a");if(!a)return;
-    const h=a.getAttribute("href");
-    if(Object.hasOwn(navTopics,h)){
-      e.preventDefault();selectNav(h);$("composer").hidden=true;document.querySelector(".community-feed").hidden=false;notice=h==="#notice";currentTopic=navTopics[h];
-      $("topicFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.topic===currentTopic));
-      loadPosts();$("feedTitle").scrollIntoView({block:"start"});
-    }else if(h==="#composer"){e.preventDefault();openComposer();}
-  });
-  function openComposer(){
-    if(!currentUser){if(window.sssOpenMemberLogin)window.sssOpenMemberLogin();else location.href=$("accountLink").href;return;}
-    syncPostTopics();
-    selectNav("#composer");$("composer").hidden=false;document.querySelector(".community-feed").hidden=true;
-    $("composer").scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  function alertComposer(message) {
+    $("postGuideline").textContent = message;
+    $("postGuideline").classList.add("is-error");
+    setTimeout(() => { $("postGuideline").textContent = t.guideline; $("postGuideline").classList.remove("is-error"); }, 6000);
   }
-  const floatingWrite=$("floatingWrite");
-  floatingWrite.querySelector("span").textContent=isEnglish?"Write":"글쓰기";
-  floatingWrite.setAttribute("aria-label",isEnglish?"Write a new post":"새 게시글 작성");
-  floatingWrite.addEventListener("click",async()=>{floatingWrite.disabled=true;try{await sessionReady;openComposer();}finally{floatingWrite.disabled=false;}});
-  $("postTitle").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("postBody").focus();}});
-  $("postTitle").addEventListener("input",e=>{const field=e.target;if(/[\r\n]/.test(field.value)){const start=field.selectionStart;const before=field.value.slice(0,start).replace(/[\r\n]+/g," ");field.value=field.value.replace(/[\r\n]+/g," ");field.setSelectionRange(before.length,before.length);}});
-  $("refreshButton").addEventListener("click", loadPosts);
-  const sessionReady=initialize();
+
+  // ---------- report dialog ----------
+  const reportDialog = node("dialog", "community-dialog");
+  reportDialog.setAttribute("aria-labelledby", "reportDialogTitle");
+  const reportForm = node("form");
+  reportForm.method = "dialog";
+  const reportHeading = node("h2", "", t.reportTitle);
+  reportHeading.id = "reportDialogTitle";
+  const reasonLabel = node("label", "community-field");
+  const reasonSelect = node("select");
+  Object.entries(t.reasons).forEach(([value, label]) => { const o = node("option", "", label); o.value = value; reasonSelect.append(o); });
+  reasonLabel.append(node("span", "", t.reportReason), reasonSelect);
+  const detailLabel = node("label", "community-field");
+  const detailInput = node("textarea");
+  detailInput.maxLength = 500;
+  detailInput.rows = 3;
+  detailLabel.append(node("span", "", t.reportDetail), detailInput);
+  const reportActions = node("div", "community-dialog-actions");
+  const reportCancel = button(t.cancel, "community-cancel-edit", () => reportDialog.close());
+  const reportSubmit = node("button", "", t.reportSubmit);
+  reportSubmit.type = "submit";
+  reportActions.append(reportCancel, reportSubmit);
+  reportForm.append(reportHeading, reasonLabel, detailLabel, reportActions);
+  reportDialog.append(reportForm);
+  document.body.append(reportDialog);
+  let reportTarget = null;
+
+  function openReport(type, id) {
+    if (!state.user) { requireSignIn(); return; }
+    reportTarget = { type: type, id: id };
+    reasonSelect.value = "spam";
+    detailInput.value = "";
+    reportHeading.textContent = t.reportTitle + " · " + (type === "post" ? t.targetPost : t.targetComment);
+    if (typeof reportDialog.showModal === "function") reportDialog.showModal();
+  }
+  reportForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!reportTarget) return;
+    reportSubmit.disabled = true;
+    try {
+      const result = await api("/api/community/reports", { method: "POST", body: JSON.stringify({ target_type: reportTarget.type, target_id: reportTarget.id, reason: reasonSelect.value, detail: detailInput.value.trim() }) });
+      reportDialog.close();
+      showStatus(result.duplicate ? t.reportDuplicate : t.reportDone);
+    } catch (error) {
+      reportDialog.close();
+      showStatus(error.message, true);
+    } finally {
+      reportSubmit.disabled = false;
+    }
+  });
+
+  // ---------- list ----------
+  function renderList() {
+    const list = $("postList");
+    list.replaceChildren();
+    const all = state.pinned.concat(state.posts);
+    if (!all.length) list.append(node("div", "community-empty", state.q ? t.noResults : t.empty));
+    else all.forEach((post) => list.append(renderPost(post)));
+    moreButton.hidden = !state.hasMore;
+  }
+
+  async function loadPosts(reset) {
+    const version = ++state.loadVersion;
+    if (reset) { state.page = 0; state.posts = []; state.pinned = []; $("postList").replaceChildren(); }
+    showStatus(t.loading);
+    moreButton.disabled = true;
+    try {
+      const query = new URLSearchParams();
+      if (state.topic) query.set("topic", state.topic);
+      if (state.q) query.set("q", state.q);
+      if (state.sort !== "latest") query.set("sort", state.sort);
+      if (state.page) query.set("page", String(state.page));
+      const qs = query.toString();
+      const result = await api("/api/community/posts" + (qs ? "?" + qs : ""), { method: "GET" });
+      if (version !== state.loadVersion) return;
+      if (!Array.isArray(result.posts)) throw new Error(t.loadFailed);
+      if (state.page === 0) state.pinned = result.pinned || [];
+      const seen = new Set(state.posts.map((p) => p.id));
+      state.posts = state.posts.concat(result.posts.filter((p) => !seen.has(p.id)));
+      state.hasMore = Boolean(result.has_more);
+      renderList();
+      const count = state.pinned.length + state.posts.length;
+      showStatus(count + t.postsUnit + (state.hasMore ? "+" : ""));
+    } catch (error) {
+      if (version === state.loadVersion) showStatus(error.message || t.loadFailed, true);
+    } finally {
+      moreButton.disabled = false;
+    }
+  }
+
+  moreButton.addEventListener("click", () => { state.page += 1; loadPosts(false); });
+
+  async function showList() {
+    setView("list");
+    await loadPosts(true);
+  }
+
+  // ---------- detail ----------
+  let openedInApp = false;
+  async function openPost(id, push) {
+    if (!UUID.test(id)) return showList();
+    if (push) { history.pushState({ post: id }, "", postUrl(id)); openedInApp = true; }
+    hideComposer();
+    setView("detail");
+    moreButton.hidden = true;
+    const list = $("postList");
+    list.replaceChildren();
+    showStatus(t.loading);
+    const back = button(t.back, "community-back", () => {
+      // Return to the list the reader came from (keeps filters and loaded pages); direct visits get a fresh list.
+      if (openedInApp) history.back();
+      else { history.pushState(null, "", postUrl()); showList(); }
+    });
+    try {
+      const result = await api("/api/community/posts/" + encodeURIComponent(id), { method: "GET" });
+      list.append(back, renderPost(result.post, { detail: true }));
+      document.title = (result.post.title || "") + " | " + t.title;
+      showStatus("");
+    } catch (error) {
+      list.append(back, node("div", "community-empty", error.status === 404 ? t.postNotFound : (error.message || t.loadFailed)));
+      showStatus("");
+    }
+    $("feedTitle").scrollIntoView({ block: "start" });
+  }
+
+  window.addEventListener("popstate", () => {
+    const id = new URLSearchParams(location.search).get("post");
+    document.title = t.title;
+    if (id) { openPost(id, false); return; }
+    openedInApp = false;
+    // Coming back from a post: reuse the loaded list instead of refetching it.
+    if (state.posts.length || state.pinned.length) { setView("list"); renderList(); showStatus(""); }
+    else showList();
+  });
+
+  // ---------- moderation (admins) ----------
+  async function openModeration() {
+    if (!isAdmin()) return;
+    hideComposer();
+    setView("moderation");
+    const list = $("postList");
+    list.replaceChildren();
+    showStatus(t.loading);
+    try {
+      const data = await api("/api/community/moderation", { method: "GET" });
+      const reports = node("section", "community-mod-section");
+      reports.append(node("h3", "", t.reportsHeading + " (" + (data.reports || []).length + ")"));
+      if (!data.reports || !data.reports.length) reports.append(node("p", "community-feed-status", t.noReports));
+      (data.reports || []).forEach((r) => {
+        const row = node("div", "community-mod-row");
+        const info = node("div", "community-mod-info");
+        const head = node("p", "community-mod-head");
+        head.append(badge(r.target_type === "post" ? t.targetPost : t.targetComment), node("strong", "", r.post_title || "—"), node("span", "community-mod-count", " · " + r.report_count + t.reportsCount));
+        info.append(head);
+        info.append(node("p", "community-mod-reasons", String(r.reasons || "").split(",").map((k) => t.reasons[k] || k).join(", ") + (r.details ? " — " + r.details : "")));
+        if (r.excerpt) info.append(node("p", "community-mod-excerpt", r.excerpt));
+        const tools = node("div", "community-mod-tools");
+        tools.append(button(t.view, "", () => openPost(r.post_id, true)));
+        if (r.target_type === "post" && r.post_status === "published") tools.append(button(t.hide, "", () => moderatePost({ id: r.target_id }, "hide")));
+        if (r.target_type === "post") tools.append(button(t.deleteAction, "is-danger", () => deletePost({ id: r.target_id })));
+        else tools.append(button(t.deleteAction, "is-danger", async () => {
+          if (!confirm(t.confirmDeleteComment)) return;
+          try { await api("/api/community/posts/" + encodeURIComponent(r.post_id) + "/comments/" + encodeURIComponent(r.target_id), { method: "DELETE" }); await openModeration(); }
+          catch (error) { showStatus(error.message, true); }
+        }));
+        tools.append(button(t.resolve, "", async () => {
+          try { await api("/api/community/moderation", { method: "POST", body: JSON.stringify({ target_type: r.target_type, target_id: r.target_id }) }); await openModeration(); }
+          catch (error) { showStatus(error.message, true); }
+        }));
+        row.append(info, tools);
+        reports.append(row);
+      });
+
+      const hidden = node("section", "community-mod-section");
+      hidden.append(node("h3", "", t.hiddenHeading + " (" + (data.hidden || []).length + ")"));
+      if (!data.hidden || !data.hidden.length) hidden.append(node("p", "community-feed-status", t.noHidden));
+      (data.hidden || []).forEach((p) => {
+        const row = node("div", "community-mod-row");
+        const info = node("div", "community-mod-info");
+        info.append(node("p", "community-mod-head", p.title), node("p", "community-mod-reasons", (p.author_name || "") + " · " + formatDate(p.created_at)));
+        const tools = node("div", "community-mod-tools");
+        tools.append(button(t.view, "", () => openPost(p.id, true)), button(t.unhide, "", () => moderatePost({ id: p.id }, "unhide")), button(t.deleteAction, "is-danger", () => deletePost({ id: p.id })));
+        row.append(info, tools);
+        hidden.append(row);
+      });
+      list.append(reports, hidden);
+      showStatus("");
+    } catch (error) {
+      showStatus(error.message, true);
+    }
+  }
+  moderationButton.addEventListener("click", () => {
+    if (state.view === "moderation") showList(); else openModeration();
+  });
+
+  // ---------- filters, search, navigation ----------
+  function setTopic(topic) {
+    state.topic = topic;
+    $("topicFilters").querySelectorAll("button[data-topic]").forEach((b) => b.classList.toggle("active", b.dataset.topic === topic));
+    selectNav(Object.keys(navTopics).find((h) => navTopics[h] === topic) || "#feedTitle");
+  }
+  $("topicFilters").addEventListener("click", (event) => {
+    const target = event.target.closest("button[data-topic]");
+    if (!target) return;
+    setTopic(target.dataset.topic || "");
+    if (new URLSearchParams(location.search).get("post")) history.pushState(null, "", postUrl());
+    showList();
+  });
+
+  let searchTimer = 0;
+  $("communitySearch").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const q = $("communitySearch").value.trim();
+      if (q === state.q) return;
+      state.q = q;
+      loadPosts(true);
+    }, 350);
+  });
+  $("sortPosts").addEventListener("change", () => { state.sort = $("sortPosts").value; loadPosts(true); });
+  $("refreshButton").addEventListener("click", () => (state.view === "moderation" ? openModeration() : loadPosts(true)));
+
+  const navTopics = { "#feedTitle": "", "#notice": "Announcements", "#discussion": "Discussion", "#showcase": "Projects", "#collaboration": "Collaboration" };
+  function selectNav(hash) {
+    document.querySelectorAll(".primary-nav > a").forEach((a) => {
+      if (![...Object.keys(navTopics), "#composer"].includes(a.getAttribute("href"))) return;
+      const active = a.getAttribute("href") === hash;
+      a.classList.toggle("sss-community-current", active);
+      if (active) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+    });
+  }
+  document.addEventListener("click", (event) => {
+    const a = event.target.closest(".primary-nav a");
+    if (!a) return;
+    const hash = a.getAttribute("href");
+    if (Object.hasOwn(navTopics, hash)) {
+      event.preventDefault();
+      setTopic(navTopics[hash]);
+      if (new URLSearchParams(location.search).get("post")) history.pushState(null, "", postUrl());
+      hideComposer();
+      showList();
+      $("feedTitle").scrollIntoView({ block: "start" });
+    } else if (hash === "#composer") {
+      event.preventDefault();
+      openComposer();
+    }
+  });
+
+  const floatingWrite = $("floatingWrite");
+  floatingWrite.querySelector("span").textContent = isEnglish ? "Write" : "글쓰기";
+  floatingWrite.setAttribute("aria-label", isEnglish ? "Write a new post" : "새 게시글 작성");
+  floatingWrite.addEventListener("click", async () => {
+    floatingWrite.disabled = true;
+    try { await sessionReady; openComposer(); }
+    finally { floatingWrite.disabled = false; }
+  });
+  $("postTitle").addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); $("postBody").focus(); } });
+  $("postTitle").addEventListener("input", (event) => {
+    const field = event.target;
+    if (/[\r\n]/.test(field.value)) {
+      const start = field.selectionStart;
+      const before = field.value.slice(0, start).replace(/[\r\n]+/g, " ");
+      field.value = field.value.replace(/[\r\n]+/g, " ");
+      field.setSelectionRange(before.length, before.length);
+    }
+  });
+
+  // ---------- start ----------
+  async function initialize() {
+    try {
+      const data = await api("/api/members/me", { method: "GET" });
+      if (data && data.authenticated && data.user) {
+        state.user = data.user;
+        state.role = String(data.user.role || data.role || "USER").toUpperCase();
+      }
+    } catch (_) { /* guest */ }
+    syncPostTopics();
+    $("composer").hidden = true;
+    if (state.user) {
+      $("memberPill").textContent = isAdmin() ? t.admin : t.member;
+      $("accountLink").textContent = t.account;
+      $("joinLink").hidden = true;
+    } else {
+      $("joinLink").hidden = false;
+    }
+    moderationButton.hidden = !isAdmin();
+    await loadBookmarks();
+    const postId = params.get("post");
+    if (postId) await openPost(postId, false);
+    else await showList();
+  }
+  const sessionReady = initialize();
 })();

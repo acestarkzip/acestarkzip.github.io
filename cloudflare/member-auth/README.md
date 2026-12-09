@@ -111,3 +111,28 @@ Unauthenticated visitors are GUEST. Authenticated accounts are MEMBER. ADMIN acc
 4. Use an email sender address verified with Resend. The Worker enables email/password authentication only when both Resend secrets are present.
 5. Review the updated Korean/English Terms of Use and Privacy Policy before making registration available.
 6. Add moderation, abuse reporting, and member-management screens before opening community posting to a broad public audience.
+
+## Community board API (2026-12-09)
+
+Endpoints served by this Worker under `/api/community/*`:
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | `/api/community/posts?topic=&q=&sort=latest\|likes\|comments&page=` | everyone (20 per page, `has_more`, pinned block on page 0) |
+| POST | `/api/community/posts` | MEMBER, ADMIN (Announcements: ADMIN only) |
+| GET | `/api/community/posts/:id` | everyone (ADMIN also sees hidden posts) |
+| PATCH | `/api/community/posts/:id` | author |
+| DELETE | `/api/community/posts/:id` | author, ADMIN |
+| POST | `/api/community/posts/:id/moderate` `{action: pin\|unpin\|hide\|unhide}` | ADMIN |
+| PUT/DELETE | `/api/community/posts/:id/like` | MEMBER, ADMIN |
+| POST | `/api/community/posts/:id/comments` | MEMBER, ADMIN |
+| DELETE | `/api/community/posts/:id/comments/:commentId` | author, ADMIN |
+| POST | `/api/community/reports` `{target_type, target_id, reason, detail}` | any signed-in account |
+| GET/POST | `/api/community/moderation` | ADMIN (open reports, hidden posts, resolve) |
+
+New tables `community_pins` and `community_reports` are created automatically on the first community request (`CREATE TABLE IF NOT EXISTS`), and are also included in `/api/members/setup-database`. No `ALTER TABLE` is needed; existing posts and comments are unchanged.
+
+Deploy after merging:
+
+    cd cloudflare/member-auth
+    npx wrangler deploy --config wrangler.toml
