@@ -1,43 +1,6 @@
-# OpenAI: allow ChatGPT Search; opt out of foundation-model training.
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: GPTBot
-Disallow: /
-
-# Explicitly allow user-requested page retrieval in ChatGPT.
-User-agent: ChatGPT-User
-Allow: /
-
-# Anthropic: allow Claude Search and user-requested page retrieval; opt out of training crawl.
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: Claude-User
-Allow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
-# Perplexity search crawler and user-requested page retrieval.
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Perplexity-User
-Allow: /
-
-# Apple search crawler; block the separate model-training usage token.
-User-agent: Applebot
-Allow: /
-
-User-agent: Applebot-Extended
-Disallow: /
-
-# Keep Google Search and Search AI features available; block separate non-Search AI training/grounding use.
-User-agent: Google-Extended
-Disallow: /
-
-# All other crawlers, including Googlebot and Bingbot.
+# Allow all crawlers, including search engines (Googlebot, Bingbot, Yeti)
+# and AI crawlers used for search and model training
+# (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, etc.).
 User-agent: *
 Allow: /
 
