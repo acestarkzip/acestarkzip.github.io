@@ -725,6 +725,7 @@
  c.classList.add("sss-design-card");
  const make=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n;};
  const head=make("div","sss-design-meta"),body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
+ head.dataset.brand=en?"SSS ROBOTICS":"S급 로봇 연구소";
  let visual,title,desc,meta,status,oldTags;
  if(archive){
  const english=c.classList.contains("en-article-card");
