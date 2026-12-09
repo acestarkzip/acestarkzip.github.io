@@ -35,7 +35,7 @@
     noResults: "No posts match your search.",
     posted: "Your post has been published.", updated: "Your post has been updated.", postFailed: "Could not save this post.",
     comments: "Comments", bookmark: "Save", saved: "Saved", like: "Like",
-    signInToWrite: "Sign in to write or comment.", memberOnly: "Posting is for members. You can request membership from My account.",
+    signInToWrite: "Sign in to write or comment.", memberOnly: "Posting and commenting are not open yet.",
     suspended: "Your account is suspended, so posting, commenting and liking are unavailable.", adminBadge: "ADMIN",
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
@@ -65,7 +65,7 @@
     noResults: "검색 결과가 없습니다.",
     posted: "게시글이 등록되었습니다.", updated: "게시글이 수정되었습니다.", postFailed: "게시글을 저장하지 못했습니다.",
     comments: "댓글", bookmark: "북마크", saved: "저장됨", like: "좋아요",
-    signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.", memberOnly: "글쓰기와 댓글은 멤버부터 가능합니다. 내 계정에서 멤버 승급을 신청할 수 있습니다.",
+    signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.", memberOnly: "글쓰기와 댓글은 아직 열리지 않았습니다.",
     suspended: "활동이 정지된 계정이라 글쓰기, 댓글, 좋아요를 할 수 없습니다.", adminBadge: "관리자",
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
@@ -246,7 +246,7 @@
     return true;
   }
 
-  // Status line with a link to the account page where researchers can request membership.
+  // Status line shown when the signed-in account cannot post yet.
   function showMemberOnly() {
     showStatus("");
     const link = node("a", "", t.memberOnly);

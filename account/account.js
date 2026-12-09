@@ -183,7 +183,7 @@
     card.dataset.mode=mode;
     $("loginMode").setAttribute("aria-pressed",String(!signup));$("signupMode").setAttribute("aria-pressed",String(signup));
     $("authKicker").textContent=signup?"JOIN THE COMMUNITY":"WELCOME BACK";
-    $("authDescription").textContent=signup?(isEnglish?"Become part of a community sharing robotics research.":"로보틱스 연구와 기술을 함께 나누는 멤버가 되어보세요."):(isEnglish?"Sign in to continue your research activity.":"가입한 계정으로 로그인하여 연구 활동을 이어가세요.");
+    $("authDescription").textContent=signup?(isEnglish?"Become part of a community sharing robotics research.":"로보틱스 연구와 기술을 함께 나누는 커뮤니티에 참여해 보세요."):(isEnglish?"Sign in to continue your research activity.":"가입한 계정으로 로그인하여 연구 활동을 이어가세요.");
     $("authBenefits").hidden=!signup;
     $("googleLabel").textContent=signup?(isEnglish?"Sign up with Google":"Google 계정으로 가입하기"):(isEnglish?"Sign in with Google":"Google 계정으로 로그인");
     $("emailToggleLabel").textContent=signup?(isEnglish?"Sign up with email":"이메일로 가입하기"):(isEnglish?"Sign in with email":"이메일로 로그인하기");
@@ -372,7 +372,7 @@
         controls.classList.add("analytics-toolbar");link.className="analytics-desktop-link";controls.append(select,refresh);root.append(link,controls);
       }
       const stats=document.createElement("div");stats.className="workspace-stats";
-      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["연구원","Researchers",d.userCount],["멤버","Members",d.memberCount],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
+      for(const [ko,en,v] of [["전체 가입","Registered",d.total],["연구원","Researchers",(Number(d.userCount)||0)+(Number(d.memberCount)||0)],["관리자","Admins",d.admins],["오늘 방문","Today visitors",d.analytics?.today],["12개월 방문","12-month visitors",d.analytics?.total]]){
         if(adminTab==="members"&&ko.includes("방문")||adminTab==="analytics"&&!ko.includes("방문"))continue;
         const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=v==null?"—":Number(v).toLocaleString();l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
       }
@@ -448,7 +448,6 @@
     const todo=el("section","adm-todo");
     todo.append(el("h3","",tr2("확인할 일","Needs attention")));
     const items=[
-      [d.pendingRequests,tr2("멤버 승급 신청","Membership requests"),tr2("승인하면 바로 글쓰기가 열립니다","Approving unlocks posting"),()=>goTab("members","pending")],
       [d.openReports,tr2("처리 대기 신고","Open reports"),tr2("커뮤니티 관리 화면에서 처리합니다","Handled in community moderation"),()=>{location.href=(isEnglish?"/community/?lang=en&":"/community/?")+"view=moderation";}],
       [inquiryUnread,tr2("새 문의","New inquiries"),tr2("아직 열어보지 않은 문의","Inquiries you haven't opened"),()=>goTab("inquiries")],
       [registrationUnread,tr2("새로 가입한 회원","New sign-ups"),tr2("회원 관리에서 확인하면 사라집니다","Cleared when you view members"),()=>goTab("members","all")]
@@ -466,15 +465,15 @@
     root.append(todo);
 
     // Member composition
-    const total=Number(d.total)||0,users=Number(d.userCount)||0,members=Number(d.memberCount)||0,admins=Number(d.admins)||0;
+    const total=Number(d.total)||0,users=(Number(d.userCount)||0)+(Number(d.memberCount)||0),admins=Number(d.admins)||0;
     const comp=el("section","adm-comp");
     const head=el("div","adm-comp-head");
     head.append(el("h3","",tr2("회원 구성","Members")),el("strong","adm-comp-total",total.toLocaleString()+tr2("명"," total")));
     comp.append(head);
     const bar=el("div","adm-comp-bar");bar.setAttribute("role","img");
-    bar.setAttribute("aria-label",tr2("연구원 "+users+"명, 멤버 "+members+"명, 관리자 "+admins+"명","Researchers "+users+", members "+members+", admins "+admins));
+    bar.setAttribute("aria-label",tr2("연구원 "+users+"명, 관리자 "+admins+"명","Researchers "+users+", admins "+admins));
     const legend=el("div","adm-comp-legend");
-    for(const [n,label,cls] of [[users,tr2("연구원","Researchers"),"is-user"],[members,tr2("멤버","Members"),"is-member"],[admins,tr2("관리자","Admins"),"is-admin"]]){
+    for(const [n,label,cls] of [[users,tr2("연구원","Researchers"),"is-user"],[admins,tr2("관리자","Admins"),"is-admin"]]){
       if(total&&n){const seg=el("span","adm-comp-seg "+cls);seg.style.flexGrow=String(n);bar.append(seg);}
       const item=el("span","adm-comp-key "+cls);item.append(el("i"),document.createTextNode(label+" "),el("b","",String(n)));legend.append(item);
     }
@@ -494,31 +493,11 @@
   }
   async function renderMembersTab(root,token,d,q,page){
 
-    // Pending upgrade requests
-    if(d.pendingRequests){
-      const box=el("section","admin-request-box");
-      box.append(el("h4","",tr2("멤버 승급 신청 ","Membership requests ")+"("+d.pendingRequests+")"));
-      try{
-        const r=await request("/api/members/admin-upgrade-requests",{method:"GET"});
-        if(token!==adminLoad)return;
-        for(const item of r.requests||[]){
-          const row=el("div","admin-request-row");
-          const info=el("div","admin-request-info");
-          info.append(el("strong","",item.name||"—"),el("span","",item.email+" · "+tr2("가입 ","Joined ")+fmtDate(item.joined_at)+" · "+tr2("신청 ","Requested ")+fmtDate(item.created_at)));
-          if(item.message)info.append(el("p","admin-request-message",item.message));
-          const tools=el("div","admin-request-tools");
-          tools.append(btn(tr2("승인","Approve"),"is-primary",async e=>{e.target.disabled=true;try{await adminPost("/api/members/admin-upgrade-requests",{user_id:item.user_id,decision:"approve"});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}}));
-          tools.append(btn(tr2("반려","Reject"),"is-danger",async e=>{const note=prompt(tr2("반려 사유 (회원에게 보입니다, 선택)","Reason shown to the member (optional)"),"");if(note===null)return;e.target.disabled=true;try{await adminPost("/api/members/admin-upgrade-requests",{user_id:item.user_id,decision:"reject",note});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}}));
-          row.append(info,tools);box.append(row);
-        }
-      }catch(err){box.append(el("p","",err.message));}
-      root.append(box);
-    }
 
     // Filters + search
     const filters=el("div","admin-filter-row");
-    for(const [id,ko,en] of [["all","전체","All"],["pending","승급 신청","Requests"],["user","연구원","Researchers"],["member","멤버","Members"],["admin","관리자","Admins"],["suspended","정지","Suspended"]]){
-      const b=btn(tr2(ko,en)+(id==="pending"&&d.pendingRequests?" "+d.pendingRequests:"")+(id==="suspended"&&d.suspendedCount?" "+d.suspendedCount:""),"",()=>{adminRoleFilter=id;loadAdmin(q,0);});
+    for(const [id,ko,en] of [["all","전체","All"],["user","연구원","Researchers"],["admin","관리자","Admins"],["suspended","정지","Suspended"]]){
+      const b=btn(tr2(ko,en)+(id==="suspended"&&d.suspendedCount?" "+d.suspendedCount:""),"",()=>{adminRoleFilter=id;loadAdmin(q,0);});
       b.setAttribute("aria-pressed",String(adminRoleFilter===id));filters.append(b);
     }
     root.append(filters);
@@ -534,7 +513,6 @@
       const head=el("div","admin-member-head");
       head.append(el("strong","",u.name||"—"),el("span","admin-chip"+(isAdminRow?" is-admin":""),roleLabel(role)));
       if(u.suspended)head.append(el("span","admin-chip is-suspended",tr2("정지","SUSPENDED")+" · "+(u.suspendedUntil?fmtDate(u.suspendedUntil)+tr2("까지"," until"):tr2("영구","permanent"))));
-      if(u.requestStatus==="pending")head.append(el("span","admin-chip is-request",tr2("승급 신청","Requested")));
       if(Number(u.reportCount)>0)head.append(el("span","admin-chip is-report",tr2("신고 ","Reports ")+u.reportCount));
       row.append(head);
       const providers=String(u.providers||"").split(",").filter(Boolean).map(p=>p==="google"?"Google":p==="credential"?tr2("비밀번호","Password"):p);
@@ -543,9 +521,9 @@
       if(u.suspended&&u.suspendReason)row.append(el("p","admin-member-meta is-reason",tr2("정지 사유: ","Reason: ")+u.suspendReason));
       if(!isAdminRow){
         const tools=el("div","admin-member-tools");
-        if(["user","member"].includes(role)){
-          const label=role==="user"?tr2("멤버로 승급","Promote to member"):tr2("연구원으로 변경","Change to researcher");
-          tools.append(btn(label,"",async e=>{if(!confirm(u.name+" — "+label+"?"))return;e.target.disabled=true;try{await adminPost("/api/members/admin-role",{id:u.id,previous:role,role:role==="user"?"member":"user"},"PATCH");await loadAdmin(q,page);}catch(err){alert(tr2("변경 실패. 새로고침 후 다시 시도하세요.","Change failed. Refresh and retry."));e.target.disabled=false;}}));
+        if(role==="member"){
+          const label=tr2("연구원으로 변경","Change to researcher");
+          tools.append(btn(label,"",async e=>{if(!confirm(u.name+" — "+label+"?"))return;e.target.disabled=true;try{await adminPost("/api/members/admin-role",{id:u.id,previous:role,role:"user"},"PATCH");await loadAdmin(q,page);}catch(err){alert(tr2("변경 실패. 새로고침 후 다시 시도하세요.","Change failed. Refresh and retry."));e.target.disabled=false;}}));
         }
         if(u.suspended)tools.append(btn(tr2("정지 해제","Lift suspension"),"",async e=>{if(!confirm(u.name+" — "+tr2("정지를 해제할까요?","lift suspension?")))return;e.target.disabled=true;try{await adminPost("/api/members/admin-sanction",{id:u.id,action:"unsuspend"});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}}));
         else{
@@ -585,12 +563,11 @@
     await refreshRegistrationAlerts((d.members||[]).map(u=>u.id));
   }
 
-  // ---------- Member status card: suspension notice / membership request ----------
+  // ---------- Member status card: suspension notice ----------
   function renderMemberStatus(user){
     let card=$("memberStatusCard");
     if(!card){card=el("section","member-status-card");card.id="memberStatusCard";document.querySelector(".workspace-identity").after(card);}
     card.replaceChildren();card.className="member-status-card";card.hidden=true;
-    const role=String(user.role||"").toLowerCase();
     if(user.suspension){
       card.hidden=false;card.classList.add("is-suspended");
       card.append(el("strong","",tr2("활동이 정지된 계정입니다","Your account is suspended")));
@@ -599,26 +576,6 @@
       card.append(el("p","member-status-help",tr2("이의가 있으면 홈페이지 문의하기로 연락해 주세요.","If you believe this is a mistake, contact us from the homepage.")));
       return;
     }
-    if(role!=="user")return;
-    card.hidden=false;
-    const req=user.upgrade_request;
-    if(req&&req.status==="pending"){
-      card.classList.add("is-pending");
-      card.append(el("strong","",tr2("멤버 승급 신청이 접수되었습니다","Membership request received")));
-      card.append(el("p","",fmtDate(req.created_at)+tr2(" 신청 · 관리자 승인 후 글쓰기와 댓글을 이용할 수 있습니다."," · You can post and comment once an administrator approves it.")));
-      card.append(btn(tr2("신청 취소","Cancel request"),"member-status-secondary",async e=>{e.target.disabled=true;try{await request("/api/members/upgrade-request",{method:"DELETE",headers:{"Content-Type":"application/json"},body:"{}"});await refreshSession();}catch(err){message(err.message,true);e.target.disabled=false;}}));
-      return;
-    }
-    card.append(el("strong","",tr2("멤버가 되면 커뮤니티에 글을 쓸 수 있어요","Become a member to post in the community")));
-    card.append(el("p","",tr2("지금은 연구원 등급이라 글 읽기와 북마크만 가능합니다. 관심 분야나 활동 계획을 적어 승급을 신청해 주세요.","Researchers can read and bookmark. Tell us your interests or plans to request membership.")));
-    if(req&&req.status==="rejected")card.append(el("p","member-status-reason",tr2("이전 신청이 반려되었습니다","Your previous request was declined")+(req.decision_note?": "+req.decision_note:".")));
-    if(!user.emailVerified){card.append(el("p","member-status-help",tr2("이메일 인증을 완료한 뒤 신청할 수 있습니다.","Verify your email address before requesting.")));return;}
-    const form=el("form","member-status-form");
-    const ta=el("textarea");ta.maxLength=500;ta.rows=3;ta.placeholder=tr2("예) ROS 2와 Isaac Sim을 공부 중이고, 프로젝트 기록을 공유하고 싶습니다.","e.g. I'm learning ROS 2 and Isaac Sim and want to share project notes.");
-    const submit=el("button","account-submit",tr2("멤버 승급 신청","Request membership"));submit.type="submit";
-    form.append(ta,submit);
-    form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;try{await request("/api/members/upgrade-request",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({message:ta.value.trim()})});message(tr2("승급 신청이 접수되었습니다.","Your request has been sent."));await refreshSession();}catch(err){message(err.message,true);submit.disabled=false;}});
-    card.append(form);
   }
 
   // ---------- Signed-in devices ----------
@@ -680,15 +637,9 @@
   }
   function renderIdCard(user){
     const role=String(user.role||"").toLowerCase();
-    const level=["admin","administrator"].includes(role)?"admin":role==="member"?"member":"user";
+    const level=["admin","administrator"].includes(role)?"admin":"user";
     $("wsAvatar").textContent=(user.name||user.email||"S").trim().charAt(0).toUpperCase();
     $("wsEmail").textContent=user.email||"";
-    $("wsSerial").textContent="SSS-"+String(user.id||"").replace(/[^a-z0-9]/gi,"").slice(-6).toUpperCase();
-    $("wsJoined").textContent=user.createdAt?tr2("가입 ","Joined ")+fmtDate(user.createdAt).replace(/\s*(오전|오후|AM|PM).*$/,"").replace(/,\s*\d+:\d+.*$/,""):"";
-    const order=["user","member","admin"],idx=order.indexOf(level);
-    $("wsLevel").querySelectorAll("li").forEach((li,i)=>{li.classList.toggle("is-done",i<idx);li.classList.toggle("is-current",i===idx);if(i===idx)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");});
-    $("wsLevel").setAttribute("aria-label",tr2("회원 등급","Membership level"));
-    $("wsLevel").classList.toggle("is-admin",level==="admin");
     document.querySelector(".ws-idcard").dataset.level=level;
     const community=$("wsCommunityLink");if(community)community.href=isEnglish?"/community/?lang=en":"/community/";
   }
@@ -724,7 +675,7 @@
     const admin=["admin","administrator"].includes(role);
     $("adminEntry").hidden=!admin;
     startRegistrationAlerts();
-    const label=admin?(isEnglish?"ADMIN":"관리자"):role==="user"?(isEnglish?"RESEARCHER":"연구원"):(isEnglish?"MEMBER":"멤버");
+    const label=admin?(isEnglish?"ADMIN":"관리자"):(isEnglish?"RESEARCHER":"연구원");
     $("workspaceName").textContent=user.name||t.welcome;
     $("workspaceRole").hidden=!known;
     $("workspaceRole").textContent=known?label:"";
