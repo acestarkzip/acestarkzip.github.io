@@ -59,47 +59,69 @@
 #blog .sss-design-card,#library .sss-design-card,
 #blog .sss-design-card .sss-design-visual,#library .sss-design-card .sss-design-visual{--card-accent:#c17aff;--card-accent-rgb:193,122,255}
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{
- border:1px solid color-mix(in srgb,var(--card-accent,#a4e44c) 52%,#354337)!important;
- border-radius:12px 5px 12px 5px!important;
- background:linear-gradient(145deg,#151e19 0%,#0e1511 66%,color-mix(in srgb,var(--card-accent,#a4e44c) 9%,#101612) 100%)!important;
- box-shadow:inset 0 1px 0 #ffffff0c,0 10px 28px #0003!important;
- clip-path:polygon(0 14px,14px 0,calc(100% - 32px) 0,100% 22px,100% calc(100% - 13px),calc(100% - 13px) 100%,16px 100%,0 calc(100% - 16px))!important;
+ border:1px solid color-mix(in srgb,var(--card-accent,#a4e44c) 78%,#354337)!important;
+ border-radius:4px!important;
+ background:linear-gradient(145deg,#17211f 0%,#0d1514 54%,color-mix(in srgb,var(--card-accent,#a4e44c) 11%,#101612) 100%)!important;
+ box-shadow:inset 0 0 0 2px #ffffff07,inset 0 0 24px rgba(var(--card-accent-rgb,164,228,76),.09),0 0 0 1px rgba(var(--card-accent-rgb,164,228,76),.2),0 12px 30px #0005!important;
+ clip-path:polygon(0 18px,18px 0,calc(100% - 36px) 0,100% 24px,100% calc(100% - 18px),calc(100% - 18px) 100%,20px 100%,0 calc(100% - 20px))!important;
  transition:border-color .45s ease,box-shadow .45s ease,transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease!important;
 }
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card::before{
- content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.82;
- border:1px solid color-mix(in srgb,var(--card-accent,#a4e44c) 68%,transparent);
- clip-path:polygon(0 14px,14px 0,calc(100% - 32px) 0,100% 22px,100% calc(100% - 13px),calc(100% - 13px) 100%,16px 100%,0 calc(100% - 16px));
+ content:"";position:absolute;inset:4px;z-index:5;pointer-events:none;opacity:.95;
+ border:2px solid color-mix(in srgb,var(--card-accent,#a4e44c) 60%,transparent);
+ clip-path:polygon(0 15px,15px 0,calc(100% - 32px) 0,100% 20px,100% calc(100% - 14px),calc(100% - 14px) 100%,17px 100%,0 calc(100% - 17px));
 }
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card::after{
- content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.72;
- background:linear-gradient(90deg,transparent 0 62%,var(--card-accent,#a4e44c) 62% 72%,transparent 72%) top 0 right 0/74px 3px no-repeat,
- linear-gradient(90deg,transparent 0 16%,var(--card-accent,#a4e44c) 16% 48%,transparent 48%) bottom 0 left 0/104px 3px no-repeat;
+ content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.92;
+ background:linear-gradient(90deg,var(--card-accent,#a4e44c),var(--card-accent,#a4e44c)) top 0 left 18px/34% 3px no-repeat,
+ linear-gradient(90deg,transparent,var(--card-accent,#a4e44c) 52%,var(--card-accent,#a4e44c) 76%,transparent) top 0 right 0/34% 4px no-repeat,
+ linear-gradient(90deg,transparent,var(--card-accent,#a4e44c) 25%,var(--card-accent,#a4e44c) 70%,transparent) bottom 0 left 0/36% 4px no-repeat,
+ linear-gradient(90deg,transparent,var(--card-accent,#a4e44c) 35%,var(--card-accent,#a4e44c) 88%,transparent) bottom 0 right 18px/28% 2px no-repeat,
+ linear-gradient(180deg,transparent,var(--card-accent,#a4e44c) 25%,transparent 78%) left 0 top 28px/3px 38% no-repeat,
+ linear-gradient(180deg,transparent,var(--card-accent,#a4e44c) 25%,transparent 78%) right 0 bottom 28px/3px 35% no-repeat;
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-meta{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center!important;gap:7px 10px!important;
- min-height:39px;padding:1px 1px 7px!important;border-bottom:1px solid color-mix(in srgb,var(--card-accent,#a4e44c) 32%,#344238);
+ min-height:51px;margin:-15px -15px 0!important;padding:11px 20px 9px!important;
+ border-bottom:2px solid color-mix(in srgb,var(--card-accent,#a4e44c) 55%,#23302d)!important;
+ background:linear-gradient(100deg,rgba(var(--card-accent-rgb,164,228,76),.15),rgba(var(--card-accent-rgb,164,228,76),.04) 58%,transparent)!important;
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-meta::before{
- content:attr(data-brand);grid-column:1/-1;display:block;color:#e4ece4;font:600 10px/1.2 var(--mono,monospace);letter-spacing:.085em;text-transform:uppercase;
+ content:attr(data-brand);grid-column:1/-1;display:block;padding-left:10px;border-left:3px solid var(--card-accent,#a4e44c);color:#f1f4f2;font:700 11px/1.2 var(--mono,monospace);letter-spacing:.09em;text-transform:uppercase;text-shadow:0 0 12px rgba(var(--card-accent-rgb,164,228,76),.32);
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-category{color:color-mix(in srgb,var(--card-accent,#a4e44c) 78%,#d5e0d5)!important;font-size:10px!important;letter-spacing:.08em!important}
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-status{color:var(--card-accent,#a4e44c)!important}
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-arrow{color:var(--card-accent,#a4e44c)!important}
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual{
- border-color:color-mix(in srgb,var(--card-accent,#a4e44c) 48%,#354337)!important;
- border-radius:8px 3px 8px 3px!important;
- box-shadow:inset 0 0 0 1px #ffffff08,0 0 18px rgba(var(--card-accent-rgb,164,228,76),.08)!important;
+ aspect-ratio:1.62!important;
+ border:2px solid color-mix(in srgb,var(--card-accent,#a4e44c) 72%,#263432)!important;
+ border-radius:2px!important;
+ box-shadow:inset 0 0 0 2px #06100f,0 0 0 1px rgba(var(--card-accent-rgb,164,228,76),.42),0 0 22px rgba(var(--card-accent-rgb,164,228,76),.17)!important;
+ clip-path:polygon(0 12px,12px 0,calc(100% - 22px) 0,100% 13px,100% calc(100% - 12px),calc(100% - 12px) 100%,13px 100%,0 calc(100% - 13px));
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ background:linear-gradient(var(--card-accent,#a4e44c),var(--card-accent,#a4e44c)) 8px 8px/22px 2px no-repeat,
+ linear-gradient(90deg,var(--card-accent,#a4e44c),transparent) 8px 8px/2px 22px no-repeat,
+ linear-gradient(90deg,transparent,var(--card-accent,#a4e44c)) right 8px bottom 8px/24px 2px no-repeat,
+ linear-gradient(var(--card-accent,#a4e44c),transparent) right 8px bottom 8px/2px 22px no-repeat,
+ repeating-linear-gradient(90deg,transparent 0 28px,rgba(var(--card-accent-rgb,164,228,76),.10) 29px 30px),
+ repeating-linear-gradient(0deg,transparent 0 28px,rgba(var(--card-accent-rgb,164,228,76),.10) 29px 30px);
+ opacity:.75;
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual::after{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
- background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(var(--card-accent-rgb,164,228,76),.035) 6px 7px),linear-gradient(180deg,rgba(5,12,9,.08),transparent 24%,transparent 72%,rgba(5,12,9,.32));
+ background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(var(--card-accent-rgb,164,228,76),.055) 5px 6px),linear-gradient(90deg,rgba(var(--card-accent-rgb,164,228,76),.12),transparent 18%,transparent 84%,rgba(var(--card-accent-rgb,164,228,76),.12)),linear-gradient(180deg,rgba(5,12,9,.10),transparent 20%,transparent 78%,rgba(5,12,9,.36));
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-title{color:#f0f4ef!important;text-shadow:0 0 18px rgba(var(--card-accent-rgb,164,228,76),.14)}
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-tags{border-color:color-mix(in srgb,var(--card-accent,#a4e44c) 30%,#303e32)!important}
-:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-chip{border-color:color-mix(in srgb,var(--card-accent,#a4e44c) 42%,#3b5035)!important;background:color-mix(in srgb,var(--card-accent,#a4e44c) 10%,#111a13)!important;color:#d5e1d2!important}
-:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card.sss-card-focused{border-color:var(--card-accent,#a4e44c)!important;box-shadow:inset 0 1px 0 #ffffff12,0 0 22px rgba(var(--card-accent-rgb,164,228,76),.17),0 12px 30px #0004!important}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-chip{border-color:color-mix(in srgb,var(--card-accent,#a4e44c) 62%,#263432)!important;border-radius:2px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--card-accent,#a4e44c) 18%,#111a13),#111a13)!important;color:#e3e9e4!important;box-shadow:inset 0 0 12px rgba(var(--card-accent-rgb,164,228,76),.08)!important}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card.sss-card-focused{border-color:var(--card-accent,#a4e44c)!important;box-shadow:inset 0 0 0 2px rgba(var(--card-accent-rgb,164,228,76),.18),inset 0 0 30px rgba(var(--card-accent-rgb,164,228,76),.15),0 0 0 2px rgba(var(--card-accent-rgb,164,228,76),.35),0 0 30px rgba(var(--card-accent-rgb,164,228,76),.25),0 12px 30px #0005!important}
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card:hover,
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card:focus-visible{border-color:var(--card-accent,#a4e44c)!important;box-shadow:inset 0 1px 0 #ffffff18,0 0 26px rgba(var(--card-accent-rgb,164,228,76),.22),0 12px 30px #0004!important}
-@media(max-width:680px){:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{clip-path:polygon(0 12px,12px 0,calc(100% - 26px) 0,100% 18px,100% calc(100% - 11px),calc(100% - 11px) 100%,14px 100%,0 calc(100% - 14px))!important}}
+@media(max-width:680px){
+ :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{clip-path:polygon(0 15px,15px 0,calc(100% - 28px) 0,100% 20px,100% calc(100% - 14px),calc(100% - 14px) 100%,16px 100%,0 calc(100% - 16px))!important}
+ :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-meta{margin:-12px -12px 0!important;padding:10px 16px 8px!important}
+ :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual{aspect-ratio:1.55!important}
+}
 @media(prefers-reduced-motion:reduce){:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{transition:none!important}}
