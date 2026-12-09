@@ -605,7 +605,7 @@
  .sss-native-loop{touch-action:pan-y;scroll-behavior:auto!important;overflow-anchor:none}
  #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop{scroll-snap-type:none!important}
  .sss-native-loop.sss-loop-reset [data-loop-index]{transition:none!important}
- .sss-native-loop [data-loop-index]{opacity:.78;transform:scale(.975);transform-origin:center;transition:transform 850ms cubic-bezier(.22,1,.36,1),opacity 850ms ease,border-color 850ms ease}
+ .sss-native-loop [data-loop-index]{opacity:.78;transform:scale(.975);transform-origin:center;transition:transform 450ms cubic-bezier(.22,1,.36,1),opacity 450ms ease,border-color 450ms ease}
  .sss-native-loop [data-loop-index].sss-card-focused{opacity:1;transform:scale(1);border-color:#52643d}
  @media(prefers-reduced-motion:reduce){.sss-native-loop [data-loop-index]{transition:none!important}}
  .sss-native-loop>*{scroll-snap-stop:always}
@@ -644,7 +644,7 @@
  #blog > .archive-cta-wrap:has(> .sss-unified-old),#library > .archive-cta-wrap:has(> .sss-unified-old){display:none!important}
  .sss-native-loop a.post-item,.sss-native-loop a.en-article-card{min-height:340px}
  .sss-native-loop{padding-top:10px!important;padding-bottom:10px!important}
- .sss-native-loop [data-loop-index]{opacity:.78;transform:scale(.975);transform-origin:center;transition:transform 850ms cubic-bezier(.22,1,.36,1),opacity 850ms ease,border-color 850ms ease;}
+ .sss-native-loop [data-loop-index]{opacity:.78;transform:scale(.975);transform-origin:center;transition:transform 450ms cubic-bezier(.22,1,.36,1),opacity 450ms ease,border-color 450ms ease;}
  .sss-native-loop [data-loop-index].sss-card-focused{opacity:1;transform:scale(1);border-color:#52643d}
  @media(prefers-reduced-motion:reduce){.sss-native-loop [data-loop-index]{transition:none}}
  #projects .project-section-footer,#blog .blog-footnote{display:none!important}
@@ -708,7 +708,7 @@
  const paint=(focus=a[index])=>{const value=(index+1)+" / "+a.length;if(count.textContent!==value)count.textContent=value;all().forEach(card=>card.classList.toggle("sss-card-focused",card===focus));Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));};
  const jump=c=>{if(!c)return;grid.scrollLeft=center(c);};
  const normalize=c=>{if(!c)return;index=Number(c.dataset.loopIndex);const original=a[index];normalizing=true;grid.classList.add("sss-loop-reset");paint(original);jump(original);grid.getBoundingClientRect();grid.classList.remove("sss-loop-reset");normalizing=false;};
- const drain=()=>{if(target||!queue.length)return;const request=queue.shift();const items=all();const base=a[index];let dest;if(request.dot!==undefined){const nextIndex=request.dot;const diff=nextIndex-index;const shortest=diff>a.length/2?diff-a.length:diff< -a.length/2?diff+a.length:diff;dest=items[items.indexOf(base)+shortest];}else dest=items[items.indexOf(base)+request.dir];if(!dest||dest===base){drain();return;}target=dest;const nextIndex=Number(dest.dataset.loopIndex);const from=grid.scrollLeft,to=center(dest);const duration=reduced()?0:850;let start=null;const tick=now=>{if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1;const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;grid.scrollLeft=from+(to-from)*eased;if(t<1){frame=requestAnimationFrame(tick);return;}index=nextIndex;normalize(dest);target=null;frame=0;drain();resetGauge();};all().forEach(card=>card.classList.toggle("sss-card-focused",card===dest));frame=requestAnimationFrame(tick);};
+ const drain=()=>{if(target||!queue.length)return;const request=queue.shift();const items=all();const base=a[index];let dest;if(request.dot!==undefined){const nextIndex=request.dot;const diff=nextIndex-index;const shortest=diff>a.length/2?diff-a.length:diff< -a.length/2?diff+a.length:diff;dest=items[items.indexOf(base)+shortest];}else dest=items[items.indexOf(base)+request.dir];if(!dest||dest===base){drain();return;}target=dest;const nextIndex=Number(dest.dataset.loopIndex);const from=grid.scrollLeft,to=center(dest);const duration=reduced()?0:450;let start=null;const tick=now=>{if(start===null)start=now;const t=duration?Math.min(1,(now-start)/duration):1;const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;grid.scrollLeft=from+(to-from)*eased;if(t<1){frame=requestAnimationFrame(tick);return;}index=nextIndex;normalize(dest);target=null;frame=0;drain();resetGauge();};all().forEach(card=>card.classList.toggle("sss-card-focused",card===dest));frame=requestAnimationFrame(tick);};
  const go=d=>{if(a.length<2)return;if(queue.length<2)queue.push({dir:d});drain();resetGauge();};
  const select=i=>{if(a.length<2)return;manual();queue=[{dot:i}];drain();resetGauge();};
  let blockClick=false;
