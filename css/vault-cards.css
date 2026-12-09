@@ -4,7 +4,7 @@ html body :is(#domains,#projects,#blog,#library) .sss-native-loop{padding-top:22
 html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card{
   position:relative!important;isolation:isolate;
   display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
-  min-height:0!important;height:auto!important;margin:0!important;padding:20px 24px 30px!important;
+  min-height:0!important;height:auto!important;margin:0!important;padding:24px 28px 38px!important;
   border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;
   overflow:visible!important;color:#eef3ec!important;text-decoration:none!important;
   opacity:1!important;transform:none!important;filter:none!important;
@@ -14,54 +14,57 @@ html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card::afte
 html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card > .vc-frame{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
 html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card > :not(.vc-frame){position:relative;z-index:1}
 
-/* Header: SSS Robotics ··· /// ─╱── DOMAIN */
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head{display:flex;align-items:flex-end;gap:10px;min-height:34px;padding:2px 2px 9px;margin:0 0 10px;position:relative}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-brand{font:700 19px/1.15 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:-.01em;color:#f4f8f2;white-space:nowrap}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-type{margin-left:auto;padding:0 2px 4px;font:600 11.5px/1 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.24em;color:#c9d2c8;white-space:nowrap}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head::after{content:"";position:absolute;right:0;bottom:2px;width:52%;height:10px;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpolyline points='0,9 26,9 36,1.2 200,1.2' fill='none' stroke='%23a4e44c' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3Cpolyline points='0,9 26,9' fill='none' stroke='%237d8a80' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat;background-size:100% 100%;transform:translateY(-2px)}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head::before{content:"";position:absolute;bottom:3px;right:calc(52% + 6px);width:30px;height:11px;
-  background:repeating-linear-gradient(-60deg,transparent 0 4px,#a4e44c 4px 7px);clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);opacity:.95}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-hatch{display:none}
+/* Header: SSS Robotics ··· DOMAIN (underline, hatch and photo frame are drawn in the SVG) */
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head{display:flex;align-items:center;gap:10px;min-height:30px;padding:0 6px 0 10px;margin:0 0 22px;position:relative}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-brand{font:600 19px/1.1 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:-.005em;color:#f2f6f0;white-space:nowrap}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-type{margin-left:auto;font:500 11.5px/1 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.26em;color:#cdd5cc;white-space:nowrap}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head::before,html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head::after,html body :is(#domains,#projects,#blog,#library) .vc-card .vc-hatch{content:none!important;display:none!important}
 
-/* Photo: chamfered window with a thin steel rim */
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo{--cut:11px;position:relative;margin:0 0 14px;padding:1.5px;background:linear-gradient(160deg,#9aa49c,#3c443e 40%,#596259 100%);
+/* Photo: chamfered, thin light rim; outer frame lines come from the SVG */
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo{--cut:12px;position:relative;margin:0 -4px 22px;padding:1px;background:#8d978f;
   clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo .sss-design-visual{--cut:10px;display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:16/10!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#0c120e!important;
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo .sss-design-visual{--cut:11.5px;display:block!important;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:16/9.6!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#0c120e!important;
   clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo .sss-design-visual img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;filter:none!important;opacity:1!important;image-rendering:auto}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo .sss-design-visual img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;transform:none!important;filter:none!important;opacity:1!important}
 html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo .project-visual-code,html body :is(#domains,#projects,#blog,#library) .vc-card .vc-photo .domain-art > :not(img){display:none!important}
 
-/* DATA INDEX │ DOMAIN #01 ╲  ▮▮▮▯ */
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index{display:flex;align-items:center;gap:0;margin:0 0 14px;min-width:0}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-label{flex:none;padding:5px 11px;border:1px solid #6d776f;border-right:0;background:#0d120f;color:#d6ddd5;font:600 10.5px/1.2 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.06em;white-space:nowrap}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-value{flex:1 1 auto;min-width:0;padding:1.3px;background:#a4e44c;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%)}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-value b{display:block;padding:4px 26px 4px 18px;background:linear-gradient(90deg,#0f170d,#131d10);color:#b8f060;font:700 13.5px/1.2 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(0 0,100% 0,calc(100% - 12.5px) 100%,0 100%)}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars{display:flex;gap:3px;flex:none;margin-left:12px}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars i{display:block;width:4px;height:13px;background:#a4e44c;box-shadow:0 0 6px rgba(164,228,76,.45)}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars i:last-child{background:#3f4a41;box-shadow:none}
+/* DATA INDEX │ DOMAIN #01 ╱ ▮▮▮▮ */
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index{display:flex;align-items:center;gap:0;margin:0 0 20px;padding:3px 10px 3px 3px;min-width:0;border:1px solid #39433c;border-radius:4px;background:#0a0f0b;box-shadow:0 1px 0 #1d2620}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-label{flex:none;padding:6px 12px 6px 10px;color:#d9e0d8;font:500 11.5px/1.2 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.03em;white-space:nowrap}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-value{flex:1 1 auto;min-width:0;padding:1px;background:#8c978e;border-radius:3px 0 0 3px;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-value b{display:block;padding:5px 26px 5px 14px;background:linear-gradient(180deg,#121a12,#0c130c);border-radius:2px 0 0 2px;color:#b7ee5a;font:600 14.5px/1.2 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.02em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(0 0,100% 0,calc(100% - 14.5px) 100%,0 100%)}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars{display:flex;gap:4px;flex:none;margin-left:12px}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars i{display:block;width:4px;height:14px;border-radius:1px;background:#a4e44c;box-shadow:0 0 5px rgba(164,228,76,.45)}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars i:nth-child(3){background:#86b544;box-shadow:none}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-bars i:nth-child(4){background:#5d7a3a;box-shadow:none}
 
 /* Title + description */
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-body{display:grid;gap:8px;margin:0 0 14px;padding:0 2px}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-title{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0!important;padding:0 0 0 14px!important;border-left:5px solid #a4e44c!important;color:#f4f8f2!important;font:700 clamp(18px,1.55vw,21px)/1.38 var(--sans,"Pretendard Variable",sans-serif)!important;letter-spacing:-.015em!important;text-transform:none!important;min-height:0!important}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-desc{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0!important;padding:0 0 0 19px!important;color:#a9b5ab!important;font:400 13.5px/1.6 var(--sans,"Pretendard Variable",sans-serif)!important;min-height:0!important}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-body{display:grid;gap:8px;margin:0 0 18px;padding:0 2px}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-title{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0!important;padding:0 0 0 18px!important;border-left:6px solid #a4e44c!important;color:#f3f6f1!important;font:600 clamp(18px,1.5vw,21px)/1.42 var(--sans,"Pretendard Variable",sans-serif)!important;letter-spacing:-.01em!important;text-transform:none!important;min-height:0!important}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-desc{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0!important;padding:0 0 0 24px!important;color:#9aa69c!important;font:400 13px/1.6 var(--sans,"Pretendard Variable",sans-serif)!important;min-height:0!important}
 
-/* Meta row */
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta{display:flex;align-items:center;gap:0;margin:auto 0 14px;padding:12px 4px 0;border-top:1px solid #313b34;color:#dfe6de;font:500 13px/1.2 var(--sans,"Pretendard Variable",sans-serif);min-width:0}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item{display:inline-flex;align-items:center;gap:9px;min-width:0;white-space:nowrap}
+/* Meta row between two rules */
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta{display:flex;align-items:center;gap:0;margin:auto 0 16px;padding:12px 6px;border-top:1px solid #2b352e;border-bottom:1px solid #2b352e;color:#e1e7e0;font:400 13.5px/1.2 var(--sans,"Pretendard Variable",sans-serif);min-width:0}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item{display:inline-flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
 html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item span{overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item + .vc-meta-item{margin-left:16px;padding-left:16px;border-left:1px solid #59635b}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-icon{width:19px;height:19px;flex:none;fill:none;stroke:#c3ccc2;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item:first-child{flex:none}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item:first-child span{overflow:visible}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item + .vc-meta-item{flex:1 1 auto}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item + .vc-meta-item::before{content:"";width:1px;height:16px;margin:0 18px 0 16px;background:#5b665d}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item + .vc-meta-item{margin:0;padding:0;border:0}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-icon{width:20px;height:20px;flex:none;fill:none;stroke:#cdd5cc;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 
-/* Buttons (visual only: the whole card is the link) */
+/* Octagon buttons (visual only: the whole card is the link) */
 html body :is(#domains,#projects,#blog,#library) .vc-card .vc-actions{display:flex;gap:12px;flex-wrap:wrap;padding:0 2px}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:112px;min-height:36px;padding:0 16px;border:1.5px solid #8f9b57;border-radius:9px;background:linear-gradient(180deg,#141b10,#0d130c);color:#f0f4ec;font:600 13px/1 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;max-width:100%}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn span{overflow:hidden;text-overflow:ellipsis}
-html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn .vc-icon{stroke:#e8eee3;width:18px;height:18px}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn{--cut:7px;display:inline-flex;min-width:116px;padding:1px;background:linear-gradient(180deg,#a8a46a,#7b7d4c);clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));max-width:100%}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn-in{--cut:6.6px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:35px;padding:0 18px;background:linear-gradient(180deg,#121810,#0b100a);color:#eef2ea;font:600 13.5px/1 var(--sans,"Pretendard Variable",sans-serif);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn-in > span{overflow:hidden;text-overflow:ellipsis}
+html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn .vc-icon{stroke:#eef2ea;width:20px;height:20px}
 
 /* Hover / focus: brighter rim, no scaling so photos stay crisp */
-html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card:hover .vc-btn,
-html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card:focus-visible .vc-btn{border-color:#b5d36a}
+html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card:hover .vc-btn-in,
+html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card:focus-visible .vc-btn-in{color:#fff}
 html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card:focus-visible{outline:2px solid #b5f25a!important;outline-offset:6px}
 
 /* Carousel footer: ─────  ⬡‹  ● ● ●  ›⬡  ───── */
@@ -87,21 +90,20 @@ html body :is(#domains,#projects,#blog,#library) .vc-footer .sss-unified-dots bu
 html body :is(#domains,#projects,#blog,#library) .vc-footer .sss-footer-detail{grid-column:1 / -1;grid-row:2;justify-self:center}
 
 @media (max-width:680px){
-  html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card{padding:16px 18px 26px!important}
+  html body :is(#domains,#projects,#blog,#library) .sss-native-loop .vc-card{padding:22px 22px 34px!important}
   html body :is(#domains,#projects,#blog,#library) .vc-card .vc-brand{font-size:17px}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-type{font-size:10.5px;letter-spacing:.18em}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head::after{width:46%}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-head::before{right:calc(46% + 5px);width:24px}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-label{padding:5px 8px;font-size:10px}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-value b{padding:4px 20px 4px 10px;font-size:12.5px}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn{min-width:0;flex:1 1 0;padding:6px 8px;gap:7px;font-size:12px;letter-spacing:.02em;white-space:normal;line-height:1.2;text-align:left}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn span{overflow:visible}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-actions{gap:8px}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta{font-size:12px;padding-left:0;padding-right:0}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item{gap:6px}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item + .vc-meta-item{margin-left:10px;padding-left:10px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-type{font-size:10.5px;letter-spacing:.2em}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-label{padding:6px 8px;font-size:10.5px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-index-value b{padding:5px 20px 5px 8px;font-size:13px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta{font-size:12px;padding:11px 0}
   html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item span{letter-spacing:0}
-  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-icon{width:16px;height:16px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item{gap:7px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-meta-item + .vc-meta-item::before{margin:0 10px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-icon{width:17px;height:17px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-actions{gap:8px}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn{min-width:0;flex:1 1 0}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn-in{padding:6px 8px;gap:7px;font-size:12px;letter-spacing:.02em;white-space:normal;line-height:1.2}
+  html body :is(#domains,#projects,#blog,#library) .vc-card .vc-btn-in > span{overflow:visible}
   html body :is(#domains,#projects,#blog,#library) .vc-footer{column-gap:14px}
 }
 @media (prefers-reduced-motion:reduce){html body :is(#domains,#projects,#blog,#library) .vc-card *{transition:none!important}}
