@@ -724,7 +724,7 @@
  if(c.classList.contains("sss-design-card"))return;
  c.classList.add("sss-design-card");
  const make=(tag,cls)=>{const n=document.createElement(tag);n.className=cls;return n;};
- const head=make("div","sss-design-meta"),body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
+ const head=make("div","sss-design-meta"),indexbar=make("div","sss-design-indexbar"),body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
  head.dataset.brand=en?"SSS ROBOTICS":"S급 로봇 연구소";
  let visual,title,desc,meta,status,oldTags;
  if(archive){
@@ -747,13 +747,13 @@
  visual=c.querySelector(".domain-art");meta=c.querySelector(".mono-label")||c.querySelector(":scope > span");title=c.querySelector("h3");desc=c.querySelector("p");oldTags=c.querySelector(".en-domain-tags,.focus-card-foot");
  }
  if(!visual||!title||!desc){c.classList.remove("sss-design-card");return;}
- const arrow=make("span","sss-design-arrow");arrow.textContent=archive?"↗":"";arrow.setAttribute("aria-hidden","true");
- if(meta){meta.classList.add("sss-design-category");head.append(meta);}
- if(status){status.classList.add("sss-design-status");head.append(status);}
- if(archive)head.append(arrow);
+ const arrow=make("span","sss-design-arrow");arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");
+ if(meta){meta.classList.add("sss-design-category");indexbar.append(meta);}
+ if(status){status.classList.add("sss-design-status");indexbar.append(status);}
+ head.append(arrow);
  visual.classList.add("sss-design-visual");title.classList.add("sss-design-title");desc.classList.add("sss-design-description");
  if(oldTags){const chips=oldTags.querySelectorAll("span");if(chips.length){chips.forEach(chip=>{chip.classList.add("sss-design-chip");tags.append(chip);});}else oldTags.textContent.split("·").map(v=>v.trim()).filter(Boolean).forEach(v=>{const chip=make("span","sss-design-chip");chip.textContent=v;tags.append(chip);});}
- if(archive){for(const node of [meta,status,title,desc,...tags.children]){if(!node)continue;for(const cls of Array.from(node.classList)){if(!cls.startsWith("sss-design-"))node.classList.remove(cls);}}}body.append(title,desc,tags);c.replaceChildren(head,visual,body);
+ if(archive){for(const node of [meta,status,title,desc,...tags.children]){if(!node)continue;for(const cls of Array.from(node.classList)){if(!cls.startsWith("sss-design-"))node.classList.remove(cls);}}}body.append(title,desc,tags);c.replaceChildren(head,visual,indexbar,body);
  };
  a.forEach((c,i)=>{
  decorateCard(c);
