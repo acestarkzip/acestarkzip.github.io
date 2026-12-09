@@ -230,19 +230,9 @@
         const rows=data[key]||[];
         const count=$("count-"+key);if(count)count.textContent=String(rows.length)+(rows.length===100?"+":"");
         if(!rows.length){root.textContent=isEnglish?"No activity yet.":"아직 활동 내역이 없습니다.";return;}
-        rows.forEach(item=>{
-          const row=document.createElement("p");
-          const text=[item.title,item.body,item.author_name,item.created_at].filter(Boolean).join(" · ");
-          const postId=String(key==="posts"?item.id:item.post_id||"");
-          if(/^[0-9a-f-]{36}$/i.test(postId)&&item.status!=="hidden"){
-            const link=document.createElement("a");
-            link.href="/community/?post="+encodeURIComponent(postId)+(isEnglish?"&lang=en":"");
-            link.textContent=text;
-            row.append(link);
-          }else row.textContent=text;
-          root.append(row);
-        });
+        rows.forEach(item=>root.append(activityRow(key,item)));
       });
+      renderRecent(data);
     }catch(e){if(currentUser?.id===owner)groups.forEach(([, ,list])=>$(list).textContent=isEnglish?"Activity unavailable.":"활동 내역을 불러올 수 없습니다.");}
   }
   async function loadWorkspace(){
@@ -392,6 +382,7 @@
           const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=typeof v==="number"?v.toLocaleString():v;l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
         }
       }root.append(stats);
+      if(adminTab==="overview"){stats.remove();renderAdminOverview(root,d);}
       if(adminTab==="members"){await renderMembersTab(root,token,d,q,page);}
       if(adminTab!=="members"){
       const trend=document.createElement("h3");trend.textContent=isEnglish?"Daily visitors ("+adminDays+" days)":"일별 방문자 ("+adminDays+"일)";root.append(trend);
@@ -451,8 +442,57 @@
   function roleLabel(role){return ({user:tr2("연구원","RESEARCHER"),member:tr2("멤버","MEMBER"),admin:tr2("관리자","ADMIN"),administrator:tr2("관리자","ADMIN")})[String(role||"").toLowerCase()]||role;}
   async function adminPost(path,body,method){return request(path,{method:method||"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});}
 
+  function renderAdminOverview(root,d){
+    const goTab=(tab,filter)=>{adminTab=tab;if(filter)adminRoleFilter=filter;loadAdmin();};
+    // What needs attention right now
+    const todo=el("section","adm-todo");
+    todo.append(el("h3","",tr2("확인할 일","Needs attention")));
+    const items=[
+      [d.pendingRequests,tr2("멤버 승급 신청","Membership requests"),tr2("승인하면 바로 글쓰기가 열립니다","Approving unlocks posting"),()=>goTab("members","pending")],
+      [d.openReports,tr2("처리 대기 신고","Open reports"),tr2("커뮤니티 관리 화면에서 처리합니다","Handled in community moderation"),()=>{location.href=(isEnglish?"/community/?lang=en&":"/community/?")+"view=moderation";}],
+      [inquiryUnread,tr2("새 문의","New inquiries"),tr2("아직 열어보지 않은 문의","Inquiries you haven't opened"),()=>goTab("inquiries")],
+      [registrationUnread,tr2("새로 가입한 회원","New sign-ups"),tr2("회원 관리에서 확인하면 사라집니다","Cleared when you view members"),()=>goTab("members","all")]
+    ];
+    const grid=el("div","adm-todo-grid");
+    let pendingTotal=0;
+    for(const [n,label,hint,go] of items){
+      const count=Number(n)||0;pendingTotal+=count;
+      const b=btn("","adm-todo-item"+(count?" has-items":""),go);
+      b.append(el("strong","",String(count)),el("span","adm-todo-label",label),el("small","",hint));
+      grid.append(b);
+    }
+    todo.append(grid);
+    if(!pendingTotal)todo.append(el("p","adm-todo-clear",tr2("지금은 처리할 일이 없습니다.","Nothing needs your attention right now.")));
+    root.append(todo);
+
+    // Member composition
+    const total=Number(d.total)||0,users=Number(d.userCount)||0,members=Number(d.memberCount)||0,admins=Number(d.admins)||0;
+    const comp=el("section","adm-comp");
+    const head=el("div","adm-comp-head");
+    head.append(el("h3","",tr2("회원 구성","Members")),el("strong","adm-comp-total",total.toLocaleString()+tr2("명"," total")));
+    comp.append(head);
+    const bar=el("div","adm-comp-bar");bar.setAttribute("role","img");
+    bar.setAttribute("aria-label",tr2("연구원 "+users+"명, 멤버 "+members+"명, 관리자 "+admins+"명","Researchers "+users+", members "+members+", admins "+admins));
+    const legend=el("div","adm-comp-legend");
+    for(const [n,label,cls] of [[users,tr2("연구원","Researchers"),"is-user"],[members,tr2("멤버","Members"),"is-member"],[admins,tr2("관리자","Admins"),"is-admin"]]){
+      if(total&&n){const seg=el("span","adm-comp-seg "+cls);seg.style.flexGrow=String(n);bar.append(seg);}
+      const item=el("span","adm-comp-key "+cls);item.append(el("i"),document.createTextNode(label+" "),el("b","",String(n)));legend.append(item);
+    }
+    if(!total)bar.append(el("span","adm-comp-seg is-empty"));
+    comp.append(bar,legend);
+    if(d.suspendedCount)comp.append(el("p","adm-comp-note",tr2("활동 정지 중인 회원 ","Suspended accounts: ")+d.suspendedCount+tr2("명","")));
+    root.append(comp);
+
+    // Traffic at a glance
+    if(d.analytics){
+      const kpi=el("section","adm-kpi");
+      for(const [v,label] of [[d.analytics.today,tr2("오늘 방문자","Visitors today")],[d.analytics.summary?.yesterdayVisitors,tr2("어제 방문자","Yesterday")],[d.analytics.total,tr2("최근 12개월 방문자","Last 12 months")]]){
+        if(v==null)continue;const k=el("div","adm-kpi-item");k.append(el("strong","",Number(v).toLocaleString()),el("span","",label));kpi.append(k);
+      }
+      root.append(kpi);
+    }
+  }
   async function renderMembersTab(root,token,d,q,page){
-    const title=el("h3","",tr2("회원 관리","Member management"));root.append(title);
 
     // Pending upgrade requests
     if(d.pendingRequests){
@@ -607,6 +647,51 @@
       if((r.sessions||[]).filter(s=>!s.current).length)box.append(btn(tr2("다른 기기 모두 로그아웃","Sign out all other devices"),"sessions-all",async e=>{if(!confirm(tr2("이 기기를 제외한 모든 기기에서 로그아웃할까요?","Sign out everywhere except this device?")))return;e.target.disabled=true;try{await adminPost("/api/members/sessions",{others:true},"DELETE");await loadSessions();}catch(err){message(err.message,true);e.target.disabled=false;}}));
     }catch(err){box.querySelector(".sessions-note").textContent=err.message;}
   }
+  // ---------- Dashboard: activity rows, recent feed, ID card ----------
+  function activityRow(key,item){
+    const postId=String(key==="posts"?item.id:item.post_id||"");
+    const linkable=/^[0-9a-f-]{36}$/i.test(postId)&&item.status!=="hidden";
+    const row=el(linkable?"a":"div","ws-activity-row ws-kind-"+key);
+    if(linkable)row.href="/community/?post="+encodeURIComponent(postId)+(isEnglish?"&lang=en":"");
+    const kind={posts:tr2("게시글","Post"),comments:tr2("댓글","Comment"),notifications:tr2("새 댓글","Reply")}[key];
+    const icon=el("span","ws-activity-kind",kind);
+    const main=el("span","ws-activity-main");
+    const title=key==="notifications"?tr2((item.author_name||"누군가")+"님이 '"+(item.title||"")+"'에 댓글을 남겼습니다",(item.author_name||"Someone")+" replied to “"+(item.title||"")+"”"):(item.title||"");
+    main.append(el("strong","",title));
+    const sub=key==="comments"?String(item.body||"").replace(/\s+/g," ").slice(0,90):"";
+    if(sub)main.append(el("small","",sub));
+    if(item.status==="hidden")main.append(el("small","ws-activity-hidden",tr2("관리자가 숨긴 글","Hidden by an administrator")));
+    row.append(icon,main,el("time","ws-activity-time",fmtDate(item.created_at)));
+    return row;
+  }
+  function renderRecent(data){
+    const root=$("wsRecent");if(!root)return;
+    const toTime=v=>{let s=String(v||"");if(/^\d{4}-\d{2}-\d{2} /.test(s))s=s.replace(" ","T")+"Z";return new Date(s).getTime()||0;};
+    const all=["notifications","posts","comments"].flatMap(k=>(data[k]||[]).map(item=>({k,item,t:toTime(item.created_at)})));
+    all.sort((a,b)=>b.t-a.t);
+    root.replaceChildren();
+    if(!all.length){
+      const empty=el("div","ws-empty-state");
+      empty.append(el("p","",tr2("아직 활동이 없습니다. 커뮤니티에서 질문을 올리거나 다른 연구원의 글에 댓글을 남겨 보세요.","No activity yet. Ask a question in the community or reply to someone's post.")));
+      const go=el("a","ws-empty-cta",tr2("커뮤니티 둘러보기","Browse the community"));go.href=isEnglish?"/community/?lang=en":"/community/";empty.append(go);
+      root.append(empty);return;
+    }
+    all.slice(0,6).forEach(x=>root.append(activityRow(x.k,x.item)));
+  }
+  function renderIdCard(user){
+    const role=String(user.role||"").toLowerCase();
+    const level=["admin","administrator"].includes(role)?"admin":role==="member"?"member":"user";
+    $("wsAvatar").textContent=(user.name||user.email||"S").trim().charAt(0).toUpperCase();
+    $("wsEmail").textContent=user.email||"";
+    $("wsSerial").textContent="SSS-"+String(user.id||"").replace(/[^a-z0-9]/gi,"").slice(-6).toUpperCase();
+    $("wsJoined").textContent=user.createdAt?tr2("가입 ","Joined ")+fmtDate(user.createdAt).replace(/\s*(오전|오후|AM|PM).*$/,"").replace(/,\s*\d+:\d+.*$/,""):"";
+    const order=["user","member","admin"],idx=order.indexOf(level);
+    $("wsLevel").querySelectorAll("li").forEach((li,i)=>{li.classList.toggle("is-done",i<idx);li.classList.toggle("is-current",i===idx);if(i===idx)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");});
+    $("wsLevel").setAttribute("aria-label",tr2("회원 등급","Membership level"));
+    $("wsLevel").classList.toggle("is-admin",level==="admin");
+    document.querySelector(".ws-idcard").dataset.level=level;
+    const community=$("wsCommunityLink");if(community)community.href=isEnglish?"/community/?lang=en":"/community/";
+  }
   function routeWorkspace(){
     if(!currentUser)return;
     const key=location.hash.slice(1);
@@ -647,6 +732,7 @@
     $("workspaceEdit").setAttribute("aria-label",isEnglish?"Edit profile":"프로필 수정");
     $("memberRole").textContent=known?label:"";
     renderMemberStatus(user);
+    renderIdCard(user);
     routeWorkspace();
     $("memberName").textContent = user.name || t.welcome;
     $("memberEmail").textContent = user.email || "";

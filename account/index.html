@@ -9,8 +9,9 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
   <link rel="stylesheet" href="/account/account.css?v=20261209-members-v1">
+  <link rel="stylesheet" href="/account/workspace.css?v=20261209-ws-v1">
   <script src="/account/account.js?v=20261209-members-v15" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261207-divider-v8" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261209-led-fix-v11" defer></script>
 <style>
 .account-bottom-actions{display:none!important;align-items:center;justify-content:space-between;gap:12px;text-align:left}
 .workspace-signed-in .account-main:has(.workspace-overview:not([hidden])) > .account-bottom-actions{display:flex!important}
@@ -104,7 +105,45 @@
         <p hidden class="account-legal" id="legalText">계정을 만들면 SSS ROBOTICS의 서비스 이용 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.</p>
       </div>
 
-      <section id="memberPanel" class="member-panel" hidden><div class="workspace-overview"><p class="workspace-kicker">MEMBER WORKSPACE</p><div class="workspace-identity"><span class="workspace-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg></span><div><div class="workspace-name"><h2 id="workspaceName">내 계정</h2><span id="workspaceRole" class="workspace-role" hidden></span></div><p data-wko="나의 연구와 기술 활동" data-wen="My research and technical activity">나의 연구와 기술 활동</p></div><a id="workspaceEdit" href="#profileForm" aria-label="프로필 수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg></a></div><div class="workspace-stats"><a href="#memberPosts"><strong id="count-posts">—</strong><span data-wko="내 게시글" data-wen="My posts">내 게시글</span></a><a href="#memberComments"><strong id="count-comments">—</strong><span data-wko="내 댓글" data-wen="My comments">내 댓글</span></a><a href="#memberBookmarks"><strong id="count-bookmarks">—</strong><span data-wko="북마크" data-wen="Bookmarks">북마크</span></a></div><nav class="workspace-links" aria-label="Workspace"><a id="adminEntry" href="#adminOverview" hidden><span><strong data-wko="관리자 센터" data-wen="Admin console">관리자 센터</strong></span><b>›</b></a><a href="#memberDashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span><strong data-wko="활동 대시보드" data-wen="Activity dashboard">활동 대시보드</strong><small data-wko="나의 커뮤니티 활동 현황" data-wen="Your community activity">나의 커뮤니티 활동 현황</small></span><b aria-hidden="true">›</b></a><a href="#memberPosts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8"/></svg><span><strong data-wko="내 게시글" data-wen="My posts">내 게시글</strong><small data-wko="작성한 기술 문서 및 질문" data-wen="Your technical posts">작성한 기술 문서 및 질문</small></span><b aria-hidden="true">›</b></a><a href="#memberComments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h14v11H8l-5 4zM19 9h2v12l-4-3h-5"/></svg><span><strong data-wko="내 댓글" data-wen="My comments">내 댓글</strong><small data-wko="참여한 기술 토론" data-wen="Your discussions">참여한 기술 토론</small></span><b aria-hidden="true">›</b></a><a href="#memberBookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span><strong data-wko="북마크" data-wen="Bookmarks">북마크</strong><small data-wko="저장한 기술 콘텐츠" data-wen="Saved technical content">저장한 기술 콘텐츠</small></span><b aria-hidden="true">›</b></a><a href="#memberNotifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4"/></svg><span><strong data-wko="알림" data-wen="Notifications">알림</strong><small data-wko="내 게시글의 댓글" data-wen="Replies to your posts">내 게시글의 댓글</small></span><b aria-hidden="true">›</b></a><a href="#profileForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><span><strong data-wko="프로필" data-wen="Profile">프로필</strong><small data-wko="공개 프로필 및 관심 기술 분야" data-wen="Public profile and interests">공개 프로필 및 관심 기술 분야</small></span><b aria-hidden="true">›</b></a><a href="#signoutButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg><span><strong data-wko="계정 설정" data-wen="Settings">계정 설정</strong><small data-wko="회원 정보 및 인증 관리" data-wen="Account and authentication">회원 정보 및 인증 관리</small></span><b aria-hidden="true">›</b></a></nav></div>
+      <section id="memberPanel" class="member-panel" hidden><div class="workspace-overview ws">
+  <section class="workspace-identity ws-idcard" aria-labelledby="workspaceName">
+    <div class="ws-idcard-top">
+      <span class="ws-avatar" id="wsAvatar" aria-hidden="true">S</span>
+      <div class="ws-idcard-who">
+        <div class="workspace-name"><h2 id="workspaceName">내 계정</h2><span id="workspaceRole" class="workspace-role" hidden></span></div>
+        <p id="wsEmail" class="ws-email"></p>
+      </div>
+      <a id="workspaceEdit" class="ws-edit" href="#profileForm" aria-label="프로필 수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg><span data-wko="프로필 수정" data-wen="Edit profile">프로필 수정</span></a>
+    </div>
+    <ol class="ws-level" id="wsLevel" aria-label="회원 등급">
+      <li data-level="user"><span data-wko="연구원" data-wen="Researcher">연구원</span></li>
+      <li data-level="member"><span data-wko="멤버" data-wen="Member">멤버</span></li>
+      <li data-level="admin"><span data-wko="관리자" data-wen="Admin">관리자</span></li>
+    </ol>
+    <div class="ws-idcard-foot"><span id="wsSerial" class="ws-serial">SSS-······</span><span id="wsJoined" class="ws-joined"></span></div>
+  </section>
+  <div class="workspace-stats ws-stats">
+    <a href="#memberPosts"><strong id="count-posts">—</strong><span data-wko="내 게시글" data-wen="Posts">내 게시글</span></a>
+    <a href="#memberComments"><strong id="count-comments">—</strong><span data-wko="내 댓글" data-wen="Comments">내 댓글</span></a>
+    <a href="#memberBookmarks"><strong id="count-bookmarks">—</strong><span data-wko="북마크" data-wen="Bookmarks">북마크</span></a>
+  </div>
+  <a id="adminEntry" class="ws-admin" href="#adminOverview" hidden><span class="ws-admin-text"><strong data-wko="관리자 센터" data-wen="Admin console">관리자 센터</strong><small id="wsAdminHint" data-wko="회원, 신고, 문의, 방문 통계를 관리합니다" data-wen="Members, reports, inquiries and traffic">회원, 신고, 문의, 방문 통계를 관리합니다</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+  <div class="ws-grid">
+    <section class="ws-panel ws-recent" aria-labelledby="wsRecentTitle">
+      <div class="ws-panel-head"><h3 id="wsRecentTitle" data-wko="최근 활동" data-wen="Recent activity">최근 활동</h3><a href="/community/" id="wsCommunityLink" data-wko="커뮤니티 가기" data-wen="Open community">커뮤니티 가기</a></div>
+      <div id="wsRecent" class="ws-feed"><p class="ws-empty" data-wko="불러오는 중…" data-wen="Loading…">불러오는 중…</p></div>
+    </section>
+    <nav class="workspace-links ws-panel ws-links" aria-labelledby="wsLinksTitle">
+      <h3 id="wsLinksTitle" data-wko="바로가기" data-wen="Shortcuts">바로가기</h3>
+      <a href="#memberPosts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8"/></svg><span><strong data-wko="내 게시글" data-wen="My posts">내 게시글</strong><small data-wko="작성한 질문과 기술 문서" data-wen="Questions and write-ups">작성한 질문과 기술 문서</small></span></a>
+      <a href="#memberComments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h14v11H8l-5 4zM19 9h2v12l-4-3h-5"/></svg><span><strong data-wko="내 댓글" data-wen="My comments">내 댓글</strong><small data-wko="참여한 토론" data-wen="Discussions you joined">참여한 토론</small></span></a>
+      <a href="#memberNotifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 17h14l-2-4V8a5 5 0 0 0-10 0v5zM10 21h4"/></svg><span><strong data-wko="알림" data-wen="Notifications">알림</strong><small data-wko="내 글에 달린 댓글" data-wen="Replies to your posts">내 글에 달린 댓글</small></span></a>
+      <a href="#memberBookmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span><strong data-wko="북마크" data-wen="Bookmarks">북마크</strong><small data-wko="저장한 글과 자료" data-wen="Saved posts and resources">저장한 글과 자료</small></span></a>
+      <a href="#profileForm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></svg><span><strong data-wko="프로필" data-wen="Profile">프로필</strong><small data-wko="이름, 소개, 관심 분야" data-wen="Name, bio and interests">이름, 소개, 관심 분야</small></span></a>
+      <a href="#signoutButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span><strong data-wko="계정 설정" data-wen="Account settings">계정 설정</strong><small data-wko="로그인된 기기, 로그아웃, 탈퇴" data-wen="Devices, sign out, delete account">로그인된 기기, 로그아웃, 탈퇴</small></span></a>
+    </nav>
+  </div>
+</div>
         <div id="workspaceDetail" hidden><a class="workspace-back" href="#memberDashboard" data-wko="← 내 계정" data-wen="← My account">← 내 계정</a><h2 id="workspaceDetailTitle"></h2><section id="adminOverview" hidden></section><section id="memberDashboard" class="member-workspace"><h2 id="workspaceTitle">활동 대시보드</h2><p id="workspaceDescription">나의 기술 활동을 관리합니다.</p><a id="workspaceCommunity" href="/community/">커뮤니티 →</a><section id="memberPosts"><h3 id="myPostsTitle">내 게시글</h3><div id="myPostsList"></div></section><section id="memberComments"><h3 id="myCommentsTitle">내 댓글</h3><div id="myCommentsList"></div></section><section id="memberNotifications"><h3 id="notificationsTitle">내 게시글의 새 댓글</h3><div id="notificationsList"></div></section><section id="memberBookmarks"><h3 id="bookmarksTitle">북마크</h3><p id="bookmarksStatus" role="status"></p><div id="bookmarkList"></div></section></section>
         <div class="member-welcome">
           <span class="member-avatar" id="memberAvatar">S</span>

@@ -868,6 +868,7 @@
     await loadBookmarks();
     const postId = params.get("post");
     if (postId) await openPost(postId, false);
+    else if (params.get("view") === "moderation" && isAdmin()) await openModeration();
     else await showList();
   }
   const sessionReady = initialize();

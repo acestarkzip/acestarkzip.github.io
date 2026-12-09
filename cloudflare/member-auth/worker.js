@@ -71,7 +71,8 @@ function createAuth(env) {
     emailAndPassword: {
       // Do not expose password registration until transactional email is configured.
       // This guarantees every password account can verify its email and reset its password.
-      enabled: mailEnabled,
+      // Password sign-in is retired: members use one-click methods (Google, email link).
+      enabled: false,
       requireEmailVerification: true,
       minPasswordLength: 10,
       maxPasswordLength: 128,
@@ -426,13 +427,14 @@ async function adminOverview(request,env,auth){
     "WHERE (instr(lower(u.name),lower(?))>0 OR instr(lower(u.email),lower(?))>0) AND "+filters[filter]+" ORDER BY u.createdAt DESC,u.id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
   const pending=await env.DB.prepare("SELECT COUNT(*) n FROM member_upgrade_requests WHERE status='pending'").first();
   const suspendedCount=await env.DB.prepare("SELECT COUNT(*) n FROM member_sanctions WHERE until IS NULL OR until>datetime('now')").first();
+  const openReports=await env.DB.prepare("SELECT COUNT(*) n FROM (SELECT 1 FROM community_reports WHERE status='open' GROUP BY target_type,target_id)").first();
   let analytics=null;
   if(env.ANALYTICS_DB)try{
     const days=[7,30,90].includes(Number(url.searchParams.get("days")))?Number(url.searchParams.get("days")):30;
     const detail=await getStats(env.ANALYTICS_DB,days);
     analytics={...detail,total:detail.summary.totalVisitors,today:detail.summary.todayVisitors,trend:detail.daily.map(x=>({day:x.date,n:x.visitors}))};
   }catch(e){console.error("Admin analytics unavailable");}
-  return json({total:counts.total,admins:Number(counts.admins||0),memberCount:Number(counts.member_count||0),userCount:counts.total-Number(counts.admins||0)-Number(counts.member_count||0),members:members.results.slice(0,50).map(m=>Object.assign(m,{suspended:Boolean(m.suspended)})),hasMore:members.results.length>50,pendingRequests:Number(pending?.n||0),suspendedCount:Number(suspendedCount?.n||0),analytics});
+  return json({total:counts.total,admins:Number(counts.admins||0),memberCount:Number(counts.member_count||0),userCount:counts.total-Number(counts.admins||0)-Number(counts.member_count||0),members:members.results.slice(0,50).map(m=>Object.assign(m,{suspended:Boolean(m.suspended)})),hasMore:members.results.length>50,pendingRequests:Number(pending?.n||0),suspendedCount:Number(suspendedCount?.n||0),openReports:Number(openReports?.n||0),analytics});
 }
 async function memberMe(request, auth, env) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
@@ -458,6 +460,7 @@ async function memberMe(request, auth, env) {
       suspension: sanction ? { until: sanction.until, reason: sanction.reason } : null,
       upgrade_request: upgrade || null,
       id: data.user.id,
+      createdAt: data.user.createdAt || null,
       name: data.user.name,
       email: data.user.email,
       emailVerified: Boolean(data.user.emailVerified),
@@ -1213,7 +1216,7 @@ export default {
     if (url.pathname === "/api/members/config" && request.method === "GET") {
       return json({
         magicLinkEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
-        emailPasswordEnabled: Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL),
+        emailPasswordEnabled: false,
         googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
       });
     }

@@ -945,10 +945,10 @@
   const style=document.createElement("style");
   style.textContent=`
  html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){position:relative!important;color:#96e400!important;background:#26341c!important;box-shadow:inset 0 0 0 1px #607e34!important;border-radius:8px!important}
- html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{display:block!important;position:absolute!important;left:13px!important;top:50%!important;width:6px!important;height:6px!important;border-radius:50%!important;background:#96e400!important;box-shadow:0 0 9px #96e400!important;transform:translateY(-50%)!important;pointer-events:none}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{display:block!important;position:static!important;order:-1!important;flex:0 0 6px!important;width:6px!important;height:6px!important;margin:0 7px 0 0!important;border-radius:50%!important;background:#96e400!important;box-shadow:0 0 9px #96e400!important;transform:none!important;pointer-events:none}
  html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) .nav-dot{display:none!important}
  html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::before{content:none!important}
- @media(min-width:681px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){padding-left:24px!important}html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
+ @media(min-width:681px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
  @media(max-width:680px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){padding-inline:42px!important}}
  `;
   document.head.append(style);
