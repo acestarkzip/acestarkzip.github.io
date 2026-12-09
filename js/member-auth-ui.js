@@ -758,7 +758,7 @@
  decorateCard(c);
  const cover=archive?c.querySelector(".sss-design-document .sss-report-cover"):null;
  if(cover){
- const src="/images/optimized/archive-covers/"+archiveCoverNames[i]+".webp";
+ const src="/images/optimized/archive-covers/"+archiveCoverNames[i]+".webp?v=20261209-archive-covers-v2";
  if(cover.getAttribute("src")!==src)cover.src=src;
  }
  c.dataset.loopIndex=i;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>select(i);dots.append(b);});
