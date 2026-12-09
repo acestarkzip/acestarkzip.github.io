@@ -35,7 +35,8 @@
     noResults: "No posts match your search.",
     posted: "Your post has been published.", updated: "Your post has been updated.", postFailed: "Could not save this post.",
     comments: "Comments", bookmark: "Save", saved: "Saved", like: "Like",
-    signInToWrite: "Sign in to write or comment.", memberOnly: "Writing is available after your membership is approved.",
+    signInToWrite: "Sign in to write or comment.", memberOnly: "Posting is for members. You can request membership from My account.",
+    suspended: "Your account is suspended, so posting, commenting and liking are unavailable.", adminBadge: "ADMIN",
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
     member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "← Back to list",
@@ -64,7 +65,8 @@
     noResults: "검색 결과가 없습니다.",
     posted: "게시글이 등록되었습니다.", updated: "게시글이 수정되었습니다.", postFailed: "게시글을 저장하지 못했습니다.",
     comments: "댓글", bookmark: "북마크", saved: "저장됨", like: "좋아요",
-    signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.", memberOnly: "정회원 승인 후 글쓰기와 댓글 작성이 가능합니다.",
+    signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.", memberOnly: "글쓰기와 댓글은 멤버부터 가능합니다. 내 계정에서 멤버 승급을 신청할 수 있습니다.",
+    suspended: "활동이 정지된 계정이라 글쓰기, 댓글, 좋아요를 할 수 없습니다.", adminBadge: "관리자",
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
     member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "← 목록으로",
@@ -83,7 +85,7 @@
   };
 
   const errorMessages = isEnglish ? {
-    authentication_required: t.signInToWrite, membership_required: t.memberOnly,
+    authentication_required: t.signInToWrite, membership_required: t.memberOnly, account_suspended: t.suspended,
     admin_required: "Administrator permission is required.", forbidden: "You do not have permission for this action.",
     posting_rate_limited: "You can publish up to 5 posts per hour. Please try again later.",
     comment_rate_limited: "You can add up to 20 comments per hour. Please try again later.",
@@ -92,7 +94,7 @@
     invalid_post: "Please enter a title, content and category.", request_too_large: "The content is too long.",
     origin_not_allowed: "Please use the official site address."
   } : {
-    authentication_required: t.signInToWrite, membership_required: t.memberOnly,
+    authentication_required: t.signInToWrite, membership_required: t.memberOnly, account_suspended: t.suspended,
     admin_required: "관리자 권한이 필요합니다.", forbidden: "이 작업을 할 권한이 없습니다.",
     posting_rate_limited: "게시글은 1시간에 5개까지 작성할 수 있습니다. 잠시 후 다시 시도해 주세요.",
     comment_rate_limited: "댓글은 1시간에 20개까지 작성할 수 있습니다. 잠시 후 다시 시도해 주세요.",
@@ -239,8 +241,18 @@
   // Returns true when the caller may write; otherwise guides the user.
   function ensureWriter() {
     if (!state.user) { requireSignIn(); return false; }
-    if (!canWrite()) { showStatus(t.memberOnly, true); return false; }
+    if (state.user.suspension && !isAdmin()) { showStatus(t.suspended, true); return false; }
+    if (!canWrite()) { showMemberOnly(); return false; }
     return true;
+  }
+
+  // Status line with a link to the account page where researchers can request membership.
+  function showMemberOnly() {
+    showStatus("");
+    const link = node("a", "", t.memberOnly);
+    link.href = $("accountLink").href;
+    $("feedStatus").append(link);
+    $("feedStatus").classList.add("is-error");
   }
 
   // ---------- views ----------
@@ -305,8 +317,9 @@
     if (post.pinned) meta.append(badge(t.pinned, "is-pin"));
     if (post.status === "hidden") meta.append(badge(t.hiddenBadge, "is-hidden"));
     meta.append(node("span", "community-post-topic", categoryLabel(post.topic)));
-    const byline = (post.author_name || "Member") + " · " + formatDate(post.created_at);
-    meta.append(node("span", "", byline));
+    const author = node("span", "community-author", post.author_name || "Member");
+    if (post.author_admin) author.append(badge(t.adminBadge, "is-admin"));
+    meta.append(author, node("span", "", "· " + formatDate(post.created_at)));
     if (post.updated_at && post.created_at && post.updated_at !== post.created_at) meta.append(node("span", "community-edited", "(" + t.edited + ")"));
     card.append(meta);
 
@@ -360,7 +373,9 @@
   function renderComment(post, comment, refresh) {
     const item = node("div", "community-comment");
     const meta = node("div", "community-comment-meta");
-    meta.append(node("span", "community-comment-name", comment.author_name || "Member"), node("span", "community-comment-date", formatDate(comment.created_at)));
+    const name = node("span", "community-comment-name", comment.author_name || "Member");
+    if (comment.author_admin) name.append(badge(t.adminBadge, "is-admin"));
+    meta.append(name, node("span", "community-comment-date", formatDate(comment.created_at)));
     const tools = node("span", "community-comment-tools");
     if (comment.mine || isAdmin()) {
       tools.append(button(t.deleteAction, "is-danger", async () => {
@@ -400,7 +415,7 @@
       else comments.forEach((comment) => list.append(renderComment(post, comment, refresh)));
       panel.append(list);
 
-      if (canWrite()) {
+      if (canWrite() && !(state.user && state.user.suspension && !isAdmin())) {
         const form = node("form", "community-comment-form");
         const textarea = node("textarea");
         textarea.required = true;
@@ -425,7 +440,7 @@
         });
         panel.append(form);
       } else {
-        const notice = node("a", "community-new-link", state.user ? t.memberOnly : t.signInToWrite);
+        const notice = node("a", "community-new-link", !state.user ? t.signInToWrite : state.user.suspension ? t.suspended : t.memberOnly);
         notice.href = $("accountLink").href;
         if (!state.user) notice.addEventListener("click", (event) => { event.preventDefault(); requireSignIn(); });
         panel.append(notice);

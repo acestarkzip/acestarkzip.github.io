@@ -136,3 +136,14 @@ Deploy after merging:
 
     cd cloudflare/member-auth
     npx wrangler deploy --config wrangler.toml
+
+## Member management (2026-12-09)
+
+- **Membership requests:** new accounts start as researchers (`user`). They can request membership from My account (`/api/members/upgrade-request`); administrators approve or reject in Admin console → Members (`/api/members/admin-upgrade-requests`). Rejected users can re-apply after 3 days.
+- **Multiple devices:** each account keeps its newest 5 sessions (previously 1). Members can list and sign out devices in Account settings (`/api/members/sessions`); session tokens are never returned.
+- **Reserved display names:** names that impersonate the site or operators (관리자, 운영자, admin, S급로봇연구소, SSS ROBOTICS…) are rejected for non-admins, including direct `/api/auth/update-user` calls; Google sign-ups with such names get `Member-xxxx`. Admin posts and comments show an admin badge.
+- **Sanctions:** administrators can suspend accounts for 1/7/30 days or permanently (`/api/members/admin-sanction`); suspended accounts can read but cannot post, comment or like. Admin accounts cannot be suspended.
+- **Remove account:** administrators can remove an account and all its content after typing its email (`/api/members/admin-remove`).
+- **Admin log:** role changes, approvals, suspensions and removals are recorded in `admin_audit` (`/api/members/admin-audit`).
+
+New tables (`member_upgrade_requests`, `member_sanctions`, `admin_audit`) are created automatically on the first API request. Deploy the Worker before publishing the matching site files.

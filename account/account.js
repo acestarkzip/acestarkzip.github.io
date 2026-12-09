@@ -165,6 +165,8 @@
         throw new Error(isEnglish ? "The email or password is incorrect." : "이메일 또는 비밀번호가 올바르지 않습니다.");
       }
       if (response.status === 404 || response.status === 503) throw new Error(t.authNotReady);
+      const codes={reserved_name:["이 표시 이름은 사용할 수 없습니다. (관리자·운영자·사이트 이름 등)","This display name is reserved."],request_pending:["이미 승급 신청이 접수되어 있습니다.","A request is already pending."],request_cooldown:["반려 후 3일이 지나야 다시 신청할 수 있습니다.","You can apply again 3 days after a decision."],already_member:["이미 멤버입니다.","You are already a member."],email_not_verified:["이메일 인증 후 신청할 수 있습니다.","Verify your email first."],account_suspended:["활동이 정지된 계정입니다.","Your account is suspended."],protected_account:["관리자 계정이나 본인 계정은 변경할 수 없습니다.","Admin or own accounts are protected."],confirmation_mismatch:["입력한 이메일이 일치하지 않습니다.","The email does not match."],forbidden:["권한이 없습니다.","Permission denied."],use_sign_out:["현재 기기는 로그아웃 버튼을 사용하세요.","Use Sign out for this device."]};
+      if (data && codes[data.error]) throw new Error(codes[data.error][isEnglish?1:0]);
       if (data && data.message) throw new Error(data.message);
       throw new Error(t.genericError);
     }
@@ -362,7 +364,7 @@
     const token=++adminLoad;
     const root=$("adminOverview");root.textContent=isEnglish?"Loading…":"불러오는 중…";
     try{
-      const d=await request("/api/members/admin-overview?q="+encodeURIComponent(q)+"&page="+page+"&days="+adminDays,{method:"GET"});
+      const d=await request("/api/members/admin-overview?q="+encodeURIComponent(q)+"&page="+page+"&days="+adminDays+"&role="+adminRoleFilter,{method:"GET"});
       if(token!==adminLoad||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
       root.replaceChildren();
       const nav=document.createElement("nav");nav.className="admin-tabs";nav.setAttribute("aria-label",isEnglish?"Admin sections":"관리자 메뉴");
@@ -390,24 +392,7 @@
           const a=document.createElement("a"),n=document.createElement("strong"),l=document.createElement("span");n.textContent=typeof v==="number"?v.toLocaleString():v;l.textContent=isEnglish?en:ko;a.append(n,l);stats.append(a);
         }
       }root.append(stats);
-      if(adminTab==="members"){
-      const title=document.createElement("h3");title.textContent=isEnglish?"Member management":"회원 관리";root.append(title);
-      const form=document.createElement("form"),input=document.createElement("input"),search=document.createElement("button");
-      input.value=q;input.placeholder=isEnglish?"Name or email":"이름 또는 이메일";search.textContent=isEnglish?"Search":"검색";form.className="admin-role-controls";form.append(input,search);form.addEventListener("submit",e=>{e.preventDefault();loadAdmin(input.value,0);});root.append(form);
-      for(const u of d.members||[]){
-        const p=document.createElement("div");p.className="admin-member-row";
-        const displayRole=({user:isEnglish?"RESEARCHER":"연구원",member:isEnglish?"MEMBER":"멤버",admin:isEnglish?"ADMIN":"관리자",administrator:isEnglish?"ADMIN":"관리자"})[String(u.role||"").toLowerCase()]||u.role;
-        const info=document.createElement("p");info.textContent=[u.name,u.email,displayRole,u.emailVerified?(isEnglish?"Verified":"인증 완료"):(isEnglish?"Unverified":"미인증"),new Date(u.createdAt).toLocaleString(isEnglish?"en":"ko")].join(" · ");p.append(info);
-        const role=String(u.role||"").toLowerCase();
-        if(["user","member"].includes(role)){
-          const b=document.createElement("button");b.type="button";b.textContent=role==="user"?(isEnglish?"Promote to member":"멤버로 승급"):(isEnglish?"Change to researcher":"연구원으로 변경");
-          b.addEventListener("click",async()=>{if(!confirm(u.name+" — "+b.textContent+"?"))return;b.disabled=true;try{await request("/api/members/admin-role",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:u.id,previous:role,role:role==="user"?"member":"user"})});await loadAdmin(q,page);}catch(e){alert(isEnglish?"Change failed. Refresh and retry.":"변경 실패. 새로고침 후 다시 시도하세요.");b.disabled=false;}});p.append(b);
-        }root.append(p);
-      }
-      const pager=document.createElement("div");pager.className="admin-role-controls";
-      for(const [label,enabled,next] of [[isEnglish?"Previous":"이전",page>0,page-1],[isEnglish?"Next":"다음",d.hasMore,page+1]]){const b=document.createElement("button");b.textContent=label;b.disabled=!enabled;b.onclick=()=>loadAdmin(q,next);pager.append(b);}root.append(pager);
-      await refreshRegistrationAlerts((d.members||[]).map(u=>u.id));
-      }
+      if(adminTab==="members"){await renderMembersTab(root,token,d,q,page);}
       if(adminTab!=="members"){
       const trend=document.createElement("h3");trend.textContent=isEnglish?"Daily visitors ("+adminDays+" days)":"일별 방문자 ("+adminDays+"일)";root.append(trend);
       if(!d.analytics){const p=document.createElement("p");p.textContent=isEnglish?"Analytics unavailable":"통계 데이터를 불러올 수 없습니다.";root.append(p);}
@@ -456,6 +441,172 @@
 
     }catch(e){if(token===adminLoad)root.textContent=isEnglish?"Admin data unavailable.":"관리자 데이터를 조회할 수 없습니다.";}
   }
+  // ---------- Member management (admin) ----------
+  let adminRoleFilter="all";
+  const tr2=(ko,en)=>isEnglish?en:ko;
+  function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  function btn(label,cls,fn){const b=el("button",cls||"",label);b.type="button";if(fn)b.addEventListener("click",fn);return b;}
+  // D1 CURRENT_TIMESTAMP is UTC without a zone; Better Auth dates are ISO strings.
+  function fmtDate(v){if(!v)return "—";let s=String(v);if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s))s=s.replace(" ","T")+"Z";const d=new Date(/^\d+$/.test(s)?Number(s)*(s.length<=10?1000:1):s);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(isEnglish?"en-US":"ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"}).format(d):"—";}
+  function roleLabel(role){return ({user:tr2("연구원","RESEARCHER"),member:tr2("멤버","MEMBER"),admin:tr2("관리자","ADMIN"),administrator:tr2("관리자","ADMIN")})[String(role||"").toLowerCase()]||role;}
+  async function adminPost(path,body,method){return request(path,{method:method||"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});}
+
+  async function renderMembersTab(root,token,d,q,page){
+    const title=el("h3","",tr2("회원 관리","Member management"));root.append(title);
+
+    // Pending upgrade requests
+    if(d.pendingRequests){
+      const box=el("section","admin-request-box");
+      box.append(el("h4","",tr2("멤버 승급 신청 ","Membership requests ")+"("+d.pendingRequests+")"));
+      try{
+        const r=await request("/api/members/admin-upgrade-requests",{method:"GET"});
+        if(token!==adminLoad)return;
+        for(const item of r.requests||[]){
+          const row=el("div","admin-request-row");
+          const info=el("div","admin-request-info");
+          info.append(el("strong","",item.name||"—"),el("span","",item.email+" · "+tr2("가입 ","Joined ")+fmtDate(item.joined_at)+" · "+tr2("신청 ","Requested ")+fmtDate(item.created_at)));
+          if(item.message)info.append(el("p","admin-request-message",item.message));
+          const tools=el("div","admin-request-tools");
+          tools.append(btn(tr2("승인","Approve"),"is-primary",async e=>{e.target.disabled=true;try{await adminPost("/api/members/admin-upgrade-requests",{user_id:item.user_id,decision:"approve"});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}}));
+          tools.append(btn(tr2("반려","Reject"),"is-danger",async e=>{const note=prompt(tr2("반려 사유 (회원에게 보입니다, 선택)","Reason shown to the member (optional)"),"");if(note===null)return;e.target.disabled=true;try{await adminPost("/api/members/admin-upgrade-requests",{user_id:item.user_id,decision:"reject",note});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}}));
+          row.append(info,tools);box.append(row);
+        }
+      }catch(err){box.append(el("p","",err.message));}
+      root.append(box);
+    }
+
+    // Filters + search
+    const filters=el("div","admin-filter-row");
+    for(const [id,ko,en] of [["all","전체","All"],["pending","승급 신청","Requests"],["user","연구원","Researchers"],["member","멤버","Members"],["admin","관리자","Admins"],["suspended","정지","Suspended"]]){
+      const b=btn(tr2(ko,en)+(id==="pending"&&d.pendingRequests?" "+d.pendingRequests:"")+(id==="suspended"&&d.suspendedCount?" "+d.suspendedCount:""),"",()=>{adminRoleFilter=id;loadAdmin(q,0);});
+      b.setAttribute("aria-pressed",String(adminRoleFilter===id));filters.append(b);
+    }
+    root.append(filters);
+    const form=el("form","admin-role-controls"),input=el("input"),search=el("button","",tr2("검색","Search"));
+    input.value=q;input.placeholder=tr2("이름 또는 이메일","Name or email");form.append(input,search);
+    form.addEventListener("submit",e=>{e.preventDefault();loadAdmin(input.value,0);});root.append(form);
+
+    if(!(d.members||[]).length)root.append(el("p","admin-empty",tr2("해당하는 회원이 없습니다.","No members found.")));
+    for(const u of d.members||[]){
+      const role=String(u.role||"").toLowerCase();
+      const isAdminRow=["admin","administrator"].includes(role);
+      const row=el("div","admin-member-row"+(u.suspended?" is-suspended":""));
+      const head=el("div","admin-member-head");
+      head.append(el("strong","",u.name||"—"),el("span","admin-chip"+(isAdminRow?" is-admin":""),roleLabel(role)));
+      if(u.suspended)head.append(el("span","admin-chip is-suspended",tr2("정지","SUSPENDED")+" · "+(u.suspendedUntil?fmtDate(u.suspendedUntil)+tr2("까지"," until"):tr2("영구","permanent"))));
+      if(u.requestStatus==="pending")head.append(el("span","admin-chip is-request",tr2("승급 신청","Requested")));
+      if(Number(u.reportCount)>0)head.append(el("span","admin-chip is-report",tr2("신고 ","Reports ")+u.reportCount));
+      row.append(head);
+      const providers=String(u.providers||"").split(",").filter(Boolean).map(p=>p==="google"?"Google":p==="credential"?tr2("비밀번호","Password"):p);
+      row.append(el("p","admin-member-meta",[u.email,u.emailVerified?tr2("인증 완료","Verified"):tr2("미인증","Unverified"),providers.length?providers.join("+"):tr2("이메일 링크","Email link")].join(" · ")));
+      row.append(el("p","admin-member-meta",[tr2("가입 ","Joined ")+fmtDate(u.createdAt),tr2("최근 접속 ","Last active ")+fmtDate(u.lastActiveAt),tr2("글 ","Posts ")+Number(u.postCount||0),tr2("댓글 ","Comments ")+Number(u.commentCount||0)].join(" · ")));
+      if(u.suspended&&u.suspendReason)row.append(el("p","admin-member-meta is-reason",tr2("정지 사유: ","Reason: ")+u.suspendReason));
+      if(!isAdminRow){
+        const tools=el("div","admin-member-tools");
+        if(["user","member"].includes(role)){
+          const label=role==="user"?tr2("멤버로 승급","Promote to member"):tr2("연구원으로 변경","Change to researcher");
+          tools.append(btn(label,"",async e=>{if(!confirm(u.name+" — "+label+"?"))return;e.target.disabled=true;try{await adminPost("/api/members/admin-role",{id:u.id,previous:role,role:role==="user"?"member":"user"},"PATCH");await loadAdmin(q,page);}catch(err){alert(tr2("변경 실패. 새로고침 후 다시 시도하세요.","Change failed. Refresh and retry."));e.target.disabled=false;}}));
+        }
+        if(u.suspended)tools.append(btn(tr2("정지 해제","Lift suspension"),"",async e=>{if(!confirm(u.name+" — "+tr2("정지를 해제할까요?","lift suspension?")))return;e.target.disabled=true;try{await adminPost("/api/members/admin-sanction",{id:u.id,action:"unsuspend"});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}}));
+        else{
+          const sel=el("select","admin-suspend-select");sel.setAttribute("aria-label",tr2("정지 기간","Suspension length"));
+          for(const [v,ko,en] of [["","활동 정지…","Suspend…"],["1","1일","1 day"],["7","7일","7 days"],["30","30일","30 days"],["0","영구","Permanent"]]){const o=el("option","",tr2(ko,en));o.value=v;sel.append(o);}
+          sel.addEventListener("change",async()=>{if(sel.value==="")return;const days=Number(sel.value);const reason=prompt(u.name+" — "+tr2("정지 사유 (회원에게 보입니다)","Reason (shown to the member)"),"");if(reason===null){sel.value="";return;}sel.disabled=true;try{await adminPost("/api/members/admin-sanction",{id:u.id,action:"suspend",days,reason});await loadAdmin(q,page);}catch(err){alert(err.message);sel.disabled=false;sel.value="";}});
+          tools.append(sel);
+        }
+        tools.append(btn(tr2("강제 탈퇴","Remove account"),"is-danger",async e=>{
+          const typed=prompt(tr2("이 회원의 계정과 작성한 글, 댓글이 모두 삭제되며 복구할 수 없습니다.\n확인을 위해 회원 이메일을 입력하세요: ","The account and all its posts and comments will be deleted permanently.\nType the member's email to confirm: ")+u.email,"");
+          if(typed===null)return;
+          const reason=prompt(tr2("탈퇴 사유 (관리 기록용, 선택)","Reason for the audit log (optional)"),"")||"";
+          e.target.disabled=true;
+          try{await adminPost("/api/members/admin-remove",{id:u.id,confirm_email:typed,reason});await loadAdmin(q,page);}catch(err){alert(err.message);e.target.disabled=false;}
+        }));
+        row.append(tools);
+      }
+      root.append(row);
+    }
+    const pager=el("div","admin-role-controls");
+    for(const [label,enabled,next] of [[tr2("이전","Previous"),page>0,page-1],[tr2("다음","Next"),d.hasMore,page+1]]){const b=btn(label,"",()=>loadAdmin(q,next));b.disabled=!enabled;pager.append(b);}
+    root.append(pager);
+
+    // Audit log
+    const auditBox=el("details","admin-audit");
+    auditBox.append(el("summary","",tr2("관리 기록 (최근 100건)","Admin log (latest 100)")));
+    auditBox.addEventListener("toggle",async()=>{
+      if(!auditBox.open||auditBox.dataset.loaded)return;auditBox.dataset.loaded="1";
+      try{
+        const r=await request("/api/members/admin-audit",{method:"GET"});
+        const names={role_change:["등급 변경","Role change"],upgrade_approved:["승급 승인","Request approved"],upgrade_rejected:["승급 반려","Request rejected"],suspend:["활동 정지","Suspended"],unsuspend:["정지 해제","Suspension lifted"],remove:["강제 탈퇴","Account removed"]};
+        if(!(r.entries||[]).length)auditBox.append(el("p","",tr2("기록이 없습니다.","No entries.")));
+        for(const e of r.entries||[]){const p=el("p","admin-audit-row");p.textContent=[fmtDate(e.created_at),(names[e.action]||[e.action,e.action])[isEnglish?1:0],e.target_current||e.target_name||"—",e.detail,tr2("처리: ","by ")+(e.actor_name||"—")].filter(Boolean).join(" · ");auditBox.append(p);}
+      }catch(err){auditBox.append(el("p","",err.message));}
+    });
+    root.append(auditBox);
+    await refreshRegistrationAlerts((d.members||[]).map(u=>u.id));
+  }
+
+  // ---------- Member status card: suspension notice / membership request ----------
+  function renderMemberStatus(user){
+    let card=$("memberStatusCard");
+    if(!card){card=el("section","member-status-card");card.id="memberStatusCard";document.querySelector(".workspace-identity").after(card);}
+    card.replaceChildren();card.className="member-status-card";card.hidden=true;
+    const role=String(user.role||"").toLowerCase();
+    if(user.suspension){
+      card.hidden=false;card.classList.add("is-suspended");
+      card.append(el("strong","",tr2("활동이 정지된 계정입니다","Your account is suspended")));
+      card.append(el("p","",(user.suspension.until?fmtDate(user.suspension.until)+tr2("까지 글쓰기, 댓글, 좋아요를 할 수 없습니다."," — until then you cannot post, comment or like."):tr2("글쓰기, 댓글, 좋아요가 영구적으로 제한되었습니다.","Posting, commenting and liking are permanently restricted."))));
+      if(user.suspension.reason)card.append(el("p","member-status-reason",tr2("사유: ","Reason: ")+user.suspension.reason));
+      card.append(el("p","member-status-help",tr2("이의가 있으면 홈페이지 문의하기로 연락해 주세요.","If you believe this is a mistake, contact us from the homepage.")));
+      return;
+    }
+    if(role!=="user")return;
+    card.hidden=false;
+    const req=user.upgrade_request;
+    if(req&&req.status==="pending"){
+      card.classList.add("is-pending");
+      card.append(el("strong","",tr2("멤버 승급 신청이 접수되었습니다","Membership request received")));
+      card.append(el("p","",fmtDate(req.created_at)+tr2(" 신청 · 관리자 승인 후 글쓰기와 댓글을 이용할 수 있습니다."," · You can post and comment once an administrator approves it.")));
+      card.append(btn(tr2("신청 취소","Cancel request"),"member-status-secondary",async e=>{e.target.disabled=true;try{await request("/api/members/upgrade-request",{method:"DELETE",headers:{"Content-Type":"application/json"},body:"{}"});await refreshSession();}catch(err){message(err.message,true);e.target.disabled=false;}}));
+      return;
+    }
+    card.append(el("strong","",tr2("멤버가 되면 커뮤니티에 글을 쓸 수 있어요","Become a member to post in the community")));
+    card.append(el("p","",tr2("지금은 연구원 등급이라 글 읽기와 북마크만 가능합니다. 관심 분야나 활동 계획을 적어 승급을 신청해 주세요.","Researchers can read and bookmark. Tell us your interests or plans to request membership.")));
+    if(req&&req.status==="rejected")card.append(el("p","member-status-reason",tr2("이전 신청이 반려되었습니다","Your previous request was declined")+(req.decision_note?": "+req.decision_note:".")));
+    if(!user.emailVerified){card.append(el("p","member-status-help",tr2("이메일 인증을 완료한 뒤 신청할 수 있습니다.","Verify your email address before requesting.")));return;}
+    const form=el("form","member-status-form");
+    const ta=el("textarea");ta.maxLength=500;ta.rows=3;ta.placeholder=tr2("예) ROS 2와 Isaac Sim을 공부 중이고, 프로젝트 기록을 공유하고 싶습니다.","e.g. I'm learning ROS 2 and Isaac Sim and want to share project notes.");
+    const submit=el("button","account-submit",tr2("멤버 승급 신청","Request membership"));submit.type="submit";
+    form.append(ta,submit);
+    form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;try{await request("/api/members/upgrade-request",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({message:ta.value.trim()})});message(tr2("승급 신청이 접수되었습니다.","Your request has been sent."));await refreshSession();}catch(err){message(err.message,true);submit.disabled=false;}});
+    card.append(form);
+  }
+
+  // ---------- Signed-in devices ----------
+  function deviceLabel(ua){
+    ua=String(ua||"");
+    const os=/iPhone|iPad/.test(ua)?"iPhone/iPad":/Android/.test(ua)?"Android":/Mac OS X|Macintosh/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":tr2("알 수 없는 기기","Unknown device");
+    const br=/Edg\//.test(ua)?"Edge":/SamsungBrowser/.test(ua)?"Samsung Internet":/KAKAOTALK/i.test(ua)?"KakaoTalk":/NAVER/.test(ua)?"NAVER":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"";
+    return br?os+" · "+br:os;
+  }
+  async function loadSessions(){
+    let box=$("sessionsSection");
+    if(!box){box=el("section","sessions-section");box.id="sessionsSection";$("signoutButton").before(box);}
+    box.hidden=false;box.replaceChildren(el("h3","",tr2("로그인된 기기","Signed-in devices")),el("p","sessions-note",tr2("불러오는 중…","Loading…")));
+    try{
+      const r=await request("/api/members/sessions",{method:"GET"});
+      box.querySelector(".sessions-note").textContent=tr2("한 계정은 최대 "+r.limit+"대 기기에서 동시에 로그인할 수 있습니다. 모르는 기기가 있으면 로그아웃하세요.","Up to "+r.limit+" devices can stay signed in. Sign out any device you don't recognise.");
+      for(const s of r.sessions||[]){
+        const row=el("div","session-row");
+        const info=el("div");
+        const name=el("strong","",deviceLabel(s.user_agent));if(s.current)name.append(el("span","admin-chip is-current",tr2("현재 기기","This device")));
+        info.append(name,el("small","",tr2("로그인 ","Signed in ")+fmtDate(s.created_at)+" · "+tr2("최근 활동 ","Last active ")+fmtDate(s.last_active_at)));
+        row.append(info);
+        if(!s.current)row.append(btn(tr2("로그아웃","Sign out"),"",async e=>{e.target.disabled=true;try{await adminPost("/api/members/sessions",{id:s.id},"DELETE");await loadSessions();}catch(err){message(err.message,true);e.target.disabled=false;}}));
+        box.append(row);
+      }
+      if((r.sessions||[]).filter(s=>!s.current).length)box.append(btn(tr2("다른 기기 모두 로그아웃","Sign out all other devices"),"sessions-all",async e=>{if(!confirm(tr2("이 기기를 제외한 모든 기기에서 로그아웃할까요?","Sign out everywhere except this device?")))return;e.target.disabled=true;try{await adminPost("/api/members/sessions",{others:true},"DELETE");await loadSessions();}catch(err){message(err.message,true);e.target.disabled=false;}}));
+    }catch(err){box.querySelector(".sessions-note").textContent=err.message;}
+  }
   function routeWorkspace(){
     if(!currentUser)return;
     const key=location.hash.slice(1);
@@ -471,6 +622,7 @@
     document.querySelector(".member-welcome").hidden=key!=="signoutButton";
     $("profileForm").hidden=key!=="profileForm";
     $("signoutButton").hidden=key!=="signoutButton";
+    if(key==="signoutButton")loadSessions();else if($("sessionsSection"))$("sessionsSection").hidden=true;
     $("withdrawSection").hidden=key!=="signoutButton"||["admin","administrator"].includes(String(currentUser.role||"").toLowerCase());
     if(detail)$("workspaceDetailTitle").textContent=labels[key][isEnglish?1:0];
     window.scrollTo(0,0);
@@ -494,6 +646,7 @@
     $("workspaceRole").classList.toggle("is-admin",admin);
     $("workspaceEdit").setAttribute("aria-label",isEnglish?"Edit profile":"프로필 수정");
     $("memberRole").textContent=known?label:"";
+    renderMemberStatus(user);
     routeWorkspace();
     $("memberName").textContent = user.name || t.welcome;
     $("memberEmail").textContent = user.email || "";

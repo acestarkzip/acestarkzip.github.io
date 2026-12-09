@@ -147,16 +147,30 @@ function createAuth(env) {
         "/sign-in/magic-link": { window: 3600, max: 5 }
       }
     },
-    // New sign-ins replace prior sessions for the same account.
-    // A single atomic DELETE keeps the newest persisted row, including
-    // concurrent sign-ins (rowid breaks equal creation timestamp ties).
+    // Each account keeps its newest MAX_SESSIONS_PER_USER sessions (phone, PC, app…);
+    // older ones are removed atomically (rowid breaks equal creation timestamp ties).
     databaseHooks: {
       session: {
         create: {
           after: async (session) => {
             await env.DB.prepare(
-              'DELETE FROM "session" WHERE "userId" = ? AND "id" <> (SELECT "id" FROM "session" WHERE "userId" = ? ORDER BY "createdAt" DESC, rowid DESC LIMIT 1)'
+              'DELETE FROM "session" WHERE "userId" = ? AND "id" NOT IN (SELECT "id" FROM "session" WHERE "userId" = ? ORDER BY "createdAt" DESC, rowid DESC LIMIT ' + MAX_SESSIONS_PER_USER + ')'
             ).bind(session.userId, session.userId).run();
+          }
+        }
+      },
+      user: {
+        create: {
+          // Sign-ups (including Google) cannot start with a name that impersonates the site.
+          before: async (user) => {
+            if (isReservedName(user.name)) return { data: Object.assign({}, user, { name: "Member-" + crypto.randomUUID().slice(0, 4) }) };
+          }
+        },
+        update: {
+          before: async (data) => {
+            if (Object.prototype.hasOwnProperty.call(data, "name") && isReservedName(data.name)) {
+              throw new APIError("BAD_REQUEST", { message: "This display name is reserved." });
+            }
           }
         }
       }
@@ -203,7 +217,8 @@ async function setupDatabase(request, env, auth) {
       "CREATE TABLE IF NOT EXISTS community_comments (id TEXT PRIMARY KEY, post_id TEXT NOT NULL, author_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(author_id) REFERENCES user(id) ON DELETE CASCADE)",
       "CREATE INDEX IF NOT EXISTS idx_community_comments_post ON community_comments(post_id,created_at ASC)",
       "CREATE TABLE IF NOT EXISTS community_reactions (user_id TEXT NOT NULL, post_id TEXT NOT NULL, reaction TEXT NOT NULL DEFAULT 'like', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_id,post_id,reaction), FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)",
-      ...COMMUNITY_SCHEMA
+      ...COMMUNITY_SCHEMA,
+      ...MEMBER_SCHEMA
     ];
     await env.DB.batch(sql.map(function (statement) { return env.DB.prepare(statement); }));
     return json({ success: true, message: "Member authentication and community tables are ready." });
@@ -233,6 +248,9 @@ async function adminRoleChange(request,env,auth){
     env.DB.prepare("INSERT INTO member_role_audit(id,actor_id,target_id,old_role,new_role) SELECT ?,?,?,?,? WHERE changes()=1").bind(crypto.randomUUID(),session.user.id,body.id,body.previous,body.role)
   ]);
   if(!results[0].meta.changes)return json({error:"role_conflict_or_protected"},409);
+  const target=await env.DB.prepare("SELECT name FROM user WHERE id=?").bind(body.id).first();
+  await audit(env,session.user.id,body.id,target?.name||"","role_change",body.previous+" → "+body.role);
+  if(body.role==="member")await env.DB.prepare("UPDATE member_upgrade_requests SET status='approved',decided_by=?,decided_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='pending'").bind(session.user.id,body.id).run();
   return json({ok:true});
 }
 function kstDate(date = new Date()) {
@@ -395,14 +413,26 @@ async function adminOverview(request,env,auth){
   const url=new URL(request.url);
   const q=(url.searchParams.get("q")||"").trim().slice(0,100);
   const page=Math.min(100000,Math.max(0,Math.floor(Number(url.searchParams.get("page"))||0)));
-  const members=await env.DB.prepare("SELECT id,name,email,emailVerified,role,createdAt FROM user WHERE instr(lower(name),lower(?))>0 OR instr(lower(email),lower(?))>0 ORDER BY createdAt DESC,id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
+  const filters={all:"1=1",user:"lower(u.role)='user'",member:"lower(u.role)='member'",admin:"lower(u.role) IN ('admin','administrator')",suspended:"sa.user_id IS NOT NULL",pending:"ur.status='pending'"};
+  const filter=Object.hasOwn(filters,url.searchParams.get("role"))?url.searchParams.get("role"):"all";
+  const members=await env.DB.prepare("SELECT u.id,u.name,u.email,u.emailVerified,u.role,u.createdAt,"+
+    "(SELECT MAX(s.\"updatedAt\") FROM \"session\" s WHERE s.\"userId\"=u.id) AS lastActiveAt,"+
+    "(SELECT COUNT(*) FROM community_posts p WHERE p.author_id=u.id) AS postCount,"+
+    "(SELECT COUNT(*) FROM community_comments c WHERE c.author_id=u.id) AS commentCount,"+
+    "(SELECT COUNT(*) FROM community_reports r WHERE (r.target_type='post' AND r.target_id IN (SELECT id FROM community_posts WHERE author_id=u.id)) OR (r.target_type='comment' AND r.target_id IN (SELECT id FROM community_comments WHERE author_id=u.id))) AS reportCount,"+
+    "(SELECT GROUP_CONCAT(a.\"providerId\") FROM \"account\" a WHERE a.\"userId\"=u.id) AS providers,"+
+    "(sa.user_id IS NOT NULL) AS suspended,sa.until AS suspendedUntil,sa.reason AS suspendReason,ur.status AS requestStatus "+
+    "FROM user u LEFT JOIN member_sanctions sa ON sa.user_id=u.id AND (sa.until IS NULL OR sa.until>datetime('now')) LEFT JOIN member_upgrade_requests ur ON ur.user_id=u.id "+
+    "WHERE (instr(lower(u.name),lower(?))>0 OR instr(lower(u.email),lower(?))>0) AND "+filters[filter]+" ORDER BY u.createdAt DESC,u.id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
+  const pending=await env.DB.prepare("SELECT COUNT(*) n FROM member_upgrade_requests WHERE status='pending'").first();
+  const suspendedCount=await env.DB.prepare("SELECT COUNT(*) n FROM member_sanctions WHERE until IS NULL OR until>datetime('now')").first();
   let analytics=null;
   if(env.ANALYTICS_DB)try{
     const days=[7,30,90].includes(Number(url.searchParams.get("days")))?Number(url.searchParams.get("days")):30;
     const detail=await getStats(env.ANALYTICS_DB,days);
     analytics={...detail,total:detail.summary.totalVisitors,today:detail.summary.todayVisitors,trend:detail.daily.map(x=>({day:x.date,n:x.visitors}))};
   }catch(e){console.error("Admin analytics unavailable");}
-  return json({total:counts.total,admins:Number(counts.admins||0),memberCount:Number(counts.member_count||0),userCount:counts.total-Number(counts.admins||0)-Number(counts.member_count||0),members:members.results.slice(0,50),hasMore:members.results.length>50,analytics});
+  return json({total:counts.total,admins:Number(counts.admins||0),memberCount:Number(counts.member_count||0),userCount:counts.total-Number(counts.admins||0)-Number(counts.member_count||0),members:members.results.slice(0,50).map(m=>Object.assign(m,{suspended:Boolean(m.suspended)})),hasMore:members.results.length>50,pendingRequests:Number(pending?.n||0),suspendedCount:Number(suspendedCount?.n||0),analytics});
 }
 async function memberMe(request, auth, env) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
@@ -415,11 +445,18 @@ async function memberMe(request, auth, env) {
     if (Array.isArray(parsed)) interests = parsed.filter(function (item) { return INTERESTS.has(item); });
   } catch (_) {}
 
+  const role = await storedRole(env, data.user.id);
+  const [sanction, upgrade] = await Promise.all([
+    role === "ADMIN" ? null : activeSanction(env, data.user.id),
+    role === "USER" ? env.DB.prepare("SELECT status,created_at,decided_at,decision_note FROM member_upgrade_requests WHERE user_id=?").bind(data.user.id).first() : null
+  ]);
   return json({
     authenticated: true,
-    role: await storedRole(env,data.user.id),
+    role: role,
     user: {
-      role: await storedRole(env,data.user.id),
+      role: role,
+      suspension: sanction ? { until: sanction.until, reason: sanction.reason } : null,
+      upgrade_request: upgrade || null,
       id: data.user.id,
       name: data.user.name,
       email: data.user.email,
@@ -432,7 +469,7 @@ async function memberMe(request, auth, env) {
   });
 }
 
-async function updateProfile(request, auth) {
+async function updateProfile(request, auth, env) {
   if (request.method !== "PATCH") return json({ error: "method_not_allowed" }, 405);
   if (!requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
   const length = Number(request.headers.get("Content-Length") || 0);
@@ -451,7 +488,14 @@ async function updateProfile(request, auth) {
     if (!name) return json({ error: "invalid_name" }, 400);
     update.name = name;
   }
-  if (Object.prototype.hasOwnProperty.call(body, "bio")) update.bio = cleanText(body.bio, 400);
+  if (Object.prototype.hasOwnProperty.call(body, "bio")) update.bio = cleanMultiline(body.bio, 400);
+  // Reserved names: administrators may use them (written directly), everyone else is refused.
+  let adminName = null;
+  if (update.name && isReservedName(update.name)) {
+    if (await storedRole(env, session.user.id) !== "ADMIN") return json({ error: "reserved_name" }, 400);
+    adminName = update.name;
+    delete update.name;
+  }
   if (Object.prototype.hasOwnProperty.call(body, "locale")) {
     if (!["ko", "en"].includes(body.locale)) return json({ error: "invalid_locale" }, 400);
     update.locale = body.locale;
@@ -463,9 +507,11 @@ async function updateProfile(request, auth) {
     }
     update.interests = JSON.stringify(Array.from(new Set(body.interests)));
   }
-  if (!Object.keys(update).length) return json({ error: "no_profile_fields" }, 400);
+  if (!Object.keys(update).length && !adminName) return json({ error: "no_profile_fields" }, 400);
 
   try {
+    if (adminName) await env.DB.prepare('UPDATE "user" SET "name"=? WHERE "id"=?').bind(adminName, session.user.id).run();
+    if (!Object.keys(update).length) return json({ success: true, user: null });
     const result = await auth.api.updateUser({ headers: request.headers, body: update });
     return json({ success: true, user: result && result.user ? result.user : null });
   } catch (error) {
@@ -529,10 +575,12 @@ async function writeViewer(env, auth, request) {
   const viewer = await communityViewer(env, auth, request);
   if (!viewer.id) return { error: json({ error: "authentication_required" }, 401) };
   if (!canWrite(viewer)) return { error: json({ error: "membership_required" }, 403) };
+  if (viewer.role !== "ADMIN" && await activeSanction(env, viewer.id)) return { error: json({ error: "account_suspended" }, 403) };
   return { viewer };
 }
 
 const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image," +
+  "(lower(u.role) IN ('admin','administrator')) AS author_admin," +
   "(p.author_id=?1) AS mine," +
   "EXISTS(SELECT 1 FROM community_pins pin WHERE pin.post_id=p.id) AS pinned," +
   "(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count," +
@@ -543,6 +591,7 @@ function normalizePost(row) {
   row.mine = Boolean(row.mine);
   row.pinned = Boolean(row.pinned);
   row.liked = Boolean(row.liked);
+  row.author_admin = Boolean(row.author_admin);
   row.comment_count = Number(row.comment_count || 0);
   row.like_count = Number(row.like_count || 0);
   if (row.body_length !== undefined) {
@@ -618,11 +667,11 @@ async function getCommunityPost(env, viewer, id) {
   const post = await env.DB.prepare("SELECT " + POST_COLUMNS + ",p.body FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=?2" + visibility)
     .bind(viewer.id || "", id).first();
   if (!post) return json({ error: "post_not_found" }, 404);
-  const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image,(c.author_id=?) AS mine FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC, c.id ASC LIMIT 300")
+  const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image,(lower(u.role) IN ('admin','administrator')) AS author_admin,(c.author_id=?) AS mine FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC, c.id ASC LIMIT 300")
     .bind(viewer.id || "", id).all();
   return json({
     post: normalizePost(post),
-    comments: (comments.results || []).map((c) => Object.assign(c, { mine: Boolean(c.mine) })),
+    comments: (comments.results || []).map((c) => Object.assign(c, { mine: Boolean(c.mine), author_admin: Boolean(c.author_admin) })),
     viewer: { role: viewer.role, can_write: canWrite(viewer), can_moderate: viewer.role === "ADMIN" }
   });
 }
@@ -814,6 +863,207 @@ async function communityPosts(request, env, auth, url) {
   return json({ error: "not_found" }, 404);
 }
 
+// ---------- Member management: upgrade requests, sanctions, sessions, audit ----------
+const MAX_SESSIONS_PER_USER = 5;
+const MEMBER_SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS member_upgrade_requests (user_id TEXT PRIMARY KEY, message TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, decided_by TEXT, decided_at TEXT, decision_note TEXT NOT NULL DEFAULT '')",
+  "CREATE INDEX IF NOT EXISTS idx_member_upgrade_status ON member_upgrade_requests(status,created_at)",
+  "CREATE TABLE IF NOT EXISTS member_sanctions (user_id TEXT PRIMARY KEY, until TEXT, reason TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+  "CREATE TABLE IF NOT EXISTS admin_audit (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, target_id TEXT NOT NULL, target_name TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+  "CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit(created_at DESC)"
+];
+let memberSchemaReady = false;
+
+async function ensureAppSchema(env) {
+  if (memberSchemaReady) return;
+  await env.DB.batch(MEMBER_SCHEMA.map((statement) => env.DB.prepare(statement)));
+  memberSchemaReady = true;
+  await ensureCommunitySchema(env);
+}
+
+// Display names that could impersonate the site or its operators.
+const RESERVED_NAME_KO = ["관리자", "운영자", "운영진", "운영팀", "관리인", "s급로봇연구소", "s급로봇", "sss로봇", "공식계정"];
+const RESERVED_NAME_EN = /\b(admin|administrator|moderator|official|system|sss\s*robotics|sssrobotics)\b/i;
+function isReservedName(name) {
+  const text = String(name || "").normalize("NFKC").toLowerCase();
+  const compact = text.replace(/[\s._\-·•|/\\()[\]{}'"`~!@#$%^&*+=,:;?<>]/g, "");
+  return RESERVED_NAME_KO.some((token) => compact.includes(token)) || RESERVED_NAME_EN.test(text) || RESERVED_NAME_EN.test(compact);
+}
+
+async function activeSanction(env, userId) {
+  return env.DB.prepare("SELECT until,reason,created_at FROM member_sanctions WHERE user_id=? AND (until IS NULL OR until>datetime('now'))").bind(userId).first();
+}
+
+async function audit(env, actorId, targetId, targetName, action, detail) {
+  await env.DB.prepare("INSERT INTO admin_audit (id,actor_id,target_id,target_name,action,detail) VALUES (?,?,?,?,?,?)")
+    .bind(crypto.randomUUID(), actorId, targetId, String(targetName || "").slice(0, 120), action, String(detail || "").slice(0, 500)).run();
+}
+
+async function requireAdmin(env, auth, request, mutating) {
+  if (mutating && !requireSameOrigin(request)) return { error: json({ error: "origin_not_allowed" }, 403) };
+  const session = await sessionFor(auth, request);
+  if (!session?.user) return { error: json({ error: "authentication_required" }, 401) };
+  if (await storedRole(env, session.user.id) !== "ADMIN") return { error: json({ error: "forbidden" }, 403) };
+  return { session };
+}
+
+// GET own request, POST create/renew, DELETE cancel. Only researchers (USER role) can apply.
+async function upgradeRequest(request, env, auth) {
+  if (request.method !== "GET" && !requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const session = await sessionFor(auth, request);
+  if (!session?.user) return json({ error: "authentication_required" }, 401);
+  const userId = session.user.id;
+  const existing = await env.DB.prepare("SELECT status,message,created_at,decided_at,decision_note FROM member_upgrade_requests WHERE user_id=?").bind(userId).first();
+  if (request.method === "GET") return json({ request: existing || null });
+
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM member_upgrade_requests WHERE user_id=? AND status='pending'").bind(userId).run();
+    return json({ success: true });
+  }
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (await storedRole(env, userId) !== "USER") return json({ error: "already_member" }, 409);
+  if (!session.user.emailVerified) return json({ error: "email_not_verified" }, 403);
+  if (await activeSanction(env, userId)) return json({ error: "account_suspended" }, 403);
+  if (existing?.status === "pending") return json({ error: "request_pending" }, 409);
+  if (existing?.status === "rejected") {
+    const recent = await env.DB.prepare("SELECT 1 AS r FROM member_upgrade_requests WHERE user_id=? AND decided_at>datetime('now','-3 days')").bind(userId).first();
+    if (recent) return json({ error: "request_cooldown" }, 429);
+  }
+  const parsed = await readJsonBody(request, 4096);
+  if (parsed.error) return parsed.error;
+  const message = cleanMultiline(parsed.body.message || "", 500) || "";
+  await env.DB.prepare("INSERT INTO member_upgrade_requests (user_id,message,status,created_at) VALUES (?,?,'pending',CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET message=excluded.message,status='pending',created_at=CURRENT_TIMESTAMP,decided_by=NULL,decided_at=NULL,decision_note=''")
+    .bind(userId, message).run();
+  return json({ success: true }, 201);
+}
+
+async function adminUpgradeRequests(request, env, auth) {
+  const guard = await requireAdmin(env, auth, request, request.method !== "GET");
+  if (guard.error) return guard.error;
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare("SELECT r.user_id,r.message,r.created_at,u.name,u.email,u.createdAt AS joined_at FROM member_upgrade_requests r JOIN user u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 100").all();
+    return json({ requests: rows.results || [] });
+  }
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const parsed = await readJsonBody(request, 2048);
+  if (parsed.error) return parsed.error;
+  const { user_id: userId, decision } = parsed.body;
+  const note = cleanText(parsed.body.note || "", 300) || "";
+  if (typeof userId !== "string" || userId.length > 128 || !["approve", "reject"].includes(decision)) return json({ error: "invalid_request" }, 400);
+  const target = await env.DB.prepare("SELECT u.name,u.role FROM member_upgrade_requests r JOIN user u ON u.id=r.user_id WHERE r.user_id=? AND r.status='pending'").bind(userId).first();
+  if (!target) return json({ error: "request_not_found" }, 404);
+  const adminId = guard.session.user.id;
+  const statements = [
+    env.DB.prepare("UPDATE member_upgrade_requests SET status=?,decided_by=?,decided_at=CURRENT_TIMESTAMP,decision_note=? WHERE user_id=? AND status='pending'").bind(decision === "approve" ? "approved" : "rejected", adminId, note, userId),
+    env.DB.prepare("INSERT INTO admin_audit (id,actor_id,target_id,target_name,action,detail) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), adminId, userId, target.name || "", decision === "approve" ? "upgrade_approved" : "upgrade_rejected", note)
+  ];
+  if (decision === "approve") statements.push(env.DB.prepare("UPDATE user SET role='member' WHERE id=? AND lower(role)='user'").bind(userId));
+  await env.DB.batch(statements);
+  return json({ success: true });
+}
+
+async function adminSanction(request, env, auth) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const guard = await requireAdmin(env, auth, request, true);
+  if (guard.error) return guard.error;
+  const parsed = await readJsonBody(request, 2048);
+  if (parsed.error) return parsed.error;
+  const { id, action } = parsed.body;
+  const days = Number(parsed.body.days);
+  const reason = cleanText(parsed.body.reason || "", 300) || "";
+  if (typeof id !== "string" || id.length > 128 || !["suspend", "unsuspend"].includes(action)) return json({ error: "invalid_request" }, 400);
+  if (action === "suspend" && ![1, 7, 30, 0].includes(days)) return json({ error: "invalid_duration" }, 400);
+  const adminId = guard.session.user.id;
+  if (id === adminId) return json({ error: "protected_account" }, 403);
+  const target = await env.DB.prepare("SELECT name FROM user WHERE id=?").bind(id).first();
+  if (!target) return json({ error: "user_not_found" }, 404);
+  if (await storedRole(env, id) === "ADMIN") return json({ error: "protected_account" }, 403);
+  if (action === "suspend") {
+    const until = days ? "datetime('now','+" + days + " days')" : "NULL";
+    await env.DB.prepare("INSERT INTO member_sanctions (user_id,until,reason,created_by,created_at) VALUES (?," + until + ",?,?,CURRENT_TIMESTAMP) ON CONFLICT(user_id) DO UPDATE SET until=excluded.until,reason=excluded.reason,created_by=excluded.created_by,created_at=CURRENT_TIMESTAMP")
+      .bind(id, reason, adminId).run();
+    await audit(env, adminId, id, target.name, "suspend", (days ? days + "d" : "permanent") + (reason ? " · " + reason : ""));
+  } else {
+    await env.DB.prepare("DELETE FROM member_sanctions WHERE user_id=?").bind(id).run();
+    await audit(env, adminId, id, target.name, "unsuspend", reason);
+  }
+  return json({ success: true });
+}
+
+// Removes an account and everything it authored. Confirmation must repeat the account email.
+async function adminRemoveMember(request, env, auth) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const guard = await requireAdmin(env, auth, request, true);
+  if (guard.error) return guard.error;
+  const parsed = await readJsonBody(request, 2048);
+  if (parsed.error) return parsed.error;
+  const { id, confirm_email: confirmEmail } = parsed.body;
+  const reason = cleanText(parsed.body.reason || "", 300) || "";
+  if (typeof id !== "string" || id.length > 128) return json({ error: "invalid_request" }, 400);
+  const adminId = guard.session.user.id;
+  if (id === adminId) return json({ error: "protected_account" }, 403);
+  const target = await env.DB.prepare("SELECT name,email FROM user WHERE id=?").bind(id).first();
+  if (!target) return json({ error: "user_not_found" }, 404);
+  if (await storedRole(env, id) === "ADMIN") return json({ error: "protected_account" }, 403);
+  if (typeof confirmEmail !== "string" || confirmEmail.trim().toLowerCase() !== String(target.email || "").toLowerCase()) return json({ error: "confirmation_mismatch" }, 400);
+  const posts = "SELECT id FROM community_posts WHERE author_id=?";
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM community_reports WHERE post_id IN (" + posts + ") OR reporter_id=? OR (target_type='comment' AND target_id IN (SELECT id FROM community_comments WHERE author_id=?))").bind(id, id, id),
+    env.DB.prepare("DELETE FROM community_pins WHERE post_id IN (" + posts + ")").bind(id),
+    env.DB.prepare("DELETE FROM community_reactions WHERE user_id=? OR post_id IN (" + posts + ")").bind(id, id),
+    env.DB.prepare("DELETE FROM community_comments WHERE author_id=? OR post_id IN (" + posts + ")").bind(id, id),
+    env.DB.prepare("DELETE FROM community_posts WHERE author_id=?").bind(id),
+    env.DB.prepare("DELETE FROM member_bookmarks WHERE user_id=?").bind(id),
+    env.DB.prepare("DELETE FROM member_upgrade_requests WHERE user_id=?").bind(id),
+    env.DB.prepare("DELETE FROM member_sanctions WHERE user_id=?").bind(id),
+    env.DB.prepare('DELETE FROM "session" WHERE "userId"=?').bind(id),
+    env.DB.prepare('DELETE FROM "account" WHERE "userId"=?').bind(id),
+    env.DB.prepare('DELETE FROM "user" WHERE "id"=?').bind(id),
+    env.DB.prepare("INSERT INTO admin_audit (id,actor_id,target_id,target_name,action,detail) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(), adminId, id, target.name || "", "remove", reason)
+  ]);
+  return json({ success: true });
+}
+
+async function adminAuditLog(request, env, auth) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const guard = await requireAdmin(env, auth, request, false);
+  if (guard.error) return guard.error;
+  const rows = await env.DB.prepare("SELECT a.action,a.detail,a.created_at,a.target_name,COALESCE(t.name,a.target_name) AS target_current,actor.name AS actor_name FROM admin_audit a LEFT JOIN user t ON t.id=a.target_id LEFT JOIN user actor ON actor.id=a.actor_id ORDER BY a.created_at DESC, a.rowid DESC LIMIT 100").all();
+  return json({ entries: rows.results || [] });
+}
+
+// Signed-in devices for the current account. Tokens never leave the server.
+async function memberSessions(request, env, auth) {
+  if (request.method !== "GET" && !requireSameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+  const session = await sessionFor(auth, request);
+  if (!session?.user) return json({ error: "authentication_required" }, 401);
+  const userId = session.user.id;
+  const currentId = session.session?.id || "";
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare('SELECT "id","createdAt","updatedAt","expiresAt","userAgent" FROM "session" WHERE "userId"=? ORDER BY "createdAt" DESC LIMIT 20').bind(userId).all();
+    const now = Date.now();
+    const sessions = (rows.results || []).filter((s) => {
+      const exp = new Date(typeof s.expiresAt === "number" && s.expiresAt < 1e12 ? s.expiresAt * 1000 : s.expiresAt).getTime();
+      return !Number.isFinite(exp) || exp > now;
+    }).map((s) => ({ id: s.id, created_at: s.createdAt, last_active_at: s.updatedAt, user_agent: String(s.userAgent || "").slice(0, 300), current: s.id === currentId }));
+    return json({ sessions, limit: MAX_SESSIONS_PER_USER });
+  }
+  if (request.method === "DELETE") {
+    const parsed = await readJsonBody(request, 1024);
+    if (parsed.error) return parsed.error;
+    if (parsed.body.others === true) {
+      await env.DB.prepare('DELETE FROM "session" WHERE "userId"=? AND "id"<>?').bind(userId, currentId).run();
+      return json({ success: true });
+    }
+    const id = parsed.body.id;
+    if (typeof id !== "string" || id.length > 128) return json({ error: "invalid_request" }, 400);
+    if (id === currentId) return json({ error: "use_sign_out" }, 400);
+    await env.DB.prepare('DELETE FROM "session" WHERE "userId"=? AND "id"=?').bind(userId, id).run();
+    return json({ success: true });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
 async function memberActivity(request, env, auth) {
   if(request.method!=="GET")return json({error:"method_not_allowed"},405);
   const session=await sessionFor(auth,request);
@@ -979,17 +1229,24 @@ export default {
     if (url.pathname.startsWith("/api/auth/")) return handleAuthRequest(auth, request);
 
     try {
+      await ensureAppSchema(env);
       if (["/api/support/inquiries","/api/members/admin-inquiries"].includes(url.pathname)) return await supportInquiry(request,env,auth,url);
-      if (url.pathname === "/api/members/activity") return memberActivity(request, env, auth);
-      if (url.pathname === "/api/members/admin-role") return adminRoleChange(request,env,auth);
-      if (url.pathname === "/api/members/admin-registration-notifications") return adminRegistrationNotifications(request,env,auth);
-      if (url.pathname === "/api/members/admin-overview") return adminOverview(request,env,auth);
-      if (url.pathname === "/api/members/me") return memberMe(request, auth, env);
-      if (url.pathname === "/api/members/profile") return updateProfile(request, auth);
+      if (url.pathname === "/api/members/upgrade-request") return await upgradeRequest(request, env, auth);
+      if (url.pathname === "/api/members/sessions") return await memberSessions(request, env, auth);
+      if (url.pathname === "/api/members/admin-upgrade-requests") return await adminUpgradeRequests(request, env, auth);
+      if (url.pathname === "/api/members/admin-sanction") return await adminSanction(request, env, auth);
+      if (url.pathname === "/api/members/admin-remove") return await adminRemoveMember(request, env, auth);
+      if (url.pathname === "/api/members/admin-audit") return await adminAuditLog(request, env, auth);
+      if (url.pathname === "/api/members/activity") return await memberActivity(request, env, auth);
+      if (url.pathname === "/api/members/admin-role") return await adminRoleChange(request,env,auth);
+      if (url.pathname === "/api/members/admin-registration-notifications") return await adminRegistrationNotifications(request,env,auth);
+      if (url.pathname === "/api/members/admin-overview") return await adminOverview(request,env,auth);
+      if (url.pathname === "/api/members/me") return await memberMe(request, auth, env);
+      if (url.pathname === "/api/members/profile") return await updateProfile(request, auth, env);
       if (url.pathname === "/api/community/posts" || url.pathname.startsWith("/api/community/posts/") || url.pathname === "/api/community/reports" || url.pathname === "/api/community/moderation") {
-        return communityPosts(request, env, auth, url);
+        return await communityPosts(request, env, auth, url);
       }
-      if (url.pathname === "/api/community/bookmarks") return bookmarks(request, env, auth);
+      if (url.pathname === "/api/community/bookmarks") return await bookmarks(request, env, auth);
       return json({ error: "not_found" }, 404);
     } catch (error) {
       console.error("Member API request failed:", error);
