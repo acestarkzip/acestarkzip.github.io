@@ -2,15 +2,15 @@
 <!-- notion-page-id: 410d9e129df780bb8df9ce7469c53bd3 -->
 <!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
-# Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처
+# Deep Learning #03 | CNN 구조와 LeNet-5·AlexNet, PyTorch 이미지 분류 실습
 
 > - **날짜 :** 2026-11-05
-> - **내용 :** 합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다.
+> - **내용 :** 합성곱·풀링 연산과 출력 크기 계산, LeNet-5·AlexNet의 구조와 혁신 요소를 정리하고 PyTorch로 다중 클래스 이미지 분류 CNN을 구현합니다.
 
 ---
 
-- [4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df780cf8b4fde26df77d331)
-    - [C. Convolutional Neural Network (2026.11.05 Thu)](#notion-heading-410d9e129df7802abb59f230d982046e)
+- [Python Deep Learning](#notion-heading-410d9e129df780cf8b4fde26df77d331)
+    - [C. Convolutional Neural Network](#notion-heading-410d9e129df7802abb59f230d982046e)
         - [a. Convolutional Neural Network (합성곱 신경망)](#notion-heading-410d9e129df78012b039d27ba77da23a)
         - [b. LeNet-5 (CNN의 시초)](#notion-heading-410d9e129df780d79bd0d85bb8eeabb4)
         - [c. AlexNet (ImageNet 우승 모델)](#notion-heading-410d9e129df7808c91e6f88ffdbf4809)
@@ -18,11 +18,11 @@
 
 <a name="notion-heading-410d9e129df780cf8b4fde26df77d331"></a>
 
-# 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
+# Python Deep Learning
 
 <a name="notion-heading-410d9e129df7802abb59f230d982046e"></a>
 
-## C. Convolutional Neural Network (2026.11.05 Thu)
+## C. Convolutional Neural Network
 
 <a name="notion-heading-410d9e129df78012b039d27ba77da23a"></a>
 
@@ -76,7 +76,7 @@
 - <strong>🌟 3가지 핵심 혁신 요소 (딥러닝 표준이 됨)</strong>
     1. <strong>ReLU (Rectified Linear Unit) 도입:</strong>
         - `f(x) = max(0, x)`
-        - 양수 입력에 대해 미분값이 항상 1이므로 <strong>기울기 소실 문제를 완벽히 해결</strong>했으며, 연산 속도가 Tanh 대비 약 6배 빠릅니다.
+        - 양수 입력에 대해 미분값이 항상 1이므로 <strong>기울기 소실 문제를 크게 완화</strong>했으며, AlexNet 논문에서는 Tanh 대비 학습 수렴이 약 6배 빨랐다고 보고했습니다.
     1. <strong>Dropout (드롭아웃) 적용:</strong>
         - FC 층에서 학습을 진행할 때, 설정된 확률(예: 0.5)로 뉴런을 무작위로 비활성화하여 특정 뉴런에 대한 의존도를 낮추고 <strong>과적합(Overfitting)을 방지</strong>합니다.
     1. <strong>Data Augmentation (데이터 증강):</strong>
@@ -90,7 +90,7 @@
 
 <strong>✅ PyTorch 기반 프로젝트 구현 파이프라인</strong>
 
-- <strong>1. Data Preparation &amp; Preprocessing (데이터 준비 및 전처리)</strong>Python
+- <strong>1. Data Preparation &amp; Preprocessing (데이터 준비 및 전처리)</strong>
     - `torchvision.transforms`를 이용해 이미지 크기를 통일하고 증강(Augmentation) 기법을 적용합니다.
 
 ```python
@@ -110,7 +110,7 @@ dataset = datasets.ImageFolder(root='./pokemon_data', transform=transform)
 dataloader = DataLoader(dataset, batch_size=32, shuffle=True)
 ```
 
-- <strong>2. Model Definition (모델 아키텍처 설계) </strong>Python
+- <strong>2. Model Definition (모델 아키텍처 설계)</strong>
     - `nn.Module`을 상속받아 직접 Convolution과 Pooling 레이어를 쌓습니다.
 
 ```python
@@ -141,7 +141,7 @@ class PokemonCNN(nn.Module):
         return x
 ```
 
-- <strong>3. Training Loop (학습 루프 구현) </strong>Python
+- <strong>3. Training Loop (학습 루프 구현)</strong>
     - Forward Propagation -> Loss 계산 -> Backward Propagation -> 최적화(가중치 업데이트)의 4단계를 반복합니다.
 
 ```python

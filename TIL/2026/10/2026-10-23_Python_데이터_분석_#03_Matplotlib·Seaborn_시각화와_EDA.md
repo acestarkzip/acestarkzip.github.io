@@ -9,8 +9,8 @@
 
 ---
 
-- [2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df780db8ed9ee8fb435b060)
-    - [C. Data Visualization (2026.10.23 Fri)](#notion-heading-40ad9e129df78030858acf6815efe246)
+- [Python 데이터 분석](#notion-heading-40ad9e129df780db8ed9ee8fb435b060)
+    - [C. Data Visualization](#notion-heading-40ad9e129df78030858acf6815efe246)
         - [a. Matplotlib (기본 그래프 시각화)](#notion-heading-40ad9e129df7805e8ad1d82fc2278cac)
         - [b. Matplotlib 통계 시각화 (Histogram, Box Plot, Heatmap)](#notion-heading-40ad9e129df780ff81bfc528cd419c6d)
         - [c. Seaborn (통계 데이터 시각화)](#notion-heading-40ad9e129df7809a8daac2bcce8f2687)
@@ -23,13 +23,11 @@
 
 <a name="notion-heading-40ad9e129df780db8ed9ee8fb435b060"></a>
 
-# 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
-
-<strong>Total : 3 days</strong>
+# Python 데이터 분석
 
 <a name="notion-heading-40ad9e129df78030858acf6815efe246"></a>
 
-## C. Data Visualization (2026.10.23 Fri)
+## C. Data Visualization
 
 <a name="notion-heading-40ad9e129df7805e8ad1d82fc2278cac"></a>
 

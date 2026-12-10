@@ -9,8 +9,8 @@
 
 ---
 
-- [4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df780a28f6bf55f83b213e8)
-    - [D. Recurrent Neural Network (2026.11.06 Fri)](#notion-heading-410d9e129df7805583f5f3bb4465c7e8)
+- [Python Deep Learning](#notion-heading-410d9e129df780a28f6bf55f83b213e8)
+    - [D. Recurrent Neural Network](#notion-heading-410d9e129df7805583f5f3bb4465c7e8)
         - [a. Sequence Data (시계열 데이터의 구조와 특징)](#notion-heading-410d9e129df7808597cdfbe090a699bc)
         - [b. Sequence Models의 역사 (시계열 예측 모델들의 역사와 등장이유)](#notion-heading-410d9e129df7809daf9ed1836c984d46)
         - [c. SimpleRNN의 구조와 모델학습](#notion-heading-410d9e129df780c49595eb0023aa5ad3)
@@ -22,11 +22,11 @@
 
 <a name="notion-heading-410d9e129df780a28f6bf55f83b213e8"></a>
 
-# 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days
+# Python Deep Learning
 
 <a name="notion-heading-410d9e129df7805583f5f3bb4465c7e8"></a>
 
-## D. Recurrent Neural Network (2026.11.06 Fri)
+## D. Recurrent Neural Network
 
 <a name="notion-heading-410d9e129df7808597cdfbe090a699bc"></a>
 

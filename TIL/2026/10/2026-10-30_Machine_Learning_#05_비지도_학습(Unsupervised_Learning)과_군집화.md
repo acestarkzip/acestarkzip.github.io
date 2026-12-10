@@ -9,13 +9,13 @@
 
 ---
 
-- [3주차 Python Machine Learning](#notion-heading-40ad9e129df7805ab498fa1290c2915e)
-    - [E. Unsupervised Learning (2026.10.30 Fri)](#notion-heading-40ad9e129df78055819ef3730cd6caa0)
+- [Python Machine Learning](#notion-heading-40ad9e129df7805ab498fa1290c2915e)
+    - [E. Unsupervised Learning](#notion-heading-40ad9e129df78055819ef3730cd6caa0)
         - [a. Unsupervised Learning (비지도 학습)](#notion-heading-40ad9e129df7809cb3accef0a516be7c)
         - [b. Clustering (군집화)](#notion-heading-40ad9e129df78070812ef237ff11a7fa)
         - [c. Dimensionality Reduction (차원 축소)](#notion-heading-40ad9e129df780678982e6d6ada7180e)
         - [d. Project (프로젝트)](#notion-heading-40ad9e129df7802380eff86dd47aeab2)
-    - [F. Project (2026.10.30 Fri)](#notion-heading-40ad9e129df7801cb268eccd985e4d9e)
+    - [F. Project](#notion-heading-40ad9e129df7801cb268eccd985e4d9e)
         - [a. 실습 (타이타닉 생존자)](#notion-heading-40ad9e129df78097aceee8debd222bf6)
         - [1. 데이터 확인](#notion-heading-40ad9e129df780c88db5f0eef69644ba)
         - [2. 결측치 처리](#notion-heading-40ad9e129df780a79a90d9e1260bb4f7)
@@ -27,13 +27,11 @@
 
 <a name="notion-heading-40ad9e129df7805ab498fa1290c2915e"></a>
 
-# 3주차 Python Machine Learning
-
-📅 2026.10.26 (Mon) ~ 2026.10.30 (Fri) | Total : 5 days
+# Python Machine Learning
 
 <a name="notion-heading-40ad9e129df78055819ef3730cd6caa0"></a>
 
-## E. Unsupervised Learning (2026.10.30 Fri)
+## E. Unsupervised Learning
 
 <a name="notion-heading-40ad9e129df7809cb3accef0a516be7c"></a>
 
@@ -132,7 +130,7 @@ print(pca.explained_variance_ratio_)
 
 <a name="notion-heading-40ad9e129df7801cb268eccd985e4d9e"></a>
 
-## F. Project (2026.10.30 Fri)
+## F. Project
 
 <a name="notion-heading-40ad9e129df78097aceee8debd222bf6"></a>
 
@@ -254,4 +252,4 @@ print(accuracy)
 | `predict()` | 예측 |
 | `Accuracy` | 예측 정확도 |
 
-<strong>🎯 이번 주 핵심:</strong> 비지도 학습의 군집화와 차원 축소를 이해하고, 타이타닉 데이터를 이용해 머신러닝의 기본 흐름인 <strong>전처리 → 데이터 분리 → 모델 학습 → 예측 → 평가</strong> 를 익힌다.
+<strong>🎯 핵심 정리:</strong> 비지도 학습의 군집화와 차원 축소를 이해하고, 타이타닉 데이터를 이용해 머신러닝의 기본 흐름인 <strong>전처리 → 데이터 분리 → 모델 학습 → 예측 → 평가</strong> 를 익힌다.

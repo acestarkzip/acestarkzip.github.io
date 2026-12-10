@@ -9,8 +9,8 @@
 
 ---
 
-- [3주차 Python Machine Learning](#notion-heading-40ad9e129df7807fbcd5e58387b8c27c)
-    - [C. Naive Bayes, Decision Tree (2026.10.28 Wed)](#notion-heading-40ad9e129df780fe8633c0bd9113418e)
+- [Python Machine Learning](#notion-heading-40ad9e129df7807fbcd5e58387b8c27c)
+    - [C. Naive Bayes, Decision Tree](#notion-heading-40ad9e129df780fe8633c0bd9113418e)
         - [a. Naïve Bayes (나이브 베이즈)](#notion-heading-40ad9e129df78089a585d9a2f0db2991)
         - [b. Decision Tree (결정 트리)](#notion-heading-40ad9e129df780f3853ec698e1bb2545)
         - [c. Hyperparameter Tuning (GridSearchCV, RandomizedSearchCV)](#notion-heading-40ad9e129df780a19eb3dfaf938eca37)
@@ -21,13 +21,11 @@
 
 <a name="notion-heading-40ad9e129df7807fbcd5e58387b8c27c"></a>
 
-# 3주차 Python Machine Learning
-
-<strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
+# Python Machine Learning
 
 <a name="notion-heading-40ad9e129df780fe8633c0bd9113418e"></a>
 
-## C. Naive Bayes, Decision Tree (2026.10.28 Wed)
+## C. Naive Bayes, Decision Tree
 
 <a name="notion-heading-40ad9e129df78089a585d9a2f0db2991"></a>
 

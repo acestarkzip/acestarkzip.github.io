@@ -7,28 +7,28 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
-    <meta name="description" content="로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다">
+    <meta name="description" content="Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/">
   <meta name="author" content="S급로봇연구소">
   <meta name="keywords" content="가이드, Linux">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급로봇연구소">
-  <meta property="og:title" content="Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어 | S급로봇연구소">
-  <meta property="og:description" content="로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다">
+  <meta property="og:title" content="Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어 | S급로봇연구소">
+  <meta property="og:description" content="Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다">
   <meta property="og:url" content="https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/">
   <meta property="og:image" content="https://www.sssrobotics.com/images/sss-robotics-logo.png">
-  <meta property="og:image:alt" content="Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어 - S급로봇연구소">
+  <meta property="og:image:alt" content="Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어 - S급로봇연구소">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어 | S급로봇연구소">
-  <meta name="twitter:description" content="로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다">
+  <meta name="twitter:title" content="Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어 | S급로봇연구소">
+  <meta name="twitter:description" content="Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다">
   <meta name="twitter:image" content="https://www.sssrobotics.com/images/sss-robotics-logo.png">
   <meta property="article:published_time" content="2026-10-12">
   <meta property="article:modified_time" content="2026-10-12">
   <meta property="article:section" content="가이드">
   <meta property="article:tag" content="가이드">
   <meta property="article:tag" content="Linux">
-  <title>Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어 | S급로봇연구소</title>
+  <title>Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어 | S급로봇연구소</title>
   
 
 
@@ -45,8 +45,8 @@
   
   
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/"},"headline":"Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어","description":"로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-10-12","dateModified":"2026-10-12","keywords":["가이드","Linux"],"articleSection":"가이드"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/"},"headline":"Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어","description":"Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-10-12","dateModified":"2026-10-12","keywords":["가이드","Linux"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어"}]}</script>
   <!-- SSS Robotics optimized, multi-resolution favicon set -->
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
@@ -81,21 +81,21 @@
         <ol>
           <li><a href="/">홈</a></li>
           <li><a href="/archive/">기술 아카이브</a></li>
-          <li aria-current="page" id="article-breadcrumb-current">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</li>
+          <li aria-current="page" id="article-breadcrumb-current">Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어</li>
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
       <div class="article-meta"><span class="category" id="article-category">INFRASTRUCTURE</span><time id="article-date"></time></div>
-      <h1 class="article-title" id="article-title">Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</h1>
-      <p class="article-path" id="article-path">2026-10-12 · 로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다.</p>
+      <h1 class="article-title" id="article-title">Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어</h1>
+      <p class="article-path" id="article-path">2026-10-12 · Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다.</p>
     </header>
 
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
 <ul>
-<li><a href="#notion-heading-40ad9e129df7803a9510d11d344c9053" rel="noopener noreferrer">1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</a><ul>
-<li><a href="#notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" rel="noopener noreferrer">A. Linux 기초 (2026.10.12 Mon)</a><ul>
+<li><a href="#notion-heading-40ad9e129df7803a9510d11d344c9053" rel="noopener noreferrer">Linux 개발 환경 기초</a><ul>
+<li><a href="#notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" rel="noopener noreferrer">A. Linux 기초</a><ul>
 <li><a href="#notion-heading-40ad9e129df7806ca8bce5081f775626" rel="noopener noreferrer">a. Linux &amp; Ubuntu (리눅스 소개)</a></li>
 <li><a href="#notion-heading-40ad9e129df78051a789c4f1dbe373a4" rel="noopener noreferrer">b. WSL2 (우분투 설치)</a></li>
 <li><a href="#notion-heading-40ad9e129df7801582b4f86afa445b38" rel="noopener noreferrer">c. Directory Commands (폴더 이동 명령어)</a></li>
@@ -109,9 +109,8 @@
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-40ad9e129df7803a9510d11d344c9053" style="scroll-margin-top:112px">1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)</h2>
-<p><strong>Total : 3 days</strong></p>
-<h3 id="notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" style="scroll-margin-top:112px">A. Linux 기초 (2026.10.12 Mon)</h3>
+<h2 id="notion-heading-40ad9e129df7803a9510d11d344c9053" style="scroll-margin-top:112px">Linux 개발 환경 기초</h2>
+<h3 id="notion-heading-40ad9e129df780c3ac01f2bfe9c999d0" style="scroll-margin-top:112px">A. Linux 기초</h3>
 <h4 id="notion-heading-40ad9e129df7806ca8bce5081f775626" style="scroll-margin-top:112px">a. Linux &amp; Ubuntu (리눅스 소개)</h4>
 <ul>
 <li><strong>Linux</strong> : 서버, 클라우드, 로봇 등 다양한 환경에서 사용되는 오픈소스 운영체제 커널</li>
@@ -240,7 +239,7 @@ sort &lt; names.txt         # 파일 내용을 정렬
 <li><strong>Search Commands</strong> : 파일과 문자열 검색</li>
 <li><strong>Pipe &amp; Redirection</strong> : 명령어 연결 및 입출력 제어</li>
 </ul>
-<p><strong>학습 목표:</strong> Linux 터미널에서 디렉터리 이동, 파일 관리, 검색 및 명령어 입출력을 스스로 수행할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/linux-02-file-permissions-process-control-guide/"><span class="related-post-date">2026-10-13</span><span class="related-post-title">Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</span><span class="related-post-summary">리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/linux-03-shell-script-automation-network-guide/"><span class="related-post-date">2026-10-14</span><span class="related-post-title">Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</span><span class="related-post-summary">반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/ai-robotics-core-linux-python-ml/"><span class="related-post-date">2026-10-31</span><span class="related-post-title">AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML</span><span class="related-post-summary">AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<p><strong>학습 목표:</strong> Linux 터미널에서 디렉터리 이동, 파일 관리, 검색 및 명령어 입출력을 스스로 수행할 수 있다.</p><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/linux-02-file-permissions-process-control-guide/"><span class="related-post-date">2026-10-13</span><span class="related-post-title">Linux #02 | 파일 권한 관리, 프로세스 제어 및 패키지 시스템</span><span class="related-post-summary">리눅스 시스템의 사용자·파일 권한 체계, 백그라운드 프로세스 제어와 패키지 매니저 운영 방법을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/linux-03-shell-script-automation-network-guide/"><span class="related-post-date">2026-10-14</span><span class="related-post-title">Linux #03 | 쉘 스크립트(Shell Script) 자동화와 네트워크 설정</span><span class="related-post-summary">반복 작업을 자동화하는 쉘 스크립트 작성법과 서버·로봇 개발 환경에 필수적인 리눅스 네트워크 설정을 다룹니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/field-report-2026-robotics-trends/"><span class="related-post-date">2026-11-07</span><span class="related-post-title">[현장 리포트] 2026 로보월드: 국내외 로보틱스 기업 인터뷰와 산업 동향</span><span class="related-post-summary">2026 로보월드 현장 취재와 주요 로봇 기업 인터뷰를 바탕으로 국내외 로보틱스 기술 동향과 산업 방향을 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급로봇연구소 / ARCHIVE</span>

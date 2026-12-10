@@ -9,8 +9,8 @@
 
 ---
 
-- [2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df780329e7dd4172dbd58c7)
-    - [A. NumPy (2026.10.21 Wed)](#notion-heading-40ad9e129df78086b367e86f9fc7a44a)
+- [Python 데이터 분석](#notion-heading-40ad9e129df780329e7dd4172dbd58c7)
+    - [A. NumPy](#notion-heading-40ad9e129df78086b367e86f9fc7a44a)
         - [a. Google Colab (구글 코랩)](#notion-heading-40ad9e129df780abbe95e0a22922a0a4)
         - [b. NumPy (고속 수치 계산의 기반)](#notion-heading-40ad9e129df780f2b90ad566d1f3adca)
         - [NumPy 주요 기능](#notion-heading-40ad9e129df780f9b6b7f04867237d60)
@@ -20,13 +20,11 @@
 
 <a name="notion-heading-40ad9e129df780329e7dd4172dbd58c7"></a>
 
-# 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
-
-<strong>Total : 3 days</strong>
+# Python 데이터 분석
 
 <a name="notion-heading-40ad9e129df78086b367e86f9fc7a44a"></a>
 
-## A. NumPy (2026.10.21 Wed)
+## A. NumPy
 
 <a name="notion-heading-40ad9e129df780abbe95e0a22922a0a4"></a>
 

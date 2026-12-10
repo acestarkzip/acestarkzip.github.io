@@ -2,30 +2,30 @@
 <!-- notion-page-id: 410d9e129df7803ba8b1cd16629d97f4 -->
 <!-- notion-last-edited-time: 2026-12-02T13:48:00.000Z -->
 
-# Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리
+# Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화
 
 > - **날짜 :** 2026-11-04
-> - **내용 :** 이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.
+> - **내용 :** torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다.
 
 ---
 
-- [4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78072be2ef0776b6441e2)
-    - [B. Deep Learning Advanced (2026.11.04 Wed)](#notion-heading-410d9e129df780359571fe97e5434f6f)
+- [Python Deep Learning](#notion-heading-410d9e129df78072be2ef0776b6441e2)
+    - [B. Deep Learning Advanced](#notion-heading-410d9e129df780359571fe97e5434f6f)
         - [a. PyTorch – torch.nn](#notion-heading-410d9e129df7801e9230eeed8f28c1c1)
         - [b. nn.Module 활용법](#notion-heading-410d9e129df780018859c5de5d25fb65)
         - [c. Data Loading](#notion-heading-410d9e129df780628e7ec201711488fa)
         - [d. Optimizer](#notion-heading-410d9e129df7807a86f0ea4117666af5)
         - [e. Normalization (정규화)](#notion-heading-410d9e129df78050acfccbaf8bdf263a)
         - [f. Regularization (규제) 및 과적합 방지](#notion-heading-410d9e129df780709e69cfec805d9f15)
-        - [f. Weight Initialization (가중치 초기화)](#notion-heading-410d9e129df780a29cabd9462056dc6c)
+        - [g. Weight Initialization (가중치 초기화)](#notion-heading-410d9e129df780a29cabd9462056dc6c)
 
 <a name="notion-heading-410d9e129df78072be2ef0776b6441e2"></a>
 
-# 4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days
+# Python Deep Learning
 
 <a name="notion-heading-410d9e129df780359571fe97e5434f6f"></a>
 
-## B. Deep Learning Advanced (2026.11.04 Wed)
+## B. Deep Learning Advanced
 
 <a name="notion-heading-410d9e129df7801e9230eeed8f28c1c1"></a>
 
@@ -50,7 +50,7 @@
 - <strong>모델 정의의 2가지 필수 메서드</strong>
     1. `__init__(self)`: 모델에서 사용할 레이어와 컴포넌트들을 정의하고 초기화합니다. (가중치를 갖는 층은 반드시 여기서 정의)
     1. `forward(self, x)`: 입력 데이터 `x`가 모델을 통과하며 연산되는 과정(순전파)을 정의합니다.
-- 💻 <strong>구현 예시:</strong>Python
+- 💻 <strong>구현 예시:</strong>
 ```python
 import torch.nn as nn
 import torch.nn.functional as F
@@ -127,7 +127,7 @@ class CustomMLP(nn.Module):
 
 <a name="notion-heading-410d9e129df780a29cabd9462056dc6c"></a>
 
-### f. Weight Initialization (가중치 초기화)
+### g. Weight Initialization (가중치 초기화)
 
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:.35rem 0 .35rem 1rem;border-left:3px solid rgba(220,220,220,.72);color:inherit;"><p style="margin:.25rem 0 .5rem;">🎲 <strong>개념:</strong> 딥러닝 모델 학습을 시작할 때, <strong>가중치(Weight)의 초깃값을 어떻게 설정하느냐에 따라 기울기 소실(Vanishing)이나 폭발(Exploding)을 방지</strong>하고 학습 성공 여부가 결정됩니다. (초기 가중치를 0으로 설정하면 모든 뉴런이 똑같이 업데이트되므로 절대 안 됩니다.)</p></blockquote>
 

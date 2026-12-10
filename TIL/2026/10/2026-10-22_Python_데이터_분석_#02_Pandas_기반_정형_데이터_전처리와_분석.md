@@ -9,8 +9,8 @@
 
 ---
 
-- [2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)](#notion-heading-40ad9e129df7807d9754c26463194fe5)
-    - [B. Pandas (2026.10.22 Thu)](#notion-heading-40ad9e129df780b8a072da6bb377fb0d)
+- [Python 데이터 분석](#notion-heading-40ad9e129df7807d9754c26463194fe5)
+    - [B. Pandas](#notion-heading-40ad9e129df780b8a072da6bb377fb0d)
         - [a. Pandas 기본](#notion-heading-40ad9e129df780c9aa62d9fe104b501c)
         - [Pandas 주요 문법](#notion-heading-40ad9e129df780368006da9b92e2f60f)
         - [b. Pandas 심화 (groupby, agg, apply)](#notion-heading-40ad9e129df780ed8ca4d6f2459e9c75)
@@ -18,13 +18,11 @@
 
 <a name="notion-heading-40ad9e129df7807d9754c26463194fe5"></a>
 
-# 2주차 Python 데이터 분석 (2026.10.21 Wed ~ 2026.10.23 Fri)
-
-<strong>Total : 3 days</strong>
+# Python 데이터 분석
 
 <a name="notion-heading-40ad9e129df780b8a072da6bb377fb0d"></a>
 
-## B. Pandas (2026.10.22 Thu)
+## B. Pandas
 
 <a name="notion-heading-40ad9e129df780c9aa62d9fe104b501c"></a>
 

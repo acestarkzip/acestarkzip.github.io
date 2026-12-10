@@ -2,19 +2,19 @@
   "schema_version": 3,
   "source_of_truth": "notion_database",
   "generated_at": "2026-12-06T03:11:35.148400+00:00",
-  "active_notion_page_count": 50,
-  "matched_markdown_count": 50,
+  "active_notion_page_count": 45,
+  "matched_markdown_count": 45,
   "missing_markdown_count": 0,
   "scanned_markdown_count": 133,
-  "total_count": 50,
+  "total_count": 45,
   "posts": [
     {
       "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
       "date": "2026-12-02",
       "number": 49,
       "created_time": "2026-12-03T08:03:00.000Z",
-      "title": "DLI 2 #09 | Kit App Streaming",
-      "memo": "Omniverse Kit · USD Viewer · WebRTC · React · Docker · Kubernetes",
+      "title": "DLI 2 #09 | Omniverse Kit App Streaming: 브라우저 원격 실행과 컨테이너 배포",
+      "memo": "Omniverse Kit으로 USD Viewer 앱을 만들고 WebRTC로 브라우저에 스트리밍한 뒤, 웹↔Kit 메시징과 Docker 패키징, Kubernetes 배포 구조까지 다룹니다.",
       "tags": [
         {
           "name": "가이드",
@@ -35,7 +35,7 @@
       "number": 48,
       "created_time": "2026-12-03T05:41:00.000Z",
       "title": "DLI 2 #08 | HIL 기반 로봇 인식 시스템 검증 및 합성 데이터 생성",
-      "memo": "Hardware-in-the-Loop · Synthetic Data Generation · NVIDIA Replicator · YOLO · Sim-to-Real",
+      "memo": "시뮬레이션 PC와 외부 연산 PC를 연결해 HIL 구조로 인식 파이프라인을 검증하고, Replicator로 팔레트잭 합성 데이터를 만들어 YOLO 학습 데이터셋으로 변환합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -56,7 +56,7 @@
       "number": 47,
       "created_time": "2026-12-03T05:39:00.000Z",
       "title": "DLI 2 #07 | SIL 기반 Isaac ROS 영상 분할 시스템 구축",
-      "memo": "Software-in-the-Loop · Isaac ROS · Semantic Segmentation · TensorRT",
+      "memo": "Docker 기반 Isaac ROS 환경에서 PeopleSemSegNet으로 카메라 영상 속 사람을 픽셀 단위로 분할하고, rosbag으로 재현 가능한 GPU 가속 인식 파이프라인을 검증합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -77,7 +77,7 @@
       "number": 46,
       "created_time": "2026-12-03T08:14:00.000Z",
       "title": "DLI 2 #06 | SIL · HIL 개념과 ROS 2 기반 로봇 구동",
-      "memo": "SIL · HIL · ROS 2 · OmniGraph · Nova Carter",
+      "memo": "로봇 소프트웨어 검증 방식인 SIL과 HIL의 차이를 정리하고, ROS 2 메시지가 OmniGraph를 거쳐 Isaac Sim의 Nova Carter 구동 명령으로 전달되는 과정을 다룹니다.",
       "tags": [
         {
           "name": "가이드",
@@ -404,23 +404,6 @@
       "seo_slug": "nvidia-openusd-overview-simulation-3d-data-standard"
     },
     {
-      "path": "TIL/2026/11/2026-11-14_[DevLog]_SSS_Robotics_기술_블로그_UI_및_미디어_연동_개선.md",
-      "date": "2026-11-14",
-      "number": 31,
-      "created_time": "2026-11-15T01:57:00.000Z",
-      "title": "[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선",
-      "memo": "메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다.",
-      "tags": [
-        {
-          "name": "리서치",
-          "color": "orange"
-        }
-      ],
-      "notion_page_id": "419d9e129df780ec9aa6d54d02bf0d05",
-      "notion_url": "https://app.notion.com/p/DevLog-SSS-Robotics-UI-419d9e129df780ec9aa6d54d02bf0d05",
-      "seo_slug": "devlog-sss-robotics-engineering-ui-integration"
-    },
-    {
       "path": "TIL/2026/11/2026-11-13_LLM_#04_RAG_아키텍처와_외부_지식_검색_파이프라인.md",
       "date": "2026-11-13",
       "number": 30,
@@ -526,23 +509,6 @@
       "seo_slug": "deep-learning-05-processing-nlp-transformer-architecture-guide-dl"
     },
     {
-      "path": "TIL/2026/11/2026-11-08_[DevLog]_GitHub_Pages_검색·태그_필터_및_SNS_연동_구현.md",
-      "date": "2026-11-08",
-      "number": 25,
-      "created_time": "2026-11-08T06:10:00.000Z",
-      "title": "[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현",
-      "memo": "GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다.",
-      "tags": [
-        {
-          "name": "리서치",
-          "color": "orange"
-        }
-      ],
-      "notion_page_id": "412d9e129df780349b50fee677159e6e",
-      "notion_url": "https://app.notion.com/p/DevLog-GitHub-Pages-SNS-412d9e129df780349b50fee677159e6e",
-      "seo_slug": "devlog-github-pages-sns-integration-implementation"
-    },
-    {
       "path": "TIL/2026/11/2026-11-07_[현장_리포트]_2026_로보월드_국내외_로보틱스_기업_인터뷰와_산업_동향.md",
       "date": "2026-11-07",
       "number": 24,
@@ -589,8 +555,8 @@
       "date": "2026-11-05",
       "number": 22,
       "created_time": "2026-11-06T01:07:00.000Z",
-      "title": "Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처",
-      "memo": "합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다.",
+      "title": "Deep Learning #03 | CNN 구조와 LeNet-5·AlexNet, PyTorch 이미지 분류 실습",
+      "memo": "합성곱·풀링 연산과 출력 크기 계산, LeNet-5·AlexNet의 구조와 혁신 요소를 정리하고 PyTorch로 다중 클래스 이미지 분류 CNN을 구현합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -610,8 +576,8 @@
       "date": "2026-11-04",
       "number": 21,
       "created_time": "2026-11-06T06:09:00.000Z",
-      "title": "Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리",
-      "memo": "이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.",
+      "title": "Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화",
+      "memo": "torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -663,57 +629,6 @@
       "notion_page_id": "40bd9e129df78016aad9f83c8c5d11d6",
       "notion_url": "https://app.notion.com/p/Titanic-Bank-Marketing-40bd9e129df78016aad9f83c8c5d11d6",
       "seo_slug": "project-data-classification-prediction-model"
-    },
-    {
-      "path": "TIL/2026/11/2026-11-01_[DevLog]_Notion-to-GitHub_자동_퍼블리싱_파이프라인_구축.md",
-      "date": "2026-11-01",
-      "number": 18,
-      "created_time": "2026-11-01T02:42:00.000Z",
-      "title": "[DevLog] 기술 문서 자동 퍼블리싱 파이프라인 구축: Notion–GitHub 연동",
-      "memo": "원본 기술 문서를 Markdown으로 변환하고 GitHub Pages 정적 페이지로 배포하는 자동화 구조와 안전한 동기화 절차를 정리합니다.",
-      "tags": [
-        {
-          "name": "리서치",
-          "color": "orange"
-        }
-      ],
-      "notion_page_id": "40bd9e129df78021b9c3fc931c30a161",
-      "notion_url": "https://app.notion.com/p/DevLog-Notion-to-GitHub-40bd9e129df78021b9c3fc931c30a161",
-      "seo_slug": "devlog-notion-github"
-    },
-    {
-      "path": "TIL/2026/10/2026-10-31_AI·로보틱스_엔지니어링_학습_커리큘럼_Linux·Python·ML.md",
-      "date": "2026-10-31",
-      "number": 17,
-      "created_time": "2026-10-31T04:29:00.000Z",
-      "title": "AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML",
-      "memo": "AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다.",
-      "tags": [
-        {
-          "name": "리서치",
-          "color": "orange"
-        }
-      ],
-      "notion_page_id": "40ad9e129df780d6a5ecf744d584eec3",
-      "notion_url": "https://app.notion.com/p/AI-Linux-Python-ML-40ad9e129df780d6a5ecf744d584eec3",
-      "seo_slug": "ai-robotics-core-linux-python-ml"
-    },
-    {
-      "path": "TIL/2026/10/2026-10-31_딥러닝_학습_로드맵_및_주간_실습_기록.md",
-      "date": "2026-10-31",
-      "number": 16,
-      "created_time": "2026-10-31T06:36:00.000Z",
-      "title": "딥러닝 학습 로드맵 및 주간 실습 기록",
-      "memo": "인공신경망의 기본 구조부터 딥러닝 모델이 데이터를 표현하고 추론하는 핵심 메커니즘을 개괄적으로 살펴봅니다.",
-      "tags": [
-        {
-          "name": "리서치",
-          "color": "orange"
-        }
-      ],
-      "notion_page_id": "40ad9e129df7803999f8fc34404d7760",
-      "notion_url": "https://app.notion.com/p/40ad9e129df7803999f8fc34404d7760",
-      "seo_slug": "deep-learning-overview-core-structure"
     },
     {
       "path": "TIL/2026/10/2026-10-30_Machine_Learning_#05_비지도_학습(Unsupervised_Learning)과_군집화.md",
@@ -888,8 +803,8 @@
       "date": "2026-10-20",
       "number": 7,
       "created_time": "2026-10-30T14:43:00.000Z",
-      "title": "Python #04 | 함수·모듈 설계, 파일 입출력과 객체지향(OOP)",
-      "memo": "재사용 가능한 함수·모듈화 전략과 파일 입출력 처리, 클래스 기반 객체지향 프로그래밍(OOP) 설계 원리를 다룹니다.",
+      "title": "Python #04 | 객체지향 프로그래밍(OOP)과 클래스 설계",
+      "memo": "클래스와 인스턴스, __init__과 self의 역할을 정리하고 상속·다형성·캡슐화·추상화 4대 원리를 로봇 예제 코드로 설명합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -909,8 +824,8 @@
       "date": "2026-10-19",
       "number": 6,
       "created_time": "2026-10-30T15:00:00.000Z",
-      "title": "Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체",
-      "memo": "리스트·튜플·딕셔너리·집합의 특성과 성능 차이를 비교하고, 반복 가능한(Iterable) 객체의 활용법을 정리합니다.",
+      "title": "Python #03 | 함수·모듈과 파일 입출력(File I/O)",
+      "memo": "코드를 재사용하기 위한 함수 정의와 매개변수·반환값, 모듈·라이브러리 import, with 문을 활용한 파일 읽기·쓰기를 정리합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -930,8 +845,8 @@
       "date": "2026-10-16",
       "number": 5,
       "created_time": "2026-10-30T15:00:00.000Z",
-      "title": "Python #02 | 조건문과 반복문을 활용한 제어 흐름 설계",
-      "memo": "분기 조건문과 반복문, 흐름 제어 구문을 조합해 효율적인 로직과 알고리즘 구조를 설계하는 방법을 다룹니다.",
+      "title": "Python #02 | 리스트·문자열·튜플·딕셔너리·세트 자료구조",
+      "memo": "리스트와 리스트 컴프리헨션, 중첩 반복문, 문자열 인덱싱·슬라이싱, 튜플·딕셔너리·세트의 특징과 활용법을 정리합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -951,8 +866,8 @@
       "date": "2026-10-15",
       "number": 4,
       "created_time": "2026-10-30T14:38:00.000Z",
-      "title": "Python #01 | 변수, 자료형과 연산자 핵심 구조",
-      "memo": "Python 코드 작성의 토대가 되는 변수 할당, 기본 자료형 구조와 주요 연산자의 동작 방식을 명확하게 정리합니다.",
+      "title": "Python #01 | 개발 환경, 자료형·연산자와 조건문·반복문 기초",
+      "memo": "VS Code 개발 환경 구성부터 입출력·기본 자료형, 산술·비교·논리·멤버십 연산자, if·for·while 제어 흐름까지 Python 기초를 정리합니다.",
       "tags": [
         {
           "name": "가이드",
@@ -1014,8 +929,8 @@
       "date": "2026-10-12",
       "number": 1,
       "created_time": "2026-10-30T14:44:00.000Z",
-      "title": "Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어",
-      "memo": "로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다.",
+      "title": "Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어",
+      "memo": "Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다.",
       "tags": [
         {
           "name": "가이드",

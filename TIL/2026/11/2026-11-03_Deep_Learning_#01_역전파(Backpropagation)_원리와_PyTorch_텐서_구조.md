@@ -8,8 +8,6 @@
 > - **내용 :** 신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다.
 
 ---
-
-- [4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78077a2d2c64702f1ad3e)
 - [A. Deep Learning Basics (딥러닝 기초)](#notion-heading-40dd9e129df7807d8f34ea548c25b7ce)
     - [a. Deep Learning (딥러닝)](#notion-heading-40dd9e129df780fda5fbf62e2f77bb2f)
         - [1. 딥러닝이란?](#notion-heading-40dd9e129df7806889f2cc410ebedb96)
@@ -44,18 +42,12 @@
         - [5. Autograd (자동 미분)](#notion-heading-40dd9e129df780778a35d63f72ccb8cc)
         - [6. Gradient 초기화](#notion-heading-40dd9e129df780299021c90f5ef00fd1)
         - [7. PyTorch 학습 과정](#notion-heading-40dd9e129df780098520c351f148feaf)
-- [4주차 학습 마무리](#notion-heading-40dd9e129df780909b9dc43c17f795f3)
+- [정리](#notion-heading-40dd9e129df780909b9dc43c17f795f3)
         - [다음 학습 목표](#notion-heading-40dd9e129df780e5a8a0d667abfa2e40)
-
-<a name="notion-heading-410d9e129df78077a2d2c64702f1ad3e"></a>
-
-# 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
 
 <a name="notion-heading-40dd9e129df7807d8f34ea548c25b7ce"></a>
 
 # A. Deep Learning Basics (딥러닝 기초)
-
-<strong>학습일: 2026.11.03 (Tue)</strong>
 
 ---
 
@@ -670,9 +662,9 @@ Tensor는 데이터를 표현하고 연산하는 기본 자료구조이며, Auto
 
 <a name="notion-heading-40dd9e129df780909b9dc43c17f795f3"></a>
 
-# 4주차 학습 마무리
+# 정리
 
-이번 학습에서는 딥러닝의 기본 구조부터 PyTorch의 Tensor와 Autograd까지 살펴보았다.
+이 글에서는 딥러닝의 기본 구조부터 PyTorch의 Tensor와 Autograd까지 살펴보았다.
 
 | 학습 주제 | 핵심 내용 |
 | --- | --- |
