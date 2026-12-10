@@ -9,8 +9,8 @@
 
 ---
 
-- [3주차 Python Machine Learning](#notion-heading-40ad9e129df780ed8fe5ffadb4269dd2)
-    - [A. Machine Learning, Linear Regression (2026.10.26 Mon)](#notion-heading-40ad9e129df780ad8532f03150143f9f)
+- [Python Machine Learning](#notion-heading-40ad9e129df780ed8fe5ffadb4269dd2)
+    - [A. Machine Learning, Linear Regression](#notion-heading-40ad9e129df780ad8532f03150143f9f)
         - [a. Machine Learning (머신러닝)](#notion-heading-40ad9e129df78094b208e8fe757c805d)
         - [b. Linear Regression (선형 회귀)](#notion-heading-40ad9e129df780e7b8b2c3ac05bbd1a3)
         - [c. Error Metrics (에러 지표, 평가 지표)](#notion-heading-40ad9e129df780b5839fe72b7406641c)
@@ -21,13 +21,11 @@
 
 <a name="notion-heading-40ad9e129df780ed8fe5ffadb4269dd2"></a>
 
-# 3주차 Python Machine Learning
-
-<strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
+# Python Machine Learning
 
 <a name="notion-heading-40ad9e129df780ad8532f03150143f9f"></a>
 
-## A. Machine Learning, Linear Regression (2026.10.26 Mon)
+## A. Machine Learning, Linear Regression
 
 <a name="notion-heading-40ad9e129df78094b208e8fe757c805d"></a>
 

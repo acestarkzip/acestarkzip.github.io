@@ -6,13 +6,13 @@
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 06 Dec 2026 03:11:50 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 04:44:43 GMT</lastBuildDate>
     <item>
-      <title>DLI 2 #09 | Kit App Streaming</title>
+      <title>DLI 2 #09 | Omniverse Kit App Streaming: 브라우저 원격 실행과 컨테이너 배포</title>
       <link>https://www.sssrobotics.com/archive/dli-2-09-kit-app-streaming-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-09-kit-app-streaming-guide/</guid>
       <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Omniverse Kit · USD Viewer · WebRTC · React · Docker · Kubernetes</description>
+      <description>Omniverse Kit으로 USD Viewer 앱을 만들고 WebRTC로 브라우저에 스트리밍한 뒤, 웹↔Kit 메시징과 Docker 패키징, Kubernetes 배포 구조까지 다룹니다</description>
       <category>가이드</category>
       <category>DLI</category>
     </item>
@@ -21,7 +21,7 @@
       <link>https://www.sssrobotics.com/archive/dli-2-08-hil-validation-data-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-08-hil-validation-data-guide/</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Hardware-in-the-Loop · Synthetic Data Generation · NVIDIA Replicator · YOLO · Sim-to-Real</description>
+      <description>시뮬레이션 PC와 외부 연산 PC를 연결해 HIL 구조로 인식 파이프라인을 검증하고, Replicator로 팔레트잭 합성 데이터를 만들어 YOLO 학습 데이터셋으로 변환합니다</description>
       <category>가이드</category>
       <category>DLI</category>
     </item>
@@ -30,7 +30,7 @@
       <link>https://www.sssrobotics.com/archive/dli-2-07-sil-isaac-ros-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-07-sil-isaac-ros-guide/</guid>
       <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Software-in-the-Loop · Isaac ROS · Semantic Segmentation · TensorRT</description>
+      <description>Docker 기반 Isaac ROS 환경에서 PeopleSemSegNet으로 카메라 영상 속 사람을 픽셀 단위로 분할하고, rosbag으로 재현 가능한 GPU 가속 인식 파이프라인을 검증합니다</description>
       <category>가이드</category>
       <category>DLI</category>
     </item>
@@ -39,7 +39,7 @@
       <link>https://www.sssrobotics.com/archive/dli-2-06-sil-hil-ros2-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/dli-2-06-sil-hil-ros2-guide/</guid>
       <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
-      <description>SIL · HIL · ROS 2 · OmniGraph · Nova Carter</description>
+      <description>로봇 소프트웨어 검증 방식인 SIL과 HIL의 차이를 정리하고, ROS 2 메시지가 OmniGraph를 거쳐 Isaac Sim의 Nova Carter 구동 명령으로 전달되는 과정을 다룹니다</description>
       <category>가이드</category>
       <category>DLI</category>
     </item>
@@ -178,14 +178,6 @@
       <category>OpenUSD</category>
     </item>
     <item>
-      <title>[DevLog] SSS Robotics 기술 블로그 UI 및 미디어 연동 개선</title>
-      <link>https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-sss-robotics-engineering-ui-integration/</guid>
-      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>메인 페이지 내비게이션 링크 구조를 최적화하고 YouTube 기술 영상 연동을 적용한 블로그 업데이트 기록입니다</description>
-      <category>리서치</category>
-    </item>
-    <item>
       <title>LLM #04 | RAG 아키텍처와 외부 지식 검색 파이프라인</title>
       <link>https://www.sssrobotics.com/archive/llm-04-rag-architecture-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/llm-04-rag-architecture-guide/</guid>
@@ -231,14 +223,6 @@
       <category>DL</category>
     </item>
     <item>
-      <title>[DevLog] GitHub Pages 검색·태그 필터 및 SNS 연동 구현</title>
-      <link>https://www.sssrobotics.com/archive/devlog-github-pages-sns-integration-implementation/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-github-pages-sns-integration-implementation/</guid>
-      <pubDate>Sun, 08 Nov 2026 00:00:00 GMT</pubDate>
-      <description>GitHub Pages 블로그에 실시간 검색과 태그 필터링 기능을 추가하고, UI와 공식 채널 연동을 고도화했습니다</description>
-      <category>리서치</category>
-    </item>
-    <item>
       <title>[현장 리포트] 2026 로보월드: 국내외 로보틱스 기업 인터뷰와 산업 동향</title>
       <link>https://www.sssrobotics.com/archive/field-report-2026-robotics-trends/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/field-report-2026-robotics-trends/</guid>
@@ -257,20 +241,20 @@
       <category>DL</category>
     </item>
     <item>
-      <title>Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처</title>
+      <title>Deep Learning #03 | CNN 구조와 LeNet-5·AlexNet, PyTorch 이미지 분류 실습</title>
       <link>https://www.sssrobotics.com/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/</guid>
       <pubDate>Thu, 05 Nov 2026 00:00:00 GMT</pubDate>
-      <description>합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다</description>
+      <description>합성곱·풀링 연산과 출력 크기 계산, LeNet-5·AlexNet의 구조와 혁신 요소를 정리하고 PyTorch로 다중 클래스 이미지 분류 CNN을 구현합니다</description>
       <category>가이드</category>
       <category>DL</category>
     </item>
     <item>
-      <title>Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리</title>
+      <title>Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화</title>
       <link>https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/</guid>
       <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
-      <description>이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다</description>
+      <description>torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다</description>
       <category>가이드</category>
       <category>DL</category>
     </item>
@@ -290,30 +274,6 @@
       <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
       <description>금융·정형 데이터셋을 활용한 분류·예측 모델링 검증 결과와 PyTorch 딥러닝 기반 워크플로우를 다룹니다</description>
       <category>프로젝트</category>
-    </item>
-    <item>
-      <title>[DevLog] 기술 문서 자동 퍼블리싱 파이프라인 구축: Notion–GitHub 연동</title>
-      <link>https://www.sssrobotics.com/archive/devlog-notion-github/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/archive/devlog-notion-github/</guid>
-      <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
-      <description>원본 기술 문서를 Markdown으로 변환하고 GitHub Pages 정적 페이지로 배포하는 자동화 구조와 안전한 동기화 절차를 정리합니다</description>
-      <category>리서치</category>
-    </item>
-    <item>
-      <title>딥러닝 학습 로드맵 및 주간 실습 기록</title>
-      <link>https://www.sssrobotics.com/archive/deep-learning-overview-core-structure/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/archive/deep-learning-overview-core-structure/</guid>
-      <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
-      <description>인공신경망의 기본 구조부터 딥러닝 모델이 데이터를 표현하고 추론하는 핵심 메커니즘을 개괄적으로 살펴봅니다</description>
-      <category>리서치</category>
-    </item>
-    <item>
-      <title>AI·로보틱스 엔지니어링 학습 커리큘럼 | Linux·Python·ML</title>
-      <link>https://www.sssrobotics.com/archive/ai-robotics-core-linux-python-ml/</link>
-      <guid isPermaLink="true">https://www.sssrobotics.com/archive/ai-robotics-core-linux-python-ml/</guid>
-      <pubDate>Sat, 31 Oct 2026 00:00:00 GMT</pubDate>
-      <description>AI·로보틱스 개발에 필수적인 Linux 명령어, Python 문법, 데이터 분석, 머신러닝 핵심 개념을 한눈에 정리합니다</description>
-      <category>리서치</category>
     </item>
     <item>
       <title>Machine Learning #05 | 비지도 학습(Unsupervised Learning)과 군집화</title>
@@ -388,38 +348,38 @@
       <category>Python</category>
     </item>
     <item>
-      <title>Python #04 | 함수·모듈 설계, 파일 입출력과 객체지향(OOP)</title>
+      <title>Python #04 | 객체지향 프로그래밍(OOP)과 클래스 설계</title>
       <link>https://www.sssrobotics.com/archive/python-04-functions-design-file-object-oop-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-04-functions-design-file-object-oop-guide/</guid>
       <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
-      <description>재사용 가능한 함수·모듈화 전략과 파일 입출력 처리, 클래스 기반 객체지향 프로그래밍(OOP) 설계 원리를 다룹니다</description>
+      <description>클래스와 인스턴스, __init__과 self의 역할을 정리하고 상속·다형성·캡슐화·추상화 4대 원리를 로봇 예제 코드로 설명합니다</description>
       <category>가이드</category>
       <category>Python</category>
     </item>
     <item>
-      <title>Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체</title>
+      <title>Python #03 | 함수·모듈과 파일 입출력(File I/O)</title>
       <link>https://www.sssrobotics.com/archive/python-03-core-structure-list-dict-set-object-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-03-core-structure-list-dict-set-object-guide/</guid>
       <pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
-      <description>리스트·튜플·딕셔너리·집합의 특성과 성능 차이를 비교하고, 반복 가능한(Iterable) 객체의 활용법을 정리합니다</description>
+      <description>코드를 재사용하기 위한 함수 정의와 매개변수·반환값, 모듈·라이브러리 import, with 문을 활용한 파일 읽기·쓰기를 정리합니다</description>
       <category>가이드</category>
       <category>Python</category>
     </item>
     <item>
-      <title>Python #02 | 조건문과 반복문을 활용한 제어 흐름 설계</title>
+      <title>Python #02 | 리스트·문자열·튜플·딕셔너리·세트 자료구조</title>
       <link>https://www.sssrobotics.com/archive/python-02-conditionals-loops-application-control-design-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-02-conditionals-loops-application-control-design-guide/</guid>
       <pubDate>Fri, 16 Oct 2026 00:00:00 GMT</pubDate>
-      <description>분기 조건문과 반복문, 흐름 제어 구문을 조합해 효율적인 로직과 알고리즘 구조를 설계하는 방법을 다룹니다</description>
+      <description>리스트와 리스트 컴프리헨션, 중첩 반복문, 문자열 인덱싱·슬라이싱, 튜플·딕셔너리·세트의 특징과 활용법을 정리합니다</description>
       <category>가이드</category>
       <category>Python</category>
     </item>
     <item>
-      <title>Python #01 | 변수, 자료형과 연산자 핵심 구조</title>
+      <title>Python #01 | 개발 환경, 자료형·연산자와 조건문·반복문 기초</title>
       <link>https://www.sssrobotics.com/archive/python-01-data-types-computing-core-structure-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/python-01-data-types-computing-core-structure-guide/</guid>
       <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
-      <description>Python 코드 작성의 토대가 되는 변수 할당, 기본 자료형 구조와 주요 연산자의 동작 방식을 명확하게 정리합니다</description>
+      <description>VS Code 개발 환경 구성부터 입출력·기본 자료형, 산술·비교·논리·멤버십 연산자, if·for·while 제어 흐름까지 Python 기초를 정리합니다</description>
       <category>가이드</category>
       <category>Python</category>
     </item>
@@ -442,11 +402,11 @@
       <category>Linux</category>
     </item>
     <item>
-      <title>Linux #01 | 개발 환경을 위한 리눅스 아키텍처와 기본 명령어</title>
+      <title>Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어</title>
       <link>https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/linux-01-development-environment-architecture-fundamentals-guide/</guid>
       <pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
-      <description>로보틱스·AI 개발의 표준 OS인 리눅스의 파일 시스템 구조와 터미널 필수 명령어를 실무 관점에서 정리합니다</description>
+      <description>Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다</description>
       <category>가이드</category>
       <category>Linux</category>
     </item>

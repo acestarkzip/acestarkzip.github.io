@@ -2,15 +2,15 @@
 <!-- notion-page-id: 409d9e129df780e4a7a4ebe22c6c69ca -->
 <!-- notion-last-edited-time: 2026-12-02T13:49:00.000Z -->
 
-# Python #03 | 핵심 자료구조(List·Dict·Set)와 이터러블 객체
+# Python #03 | 함수·모듈과 파일 입출력(File I/O)
 
 > - **날짜 :** 2026-10-19
-> - **내용 :** 리스트·튜플·딕셔너리·집합의 특성과 성능 차이를 비교하고, 반복 가능한(Iterable) 객체의 활용법을 정리합니다.
+> - **내용 :** 코드를 재사용하기 위한 함수 정의와 매개변수·반환값, 모듈·라이브러리 import, with 문을 활용한 파일 읽기·쓰기를 정리합니다.
 
 ---
 
-- [2주차 Python 기초&심화 문법 (2026.10.15 Thu ~ 2026.10.20 Tue)](#notion-heading-40ad9e129df78083b117c2879b05254b)
-    - [C. Function, Module & File I/O (2026.10.19 Mon)](#notion-heading-40ad9e129df7802b8f85e03dc4446953)
+- [Python 기초·심화 문법](#notion-heading-40ad9e129df78083b117c2879b05254b)
+    - [C. Function, Module & File I/O](#notion-heading-40ad9e129df7802b8f85e03dc4446953)
         - [a. Function (함수)](#notion-heading-40ad9e129df780a6aa0bd56b2b0e6539)
         - [b. Module & Library (모듈과 라이브러리)](#notion-heading-40ad9e129df7807a8522f56d08fd5205)
         - [c. File I/O (파일 입출력)](#notion-heading-40ad9e129df780beb7bdefa427ab2672)
@@ -18,13 +18,11 @@
 
 <a name="notion-heading-40ad9e129df78083b117c2879b05254b"></a>
 
-# 2주차 Python 기초&심화 문법 (2026.10.15 Thu ~ 2026.10.20 Tue)
-
-<strong>Total : 4 days</strong>
+# Python 기초·심화 문법
 
 <a name="notion-heading-40ad9e129df7802b8f85e03dc4446953"></a>
 
-## C. Function, Module & File I/O (2026.10.19 Mon)
+## C. Function, Module & File I/O
 
 <a name="notion-heading-40ad9e129df780a6aa0bd56b2b0e6539"></a>
 

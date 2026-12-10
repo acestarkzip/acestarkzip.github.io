@@ -1,11 +1,11 @@
 <!-- notion-to-github-managed -->
 <!-- notion-page-id: 42bd9e129df780c79883f7a73918d4f3 -->
-<!-- notion-last-edited-time: 2026-12-03T08:31:00.000Z -->
+<!-- notion-last-edited-time: 2026-12-10T04:30:00.000Z -->
 
-# DLI 2 #09 | Kit App Streaming
+# DLI 2 #09 | Omniverse Kit App Streaming: 브라우저 원격 실행과 컨테이너 배포
 
 > - **날짜 :** 2026-12-02
-> - **내용 :** Omniverse Kit · USD Viewer · WebRTC · React · Docker · Kubernetes
+> - **내용 :** Omniverse Kit으로 USD Viewer 앱을 만들고 WebRTC로 브라우저에 스트리밍한 뒤, 웹↔Kit 메시징과 Docker 패키징, Kubernetes 배포 구조까지 다룹니다.
 
 ---
 

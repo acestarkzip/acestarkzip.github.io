@@ -7,28 +7,28 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
   <meta name="theme-color" content="#080b09">
-    <meta name="description" content="이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다">
+    <meta name="description" content="torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다">
   <link rel="canonical" href="https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/">
   <meta name="author" content="S급로봇연구소">
   <meta name="keywords" content="가이드, DL">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="S급로봇연구소">
-  <meta property="og:title" content="Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리 | S급로봇연구소">
-  <meta property="og:description" content="이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다">
+  <meta property="og:title" content="Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화 | S급로봇연구소">
+  <meta property="og:description" content="torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다">
   <meta property="og:url" content="https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/">
   <meta property="og:image" content="https://www.sssrobotics.com/images/sss-robotics-logo.png">
-  <meta property="og:image:alt" content="Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리 - S급로봇연구소">
+  <meta property="og:image:alt" content="Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화 - S급로봇연구소">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리 | S급로봇연구소">
-  <meta name="twitter:description" content="이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다">
+  <meta name="twitter:title" content="Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화 | S급로봇연구소">
+  <meta name="twitter:description" content="torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다">
   <meta name="twitter:image" content="https://www.sssrobotics.com/images/sss-robotics-logo.png">
   <meta property="article:published_time" content="2026-11-04">
   <meta property="article:modified_time" content="2026-11-04">
   <meta property="article:section" content="가이드">
   <meta property="article:tag" content="가이드">
   <meta property="article:tag" content="DL">
-  <title>Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리 | S급로봇연구소</title>
+  <title>Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화 | S급로봇연구소</title>
   
 
 
@@ -45,8 +45,8 @@
   
   
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/"},"headline":"Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리","description":"이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-04","dateModified":"2026-11-04","keywords":["가이드","DL"],"articleSection":"가이드"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/#blogposting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/deep-learning-02-image-processing-cnn-core-structure-principles-guide/"},"headline":"Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화","description":"torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다","image":["https://www.sssrobotics.com/images/sss-robotics-logo.png"],"author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","alternateName":["S급로봇연구소","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}},"inLanguage":"ko-KR","isAccessibleForFree":true,"datePublished":"2026-11-04","dateModified":"2026-11-04","keywords":["가이드","DL"],"articleSection":"가이드"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화"}]}</script>
   <!-- SSS Robotics optimized, multi-resolution favicon set -->
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
@@ -81,35 +81,35 @@
         <ol>
           <li><a href="/">홈</a></li>
           <li><a href="/archive/">기술 아카이브</a></li>
-          <li aria-current="page" id="article-breadcrumb-current">Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리</li>
+          <li aria-current="page" id="article-breadcrumb-current">Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화</li>
         </ol>
       </nav>
       <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a>
       <div class="article-meta"><span class="category" id="article-category">TECHNICAL NOTE</span><time id="article-date"></time></div>
-      <h1 class="article-title" id="article-title">Deep Learning #02 | 이미지 처리를 위한 CNN 핵심 구조와 원리</h1>
-      <p class="article-path" id="article-path">2026-11-04 · 이미지 특징 추출을 위한 합성곱(Convolution), 풀링(Pooling) 연산과 CNN 계층의 기본 동작 원리를 설명합니다.</p>
+      <h1 class="article-title" id="article-title">Deep Learning #02 | PyTorch 모델 구성(nn.Module)과 학습 최적화</h1>
+      <p class="article-path" id="article-path">2026-11-04 · torch.nn과 nn.Module 모델 정의, Dataset·DataLoader, Optimizer, Batch Normalization, 규제(Dropout·Weight Decay)와 가중치 초기화를 정리합니다.</p>
     </header>
 
     <div class="article-layout shell">
       <article class="markdown-body" id="markdown-content" aria-live="polite">
         
 <ul>
-<li><a href="#notion-heading-410d9e129df78072be2ef0776b6441e2" rel="noopener noreferrer">4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days</a><ul>
-<li><a href="#notion-heading-410d9e129df780359571fe97e5434f6f" rel="noopener noreferrer">B. Deep Learning Advanced (2026.11.04 Wed)</a><ul>
+<li><a href="#notion-heading-410d9e129df78072be2ef0776b6441e2" rel="noopener noreferrer">Python Deep Learning</a><ul>
+<li><a href="#notion-heading-410d9e129df780359571fe97e5434f6f" rel="noopener noreferrer">B. Deep Learning Advanced</a><ul>
 <li><a href="#notion-heading-410d9e129df7801e9230eeed8f28c1c1" rel="noopener noreferrer">a. PyTorch – torch.nn</a></li>
 <li><a href="#notion-heading-410d9e129df780018859c5de5d25fb65" rel="noopener noreferrer">b. nn.Module 활용법</a></li>
 <li><a href="#notion-heading-410d9e129df780628e7ec201711488fa" rel="noopener noreferrer">c. Data Loading</a></li>
 <li><a href="#notion-heading-410d9e129df7807a86f0ea4117666af5" rel="noopener noreferrer">d. Optimizer</a></li>
 <li><a href="#notion-heading-410d9e129df78050acfccbaf8bdf263a" rel="noopener noreferrer">e. Normalization (정규화)</a></li>
 <li><a href="#notion-heading-410d9e129df780709e69cfec805d9f15" rel="noopener noreferrer">f. Regularization (규제) 및 과적합 방지</a></li>
-<li><a href="#notion-heading-410d9e129df780a29cabd9462056dc6c" rel="noopener noreferrer">f. Weight Initialization (가중치 초기화)</a></li>
+<li><a href="#notion-heading-410d9e129df780a29cabd9462056dc6c" rel="noopener noreferrer">g. Weight Initialization (가중치 초기화)</a></li>
 </ul>
 </li>
 </ul>
 </li>
 </ul>
-<h2 id="notion-heading-410d9e129df78072be2ef0776b6441e2" style="scroll-margin-top:112px">4주차 Python Deep Learning (2026.11.03 Tue ~ 2026.11.09 Mon) | Total : 5 days</h2>
-<h3 id="notion-heading-410d9e129df780359571fe97e5434f6f" style="scroll-margin-top:112px">B. Deep Learning Advanced (2026.11.04 Wed)</h3>
+<h2 id="notion-heading-410d9e129df78072be2ef0776b6441e2" style="scroll-margin-top:112px">Python Deep Learning</h2>
+<h3 id="notion-heading-410d9e129df780359571fe97e5434f6f" style="scroll-margin-top:112px">B. Deep Learning Advanced</h3>
 <h4 id="notion-heading-410d9e129df7801e9230eeed8f28c1c1" style="scroll-margin-top:112px">a. PyTorch – torch.nn</h4>
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>핵심 개념:</strong> 딥러닝 모델을 구축하는 데 필요한 모든 기본 구성 요소(Layer, 활성화 함수, 손실 함수 등)를 제공하는 PyTorch의 핵심 모듈입니다.</p></blockquote>
 
@@ -135,7 +135,7 @@
 <li><code>forward(self, x)</code>: 입력 데이터 <code>x</code>가 모델을 통과하며 연산되는 과정(순전파)을 정의합니다.</li>
 </ol>
 </li>
-<li><strong>구현 예시:</strong>Python</li>
+<li><strong>구현 예시:</strong></li>
 </ul>
 <pre><code class="language-python">import torch.nn as nn
 import torch.nn.functional as F
@@ -218,7 +218,7 @@ class CustomMLP(nn.Module):
 </ul>
 </li>
 </ul>
-<h4 id="notion-heading-410d9e129df780a29cabd9462056dc6c" style="scroll-margin-top:112px">f. Weight Initialization (가중치 초기화)</h4>
+<h4 id="notion-heading-410d9e129df780a29cabd9462056dc6c" style="scroll-margin-top:112px">g. Weight Initialization (가중치 초기화)</h4>
 <blockquote class="notion-quote" style="box-sizing:border-box;width:100%;max-width:100%;margin:1rem 0 1.25rem;padding:0.35rem 0 0.35rem 1rem;border-left:3px solid rgba(220, 220, 220, 0.72);color:inherit"><p style="margin:0.25rem 0 0.5rem"><strong>개념:</strong> 딥러닝 모델 학습을 시작할 때, <strong>가중치(Weight)의 초깃값을 어떻게 설정하느냐에 따라 기울기 소실(Vanishing)이나 폭발(Exploding)을 방지</strong>하고 학습 성공 여부가 결정됩니다. (초기 가중치를 0으로 설정하면 모든 뉴런이 똑같이 업데이트되므로 절대 안 됩니다.)</p></blockquote>
 
 <ul>
@@ -233,7 +233,7 @@ class CustomMLP(nn.Module):
 <li>활성화 함수로 <strong>ReLU</strong>나 <strong>Leaky ReLU</strong>를 사용할 때 필수적으로 적용하는 표준 초기화 기법입니다.</li>
 </ul>
 </li>
-</ul><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/"><span class="related-post-date">2026-11-05</span><span class="related-post-title">Deep Learning #03 | CNN 심화 및 주요 컴퓨터 비전 모델 아키텍처</span><span class="related-post-summary">합성곱 신경망의 발전 흐름을 따라 주요 컴퓨터 비전 모델의 아키텍처 특징과 성능 개선 원리를 분석합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/"><span class="related-post-date">2026-11-03</span><span class="related-post-title">Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조</span><span class="related-post-summary">신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/"><span class="related-post-date">2026-11-06</span><span class="related-post-title">Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조</span><span class="related-post-summary">순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+</ul><section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/deep-learning-03-cnn-advanced-computer-vision-model-architecture-guide/"><span class="related-post-date">2026-11-05</span><span class="related-post-title">Deep Learning #03 | CNN 구조와 LeNet-5·AlexNet, PyTorch 이미지 분류 실습</span><span class="related-post-summary">합성곱·풀링 연산과 출력 크기 계산, LeNet-5·AlexNet의 구조와 혁신 요소를 정리하고 PyTorch로 다중 클래스 이미지 분류 CNN을 구현합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/deep-learning-01-backpropagation-principles-pytorch-structure-guide-dl/"><span class="related-post-date">2026-11-03</span><span class="related-post-title">Deep Learning #01 | 역전파(Backpropagation) 원리와 PyTorch 텐서 구조</span><span class="related-post-summary">신경망 가중치 업데이트의 핵심인 역전파(Backpropagation) 원리와 PyTorch 텐서(Tensor) 연산 구조를 정리합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/deep-learning-04-data-processing-rnn-lstm-gru-structure-guide/"><span class="related-post-date">2026-11-06</span><span class="related-post-title">Deep Learning #04 | 시계열 데이터 처리: RNN과 LSTM·GRU 구조</span><span class="related-post-summary">순차적·시계열 데이터를 처리하는 RNN의 한계를 짚고, 장기 의존성 문제를 해결하는 LSTM과 GRU 구조를 비교합니다</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
       </article>
       <aside class="article-aside">
         <span class="aside-label">S급로봇연구소 / ARCHIVE</span>

@@ -9,8 +9,8 @@
 
 ---
 
-- [3주차 Python Machine Learning](#notion-heading-40ad9e129df780f99badfdff240535b1)
-    - [B. Logistic Regression, KNN (2026.10.27 Tue)](#notion-heading-40ad9e129df780499e8ae41c8b581a42)
+- [Python Machine Learning](#notion-heading-40ad9e129df780f99badfdff240535b1)
+    - [B. Logistic Regression, KNN](#notion-heading-40ad9e129df780499e8ae41c8b581a42)
         - [a. Classification (분류 알고리즘)](#notion-heading-40ad9e129df78008950beab72ec2017b)
         - [b. Logistic Regression (로지스틱 회귀)](#notion-heading-40ad9e129df780d7b6d4ef709b8143fe)
         - [c. Evaluation (분류 평가 지표)](#notion-heading-40ad9e129df7807ebec7e14fc398de1e)
@@ -21,13 +21,11 @@
 
 <a name="notion-heading-40ad9e129df780f99badfdff240535b1"></a>
 
-# 3주차 Python Machine Learning
-
-<strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
+# Python Machine Learning
 
 <a name="notion-heading-40ad9e129df780499e8ae41c8b581a42"></a>
 
-## B. Logistic Regression, KNN (2026.10.27 Tue)
+## B. Logistic Regression, KNN
 
 <a name="notion-heading-40ad9e129df78008950beab72ec2017b"></a>
 

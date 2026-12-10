@@ -9,8 +9,8 @@
 
 ---
 
-- [3주차 Python Machine Learning](#notion-heading-40ad9e129df7800fb526f8b074039c64)
-    - [D. Ensemble, Boosting (2026.10.29 Thu)](#notion-heading-40ad9e129df78025ba50fa2cbb923a3e)
+- [Python Machine Learning](#notion-heading-40ad9e129df7800fb526f8b074039c64)
+    - [D. Ensemble, Boosting](#notion-heading-40ad9e129df78025ba50fa2cbb923a3e)
         - [a. Ensemble (앙상블)](#notion-heading-40ad9e129df780a2b791cd6bbd65a5af)
             - [1. Voting (보팅)](#notion-heading-40ad9e129df7800690fbfd85b66c663f)
             - [2. Bagging (배깅)](#notion-heading-40ad9e129df7802fa128cea765a9fcbd)
@@ -22,13 +22,11 @@
 
 <a name="notion-heading-40ad9e129df7800fb526f8b074039c64"></a>
 
-# 3주차 Python Machine Learning
-
-<strong>2026.10.26 Mon ~ 2026.10.30 Fri | Total: 5 days</strong>
+# Python Machine Learning
 
 <a name="notion-heading-40ad9e129df78025ba50fa2cbb923a3e"></a>
 
-## D. Ensemble, Boosting (2026.10.29 Thu)
+## D. Ensemble, Boosting
 
 <a name="notion-heading-40ad9e129df780a2b791cd6bbd65a5af"></a>
 

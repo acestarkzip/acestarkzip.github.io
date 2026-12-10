@@ -9,8 +9,8 @@
 
 ---
 
-- [📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed)](#notion-heading-40ad9e129df780468cfbd1b65a7259dc)
-    - [C. Linux Shell Script, Network (2026.10.14 Wed)](#notion-heading-40ad9e129df780f7a830d0265e37a4ec)
+- [Linux 개발 환경 기초](#notion-heading-40ad9e129df780468cfbd1b65a7259dc)
+    - [C. Linux Shell Script, Network](#notion-heading-40ad9e129df780f7a830d0265e37a4ec)
         - [a. Shell Script (쉘 스크립트)](#notion-heading-40ad9e129df7801c8c2cd21a23269f9e)
         - [b. Variable (변수)](#notion-heading-40ad9e129df78066ac5ad1fba7c38522)
         - [c. Conditional (조건문)](#notion-heading-40ad9e129df7804b8d88dfea692767b0)
@@ -22,13 +22,11 @@
 
 <a name="notion-heading-40ad9e129df780468cfbd1b65a7259dc"></a>
 
-# 📚 1주차 Linux (2026.10.12 Mon ~ 2026.10.14 Wed) 
-
-<strong>Total : 3 days</strong>
+# Linux 개발 환경 기초 
 
 <a name="notion-heading-40ad9e129df780f7a830d0265e37a4ec"></a>
 
-## C. Linux Shell Script, Network (2026.10.14 Wed)
+## C. Linux Shell Script, Network
 
 <a name="notion-heading-40ad9e129df7801c8c2cd21a23269f9e"></a>
 
@@ -150,7 +148,7 @@ curl -I https://www.google.com
 | Update | 수정 | `nano file.txt` |
 | Delete | 삭제 | `rm file.txt` |
 
-※ CRUD의 일반적인 약자는 <strong>Create, Read, Update, Delete</strong>입니다. 강의 목차의 `Undo`는 일반적으로 `Update`를 의미하는 것으로 보입니다.
+※ Linux 파일 작업에서는 삭제(`rm`)를 되돌릴 휴지통이 없으므로, 자동화 스크립트에서 Delete 작업을 쓸 때는 대상 경로를 먼저 확인합니다.
 
 <a name="notion-heading-40ad9e129df78094a41af61f1df3406e"></a>
 

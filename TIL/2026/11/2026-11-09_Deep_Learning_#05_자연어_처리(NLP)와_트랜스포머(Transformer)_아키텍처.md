@@ -9,8 +9,8 @@
 
 ---
 
-- [4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days](#notion-heading-410d9e129df78093901dd0537e706fce)
-    - [E. Deep Learning Basics (2026.11.09 Mon)](#notion-heading-410d9e129df7805895fbe5ef006327a1)
+- [Python Deep Learning](#notion-heading-410d9e129df78093901dd0537e706fce)
+    - [E. Natural Language Processing & Transformer](#notion-heading-410d9e129df7805895fbe5ef006327a1)
         - [a. Natural Language Processing (자연어 처리)](#notion-heading-410d9e129df780ac89e4d489f49a72ee)
         - [b. NLP 입문 (Corpus, Tokenization, Vocabulary, Embedding)](#notion-heading-410d9e129df78013ab3ed55b17fb39e7)
         - [c. Word2Vec (Vector, Cosine Similarity)](#notion-heading-410d9e129df780c4afa3fa7e9878bbee)
@@ -21,11 +21,11 @@
 
 <a name="notion-heading-410d9e129df78093901dd0537e706fce"></a>
 
-# 4주차 Python Deep Learning (2026.11.03  Tue ~ 2026.11.09 Mon) | Total : 5 days
+# Python Deep Learning
 
 <a name="notion-heading-410d9e129df7805895fbe5ef006327a1"></a>
 
-## E. Deep Learning Basics (2026.11.09 Mon)
+## E. Natural Language Processing & Transformer
 
 <a name="notion-heading-410d9e129df780ac89e4d489f49a72ee"></a>
 
@@ -70,11 +70,7 @@
     - 📐 <strong>수식:</strong> `cos(θ) = (A · B) / (||A|| × ||B||)`
         - `1`: 완전 동일 (방향이 같음)
         - `0`: 직교/무관 (관련성 없음)
-        - `1`: 반대 의미 (방향이 정반대)
-
-$$
-cos(θ) = (A · B) / (||A|| × ||B||)
-$$
+        - `-1`: 반대 의미 (방향이 정반대)
 
 - <strong>한계 (Static Embedding):</strong>
     - 동음이의어/다의어 구분 불가. "사과(Apple)"가 과일인지 회사인지 문맥에 상관없이 항상 동일한 벡터값을 가짐.
@@ -128,14 +124,14 @@ $$
 Attention(Q, K, V) = softmax( (Q · K^T) / √d_k ) × V
 $$
 
-        - $Q, K, V$는 모두 동일한 입력 문장에서 파생됨.
+        - `Q, K, V`는 모두 동일한 입력 문장에서 파생됨.
         - `√d_k` 로 나누는 이유(Scaled Dot-Product): 내적 값이 너무 커져 Softmax 기울기가 소실되는 것을 방지하기 위한 스케일링.
 - <strong>3. Multi-head Attention (멀티 헤드 어텐션)</strong>
     - Self Attention을 한 번만 수행하는 것이 아니라, 여러 개의 헤드로 나누어 서로 다른 관점(문법, 의미, 구조 등)에서 동시에 병렬로 어텐션을 수행한 후 결과를 이어 붙임(Concat).
 - <strong>4. BERT (Bidirectional Encoder Representations from Transformers)</strong>
     - Transformer 아키텍처에서 <strong>Encoder(인코더) 부분만 독립적으로 떼어내어</strong> 대규모 코퍼스로 사전 학습(Pre-training)한 모델.
     - <strong>MLM (Masked Language Modeling):</strong> 입력 문장의 단어 15%를 `[MASK]`로 가리고 이를 양방향 문맥을 통해 예측하는 방식으로 학습.
-    - 단어의 문맥에 따라 임베딩 벡터가 동적으로 변하기 때문에 Word2Vec의 다의어 문제를 완벽히 해결함.
+    - 단어의 문맥에 따라 임베딩 벡터가 동적으로 변하기 때문에 Word2Vec의 다의어 문제를 크게 개선함.
 
 <div class="notion-spacer" aria-hidden="true" style="height:1.5rem;min-height:1.5rem;"></div>
 
