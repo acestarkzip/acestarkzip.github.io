@@ -50,7 +50,7 @@
     });
     const brand=document.querySelector(".header-brand");
     brand.href=home;
-    brand.querySelector(".brand-name").textContent=tr("S급 로봇 연구소","SSS ROBOTICS");
+    brand.querySelector(".brand-name").textContent=tr("S급로봇연구소","SSS ROBOTICS");
     brand.querySelector(".brand-tagline").textContent=tr("로봇과 인간이 공존할 미래를 준비합니다.","Preparing a future where humans and robots coexist.");
     accountLink.href=accountURL;
     accountLink.textContent=tr("로그인","SIGN IN");
@@ -317,7 +317,7 @@
     if(authResizeAnimation){authResizeAnimation.cancel();authResizeAnimation=null;}
     mode=nextMode;
     dialog.dataset.mode=mode;
-    q(".sss-title").textContent=mode==="signup"?tr("S급 로봇 연구소에 합류하세요.","Join SSS Robotics."):tr("다시 만나 반갑습니다.","Welcome back.");
+    q(".sss-title").textContent=mode==="signup"?tr("S급로봇연구소에 합류하세요.","Join SSS Robotics."):tr("다시 만나 반갑습니다.","Welcome back.");
     q(".sss-mode-kicker").textContent=mode==="signup"?"JOIN THE COMMUNITY":"WELCOME BACK";
     q(".sss-benefits").hidden=mode!=="signup";
     q(".sss-google-label").textContent=mode==="signup"?tr("Google 계정으로 가입하기","Sign up with Google"):tr("Google 계정으로 로그인","Sign in with Google");

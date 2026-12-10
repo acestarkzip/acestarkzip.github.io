@@ -194,7 +194,7 @@
     $("signupMode").classList.toggle("active", signup);
     $("nameField").hidden = !signup;
     $("passwordInput").autocomplete = signup ? "new-password" : "current-password";
-    $("formTitle").textContent = signup?(isEnglish?"Join SSS Robotics.":"S급 로봇 연구소에 합류하세요."):(isEnglish?"Welcome back.":"다시 만나 반갑습니다.");
+    $("formTitle").textContent = signup?(isEnglish?"Join SSS Robotics.":"S급로봇연구소에 합류하세요."):(isEnglish?"Welcome back.":"다시 만나 반갑습니다.");
     $("submitButton").textContent = signup ? t.submitSignup : t.submitLogin;
     $("forgotPasswordButton").hidden = signup || $("emailInput").disabled;
     message("");

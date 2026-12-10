@@ -1,10 +1,10 @@
-# S급 로봇 연구소 | SSS Robotics
+# S급로봇연구소 | SSS Robotics
 
-> S급 로봇 연구소(SSS Robotics)는 로보틱스 시뮬레이션과 Physical AI를 연구하고, NVIDIA Isaac Sim·Isaac Lab, OpenUSD, ROS 2를 활용한 기술 실습과 프로젝트 기록을 공유하는 독립 연구·엔지니어링 사이트입니다.
+> S급로봇연구소(SSS Robotics)는 로보틱스 시뮬레이션과 Physical AI를 연구하고, NVIDIA Isaac Sim·Isaac Lab, OpenUSD, ROS 2를 활용한 기술 실습과 프로젝트 기록을 공유하는 독립 연구·엔지니어링 사이트입니다.
 
 ## 한국어 소개
 
-S급 로봇 연구소는 가상 시뮬레이션 환경에서 로봇 자산과 물리 환경을 구성하고, 센서·제어·로봇 학습 워크플로를 실험하며, 이를 실제 로봇과 연결하는 기술을 다룹니다.
+S급로봇연구소는 가상 시뮬레이션 환경에서 로봇 자산과 물리 환경을 구성하고, 센서·제어·로봇 학습 워크플로를 실험하며, 이를 실제 로봇과 연결하는 기술을 다룹니다.
 
 주요 연구 및 문서화 분야:
 - NVIDIA Isaac Sim 및 Isaac Lab 기반 로봇 시뮬레이션

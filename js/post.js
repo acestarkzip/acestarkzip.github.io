@@ -109,7 +109,7 @@
       }
       canonical.href = canonicalUrl.href;
 
-      const articleTitle = String(match.title || "게시글") + " | S급 로봇 연구소";
+      const articleTitle = String(match.title || "게시글") + " | S급로봇연구소";
       document.title = articleTitle;
       const description = String(match.memo || "").trim();
       if (description) {

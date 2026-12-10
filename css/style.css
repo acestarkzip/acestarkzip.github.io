@@ -562,7 +562,7 @@ button, input { font: inherit; }
 }
 
 
-/* S급 로봇 연구소: archive button and shared footer branding */
+/* S급로봇연구소: archive button and shared footer branding */
 .blog-actions {
   display: flex;
   justify-content: center;
