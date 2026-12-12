@@ -36,6 +36,13 @@ body:has(#composer:not([hidden])) .community-hero,body:has(#composer:not([hidden
 @media(max-width:680px){.community-floating-write{right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:50px}.member-community-page .community-footer{padding-bottom:84px}}
 @media(prefers-reduced-motion:reduce){.community-floating-write{transition:none}}
 </style>
+<!-- PWA -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SSS Robotics">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="/js/pwa-register.js" defer></script>
 </head>
 <body class="member-community-page">
   <div class="site-noise" aria-hidden="true"></div>

@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "S급 로봇 연구소 | SSS Robotics",
+  "short_name": "SSS Robotics",
+  "description": "NVIDIA Isaac Sim·OpenUSD·ROS 2 기반 로봇 시뮬레이션과 Physical AI 학습·커뮤니티 앱",
+  "lang": "ko",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b09",
+  "theme_color": "#080b09",
+  "categories": ["education", "technology"],
+  "icons": [
+    { "src": "/images/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/images/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/images/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "기술 아카이브", "short_name": "아카이브", "url": "/archive/?source=pwa", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "커뮤니티", "short_name": "커뮤니티", "url": "/community/?source=pwa", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "내 계정", "short_name": "계정", "url": "/account/?source=pwa", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
