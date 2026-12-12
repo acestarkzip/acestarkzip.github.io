@@ -223,20 +223,23 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 .sss-academy-launch-tech strong{line-height:1.05;font-family:inherit;font-size:25px;font-weight:800;color:#eaf5e3;letter-spacing:-.06em;white-space:nowrap}
 .sss-academy-launch-tech small{font-weight:500;line-height:1.3;font-size:10px;color:#bcdf8a;white-space:nowrap}
 .sss-academy-launch-action{display:flex;align-items:center;align-self:center;justify-content:center;min-width:0;width:100%}
-.sss-academy-launch-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1px solid #ccf77e;border-radius:7px;background:linear-gradient(110deg,#c7f76d,#a8e33b);box-shadow:0 4px 20px #a0e33b2b;color:#10180a;font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;transition:background .2s ease}
-.sss-academy-launch-cta span{font-size:21px;line-height:1}
+.sss-academy-launch-cta{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:13px 32px;border:1px solid #ccf77e;border-radius:8px;background:linear-gradient(115deg,#c7f76d,#a8e33b);box-shadow:0 3px 14px #a0e33b2b;color:#10180a;font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;text-align:center;cursor:pointer}
+.sss-academy-launch-cta-label{font:inherit;position:relative;z-index:1;text-align:center;line-height:1.3}.sss-academy-launch-cta-icon{position:absolute;right:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);z-index:1;pointer-events:none}
 .sss-academy-launch-disclaimer{position:absolute;right:12px;bottom:6px;font-size:10px;line-height:1.2;color:#bbcba9;text-align:right;word-break:keep-all;z-index:1}
-.sss-academy-launch-cta{box-sizing:border-box;width:100%;min-height:48px;transition:background .2s ease,box-shadow .24s ease,transform .24s ease}
-.sss-academy-launch-cta span{transition:transform .24s ease}
-.sss-academy-launch-link:is(:hover,:focus-visible) .sss-academy-launch-cta{background:#d2ff82;box-shadow:0 4px 22px #b1e84b45}
-.sss-academy-launch-link:is(:hover,:focus-visible) .sss-academy-launch-cta span{transform:translate(2px,-2px)}
+.sss-academy-launch-cta{box-sizing:border-box;width:100%;min-height:48px;transition:filter .2s ease,box-shadow .22s ease,transform .18s ease}
+.sss-academy-launch-cta::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.32) 48%,transparent 75%);transform:translateX(-130%);transition:transform .65s cubic-bezier(.2,.7,.3,1)}
+.sss-academy-launch-cta-icon{transition:transform .22s ease}
+.sss-academy-launch-link:focus-visible .sss-academy-launch-cta{outline:2px solid #efffd0;outline-offset:2px;filter:brightness(1.07)}
+@media(hover:hover) and (pointer:fine){.sss-academy-launch-link:hover .sss-academy-launch-cta{filter:brightness(1.08);box-shadow:0 5px 24px #b1e84b50}.sss-academy-launch-link:hover .sss-academy-launch-cta::before{transform:translateX(130%)}.sss-academy-launch-link:hover .sss-academy-launch-cta-icon{transform:translate(2px,calc(-50% - 2px))}}
+.sss-academy-launch-link:active .sss-academy-launch-cta{transform:scale(.97);filter:brightness(.96);box-shadow:0 1px 6px #a0e33b25}
+.sss-academy-launch-link{-webkit-tap-highlight-color:rgba(177,232,75,.16)}
 .sss-academy-launch-link::after{opacity:.65;animation:sss-academy-glow 4.5s ease-in-out 1 both}
 @keyframes sss-academy-glow{0%,100%{opacity:.65}50%{opacity:1}}
-@media(hover:hover) and (pointer:fine){.sss-academy-launch-link:hover .sss-academy-launch-cta{transform:translateY(-1px)}}
+
 @media(max-width:1100px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 212px 166px;gap:15px;padding-inline:20px}.sss-academy-launch-title{font-size:clamp(24px,3vw,34px)}.sss-academy-launch-badge{width:96px;height:100px}.sss-academy-launch-tech strong{font-size:21px}.sss-academy-launch-tech{font-size:9px}.sss-academy-launch-cta{font-size:13px}}
 @media(max-width:850px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 94px 155px;gap:12px;padding:15px 16px}.sss-academy-launch-tech{display:none}.sss-academy-launch-badge{width:86px;height:90px}.sss-academy-launch-title{font-size:27px}.sss-academy-launch-detail{font-size:12px}.sss-academy-launch-cta{font-size:12px}}
-@media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1}.sss-academy-launch-cta{padding:9px 12px;min-height:42px;font-size:13px}.sss-academy-launch-disclaimer{position:static;grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:9px;line-height:1.35}}
-@media(prefers-reduced-motion:reduce){.sss-academy-launch-link,.sss-academy-launch-cta,.sss-academy-launch-cta span{transition:none;transform:none!important}.sss-academy-launch-link::after{animation:none}}
+@media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1}.sss-academy-launch-cta{padding:10px 32px;min-height:44px;font-size:14px}.sss-academy-launch-disclaimer{position:static;grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:9px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){.sss-academy-launch-link,.sss-academy-launch-cta,.sss-academy-launch-cta::before,.sss-academy-launch-cta-icon{transition:none}.sss-academy-launch-cta{transform:none!important}.sss-academy-launch-cta::before{display:none}.sss-academy-launch-cta-icon{transform:translateY(-50%)!important}.sss-academy-launch-link::after{animation:none}}
 </style>
 </head>
 <body>
@@ -297,8 +300,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <img class="sss-academy-launch-badge" src="/images/optimized/academy-nca-ofw-reference.webp" alt="" width="291" height="300" decoding="async">
 <span class="sss-academy-launch-tech"><small>목표 자격증</small><strong>NCA-OFW</strong><span>OpenUSD<br>Foundations &amp;<br>Workflows</span></span>
 </span>
-<span class="sss-academy-launch-action"><span class="sss-academy-launch-cta">지금 학습하기 <span aria-hidden="true">↗</span></span></span>
-<small class="sss-academy-launch-disclaimer">*NVIDIA 공식 앱이 아닌 독립 제작 시험 대비 학습 앱</small>
+<span class="sss-academy-launch-action"><span class="sss-academy-launch-cta"><span class="sss-academy-launch-cta-label">지금 학습하기</span><svg class="sss-academy-launch-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span></span>
+<small class="sss-academy-launch-disclaimer">*NVIDIA 공식 앱이 아닌 독립 제작 시험 대비 학습 앱입니다.</small>
 </a>
 </aside>
 
