@@ -204,27 +204,32 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <style id="sss-home-archive-cleanup">#blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{display:none!important}#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{border-top:0!important;margin-top:24px!important}@media(max-width:680px){#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{margin-top:20px!important}}</style>
 <style id="sss-academy-launch-style">
 .sss-academy-launch{margin:18px auto 0}
-.sss-academy-launch-link{box-sizing:border-box;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 240px auto;align-items:center;gap:24px;width:100%;min-height:150px;padding:18px 30px;border:1px solid #35432a;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 71% 95%,#203310 0%,transparent 48%),linear-gradient(105deg,#111710 0%,#10170d 55%,#161f10 100%);color:#f4f6f1;text-decoration:none;transition:border-color .2s ease,background-color .2s ease}
-.sss-academy-launch-link::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(164,205,104,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(164,205,104,.045) 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(90deg,transparent 28%,#000 100%)}
-.sss-academy-launch-link:hover,.sss-academy-launch-link:focus-visible{border-color:#9acb45}
+.sss-academy-launch-link{box-sizing:border-box;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 262px 184px;align-items:center;gap:20px;width:100%;min-height:150px;padding:12px 25px;border:1px solid #526a2e;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 75% 110%,#3b6415 0%,transparent 57%),linear-gradient(112deg,#0b100a 0%,#111b0c 47%,#1e310e 100%);color:#f5f7f1;text-decoration:none;transition:border-color .2s ease,box-shadow .2s ease}
+.sss-academy-launch-link::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 30px,rgba(170,226,66,.055) 31px 32px,transparent 33px 64px);mask-image:linear-gradient(90deg,transparent 18%,#000 100%)}
+.sss-academy-launch-link::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:38%;right:-10%;bottom:-110px;height:200px;border:1px solid rgba(173,237,71,.4);border-radius:50%;transform:rotate(-8deg);box-shadow:0 0 28px #8fc73326}
+.sss-academy-launch-link:hover,.sss-academy-launch-link:focus-visible{border-color:#b1e84b;box-shadow:0 0 20px #a8e34c22}
 .sss-academy-launch-link:focus-visible{outline:2px solid #a3e635;outline-offset:3px}
-.sss-academy-launch-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-.sss-academy-launch-kicker{display:flex;align-items:center;gap:8px;color:#a9c77b;font:500 10px/1.2 "DM Mono",monospace;letter-spacing:.15em}
-.sss-academy-launch-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:#b0e54a;box-shadow:0 0 8px #8bc63b}
-.sss-academy-launch-title{display:block;color:#f4f6f1;font-size:clamp(21px,2.3vw,30px);font-weight:800;line-height:1.15;letter-spacing:-.045em;word-break:keep-all}
-.sss-academy-launch-title em{font-style:normal;color:#b1e84b}
-.sss-academy-launch-detail{display:block;color:#b5bfb0;font-size:13px;line-height:1.45;word-break:keep-all}
-.sss-academy-launch-visual{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;pointer-events:none}
-.sss-academy-launch-visual svg{display:block;width:104px;height:102px;flex:none;filter:drop-shadow(0 0 12px rgba(157,222,55,.16))}
-.sss-academy-launch-tech{display:flex;flex-direction:column;gap:5px;color:#b1c3a0;font:400 10px/1.3 "DM Mono",monospace;letter-spacing:.03em;white-space:nowrap}
-.sss-academy-launch-tech strong{font-size:20px;line-height:1.1;font-weight:500;color:#e3efdb;letter-spacing:-.045em}
-.sss-academy-launch-tech small{font-size:9px;color:#85947a}
-.sss-academy-launch-cta{display:inline-flex;align-items:center;justify-content:center;gap:15px;padding:12px 17px;border:1px solid #a9d947;border-radius:6px;background:#b1e84b;color:#10180a;font-size:13px;font-weight:750;line-height:1.3;white-space:nowrap;transition:background .2s ease}
-.sss-academy-launch-cta span{font-size:19px;line-height:1}
-.sss-academy-launch-link:hover .sss-academy-launch-cta{background:#c5f56c}
-@media(max-width:1050px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 126px auto;gap:16px;padding-inline:22px}.sss-academy-launch-tech{display:none}}
-@media(max-width:760px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:16px;min-height:150px}.sss-academy-launch-visual{display:none}.sss-academy-launch-title{font-size:23px}}
-@media(max-width:540px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 62px;gap:11px;min-height:0;padding:15px 14px;border-radius:10px}.sss-academy-launch-copy{gap:7px}.sss-academy-launch-title{font-size:clamp(18px,5vw,23px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-visual{display:flex;grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-visual svg{width:62px;height:66px}.sss-academy-launch-cta{grid-column:1/-1;justify-self:stretch;justify-content:space-between;padding:9px 12px;font-size:12px}}
+.sss-academy-launch-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.sss-academy-launch-kicker{display:flex;align-items:center;gap:9px;color:#d1e6b0;font:500 10px/1.25 "DM Mono",monospace;letter-spacing:.12em}
+.sss-academy-launch-kicker b{padding:3px 7px;border-radius:3px;background:#b8ef50;color:#10180a;letter-spacing:.06em;font-weight:700}
+.sss-academy-launch-title{display:block;color:#f4f6f1;font-size:clamp(27px,3vw,38px);font-weight:850;line-height:1.12;letter-spacing:-.052em;word-break:keep-all}
+.sss-academy-launch-title em{font-style:normal;color:#c0f45b}
+.sss-academy-launch-detail{display:block;color:#e1e8da;font-size:14px;line-height:1.4;font-weight:550;word-break:keep-all}
+.sss-academy-launch-features{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#c6d6b5;font-size:11px;line-height:1.2}
+.sss-academy-launch-features span{padding:3px 7px;border:1px solid #536b37;border-radius:4px;background:#1a2911}
+.sss-academy-launch-visual{display:flex;align-items:center;justify-content:center;gap:13px;min-width:0}
+.sss-academy-launch-badge{display:block;width:116px;height:120px;object-fit:contain;flex:none;filter:drop-shadow(0 0 16px #94d73566)}
+.sss-academy-launch-tech{display:flex;flex-direction:column;gap:5px;min-width:0;color:#c8d9b8;font:400 10px/1.3 "DM Mono",monospace;letter-spacing:.02em}
+.sss-academy-launch-tech strong{line-height:1.05;font-family:inherit;font-size:25px;font-weight:800;color:#eaf5e3;letter-spacing:-.06em;white-space:nowrap}
+.sss-academy-launch-tech small{font-weight:500;line-height:1.3;font-size:10px;color:#bcdf8a;white-space:nowrap}
+.sss-academy-launch-action{display:grid;gap:7px;justify-items:stretch;text-align:center}
+.sss-academy-launch-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1px solid #ccf77e;border-radius:7px;background:linear-gradient(110deg,#c7f76d,#a8e33b);box-shadow:0 4px 20px #a0e33b2b;color:#10180a;font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;transition:background .2s ease}
+.sss-academy-launch-cta span{font-size:21px;line-height:1}
+.sss-academy-launch-action small{font-size:10px;line-height:1.35;color:#bbcba9;word-break:keep-all}
+.sss-academy-launch-link:hover .sss-academy-launch-cta{background:#d2ff82}
+@media(max-width:1100px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 212px 166px;gap:15px;padding-inline:20px}.sss-academy-launch-title{font-size:clamp(24px,3vw,34px)}.sss-academy-launch-badge{width:96px;height:100px}.sss-academy-launch-tech strong{font-size:21px}.sss-academy-launch-tech{font-size:9px}.sss-academy-launch-cta{font-size:13px}}
+@media(max-width:850px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 94px 155px;gap:12px;padding:15px 16px}.sss-academy-launch-tech{display:none}.sss-academy-launch-badge{width:86px;height:90px}.sss-academy-launch-title{font-size:27px}.sss-academy-launch-detail{font-size:12px}.sss-academy-launch-cta{font-size:12px}}
+@media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1;gap:5px}.sss-academy-launch-cta{padding:9px 12px;font-size:13px}.sss-academy-launch-action small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.sss-academy-launch-link,.sss-academy-launch-cta{transition:none}}
 </style>
 </head>
@@ -277,25 +282,16 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <aside class="sss-academy-launch shell" id="academy-launch-banner" aria-label="아카데미 앱 출시 안내">
 <a class="sss-academy-launch-link" href="https://academy.sssrobotics.com/" aria-label="S급로봇연구소 아카데미 앱 출시 — NVIDIA-Certified Associate (NCA-OFW) 대비 학습 앱 바로가기">
 <span class="sss-academy-launch-copy">
-<span class="sss-academy-launch-kicker">ACADEMY / APP LAUNCH</span>
+<span class="sss-academy-launch-kicker"><b>NEW</b> SSS ROBOTICS ACADEMY</span>
 <strong class="sss-academy-launch-title">S급로봇연구소 <em>아카데미 앱 출시</em></strong>
-<span class="sss-academy-launch-detail">NVIDIA-Certified Associate (NCA-OFW) 대비 학습 앱<br>OpenUSD 핵심 개념 · 문제풀이 · 모의고사</span>
+<span class="sss-academy-launch-detail">NVIDIA-Certified Associate (NCA-OFW) 자격증 대비</span>
+<span class="sss-academy-launch-features"><span>핵심 개념</span><span>문제풀이</span><span>실전 모의고사</span><span>오답 복습</span></span>
 </span>
 <span class="sss-academy-launch-visual" aria-hidden="true">
-<svg viewBox="0 0 120 116" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M60 8 109 35 109 84 60 110 11 84 11 35Z" fill="#95ce3f" fill-opacity=".035" stroke="#648337" stroke-opacity=".65" stroke-dasharray="3 4"/>
-<path d="M60 47 102 70 60 93 18 70Z" fill="#a9eb48" fill-opacity=".10" stroke="#79a53b" stroke-width="1.15"/>
-<path d="M18 70v11l42 23 42-23V70M60 93v11" stroke="#658f38" stroke-width="1.15"/>
-<path d="M60 28 102 51 60 74 18 51Z" fill="#a9eb48" fill-opacity=".12" stroke="#9bce51" stroke-width="1.2"/>
-<path d="M18 51v10l42 23 42-23V51M60 74v10" stroke="#80ad41" stroke-width="1.2"/>
-<path d="M60 8 102 31 60 54 18 31Z" fill="#b1e84b" fill-opacity=".22" stroke="#c5f86b" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M18 31v11l42 23 42-23V31M60 54v11" stroke="#b1e84b" stroke-width="1.25" stroke-linejoin="round"/>
-<path d="M39 20 81 43M39 43 81 20" stroke="#c5f86b" stroke-opacity=".42"/>
-<circle cx="60" cy="8" r="2.4" fill="#d5ff8f"/><circle cx="102" cy="31" r="2" fill="#c5f86b"/><circle cx="18" cy="31" r="2" fill="#c5f86b"/>
-</svg>
-<span class="sss-academy-launch-tech"><strong>OpenUSD</strong><span>FOUNDATIONS</span><span>&amp; WORKFLOWS</span><small>NCA-OFW</small></span>
+<img class="sss-academy-launch-badge" src="/images/optimized/academy-nca-ofw-reference.webp" alt="" width="291" height="300" decoding="async">
+<span class="sss-academy-launch-tech"><small>목표 자격증</small><strong>NCA-OFW</strong><span>OpenUSD<br>Foundations &amp;<br>Workflows</span></span>
 </span>
-<span class="sss-academy-launch-cta">아카데미 바로가기 <span aria-hidden="true">↗</span></span>
+<span class="sss-academy-launch-action"><span class="sss-academy-launch-cta">지금 학습하기 <span aria-hidden="true">↗</span></span><small>NVIDIA 공식 앱이 아닌<br>독립 제작 시험 대비 학습 앱</small></span>
 </a>
 </aside>
 
