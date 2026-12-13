@@ -1,12 +1,12 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-13T08:11:10.184Z",
-  "active_notion_page_count": 50,
-  "matched_markdown_count": 50,
+  "generated_at": "2026-12-13T08:51:00.514Z",
+  "active_notion_page_count": 51,
+  "matched_markdown_count": 51,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 138,
-  "total_count": 50,
+  "scanned_markdown_count": 139,
+  "total_count": 51,
   "posts": [
     {
       "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
@@ -49,6 +49,27 @@
       "notion_page_id": "42bd9e129df7809bb2eaf8d592656841",
       "notion_url": "https://app.notion.com/p/DLI-2-08-HIL-42bd9e129df7809bb2eaf8d592656841",
       "seo_slug": "dli-2-08-hil-validation-data-guide"
+    },
+    {
+      "path": "TIL/2026/11/2026-11-30_isaac-ros-segmentation-sil.md",
+      "date": "2026-11-30",
+      "number": 55,
+      "created_time": "2026-12-13T08:51:00.514Z",
+      "title": "Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지",
+      "memo": "카메라 영상에서 픽셀 단위로 물체 영역을 찾는 영상 분할을 이해하고, Isaac ROS 추론 파이프라인을 녹화 데이터와 Isaac Sim 카메라에 차례로 연결하는 SIL 흐름을 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "435d9e129df781f281e9e3f7d6662238",
+      "notion_url": "https://app.notion.com/p/435d9e129df781f281e9e3f7d6662238",
+      "seo_slug": "isaac-ros-segmentation-sil"
     },
     {
       "path": "TIL/2026/11/2026-11-30_DLI_2_#07_SIL_기반_Isaac_ROS_영상_분할_시스템_구축.md",
