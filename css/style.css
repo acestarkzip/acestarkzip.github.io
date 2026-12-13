@@ -4626,3 +4626,43 @@ body:has(main > #domains) main > #blog > .section-heading {
   .hero .hero-bottom-line span:last-child {flex:0 0 auto;white-space:nowrap;text-align:right;}
   .hero .hero-bottom-line span:nth-child(2) {display:none;}
 }
+
+
+/* Archive reading standard — approved Day 01 layout, 2026-12-13.
+   Scope: Korean archive article pages only. Custom research notes keep their approved layout.
+   New Notion-generated articles inherit these styles without per-page editing. */
+html[lang^="ko"] body.post-page:not(.research-note) .post-header:has(>.article-breadcrumb){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;padding:28px 0 24px
+}
+html[lang^="ko"] body.post-page:not(.research-note) .post-header:has(>.article-breadcrumb)>*{grid-column:1/-1;min-width:0}
+html[lang^="ko"] body.post-page:not(.research-note) .post-header>.article-breadcrumb{grid-column:1;margin:0 0 20px}
+html[lang^="ko"] body.post-page:not(.research-note) .post-header>.back-link{grid-column:2;justify-self:end;align-self:start;white-space:nowrap;margin:0 0 20px;padding:5px 0}
+html[lang^="ko"] body.post-page:not(.research-note) .article-meta{margin-bottom:10px}
+html[lang^="ko"] body.post-page:not(.research-note) .article-title{line-height:1.15}
+html[lang^="ko"] body.post-page:not(.research-note) .article-path{margin-top:14px;line-height:1.8}
+html[lang^="ko"] body.post-page:not(.research-note) .article-layout{align-items:start;padding-top:28px}
+html[lang^="ko"] body.post-page:not(.research-note) .markdown-body{word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+html[lang^="ko"] body.post-page.archive-reading-standard .article-aside{padding-top:0;margin-top:0;min-width:0;max-height:calc(100dvh - 150px);overflow:auto}
+.archive-reading-standard .archive-reading-heading,.archive-reading-standard .archive-toc-title{
+  box-sizing:border-box;display:flex;align-items:center;height:44px;min-height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35
+}
+.archive-reading-standard .archive-reading-heading{color:var(--text);font-size:24px;font-weight:700;letter-spacing:-.045em}
+.archive-reading-standard .archive-toc-title{color:var(--muted);font:500 12px/1.35 var(--mono);letter-spacing:.12em}
+.archive-reading-standard .archive-toc-links{display:grid;gap:3px}
+.archive-reading-standard .archive-toc-links a{display:block;padding:7px 8px;color:#b9c7b6;font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none;border-radius:4px}
+.archive-reading-standard .archive-toc-links a[data-depth="1"]{padding-left:18px}
+.archive-reading-standard .archive-toc-links a:hover,.archive-reading-standard .archive-toc-links a.active{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.archive-reading-standard .archive-toc-links a:focus-visible,.archive-reading-standard .archive-mobile-toc summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.archive-reading-standard .archive-mobile-toc{display:none}
+@media(max-width:800px){
+  html[lang^="ko"] body.post-page:not(.research-note) .post-header:has(>.article-breadcrumb){display:block;padding:22px 0 20px}
+  html[lang^="ko"] body.post-page:not(.research-note) .post-header>.article-breadcrumb{margin:0 0 6px}
+  html[lang^="ko"] body.post-page:not(.research-note) .post-header>.back-link{margin:0 0 14px}
+  html[lang^="ko"] body.post-page:not(.research-note) .article-layout{display:block;padding-top:20px}
+  html[lang^="ko"] body.post-page:not(.research-note) .article-title{line-height:1.2}
+  html[lang^="ko"] body.post-page:not(.research-note) .article-aside{display:none}
+  .archive-reading-standard .archive-reading-heading{height:auto;min-height:38px;font-size:21px}
+  .archive-reading-standard .archive-mobile-toc{display:block;margin:0 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px}
+  .archive-reading-standard .archive-mobile-toc summary{padding:12px 0;color:var(--text);cursor:pointer;font-weight:650}
+  .archive-reading-standard .archive-mobile-toc nav{padding-bottom:12px}
+}

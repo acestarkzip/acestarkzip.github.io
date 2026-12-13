@@ -79,6 +79,91 @@
     updateProgress();
   }
 
+
+  // Archive reading standard: preserve the original Notion article DOM and existing
+  // heading anchors; add an accessible reading index to older Korean articles.
+  // Hand-authored research notes already have their own approved TOC.
+  function enhanceArchiveReading() {
+    if (!document.body.classList.contains("post-page") ||
+        document.body.classList.contains("research-note") ||
+        !document.documentElement.lang.toLowerCase().startsWith("ko") ||
+        !/^\/archive\/[^/]+\/(?:index\.html)?$/.test(location.pathname)) return;
+    const article = document.querySelector(".article-layout > .markdown-body");
+    const aside = document.querySelector(".article-layout > .article-aside");
+    if (!article || !aside || article.querySelector(".archive-reading-heading")) return;
+    const headings = Array.from(article.querySelectorAll("h1,h2,h3")).filter(h =>
+      h.textContent.trim() && !h.closest("details, pre, table, .notion-callout, .notion-spacer"));
+    if (headings.length < 2) return;
+    const make = (tag, className, value) => {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (value) el.textContent = value;
+      return el;
+    };
+    let seq = 0;
+    const entries = [];
+    const seen = new Set();
+    headings.forEach(h => {
+      if (!h.id) {
+        let id;
+        do { id = "archive-section-" + (++seq); } while (document.getElementById(id));
+        h.id = id;
+      }
+      if (seen.has(h.id) || document.getElementById(h.id) !== h) return;
+      seen.add(h.id);
+      entries.push({heading:h, label:h.textContent.trim().replace(/\s+/g," "), depth:Number(h.tagName.slice(1))});
+    });
+    if (entries.length < 2) return;
+    const minDepth = Math.min(...entries.map(e => e.depth));
+    const makeNav = (label) => {
+      const nav = make("nav","archive-toc-links");
+      nav.setAttribute("aria-label",label);
+      entries.forEach(entry => {
+        const link = make("a","",entry.label);
+        link.href = "#" + encodeURIComponent(entry.heading.id);
+        if (entry.depth > minDepth) link.dataset.depth = "1";
+        nav.append(link);
+      });
+      return nav;
+    };
+    const desktopNav = makeNav("이 글의 목차");
+    const mobileNav = makeNav("모바일 목차");
+    const mobile = make("details","archive-mobile-toc");
+    mobile.append(make("summary","","이 글의 목차"),mobileNav);
+    const readingLabel = make("div","archive-reading-heading","본문");
+    article.prepend(mobile,readingLabel);
+    // Preserve the original archive note and links beneath the new TOC.
+    const original = Array.from(aside.childNodes);
+    const divider = make("div","aside-rule");
+    aside.replaceChildren(make("span","archive-toc-title","ON THIS PAGE"),desktopNav,divider,...original);
+    document.body.classList.add("archive-reading-standard");
+    const links = Array.from(desktopNav.querySelectorAll("a"));
+    const update = () => {
+      const header = document.querySelector(".site-header");
+      const offset = header && getComputedStyle(header).position === "sticky" ? header.offsetHeight + 40 : 40;
+      let active = -1;
+      entries.forEach((entry,i) => { if (entry.heading.getBoundingClientRect().top < offset) active = i; });
+      links.forEach((link,i) => {
+        link.classList.toggle("active",i === active);
+        if (i === active) link.setAttribute("aria-current","location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    let scheduled = false;
+    const onScroll = () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => { scheduled = false; update(); });
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    window.addEventListener("resize",onScroll);
+    mobileNav.addEventListener("click",event => {
+      if (event.target.closest("a")) mobile.open = false;
+    });
+    update();
+  }
+  enhanceArchiveReading();
+
   if (!list) return;
 
   // The English archive has its own curated English article set. Reuse the
