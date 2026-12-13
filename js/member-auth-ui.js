@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const nav = document.querySelector(".primary-nav");
+  if (nav) document.documentElement.classList.add("sss-shared-header");
 
 
   const isMemberPage = /^\/(account|community)(\/|$)/.test(location.pathname);
@@ -50,8 +51,9 @@
     });
     const brand=document.querySelector(".header-brand");
     brand.href=home;
-    brand.querySelector(".brand-name").textContent=tr("S급로봇연구소","SSS ROBOTICS");
-    brand.querySelector(".brand-tagline").textContent=tr("로봇과 인간이 공존할 미래를 준비합니다.","Preparing a future where humans and robots coexist.");
+    document.documentElement.lang=tr("ko","en");
+    brand.querySelector(".brand-name").textContent=tr("S급로봇연구소","SSS Robotics");
+    brand.querySelector(".brand-tagline").textContent=tr("로봇과 인간이 공존할 미래를 준비합니다.","Robotics Simulation & Physical AI Engineering");
     accountLink.href=accountURL;
     accountLink.textContent=tr("로그인","SIGN IN");
     const community=nav.querySelector("[data-community-link]");
@@ -59,13 +61,6 @@
     community.textContent=tr("커뮤니티","COMMUNITY");
     languageSwitch.textContent=tr("ENGLISH","한국어");
     languageSwitch.lang=tr("en","ko");
-    const accountPage=document.body.matches(".member-account-page");
-    nav.querySelectorAll("[data-member-section]").forEach(a=>a.remove());
-    const entries=accountPage?
-      [["#memberDashboard","대시보드","Dashboard"],["#memberPosts","내 게시글","My posts"],["#memberComments","내 댓글","My comments"],["#memberNotifications","알림","Notifications"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]:
-      [["#feedTitle","전체","All"],["#notice","공지사항","Announcements"],["#discussion","자유토론","Discussion"],["#showcase","프로젝트 공유","Projects"],["#collaboration","협업 및 모집","Collaboration"]];
-
-    entries.forEach(([href,ko,en])=>{const a=document.createElement("a");a.href=href;a.textContent=tr(ko,en);nav.insertBefore(a,languageSwitch);});
     const toggle=document.querySelector(".menu-toggle");
     const setOpen=open=>{nav.classList.toggle("is-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));};
     setOpen(false);
@@ -87,16 +82,10 @@
     nav.classList.add("sss-unified-nav");
     const desktop = matchMedia("(min-width: 681px)");
     const layout = () => {
-      if (desktop.matches) {
-        if (community) nav.insertBefore(community, languageSwitch || null);
-        nav.insertBefore(accountLink, languageSwitch || null);
-        const pair=nav.querySelector(".sss-language-pair"); if(pair) nav.append(pair);
-      } else {
-        if (community) nav.insertBefore(community, languageSwitch || null);
-        nav.append(accountLink);
-        const pair=nav.querySelector(".sss-language-pair");
-        if(pair) nav.prepend(pair);
-      }
+      if (community) nav.insertBefore(community, languageSwitch || null);
+      nav.insertBefore(accountLink, languageSwitch || null);
+      const pair=nav.querySelector(".sss-language-pair");
+      if(pair) nav.append(pair);
     };
     const style = document.createElement("style");
     style.textContent = `
@@ -154,7 +143,7 @@
     const current=document.createElement("a"),other=document.createElement("a");
     current.href=location.pathname+location.search+location.hash;current.textContent=tr("한국어","ENGLISH");current.setAttribute("aria-current","page");
     other.href=original;other.textContent=tr("ENGLISH","한국어");
-    group.append(...(isEnglish?[other,current]:[current,other]));languageSwitch.after(group); if(matchMedia("(max-width:680px)").matches) nav.prepend(group);
+    group.append(...(isEnglish?[other,current]:[current,other]));languageSwitch.after(group);
     const style=document.createElement("style");style.textContent=".sss-language-pair{display:none}@media(max-width:680px){.site-header .primary-nav .language-switch{display:none!important}.sss-language-pair{display:flex;justify-content:center;align-items:center;gap:12px;border-top:1px solid #304337;padding-top:10px}.site-header .primary-nav .sss-language-pair a{display:inline-flex!important;min-height:36px;padding:5px 10px!important;border:0!important;background:none!important}.sss-language-pair a::before,.sss-language-pair a::after{content:none!important}.sss-language-pair a[aria-current=page]{color:#78dc9a!important}}";document.head.append(style);
     const mobileStyle=document.createElement("style");
     mobileStyle.textContent=`
@@ -875,37 +864,17 @@
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 
-/* Account navigation: public header until session is confirmed, compact workspace after login. */
+/* Account-specific navigation stays inside the signed-in workspace. */
 (()=>{
- const init=()=>{
  if(!document.body.matches(".member-account-page"))return;
- const nav=document.querySelector(".primary-nav");if(!nav)return;
+ const panel=document.getElementById("memberPanel");if(!panel)return;
  const en=new URLSearchParams(location.search).get("lang")==="en";
- const home=en?"/en/":"/";
- const workspace=Array.from(nav.querySelectorAll('a[href^="#"]'));
- const publicLinks=[["about","소개","ABOUT"],["domains","연구분야","DOMAINS"],["projects","프로젝트","PROJECTS"],[en?"library":"blog","아카이브","ARCHIVE"],["contact","문의","CONTACT"]].map(([id,ko,eng])=>{const a=document.createElement("a");a.href=home+"#"+id;a.textContent=en?eng:ko;a.className="sss-account-public";return a;});
- const anchor=workspace[0]||nav.querySelector("[data-community-link]");publicLinks.forEach(a=>nav.insertBefore(a,anchor||null));
- const homeLink=Array.from(nav.querySelectorAll("a")).find(a=>a.getAttribute("href")===home&&!a.classList.contains("sss-account-public"));
- if(homeLink)homeLink.remove();
- workspace.forEach(a=>a.classList.add("sss-account-workspace"));
- const style=document.createElement("style");style.textContent=`
- .member-account-page:not(.workspace-signed-in) .sss-account-workspace{display:none!important}
- .member-account-page.workspace-signed-in .sss-account-public{display:none!important}
- @media(min-width:681px){
- .member-account-page .primary-nav > a.sss-account-current{color:var(--green-bright,#a4e44c)!important;display:inline-flex;align-items:center;gap:6px}\n .member-account-page .primary-nav > a.sss-account-current::after{content:""!important;display:inline-block!important;position:static!important;flex:0 0 5px;width:5px;height:5px;border-radius:50%;background:#a4e44c;box-shadow:0 0 8px #a4e44c;transform:none!important}\n .member-account-page .header-brand{flex-shrink:0}
- .member-account-page .header-brand .brand-name{white-space:nowrap}
- .member-account-page .header-brand .brand-tagline{white-space:nowrap;font-size:9px}
- .member-account-page .primary-nav.sss-unified-nav{gap:3px!important;min-width:0}
- html[lang] .member-account-page .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:7px!important;min-height:34px}
- .member-account-page.workspace-signed-in .primary-nav.sss-unified-nav > .sss-account-workspace{font-size:11px!important;padding-inline:5px!important}
- .member-account-page.workspace-signed-in .primary-nav.sss-unified-nav > .sss-account-workspace.sss-workspace-current{color:var(--green-bright)!important;background:rgba(180,220,150,.09);border-radius:6px}
- @media(max-width:1100px){.member-account-page .header-brand .brand-tagline{display:none}.member-account-page.workspace-signed-in .primary-nav.sss-unified-nav{flex-wrap:wrap;justify-content:flex-end}}
+ const local=document.createElement("nav");local.className="sss-workspace-nav";local.setAttribute("aria-label",en?"Account sections":"내 계정 메뉴");
+ for(const [href,ko,english] of [["#memberDashboard","대시보드","Dashboard"],["#memberPosts","내 게시글","My posts"],["#memberComments","내 댓글","My comments"],["#memberNotifications","알림","Notifications"],["#memberBookmarks","북마크","Bookmarks"],["#profileForm","프로필","Profile"],["#signoutButton","계정 설정","Settings"]]){
+  if(!document.querySelector(href))continue;const a=document.createElement("a");a.href=href;a.textContent=en?english:ko;local.append(a);
  }
- `;document.head.append(style);
- const sync=()=>{const signed=document.body.classList.contains("workspace-signed-in"),account=nav.querySelector("[data-member-auth-link]");if(account){const label=signed?(en?"MY ACCOUNT":"내 계정"):(en?"LOGIN":"로그인");if(account.textContent!==label)account.textContent=label;account.classList.toggle("sss-account-current",signed);if(signed)account.setAttribute("aria-current","page");else account.removeAttribute("aria-current");}workspace.forEach(a=>a.classList.toggle("sss-workspace-current",signed&&a.hash&&(a.hash===location.hash||(!location.hash&&a.hash==="#memberDashboard"))));};
- new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});window.addEventListener("hashchange",sync);sync();
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ panel.prepend(local);
+ const style=document.createElement("style");style.textContent=".sss-workspace-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0 0 14px;border-bottom:1px solid #354438}.sss-workspace-nav a{padding:8px 12px;border:1px solid #354438;border-radius:7px;color:inherit;text-decoration:none;font-size:13px}.sss-workspace-nav a:hover,.sss-workspace-nav a:focus-visible{color:#a4e44c;border-color:#66854a}";document.head.append(style);
 })();
 
 /* Archive navigation and shared homepage CTA appearance, without changing archive content. */
@@ -991,6 +960,65 @@
   const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};
   window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
   new MutationObserver(schedule).observe(nav,{childList:true,subtree:true});schedule();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+
+/* Sitewide navigation contract: same menu, member group and dimensions on every route. */
+(()=>{
+ const init=()=>{
+ const nav=document.querySelector(".site-header .primary-nav");if(!nav)return;
+ const en=document.documentElement.lang.startsWith("en");
+ const header=document.querySelector(".site-header");
+ const brand=header.querySelector(".brand-logo");
+ if(brand){brand.srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w";brand.sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px";}
+ const member=nav.querySelector("[data-member-auth-link]");
+ const community=nav.querySelector("[data-community-link]");
+ const pair=nav.querySelector(".sss-language-pair");
+ const language=nav.querySelector(".language-switch");
+ if(member&&community&&language){nav.insertBefore(community,language);nav.insertBefore(member,language);if(pair)nav.append(pair);}
+ const left=document.createElement("span"),right=document.createElement("span");
+ left.className="sss-header-separator sss-header-separator-start";right.className="sss-header-separator sss-header-separator-end";
+ for(const el of [left,right])el.setAttribute("aria-hidden","true");
+ if(community)community.before(left);if(language)language.before(right);
+ const style=document.createElement("style");style.id="sss-shared-header-style";style.textContent=`
+ html.sss-shared-header .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;align-items:center}
+ html.sss-shared-header .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px}
+ html.sss-shared-header .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+ html.sss-shared-header .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]::before,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair::after{content:none!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-member-divider{display:none!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{display:block;flex:0 0 1px;width:1px;height:24px;background:rgba(190,210,180,.25);margin:0 6px;pointer-events:none}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]{margin:0!important;border:1px solid transparent!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{margin:0!important;background:rgba(154,230,0,.08)!important;border:1px solid rgba(154,230,0,.28)!important;color:#d8f2b8!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:0!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active,.sss-account-current){color:#a4e44c!important;background:#26341c!important;border-color:#607e34!important;box-shadow:inset 0 0 0 1px #607e34!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active) .sss-current-led{display:block!important}
+ @media(min-width:681px){
+ html.sss-shared-header .site-header .header-inner.shell{display:flex;justify-content:space-between;flex-wrap:nowrap;min-height:90px;padding:0;gap:20px}
+ html.sss-shared-header .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{flex:0 0 auto;width:auto;gap:5px!important;padding:0!important;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){box-sizing:border-box;min-height:36px;height:36px;padding:0 9px!important;font-family:var(--sans,Arial,sans-serif);font-size:13px!important;font-weight:600;line-height:1.2;letter-spacing:0!important;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]:hover{color:#a4e44c!important;background:rgba(154,230,0,.08)!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-width:72px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{flex:0 0 auto}
+ }
+ @media(min-width:681px) and (max-width:1100px){
+ html.sss-shared-header .site-header .header-inner.shell{flex-wrap:wrap;justify-content:center;gap:0;padding-bottom:10px;min-height:0}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{flex:1 1 100%;justify-content:center;gap:3px!important;flex-wrap:wrap}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:6px!important}
+ }
+ @media(max-width:680px){
+ html.sss-shared-header .site-header .header-inner.shell{width:calc(100% - 40px)}
+ html.sss-shared-header .site-header .header-brand{gap:8px;flex:0 1 auto;min-width:0}
+ html.sss-shared-header .site-header .header-brand .brand-name{font-size:19px}
+ html.sss-shared-header .site-header .header-brand .brand-tagline{font-size:10px;white-space:normal}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{height:1px;min-height:1px;flex:0 0 1px;width:100%;margin:8px 0;align-self:center}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]{box-shadow:none;min-height:46px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-height:46px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:4px auto!important}
+ }
+ `;document.head.append(style);
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
