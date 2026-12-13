@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다."><title>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/autonomous-robotics-foundations/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어"><meta property="og:description" content="자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/autonomous-robotics-foundations/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-13"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어","description":"자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.","datePublished":"2026-12-13","mainEntityOfPage":"https://www.sssrobotics.com/archive/autonomous-robotics-foundations/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"}}</script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다."><title>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/autonomous-robotics-foundations/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어"><meta property="og:description" content="자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/autonomous-robotics-foundations/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-11-23"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어","description":"자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.","datePublished":"2026-11-23","mainEntityOfPage":"https://www.sssrobotics.com/archive/autonomous-robotics-foundations/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"}}</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -83,7 +83,7 @@
 <main><header class="post-header shell">
 <div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</li></ol></nav>
 <a class="back-link" href="/archive/"><span aria-hidden="true">←</span> BACK TO ARCHIVE</a></div>
-<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 01</span><time datetime="2026-12-13">2026-12-13</time></div>
+<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 01</span><time datetime="2026-11-23">2026-11-23</time></div>
 <h1 class="article-title" id="article-title">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</h1><p class="rn-description">자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.</p>
 <div class="rn-meta"><span>2026.11.23 학습</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 01</span></div><div class="rn-tags"><span>Robotics</span><span>Autonomous Robots</span><span>ROS 2</span><span>Isaac Sim</span><span>Physical AI</span><span>Sim-to-Real</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
@@ -1255,7 +1255,7 @@ CPU 기반의 세 가지 수치 실험은 RTX GPU 없이도 수행할 수 있다
 <thead>
 <tr class="header">
 <th>단계</th>
-<th>AI와 함께 진행할 핵심 작업</th>
+<th>핵심 실습 작업</th>
 <th>✅ 성공 기준</th>
 </tr>
 </thead>
@@ -1333,16 +1333,14 @@ Nova Carter Navigation 예제 열고 Play</td>
 </tr>
 </tbody>
 </table>
-</div><p><strong>AI에게 요청할 사항:</strong> 단순 계산 코드부터 단계별로 새로
-작성하고, 가정과 단위, 입력값, 출력값을 명시하도록 한다. 강의 파일이나
+</div><p><strong>실습 작성 기준:</strong> 단순 계산 코드부터 단계별로 작성하고, 가정과 단위, 입력값, 출력값을 명시한다. 강의 파일이나
 강의 코드가 필요하지 않도록 공개 문서와 직접 생성한 예제를 사용한다.</p>
 <p>⚠️ 일반 Python 가상환경과 Isaac Sim 내장 Python, 시스템 ROS 2 환경을
 섞지 않는다. ROS 통신을 확인할 때는 시뮬레이터를 재생하고 모든 관련
 터미널에서 동일한 ROS_DOMAIN_ID를 사용한다. 공유 네트워크에서는 다른
 로봇과 통신이 섞이지 않도록 별도 도메인 설정을 고려한다. 실제 로봇 연결
 없이 가상 예제로 확인한다.</p>
-<p>막히면 AI에게 현재 단계, OS/GPU/버전, 입력 명령, 에러 메시지 전문을
-함께 전달한다. 개발자 API 키 발급은 첫날 핵심 실습에 필요하지 않으므로
+<p>오류 발생 시 현재 단계, OS/GPU/버전, 입력 명령과 에러 메시지 전문을 기록하고 원인을 확인한다. 개발자 API 키 발급은 첫날 핵심 실습에 필요하지 않으므로
 제외한다.</p>
 <h3 id="결과는-어디까지-확인되었는가">결과는 어디까지 확인되었는가?</h3>
 <p>수업의 Nova Carter 강사 시연에는 다음 기록이 있다.</p>
@@ -1608,7 +1606,7 @@ I·D 이득, 모터 특성, 출력 한계와 잡음을 함께 고려한다.</p>
 <p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
 <ol type="1">
 <li>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어 (이 글)</li>
-<li>Isaac Sim에서 첫 이동로봇 만들기</li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
 <li>URDF 로봇 불러오기와 센서 구성</li>
 <li>OpenUSD 로봇 에셋 최적화와 로봇팔 조립</li>
 <li>ROS 2 기반 로봇 제어와 SIL·HIL</li>
