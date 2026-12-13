@@ -671,7 +671,7 @@
  const row=document.createElement("div");row.className="sss-card-controls";
  const prev=document.createElement("button"),next=document.createElement("button"),count=document.createElement("span");count.className="sss-card-count";count.setAttribute("aria-live","off");
  for(const [b,t,l] of [[prev,"←",en?"Previous card":"이전 카드"],[next,"→",en?"Next card":"다음 카드"]]){b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);}
- const dots=document.createElement("div");dots.className="sss-unified-dots";row.append(prev,count,next);footer.append(hint,row,dots);
+ const dots=document.createElement("div");dots.className="sss-unified-dots";const pause=document.createElement("button");pause.type="button";pause.dataset.loopPause="";pause.setAttribute("aria-controls",grid.id);pause.setAttribute("aria-pressed","false");pause.setAttribute("aria-label",en?"Pause automatic rotation":"자동 넘김 일시정지");row.append(prev,count,next,pause);footer.append(hint,row,dots);
  if(original){const link=document.createElement("a");link.className="archive-cta";link.href=original.href;const label=document.createElement("span");label.className="archive-cta-label";label.textContent=archive?(en?"VIEW ALL ARCHIVE":"아카이브 전체보기"):(en?"VIEW ALL PROJECT":"프로젝트 상세보기");const arrow=document.createElement("span");arrow.className="archive-cta-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");link.append(label,arrow);const detail=document.createElement("div");detail.className="sss-footer-detail";detail.append(link);const source=project?section.querySelector(".project-section-footer p"):section.querySelector(".blog-footnote");if(source){const note=document.createElement("p");note.className="sss-footer-note";note.textContent=source.textContent;detail.append(note);}footer.append(detail);original.classList.add("sss-unified-old");}
  let old=grid.nextElementSibling;while(old?.matches(".sss-card-controls,.sss-card-hint,.sss-desktop-archive-controls")){old.classList.add("sss-unified-old");old=old.nextElementSibling;}
  grid.classList.add("sss-native-loop");grid.after(footer);
@@ -683,10 +683,10 @@
  const all=()=>Array.from(grid.querySelectorAll("[data-loop-index]"));
  const nearest=()=>all().reduce((best,c)=>!best||Math.abs(center(c)-grid.scrollLeft)<Math.abs(center(best)-grid.scrollLeft)?c:best,null);
  let target=null,frame=0,queue=[],normalizing=false;
- const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null,resumeTimer=0,manualUntil=0;
+ const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null,resumeTimer=0,manualUntil=0,paused=false;
  const manual=()=>{manualUntil=performance.now()+1200;clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{manualUntil=0;restart();},1200);restart();};
  const gauge=()=>{dots.style.setProperty("--sss-progress",String(Math.min(1,elapsed/5000)));};
- const eligible=()=>a.length>1&&!motion.matches&&!hover&&!focused&&!gesture&&performance.now()>=manualUntil&&inView&&!document.hidden&&!target&&!queue.length&&!building;
+ const eligible=()=>a.length>1&&!paused&&!motion.matches&&!hover&&!focused&&!gesture&&performance.now()>=manualUntil&&inView&&!document.hidden&&!target&&!queue.length&&!building;
  const tickAuto=now=>{autoFrame=0;if(!eligible()){last=null;return;}if(last!==null)elapsed+=now-last;last=now;gauge();if(elapsed>=5000){elapsed=0;last=null;go(1);return;}autoFrame=requestAnimationFrame(tickAuto);};
  const restart=()=>{if(!eligible()){if(autoFrame)cancelAnimationFrame(autoFrame);autoFrame=0;last=null;return;}if(!autoFrame){last=null;autoFrame=requestAnimationFrame(tickAuto);}};
  const resetGauge=()=>{elapsed=0;last=null;gauge();restart();};
@@ -694,7 +694,10 @@
  grid.addEventListener("pointerleave",()=>{hover=false;restart();});
  grid.addEventListener("focusin",e=>{focused=e.target.matches(":focus-visible");restart();});
  grid.addEventListener("focusout",e=>{focused=!!e.relatedTarget&&grid.contains(e.relatedTarget)&&e.relatedTarget.matches(":focus-visible");restart();});
- document.addEventListener("visibilitychange",restart);motion.addEventListener("change",restart);
+ const syncPause=()=>{pause.disabled=motion.matches||a.length<2;pause.setAttribute("aria-pressed",String(paused));pause.textContent=paused?"▶":"Ⅱ";pause.title=paused?(en?"Resume automatic rotation":"자동 넘김 재생"):(en?"Pause automatic rotation":"자동 넘김 일시정지");};
+ pause.onclick=()=>{paused=!paused;syncPause();restart();};
+ footer.addEventListener("focusin",()=>{focused=true;restart();});footer.addEventListener("focusout",e=>{focused=!!e.relatedTarget&&(footer.contains(e.relatedTarget)||grid.contains(e.relatedTarget));restart();});
+ document.addEventListener("visibilitychange",restart);motion.addEventListener("change",()=>{syncPause();restart();});
  if("IntersectionObserver" in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.25;restart();},{threshold:.25}).observe(grid);else inView=true;
  const reduced=()=>motion.matches;
  const setCinematicFocus=focus=>{const items=all(),at=items.indexOf(focus);items.forEach((card,i)=>{card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);});};
@@ -756,7 +759,7 @@
  }
  c.dataset.loopIndex=i;const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>select(i);dots.append(b);});
  if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
- prev.disabled=next.disabled=a.length<2;normalize(a[0]);building=false;resetGauge();
+ prev.disabled=next.disabled=a.length<2;syncPause();normalize(a[0]);building=false;resetGauge();
  };
  prev.onclick=()=>{manual();go(-1);};next.onclick=()=>{manual();go(1);};
  grid.addEventListener("scroll",()=>{if(target||normalizing||building)return;clearTimeout(timer);timer=setTimeout(()=>{if(target||building)return;const card=nearest();if(card&&Number(card.dataset.loopIndex)!==index){normalize(card);resetGauge();}},150);},{passive:true});
