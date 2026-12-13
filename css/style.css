@@ -4666,3 +4666,40 @@ html[lang^="ko"] body.post-page.archive-reading-standard .article-aside{padding-
   .archive-reading-standard .archive-mobile-toc summary{padding:12px 0;color:var(--text);cursor:pointer;font-weight:650}
   .archive-reading-standard .archive-mobile-toc nav{padding-bottom:12px}
 }
+
+/* Archive compact reading layout — shared by Korean and English posts.
+   Breadcrumbs replace the redundant back-to-archive link. */
+body.post-page .post-header .back-link { display:none !important; }
+body.post-page .post-header:has(>.article-breadcrumb) { display:block !important; padding:28px 0 24px; }
+body.post-page .post-header .article-breadcrumb { margin:0 0 16px; }
+html[lang] body.post-page:not(.research-note) .post-header>.article-breadcrumb { margin:0 0 16px; grid-column:1/-1; }
+body.post-page.research-note .rn-header-nav { display:block; margin:0 0 16px; }
+body.post-page.research-note .rn-header-nav .article-breadcrumb { margin:0; }
+body.post-page .article-layout { padding-bottom:24px; }
+body.post-page .site-footer { padding-top:14px; padding-bottom:18px; }
+body.post-page .site-footer .visitor-counter { margin-bottom:10px; padding:10px 0; }
+body.post-page .site-footer .footer-bottom { margin-top:10px; }
+body.post-page.research-note .markdown-body .rn-foot {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:8px 16px; margin:20px 0 0; padding:12px 0 0;
+  border-top:1px solid var(--line); font-size:13px; line-height:1.6;
+}
+body.post-page.research-note .markdown-body .rn-foot + .rn-foot { margin:8px 0 0; padding:0; border:0; }
+body.post-page .markdown-body > :last-child { margin-bottom:0; }
+body.post-page .markdown-body .related-post-card { text-decoration:none; }
+body.post-page .markdown-body .related-post-card:hover .related-post-title { color:var(--green-bright); }
+@media(max-width:800px){
+  body.post-page .post-header:has(>.article-breadcrumb) { padding:20px 0 18px !important; }
+  body.post-page.research-note .post-header { padding:20px 0 18px; }
+  body.post-page .post-header .article-breadcrumb,
+  html[lang] body.post-page:not(.research-note) .post-header>.article-breadcrumb { margin-bottom:12px; }
+  body.post-page.research-note .rn-header-nav { margin-bottom:12px; }
+  body.post-page.research-note .rn-header-nav .article-breadcrumb { margin:0; }
+  body.post-page .article-layout { padding-bottom:16px; }
+  body.post-page .site-footer { padding-top:10px; padding-bottom:16px; }
+  body.post-page .site-footer .visitor-counter { gap:6px 14px; margin-bottom:8px; padding:8px 0; }
+  body.post-page .site-footer .footer-bottom { margin-top:8px; }
+  body.post-page.research-note .markdown-body .rn-foot { margin-top:16px; padding-top:10px; gap:6px 12px; }
+  body.post-page .article-breadcrumb ol { gap:4px 7px; }
+  body.post-page .related-posts { margin-top:32px; padding-top:20px; }
+}
