@@ -4,7 +4,7 @@
  if(!document.querySelector(".site-header .primary-nav"))return;
  if(Array.from(document.scripts).some(s=>s.src&&new URL(s.src,location.href).pathname==="/js/member-auth-ui.js"))return;
  const script=document.createElement("script");
- script.src="/js/member-auth-ui.js?v=20261213-shared-header-v1";
+ script.src="/js/member-auth-ui.js?v=20261213-header-grid-v3";
  script.async=false;document.head.append(script);
 })();
 
