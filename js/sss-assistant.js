@@ -8,6 +8,89 @@
   if (window.__SSS_ROBOTICS_ASSISTANT_LOADED__) return;
   window.__SSS_ROBOTICS_ASSISTANT_LOADED__ = true;
 
+  // Reading pages need navigation, not the floating inquiry assistant.
+  // Match canonical Korean/English article routes, but never archive indexes.
+  const archiveArticleRoute = /^\/(?:en\/)?archive\/(?!index\.html(?:\/|$))[^/]+(?:\/index\.html|\/)?$/;
+  if (archiveArticleRoute.test(window.location.pathname)) {
+    const mountBackToTop = () => {
+      const id = "sss-archive-back-to-top";
+      if (!document.body || document.getElementById(id)) return;
+      const label = /^en/i.test(document.documentElement.lang) ? "Back to top" : "맨 위로 이동";
+      const style = document.createElement("style");
+      style.id = id + "-style";
+      style.textContent = `
+        #sss-archive-back-to-top {
+          position:fixed; right:calc(24px + env(safe-area-inset-right, 0px));
+          bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+          z-index:100; width:48px; height:48px; box-sizing:border-box;
+          display:grid; place-items:center; padding:0;
+          border:1px solid #52673c; border-radius:14px;
+          background:#141b14; color:#a3e635;
+          box-shadow:0 6px 20px rgba(0,0,0,.28); cursor:pointer;
+          opacity:0; visibility:hidden; pointer-events:none;
+          transform:translateY(8px); transition:opacity .18s ease,transform .18s ease,visibility .18s,background .18s,border-color .18s;
+          -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+        }
+        #sss-archive-back-to-top.is-visible {opacity:1;visibility:visible;pointer-events:auto;transform:none}
+        #sss-archive-back-to-top svg {display:block;width:22px;height:22px;pointer-events:none}
+        @media(hover:hover) {
+          #sss-archive-back-to-top:hover {background:#202b19;border-color:#a3e635;transform:translateY(-2px)}
+        }
+        #sss-archive-back-to-top:active {transform:scale(.95)}
+        #sss-archive-back-to-top:focus-visible {outline:2px solid #a3e635;outline-offset:4px}
+        @media(max-width:680px) {
+          #sss-archive-back-to-top {right:calc(14px + env(safe-area-inset-right, 0px));bottom:calc(14px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:12px}
+        }
+        @media(prefers-reduced-motion:reduce) {
+          #sss-archive-back-to-top {transition:none}
+        }
+      `;
+      const button = document.createElement("button");
+      button.id = id;
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.tabIndex = -1;
+      button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
+      document.head.appendChild(style);
+      document.body.appendChild(button);
+      let pending = false;
+      const sync = () => {
+        pending = false;
+        const visible = window.scrollY > Math.min(400, window.innerHeight * 0.65);
+        button.classList.toggle("is-visible", visible);
+        button.tabIndex = visible ? 0 : -1;
+      };
+      const schedule = () => {
+        if (!pending) {
+          pending = true;
+          window.requestAnimationFrame(sync);
+        }
+      };
+      button.addEventListener("click", event => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({top:0,left:0,behavior:reduced ? "instant" : "smooth"});
+        if (event.detail === 0) {
+          const heading = document.querySelector("main h1, article h1, .article-title, h1");
+          if (heading) {
+            if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+            heading.focus({preventScroll:true});
+          }
+        }
+      });
+      window.addEventListener("scroll", schedule, {passive:true});
+      window.addEventListener("resize", schedule, {passive:true});
+      window.addEventListener("pageshow", schedule);
+      sync();
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", mountBackToTop, {once:true});
+    } else {
+      mountBackToTop();
+    }
+    return;
+  }
+
   const CONFIG = window.SSS_ROBOTICS_ASSISTANT_CONFIG || {};
   const ACCESS_KEY = String(CONFIG.web3formsAccessKey || "").trim();
   const KEY_READY = ACCESS_KEY && ACCESS_KEY !== "YOUR_WEB3FORMS_ACCESS_KEY";
