@@ -82,8 +82,11 @@
     nav.classList.add("sss-unified-nav");
     const desktop = matchMedia("(min-width: 681px)");
     const layout = () => {
-      if (community) nav.insertBefore(community, languageSwitch || null);
-      nav.insertBefore(accountLink, languageSwitch || null);
+      const end=nav.querySelector(".sss-header-separator-end") || languageSwitch || null;
+      if (community) nav.insertBefore(community, end);
+      nav.insertBefore(accountLink, end);
+      const start=nav.querySelector(".sss-header-separator-start");
+      if(start&&community)community.before(start);
       const pair=nav.querySelector(".sss-language-pair");
       if(pair) nav.append(pair);
     };
@@ -1000,10 +1003,10 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav{flex:0 0 auto;width:auto;gap:5px!important;padding:0!important;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){box-sizing:border-box;min-height:36px;height:36px;padding:0 9px!important;font-family:var(--sans,Arial,sans-serif);font-size:13px!important;font-weight:600;line-height:1.2;letter-spacing:0!important;border:1px solid transparent;border-radius:7px;white-space:nowrap}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]:hover{color:#a4e44c!important;background:rgba(154,230,0,.08)!important}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-width:72px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-width:104px;width:104px}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{flex:0 0 auto}
  }
- @media(min-width:681px) and (max-width:1100px){
+ @media(min-width:681px) and (max-width:1200px){
  html.sss-shared-header .site-header .header-inner.shell{flex-wrap:wrap;justify-content:center;gap:0;padding-bottom:10px;min-height:0}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav{flex:1 1 100%;justify-content:center;gap:3px!important;flex-wrap:wrap}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:6px!important}
