@@ -1,12 +1,12 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-13T07:10:00.000Z",
-  "active_notion_page_count": 47,
-  "matched_markdown_count": 47,
+  "generated_at": "2026-12-13T07:36:34.473Z",
+  "active_notion_page_count": 48,
+  "matched_markdown_count": 48,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 135,
-  "total_count": 47,
+  "scanned_markdown_count": 136,
+  "total_count": 48,
   "posts": [
     {
       "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
@@ -133,6 +133,27 @@
       "notion_page_id": "424d9e129df780df8a5def6ac34ae47f",
       "notion_url": "https://app.notion.com/p/DLI-1-04-URDF-Carter-424d9e129df780df8a5def6ac34ae47f",
       "seo_slug": "isaac-sim-04-urdf-carter-simulation-guide"
+    },
+    {
+      "path": "TIL/2026/11/2026-11-25_urdf-robot-import-sensors.md",
+      "date": "2026-11-25",
+      "number": 52,
+      "created_time": "2026-12-13T07:36:34.473Z",
+      "title": "URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기",
+      "memo": "URDF의 링크와 관절이 Isaac Sim의 USD 로봇으로 어떻게 변환되는지 설명한다. 구동 관절과 수동 관절을 구분하고, 카메라와 라이다를 부착해 움직임과 장애물 감지를 확인하는 과정을 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "435d9e129df781fb9625dbc031ac092f",
+      "notion_url": "https://app.notion.com/p/435d9e129df781fb9625dbc031ac092f",
+      "seo_slug": "urdf-robot-import-sensors"
     },
     {
       "path": "TIL/2026/11/2026-11-25_DLI_1_#03_카메라·LiDAR_센서_구성과_ROS_2_실시간_연동.md",
