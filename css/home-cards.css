@@ -101,3 +101,160 @@
  :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card{border-radius:18px!important}
  :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card::before{border-radius:14px!important}
 }
+
+
+/* Homepage card refinement: preserve all artwork, content and carousel behavior.
+   Scope every override to the decorated home tracks (not the archive index). */
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]{
+  grid-template-rows:auto auto 1fr!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:clamp(12px,1.25vw,16px)!important;
+  gap:10px!important;
+  border:1px solid #3b4939!important;
+  border-radius:16px!important;
+  background:linear-gradient(155deg,#19231b 0%,#111a14 46%,#0f1711 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(224,244,214,.06),0 5px 14px rgba(0,0,0,.18)!important;
+  opacity:.94!important;
+  transform:scale(.985)!important;
+  transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .24s ease,border-color .24s ease,box-shadow .24s ease!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before{
+  content:none!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{
+  left:22%!important;right:22%!important;bottom:0!important;height:1px!important;
+  background:linear-gradient(90deg,transparent,#a4e44c,transparent)!important;
+  box-shadow:none!important;opacity:0!important;
+  transition:opacity .24s ease;
+}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index].sss-card-focused{
+  opacity:1!important;transform:scale(1)!important;border-color:#9bc85a!important;
+  box-shadow:inset 0 1px 0 rgba(201,239,158,.12),0 0 14px rgba(153,216,78,.11),0 7px 16px rgba(0,0,0,.22)!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index].sss-card-focused::after{opacity:.85!important}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]:focus-visible{
+  outline:2px solid #c5ed8c!important;outline-offset:-4px!important;opacity:1!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index] .sss-design-meta{
+  min-height:24px!important;margin:0!important;padding:0 0 7px!important;
+  gap:8px!important;border-bottom:1px solid rgba(174,197,162,.15)!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-category{
+  flex:1 1 auto;display:block!important;color:#c0cbbd!important;
+  font-size:10px!important;letter-spacing:.055em!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-category::before{
+  content:"";display:inline-block;width:5px;height:5px;margin:0 7px 1px 0;
+  border-radius:50%;background:#86a66b;vertical-align:middle;
+}
+:is(#domains,#projects,#blog,#library) .sss-card-focused .sss-design-category::before{background:#a4e44c}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-status{
+  color:#c5e59d!important;font-size:10px!important;letter-spacing:.035em!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual{
+  border-color:#465346!important;border-radius:10px!important;box-shadow:none!important;
+  aspect-ratio:16/9!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual img{
+  transition:transform .32s cubic-bezier(.22,1,.36,1)!important;
+  filter:none!important;transform:none;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-body{
+  gap:7px!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-title{
+  color:#f0f4ee!important;font-size:clamp(18px,1.65vw,22px)!important;
+  line-height:1.28!important;min-height:0!important;max-height:2.56em!important;
+  letter-spacing:-.025em!important;
+}
+:is(#domains,#projects) .sss-design-card .sss-design-title{
+  -webkit-line-clamp:unset!important;max-height:none!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-description{
+  color:#c0cbbd!important;font-size:13px!important;line-height:1.6!important;
+  min-height:0!important;max-height:3.2em!important;word-break:keep-all!important;
+  overflow-wrap:anywhere!important;
+}
+:is(#domains,#projects) .sss-design-card .sss-design-description{
+  -webkit-line-clamp:unset!important;max-height:none!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-tags{
+  min-height:0!important;margin-top:auto!important;padding-top:9px!important;
+  border-top:1px solid rgba(174,197,162,.18)!important;gap:5px!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-chip{
+  background:#1d2b1f!important;border-color:#354936!important;color:#c7dabb!important;
+  font-size:10px!important;padding:4px 7px!important;border-radius:5px!important;
+}
+:is(#blog,#library) .sss-design-card .sss-design-arrow{
+  color:#b6e478;transition:transform .24s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]:hover{
+    opacity:1!important;border-color:#a5c77d!important;
+    box-shadow:inset 0 1px 0 rgba(224,244,214,.08),0 0 12px rgba(153,216,78,.10)!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-design-card:hover .sss-design-visual img{transform:scale(1.025)}
+  :is(#blog,#library) .sss-design-card:hover .sss-design-arrow{transform:translate(2px,-2px)}
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer{
+  margin:12px 0 16px!important;gap:6px!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-card-hint{
+  color:#aab9a4!important;font-size:11px!important;letter-spacing:.02em!important;margin:0!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-card-count{
+  min-width:62px!important;font-size:15px!important;color:#c5e59d!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-card-controls{
+  gap:10px!important;margin:0!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-card-controls button{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  border-radius:9px!important;background:#172119!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-unified-dots{gap:7px}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-unified-dots button{
+  width:7px!important;height:7px!important;position:relative;overflow:visible!important;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-unified-dots button::before{
+  content:"";position:absolute;inset:-6px -3px;
+}
+:is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-unified-dots button[aria-current=true]{width:23px!important}
+@media(min-width:681px){
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer{
+    grid-template-rows:auto auto!important;column-gap:12px!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer > .sss-card-hint{
+    grid-column:1!important;grid-row:1 / 3!important;justify-self:start!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer > .sss-card-controls{
+    grid-column:2!important;grid-row:1!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer > .sss-unified-dots{
+    grid-column:2!important;grid-row:2!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer > .sss-footer-detail{grid-row:1 / 3!important}
+}
+@media(max-width:680px){
+  :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]{
+    border-radius:14px!important;padding:12px!important;gap:9px!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-title{
+    font-size:19px!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-card-controls button{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  }
+  :is(#domains,#projects,#blog,#library) .sss-unified-footer .sss-footer-detail{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index],
+  :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after,
+  :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-visual img,
+  :is(#blog,#library) .sss-design-card .sss-design-arrow{transition:none!important;transform:none!important}
+}
+:is(#domains,#projects,#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]{
+  transition:none!important;
+}
