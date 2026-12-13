@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다."><title>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/autonomous-robotics-foundations/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어"><meta property="og:description" content="자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/autonomous-robotics-foundations/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-13"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어","description":"자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.","datePublished":"2026-12-13","mainEntityOfPage":"https://www.sssrobotics.com/archive/autonomous-robotics-foundations/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"}}</script>
+<style>
+:root{--bg:#f7f9f8;--panel:#fff;--fg:#15211d;--muted:#5c6d65;--line:#dee6e1;--accent:#137a55;--soft:#e9f5ef;--head:#102e23}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:98px}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.82;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.header-inner{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 32px}.brand{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:750;line-height:1.3}.brandmark{width:38px;height:38px;background:#173b2d;color:#fff;border-radius:11px;display:grid;place-items:center;font-size:13px;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.2px;margin-top:3px}.preview{font-size:11px;letter-spacing:.5px;font-weight:650;color:var(--accent);background:var(--soft);padding:6px 10px;border-radius:99px;white-space:nowrap}.progress{height:2px;background:var(--accent);width:0;position:absolute;bottom:-1px}
+.shell{max-width:1240px;margin:0 auto;padding:42px 28px 64px;display:grid;grid-template-columns:minmax(0,850px) minmax(0,260px);gap:50px;align-items:start}
+main{min-width:0}.hero{border:1px solid #cddfd5;border-radius:20px;padding:36px 38px;background:linear-gradient(145deg,#f3fbf6,#e4f1e9);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:-90px;top:-100px;width:270px;height:270px;border:1px solid #bcddcb;border-radius:50%;box-shadow:0 0 0 32px #dbeee3,0 0 0 64px #e4f2e9;opacity:.5;pointer-events:none}.hero>*{position:relative;z-index:1}.eyebrow{color:#237955;font-size:12px;font-weight:750;letter-spacing:1.7px;margin-bottom:14px}h1{font-size:clamp(30px,4.3vw,48px);line-height:1.29;letter-spacing:-.045em;color:var(--head);margin:0 0 16px;font-weight:800;max-width:740px}.description{color:#3f5b4e;font-size:15px;margin:0 0 18px;max-width:650px}.meta{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:12px;color:#4f665b;font-weight:600}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.tags span{font-size:11px;color:#315d48;border:1px solid #c3d8cb;border-radius:999px;padding:3px 9px;background:#fafffb}
+article{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 38px 40px;margin-top:18px}article h2{font-size:25px;line-height:1.45;letter-spacing:-.035em;margin:49px 0 18px;padding-top:22px;border-top:1px solid var(--line);color:var(--head);font-weight:750}article h2:first-child{border:0;margin:0 0 12px;padding:0}article h3{font-size:19px;color:var(--head);letter-spacing:-.025em;line-height:1.55;margin:28px 0 12px}p{margin:0 0 16px}ul,ol{padding-left:23px;margin:10px 0 20px}li{padding-left:2px;margin:5px 0}strong{font-weight:750}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}article>ul:first-of-type{padding:16px 19px 16px 36px;border-radius:9px;border-left:3px solid var(--accent);background:var(--soft);margin-top:6px}article>p:nth-of-type(1){font-size:14px;color:var(--muted)}article>p:nth-of-type(2){font-size:13px;color:var(--muted)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:20px 0 25px}table{border-collapse:collapse;min-width:100%;font-size:14px;line-height:1.65}th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}th{font-weight:700;background:#eff5f1;color:#244b39}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#fafcfb}td:first-child{font-weight:600;min-width:120px}.diagram{border:1px solid #d7e6de;background:#f6fbf8;border-radius:14px;padding:18px 20px 22px;margin:22px 0 26px}.diagram-label{font-size:11px;letter-spacing:1.6px;color:#499170;font-weight:750;margin-bottom:12px}.diagram [role=img]{display:flex;justify-content:center}.diagram svg{width:100%;height:auto;max-width:600px;max-height:760px}.diagram svg text{font-family:"Noto Sans CJK KR",sans-serif}
+code{font-family:ui-monospace,monospace;font-size:.89em;color:#24513c;background:#edf5f0;border-radius:4px;padding:2px 5px}details{border:1px solid var(--line);border-radius:10px;padding:0 15px;margin:10px 0;background:#fbfdfc}summary{cursor:pointer;padding:13px 1px;font-weight:650;line-height:1.6;font-size:15px;color:#214e39}details[open]{border-color:#9bc6ad;background:#f4faf6}details[open] summary{margin-bottom:10px;border-bottom:1px solid var(--line)}details p{padding:0 0 12px;margin:0}summary:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+aside{position:sticky;top:102px;max-height:calc(100vh - 124px);overflow:auto;padding:18px 0 20px 18px;border-left:1px solid var(--line)}aside h2{margin:0 0 7px;font-size:14px;color:var(--head)}aside .caption{color:var(--muted);font-size:11px;margin:0 0 13px}aside nav{display:flex;flex-direction:column;gap:4px}aside nav a{color:#53655c;font-size:12px;line-height:1.5;text-decoration:none;padding:7px 9px;border-radius:5px}aside nav a:hover,aside nav a.active{color:var(--accent);background:var(--soft);font-weight:650}.mobile-toc{display:none}.foot{margin-top:20px;font-size:12px;color:var(--muted);padding:12px 3px}.backtop{position:fixed;right:24px;bottom:24px;border-radius:50%;border:1px solid var(--line);width:42px;height:42px;background:var(--panel);color:var(--accent);font-size:22px;text-decoration:none;display:grid;place-items:center;box-shadow:0 3px 12px #203f2610;z-index:8}
+@media(max-width:1000px){.shell{gap:22px;grid-template-columns:minmax(0,1fr) 215px;padding:28px 20px}.hero,article{padding:26px}}
+@media(max-width:760px){.header-inner{padding:10px 16px}.shell{display:block;padding:20px 12px 40px}.hero{padding:24px 20px;border-radius:14px}h1{font-size:30px}article{padding:22px 18px;border-radius:13px}article h2{font-size:21px;margin-top:37px}article h3{font-size:17px}aside{display:none}.mobile-toc{display:block;margin:15px 0 0;background:#fff}.mobile-toc nav{display:grid;gap:5px;padding-bottom:12px}.mobile-toc a{font-size:13px;text-decoration:none;padding:5px}.backtop{bottom:16px;right:16px}.table-wrap table{min-width:510px}.diagram{padding:12px 8px}body{font-size:15px;line-height:1.8}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body id="top">
+<header><div class="header-inner"><a class="brand" href="/" style="text-decoration:none;color:inherit"><img class="brandmark" src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="38" height="38"><div>S급로봇연구소<small>SSS ROBOTICS · ARCHIVE</small></div></a><a class="preview" href="/archive/" style="text-decoration:none">← 아카이브</a></div><div class="progress"></div></header>
+<div class="shell"><main><section class="hero"><div class="eyebrow">RESEARCH NOTE &nbsp; / &nbsp; 01 · ROBOTICS FOUNDATIONS</div><h1>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</h1><p class="description">자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.</p><div class="meta"><span>2026.11.23 학습</span><span>2026.12.13 게시</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 01</span></div><div class="tags"><span>Robotics</span><span>Autonomous Robots</span><span>ROS 2</span><span>Isaac Sim</span><span>Physical AI</span><span>Sim-to-Real</span></div></section>
+<details class="mobile-toc"><summary>이 글의 목차</summary><nav><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 자율로봇은 어떻게
+스스로 움직이는가?</a><a href="#section-4">2. 로봇은 무엇으로 주변을
+파악하는가?</a><a href="#section-5">3. 로봇은 자신의
+위치를 어떻게 파악하는가?</a><a href="#section-6">4. 두 바퀴로 이동하는 로봇:
+차동구동</a><a href="#section-7">5.
+목적지를 정하는 것과 정확히 움직이는 것은 다르다: PID 제어</a><a href="#section-8">6. 로봇은 장애물을
+피해 어떤 길을 선택하는가?</a><a href="#section-9">7. 로봇의 여러
+소프트웨어를 연결하는 ROS 2</a><a href="#section-10">8.
+NVIDIA Isaac 생태계: 시뮬레이션에서 로봇 소프트웨어까지</a><a href="#section-11">9. Physical AI와 Sim-to-Real</a><a href="#section-12">10. 직접 따라가기: 실습
+로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 개념</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></details>
+<article><h2 id="section-1">요약</h2>
+<ul>
+<li>자율로봇은 주변을 측정하고 정보를 해석한 뒤, 자신의 위치를 추정하고
+이동 경로를 결정한다.</li>
+<li>차동구동과 오도메트리, PID 제어, A* 경로계획은 로봇의 움직임을
+이해하기 위한 기본 기술이다.</li>
+<li>ROS 2는 로봇 구성 요소를 연결하고, Isaac Sim은 실제 로봇을 대신하는
+가상 시험 환경을 제공한다.</li>
+<li>Physical AI와 파운데이션 모델이 발전해도 정확한 물리 모델, 제어,
+안전 검증은 여전히 중요하다.</li>
+</ul>
+<p><strong>English summary:</strong> This note introduces the autonomous
+robotics pipeline, from sensing and perception to localization,
+planning, and feedback control. It explains differential-drive
+kinematics, odometry drift, PID control, and grid-based path planning,
+then connects these principles to ROS 2, NVIDIA Isaac Sim, Isaac ROS,
+and the broader Physical AI and Sim-to-Real workflow.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한
+글이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p>로봇을 처음 배우는 독자라면 1~3절에서 전체 구조를 이해한 다음
+4~6절에서 움직임의 원리를 익힌다. 7~9절은 이러한 기술이 실제 로봇 개발
+환경과 AI에 어떻게 연결되는지 설명한다. 직접 실습하려면 10절의 로드맵을
+순서대로 진행하고, 마지막에 용어 표와 질문으로 복습한다.</p>
+<h2 id="section-3">1. 자율로봇은 어떻게
+스스로 움직이는가?</h2>
+<p>로봇에게 “창고에 있는 상자를 선반으로 옮겨라”라는 목표를 주었다고
+가정하자. 사람이 바퀴의 회전 속도와 방향을 매번 지정한다면 원격 조종에
+가깝다. 반면 로봇이 장애물을 발견하고, 자신의 위치를 파악하고, 이동할
+길을 결정해 움직인다면 자율적으로 행동하는 것이다.</p>
+<p>이처럼 주변 정보를 바탕으로 주어진 목표를 수행하는 로봇을
+<strong>자율로봇(Autonomous Robot)</strong>이라고 한다. 자율성은 모든 상황을 완벽하게
+처리한다는 뜻은 아니다. 특정 환경과 조건 안에서 사람의 개입 없이 수행할
+수 있는 범위가 얼마나 넓은지가 중요하다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>로봇 종류</th>
+<th>주요 역할</th>
+<th>대표적인 기술적 과제</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>자율이동로봇(AMR)</td>
+<td>물류 운반, 청소, 순찰</td>
+<td>위치추정과 장애물 회피</td>
+</tr>
+<tr class="even">
+<td>로봇팔(Manipulator)</td>
+<td>물체 집기, 조립, 배치</td>
+<td>관절 운동, 물체 자세 추정</td>
+</tr>
+<tr class="odd">
+<td>4족 보행 로봇</td>
+<td>계단, 불규칙한 지면 이동</td>
+<td>균형 유지와 발 디딤</td>
+</tr>
+<tr class="even">
+<td>휴머노이드(Humanoid)</td>
+<td>인간 중심 환경에서 이동과 작업</td>
+<td>전신 제어, 균형, 양팔 협응</td>
+</tr>
+<tr class="odd">
+<td>자율주행차</td>
+<td>도로에서 이동</td>
+<td>교통 상황 인지와 안전한 계획</td>
+</tr>
+<tr class="even">
+<td>드론·수중 로봇</td>
+<td>3차원 공간 이동 및 관측</td>
+<td>자세 안정화와 3차원 위치추정</td>
+</tr>
+</tbody>
+</table>
+</div><p>자율로봇의 기본 원리는 형태가 달라도 같다. <strong>정보를
+얻고(Sense), 판단하고(Plan), 실행한다(Act).</strong> 실행 결과를 다시
+측정하여 다음 판단에 반영한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="주변 환경과 로봇 상태 → 센싱: 데이터 측정 → 인지: 데이터의 의미 해석 → 위치추정: 현재 자세 계산 → 계획: 이동 경로와 행동 결정 → 제어: 모터 명령 계산 → 행동: 로봇 움직임"><svg viewBox="0.00 0.00 349.42 457.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 444.96)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#d1eade" stroke="#4c9c79" stroke-width="1.2" d="M311.5,-432C311.5,-432 185.5,-432 185.5,-432 179.5,-432 173.5,-426 173.5,-420 173.5,-420 173.5,-408 173.5,-408 173.5,-402 179.5,-396 185.5,-396 185.5,-396 311.5,-396 311.5,-396 317.5,-396 323.5,-402 323.5,-408 323.5,-408 323.5,-420 323.5,-420 323.5,-426 317.5,-432 311.5,-432"></path>
+<text text-anchor="middle" x="248.5" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">주변 환경과 로봇 상태</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M244.5,-366C244.5,-366 142.5,-366 142.5,-366 136.5,-366 130.5,-360 130.5,-354 130.5,-354 130.5,-342 130.5,-342 130.5,-336 136.5,-330 142.5,-330 142.5,-330 244.5,-330 244.5,-330 250.5,-330 256.5,-336 256.5,-342 256.5,-342 256.5,-354 256.5,-354 256.5,-360 250.5,-366 244.5,-366"></path>
+<text text-anchor="middle" x="193.5" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">센싱: 데이터 측정</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#648579" d="M233.76,-395.85C227.35,-388.39 219.75,-379.54 212.89,-371.56"></path>
+<polygon fill="#648579" stroke="#648579" points="214.7,-369.91 208.28,-366.2 210.98,-373.1 214.7,-369.91"></polygon>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M264,-300C264,-300 123,-300 123,-300 117,-300 111,-294 111,-288 111,-288 111,-276 111,-276 111,-270 117,-264 123,-264 123,-264 264,-264 264,-264 270,-264 276,-270 276,-276 276,-276 276,-288 276,-288 276,-294 270,-300 264,-300"></path>
+<text text-anchor="middle" x="193.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">인지: 데이터의 의미 해석</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#648579" d="M193.5,-329.85C193.5,-322.96 193.5,-314.9 193.5,-307.42"></path>
+<polygon fill="#648579" stroke="#648579" points="195.95,-307.2 193.5,-300.2 191.05,-307.2 195.95,-307.2"></polygon>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M153,-234C153,-234 12,-234 12,-234 6,-234 0,-228 0,-222 0,-222 0,-210 0,-210 0,-204 6,-198 12,-198 12,-198 153,-198 153,-198 159,-198 165,-204 165,-210 165,-210 165,-222 165,-222 165,-228 159,-234 153,-234"></path>
+<text text-anchor="middle" x="82.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">위치추정: 현재 자세 계산</text>
+</g>
+<!-- B&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>B-&gt;D</title>
+<path fill="none" stroke="#648579" d="M160.03,-329.9C133.72,-316.46 101.5,-300 101.5,-300 101.5,-300 93.63,-265.63 88.02,-241.12"></path>
+<polygon fill="#648579" stroke="#648579" points="90.39,-240.47 86.44,-234.2 85.61,-241.57 90.39,-240.47"></polygon>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge4" class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#648579" d="M163.75,-263.85C149.82,-255.81 133.1,-246.17 118.46,-237.73"></path>
+<polygon fill="#648579" stroke="#648579" points="119.62,-235.57 112.33,-234.2 117.17,-239.82 119.62,-235.57"></polygon>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M264.5,-168C264.5,-168 108.5,-168 108.5,-168 102.5,-168 96.5,-162 96.5,-156 96.5,-156 96.5,-144 96.5,-144 96.5,-138 102.5,-132 108.5,-132 108.5,-132 264.5,-132 264.5,-132 270.5,-132 276.5,-138 276.5,-144 276.5,-144 276.5,-156 276.5,-156 276.5,-162 270.5,-168 264.5,-168"></path>
+<text text-anchor="middle" x="186.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">계획: 이동 경로와 행동 결정</text>
+</g>
+<!-- C&#45;&gt;E -->
+<g id="edge5" class="edge">
+<title>C-&gt;E</title>
+<path fill="none" stroke="#648579" d="M192.57,-263.74C191.35,-241.11 189.21,-201.27 187.82,-175.52"></path>
+<polygon fill="#648579" stroke="#648579" points="190.26,-175.19 187.43,-168.33 185.36,-175.46 190.26,-175.19"></polygon>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge6" class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#648579" d="M110.37,-197.85C123.31,-189.89 138.81,-180.35 152.44,-171.96"></path>
+<polygon fill="#648579" stroke="#648579" points="153.88,-173.95 158.55,-168.2 151.31,-169.78 153.88,-173.95"></polygon>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M255,-102C255,-102 138,-102 138,-102 132,-102 126,-96 126,-90 126,-90 126,-78 126,-78 126,-72 132,-66 138,-66 138,-66 255,-66 255,-66 261,-66 267,-72 267,-78 267,-78 267,-90 267,-90 267,-96 261,-102 255,-102"></path>
+<text text-anchor="middle" x="196.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">제어: 모터 명령 계산</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge7" class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#648579" d="M189.18,-131.85C190.26,-124.96 191.52,-116.9 192.68,-109.42"></path>
+<polygon fill="#648579" stroke="#648579" points="195.15,-109.49 193.81,-102.2 190.31,-108.74 195.15,-109.49"></polygon>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M296.5,-36C296.5,-36 194.5,-36 194.5,-36 188.5,-36 182.5,-30 182.5,-24 182.5,-24 182.5,-12 182.5,-12 182.5,-6 188.5,0 194.5,0 194.5,0 296.5,0 296.5,0 302.5,0 308.5,-6 308.5,-12 308.5,-12 308.5,-24 308.5,-24 308.5,-30 302.5,-36 296.5,-36"></path>
+<text text-anchor="middle" x="245.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">행동: 로봇 움직임</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge8" class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#648579" d="M209.63,-65.85C215.23,-58.53 221.85,-49.88 227.87,-42.02"></path>
+<polygon fill="#648579" stroke="#648579" points="230.02,-43.25 232.33,-36.2 226.13,-40.27 230.02,-43.25"></polygon>
+</g>
+<!-- G&#45;&gt;A -->
+<g id="edge9" class="edge">
+<title>G-&gt;A</title>
+<path fill="none" stroke="#648579" d="M256.87,-36.23C265.71,-49.65 276.5,-66 276.5,-66 276.5,-66 304.5,-149 304.5,-149 304.5,-283 304.5,-283 304.5,-283 304.5,-283 274.96,-351.57 258.79,-389.11"></path>
+<polygon fill="#648579" stroke="#648579" points="256.46,-388.34 255.94,-395.74 260.96,-390.28 256.46,-388.34"></polygon>
+</g>
+</g>
+</svg>
+</div></div>
+
+<p>실제 시스템은 단계가 반드시 일렬로 작동하지는 않는다. 여러 센서와
+제어기가 서로 다른 주기로 병렬 동작한다. 예를 들어 모터 제어는 오차가
+커지기 전에 빠르게 반응해야 하고, 전역 경로는 필요할 때 다시 계산할 수
+있다.</p>
+<h3 id="몸을-가진-ai와-인간-로봇-상호작용">몸을 가진 AI와 인간-로봇
+상호작용</h3>
+<p>센서와 구동 장치를 통해 환경을 관측하고 환경에 영향을 주는 AI를
+<strong>체화된 AI(Embodied AI)</strong>라고 부른다. 로봇은 컴퓨터 안에서 답을
+출력하는 시스템과 달리 잘못된 움직임이 물체의 파손이나 사고로 이어질 수
+있다.</p>
+<p>사람과 같은 공간에서 동작하는 로봇은 인간-로봇 상호작용(Human-Robot
+Interaction, HRI)도 고려해야 한다. 사람의 명령을 이해하는 것뿐 아니라
+움직임을 예측할 수 있도록 의도를 전달하고, 위험한 상황에서 감속하거나
+정지하는 기능을 갖추는 것이 중요하다.</p>
+<h2 id="section-4">2. 로봇은 무엇으로 주변을
+파악하는가?</h2>
+<p>사람이 눈으로 주변을 보고 몸의 움직임을 느끼는 것처럼 로봇은 센서를
+이용해 정보를 수집한다. 그러나 센서 하나만으로는 모든 상황을 정확하게
+파악할 수 없다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>센서</th>
+<th>측정하는 정보</th>
+<th>활용과 한계</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RGB 카메라</td>
+<td>색상과 밝기</td>
+<td>물체를 구분하지만 단일 영상만으로 정확한 거리를 구하기 어렵다.</td>
+</tr>
+<tr class="even">
+<td>깊이·스테레오 카메라</td>
+<td>물체까지의 거리</td>
+<td>3D 공간을 파악한다. 표면 특성이나 조명 등의 영향을 받을 수
+있다.</td>
+</tr>
+<tr class="odd">
+<td>라이다(LiDAR)</td>
+<td>레이저를 이용한 거리</td>
+<td>벽과 장애물을 측정하여 지도와 위치추정에 활용한다.</td>
+</tr>
+<tr class="even">
+<td>관성측정장치(IMU)</td>
+<td>각속도·가속도</td>
+<td>자세 변화를 파악하지만 적분 오차가 누적될 수 있다.</td>
+</tr>
+<tr class="odd">
+<td>엔코더(Encoder)</td>
+<td>바퀴·관절의 회전량</td>
+<td>이동거리와 관절 상태를 추정하지만 바닥 미끄러짐을 직접 측정하지
+못한다.</td>
+</tr>
+<tr class="even">
+<td>힘·토크·접촉 센서</td>
+<td>힘, 회전력, 접촉</td>
+<td>로봇팔의 파지나 보행 중 지면 접촉을 확인한다.</td>
+</tr>
+</tbody>
+</table>
+</div><p>여러 센서의 정보를 결합하는 것을 <strong>센서 융합(Sensor Fusion)</strong>이라고
+한다. 바퀴 엔코더로 짧은 시간 동안 움직임을 추정하고 라이다로 주변 벽을
+확인하면, 서로 다른 정보로 위치 오차를 보완할 수 있다.</p>
+<h3 id="센싱과-인지는-다르다">센싱과 인지는 다르다</h3>
+<p>카메라가 사진을 촬영하는 것은 센싱이다. 사진 속 물체가 무엇인지
+해석하는 것은 인지(Perception)다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>인지 기술</th>
+<th>답하는 질문</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>물체 검출(Object Detection)</td>
+<td>화면의 어느 부분에 어떤 물체가 있는가?</td>
+</tr>
+<tr class="even">
+<td>영상 분할(Segmentation)</td>
+<td>이미지의 각 픽셀은 바닥, 물체, 장애물 중 무엇에 해당하는가?</td>
+</tr>
+<tr class="odd">
+<td>깊이 추정·점군(Point Cloud)</td>
+<td>관측한 표면은 공간 어디에 있는가?</td>
+</tr>
+<tr class="even">
+<td>자세 추정(Pose Estimation)</td>
+<td>물체의 위치와 방향은 무엇인가?</td>
+</tr>
+</tbody>
+</table>
+</div><p>로봇팔이 컵을 잡으려면 컵이라는 분류 결과만으로는 부족하다. 컵까지의
+거리와 방향, 주변 장애물, 접근 가능한 자세도 필요하다. 이 때문에 영상
+인식은 3차원 공간 정보와 연결되어야 한다.</p>
+<h2 id="section-5">3. 로봇은 자신의
+위치를 어떻게 파악하는가?</h2>
+<p>목적지로 가려면 먼저 현재 어디에 있는지 알아야 한다. 로봇의 위치와
+방향을 합친 값을 자세(Pose)라고 한다. 평면에서 움직이는 로봇의 자세는
+보통 x, y, θ(회전 방향)로 표현한다.</p>
+<ul>
+<li><strong>오도메트리(Odometry):</strong> 바퀴 회전이나 센서의 변화를
+이용해 이동한 양을 추정한다.</li>
+<li><strong>위치추정(Localization):</strong> 센서 관측과 지도 등을
+이용해 현재 자세를 추정한다.</li>
+<li><strong>지도 작성(Mapping):</strong> 주변 환경의 공간 구조를
+기록한다.</li>
+<li><strong>동시적 위치추정 및 지도 작성(SLAM):</strong> 지도가 없거나
+충분하지 않을 때 위치와 지도를 함께 추정한다.</li>
+</ul>
+<p>이미 창고 지도가 있다면 로봇은 라이다로 측정한 벽과 지도를 비교하여
+현재 위치를 추정할 수 있다. 지도가 없다면 SLAM으로 환경을 탐색하며
+지도를 구축할 수 있다.</p>
+<p>기존 지도 안에서 위치를 추정하는 대표적인 방식 중 하나가
+<strong>AMCL(Adaptive Monte Carlo Localization)</strong>이다. 여러 위치 후보를 두고
+센서 관측과 일치하는 후보의 가능성을 높이는 방식이다. 지도와 센서 관측이
+맞지 않거나 초기 위치가 크게 틀리면 정확한 위치추정이 어려워질 수
+있다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="엔코더·IMU → 이동량으로 자세 예측 → 라이다·카메라 → 환경과 지도 비교 → 자세 추정 → 기존 지도 → 경로계획"><svg viewBox="0.00 0.00 395.42 259.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 246.96)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#d1eade" stroke="#4c9c79" stroke-width="1.2" d="M111,-234C111,-234 36,-234 36,-234 30,-234 24,-228 24,-222 24,-222 24,-210 24,-210 24,-204 30,-198 36,-198 36,-198 111,-198 111,-198 117,-198 123,-204 123,-210 123,-210 123,-222 123,-222 123,-228 117,-234 111,-234"></path>
+<text text-anchor="middle" x="73.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">엔코더·IMU</text>
+</g>
+<!-- C -->
+<g id="node2" class="node">
+<title>C</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M135,-168C135,-168 12,-168 12,-168 6,-168 0,-162 0,-156 0,-156 0,-144 0,-144 0,-138 6,-132 12,-132 12,-132 135,-132 135,-132 141,-132 147,-138 147,-144 147,-144 147,-156 147,-156 147,-162 141,-168 135,-168"></path>
+<text text-anchor="middle" x="73.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">이동량으로 자세 예측</text>
+</g>
+<!-- A&#45;&gt;C -->
+<g id="edge1" class="edge">
+<title>A-&gt;C</title>
+<path fill="none" stroke="#648579" d="M73.5,-197.85C73.5,-190.96 73.5,-182.9 73.5,-175.42"></path>
+<polygon fill="#648579" stroke="#648579" points="75.95,-175.2 73.5,-168.2 71.05,-175.2 75.95,-175.2"></polygon>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M179.5,-102C179.5,-102 119.5,-102 119.5,-102 113.5,-102 107.5,-96 107.5,-90 107.5,-90 107.5,-78 107.5,-78 107.5,-72 113.5,-66 119.5,-66 119.5,-66 179.5,-66 179.5,-66 185.5,-66 191.5,-72 191.5,-78 191.5,-78 191.5,-90 191.5,-90 191.5,-96 185.5,-102 179.5,-102"></path>
+<text text-anchor="middle" x="149.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">자세 추정</text>
+</g>
+<!-- C&#45;&gt;E -->
+<g id="edge3" class="edge">
+<title>C-&gt;E</title>
+<path fill="none" stroke="#648579" d="M93.87,-131.85C102.98,-124.17 113.84,-115.03 123.53,-106.87"></path>
+<polygon fill="#648579" stroke="#648579" points="125.3,-108.58 129.08,-102.2 122.14,-104.83 125.3,-108.58"></polygon>
+</g>
+<!-- B -->
+<g id="node3" class="node">
+<title>B</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M255.5,-234C255.5,-234 167.5,-234 167.5,-234 161.5,-234 155.5,-228 155.5,-222 155.5,-222 155.5,-210 155.5,-210 155.5,-204 161.5,-198 167.5,-198 167.5,-198 255.5,-198 255.5,-198 261.5,-198 267.5,-204 267.5,-210 267.5,-210 267.5,-222 267.5,-222 267.5,-228 261.5,-234 255.5,-234"></path>
+<text text-anchor="middle" x="211.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">라이다·카메라</text>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M276,-168C276,-168 177,-168 177,-168 171,-168 165,-162 165,-156 165,-156 165,-144 165,-144 165,-138 171,-132 177,-132 177,-132 276,-132 276,-132 282,-132 288,-138 288,-144 288,-144 288,-156 288,-156 288,-162 282,-168 276,-168"></path>
+<text text-anchor="middle" x="226.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">환경과 지도 비교</text>
+</g>
+<!-- B&#45;&gt;D -->
+<g id="edge2" class="edge">
+<title>B-&gt;D</title>
+<path fill="none" stroke="#648579" d="M215.52,-197.85C217.13,-190.96 219.02,-182.9 220.78,-175.42"></path>
+<polygon fill="#648579" stroke="#648579" points="223.26,-175.57 222.47,-168.2 218.49,-174.45 223.26,-175.57"></polygon>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#648579" d="M205.87,-131.85C196.63,-124.17 185.63,-115.03 175.81,-106.87"></path>
+<polygon fill="#648579" stroke="#648579" points="177.14,-104.79 170.19,-102.2 174.01,-108.56 177.14,-104.79"></polygon>
+</g>
+<!-- F -->
+<g id="node7" class="node">
+<title>F</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M178,-36C178,-36 121,-36 121,-36 115,-36 109,-30 109,-24 109,-24 109,-12 109,-12 109,-6 115,0 121,0 121,0 178,0 178,0 184,0 190,-6 190,-12 190,-12 190,-24 190,-24 190,-30 184,-36 178,-36"></path>
+<text text-anchor="middle" x="149.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">경로계획</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge6" class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#648579" d="M149.5,-65.85C149.5,-58.96 149.5,-50.9 149.5,-43.42"></path>
+<polygon fill="#648579" stroke="#648579" points="151.95,-43.2 149.5,-36.2 147.05,-43.2 151.95,-43.2"></polygon>
+</g>
+<!-- M -->
+<g id="node6" class="node">
+<title>M</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M357.5,-234C357.5,-234 297.5,-234 297.5,-234 291.5,-234 285.5,-228 285.5,-222 285.5,-222 285.5,-210 285.5,-210 285.5,-204 291.5,-198 297.5,-198 297.5,-198 357.5,-198 357.5,-198 363.5,-198 369.5,-204 369.5,-210 369.5,-210 369.5,-222 369.5,-222 369.5,-228 363.5,-234 357.5,-234"></path>
+<text text-anchor="middle" x="327.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">기존 지도</text>
+</g>
+<!-- M&#45;&gt;D -->
+<g id="edge5" class="edge">
+<title>M-&gt;D</title>
+<path fill="none" stroke="#648579" d="M300.43,-197.85C287.87,-189.89 272.81,-180.35 259.58,-171.96"></path>
+<polygon fill="#648579" stroke="#648579" points="260.87,-169.88 253.64,-168.2 258.24,-174.01 260.87,-169.88"></polygon>
+</g>
+</g>
+</svg>
+</div></div>
+
+<h2 id="section-6">4. 두 바퀴로 이동하는 로봇:
+차동구동</h2>
+<p>차동구동(Differential Drive)은 왼쪽과 오른쪽 바퀴의 속도를 서로
+다르게 조절해 방향을 바꾸는 구조이다. 로봇 청소기와 많은 이동로봇에서
+사용한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>왼쪽 바퀴</th>
+<th>오른쪽 바퀴</th>
+<th>로봇의 이동</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>같은 속도로 전진</td>
+<td>같은 속도로 전진</td>
+<td>직진</td>
+</tr>
+<tr class="even">
+<td>느리게 전진</td>
+<td>빠르게 전진</td>
+<td>왼쪽으로 회전</td>
+</tr>
+<tr class="odd">
+<td>뒤로 회전</td>
+<td>같은 크기로 앞으로 회전</td>
+<td>왼쪽 제자리 회전</td>
+</tr>
+<tr class="even">
+<td>같은 속도로 후진</td>
+<td>같은 속도로 후진</td>
+<td>후진</td>
+</tr>
+</tbody>
+</table>
+</div><p>바퀴 반지름을 r, 두 구동 바퀴 사이 거리를 L, 오른쪽·왼쪽 바퀴
+각속도를 ωR, ωL이라고 하면, 미끄러짐이 없는 이상적인 조건에서 다음
+관계가 성립한다.</p>
+<ul>
+<li>전진 속도 v = r(ωR + ωL) / 2</li>
+<li>회전 각속도 ω = r(ωR − ωL) / L</li>
+</ul>
+<p>바퀴의 속도로 로봇의 움직임을 구하는 것은 정기구학(Forward
+Kinematics)이고, 원하는 로봇의 전진·회전 속도에서 바퀴 속도를 구하는
+것은 역기구학(Inverse Kinematics)이다.</p>
+<ul>
+<li>오른쪽 바퀴 각속도: ωR = (v + ω × L/2) / r</li>
+<li>왼쪽 바퀴 각속도: ωL = (v − ω × L/2) / r</li>
+</ul>
+<p>위 식에서 ω × L/2는 회전 각속도 ω에 바퀴 간격의 절반을 곱한 값이다.
+혼동을 피하려고 코드에서는 바퀴 간격을 <code>wheel_base</code>, 바퀴
+각속도를 <code>omega_left</code>, <code>omega_right</code>처럼 구분하면
+좋다.</p>
+<h3 id="실험-1-오도메트리의-오차는-왜-누적되는가">실험 1. 오도메트리의
+오차는 왜 누적되는가?</h3>
+<p>수업의 단순 기구학 모델은 바퀴 반지름 0.14m, 바퀴 간격 0.413m을
+가정한다. 시뮬레이션에서 전진 속도 0.5m/s를 주면 양쪽 바퀴가 약
+3.57rad/s로 회전한다. 회전 각속도도 0.5rad/s를 주면 왼쪽은 2.83rad/s,
+오른쪽은 4.31rad/s가 된다.</p>
+<p>오도메트리가 이상적인 바퀴 치수와 회전을 기준으로 위치를 누적할 때,
+실제 이동에 미끄러짐 또는 마모가 있다면 추정 위치가 실제와 달라진다.
+이러한 누적 오차를 드리프트(Drift)라고 부른다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>실험 조건</th>
+<th>수치 모델 재실행 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>무작위 미끄러짐 계수 3%, 오른쪽 바퀴 유효 회전량 1% 감소 가정</td>
+<td>사각형 세 바퀴 주행</td>
+</tr>
+<tr class="even">
+<td>72초 후 위치 오차(난수 시드 5개)</td>
+<td>0.89~1.15m</td>
+</tr>
+</tbody>
+</table>
+</div><p>이는 실제 로봇의 마모를 측정한 결과가 아니다. 첨부 실습의 단순화된
+모델과 동일한 설정을 별도 계산 환경에서 재실행한 결과이다. 바퀴만으로
+위치를 추정하는 방식의 한계를 보여 주는 예이다.</p>
+<h2 id="section-7">5.
+목적지를 정하는 것과 정확히 움직이는 것은 다르다: PID 제어</h2>
+<p>로봇이 90도 회전해야 한다고 결정하는 것과 실제로 정확히 90도에
+멈추도록 만드는 것은 다르다. 모터는 명령에 즉각 반응하지 않을 수 있고,
+마찰이나 하중의 영향도 받는다.</p>
+<p>원하는 상태와 현재 상태의 차이를 계속 계산하고 명령을 조절하는 것을
+<strong>피드백 제어(Feedback Control)</strong>라고 한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="목표 방향 → 오차 계산 → PID 제어기 → 모터 및 로봇 → 현재 방향 측정"><svg viewBox="0.00 0.00 169.92 325.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 312.96)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#d1eade" stroke="#4c9c79" stroke-width="1.2" d="M118.5,-300C118.5,-300 58.5,-300 58.5,-300 52.5,-300 46.5,-294 46.5,-288 46.5,-288 46.5,-276 46.5,-276 46.5,-270 52.5,-264 58.5,-264 58.5,-264 118.5,-264 118.5,-264 124.5,-264 130.5,-270 130.5,-276 130.5,-276 130.5,-288 130.5,-288 130.5,-294 124.5,-300 118.5,-300"></path>
+<text text-anchor="middle" x="88.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">목표 방향</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M118.5,-234C118.5,-234 58.5,-234 58.5,-234 52.5,-234 46.5,-228 46.5,-222 46.5,-222 46.5,-210 46.5,-210 46.5,-204 52.5,-198 58.5,-198 58.5,-198 118.5,-198 118.5,-198 124.5,-198 130.5,-204 130.5,-210 130.5,-210 130.5,-222 130.5,-222 130.5,-228 124.5,-234 118.5,-234"></path>
+<text text-anchor="middle" x="88.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">오차 계산</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#648579" d="M88.5,-263.85C88.5,-256.96 88.5,-248.9 88.5,-241.42"></path>
+<polygon fill="#648579" stroke="#648579" points="90.95,-241.2 88.5,-234.2 86.05,-241.2 90.95,-241.2"></polygon>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M86,-168C86,-168 17,-168 17,-168 11,-168 5,-162 5,-156 5,-156 5,-144 5,-144 5,-138 11,-132 17,-132 17,-132 86,-132 86,-132 92,-132 98,-138 98,-144 98,-144 98,-156 98,-156 98,-162 92,-168 86,-168"></path>
+<text text-anchor="middle" x="51.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">PID 제어기</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#648579" d="M78.58,-197.85C74.44,-190.68 69.55,-182.22 65.08,-174.49"></path>
+<polygon fill="#648579" stroke="#648579" points="67.07,-173.03 61.44,-168.2 62.83,-175.48 67.07,-173.03"></polygon>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M87,-102C87,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 87,-66 87,-66 93,-66 99,-72 99,-78 99,-78 99,-90 99,-90 99,-96 93,-102 87,-102"></path>
+<text text-anchor="middle" x="49.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">모터 및 로봇</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#648579" d="M50.96,-131.85C50.75,-124.96 50.5,-116.9 50.26,-109.42"></path>
+<polygon fill="#648579" stroke="#648579" points="52.7,-109.12 50.04,-102.2 47.81,-109.27 52.7,-109.12"></polygon>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M132,-36C132,-36 45,-36 45,-36 39,-36 33,-30 33,-24 33,-24 33,-12 33,-12 33,-6 39,0 45,0 45,0 132,0 132,0 138,0 144,-6 144,-12 144,-12 144,-24 144,-24 144,-30 138,-36 132,-36"></path>
+<text text-anchor="middle" x="88.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">현재 방향 측정</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#648579" d="M59.95,-65.85C64.32,-58.68 69.47,-50.22 74.19,-42.49"></path>
+<polygon fill="#648579" stroke="#648579" points="76.47,-43.45 78.02,-36.2 72.29,-40.9 76.47,-43.45"></polygon>
+</g>
+<!-- E&#45;&gt;B -->
+<g id="edge5" class="edge">
+<title>E-&gt;B</title>
+<path fill="none" stroke="#648579" d="M95.83,-36.23C101.54,-49.65 108.5,-66 108.5,-66 108.5,-66 108.5,-102 108.5,-102 108.5,-102 106.5,-168 106.5,-168 106.5,-168 102.12,-179.43 97.69,-191.01"></path>
+<polygon fill="#648579" stroke="#648579" points="95.32,-190.35 95.1,-197.77 99.89,-192.11 95.32,-190.35"></polygon>
+</g>
+</g>
+</svg>
+</div></div>
+
+<p>PID는 세 가지 방식으로 오차에 대응한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>요소</th>
+<th>판단 기준</th>
+<th>역할과 주의점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P(비례)</td>
+<td>지금 오차가 얼마나 큰가?</td>
+<td>오차에 비례해 반응한다. 너무 크면 목표를 지나치거나 진동할 수
+있다.</td>
+</tr>
+<tr class="even">
+<td>I(적분)</td>
+<td>오차가 얼마나 오래 쌓였는가?</td>
+<td>지속적인 외란 때문에 남는 오차를 줄인다. 과한 적분은 큰 넘침을
+유발할 수 있다.</td>
+</tr>
+<tr class="odd">
+<td>D(미분)</td>
+<td>오차가 얼마나 빠르게 변하는가?</td>
+<td>목표 접근 중 급격한 변화나 넘침을 완화할 수 있다. 측정 잡음에
+민감하다.</td>
+</tr>
+</tbody>
+</table>
+</div><p>세 항을 더해 제어 명령을 계산한다. 각각의 영향력을 정하는 값이
+이득(Gain) Kp, Ki, Kd이다. 출력에 한계가 있는 실제 모터에서는 적분이
+무한히 커지는 것을 방지하는 anti-windup도 필요하다.</p>
+<h3 id="실험-2-90도-방향-전환-응답-비교">실험 2. 90도 방향 전환 응답
+비교</h3>
+<p>수업 모델의 모터 시정수는 0.25초, 명령 회전 속도 상한은 2rad/s이다.
+아래 결과는 같은 수치 모델을 재실행한 값이며 정착시간은 목표의 ±2%
+범위에 들어와 이후 유지되는 시간이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>제어기</th>
+<th style="text-align: right;">오버슈트</th>
+<th style="text-align: right;">정착시간</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P, Kp=1</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">2.93초</td>
+</tr>
+<tr class="even">
+<td>P, Kp=6</td>
+<td style="text-align: right;">10.1%</td>
+<td style="text-align: right;">2.13초</td>
+</tr>
+<tr class="odd">
+<td>P, Kp=20</td>
+<td style="text-align: right;">9.6%</td>
+<td style="text-align: right;">1.97초</td>
+</tr>
+<tr class="even">
+<td>PD, Kp=20, Kd=1.5</td>
+<td style="text-align: right;">2.9%</td>
+<td style="text-align: right;">1.29초</td>
+</tr>
+</tbody>
+</table>
+</div><p>회전 속도에 일정한 손실을 추가한 별도 조건에서는 P 제어의 마지막
+오차가 2.86도, PI 제어의 마지막 오차가 0.11도였다(6초 시점).</p>
+<p>목표가 (3, 1)m인 점으로 이동하는 예제에서도 방향 이득이 작으면 목표
+주변을 맴돌 수 있다. 자료의 수업 예시에서 Kp=0.5는 20초 안에 도달하지
+못했고, Kp=1.5와 5는 각각 약 6.4초와 6.3초에 도달했다.</p>
+<p>중요한 것은 특정 이득을 외우는 것이 아니라 <strong>빠른 응답, 정확도,
+안정성 사이의 관계</strong>를 이해하는 것이다. 표의 수치는 동일 모델과
+조건에서만 유효하며 다른 모터나 로봇에 그대로 적용할 수 없다.</p>
+<h2 id="section-8">6. 로봇은 장애물을
+피해 어떤 길을 선택하는가?</h2>
+<p>출발점과 목적지가 주어졌다고 해서 직선으로 이동할 수 있는 것은
+아니다. 벽과 선반 같은 장애물을 피해 이동할 길을 찾아야 한다.</p>
+<p>환경을 작은 칸으로 나누어 이동 가능한 곳, 장애물이 있는 곳, 아직
+모르는 곳을 표현하는 지도를 점유격자 지도(Occupancy Grid)라고 한다.
+로봇에는 실제 크기가 있으므로 장애물에 너무 가깝게 붙는 경로는 위험하다.
+장애물 주위의 이동 비용을 높이거나 접근 금지 영역을 넓히는 것을
+팽창(Inflation)이라고 한다.</p>
+<h3 id="dijkstra와-a">Dijkstra와 A*</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>알고리즘</th>
+<th>경로 탐색 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dijkstra</td>
+<td>출발점에서 누적 이동 비용이 작은 위치부터 탐색한다.</td>
+</tr>
+<tr class="even">
+<td>A*</td>
+<td>누적 이동 비용과 목표까지 남은 비용의 추정값(휴리스틱)을 함께
+고려한다.</td>
+</tr>
+</tbody>
+</table>
+</div><p>A*는 목표 방향을 고려하기 때문에 탐색 범위를 줄일 수 있다. 적절한
+휴리스틱과 비용 조건을 만족하면 최단 비용 경로를 찾는다. 항상 더
+빠르다거나 모든 환경에서 최적이라는 뜻은 아니다.</p>
+<h3 id="실험-3-동일-창고-지도에서의-비교">실험 3. 동일 창고 지도에서의
+비교</h3>
+<p>해상도 0.05m/칸, 크기 480×776칸(24.0×38.8m), 장애물 팽창 반경 0.35m인
+지도에서 같은 출발·목표 위치로 비교한 수치 모델 재실행 결과이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>알고리즘</th>
+<th style="text-align: right;">경로 길이</th>
+<th style="text-align: right;">방문 처리한 격자 수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dijkstra</td>
+<td style="text-align: right;">29.2m</td>
+<td style="text-align: right;">200,601</td>
+</tr>
+<tr class="even">
+<td>A*</td>
+<td style="text-align: right;">29.2m</td>
+<td style="text-align: right;">69,947</td>
+</tr>
+</tbody>
+</table>
+</div><p>A*는 이 조건에서 같은 길이의 경로를 찾으면서 방문 처리한 격자 수를 약
+65.1% 줄였다. 이는 실제 실행 시간 감소율을 측정한 결과가 아니다. 또한
+실습의 단순한 8방향 격자 탐색은 대각선 모서리 통과 등 실제 로봇의 모든
+안전 조건을 보장하지 않는다.</p>
+<h3 id="경로계획과-내비게이션의-차이">경로계획과 내비게이션의 차이</h3>
+<ul>
+<li>전역 계획(Global Planning): 지도 전체를 바탕으로 목적지까지 갈
+경로를 찾는다.</li>
+<li>지역 계획·제어(Local Planning/Control): 주변 장애물과 현재 상태를
+고려해 실제 속도 명령을 결정한다.</li>
+<li>내비게이션(Navigation): 위치추정, 지도, 경로계획, 제어, 복구 행동
+등을 통합하여 목표에 도달하는 과정이다.</li>
+</ul>
+<p>로봇팔은 바퀴 이동과 다르게 여러 관절의 움직임과 충돌 여부를 고려해
+궤적(Trajectory)을 계획한다. 이동로봇과 로봇팔의 목적은 달라도 계획과
+제어를 분리한다는 원리는 같다.</p>
+<h2 id="section-9">7. 로봇의 여러
+소프트웨어를 연결하는 ROS 2</h2>
+<p>로봇의 소프트웨어는 보통 센서 처리, 위치추정, 경로계획, 모터 제어
+등으로 나뉜다. 이를 각각 개발하더라도 데이터를 주고받을 공통 규칙이
+없다면 전체 로봇을 통합하기 어렵다.</p>
+<p><strong>ROS 2(Robot Operating System 2)</strong>는 이러한 분산 시스템을 만들 수
+있도록 통신과 개발 도구를 제공하는 오픈소스 로봇 소프트웨어
+프레임워크이다. 이름과 달리 Ubuntu처럼 컴퓨터 자체를 운영하는 OS는
+아니다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Node(노드)</td>
+<td>카메라 처리, 경로계획 등 독립적인 기능 단위</td>
+</tr>
+<tr class="even">
+<td>Topic(토픽)</td>
+<td>센서값·속도 명령처럼 지속적으로 주고받는 데이터 채널</td>
+</tr>
+<tr class="odd">
+<td>Message(메시지)</td>
+<td>채널에서 주고받는 정해진 데이터 형식</td>
+</tr>
+<tr class="even">
+<td>Publisher / Subscriber</td>
+<td>데이터를 발행하는 쪽과 구독하는 쪽</td>
+</tr>
+<tr class="odd">
+<td>Service / Action</td>
+<td>요청·응답 및 진행 상태가 있는 작업 요청(예: 목적지 이동)</td>
+</tr>
+<tr class="even">
+<td>TF</td>
+<td>센서, 몸체, 지도 좌표계 사이의 변환 관계</td>
+</tr>
+<tr class="odd">
+<td>RViz</td>
+<td>지도, 센서값, 로봇 자세와 경로를 확인하는 시각화 도구</td>
+</tr>
+</tbody>
+</table>
+</div><div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="센서 노드 → 인지·위치추정 노드 → 내비게이션 노드 → 구동 노드"><svg viewBox="0.00 0.00 674.92 92.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 79.96)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#d1eade" stroke="#4c9c79" stroke-width="1.2" d="M72,-36C72,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 72,0 72,0 78,0 84,-6 84,-12 84,-12 84,-24 84,-24 84,-30 78,-36 72,-36"></path>
+<text text-anchor="middle" x="42" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">센서 노드</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M283,-36C283,-36 168,-36 168,-36 162,-36 156,-30 156,-24 156,-24 156,-12 156,-12 156,-6 162,0 168,0 168,0 283,0 283,0 289,0 295,-6 295,-12 295,-12 295,-24 295,-24 295,-30 289,-36 283,-36"></path>
+<text text-anchor="middle" x="225.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">인지·위치추정 노드</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#648579" d="M84.19,-18C103.25,-18 126.52,-18 148.59,-18"></path>
+<polygon fill="#648579" stroke="#648579" points="148.71,-20.45 155.71,-18 148.71,-15.55 148.71,-20.45"></polygon>
+<text text-anchor="middle" x="120" y="-21" font-family="Noto Sans CJK KR" font-size="10.00" fill="#355a4d">영상·거리</text>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M484,-67C484,-67 388,-67 388,-67 382,-67 376,-61 376,-55 376,-55 376,-43 376,-43 376,-37 382,-31 388,-31 388,-31 484,-31 484,-31 490,-31 496,-37 496,-43 496,-43 496,-55 496,-55 496,-61 490,-67 484,-67"></path>
+<text text-anchor="middle" x="436" y="-45.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">내비게이션 노드</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#648579" d="M295.06,-28.19C318.72,-31.71 345.18,-35.65 368.66,-39.14"></path>
+<polygon fill="#648579" stroke="#648579" points="368.56,-41.6 375.85,-40.21 369.28,-36.75 368.56,-41.6"></polygon>
+<text text-anchor="middle" x="335.5" y="-40" font-family="Noto Sans CJK KR" font-size="10.00" fill="#355a4d">자세·장애물</text>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M637,-36C637,-36 577,-36 577,-36 571,-36 565,-30 565,-24 565,-24 565,-12 565,-12 565,-6 571,0 577,0 577,0 637,0 637,0 643,0 649,-6 649,-12 649,-12 649,-24 649,-24 649,-30 643,-36 637,-36"></path>
+<text text-anchor="middle" x="607" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">구동 노드</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#648579" d="M496.11,-38.16C516.37,-34.44 538.78,-30.33 558.05,-26.8"></path>
+<polygon fill="#648579" stroke="#648579" points="558.55,-29.19 564.99,-25.52 557.66,-24.38 558.55,-29.19"></polygon>
+<text text-anchor="middle" x="530.5" y="-38" font-family="Noto Sans CJK KR" font-size="10.00" fill="#355a4d">속도 명령</text>
+</g>
+<!-- D&#45;&gt;B -->
+<g id="edge4" class="edge">
+<title>D-&gt;B</title>
+<path fill="none" stroke="#648579" d="M564.73,-15.37C533.51,-13.39 496,-11 496,-11 496,-11 376,-11 376,-11 376,-11 339.46,-12.71 302.51,-14.44"></path>
+<polygon fill="#648579" stroke="#648579" points="302,-12.01 295.12,-14.79 302.23,-16.91 302,-12.01"></polygon>
+<text text-anchor="middle" x="436" y="-14" font-family="Noto Sans CJK KR" font-size="10.00" fill="#355a4d">이동 상태</text>
+</g>
+</g>
+</svg>
+</div></div>
+
+<p>실제 로봇을 통합할 때는 센서와 컴퓨터, 액추에이터(모터 등), 전원,
+통신망, 비상 정지 체계까지 연결해야 한다. 특히 센서마다 측정 시간이
+다르거나 좌표계가 다르면 같은 물체를 서로 다른 위치로 해석할 수 있다.
+시간 동기화, TF, 통신 지연은 인식 모델의 성능만큼 중요하다.</p>
+<p>대표적인 패키지 생태계에는 이동로봇 내비게이션을 위한 Nav2와 로봇팔
+동작 계획을 위한 MoveIt이 있다.</p>
+<h2 id="section-10">8.
+NVIDIA Isaac 생태계: 시뮬레이션에서 로봇 소프트웨어까지</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>기술</th>
+<th>무엇을 하는가?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Isaac Sim</td>
+<td>물리, 로봇, 센서와 환경을 가상 공간에서 시뮬레이션한다.</td>
+</tr>
+<tr class="even">
+<td>Isaac Lab</td>
+<td>시뮬레이션 기반 로봇 학습 과제를 구성하고 정책을 학습시키는
+프레임워크이다.</td>
+</tr>
+<tr class="odd">
+<td>Isaac ROS</td>
+<td>ROS 2에서 GPU 가속 인식·로봇 기능을 활용하는 패키지와
+워크플로이다.</td>
+</tr>
+<tr class="even">
+<td>Isaac Perceptor</td>
+<td>이동로봇의 인식과 공간 이해를 위한 참조 워크플로이다.</td>
+</tr>
+<tr class="odd">
+<td>Isaac Manipulator</td>
+<td>로봇팔의 인식과 조작을 위한 참조 워크플로이다.</td>
+</tr>
+</tbody>
+</table>
+</div><p>Isaac ROS는 ROS 2를 대체하는 새로운 미들웨어가 아니라 ROS 2 생태계의
+가속 기능을 제공한다. 예시로 cuVSLAM은 시각 기반 위치·지도 추정,
+nvblox는 3D 공간 재구성, cuMotion은 로봇팔 동작 계획, FoundationPose는
+물체 자세 추정과 추적을 지원한다.</p>
+<h3 id="gpu로-처리했는데-왜-데이터-전달-방식도-중요할까">GPU로
+처리했는데 왜 데이터 전달 방식도 중요할까?</h3>
+<p>카메라 영상을 GPU로 처리한 뒤 다음 노드가 다시 GPU로 처리하려면 노드
+사이 데이터 이동도 효율적이어야 한다. 매번 GPU에서 CPU로 복사하고 다시
+GPU로 올리면 병목이 생길 수 있다.</p>
+<p>수업의 Isaac ROS 4.0 환경에서 다루는 **NITROS(NVIDIA Isaac Transport
+for ROS)**는 가속기에 적합한 메시지 전달을 위한 기술이다.</p>
+<ul>
+<li>Type adaptation: 노드가 처리하기 좋은 데이터 표현을 사용하도록
+한다.</li>
+<li>Type negotiation: 연결된 노드가 지원하는 표현을 바탕으로 전달 형식을
+협의한다.</li>
+<li>CUDA with NITROS, NITROS Bridge, PyNITROS: 수업 버전에서 사용자 정의
+GPU 노드, 프로세스 간 전달, Python 기반 데이터 처리 등에 관련된
+기능이다.</li>
+</ul>
+<p>지원하는 연결에서는 불필요한 메모리 복사를 줄일 수 있지만, 모든
+연결이 자동으로 무복사라는 뜻은 아니다. 일반 ROS 메시지 변환이 필요한
+상황도 있다. 이후 릴리스에서 NITROS의 대체 구조가 도입되고 있으므로 새
+개발은 해당 버전 문서를 확인한다.</p>
+<h3 id="세-가지-컴퓨팅-역할">세 가지 컴퓨팅 역할</h3>
+<p>학습용 컴퓨터는 모델을 학습하고, 시뮬레이션용 컴퓨터는 가상 환경에서
+데이터를 생성하며 검증한다. 로봇에 탑재되는 엣지 컴퓨터(Jetson 등)는
+센서 처리와 실행을 담당한다. NVIDIA의 Three Computer Solution은 이 세
+역할을 연결하는 개발 흐름을 설명한다. 반드시 물리 컴퓨터 세 대를
+구매해야 한다는 뜻은 아니다.</p>
+<h2 id="section-11">9. Physical AI와 Sim-to-Real</h2>
+<p>Physical AI는 물리 세계를 이해하고 물리적 행동에 활용되는 AI를
+가리킨다. 로봇은 인터넷 글만으로 균형, 마찰, 물체 조작을 충분히 학습하기
+어렵다. 실물 데이터 수집에는 시간과 비용이 들고, 실패 시 파손 위험도
+있다.</p>
+<p>시뮬레이션에서는 다양한 환경을 반복 재현하고 위험한 실패도 실제
+로봇을 손상시키지 않고 관찰할 수 있다. 정답 라벨이 있는 합성
+데이터(Synthetic Data) 생성에도 활용된다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="가상 로봇·환경 구축 → 합성 데이터·학습 경험 수집 → AI 모델·정책 학습 → 시뮬레이션 검증 → 실물 로봇 적용"><svg viewBox="0.00 0.00 332.42 329.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 316.96)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#d1eade" stroke="#4c9c79" stroke-width="1.2" d="M208.5,-304C208.5,-304 90.5,-304 90.5,-304 84.5,-304 78.5,-298 78.5,-292 78.5,-292 78.5,-280 78.5,-280 78.5,-274 84.5,-268 90.5,-268 90.5,-268 208.5,-268 208.5,-268 214.5,-268 220.5,-274 220.5,-280 220.5,-280 220.5,-292 220.5,-292 220.5,-298 214.5,-304 208.5,-304"></path>
+<text text-anchor="middle" x="149.5" y="-282.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">가상 로봇·환경 구축</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M169,-237C169,-237 12,-237 12,-237 6,-237 0,-231 0,-225 0,-225 0,-213 0,-213 0,-207 6,-201 12,-201 12,-201 169,-201 169,-201 175,-201 181,-207 181,-213 181,-213 181,-225 181,-225 181,-231 175,-237 169,-237"></path>
+<text text-anchor="middle" x="90.5" y="-215.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">합성 데이터·학습 경험 수집</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#648579" d="M134,-267.92C127.01,-260.22 118.65,-251.01 111.14,-242.74"></path>
+<polygon fill="#648579" stroke="#648579" points="112.62,-240.73 106.1,-237.19 108.99,-244.02 112.62,-240.73"></polygon>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M157.5,-170C157.5,-170 51.5,-170 51.5,-170 45.5,-170 39.5,-164 39.5,-158 39.5,-158 39.5,-146 39.5,-146 39.5,-140 45.5,-134 51.5,-134 51.5,-134 157.5,-134 157.5,-134 163.5,-134 169.5,-140 169.5,-146 169.5,-146 169.5,-158 169.5,-158 169.5,-164 163.5,-170 157.5,-170"></path>
+<text text-anchor="middle" x="104.5" y="-148.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">AI 모델·정책 학습</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#648579" d="M94.18,-200.92C95.74,-193.66 97.59,-185.07 99.29,-177.18"></path>
+<polygon fill="#648579" stroke="#648579" points="101.72,-177.55 100.8,-170.19 96.93,-176.52 101.72,-177.55"></polygon>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M164.5,-103C164.5,-103 68.5,-103 68.5,-103 62.5,-103 56.5,-97 56.5,-91 56.5,-91 56.5,-79 56.5,-79 56.5,-73 62.5,-67 68.5,-67 68.5,-67 164.5,-67 164.5,-67 170.5,-67 176.5,-73 176.5,-79 176.5,-79 176.5,-91 176.5,-91 176.5,-97 170.5,-103 164.5,-103"></path>
+<text text-anchor="middle" x="116.5" y="-81.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">시뮬레이션 검증</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#648579" d="M107.65,-133.92C108.99,-126.66 110.58,-118.07 112.04,-110.18"></path>
+<polygon fill="#648579" stroke="#648579" points="114.46,-110.52 113.33,-103.19 109.65,-109.63 114.46,-110.52"></polygon>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M206,-36C206,-36 119,-36 119,-36 113,-36 107,-30 107,-24 107,-24 107,-12 107,-12 107,-6 113,0 119,0 119,0 206,0 206,0 212,0 218,-6 218,-12 218,-12 218,-24 218,-24 218,-30 212,-36 206,-36"></path>
+<text text-anchor="middle" x="162.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">실물 로봇 적용</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#648579" d="M128.59,-66.92C133.93,-59.37 140.3,-50.37 146.07,-42.22"></path>
+<polygon fill="#648579" stroke="#648579" points="148.29,-43.32 150.34,-36.19 144.29,-40.49 148.29,-43.32"></polygon>
+</g>
+<!-- E&#45;&gt;A -->
+<g id="edge5" class="edge">
+<title>E-&gt;A</title>
+<path fill="none" stroke="#648579" d="M174.85,-36.08C188.77,-55.34 209.5,-84 209.5,-84 209.5,-220 209.5,-220 209.5,-220 209.5,-220 187.39,-243.95 170.02,-262.77"></path>
+<polygon fill="#648579" stroke="#648579" points="168.21,-261.12 165.26,-267.92 171.81,-264.44 168.21,-261.12"></polygon>
+<text text-anchor="middle" x="258" y="-149.5" font-family="Noto Sans CJK KR" font-size="10.00" fill="#355a4d">측정 데이터와 실패 기록</text>
+</g>
+</g>
+</svg>
+</div></div>
+
+<p>가상에서 성공한 정책을 실제 로봇에 적용하는 과정이
+<strong>Sim-to-Real</strong>이다. 두 환경의 마찰, 질량, 센서 잡음, 통신
+지연 등이 달라 생기는 성능 차이를 Reality Gap이라고 한다. 시뮬레이터가
+실제 물리 세계를 완전히 복제하지는 못하므로 실물 검증이 필요하다.</p>
+<h3 id="규칙-기반-기술과-최신-ai는-어떻게-함께-쓰이는가">규칙 기반
+기술과 최신 AI는 어떻게 함께 쓰이는가?</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>접근</th>
+<th>특징</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>모델·규칙 기반</td>
+<td>사람이 설계한 수식과 규칙으로 판단</td>
+<td>PID, A*, 기구학</td>
+</tr>
+<tr class="even">
+<td>과제별 학습</td>
+<td>특정 과제의 데이터와 경험으로 모델 훈련</td>
+<td>물체 검출, 보행 강화학습</td>
+</tr>
+<tr class="odd">
+<td>파운데이션 모델</td>
+<td>광범위한 데이터로 사전학습하여 여러 작업에 활용</td>
+<td>VLM, VLA, 월드 모델</td>
+</tr>
+</tbody>
+</table>
+</div><p>대규모 기반 모델(Foundation Model)은 여러 작업에 재사용할 수 있는
+표현과 능력을 학습한다. 로봇의 경우 여러 환경과 로봇 형태에 걸쳐
+일반화하는 것이 연구 과제이다.</p>
+<ul>
+<li>LLM(Large Language Model): 자연어 지시를 해석하고 작업 단계를
+구성하는 데 활용한다.</li>
+<li>VLM(Vision-Language Model): 영상과 언어를 함께 처리한다.</li>
+<li>RAG(Retrieval-Augmented Generation): 관련 지도·작업 지침·매뉴얼을
+검색해 모델에 제공하는 방식이다. 자체가 로봇 제어기는 아니다.</li>
+<li>VLA(Vision-Language-Action): 영상과 언어 등의 정보를 바탕으로 로봇
+행동을 출력한다. NVIDIA GR00T 계열은 휴머노이드 분야의 관련 연구·개발
+예이다.</li>
+<li>Mobility Foundation Model: 이동로봇의 관측과 이동 행동을 연결하는
+학습 기반 접근이다. 강의에서 소개한 X-Mobility, COMPASS는 관련 연구
+사례이며 실습은 Nav2 기반이다.</li>
+</ul>
+<p>예를 들어 “선반에서 빨간 상자를 가져와라”라는 지시는 높은 수준의
+모델로 이해할 수 있다. 하지만 물체 위치 확인, 관절 궤적 계산, 모터
+추종과 안전 정지 등은 각각 적합한 인지·계획·제어 기능이 담당할 수 있다.
+학습 기반 방식과 고전 제어 방식은 함께 사용할 수 있다.</p>
+<h3 id="nvidia-cosmos">NVIDIA Cosmos</h3>
+<p>Cosmos는 Physical AI 개발에 활용되는 월드 파운데이션 모델(World
+Foundation Model) 플랫폼이다. 수업에서는 다음 역할을 소개한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>계열</th>
+<th>개념</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Predict</td>
+<td>현재 관측과 조건을 바탕으로 이후 장면을 생성·예측한다.</td>
+</tr>
+<tr class="even">
+<td>Transfer</td>
+<td>가상 장면을 다양한 시각적 조건으로 변환하는 데 활용한다.</td>
+</tr>
+<tr class="odd">
+<td>Reason</td>
+<td>물리적 상황에 대한 영상·언어 기반 추론을 지원한다.</td>
+</tr>
+</tbody>
+</table>
+</div><p>생성된 영상이나 추론 결과는 실제 물리적 안전성을 증명하는 것이
+아니다. 데이터 부족, Reality Gap, 안전성, 실시간 연산과 전력 제약은
+여전히 중요한 연구 문제이다.</p>
+<h3 id="휴머노이드-연구와의-연결">휴머노이드 연구와의 연결</h3>
+<p>휴머노이드가 상자를 집으려면 양팔과 몸체의 위치를 파악하고, 작업 중
+균형을 유지하며, 물체에 맞게 힘을 조절해야 한다. 이동로봇에서 배운
+좌표계, 상태 추정, 피드백 제어, 센서 융합은 이 문제에서도 기본
+요소이다.</p>
+<p>향후 연구에서는 단순히 움직임의 성공 여부만 보는 것이 아니라 목표
+자세 오차, 동작 성공률, 반복 시험의 변동성, 충돌 여부, 시뮬레이션과
+실물의 응답 차이를 함께 기록할 수 있다. 이는 이후 Sim-to-Real 실습에서
+검증할 지표의 예시이며, 본 글에서 측정한 휴머노이드 성과는 아니다.</p>
+<h2 id="section-12">10. 직접 따라가기: 실습
+로드맵</h2>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="환경·버전 확인 → Python 계산 환경 → 차동구동과 오도메트리 → PID 응답 비교 → Dijkstra와 A* 비교 → Isaac Sim·ROS 2 설치 및 확인 → 공개 Nova Carter 장면 재생 → ROS 2 토픽·TF 확인 → Nav2 목표 주행 및 결과 기록"><svg viewBox="0.00 0.00 228.92 589.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 576.96)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#d1eade" stroke="#4c9c79" stroke-width="1.2" d="M147,-564C147,-564 56,-564 56,-564 50,-564 44,-558 44,-552 44,-552 44,-540 44,-540 44,-534 50,-528 56,-528 56,-528 147,-528 147,-528 153,-528 159,-534 159,-540 159,-540 159,-552 159,-552 159,-558 153,-564 147,-564"></path>
+<text text-anchor="middle" x="101.5" y="-542.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">환경·버전 확인</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M155.5,-498C155.5,-498 47.5,-498 47.5,-498 41.5,-498 35.5,-492 35.5,-486 35.5,-486 35.5,-474 35.5,-474 35.5,-468 41.5,-462 47.5,-462 47.5,-462 155.5,-462 155.5,-462 161.5,-462 167.5,-468 167.5,-474 167.5,-474 167.5,-486 167.5,-486 167.5,-492 161.5,-498 155.5,-498"></path>
+<text text-anchor="middle" x="101.5" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">Python 계산 환경</text>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A-&gt;B</title>
+<path fill="none" stroke="#648579" d="M101.5,-527.85C101.5,-520.96 101.5,-512.9 101.5,-505.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-505.2 101.5,-498.2 99.05,-505.2 103.95,-505.2"></polygon>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M167.5,-432C167.5,-432 35.5,-432 35.5,-432 29.5,-432 23.5,-426 23.5,-420 23.5,-420 23.5,-408 23.5,-408 23.5,-402 29.5,-396 35.5,-396 35.5,-396 167.5,-396 167.5,-396 173.5,-396 179.5,-402 179.5,-408 179.5,-408 179.5,-420 179.5,-420 179.5,-426 173.5,-432 167.5,-432"></path>
+<text text-anchor="middle" x="101.5" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">차동구동과 오도메트리</text>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B-&gt;C</title>
+<path fill="none" stroke="#648579" d="M101.5,-461.85C101.5,-454.96 101.5,-446.9 101.5,-439.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-439.2 101.5,-432.2 99.05,-439.2 103.95,-439.2"></polygon>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M143.5,-366C143.5,-366 59.5,-366 59.5,-366 53.5,-366 47.5,-360 47.5,-354 47.5,-354 47.5,-342 47.5,-342 47.5,-336 53.5,-330 59.5,-330 59.5,-330 143.5,-330 143.5,-330 149.5,-330 155.5,-336 155.5,-342 155.5,-342 155.5,-354 155.5,-354 155.5,-360 149.5,-366 143.5,-366"></path>
+<text text-anchor="middle" x="101.5" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">PID 응답 비교</text>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C-&gt;D</title>
+<path fill="none" stroke="#648579" d="M101.5,-395.85C101.5,-388.96 101.5,-380.9 101.5,-373.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-373.2 101.5,-366.2 99.05,-373.2 103.95,-373.2"></polygon>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M157,-300C157,-300 46,-300 46,-300 40,-300 34,-294 34,-288 34,-288 34,-276 34,-276 34,-270 40,-264 46,-264 46,-264 157,-264 157,-264 163,-264 169,-270 169,-276 169,-276 169,-288 169,-288 169,-294 163,-300 157,-300"></path>
+<text text-anchor="middle" x="101.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">Dijkstra와 A* 비교</text>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D-&gt;E</title>
+<path fill="none" stroke="#648579" d="M101.5,-329.85C101.5,-322.96 101.5,-314.9 101.5,-307.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-307.2 101.5,-300.2 99.05,-307.2 103.95,-307.2"></polygon>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M191,-234C191,-234 12,-234 12,-234 6,-234 0,-228 0,-222 0,-222 0,-210 0,-210 0,-204 6,-198 12,-198 12,-198 191,-198 191,-198 197,-198 203,-204 203,-210 203,-210 203,-222 203,-222 203,-228 197,-234 191,-234"></path>
+<text text-anchor="middle" x="101.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">Isaac Sim·ROS 2 설치 및 확인</text>
+</g>
+<!-- E&#45;&gt;F -->
+<g id="edge5" class="edge">
+<title>E-&gt;F</title>
+<path fill="none" stroke="#648579" d="M101.5,-263.85C101.5,-256.96 101.5,-248.9 101.5,-241.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-241.2 101.5,-234.2 99.05,-241.2 103.95,-241.2"></polygon>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M182.5,-168C182.5,-168 20.5,-168 20.5,-168 14.5,-168 8.5,-162 8.5,-156 8.5,-156 8.5,-144 8.5,-144 8.5,-138 14.5,-132 20.5,-132 20.5,-132 182.5,-132 182.5,-132 188.5,-132 194.5,-138 194.5,-144 194.5,-144 194.5,-156 194.5,-156 194.5,-162 188.5,-168 182.5,-168"></path>
+<text text-anchor="middle" x="101.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">공개 Nova Carter 장면 재생</text>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge6" class="edge">
+<title>F-&gt;G</title>
+<path fill="none" stroke="#648579" d="M101.5,-197.85C101.5,-190.96 101.5,-182.9 101.5,-175.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-175.2 101.5,-168.2 99.05,-175.2 103.95,-175.2"></polygon>
+</g>
+<!-- H -->
+<g id="node8" class="node">
+<title>H</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M162,-102C162,-102 41,-102 41,-102 35,-102 29,-96 29,-90 29,-90 29,-78 29,-78 29,-72 35,-66 41,-66 41,-66 162,-66 162,-66 168,-66 174,-72 174,-78 174,-78 174,-90 174,-90 174,-96 168,-102 162,-102"></path>
+<text text-anchor="middle" x="101.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">ROS 2 토픽·TF 확인</text>
+</g>
+<!-- G&#45;&gt;H -->
+<g id="edge7" class="edge">
+<title>G-&gt;H</title>
+<path fill="none" stroke="#648579" d="M101.5,-131.85C101.5,-124.96 101.5,-116.9 101.5,-109.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-109.2 101.5,-102.2 99.05,-109.2 103.95,-109.2"></polygon>
+</g>
+<!-- I -->
+<g id="node9" class="node">
+<title>I</title>
+<path fill="#ecf5f1" stroke="#8bb7a6" stroke-width="1.2" d="M183,-36C183,-36 20,-36 20,-36 14,-36 8,-30 8,-24 8,-24 8,-12 8,-12 8,-6 14,0 20,0 20,0 183,0 183,0 189,0 195,-6 195,-12 195,-12 195,-24 195,-24 195,-30 189,-36 183,-36"></path>
+<text text-anchor="middle" x="101.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#16392d">Nav2 목표 주행 및 결과 기록</text>
+</g>
+<!-- H&#45;&gt;I -->
+<g id="edge8" class="edge">
+<title>H-&gt;I</title>
+<path fill="none" stroke="#648579" d="M101.5,-65.85C101.5,-58.96 101.5,-50.9 101.5,-43.42"></path>
+<polygon fill="#648579" stroke="#648579" points="103.95,-43.2 101.5,-36.2 99.05,-43.2 103.95,-43.2"></polygon>
+</g>
+</g>
+</svg>
+</div></div>
+
+<p><strong>기준 환경:</strong> Ubuntu 24.04 LTS, Isaac Sim 5.1.0, ROS 2
+Jazzy, Python 3 가상환경, Nav2. NVIDIA 공식 5.1 요구사항에는 RTX 4080급
+GPU, VRAM 16GB, RAM 32GB, Linux 드라이버 580.65.06이 최소 사양으로
+제시된다. 과정 전체 작업 공간을 고려하면 SSD 여유 200GB를 확보하는 것이
+좋다. Isaac Lab 2.3.2와 Isaac ROS 4.0은 이후 단계에 사용한다.</p>
+<p>Isaac Sim 5.1은 수업 재현용 버전이며 현재 공식 문서에서는 지원 종료
+릴리스로 표시된다. 신규 환경에는 지원되는 버전의 호환성 표를 확인한다.
+CPU 기반의 세 가지 수치 실험은 RTX GPU 없이도 수행할 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>단계</th>
+<th>AI와 함께 진행할 핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. 환경 확인</td>
+<td>GPU 드라이버·RAM·디스크 확인(<code>nvidia-smi</code>,
+<code>free -h</code>, <code>df -h</code>)</td>
+<td>사용 가능한 GPU 및 여유 공간 확인</td>
+</tr>
+<tr class="even">
+<td>2. Python 환경</td>
+<td>별도 작업 폴더에서 <code>python3 -m venv .venv</code>; 활성화 후
+NumPy, Matplotlib, Pillow 설치</td>
+<td>모듈 import 성공</td>
+</tr>
+<tr class="odd">
+<td>3. 차동구동</td>
+<td>직진, 제자리 회전, 원·사각형 이동을 계산하고 이상·오차 조건
+비교</td>
+<td>바퀴 속도와 경로 그래프 확인, 미끄러짐·마모에 따른 오차 확인</td>
+</tr>
+<tr class="even">
+<td>4. PID</td>
+<td>90도 방향 전환과 목표점 이동 모델 구성. P·PD·PI 조건 비교</td>
+<td>오버슈트, 정착시간, 마지막 오차 계산</td>
+</tr>
+<tr class="odd">
+<td>5. 경로계획</td>
+<td>공개 ROS 예제 지도 또는 직접 만든 격자에서 Dijkstra와 A* 비교.
+장애물 팽창 적용</td>
+<td>같은 조건에서 경로 길이·탐색 칸 수 비교, 장애물 회피 확인</td>
+</tr>
+<tr class="even">
+<td>6. 설치</td>
+<td>공식 설치 문서로 Isaac Sim 5.1과 ROS 2 Jazzy·Nav2 설치.
+<code>./isaac-sim.compatibility_check.sh</code> 실행</td>
+<td>호환성 검사 및 Isaac Sim 실행 확인</td>
+</tr>
+<tr class="odd">
+<td>7. ROS 통신</td>
+<td>각각 ROS 환경을 불러온 두 터미널에서 talker와 listener 예제
+실행</td>
+<td>listener가 발행 메시지를 수신</td>
+</tr>
+<tr class="even">
+<td>8. 예제 워크스페이스</td>
+<td>공개 IsaacSim-ros_workspaces에서 버전에 맞는 브랜치를 선택해 Jazzy의
+carter_navigation 및 필요한 의존 패키지 빌드</td>
+<td>colcon 빌드 성공, 설치된 패키지 확인</td>
+</tr>
+<tr class="odd">
+<td>9. 장면 실행</td>
+<td>ROS 2 환경을 불러온 뒤 Isaac Sim 실행. ROS 2 Bridge 활성화, 공식
+Nova Carter Navigation 예제 열고 Play</td>
+<td>창고와 로봇이 표시되고 시뮬레이션 시작</td>
+</tr>
+<tr class="even">
+<td>10. 연결 확인</td>
+<td><code>ros2 topic list</code>, <code>ros2 topic hz /clock</code>
+실행</td>
+<td>시계·센서·TF·속도 명령 채널 확인</td>
+</tr>
+<tr class="odd">
+<td>11. 자율주행</td>
+<td>ROS·예제 워크스페이스 환경을 불러온 터미널에서
+<code>ros2 launch carter_navigation carter_navigation.launch.py</code>
+실행. RViz에서 위치추정 확인 후 빈 공간에 목표 지정</td>
+<td>Navigation·Localization 활성, 목표 도달 확인</td>
+</tr>
+<tr class="even">
+<td>12. 기록</td>
+<td>실행 조건·경로 길이·주행 시간·복구 횟수 기록</td>
+<td>시연 수치와 본인 측정 결과를 분리한 시험 기록 작성</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>AI에게 요청할 사항:</strong> 단순 계산 코드부터 단계별로 새로
+작성하고, 가정과 단위, 입력값, 출력값을 명시하도록 한다. 강의 파일이나
+강의 코드가 필요하지 않도록 공개 문서와 직접 생성한 예제를 사용한다.</p>
+<p>⚠️ 일반 Python 가상환경과 Isaac Sim 내장 Python, 시스템 ROS 2 환경을
+섞지 않는다. ROS 통신을 확인할 때는 시뮬레이터를 재생하고 모든 관련
+터미널에서 동일한 ROS_DOMAIN_ID를 사용한다. 공유 네트워크에서는 다른
+로봇과 통신이 섞이지 않도록 별도 도메인 설정을 고려한다. 실제 로봇 연결
+없이 가상 예제로 확인한다.</p>
+<p>막히면 AI에게 현재 단계, OS/GPU/버전, 입력 명령, 에러 메시지 전문을
+함께 전달한다. 개발자 API 키 발급은 첫날 핵심 실습에 필요하지 않으므로
+제외한다.</p>
+<h3 id="결과는-어디까지-확인되었는가">결과는 어디까지 확인되었는가?</h3>
+<p>수업의 Nova Carter 강사 시연에는 다음 기록이 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th style="text-align: right;">강사 시연 자료</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>/clock 발행 측정</td>
+<td style="text-align: right;">약 39Hz</td>
+</tr>
+<tr class="even">
+<td>계획 경로 길이</td>
+<td style="text-align: right;">13.1m</td>
+</tr>
+<tr class="odd">
+<td>목표 도달 시간</td>
+<td style="text-align: right;">22초</td>
+</tr>
+<tr class="even">
+<td>복구 동작</td>
+<td style="text-align: right;">0회</td>
+</tr>
+</tbody>
+</table>
+</div><p>이는 수업 자료에 기재된 시연 결과이며 본인의 실물 시험 결과가 아니다.
+Python 수치 실습 3종은 별도 CPU 환경에서 재실행하여 수치를 확인했다.
+Isaac Sim과 ROS 2를 실제로 구동하는 단계는 해당 환경에서 재검증해야
+하며, 발행 주기와 주행 결과는 하드웨어와 장면에 따라 달라질 수 있다.</p>
+<h2 id="section-13">11. 헷갈리기 쉬운 개념</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>혼동하기 쉬운 개념</th>
+<th>핵심 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>센싱 vs 인지</td>
+<td>측정하는 것과 측정값을 해석하는 것</td>
+</tr>
+<tr class="even">
+<td>오도메트리 vs 위치추정</td>
+<td>이동량으로 자세를 누적 추정하는 것과 다양한 관측을 이용해 현재
+자세를 추정하는 것</td>
+</tr>
+<tr class="odd">
+<td>위치추정 vs SLAM</td>
+<td>기존 지도에서 위치를 추정하는 것과 지도·위치를 함께 추정하는 것</td>
+</tr>
+<tr class="even">
+<td>계획 vs 제어</td>
+<td>어떤 경로·자세로 갈지를 정하는 것과 실제 움직임을 추종시키는 것</td>
+</tr>
+<tr class="odd">
+<td>ROS 2 vs Isaac ROS</td>
+<td>로봇용 공통 개발·통신 기반과 NVIDIA의 ROS 2 가속 기능</td>
+</tr>
+<tr class="even">
+<td>Isaac Sim vs Isaac Lab</td>
+<td>가상 물리 환경을 구성하는 도구와 그 환경에서 로봇을 학습시키는
+프레임워크</td>
+</tr>
+<tr class="odd">
+<td>Physical AI vs Embodied AI</td>
+<td>물리 세계를 이해하고 활용하는 AI의 넓은 개념과 몸·환경의 상호작용을
+강조하는 AI 개념</td>
+</tr>
+<tr class="even">
+<td>시뮬레이션 성공 vs 실물 성공</td>
+<td>가상 조건에서의 성공은 실물에서의 안전·성능을 자동 보장하지
+않는다.</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="section-14">12. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Autonomous Robot</td>
+<td>주어진 목표와 조건 안에서 환경을 관측하고 스스로 행동하는 로봇</td>
+</tr>
+<tr class="even">
+<td>HRI</td>
+<td>사람과 로봇 사이의 명령, 의도 전달, 협력과 안전에 관한 상호작용</td>
+</tr>
+<tr class="odd">
+<td>Sensor Fusion</td>
+<td>서로 다른 센서 정보를 결합해 정보를 보완하는 기술</td>
+</tr>
+<tr class="even">
+<td>Pose</td>
+<td>물체나 로봇의 위치와 방향</td>
+</tr>
+<tr class="odd">
+<td>Localization / Mapping</td>
+<td>현재 위치 추정 / 주변 환경 지도 작성</td>
+</tr>
+<tr class="even">
+<td>SLAM</td>
+<td>지도와 로봇의 위치를 함께 추정하는 기술</td>
+</tr>
+<tr class="odd">
+<td>AMCL</td>
+<td>기존 지도에서 여러 위치 후보의 가능성을 고려하는 위치추정 방식</td>
+</tr>
+<tr class="even">
+<td>Differential Drive</td>
+<td>좌우 바퀴 속도 차이로 방향을 바꾸는 구동 구조</td>
+</tr>
+<tr class="odd">
+<td>Kinematics</td>
+<td>로봇의 움직임과 관절·바퀴 움직임 사이의 관계</td>
+</tr>
+<tr class="even">
+<td>Odometry / Drift</td>
+<td>이동량에 기반한 위치 추정 / 누적되는 추정 오차</td>
+</tr>
+<tr class="odd">
+<td>PID</td>
+<td>현재·누적·변화 오차를 활용하는 피드백 제어 방식</td>
+</tr>
+<tr class="even">
+<td>Overshoot / Settling Time</td>
+<td>목표 초과량 / 허용 오차 범위 안에서 유지되기까지의 시간</td>
+</tr>
+<tr class="odd">
+<td>Occupancy Grid / Inflation</td>
+<td>점유 상태를 칸으로 표현한 지도 / 장애물 주변 비용·금지 영역의
+확대</td>
+</tr>
+<tr class="even">
+<td>Dijkstra / A*</td>
+<td>누적 비용 기반 탐색 / 목표 비용 추정도 포함하는 탐색</td>
+</tr>
+<tr class="odd">
+<td>ROS 2 / Nav2 / RViz</td>
+<td>로봇 개발 기반 / 내비게이션 스택 / 시각화 도구</td>
+</tr>
+<tr class="even">
+<td>TF</td>
+<td>서로 다른 로봇 좌표계의 변환 정보</td>
+</tr>
+<tr class="odd">
+<td>NITROS</td>
+<td>수업 버전에서 가속기용 메시지 이동의 불필요한 복사를 줄이는
+기술</td>
+</tr>
+<tr class="even">
+<td>Foundation Model</td>
+<td>다양한 과제에 활용할 수 있도록 사전학습한 모델</td>
+</tr>
+<tr class="odd">
+<td>LLM / VLM / VLA</td>
+<td>언어 모델 / 영상·언어 모델 / 영상·언어·행동 모델</td>
+</tr>
+<tr class="even">
+<td>RAG</td>
+<td>관련 자료를 검색해 생성 모델에 추가 문맥을 제공하는 방식</td>
+</tr>
+<tr class="odd">
+<td>Cosmos</td>
+<td>월드 모델을 활용한 Physical AI 개발 플랫폼</td>
+</tr>
+<tr class="even">
+<td>Sim-to-Real / Reality Gap</td>
+<td>가상에서 실제로 기술을 이전하는 과정 / 두 환경 사이의 차이</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="스스로-점검하기">스스로 점검하기</h3>
+<details>
+<summary>1. 로봇 청소기는 어떤 종류의 자율로봇이며 어떤 센서를 활용할 수 있는가?</summary>
+
+<p>자율이동로봇의 예이다. 거리 센서, 카메라, 엔코더, IMU 등을 활용해
+장애물과 자신의 이동 상태를 추정할 수 있다. 제품마다 센서 구성은
+다르다.</p>
+</details>
+
+<details>
+<summary>2. 로봇에서 AI의 잘못된 판단이 특히 중요한 이유는 무엇인가?</summary>
+
+<p>판단이 물리적 행동으로 이어져 충돌·파손이나 사람의 부상으로 연결될 수
+있기 때문이다. 시뮬레이션 검증과 실제 안전 체계가 필요하다.</p>
+</details>
+
+<details>
+<summary>3. 센싱, 경로계획, 모터 제어 중 항상 같은 주기로 실행해야 하는가?</summary>
+
+<p>아니다. 필요한 반응 속도에 따라 달라진다. 일반적으로 저수준 모터
+제어는 목표와 상태의 차이에 빠르게 대응해야 하므로 전역 경로계획보다
+짧은 주기가 요구되는 경우가 많다.</p>
+</details>
+
+<details>
+<summary>4. 오른쪽 바퀴가 왼쪽보다 빠르게 전진하면 어떤 일이 발생하는가?</summary>
+
+<p>일반적인 차동구동 좌표계에서 로봇은 왼쪽으로 회전한다. 두 바퀴 속도의
+평균은 전진 속도, 차이는 회전 속도를 결정한다.</p>
+</details>
+
+<details>
+<summary>5. 바퀴 엔코더만으로 장시간 정확한 위치를 추정하기 어려운 이유는 무엇인가?</summary>
+
+<p>바퀴 미끄러짐, 모델 치수 오차, 센서 오차가 이동 거리 추정에 누적되기
+때문이다. 지도와 센서 관측을 이용한 보정이 필요하다.</p>
+</details>
+
+<details>
+<summary>6. PID에서 P 이득만 계속 키우면 무조건 성능이 좋아지는가?</summary>
+
+<p>아니다. 목표에 빨리 접근할 수 있지만 오버슈트와 진동이 커질 수 있다.
+I·D 이득, 모터 특성, 출력 한계와 잡음을 함께 고려한다.</p>
+</details>
+
+<details>
+<summary>7. A*와 Dijkstra의 차이는 무엇이며 장애물을 팽창시키는 이유는 무엇인가?</summary>
+
+<p>A*는 목표까지의 예상 비용도 이용한다. 장애물을 팽창시키는 이유는
+로봇이 크기가 있는 물체이므로 중심점만 장애물과 겹치지 않는 경로로는
+충분하지 않기 때문이다.</p>
+</details>
+
+<details>
+<summary>8. Isaac ROS가 ROS 2를 대신하는가? NITROS의 목적은 무엇인가?</summary>
+
+<p>Isaac ROS는 ROS 2 기반의 가속 패키지이다. 수업에서 다룬 NITROS는
+호환되는 노드 사이의 가속기 데이터 이동 비용을 줄이는 데 사용된다.</p>
+</details>
+
+<details>
+<summary>9. Cosmos Transfer는 어떤 문제에 활용할 수 있는가?</summary>
+
+<p>가상 환경의 시각적 다양성이 부족할 때 다양한 조명·외형 조건을 반영한
+데이터를 생성하는 데 활용할 수 있다. 실물 성능의 자동 보장을 의미하지
+않는다.</p>
+</details>
+
+<details>
+<summary>10. 언어 모델과 PID 제어기가 함께 사용될 수 있는 이유는?</summary>
+
+<p>언어 모델은 작업 의도를 이해하고 목표를 구조화할 수 있는 반면, PID는
+측정된 오차를 이용해 모터의 움직임을 조절한다. 서로 다른 계층의 문제를
+해결한다.</p>
+</details>
+
+<h2 id="section-15">13. 다음 글</h2>
+<p>다음 글은 Isaac Sim에서 기본 도형으로 차동구동 이동로봇을 만드는
+과정이다. 몸체와 바퀴, 충돌체, 관절, 물리 속성을 연결하고 키보드 조종과
+센서 출력을 확인한다. 이번 글에서 설명한 바퀴 반지름과 바퀴 간격이
+차동구동 제어기의 설정값으로 다시 등장한다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어 (이 글)</li>
+<li>Isaac Sim에서 첫 이동로봇 만들기</li>
+<li>URDF 로봇 불러오기와 센서 구성</li>
+<li>OpenUSD 로봇 에셋 최적화와 로봇팔 조립</li>
+<li>ROS 2 기반 로봇 제어와 SIL·HIL</li>
+<li>Isaac ROS 영상 분할과 SIL 검증</li>
+<li>HIL과 합성 데이터 생성·모델 검증</li>
+<li>Omniverse Kit 앱 제작과 스트리밍</li>
+<li>Physical AI와 Isaac Lab 학습 환경</li>
+<li>로봇 학습 과제와 보행 정책</li>
+<li>강화학습 보상 설계와 진자 정책</li>
+<li>Reality Gap, 시스템 식별과 Sim-to-Real</li>
+<li>Isaac Sim과 ROS 2 그래프 연결</li>
+<li>Nav2 기반 다중 로봇 주행과 자동 시험</li>
+<li>GPU 가속 인식과 로봇팔 Pick and Place</li>
+</ol>
+<h2 id="section-16">References</h2>
+<ul>
+<li>NVIDIA DLI Robotics Foundations, Day 01: A Beginner's Guide to
+Autonomous Robots 및 Intro to Isaac ROS (학습 자료, 개념·실습 결과
+참고)</li>
+<li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/index.html">NVIDIA
+Isaac Sim 5.1 — 설치 문서</a></li>
+<li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html">NVIDIA
+Isaac Sim 5.1 — 시스템 요구사항</a></li>
+<li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_ros.html">NVIDIA
+Isaac Sim 5.1 — ROS 2 설치</a></li>
+<li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/tutorial_ros2_navigation.html">NVIDIA
+Isaac Sim 5.1 — ROS 2 Navigation</a></li>
+<li><a href="https://github.com/isaac-sim/IsaacSim-ros_workspaces">IsaacSim-ros_workspaces</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">ROS
+2 Jazzy 설치 문서</a></li>
+<li><a href="https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-ros/latest/an-introduction-to-ai-based-robot-development-with-isaac-ros/05-what-is-nitros.html">NVIDIA
+DLI — NITROS</a></li>
+<li><a href="https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_nitros">NVIDIA Isaac
+ROS NITROS 저장소 및 버전 변경 안내</a></li>
+<li><a href="https://www.nvidia.com/en-us/ai/cosmos/">NVIDIA
+Cosmos</a></li>
+</ul>
+</article><div class="foot">S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a> · <a href="/archive/isaac-sim-01-architecture-simulation-environment-guide/">기존 교육 기록</a></div></main><aside><h2>이 글의 목차</h2><p class="caption">ON THIS PAGE · 01 / 15</p><nav><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 자율로봇은 어떻게
+스스로 움직이는가?</a><a href="#section-4">2. 로봇은 무엇으로 주변을
+파악하는가?</a><a href="#section-5">3. 로봇은 자신의
+위치를 어떻게 파악하는가?</a><a href="#section-6">4. 두 바퀴로 이동하는 로봇:
+차동구동</a><a href="#section-7">5.
+목적지를 정하는 것과 정확히 움직이는 것은 다르다: PID 제어</a><a href="#section-8">6. 로봇은 장애물을
+피해 어떤 길을 선택하는가?</a><a href="#section-9">7. 로봇의 여러
+소프트웨어를 연결하는 ROS 2</a><a href="#section-10">8.
+NVIDIA Isaac 생태계: 시뮬레이션에서 로봇 소프트웨어까지</a><a href="#section-11">9. Physical AI와 Sim-to-Real</a><a href="#section-12">10. 직접 따라가기: 실습
+로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 개념</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></aside></div><a href="#top" class="backtop" aria-label="맨 위로">↑</a>
+<script>const progress=document.querySelector('.progress');function update(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%';let active='';for(const h of document.querySelectorAll('article h2')){if(h.getBoundingClientRect().top<150)active=h.id}for(const a of document.querySelectorAll('aside nav a'))a.classList.toggle('active',a.getAttribute('href')==='#'+active);}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();</script></body></html>

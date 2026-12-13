@@ -1,13 +1,34 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-06T03:11:35.148400+00:00",
-  "active_notion_page_count": 45,
-  "matched_markdown_count": 45,
+  "generated_at": "2026-12-13T06:06:26.608Z",
+  "active_notion_page_count": 46,
+  "matched_markdown_count": 46,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 133,
-  "total_count": 45,
+  "scanned_markdown_count": 134,
+  "total_count": 46,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-13_autonomous-robotics-foundations.md",
+      "date": "2026-12-13",
+      "number": 50,
+      "created_time": "2026-12-13T06:06:26.608Z",
+      "title": "자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어",
+      "memo": "자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "435d9e129df781eba841daa3924611f1",
+      "notion_url": "https://app.notion.com/p/435d9e129df781eba841daa3924611f1",
+      "seo_slug": "autonomous-robotics-foundations"
+    },
     {
       "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
       "date": "2026-12-02",
