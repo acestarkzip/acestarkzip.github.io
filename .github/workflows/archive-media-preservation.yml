@@ -1,0 +1,31 @@
+name: Archive media preservation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'archive/**'
+      - 'en/archive/**'
+      - 'scripts/test-archive-media.mjs'
+      - '.github/workflows/archive-media-preservation.yml'
+permissions:
+  contents: read
+jobs:
+  media-preservation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .archive-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - run: node scripts/test-archive-media.mjs
