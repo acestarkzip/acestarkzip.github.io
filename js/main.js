@@ -25,6 +25,8 @@
   const tagReset = document.getElementById("tag-reset");
   let selectedTags = new Set();
   let searchQuery = "";
+  let searchRenderTimer = 0;
+  const searchablePostText = new WeakMap();
   let loadedPosts = [];
   let loadedTotalCount = 0;
   let postsReady = false;
@@ -68,14 +70,42 @@
     });
   }
 
-  // Decorative reading-progress line.
+  // Shared reading-frame scheduler: at most one pending frame per document.
+  const readingTasks = new Set();
+  let readingFrame = 0;
+  const scheduleReadingFrame = () => {
+    if (readingFrame) return;
+    readingFrame = requestAnimationFrame(() => {
+      readingFrame = 0;
+      readingTasks.forEach(task => task());
+    });
+  };
+  const registerReadingTask = task => {
+    if (!readingTasks.size) {
+      window.addEventListener("scroll", scheduleReadingFrame, {passive:true});
+      window.addEventListener("resize", scheduleReadingFrame, {passive:true});
+      window.addEventListener("pageshow", scheduleReadingFrame);
+    }
+    readingTasks.add(task);
+  };
+  // Preserve the existing progress bar design; avoid repeating identical writes.
   if (progress) {
+    const isReadingPage = document.body.classList.contains("post-page");
+    let previous = -1;
+    if (isReadingPage) {
+      progress.style.width = "100%";
+      progress.style.transformOrigin = "left center";
+      progress.style.transform = "scaleX(0)";
+    }
     const updateProgress = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const percentage = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-      progress.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      if (ratio === previous) return;
+      previous = ratio;
+      if (isReadingPage) progress.style.transform = "scaleX(" + ratio + ")";
+      else progress.style.width = (ratio * 100) + "%";
     };
-    window.addEventListener("scroll", updateProgress, { passive: true });
+    registerReadingTask(updateProgress);
     updateProgress();
   }
 
@@ -149,14 +179,11 @@
         else link.removeAttribute("aria-current");
       });
     };
-    let scheduled = false;
-    const onScroll = () => {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(() => { scheduled = false; update(); });
-    };
-    window.addEventListener("scroll",onScroll,{passive:true});
-    window.addEventListener("resize",onScroll);
+    // Keep legacy behavior if dialog support or initialization is unavailable.
+    // The responsive controller owns both TOCs once it mounts successfully.
+    registerReadingTask(() => {
+      if (!document.body.classList.contains("sss-responsive-toc")) update();
+    });
     mobileNav.addEventListener("click",event => {
       if (event.target.closest("a")) mobile.open = false;
     });
@@ -289,29 +316,55 @@
     document.head.append(style);
     document.body.append(trigger,dialog);
     document.body.classList.add("sss-responsive-toc");
-    let active = -1, frame = 0, timer = 0, destination = null, dragStart = null;
-    const update = () => {
-      frame = 0;
-      const siteHeader = document.querySelector(".site-header");
-      const offset = siteHeader && /sticky|fixed/.test(getComputedStyle(siteHeader).position) ? siteHeader.offsetHeight + 24 : 24;
-      document.body.style.setProperty("--sss-reading-offset",offset+"px");
-      let next = -1;
-      entries.forEach((entry,i) => { if (entry.heading.getBoundingClientRect().top <= offset+3) next = i; });
-      active = next;
-      count.textContent = (active+1)+"/"+entries.length;
-      status.textContent = (active+1)+" / "+entries.length+(active>=0 ? " · "+t.current : "");
-      links.forEach((a,i) => {
-        a.classList.toggle("active",i===active);
-        if (i===active) a.setAttribute("aria-current","location");
-        else a.removeAttribute("aria-current");
-      });
-      if (!source) aside.querySelectorAll(".sss-toc-links a").forEach((a,i) => {
-        a.classList.toggle("active",i===active);
-        if (i===active) a.setAttribute("aria-current","location");
-        else a.removeAttribute("aria-current");
-      });
+    let active = -1, timer = 0, destination = null, dragStart = null;
+    let lastOffset = -1, panelActive = -2, desktopActive = -2;
+    let currentCount = -2;
+    const siteHeader = document.querySelector(".site-header");
+    const desktopNav = source || aside.querySelector(".sss-toc-links");
+    const desktopByHeading = new Map();
+    if (desktopNav) desktopNav.querySelectorAll('a[href^="#"]').forEach(link => {
+      try { desktopByHeading.set(decodeURIComponent(link.hash.slice(1)),link); } catch (_) {}
+    });
+    const desktopLinks = entries.map(entry => desktopByHeading.get(entry.heading.id));
+    const setActiveLink = (link, selected) => {
+      if (!link) return;
+      link.classList.toggle("active",selected);
+      if (selected) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    // Reset the legacy highlight once, then touch only the old and new links.
+    desktopLinks.forEach(link => setActiveLink(link,false));
+    const paintPanel = () => {
+      if (panelActive === active) return;
+      setActiveLink(links[panelActive],false);
+      setActiveLink(links[active],true);
+      panelActive = active;
+      status.textContent = (active+1)+" / "+entries.length+(active>=0 ? " · "+t.current : "");
+    };
+    const update = () => {
+      const offset = siteHeader && /sticky|fixed/.test(getComputedStyle(siteHeader).position) ? siteHeader.offsetHeight + 24 : 24;
+      let next = -1;
+      // Read geometry before writing styles. A single pass is robust to images,
+      // font swaps, expanded details, and non-monotonic heading positions.
+      entries.forEach((entry,i) => { if (entry.heading.getBoundingClientRect().top <= offset+3) next = i; });
+      if (lastOffset !== offset) {
+        document.body.style.setProperty("--sss-reading-offset",offset+"px");
+        lastOffset = offset;
+      }
+      active = next;
+      if (narrow.matches) {
+        if (currentCount !== active) {
+          count.textContent = (active+1)+"/"+entries.length;
+          currentCount = active;
+        }
+        if (dialog.open) paintPanel();
+      } else if (desktopActive !== active) {
+        setActiveLink(desktopLinks[desktopActive],false);
+        setActiveLink(desktopLinks[active],true);
+        desktopActive = active;
+      }
+    };
+    const schedule = scheduleReadingFrame;
     const finish = () => {
       clearTimeout(timer);
       timer = 0;
@@ -348,6 +401,7 @@
       if (!narrow.matches || dialog.open) return;
       update();
       dialog.showModal();
+      paintPanel();
       trigger.setAttribute("aria-expanded","true");
       document.documentElement.classList.add("sss-toc-modal-open");
       if (active>=0) nav.scrollTop = Math.max(0,links[active].offsetTop-nav.offsetTop-nav.clientHeight/3);
@@ -376,11 +430,19 @@
       dragStart = null;
     });
     handle.addEventListener("pointercancel",() => {dragStart=null;});
-    window.addEventListener("scroll",schedule,{passive:true});
-    window.addEventListener("resize",schedule,{passive:true});
-    window.addEventListener("pageshow",schedule);
+    registerReadingTask(update);
     narrow.addEventListener("change",() => {if (!narrow.matches) dismiss(null,true);schedule();});
+    // Refresh after delayed content changes without a scroll.
+    article.addEventListener("load",schedule,true);
+    article.addEventListener("toggle",schedule,true);
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(schedule);
+      observer.observe(article);
+      if (siteHeader) observer.observe(siteHeader);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     update();
+    document.dispatchEvent(new Event("sss:archive-toc-ready"));
   }
   mountResponsiveArchiveToc();
 
@@ -672,8 +734,13 @@
     return loadedPosts.filter((post) => {
       const tags = post.tags || [];
       const matchesTags = selectedTags.size === 0 || tags.some((tag) => selectedTags.has(tag.name));
-      const searchable = [post.title, post.memo, ...tags.map((tag) => tag.name)].join(" ").toLocaleLowerCase();
-      return matchesTags && (!query || searchable.includes(query));
+      if (!matchesTags || !query) return matchesTags;
+      let searchable = searchablePostText.get(post);
+      if (searchable === undefined) {
+        searchable = [post.title, post.memo, ...tags.map((tag) => tag.name)].join(" ").toLocaleLowerCase();
+        searchablePostText.set(post, searchable);
+      }
+      return searchable.includes(query);
     });
   }
 
@@ -771,6 +838,7 @@
   }
 
   function renderSortedPosts() {
+    if (searchRenderTimer) { clearTimeout(searchRenderTimer); searchRenderTimer = 0; }
     // Keep the loading or error state visible until a post response is ready.
     if (!postsReady) return;
     const filtered = getFilteredPosts();
@@ -810,7 +878,10 @@
     searchInput.addEventListener("input", () => {
       activateHomeArchive();
       searchQuery = searchInput.value || "";
-      renderSortedPosts();
+      if (IS_ARCHIVE_PAGE) {
+        clearTimeout(searchRenderTimer);
+        searchRenderTimer = setTimeout(renderSortedPosts, 100);
+      } else renderSortedPosts();
     });
   }
   if (tagReset) tagReset.addEventListener("click", () => {
