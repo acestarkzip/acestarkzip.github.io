@@ -3,7 +3,7 @@
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/style.css?v=20261213-archive-compact-v1">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
 <style>
 /* Research-note additions; official shared site shell and typography are unchanged. */
 .research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
@@ -57,7 +57,33 @@
   .research-note .markdown-body>#section-1{height:auto;min-height:38px}
   .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
 }
-</style></head>
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261214-v1" defer fetchpriority="low"></script>
+</head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -134,91 +160,91 @@ scene, and checking motion with inverse kinematics.</p>
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="URDF: 링크·관절·기본 물리 → URDF Importer → USD 로봇 에셋 → 시각 형상과 재질 → 충돌 형상과 물리 → 센서와 로봇 설정 → 장면에서 참조·조립 → 시뮬레이션·검증·학습"><svg viewBox="0.00 0.00 596.42 325.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn4-1-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 312.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn4-1-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M354,-300C354,-300 191,-300 191,-300 185,-300 179,-294 179,-288 179,-288 179,-276 179,-276 179,-270 185,-264 191,-264 191,-264 354,-264 354,-264 360,-264 366,-270 366,-276 366,-276 366,-288 366,-288 366,-294 360,-300 354,-300"></path>
 <text text-anchor="middle" x="272.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">URDF: 링크·관절·기본 물리</text>
 </g>
-<!-- B -->
+
 <g rn4-1-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M322.5,-234C322.5,-234 222.5,-234 222.5,-234 216.5,-234 210.5,-228 210.5,-222 210.5,-222 210.5,-210 210.5,-210 210.5,-204 216.5,-198 222.5,-198 222.5,-198 322.5,-198 322.5,-198 328.5,-198 334.5,-204 334.5,-210 334.5,-210 334.5,-222 334.5,-222 334.5,-228 328.5,-234 322.5,-234"></path>
 <text text-anchor="middle" x="272.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">URDF Importer</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn4-1-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M272.5,-263.85C272.5,-256.96 272.5,-248.9 272.5,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="274.95,-241.2 272.5,-234.2 270.05,-241.2 274.95,-241.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn4-1-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M316.5,-168C316.5,-168 228.5,-168 228.5,-168 222.5,-168 216.5,-162 216.5,-156 216.5,-156 216.5,-144 216.5,-144 216.5,-138 222.5,-132 228.5,-132 228.5,-132 316.5,-132 316.5,-132 322.5,-132 328.5,-138 328.5,-144 328.5,-144 328.5,-156 328.5,-156 328.5,-162 322.5,-168 316.5,-168"></path>
 <text text-anchor="middle" x="272.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">USD 로봇 에셋</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn4-1-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M272.5,-197.85C272.5,-190.96 272.5,-182.9 272.5,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="274.95,-175.2 272.5,-168.2 270.05,-175.2 274.95,-175.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn4-1-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M111,-102C111,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 111,-66 111,-66 117,-66 123,-72 123,-78 123,-78 123,-90 123,-90 123,-96 117,-102 111,-102"></path>
 <text text-anchor="middle" x="61.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시각 형상과 재질</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn4-1-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M216.23,-131.93C187.98,-123.36 153.65,-112.95 124.51,-104.11"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="125.02,-101.71 117.61,-102.02 123.6,-106.4 125.02,-101.71"></polygon>
 </g>
-<!-- E -->
+
 <g rn4-1-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M252,-102C252,-102 153,-102 153,-102 147,-102 141,-96 141,-90 141,-90 141,-78 141,-78 141,-72 147,-66 153,-66 153,-66 252,-66 252,-66 258,-66 264,-72 264,-78 264,-78 264,-90 264,-90 264,-96 258,-102 252,-102"></path>
 <text text-anchor="middle" x="202.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">충돌 형상과 물리</text>
 </g>
-<!-- C&#45;&gt;E -->
+
 <g rn4-1-edge4 class="edge">
 <title>C-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M253.74,-131.85C245.42,-124.24 235.53,-115.2 226.67,-107.1"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="228.13,-105.11 221.31,-102.2 224.82,-108.73 228.13,-105.11"></polygon>
 </g>
-<!-- F -->
+
 <g rn4-1-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M393,-102C393,-102 294,-102 294,-102 288,-102 282,-96 282,-90 282,-90 282,-78 282,-78 282,-72 288,-66 294,-66 294,-66 393,-66 393,-66 399,-66 405,-72 405,-78 405,-78 405,-90 405,-90 405,-96 399,-102 393,-102"></path>
 <text text-anchor="middle" x="343.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">센서와 로봇 설정</text>
 </g>
-<!-- C&#45;&gt;F -->
+
 <g rn4-1-edge5 class="edge">
 <title>C-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M291.53,-131.85C299.96,-124.24 309.99,-115.2 318.98,-107.1"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="320.86,-108.7 324.42,-102.2 317.58,-105.07 320.86,-108.7"></polygon>
 </g>
-<!-- G -->
+
 <g rn4-1-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M550,-102C550,-102 435,-102 435,-102 429,-102 423,-96 423,-90 423,-90 423,-78 423,-78 423,-72 429,-66 435,-66 435,-66 550,-66 550,-66 556,-66 562,-72 562,-78 562,-78 562,-90 562,-90 562,-96 556,-102 550,-102"></path>
 <text text-anchor="middle" x="492.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">장면에서 참조·조립</text>
 </g>
-<!-- C&#45;&gt;G -->
+
 <g rn4-1-edge6 class="edge">
 <title>C-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M328.58,-132.68C358.53,-123.97 395.55,-113.2 426.83,-104.1"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="427.79,-106.38 433.83,-102.07 426.42,-101.67 427.79,-106.38"></polygon>
 </g>
-<!-- H -->
+
 <g rn4-1-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M558.5,-36C558.5,-36 426.5,-36 426.5,-36 420.5,-36 414.5,-30 414.5,-24 414.5,-24 414.5,-12 414.5,-12 414.5,-6 420.5,0 426.5,0 426.5,0 558.5,0 558.5,0 564.5,0 570.5,-6 570.5,-12 570.5,-12 570.5,-24 570.5,-24 570.5,-30 564.5,-36 558.5,-36"></path>
 <text text-anchor="middle" x="492.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시뮬레이션·검증·학습</text>
 </g>
-<!-- G&#45;&gt;H -->
+
 <g rn4-1-edge7 class="edge">
 <title>G-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M492.5,-65.85C492.5,-58.96 492.5,-50.9 492.5,-43.42"></path>
@@ -361,67 +387,67 @@ Variant로 저장할 수 있다. Variant는 같은 에셋 안에서 선택 가�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="UR10e 에셋 → Robot Assembler: 기준 링크 연결 → 그리퍼 에셋 → 조립 상태 시뮬레이션 → Variant: 그리퍼 없음 → Variant: 2F-140 장착"><svg viewBox="0.00 0.00 343.92 259.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn4-2-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 246.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn4-2-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M137,-234C137,-234 62,-234 62,-234 56,-234 50,-228 50,-222 50,-222 50,-210 50,-210 50,-204 56,-198 62,-198 62,-198 137,-198 137,-198 143,-198 149,-204 149,-210 149,-210 149,-222 149,-222 149,-228 143,-234 137,-234"></path>
 <text text-anchor="middle" x="99.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">UR10e 에셋</text>
 </g>
-<!-- C -->
+
 <g rn4-2-node2 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M256.5,-168C256.5,-168 58.5,-168 58.5,-168 52.5,-168 46.5,-162 46.5,-156 46.5,-156 46.5,-144 46.5,-144 46.5,-138 52.5,-132 58.5,-132 58.5,-132 256.5,-132 256.5,-132 262.5,-132 268.5,-138 268.5,-144 268.5,-144 268.5,-156 268.5,-156 268.5,-162 262.5,-168 256.5,-168"></path>
 <text text-anchor="middle" x="157.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Robot Assembler: 기준 링크 연결</text>
 </g>
-<!-- A&#45;&gt;C -->
+
 <g rn4-2-edge1 class="edge">
 <title>A-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M115.04,-197.85C121.8,-190.39 129.82,-181.54 137.05,-173.56"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="139.03,-175.03 141.91,-168.2 135.4,-171.74 139.03,-175.03"></polygon>
 </g>
-<!-- D -->
+
 <g rn4-2-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M219,-102C219,-102 96,-102 96,-102 90,-102 84,-96 84,-90 84,-90 84,-78 84,-78 84,-72 90,-66 96,-66 96,-66 219,-66 219,-66 225,-66 231,-72 231,-78 231,-78 231,-90 231,-90 231,-96 225,-102 219,-102"></path>
 <text text-anchor="middle" x="157.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">조립 상태 시뮬레이션</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn4-2-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M157.5,-131.85C157.5,-124.96 157.5,-116.9 157.5,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="159.95,-109.2 157.5,-102.2 155.05,-109.2 159.95,-109.2"></polygon>
 </g>
-<!-- B -->
+
 <g rn4-2-node3 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M251.5,-234C251.5,-234 179.5,-234 179.5,-234 173.5,-234 167.5,-228 167.5,-222 167.5,-222 167.5,-210 167.5,-210 167.5,-204 173.5,-198 179.5,-198 179.5,-198 251.5,-198 251.5,-198 257.5,-198 263.5,-204 263.5,-210 263.5,-210 263.5,-222 263.5,-222 263.5,-228 257.5,-234 251.5,-234"></path>
 <text text-anchor="middle" x="215.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">그리퍼 에셋</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn4-2-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M199.96,-197.85C193.2,-190.39 185.18,-181.54 177.95,-173.56"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="179.6,-171.74 173.09,-168.2 175.97,-175.03 179.6,-171.74"></polygon>
 </g>
-<!-- E -->
+
 <g rn4-2-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M135,-36C135,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 135,0 135,0 141,0 147,-6 147,-12 147,-12 147,-24 147,-24 147,-30 141,-36 135,-36"></path>
 <text text-anchor="middle" x="73.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Variant: 그리퍼 없음</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn4-2-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M134.99,-65.85C124.82,-58.1 112.69,-48.86 101.91,-40.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="103.13,-38.49 96.07,-36.2 100.16,-42.39 103.13,-38.49"></polygon>
 </g>
-<!-- F -->
+
 <g rn4-2-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M306,-36C306,-36 177,-36 177,-36 171,-36 165,-30 165,-24 165,-24 165,-12 165,-12 165,-6 171,0 177,0 177,0 306,0 306,0 312,0 318,-6 318,-12 318,-12 318,-24 318,-24 318,-30 312,-36 306,-36"></path>
 <text text-anchor="middle" x="241.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Variant: 2F-140 장착</text>
 </g>
-<!-- D&#45;&gt;F -->
+
 <g rn4-2-edge5 class="edge">
 <title>D-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M180.01,-65.85C190.18,-58.1 202.31,-48.86 213.09,-40.64"></path>
@@ -463,61 +489,61 @@ IK가 환경의 장애물까지 알아서 피한다는 뜻은 아니다. 계산�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="목표 위치·방향 → IK 계산 → 관절 목표값 → 물리 시뮬레이션 → 도달·충돌·관절 한계 확인"><svg viewBox="0.00 0.00 216.92 329.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn4-3-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 316.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn4-3-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M172.5,-304C172.5,-304 81.5,-304 81.5,-304 75.5,-304 69.5,-298 69.5,-292 69.5,-292 69.5,-280 69.5,-280 69.5,-274 75.5,-268 81.5,-268 81.5,-268 172.5,-268 172.5,-268 178.5,-268 184.5,-274 184.5,-280 184.5,-280 184.5,-292 184.5,-292 184.5,-298 178.5,-304 172.5,-304"></path>
 <text text-anchor="middle" x="127" y="-282.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">목표 위치·방향</text>
 </g>
-<!-- B -->
+
 <g rn4-3-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M103,-237C103,-237 55,-237 55,-237 49,-237 43,-231 43,-225 43,-225 43,-213 43,-213 43,-207 49,-201 55,-201 55,-201 103,-201 103,-201 109,-201 115,-207 115,-213 115,-213 115,-225 115,-225 115,-231 109,-237 103,-237"></path>
 <text text-anchor="middle" x="79" y="-215.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">IK 계산</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn4-3-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M114.39,-267.92C108.81,-260.37 102.16,-251.37 96.15,-243.22"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="97.82,-241.37 91.69,-237.19 93.88,-244.28 97.82,-241.37"></polygon>
 </g>
-<!-- C -->
+
 <g rn4-3-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M99,-170C99,-170 27,-170 27,-170 21,-170 15,-164 15,-158 15,-158 15,-146 15,-146 15,-140 21,-134 27,-134 27,-134 99,-134 99,-134 105,-134 111,-140 111,-146 111,-146 111,-158 111,-158 111,-164 105,-170 99,-170"></path>
 <text text-anchor="middle" x="63" y="-148.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">관절 목표값</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn4-3-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M74.8,-200.92C73.01,-193.66 70.89,-185.07 68.95,-177.18"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="71.28,-176.4 67.23,-170.19 66.53,-177.57 71.28,-176.4"></polygon>
 </g>
-<!-- D -->
+
 <g rn4-3-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M108,-103C108,-103 12,-103 12,-103 6,-103 0,-97 0,-91 0,-91 0,-79 0,-79 0,-73 6,-67 12,-67 12,-67 108,-67 108,-67 114,-67 120,-73 120,-79 120,-79 120,-91 120,-91 120,-97 114,-103 108,-103"></path>
 <text text-anchor="middle" x="60" y="-81.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">물리 시뮬레이션</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn4-3-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M62.21,-133.92C61.88,-126.81 61.5,-118.42 61.14,-110.66"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="63.56,-110.07 60.79,-103.19 58.67,-110.3 63.56,-110.07"></polygon>
 </g>
-<!-- E -->
+
 <g rn4-3-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M179,-36C179,-36 29,-36 29,-36 23,-36 17,-30 17,-24 17,-24 17,-12 17,-12 17,-6 23,0 29,0 29,0 179,0 179,0 185,0 191,-6 191,-12 191,-12 191,-24 191,-24 191,-30 185,-36 179,-36"></path>
 <text text-anchor="middle" x="104" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">도달·충돌·관절 한계 확인</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn4-3-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M71.56,-66.92C76.67,-59.37 82.77,-50.37 88.28,-42.22"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="90.47,-43.36 92.36,-36.19 86.41,-40.61 90.47,-43.36"></polygon>
 </g>
-<!-- E&#45;&gt;A -->
+
 <g rn4-3-edge5 class="edge">
 <title>E-&gt;A</title>
 <path fill="none" stroke="#83a76b" d="M115.56,-36.08C128.6,-55.34 148,-84 148,-84 148,-220 148,-220 148,-220 148,-220 140.78,-242.34 134.81,-260.83"></path>
@@ -548,91 +574,91 @@ Gap을 만든다. 실제 데이터와 비교해 모델을 조정하고, 제어�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="공개 URDF로 로봇팔 불러오기 → 링크·관절·베이스 구조 확인 → USD 형상·물리 층 점검 → 필요한 메시만 병합·검증 → 공개 그리퍼 에셋을 기준 링크에 조립 → 그리퍼 조합을 Variant로 선택 → Reference·Payload로 작업 장면 구성 → IK 목표를 옮기며 도달·충돌 확인"><svg viewBox="0.00 0.00 268.92 523.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn4-4-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 510.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn4-4-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M207,-498C207,-498 36,-498 36,-498 30,-498 24,-492 24,-486 24,-486 24,-474 24,-474 24,-468 30,-462 36,-462 36,-462 207,-462 207,-462 213,-462 219,-468 219,-474 219,-474 219,-486 219,-486 219,-492 213,-498 207,-498"></path>
 <text text-anchor="middle" x="121.5" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">공개 URDF로 로봇팔 불러오기</text>
 </g>
-<!-- B -->
+
 <g rn4-4-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M202.5,-432C202.5,-432 40.5,-432 40.5,-432 34.5,-432 28.5,-426 28.5,-420 28.5,-420 28.5,-408 28.5,-408 28.5,-402 34.5,-396 40.5,-396 40.5,-396 202.5,-396 202.5,-396 208.5,-396 214.5,-402 214.5,-408 214.5,-408 214.5,-420 214.5,-420 214.5,-426 208.5,-432 202.5,-432"></path>
 <text text-anchor="middle" x="121.5" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">링크·관절·베이스 구조 확인</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn4-4-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-461.85C121.5,-454.96 121.5,-446.9 121.5,-439.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="123.95,-439.2 121.5,-432.2 119.05,-439.2 123.95,-439.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn4-4-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M189,-366C189,-366 54,-366 54,-366 48,-366 42,-360 42,-354 42,-354 42,-342 42,-342 42,-336 48,-330 54,-330 54,-330 189,-330 189,-330 195,-330 201,-336 201,-342 201,-342 201,-354 201,-354 201,-360 195,-366 189,-366"></path>
 <text text-anchor="middle" x="121.5" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">USD 형상·물리 층 점검</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn4-4-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-395.85C121.5,-388.96 121.5,-380.9 121.5,-373.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="123.95,-373.2 121.5,-366.2 119.05,-373.2 123.95,-373.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn4-4-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M192.5,-300C192.5,-300 50.5,-300 50.5,-300 44.5,-300 38.5,-294 38.5,-288 38.5,-288 38.5,-276 38.5,-276 38.5,-270 44.5,-264 50.5,-264 50.5,-264 192.5,-264 192.5,-264 198.5,-264 204.5,-270 204.5,-276 204.5,-276 204.5,-288 204.5,-288 204.5,-294 198.5,-300 192.5,-300"></path>
 <text text-anchor="middle" x="121.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">필요한 메시만 병합·검증</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn4-4-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-329.85C121.5,-322.96 121.5,-314.9 121.5,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="123.95,-307.2 121.5,-300.2 119.05,-307.2 123.95,-307.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn4-4-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M223.5,-234C223.5,-234 19.5,-234 19.5,-234 13.5,-234 7.5,-228 7.5,-222 7.5,-222 7.5,-210 7.5,-210 7.5,-204 13.5,-198 19.5,-198 19.5,-198 223.5,-198 223.5,-198 229.5,-198 235.5,-204 235.5,-210 235.5,-210 235.5,-222 235.5,-222 235.5,-228 229.5,-234 223.5,-234"></path>
 <text text-anchor="middle" x="121.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">공개 그리퍼 에셋을 기준 링크에 조립</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn4-4-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-263.85C121.5,-256.96 121.5,-248.9 121.5,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="123.95,-241.2 121.5,-234.2 119.05,-241.2 123.95,-241.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn4-4-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M207,-168C207,-168 36,-168 36,-168 30,-168 24,-162 24,-156 24,-156 24,-144 24,-144 24,-138 30,-132 36,-132 36,-132 207,-132 207,-132 213,-132 219,-138 219,-144 219,-144 219,-156 219,-156 219,-162 213,-168 207,-168"></path>
 <text text-anchor="middle" x="121.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">그리퍼 조합을 Variant로 선택</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn4-4-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-197.85C121.5,-190.96 121.5,-182.9 121.5,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="123.95,-175.2 121.5,-168.2 119.05,-175.2 123.95,-175.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn4-4-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M231,-102C231,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 231,-66 231,-66 237,-66 243,-72 243,-78 243,-78 243,-90 243,-90 243,-96 237,-102 231,-102"></path>
 <text text-anchor="middle" x="121.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Reference·Payload로 작업 장면 구성</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn4-4-edge6 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-131.85C121.5,-124.96 121.5,-116.9 121.5,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="123.95,-109.2 121.5,-102.2 119.05,-109.2 123.95,-109.2"></polygon>
 </g>
-<!-- H -->
+
 <g rn4-4-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M213.5,-36C213.5,-36 29.5,-36 29.5,-36 23.5,-36 17.5,-30 17.5,-24 17.5,-24 17.5,-12 17.5,-12 17.5,-6 23.5,0 29.5,0 29.5,0 213.5,0 213.5,0 219.5,0 225.5,-6 225.5,-12 225.5,-12 225.5,-24 225.5,-24 225.5,-30 219.5,-36 213.5,-36"></path>
 <text text-anchor="middle" x="121.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">IK 목표를 옮기며 도달·충돌 확인</text>
 </g>
-<!-- G&#45;&gt;H -->
+
 <g rn4-4-edge7 class="edge">
 <title>G-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M121.5,-65.85C121.5,-58.96 121.5,-50.9 121.5,-43.42"></path>
@@ -918,70 +944,17 @@ Variant로 구성을 고른다</a><a href="#section-8">6.
 장면에서는 Reference와 Payload를 목적에 맞게 쓴다</a><a href="#section-9">7. IK는 손끝 목표를
 관절 움직임으로 바꾼다</a><a href="#section-10">8.
 에셋 구성은 시뮬레이션에서 실물 로봇으로 이어지는 기반이다</a><a href="#section-11">9. 직접 따라가기: 실습 로드맵</a><a href="#section-12">10. 헷갈리기 쉬운 점</a><a href="#section-13">11. 핵심 정리</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
-<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
-<script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script>
-(() => {
-  const schedule = window.requestAnimationFrame
-    ? window.requestAnimationFrame.bind(window)
-    : (callback) => window.setTimeout(callback, 16);
-  schedule(() => schedule(() => window.setTimeout(() => {
-    const script = document.createElement("script");
-    script.src = "/js/main.js";
-    script.async = true;
-    document.body.appendChild(script);
-  }, 140)));
-})();
-</script>
-<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
-<script>
-(() => {
-  "use strict";
 
-  const scheduleAfterPaint = (callback) => {
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (fn) => window.setTimeout(fn, 16);
-    raf(() => raf(callback));
-  };
 
-  const scheduleIdle = (callback, timeout) => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(callback, { timeout });
-    } else {
-      callback();
-    }
-  };
-
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
-  scheduleAfterPaint(() => {
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261214-archive-top-v4");
-        });
-      }, 1800);
-    }, 3800);
-  });
-})();
-</script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
 (() => {
@@ -1024,6 +997,6 @@ Variant로 구성을 고른다</a><a href="#section-8">6.
   });
 })();
 </script>
-<script src="/js/member-auth-ui.js?v=20261213-header-grid-v3" defer></script>
+<script src="/js/archive-member-ui.js?v=20261214-v2" defer></script>
 </body>
 </html>

@@ -39,8 +39,8 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap"></noscript>
 
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
-<link rel="preload" href="/css/style.css?v=20261206-contact-parity-v1" as="style">
-<link rel="stylesheet" href="/css/style.css?v=20261206-contact-parity-v1">
+<link rel="preload" href="/css/archive-reading.css?v=20261214-v1" as="style">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
   
   
   
@@ -51,6 +51,32 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261214-v1" defer fetchpriority="low"></script>
 </head>
 <body class="post-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -112,13 +138,13 @@
 
 <h3 id="notion-heading-414d9e129df780ee882ecf59a0c63355" style="scroll-margin-top:112px">b. OpenAI Service Health 체크</h3>
 <h3 id="notion-heading-414d9e129df7804288dbd331647cb1df" style="scroll-margin-top:112px">c. Limits 체크</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c.webp" alt="c. Limits 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1045" srcset="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-768.webp 768w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c.webp" alt="c. Limits 체크" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1045" srcset="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-768.webp 768w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-02-43a0ad6b977c.webp 1920w" sizes="auto, (max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-414d9e129df780f092e4cb8d6efcd2d1" style="scroll-margin-top:112px">d. 로컬에서 API 호출 후 요청&amp;응답 테스트</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b.webp" alt="d. 로컬에서 API 호출 후 요청&amp;응답 테스트" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1141" srcset="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-768.webp 767w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b.webp" alt="d. 로컬에서 API 호출 후 요청&amp;응답 테스트" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1141" srcset="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-768.webp 767w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-960.webp 959w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-03-544a48e5cb2b.webp 1920w" sizes="auto, (max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-414d9e129df780a7a982cdd000bc045c" style="scroll-margin-top:112px">e. 비용확인</h3>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8.webp" alt="e. 비용확인" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1043" srcset="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-768.webp 768w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-960.webp 960w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8.webp 1920w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8.webp" alt="e. 비용확인" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1920" height="1043" srcset="https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-480.webp 480w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-768.webp 768w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-960.webp 960w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8-1440.webp 1440w, https://www.sssrobotics.com/images/articles/llm-01-openai-api-integration-implementation-guide/image-04-a533a82f53e8.webp 1920w" sizes="auto, (max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 
 <h3 id="notion-heading-414d9e129df780f6ad1af2939e047e06" style="scroll-margin-top:112px">f. API 호출 후 요청&amp;응답 테스트 코드</h3>
 <pre><code class="language-python">import os
@@ -319,66 +345,13 @@ You &gt;&gt;&gt;
   <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
-<script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script>
-(() => {
-  const schedule = window.requestAnimationFrame
-    ? window.requestAnimationFrame.bind(window)
-    : (callback) => window.setTimeout(callback, 16);
-  schedule(() => schedule(() => window.setTimeout(() => {
-    const script = document.createElement("script");
-    script.src = "/js/main.js";
-    script.async = true;
-    document.body.appendChild(script);
-  }, 140)));
-})();
-</script>
-<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
-<script>
-(() => {
-  "use strict";
 
-  const scheduleAfterPaint = (callback) => {
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (fn) => window.setTimeout(fn, 16);
-    raf(() => raf(callback));
-  };
 
-  const scheduleIdle = (callback, timeout) => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(callback, { timeout });
-    } else {
-      callback();
-    }
-  };
-
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
-  scheduleAfterPaint(() => {
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261214-archive-top-v4");
-        });
-      }, 1800);
-    }, 3800);
-  });
-})();
-</script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
 (() => {
@@ -421,6 +394,6 @@ You &gt;&gt;&gt;
   });
 })();
 </script>
-<script src="/js/member-auth-ui.js?v=20261213-header-grid-v3" defer></script>
+<script src="/js/archive-member-ui.js?v=20261214-v2" defer></script>
 </body>
 </html>

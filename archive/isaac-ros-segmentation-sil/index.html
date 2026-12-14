@@ -3,7 +3,7 @@
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/style.css?v=20261213-archive-compact-v1">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
 <style>
 /* Research-note additions; official shared site shell and typography are unchanged. */
 .research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
@@ -57,7 +57,33 @@
   .research-note .markdown-body>#section-1{height:auto;min-height:38px}
   .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
 }
-</style></head>
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261214-v1" defer fetchpriority="low"></script>
+</head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -185,43 +211,43 @@ PeopleSemSegNet은 사람과 배경을 구분하는 모델이다</h2>
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="RGB 영상 → 신경망 특징 추출 → 픽셀별 클래스 추정 → 사람·배경 마스크"><svg viewBox="0.00 0.00 585.92 61.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn6-1-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 48.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn6-1-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M73,-36C73,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 73,0 73,0 79,0 85,-6 85,-12 85,-12 85,-24 85,-24 85,-30 79,-36 73,-36"></path>
 <text text-anchor="middle" x="42.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">RGB 영상</text>
 </g>
-<!-- B -->
+
 <g rn6-1-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M226,-36C226,-36 127,-36 127,-36 121,-36 115,-30 115,-24 115,-24 115,-12 115,-12 115,-6 121,0 127,0 127,0 226,0 226,0 232,0 238,-6 238,-12 238,-12 238,-24 238,-24 238,-30 232,-36 226,-36"></path>
 <text text-anchor="middle" x="176.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">신경망 특징 추출</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn6-1-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M85.27,-18C92.44,-18 100.05,-18 107.7,-18"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="107.72,-20.45 114.72,-18 107.72,-15.55 107.72,-20.45"></polygon>
 </g>
-<!-- C -->
+
 <g rn6-1-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M391,-36C391,-36 280,-36 280,-36 274,-36 268,-30 268,-24 268,-24 268,-12 268,-12 268,-6 274,0 280,0 280,0 391,0 391,0 397,0 403,-6 403,-12 403,-12 403,-24 403,-24 403,-30 397,-36 391,-36"></path>
 <text text-anchor="middle" x="335.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">픽셀별 클래스 추정</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn6-1-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M238.2,-18C245.51,-18 253.04,-18 260.52,-18"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="260.97,-20.45 267.97,-18 260.97,-15.55 260.97,-20.45"></polygon>
 </g>
-<!-- D -->
+
 <g rn6-1-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M548,-36C548,-36 445,-36 445,-36 439,-36 433,-30 433,-24 433,-24 433,-12 433,-12 433,-6 439,0 445,0 445,0 548,0 548,0 554,0 560,-6 560,-12 560,-12 560,-24 560,-24 560,-30 554,-36 548,-36"></path>
 <text text-anchor="middle" x="496.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">사람·배경 마스크</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn6-1-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M403.01,-18C410.41,-18 417.97,-18 425.42,-18"></path>
@@ -249,79 +275,79 @@ Isaac ROS 영상 처리 파이프라인은 역할을 나누어 연결한다</h2>
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="카메라 또는 rosbag → 인코더: 크기·색·텐서 변환 → TensorRT 신경망 추론 → 디코더: 픽셀 클래스 복원 → Raw mask: 숫자 → Colored mask: 시각화 → 후속 판단 노드"><svg viewBox="0.00 0.00 331.42 391.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn6-2-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 378.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn6-2-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M202.5,-366C202.5,-366 85.5,-366 85.5,-366 79.5,-366 73.5,-360 73.5,-354 73.5,-354 73.5,-342 73.5,-342 73.5,-336 79.5,-330 85.5,-330 85.5,-330 202.5,-330 202.5,-330 208.5,-330 214.5,-336 214.5,-342 214.5,-342 214.5,-354 214.5,-354 214.5,-360 208.5,-366 202.5,-366"></path>
 <text text-anchor="middle" x="144" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">카메라 또는 rosbag</text>
 </g>
-<!-- B -->
+
 <g rn6-2-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M220.5,-300C220.5,-300 67.5,-300 67.5,-300 61.5,-300 55.5,-294 55.5,-288 55.5,-288 55.5,-276 55.5,-276 55.5,-270 61.5,-264 67.5,-264 67.5,-264 220.5,-264 220.5,-264 226.5,-264 232.5,-270 232.5,-276 232.5,-276 232.5,-288 232.5,-288 232.5,-294 226.5,-300 220.5,-300"></path>
 <text text-anchor="middle" x="144" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">인코더: 크기·색·텐서 변환</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn6-2-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M144,-329.85C144,-322.96 144,-314.9 144,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="146.45,-307.2 144,-300.2 141.55,-307.2 146.45,-307.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn6-2-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M210,-234C210,-234 78,-234 78,-234 72,-234 66,-228 66,-222 66,-222 66,-210 66,-210 66,-204 72,-198 78,-198 78,-198 210,-198 210,-198 216,-198 222,-204 222,-210 222,-210 222,-222 222,-222 222,-228 216,-234 210,-234"></path>
 <text text-anchor="middle" x="144" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">TensorRT 신경망 추론</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn6-2-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M144,-263.85C144,-256.96 144,-248.9 144,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="146.45,-241.2 144,-234.2 141.55,-241.2 146.45,-241.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn6-2-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M214.5,-168C214.5,-168 73.5,-168 73.5,-168 67.5,-168 61.5,-162 61.5,-156 61.5,-156 61.5,-144 61.5,-144 61.5,-138 67.5,-132 73.5,-132 73.5,-132 214.5,-132 214.5,-132 220.5,-132 226.5,-138 226.5,-144 226.5,-144 226.5,-156 226.5,-156 226.5,-162 220.5,-168 214.5,-168"></path>
 <text text-anchor="middle" x="144" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">디코더: 픽셀 클래스 복원</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn6-2-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M144,-197.85C144,-190.96 144,-182.9 144,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="146.45,-175.2 144,-168.2 141.55,-175.2 146.45,-175.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn6-2-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M114,-102C114,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 114,-66 114,-66 120,-66 126,-72 126,-78 126,-78 126,-90 126,-90 126,-96 120,-102 114,-102"></path>
 <text text-anchor="middle" x="63" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Raw mask: 숫자</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn6-2-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M122.29,-131.85C112.49,-124.1 100.79,-114.86 90.39,-106.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="91.78,-104.62 84.77,-102.2 88.74,-108.46 91.78,-104.62"></polygon>
 </g>
-<!-- F -->
+
 <g rn6-2-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M293.5,-102C293.5,-102 156.5,-102 156.5,-102 150.5,-102 144.5,-96 144.5,-90 144.5,-90 144.5,-78 144.5,-78 144.5,-72 150.5,-66 156.5,-66 156.5,-66 293.5,-66 293.5,-66 299.5,-66 305.5,-72 305.5,-78 305.5,-78 305.5,-90 305.5,-90 305.5,-96 299.5,-102 293.5,-102"></path>
 <text text-anchor="middle" x="225" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Colored mask: 시각화</text>
 </g>
-<!-- D&#45;&gt;F -->
+
 <g rn6-2-edge5 class="edge">
 <title>D-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M165.71,-131.85C175.51,-124.1 187.21,-114.86 197.61,-106.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="199.26,-108.46 203.23,-102.2 196.22,-104.62 199.26,-108.46"></polygon>
 </g>
-<!-- G -->
+
 <g rn6-2-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M106.5,-36C106.5,-36 19.5,-36 19.5,-36 13.5,-36 7.5,-30 7.5,-24 7.5,-24 7.5,-12 7.5,-12 7.5,-6 13.5,0 19.5,0 19.5,0 106.5,0 106.5,0 112.5,0 118.5,-6 118.5,-12 118.5,-12 118.5,-24 118.5,-24 118.5,-30 112.5,-36 106.5,-36"></path>
 <text text-anchor="middle" x="63" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">후속 판단 노드</text>
 </g>
-<!-- E&#45;&gt;G -->
+
 <g rn6-2-edge6 class="edge">
 <title>E-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M63,-65.85C63,-58.96 63,-50.9 63,-43.42"></path>
@@ -437,67 +463,67 @@ TensorRT 버전으로 옮길 때 그대로 실행할 수 있는지는 호환 조
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="호스트 PC: GPU 드라이버·Docker → Isaac ROS 개발 컨테이너 → ROS 2·UNet·TensorRT → 공유 작업 폴더 → Isaac Sim"><svg viewBox="0.00 0.00 434.42 205.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn6-3-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 192.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn6-3-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M344,-180C344,-180 145,-180 145,-180 139,-180 133,-174 133,-168 133,-168 133,-156 133,-156 133,-150 139,-144 145,-144 145,-144 344,-144 344,-144 350,-144 356,-150 356,-156 356,-156 356,-168 356,-168 356,-174 350,-180 344,-180"></path>
 <text text-anchor="middle" x="244.5" y="-158.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">호스트 PC: GPU 드라이버·Docker</text>
 </g>
-<!-- B -->
+
 <g rn6-3-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M159,-113C159,-113 12,-113 12,-113 6,-113 0,-107 0,-101 0,-101 0,-89 0,-89 0,-83 6,-77 12,-77 12,-77 159,-77 159,-77 165,-77 171,-83 171,-89 171,-89 171,-101 171,-101 171,-107 165,-113 159,-113"></path>
 <text text-anchor="middle" x="85.5" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac ROS 개발 컨테이너</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn6-3-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M202.72,-143.92C181.63,-135.3 155.92,-124.79 133.96,-115.81"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="134.68,-113.46 127.27,-113.08 132.82,-117.99 134.68,-113.46"></polygon>
 </g>
-<!-- D -->
+
 <g rn6-3-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M288,-113C288,-113 201,-113 201,-113 195,-113 189,-107 189,-101 189,-101 189,-89 189,-89 189,-83 195,-77 201,-77 201,-77 288,-77 288,-77 294,-77 300,-83 300,-89 300,-89 300,-101 300,-101 300,-107 294,-113 288,-113"></path>
 <text text-anchor="middle" x="244.5" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">공유 작업 폴더</text>
 </g>
-<!-- A&#45;&gt;D -->
+
 <g rn6-3-edge3 class="edge">
 <title>A-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M244.5,-143.92C244.5,-136.81 244.5,-128.42 244.5,-120.66"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="246.95,-120.19 244.5,-113.19 242.05,-120.19 246.95,-120.19"></polygon>
 </g>
-<!-- E -->
+
 <g rn6-3-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M396.5,-113C396.5,-113 330.5,-113 330.5,-113 324.5,-113 318.5,-107 318.5,-101 318.5,-101 318.5,-89 318.5,-89 318.5,-83 324.5,-77 330.5,-77 330.5,-77 396.5,-77 396.5,-77 402.5,-77 408.5,-83 408.5,-89 408.5,-89 408.5,-101 408.5,-101 408.5,-107 402.5,-113 396.5,-113"></path>
 <text text-anchor="middle" x="363.5" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim</text>
 </g>
-<!-- A&#45;&gt;E -->
+
 <g rn6-3-edge5 class="edge">
 <title>A-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M275.77,-143.92C291.09,-135.55 309.66,-125.41 325.76,-116.61"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="327.06,-118.7 332.03,-113.19 324.71,-114.4 327.06,-118.7"></polygon>
 </g>
-<!-- C -->
+
 <g rn6-3-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M317.5,-36C317.5,-36 171.5,-36 171.5,-36 165.5,-36 159.5,-30 159.5,-24 159.5,-24 159.5,-12 159.5,-12 159.5,-6 165.5,0 171.5,0 171.5,0 317.5,0 317.5,0 323.5,0 329.5,-6 329.5,-12 329.5,-12 329.5,-24 329.5,-24 329.5,-30 323.5,-36 317.5,-36"></path>
 <text text-anchor="middle" x="244.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">ROS 2·UNet·TensorRT</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn6-3-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M121.58,-76.98C145.38,-65.75 176.68,-50.99 201.73,-39.17"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="203,-41.28 208.29,-36.08 200.91,-36.85 203,-41.28"></polygon>
 </g>
-<!-- D&#45;&gt;C -->
+
 <g rn6-3-edge4 class="edge">
 <title>D-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M244.5,-76.98C244.5,-67.08 244.5,-54.43 244.5,-43.47"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="246.95,-43.21 244.5,-36.21 242.05,-43.21 246.95,-43.21"></polygon>
 </g>
-<!-- E&#45;&gt;C -->
+
 <g rn6-3-edge6 class="edge">
 <title>E-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M336.5,-76.98C319.12,-66.03 296.42,-51.72 277.91,-40.06"></path>
@@ -585,55 +611,55 @@ Sim에서는 동일한 창고 장면에서 사람의 위치나 로봇의 움직�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="녹화 영상 → 같은 인식 모델 → Isaac Sim 가상 카메라 → 사람 분할 결과 → 결과 비교·검증"><svg viewBox="0.00 0.00 283.92 259.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn6-4-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 246.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn6-4-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M72,-234C72,-234 12,-234 12,-234 6,-234 0,-228 0,-222 0,-222 0,-210 0,-210 0,-204 6,-198 12,-198 12,-198 72,-198 72,-198 78,-198 84,-204 84,-210 84,-210 84,-222 84,-222 84,-228 78,-234 72,-234"></path>
 <text text-anchor="middle" x="42" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">녹화 영상</text>
 </g>
-<!-- C -->
+
 <g rn6-4-node2 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M154.5,-168C154.5,-168 67.5,-168 67.5,-168 61.5,-168 55.5,-162 55.5,-156 55.5,-156 55.5,-144 55.5,-144 55.5,-138 61.5,-132 67.5,-132 67.5,-132 154.5,-132 154.5,-132 160.5,-132 166.5,-138 166.5,-144 166.5,-144 166.5,-156 166.5,-156 166.5,-162 160.5,-168 154.5,-168"></path>
 <text text-anchor="middle" x="111" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">같은 인식 모델</text>
 </g>
-<!-- A&#45;&gt;C -->
+
 <g rn6-4-edge1 class="edge">
 <title>A-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M60.49,-197.85C68.69,-190.24 78.44,-181.2 87.17,-173.1"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="88.99,-174.75 92.46,-168.2 85.66,-171.16 88.99,-174.75"></polygon>
 </g>
-<!-- D -->
+
 <g rn6-4-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M154.5,-102C154.5,-102 67.5,-102 67.5,-102 61.5,-102 55.5,-96 55.5,-90 55.5,-90 55.5,-78 55.5,-78 55.5,-72 61.5,-66 67.5,-66 67.5,-66 154.5,-66 154.5,-66 160.5,-66 166.5,-72 166.5,-78 166.5,-78 166.5,-90 166.5,-90 166.5,-96 160.5,-102 154.5,-102"></path>
 <text text-anchor="middle" x="111" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">사람 분할 결과</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn6-4-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M111,-131.85C111,-124.96 111,-116.9 111,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="113.45,-109.2 111,-102.2 108.55,-109.2 113.45,-109.2"></polygon>
 </g>
-<!-- B -->
+
 <g rn6-4-node3 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M246,-234C246,-234 114,-234 114,-234 108,-234 102,-228 102,-222 102,-222 102,-210 102,-210 102,-204 108,-198 114,-198 114,-198 246,-198 246,-198 252,-198 258,-204 258,-210 258,-210 258,-222 258,-222 258,-228 252,-234 246,-234"></path>
 <text text-anchor="middle" x="180" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim 가상 카메라</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn6-4-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M161.51,-197.85C153.31,-190.24 143.56,-181.2 134.83,-173.1"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="136.34,-171.16 129.54,-168.2 133.01,-174.75 136.34,-171.16"></polygon>
 </g>
-<!-- E -->
+
 <g rn6-4-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M156.5,-36C156.5,-36 65.5,-36 65.5,-36 59.5,-36 53.5,-30 53.5,-24 53.5,-24 53.5,-12 53.5,-12 53.5,-6 59.5,0 65.5,0 65.5,0 156.5,0 156.5,0 162.5,0 168.5,-6 168.5,-12 168.5,-12 168.5,-24 168.5,-24 168.5,-30 162.5,-36 156.5,-36"></path>
 <text text-anchor="middle" x="111" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">결과 비교·검증</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn6-4-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M111,-65.85C111,-58.96 111,-50.9 111,-43.42"></path>
@@ -752,91 +778,91 @@ Sim에서는 동일한 창고 장면에서 사람의 위치나 로봇의 움직�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="호환 GPU·ROS 2·Isaac ROS 환경 → 공개 모델·rosbag 준비 → TensorRT 엔진 생성 → 녹화 영상으로 추론 확인 → 원본·마스크·실제 토픽 비교 → Isaac Sim 카메라로 입력 전환 → 작업자 이동·정지 시험 → 원시 마스크 비율·시간 기록"><svg viewBox="0.00 0.00 249.92 523.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn6-5-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 510.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn6-5-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M212,-498C212,-498 12,-498 12,-498 6,-498 0,-492 0,-486 0,-486 0,-474 0,-474 0,-468 6,-462 12,-462 12,-462 212,-462 212,-462 218,-462 224,-468 224,-474 224,-474 224,-486 224,-486 224,-492 218,-498 212,-498"></path>
 <text text-anchor="middle" x="112" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">호환 GPU·ROS 2·Isaac ROS 환경</text>
 </g>
-<!-- B -->
+
 <g rn6-5-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M180,-432C180,-432 44,-432 44,-432 38,-432 32,-426 32,-420 32,-420 32,-408 32,-408 32,-402 38,-396 44,-396 44,-396 180,-396 180,-396 186,-396 192,-402 192,-408 192,-408 192,-420 192,-420 192,-426 186,-432 180,-432"></path>
 <text text-anchor="middle" x="112" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">공개 모델·rosbag 준비</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn6-5-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M112,-461.85C112,-454.96 112,-446.9 112,-439.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-439.2 112,-432.2 109.55,-439.2 114.45,-439.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn6-5-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M172,-366C172,-366 52,-366 52,-366 46,-366 40,-360 40,-354 40,-354 40,-342 40,-342 40,-336 46,-330 52,-330 52,-330 172,-330 172,-330 178,-330 184,-336 184,-342 184,-342 184,-354 184,-354 184,-360 178,-366 172,-366"></path>
 <text text-anchor="middle" x="112" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">TensorRT 엔진 생성</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn6-5-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M112,-395.85C112,-388.96 112,-380.9 112,-373.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-373.2 112,-366.2 109.55,-373.2 114.45,-373.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn6-5-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M181,-300C181,-300 43,-300 43,-300 37,-300 31,-294 31,-288 31,-288 31,-276 31,-276 31,-270 37,-264 43,-264 43,-264 181,-264 181,-264 187,-264 193,-270 193,-276 193,-276 193,-288 193,-288 193,-294 187,-300 181,-300"></path>
 <text text-anchor="middle" x="112" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">녹화 영상으로 추론 확인</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn6-5-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M112,-329.85C112,-322.96 112,-314.9 112,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-307.2 112,-300.2 109.55,-307.2 114.45,-307.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn6-5-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M193,-234C193,-234 31,-234 31,-234 25,-234 19,-228 19,-222 19,-222 19,-210 19,-210 19,-204 25,-198 31,-198 31,-198 193,-198 193,-198 199,-198 205,-204 205,-210 205,-210 205,-222 205,-222 205,-228 199,-234 193,-234"></path>
 <text text-anchor="middle" x="112" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">원본·마스크·실제 토픽 비교</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn6-5-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M112,-263.85C112,-256.96 112,-248.9 112,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-241.2 112,-234.2 109.55,-241.2 114.45,-241.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn6-5-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M197.5,-168C197.5,-168 26.5,-168 26.5,-168 20.5,-168 14.5,-162 14.5,-156 14.5,-156 14.5,-144 14.5,-144 14.5,-138 20.5,-132 26.5,-132 26.5,-132 197.5,-132 197.5,-132 203.5,-132 209.5,-138 209.5,-144 209.5,-144 209.5,-156 209.5,-156 209.5,-162 203.5,-168 197.5,-168"></path>
 <text text-anchor="middle" x="112" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim 카메라로 입력 전환</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn6-5-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M112,-197.85C112,-190.96 112,-182.9 112,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-175.2 112,-168.2 109.55,-175.2 114.45,-175.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn6-5-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M177,-102C177,-102 47,-102 47,-102 41,-102 35,-96 35,-90 35,-90 35,-78 35,-78 35,-72 41,-66 47,-66 47,-66 177,-66 177,-66 183,-66 189,-72 189,-78 189,-78 189,-90 189,-90 189,-96 183,-102 177,-102"></path>
 <text text-anchor="middle" x="112" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">작업자 이동·정지 시험</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn6-5-edge6 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M112,-131.85C112,-124.96 112,-116.9 112,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-109.2 112,-102.2 109.55,-109.2 114.45,-109.2"></polygon>
 </g>
-<!-- H -->
+
 <g rn6-5-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M190.5,-36C190.5,-36 33.5,-36 33.5,-36 27.5,-36 21.5,-30 21.5,-24 21.5,-24 21.5,-12 21.5,-12 21.5,-6 27.5,0 33.5,0 33.5,0 190.5,0 190.5,0 196.5,0 202.5,-6 202.5,-12 202.5,-12 202.5,-24 202.5,-24 202.5,-30 196.5,-36 190.5,-36"></path>
 <text text-anchor="middle" x="112" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">원시 마스크 비율·시간 기록</text>
 </g>
-<!-- G&#45;&gt;H -->
+
 <g rn6-5-edge7 class="edge">
 <title>G-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M112,-65.85C112,-58.96 112,-50.9 112,-43.42"></path>
@@ -1139,70 +1165,17 @@ Isaac ROS 영상 처리 파이프라인은 역할을 나누어 연결한다</a><
 로봇의 판단에 사용할 숫자로 바꾼다</a><a href="#section-11">9. 처리
 속도와 지연은 다른 지표이며 시계가 맞아야 한다</a><a href="#section-12">10. 직접 따라가기: 실습
 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
-<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
-<script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script>
-(() => {
-  const schedule = window.requestAnimationFrame
-    ? window.requestAnimationFrame.bind(window)
-    : (callback) => window.setTimeout(callback, 16);
-  schedule(() => schedule(() => window.setTimeout(() => {
-    const script = document.createElement("script");
-    script.src = "/js/main.js";
-    script.async = true;
-    document.body.appendChild(script);
-  }, 140)));
-})();
-</script>
-<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
-<script>
-(() => {
-  "use strict";
 
-  const scheduleAfterPaint = (callback) => {
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (fn) => window.setTimeout(fn, 16);
-    raf(() => raf(callback));
-  };
 
-  const scheduleIdle = (callback, timeout) => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(callback, { timeout });
-    } else {
-      callback();
-    }
-  };
-
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
-  scheduleAfterPaint(() => {
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261214-archive-top-v4");
-        });
-      }, 1800);
-    }, 3800);
-  });
-})();
-</script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
 (() => {
@@ -1245,6 +1218,6 @@ Isaac ROS 영상 처리 파이프라인은 역할을 나누어 연결한다</a><
   });
 })();
 </script>
-<script src="/js/member-auth-ui.js?v=20261213-header-grid-v3" defer></script>
+<script src="/js/archive-member-ui.js?v=20261214-v2" defer></script>
 </body>
 </html>

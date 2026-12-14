@@ -1,0 +1,38 @@
+name: Archive public performance audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-archive-live.mjs'
+      - 'scripts/audit-archive-field.py'
+      - '.github/workflows/archive-public-performance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser lab
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0 lighthouse@12.8.2
+          npx playwright install --with-deps chromium
+      - name: Live site network audit
+        run: node scripts/audit-archive-live.mjs
+      - name: Look up public field data
+        if: always()
+        run: python3 scripts/audit-archive-field.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archive-public-performance
+          path: archive-live-reports/
+          if-no-files-found: warn
+          retention-days: 7

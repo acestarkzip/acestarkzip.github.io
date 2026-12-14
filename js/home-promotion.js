@@ -22,7 +22,8 @@ stage.prepend(video);stage.classList.add("has-promo-video");
 // Show the existing poster first; do not compete with initial page loading.
 let videoReady=document.readyState==="complete";
 if(!videoReady)window.addEventListener("load",()=>{videoReady=true;sync();},{once:true});
-function syncVideo(){if(videoReady&&!paused&&!motion.matches&&inView&&!document.hidden){if(!video.getAttribute("src"))video.src="/videos/robotics-promotion.mp4";if(video.paused)video.play().catch(()=>{});}else video.pause();}
+// Respect an explicitly enabled browser data-saving preference. Keep the poster and slideshow.
+function syncVideo(){if(videoReady&&navigator.connection?.saveData!==true&&!paused&&!motion.matches&&inView&&!document.hidden){if(!video.getAttribute("src"))video.src="/videos/robotics-promotion.mp4";if(video.paused)video.play().catch(()=>{});}else video.pause();}
 
 stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;sync();}});
 stage.addEventListener("pointerleave",()=>{hover=false;sync();});
@@ -30,6 +31,7 @@ root.addEventListener("focusin",e=>{focused=stage.contains(e.target)&&e.target.m
 root.addEventListener("focusout",e=>{focused=!!e.relatedTarget&&stage.contains(e.relatedTarget)&&e.relatedTarget.matches(":focus-visible");sync();});
 document.addEventListener("visibilitychange",sync);
 motion.addEventListener("change",sync);
+if(navigator.connection?.addEventListener)navigator.connection.addEventListener("change",sync);
 if("IntersectionObserver" in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.25;sync();},{threshold:.25}).observe(root);else inView=true;
 controls.hidden=false;show(0);syncPause();
 })();
