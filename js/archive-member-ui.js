@@ -1,0 +1,647 @@
+/* Generated archive member UI: retain shared auth, language, header and navigation. */
+(() => {
+  "use strict";
+  const nav = document.querySelector(".primary-nav");
+  if (nav) document.documentElement.classList.add("sss-shared-header");
+
+
+  const isMemberPage = /^\/(account|community)(\/|$)/.test(location.pathname);
+  const isEnglish = isMemberPage ? new URLSearchParams(location.search).get("lang") === "en" : /^\/en(\/|$)/.test(location.pathname);
+  const languageSwitch = nav?.querySelector(".language-switch");
+
+  if (nav && !nav.querySelector("[data-community-link]")) {
+    const community = document.createElement("a");
+    community.href = isEnglish ? "/community/?lang=en" : "/community/";
+    community.dataset.communityLink = "true";
+    community.textContent = isEnglish ? "COMMUNITY" : "커뮤니티";
+    nav.insertBefore(community, languageSwitch || null);
+  }
+
+  let accountLink = nav?.querySelector("[data-member-auth-link]");
+  if (nav && !accountLink) {
+    accountLink = document.createElement("a");
+    accountLink.href = isEnglish ? "/account/?lang=en" : "/account/";
+    accountLink.className = "member-auth-nav-link";
+    accountLink.dataset.memberAuthLink = "true";
+    accountLink.textContent = isEnglish ? "SIGN IN" : "로그인";
+    nav.insertBefore(accountLink, languageSwitch || null);
+  }
+
+
+  const tr=(ko,en)=>isEnglish?en:ko;
+  const accountURL=isEnglish?"/account/?lang=en":"/account/";
+  let dialog, trigger, authenticated=false, mode="login", config=null, busy=false;
+  const api=async(path,body)=>{
+    const response=await fetch(path,{credentials:"same-origin",cache:"no-store",...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
+    if(!response.ok)throw new Error(tr("요청을 처리하지 못했습니다. 다시 시도해 주세요.","Unable to complete the request. Please try again."));
+    return response.json();
+  };
+  if(nav&&accountLink){
+    accountLink.dataset.authMode="login";
+    const communityLink = nav.querySelector("[data-community-link]");
+    nav.prepend(accountLink);
+    if (communityLink) accountLink.after(communityLink);
+  }
+  if(nav && document.body.matches(".member-account-page, .member-community-page")){
+    const home=isEnglish?"/en/":"/";
+    const labels={about:["소개","ABOUT"],domains:["연구분야","DOMAINS"],projects:["프로젝트","PROJECTS"],archive:["아카이브","ARCHIVE"],contact:["문의","CONTACT"]};
+    nav.querySelectorAll("[data-member-section]").forEach(a=>{
+      const key=a.dataset.memberSection;
+      a.href=home+"#"+(key==="archive"?(isEnglish?"library":"blog"):key);
+      a.textContent=labels[key][isEnglish?1:0];
+    });
+    const brand=document.querySelector(".header-brand");
+    brand.href=home;
+    document.documentElement.lang=tr("ko","en");
+    brand.querySelector(".brand-name").textContent=tr("S급로봇연구소","SSS Robotics");
+    brand.querySelector(".brand-tagline").textContent=tr("로봇과 인간이 공존할 미래를 준비합니다.","Robotics Simulation & Physical AI Engineering");
+    accountLink.href=accountURL;
+    accountLink.textContent=tr("로그인","SIGN IN");
+    const community=nav.querySelector("[data-community-link]");
+    community.href=isEnglish?"/community/?lang=en":"/community/";
+    community.textContent=tr("커뮤니티","COMMUNITY");
+    languageSwitch.textContent=tr("ENGLISH","한국어");
+    languageSwitch.lang=tr("en","ko");
+    const toggle=document.querySelector(".menu-toggle");
+    const setOpen=open=>{nav.classList.toggle("is-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));};
+    setOpen(false);
+    toggle.addEventListener("click",()=>setOpen(!nav.classList.contains("is-open")));
+    nav.addEventListener("click",e=>{if(e.target.closest("a"))setOpen(false);});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){setOpen(false);toggle.focus();}});
+    document.addEventListener("click",e=>{if(!e.target.closest(".site-header"))setOpen(false);});
+  }
+  // Responsive header: preserve mobile participation order, prioritize research on desktop.
+  if (nav && accountLink) {
+    const community = nav.querySelector("[data-community-link]");
+    const labels = {ABOUT:"소개",INTRO:"소개",DOMAINS:"연구분야",PROJECTS:"프로젝트",ARCHIVE:"아카이브",CONTACT:"문의",COMMUNITY:"커뮤니티",LOGIN:"로그인","SIGN IN":"로그인","MY ACCOUNT":"내 계정",DASHBOARD:"대시보드","MY POSTS":"내 게시글","MY COMMENTS":"내 댓글",BOOKMARKS:"북마크",NOTIFICATIONS:"알림",PROFILE:"프로필",SETTINGS:"계정 설정",HOME:"홈페이지","ALL POSTS":"전체 게시글","POPULAR DISCUSSIONS":"인기 토론","TECHNICAL Q&A":"기술 Q&A",SHOWCASE:"프로젝트 공유",WRITE:"글쓰기"};
+    if (!isEnglish) nav.querySelectorAll("a").forEach(a => {
+      const label = a.textContent.trim().toUpperCase();
+      if (labels[label]) a.textContent = labels[label];
+    });
+    if (isEnglish) accountLink.textContent = "LOGIN";
+    if (languageSwitch) languageSwitch.textContent = isEnglish ? "한국어" : "ENGLISH";
+    nav.classList.add("sss-unified-nav");
+    const desktop = matchMedia("(min-width: 681px)");
+    const layout = () => {
+      const end=nav.querySelector(".sss-header-separator-end") || languageSwitch || null;
+      if (community) nav.insertBefore(community, end);
+      nav.insertBefore(accountLink, end);
+      const start=nav.querySelector(".sss-header-separator-start");
+      if(start&&community)community.before(start);
+      const pair=nav.querySelector(".sss-language-pair");
+      if(pair) nav.append(pair);
+    };
+    const style = document.createElement("style");
+    style.textContent = `
+      @media (min-width: 681px) {
+        .site-header .header-inner { position: relative; }
+        .site-header .primary-nav.sss-unified-nav { padding-top: 20px; gap: 3px; }
+        html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch) {
+          font-family: "Pretendard Variable", Pretendard, Arial, sans-serif;
+          font-size: 13px; font-weight: 600; letter-spacing: 0;
+          line-height: 1.2; padding: 0 9px; min-height: 36px;
+        }
+        .site-header .primary-nav.sss-unified-nav > [data-community-link] {
+          margin-left: 9px; position: relative;
+        }
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]::before {
+          content: ""; position: absolute; left: -7px; top: 9px; bottom: 9px;
+          width: 1px; height: auto; background: rgba(190,210,180,.22);
+        }
+        @media (max-width: 1050px) {
+          html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch) {
+            font-size: 11px; padding-inline: 6px;
+          }
+        }
+        @media (min-width: 1051px) {
+          html[lang^="ko"] .site-header .primary-nav.sss-unified-nav {
+            gap: 8px !important;
+          }
+          html[lang^="ko"] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch) {
+            font-size: 15px !important;
+            font-weight: 600;
+            padding-inline: 13px !important;
+          }
+        }
+        .site-header .primary-nav.sss-unified-nav .language-switch {
+          position: absolute; top: 5px; right: 0; margin: 0;
+          padding: 0 4px; min-height: 18px; border: 0;
+          background: transparent; font-size: 10px; color: #a8b7aa;
+        }
+        .site-header .primary-nav.sss-unified-nav .language-switch::before {
+          content: "◎"; position: static; width: auto; height: auto;
+          background: none; margin-right: 5px;
+        }
+        .site-header .primary-nav.sss-unified-nav .language-switch::after { content: none; }
+      }
+    `;
+    document.head.append(style);
+    layout();
+    desktop.addEventListener("change", layout);
+  }
+
+  if(languageSwitch){
+    const mobile=matchMedia("(max-width: 680px)");
+    const original=languageSwitch.getAttribute("href");
+    const group=document.createElement("span");group.className="sss-language-pair";
+    const current=document.createElement("a"),other=document.createElement("a");
+    current.href=location.pathname+location.search+location.hash;current.textContent=tr("한국어","ENGLISH");current.setAttribute("aria-current","page");
+    other.href=original;other.textContent=tr("ENGLISH","한국어");
+    group.append(...(isEnglish?[other,current]:[current,other]));languageSwitch.after(group);
+    const style=document.createElement("style");style.textContent=".sss-language-pair{display:none}@media(max-width:680px){.site-header .primary-nav .language-switch{display:none!important}.sss-language-pair{display:flex;justify-content:center;align-items:center;gap:12px;border-top:1px solid #304337;padding-top:10px}.site-header .primary-nav .sss-language-pair a{display:inline-flex!important;min-height:36px;padding:5px 10px!important;border:0!important;background:none!important}.sss-language-pair a::before,.sss-language-pair a::after{content:none!important}.sss-language-pair a[aria-current=page]{color:#78dc9a!important}}";document.head.append(style);
+    const mobileStyle=document.createElement("style");
+    mobileStyle.textContent=`
+    @media(max-width:680px){
+      .site-header .primary-nav .sss-language-pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;align-self:center;justify-self:center;width:min(240px,100%);margin:10px auto;padding:3px;border:1px solid #354438;border-radius:999px;background:#141c16;isolation:isolate;box-sizing:border-box}
+      .site-header .primary-nav .sss-language-pair::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/2);border-radius:999px;background:#293e1d;box-shadow:inset 0 0 0 1px #607b40;transform:translateX(${isEnglish?"100%":"0"});transition:transform 230ms cubic-bezier(.22,.8,.24,1);z-index:-1;pointer-events:none}
+      .site-header .primary-nav .sss-language-pair[data-slide=ko]::before{transform:translateX(0)}
+      .site-header .primary-nav .sss-language-pair[data-slide=en]::before{transform:translateX(100%)}
+      .site-header .primary-nav .sss-language-pair a{justify-content:center;align-items:center;min-height:44px;font-size:14px;font-weight:600;letter-spacing:0;color:#a8b7aa!important;transition:color 230ms}
+      .site-header .primary-nav .sss-language-pair a[aria-current=page]{color:#d0efa0!important}
+      @media(prefers-reduced-motion:reduce){.site-header .primary-nav .sss-language-pair::before,.site-header .primary-nav .sss-language-pair a{transition:none}}
+    }`;document.head.append(mobileStyle);
+    current.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();});
+    const scrollKey="sss-language-scroll-v1";
+    const saveLanguageScroll=()=>{
+      try{const target=new URL(other.href,location.href);if(target.origin!==location.origin)return;
+        const sections=Array.from(document.querySelectorAll("main section[id]"));
+        const section=sections.filter(s=>s.getBoundingClientRect().top<=100).pop();
+        const aliases={blog:"library",library:"blog"};
+        sessionStorage.setItem(scrollKey,JSON.stringify({path:target.pathname,search:target.search,y:window.scrollY,section:section?(aliases[section.id]||section.id):null,offset:section?-section.getBoundingClientRect().top:0,time:Date.now()}));
+      }catch(_){}
+    };
+    const restoreLanguageScroll=()=>{
+      let saved;try{saved=JSON.parse(sessionStorage.getItem(scrollKey)||"null");if(!saved||saved.path!==location.pathname||saved.search!==location.search||Date.now()-saved.time>30000)return;sessionStorage.removeItem(scrollKey);}catch(_){return;}
+      if(mobile.matches&&document.documentElement.classList.contains("sss-language-scroll-restored"))return;
+      let cancelled=false;const cancel=()=>{cancelled=true;};
+      for(const event of ["wheel","touchstart","pointerdown","keydown"])window.addEventListener(event,cancel,{once:true,passive:true});
+      const restore=()=>{if(cancelled)return;const section=saved.section&&document.getElementById(saved.section);const y=section?window.scrollY+section.getBoundingClientRect().top+saved.offset:saved.y;window.scrollTo({top:Math.max(0,y),behavior:"instant"});};
+      if(mobile.matches){restore();return;}
+      requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});
+      if(document.readyState!=="complete")window.addEventListener("load",restore,{once:true});
+      if(document.fonts?.ready)document.fonts.ready.then(restore);
+    };
+    restoreLanguageScroll();
+    let languageNavigating=false;
+    other.addEventListener("click",e=>{
+      if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      if(mobile.matches)e.stopImmediatePropagation();
+      saveLanguageScroll();
+      if(mobile.matches&&nav?.classList.contains("is-open")){
+        try{const target=new URL(other.href,location.href);if(target.origin===location.origin)sessionStorage.setItem("sss-language-menu-v1",JSON.stringify({path:target.pathname,search:target.search,time:Date.now()}));}catch(_){}
+      }
+      if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+      e.preventDefault();if(languageNavigating)return;languageNavigating=true;
+      group.dataset.slide=isEnglish?"ko":"en";
+      current.removeAttribute("aria-current");other.setAttribute("aria-current","page");
+      setTimeout(()=>location.assign(other.href),230);
+    },true);
+    window.addEventListener("pageshow",()=>{languageNavigating=false;delete group.dataset.slide;other.removeAttribute("aria-current");current.setAttribute("aria-current","page");});
+  }
+  // Own mobile menu toggling synchronously during the trusted click.
+  if(nav && document.querySelector(".menu-toggle")){
+    const toggle=document.querySelector(".menu-toggle");
+    const marker="sssMobileMenuV2";
+    const marked=()=>history.state?.[marker]===true;
+    const visible=()=>getComputedStyle(toggle).display!=="none";
+    const setOpen=open=>{
+      nav.classList.toggle("is-open",open);
+      toggle.setAttribute("aria-expanded",String(open));
+      toggle.setAttribute("aria-label",open?tr("메뉴 닫기","Close menu"):tr("메뉴 열기","Open menu"));
+    };
+    let pending=false;
+    function close(){
+      setOpen(false);
+      if(marked()&&!pending){pending=true;history.back();}
+    }
+    toggle.addEventListener("click",e=>{
+      if(!visible())return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(pending)return;
+      if(nav.classList.contains("is-open")){close();return;}
+      if(!marked())history.pushState({...history.state,[marker]:true},"",location.href);
+      setOpen(true);
+    },true);
+    window.addEventListener("popstate",()=>{
+      pending=false;setOpen(marked()&&visible());
+    });
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("is-open")){close();toggle.focus();}},true);
+    nav.addEventListener("click",e=>{
+      if(e.target.closest(".sss-language-pair"))return;
+      if(!e.target.closest("a[href]")||!marked())return;
+      const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);setOpen(false);
+    },true);
+    new MutationObserver(()=>{if(!nav.classList.contains("is-open")&&marked()&&!pending)close();}).observe(nav,{attributes:true,attributeFilter:["class"]});
+    // Dismiss the mobile menu on outside taps and intentional vertical swipes.
+    const isOpen=()=>visible()&&nav.classList.contains("is-open");
+    document.addEventListener("click",e=>{
+      if(isOpen()&&!nav.contains(e.target)&&!toggle.contains(e.target)){
+        const brand=e.target.closest(".site-header a.header-brand, .site-header a.brand");
+        if(brand&&brand.hasAttribute("href")){
+          if(marked()){const state={...history.state};delete state[marker];history.replaceState(state,"",location.href);}
+          setOpen(false);
+          return;
+        }
+        e.preventDefault();e.stopImmediatePropagation();close();
+      }
+    },true);
+    let gesture=null;
+    document.addEventListener("touchstart",e=>{
+      gesture=isOpen()&&e.touches.length===1?
+        {x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+    },{passive:true,capture:true});
+    document.addEventListener("touchmove",e=>{
+      if(!gesture||!isOpen()||e.touches.length!==1)return;
+      const t=e.touches[0],dx=Math.abs(t.clientX-gesture.x),dy=Math.abs(t.clientY-gesture.y);
+      if(dy>=24&&dy>dx){gesture=null;close();}
+    },{passive:true,capture:true});
+    const resetGesture=()=>{gesture=null;};
+    document.addEventListener("touchend",resetGesture,{passive:true});
+    document.addEventListener("touchcancel",resetGesture,{passive:true});
+    window.addEventListener("resize",()=>{if(!visible()&&marked())close();});
+    try{
+      const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null");
+      if(saved&&saved.path===location.pathname&&saved.search===location.search){
+        sessionStorage.removeItem("sss-language-menu-v1");
+        if(visible()&&Date.now()-saved.time<30000&&!marked())history.pushState({...history.state,[marker]:true},"",location.href);
+      }
+    }catch(_){}
+    if(marked()||document.documentElement.classList.contains("sss-language-menu-restore"))setOpen(visible());
+    if(document.documentElement.classList.contains("sss-language-menu-restore")){requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("sss-language-menu-restore")));}
+  }
+
+  let checkingSession=false;
+  const checkSession=async()=>{
+    if(checkingSession)return;
+    checkingSession=true;
+    try{
+      const data=await api("/api/members/me");
+      if(typeof data.authenticated!=="boolean")return;
+      const ended=authenticated&&!data.authenticated;
+      authenticated=data.authenticated;
+      if(accountLink)accountLink.textContent=authenticated?tr("내 계정","MY ACCOUNT"):tr("로그인","LOGIN");
+      if(ended){
+        if(location.pathname.startsWith("/account/")||location.pathname.startsWith("/community/")){
+          const next=new URL(accountURL,location.origin);next.searchParams.set("session","ended");location.replace(next.href);
+        }else{
+          const notice=document.createElement("div");notice.setAttribute("role","status");
+          notice.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10000;background:#17221a;color:#e4eee1;border:1px solid #526b38;border-radius:10px;padding:16px;max-width:90vw;box-shadow:0 8px 30px #0008";
+          notice.textContent=tr("로그인 세션이 종료되었습니다. 다른 기기에서 로그인했거나 세션이 만료되었을 수 있습니다. 다시 로그인해 주세요.","Your session has ended. You may have signed in on another device or your session may have expired. Please sign in again.");
+          const close=document.createElement("button");close.type="button";close.textContent=tr("닫기","Close");close.style.cssText="margin-left:12px;color:inherit;background:transparent;border:1px solid #526b38;border-radius:4px;cursor:pointer";close.onclick=()=>notice.remove();notice.append(close);document.body.append(notice);
+        }
+      }
+    }catch(_){}finally{checkingSession=false;}
+  };
+  const session=checkSession();
+  setInterval(()=>{if(authenticated&&!document.hidden)checkSession();},5000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkSession();});
+  window.addEventListener("focus",checkSession);
+  window.addEventListener("pageshow",checkSession);
+  window.addEventListener("online",checkSession);
+  const googleIcon='<svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path fill="#4285F4" d="M43 24c0-1.4-.1-2.8-.4-4H24v8h10.6a9 9 0 0 1-4 5.9v5.2h6.8C41 35.8 43 30.4 43 24Z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.4-4.9l-6.8-5.2c-1.8 1.2-3.9 1.9-6.6 1.9-5.2 0-9.6-3.5-11.2-8.2h-7v5.4A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.6a12 12 0 0 1 0-7.2V15h-7a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12.2c3 0 5.5 1 7.6 3l5.9-5.9A19.4 19.4 0 0 0 24 4 20 20 0 0 0 6 15l7 5.4c1.6-4.7 6-8.2 11-8.2Z"/></svg>';
+  const mailIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
+  const q=s=>dialog.querySelector(s);
+  const callback=()=>isEnglish?"/account/?lang=en":"/account/";
+  let authResizeAnimation=null;
+  function render(next){
+    const nextMode=next==="signup"?"signup":"login";
+    const animate=dialog.open&&mode!==nextMode&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof dialog.animate==="function";
+    const from=animate?dialog.getBoundingClientRect().height:0;
+    if(authResizeAnimation){authResizeAnimation.cancel();authResizeAnimation=null;}
+    mode=nextMode;
+    dialog.dataset.mode=mode;
+    q(".sss-title").textContent=mode==="signup"?tr("S급로봇연구소에 합류하세요.","Join SSS Robotics."):tr("다시 만나 반갑습니다.","Welcome back.");
+    q(".sss-mode-kicker").textContent=mode==="signup"?"JOIN THE COMMUNITY":"WELCOME BACK";
+    q(".sss-benefits").hidden=mode!=="signup";
+    q(".sss-google-label").textContent=mode==="signup"?tr("Google 계정으로 가입하기","Sign up with Google"):tr("Google 계정으로 로그인","Sign in with Google");
+    dialog.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.setAttribute("aria-pressed",String(active));});
+    q(".sss-description").textContent=mode==="signup"?tr("로보틱스 연구와 기술을 함께 나누는 멤버가 되어보세요.","Become part of a community sharing robotics research."):tr("가입한 계정으로 로그인하여 연구 활동을 이어가세요.","Sign in to continue your research activity.");
+    q(".sss-switch-copy").textContent=mode==="signup"?tr("이미 계정이 있으신가요? ","Already have an account? "):tr("아직 계정이 없으신가요? ","New to SSSRobotics? ");
+    q(".sss-switch").textContent=mode==="signup"?tr("로그인","Sign in"):tr("가입하기","Join");
+    q(".sss-email-label").textContent=mode==="signup"?tr("이메일로 가입하기","Sign up with email"):tr("이메일로 로그인하기","Sign in with email");
+    q(".sss-magic").hidden=true;q(".sss-email-toggle").hidden=false;q(".sss-status").textContent="";
+    q(".sss-legacy").hidden=mode!=="login"||!config?.emailPasswordEnabled;
+    q(".sss-google").disabled=busy||!config?.googleEnabled;
+    q(".sss-email-toggle").disabled=busy||!config?.magicLinkEnabled;
+    q(".sss-email-note").hidden=!config||!!config.magicLinkEnabled;
+    if(animate){
+      const to=dialog.getBoundingClientRect().height;
+      if(Math.abs(to-from)>1){
+        const animation=dialog.animate([{height:from+"px"},{height:to+"px"}],{duration:300,easing:"cubic-bezier(.22,.8,.24,1)"});
+        authResizeAnimation=animation;
+        animation.onfinish=()=>{if(authResizeAnimation===animation)authResizeAnimation=null;};
+      }
+    }
+  }
+  function create(){
+    const style=document.createElement("style");
+    style.textContent=`
+      dialog.sss-auth-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #343434;border-radius:24px;background:#202020;color:#f5f5f5;box-shadow:0 24px 90px #0009;font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:normal;text-align:left}
+      .sss-auth-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(2px)}
+      .sss-auth-dialog[open]{animation:sss-auth-in .18s ease-out}
+      @keyframes sss-auth-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+      @media(prefers-reduced-motion:reduce){.sss-auth-dialog[open]{animation:none}}
+      .sss-auth-dialog [hidden]{display:none!important}
+      .sss-auth-dialog .sss-body{padding:24px}
+      .sss-auth-dialog .sss-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+      .sss-auth-dialog .sss-logo{width:54px;height:54px;object-fit:contain;background:#292929;border-radius:16px;padding:5px;box-sizing:border-box}
+      .sss-auth-dialog h2.sss-title{font-size:21px;font-weight:700;letter-spacing:-.045em;line-height:1.3;margin:0 0 7px;color:#f5f5f5}
+      .sss-auth-dialog p{margin:0;color:#b8b8b8;font-size:13px;line-height:1.65}
+      .sss-auth-dialog .sss-actions{display:grid;gap:9px;margin-top:22px}
+      .sss-auth-dialog button,.sss-auth-dialog input{box-sizing:border-box;font:inherit;letter-spacing:normal}
+      .sss-auth-dialog button{cursor:pointer}
+      .sss-auth-dialog button:disabled{cursor:not-allowed;opacity:.55}
+      .sss-auth-dialog .sss-close{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#bdbdbd}
+      .sss-auth-dialog .sss-close:hover{background:#333}
+      .sss-auth-dialog .sss-action{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.3}
+      .sss-auth-dialog .sss-google,.sss-auth-dialog .sss-send{background:#f4f4f4;color:#202124;border:1px solid #f4f4f4}
+      .sss-auth-dialog .sss-google:enabled:hover,.sss-auth-dialog .sss-send:enabled:hover{background:#dedede}
+      .sss-auth-dialog .sss-email-toggle{border:1px solid #606060;background:transparent;color:#e8e8e8}
+      .sss-auth-dialog .sss-email-toggle:enabled:hover{background:#303030}
+      .sss-auth-dialog .sss-magic label{display:block;color:#d4d4d4;font-size:12px}
+      .sss-auth-dialog .sss-email{display:block;width:100%;min-height:46px;margin:6px 0 10px;padding:0 13px;background:#191919;color:#fff;border:1px solid #555;border-radius:10px}
+      .sss-auth-dialog .sss-status:not(:empty),.sss-auth-dialog .sss-email-note{margin-top:10px;font-size:12px}
+      .sss-auth-dialog .sss-status:empty{display:none}
+      .sss-auth-dialog .sss-switch-row{text-align:center;margin-top:18px;font-size:12px}
+      .sss-auth-dialog .sss-switch{border:0;background:none;color:#f2f2f2;text-decoration:underline;text-underline-offset:3px;padding:4px;font-size:12px}
+      .sss-auth-dialog .sss-legal{border-top:1px solid #363636;padding:16px 24px 18px;text-align:center;font-size:11.5px;color:#a9a9a9;line-height:1.8}
+      .sss-auth-dialog a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+      .sss-auth-dialog a::before,.sss-auth-dialog a::after{content:none!important;display:none!important}
+      .sss-auth-dialog .sss-legacy{display:block;text-align:center;margin-top:10px;color:#bdbdbd;font-size:12px}
+      dialog.sss-auth-dialog{width:min(420px,calc(100vw - 28px));background:#151917;border-color:#354139;border-radius:22px}
+      dialog.sss-auth-dialog[data-mode="signup"]{background:radial-gradient(ellipse at 15% 0%,#25391b 0%,#151917 54%);border-color:#4d6634}
+      .sss-auth-dialog .sss-top{margin-bottom:18px}
+      .sss-auth-dialog .sss-logo{background:#202920}
+      .sss-auth-dialog .sss-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid #343f36;border-radius:12px;background:#0f1310;margin-bottom:22px}
+      .sss-auth-dialog .sss-mode-tabs button{min-height:40px;border:0;border-radius:8px;background:transparent;color:#9ba69c;font-weight:600}
+      .sss-auth-dialog .sss-mode-tabs{position:relative;isolation:isolate}
+      .sss-auth-dialog .sss-mode-tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 12px)/2);border-radius:8px;background:#29372a;box-shadow:inset 0 0 0 1px #4b6541;z-index:0;pointer-events:none;transition:transform 300ms cubic-bezier(.22,.8,.24,1),background-color 300ms}
+      .sss-auth-dialog[data-mode="signup"] .sss-mode-tabs::before{transform:translateX(calc(100% + 4px));background:#344b20}
+      .sss-auth-dialog .sss-mode-tabs button{position:relative;z-index:1;transition:color 220ms;background:transparent}
+      .sss-auth-dialog .sss-mode-tabs button[aria-pressed="true"]{background:transparent;color:#d6edc3;box-shadow:none}
+      .sss-auth-dialog[data-mode="signup"] .sss-mode-tabs button[aria-pressed="true"]{background:transparent;color:#dbf5b2}
+      @media(prefers-reduced-motion:reduce){.sss-auth-dialog .sss-mode-tabs::before,.sss-auth-dialog .sss-mode-tabs button{transition:none}}
+      .sss-auth-dialog .sss-mode-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;color:#a4c981;margin-bottom:9px}
+      .sss-auth-dialog h2.sss-title{font-size:clamp(22px,5vw,27px);letter-spacing:-.045em;margin-bottom:9px;word-break:keep-all}
+      .sss-auth-dialog .sss-description{color:#b1bdb2;word-break:keep-all}
+      .sss-auth-dialog .sss-benefits{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+      .sss-auth-dialog .sss-benefits span{font-size:11px;color:#c6e5ad;border:1px solid #42573a;background:#1d2b1b;border-radius:7px;padding:5px 8px}
+      .sss-auth-dialog .sss-action{min-height:49px;border-radius:11px}
+      .sss-auth-dialog .sss-email-toggle{border-color:#465448}
+      .sss-auth-dialog .sss-email-note{text-align:center}
+      .sss-auth-dialog .sss-legal{border-color:#303b32;word-break:keep-all}
+      .sss-auth-dialog .sss-legal .sss-legal-line{display:block}
+      .sss-auth-dialog :focus-visible{outline:2px solid #a3e635;outline-offset:3px}
+    `;
+    document.head.append(style);
+    dialog=document.createElement("dialog");dialog.className="sss-auth-dialog";dialog.setAttribute("aria-labelledby","sss-auth-title");
+    dialog.innerHTML='<div class="sss-body"><div class="sss-top"><img class="sss-logo" src="/images/optimized/sss-robotics-logo-96.webp" alt="" width="54" height="54"><button class="sss-close" type="button" aria-label="'+tr("닫기","Close")+'"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="sss-mode-tabs" role="group" aria-label="'+tr("인증 방식","Authentication mode")+'"><button type="button" data-mode="login">'+tr("로그인","Sign in")+'</button><button type="button" data-mode="signup">'+tr("가입하기","Sign up")+'</button></div><div class="sss-hero"><p class="sss-mode-kicker"></p><h2 id="sss-auth-title" class="sss-title"></h2><p class="sss-description"></p></div><div class="sss-benefits" hidden><span>✓ '+tr("커뮤니티 참여","Join discussions")+'</span><span>✓ '+tr("북마크 저장","Save bookmarks")+'</span><span>✓ '+tr("활동 기록","Track activity")+'</span></div><div class="sss-actions"><button type="button" class="sss-action sss-google" disabled>'+googleIcon+'<span class="sss-google-label"></span>'+'</button><button type="button" class="sss-action sss-email-toggle" disabled>'+mailIcon+'<span class="sss-email-label"></span></button><form class="sss-magic" hidden><label>'+tr("이메일","Email")+'<input class="sss-email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"></label><button class="sss-action sss-send" type="submit">'+tr("인증 링크 받기","Send sign-in link")+'</button></form></div><p class="sss-email-note" hidden>'+tr("이메일 인증은 준비 중입니다.","Email sign-in is coming soon.")+'</p><p class="sss-status" role="status" aria-live="polite"></p><p class="sss-switch-row"><span class="sss-switch-copy"></span><button type="button" class="sss-switch"></button></p><a class="sss-legacy" hidden href="'+accountURL+'">'+tr("기존 비밀번호로 로그인","Use an existing password")+'</a></div><p class="sss-legal">'+(isEnglish?'By continuing, you agree to the SSSRobotics <a href="/en/terms/" target="_blank" rel="noopener">Terms of Use</a> and<br><a href="/en/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.':'<span class="sss-legal-line">계속 진행하면 S급로봇연구소의 <a href="/terms/" target="_blank" rel="noopener">이용약관</a>과</span><span class="sss-legal-line"><a href="/privacy/" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하게 됩니다.</span>')+'</p>';
+    document.body.append(dialog);
+    q(".sss-close").onclick=()=>dialog.close();
+    dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+    dialog.addEventListener("close",()=>{if(authResizeAnimation){authResizeAnimation.cancel();authResizeAnimation=null;}trigger?.focus();});
+    dialog.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(!busy)render(b.dataset.mode);}));
+    q(".sss-switch").onclick=()=>{if(!busy)render(mode==="signup"?"login":"signup");};
+    q(".sss-email-toggle").onclick=()=>{q(".sss-email-toggle").hidden=true;q(".sss-magic").hidden=false;q(".sss-email").focus();};
+    q(".sss-google").onclick=async()=>{busy=true;q(".sss-google").disabled=true;q(".sss-email-toggle").disabled=true;try{const data=await api("/api/auth/sign-in/social",{provider:"google",callbackURL:callback()});if(!data.url)throw new Error(tr("인증 주소를 확인할 수 없습니다.","Sign-in URL unavailable."));location.assign(data.url);}catch(e){busy=false;render(mode);q(".sss-status").textContent=e.message;}};
+    q(".sss-magic").onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;const b=q(".sss-send");b.disabled=true;q(".sss-google").disabled=true;try{await api("/api/auth/sign-in/magic-link",{email:q(".sss-email").value.trim(),callbackURL:callback()});q(".sss-status").textContent=tr("이메일로 전송된 인증 링크를 확인해 주세요.","Check your inbox for a sign-in link.");}catch(e){q(".sss-status").textContent=e.message;}finally{busy=false;b.disabled=false;q(".sss-google").disabled=!config?.googleEnabled;}};
+  }
+  async function openModal(next="login"){
+    if(dialog?.open)return;
+    trigger=document.activeElement;
+    if(!dialog)create();
+    config=null;render(next);dialog.showModal();
+    try{config=await api("/api/members/config");render(mode);if(!config.googleEnabled&&!config.magicLinkEnabled&&!config.emailPasswordEnabled)q(".sss-status").textContent=tr("인증 서비스 준비 중입니다.","Sign-in is not configured yet.");}catch(e){q(".sss-status").textContent=e.message;}
+  }
+  window.sssOpenMemberLogin=openModal;
+  document.addEventListener("click",async e=>{
+    const a=e.target.closest?.("a[href]");
+    if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.closest(".sss-auth-dialog")||location.pathname.startsWith("/account/"))return;
+    const u=new URL(a.href,location.href);
+    if(u.origin!==location.origin||u.pathname!=="/account/")return;
+    e.preventDefault();await session;
+    if(authenticated){location.assign(u.href);return;}
+    openModal(a.dataset.authMode==="signup"||a.id==="joinLink"?"signup":"login");
+  });
+})();
+
+/* Desktop-only archive preview and account-aligned language control. */
+(()=>{
+
+
+  const init=()=>{
+    const en=document.documentElement.lang.startsWith("en");
+    const desktop=matchMedia("(min-width:681px)");
+    const style=document.createElement("style");
+    style.textContent=`
+      .sss-desktop-archive-controls{display:none}
+      @media(min-width:681px){
+        .site-header .primary-nav.sss-unified-nav{position:relative;padding-top:0!important;align-items:center!important;flex-wrap:nowrap}
+        .site-header .primary-nav.sss-unified-nav .language-switch{display:none!important}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair{display:flex;position:relative;top:auto;left:auto;transform:none;flex:0 0 auto;align-self:center;align-items:center;gap:0;white-space:nowrap;padding:2px;border:1px solid #34432d;border-radius:999px;background:#111812;isolation:isolate}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;letter-spacing:.01em;min-height:18px;width:47px;box-sizing:border-box;position:relative;z-index:1;padding:0!important;border:0!important;border-radius:999px!important;background:transparent;color:#a5afa3;transition:background .18s,color .18s;text-decoration:none}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a[aria-current=page]{color:#d1f5a1!important;background:transparent!important;box-shadow:none} .site-header .primary-nav.sss-unified-nav .sss-language-pair a:hover{color:#e5f4d7;background:transparent} .site-header .primary-nav.sss-unified-nav .sss-language-pair a:focus-visible{outline:2px solid #a4e44c;outline-offset:2px}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:47px;border-radius:999px;background:#293b1d;box-shadow:inset 0 0 0 1px #4d6634;transform:translateX(var(--sss-language-slide,0px));transition:transform 220ms cubic-bezier(.22,.8,.24,1);pointer-events:none;z-index:0}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair{margin-left:18px!important;margin-right:0!important}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair::after{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);height:25px;width:1px;background:rgba(190,210,180,.25)}
+        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]{position:relative;margin-left:0!important;align-self:center}
+        .site-header .primary-nav.sss-unified-nav > [data-member-auth-link]::before{content:none!important}
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]::before{content:"";position:absolute;left:-10px;top:50%;bottom:auto;transform:translateY(-50%);width:1px;height:25px;background:rgba(190,210,180,.25)}
+        .site-header .primary-nav.sss-unified-nav > [data-community-link]{margin-left:12px!important;position:relative;background:transparent!important;border-color:transparent!important;color:inherit!important;box-shadow:none!important}
+        .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){display:inline-flex;align-items:center;justify-content:center;align-self:center;white-space:nowrap}
+        @media(min-width:1051px){html[lang] .site-header .primary-nav.sss-unified-nav{gap:8px!important}html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:15px!important;padding-inline:13px!important}}
+        html[lang^="en"] .site-header .primary-nav.sss-unified-nav{gap:4px!important}
+        html[lang^="en"] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:13px!important;padding-inline:7px!important;letter-spacing:0!important}
+        html[lang^="en"] .site-header .primary-nav.sss-unified-nav > [data-community-link]:hover{color:#a4e44c!important}
+        @media(min-width:681px) and (max-width:1250px){html[lang] .site-header .primary-nav.sss-unified-nav{gap:3px!important}html[lang] .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12px!important;padding-inline:6px!important}.site-header .primary-nav.sss-unified-nav .sss-language-pair{margin-left:12px!important}}
+        html[lang^="en"] .sss-language-pair{--sss-language-slide:47px}
+        .sss-language-pair[data-slide="ko"]{--sss-language-slide:0px!important}
+        .sss-language-pair[data-slide="en"]{--sss-language-slide:47px!important}
+        @media(prefers-reduced-motion:reduce){.site-header .primary-nav.sss-unified-nav .sss-language-pair::before{transition:none}}
+        .site-header .primary-nav.sss-unified-nav .sss-language-pair a::before,.site-header .primary-nav.sss-unified-nav .sss-language-pair a::after{content:none!important}
+        body:not(.archive-page) #blog .blog-discovery{display:none}
+        .sss-desktop-archive-track{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:100%;gap:16px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#526b38 transparent;padding-bottom:12px;min-width:0}
+        .sss-desktop-archive-track .home-static-fallback{display:contents}
+        .sss-desktop-archive-track a.post-item,.sss-desktop-archive-track a.en-article-card{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;min-width:0;min-height:230px;padding:28px!important;margin:0!important;border:1px solid #394831;border-radius:10px;background:#151c13;scroll-snap-align:start;position:relative}
+        .sss-desktop-archive-track .post-title{font-size:clamp(20px,2vw,30px);white-space:normal}
+        .sss-desktop-archive-track .post-arrow{position:absolute;right:24px;top:24px}
+        .sss-desktop-archive-track .post-memo{white-space:normal}
+        .sss-desktop-archive-track .post-number{display:none}
+        .sss-desktop-archive-controls{display:flex;flex-direction:column;align-items:center;gap:8px;margin:16px 0 24px}
+        .sss-desktop-archive-controls .sss-card-controls{margin:0}
+        .sss-desktop-archive-controls .sss-card-hint,.sss-card-hint{font-size:15px;color:#c6ef83;margin:0 0 12px;text-align:center}
+        .sss-desktop-archive-controls .sss-card-count{font-size:18px}
+        .sss-desktop-archive-dots{display:flex;gap:8px}
+        .sss-desktop-archive-dots button{width:10px;height:10px;border:0;border-radius:10px;background:#526b38;cursor:pointer;padding:0}
+        .sss-desktop-archive-dots button[aria-current=true]{width:25px;background:#a4e44c}
+      }
+    `;
+    document.head.append(style);
+    const nav=document.querySelector(".sss-unified-nav");
+    const account=nav?.querySelector("[data-member-auth-link]");
+    if(nav&&account){
+      const align=()=>{if(desktop.matches)nav.style.setProperty("--sss-language-center",(account.getBoundingClientRect().left-nav.getBoundingClientRect().left+account.offsetWidth/2)+"px");};
+      new ResizeObserver(align).observe(nav);new ResizeObserver(align).observe(account);desktop.addEventListener("change",align);align();
+    }
+    if(document.body.classList.contains("archive-page"))return;
+    const grid=document.querySelector("#blog #post-list, #library .en-library-grid");
+    if(!grid)return;
+    grid.classList.add("sss-desktop-archive-track");
+    grid.id=grid.id||"sss-home-archive-track";
+    const controls=document.createElement("div");controls.className="sss-desktop-archive-controls";
+    const hint=document.createElement("div");hint.className="sss-card-hint";hint.textContent=en?"Browse cards":"좌우로 넘기기";
+    const row=document.createElement("div");row.className="sss-card-controls";
+    const count=document.createElement("span");count.className="sss-card-count";count.setAttribute("aria-live","polite");
+    const prev=document.createElement("button"),next=document.createElement("button");
+    for(const [b,t,l] of [[prev,"‹",en?"Previous card":"이전 카드"],[next,"›",en?"Next card":"다음 카드"]]){b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);}
+    const dots=document.createElement("div");dots.className="sss-desktop-archive-dots";
+    row.append(prev,count,next);controls.append(hint,row,dots);grid.after(controls);
+    const cards=()=>Array.from(grid.querySelectorAll("a.post-item,a.en-article-card")).slice(0,5);
+    const pos=card=>card.getBoundingClientRect().left-grid.getBoundingClientRect().left+grid.scrollLeft;
+    let index=0;
+    const go=i=>{const a=cards();if(!desktop.matches||!a.length)return;grid.scrollTo({left:pos(a[Math.max(0,Math.min(i,a.length-1))]),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
+    const sync=()=>{
+      if(!desktop.matches)return;
+      const a=cards();controls.style.display=a.length?"":"none";if(!a.length)return;
+      index=a.reduce((best,c,i)=>Math.abs(pos(c)-grid.scrollLeft)<Math.abs(pos(a[best])-grid.scrollLeft)?i:best,0);
+      const pad=n=>String(n).padStart(2,"0");count.textContent=pad(index+1)+" / "+pad(a.length);
+      prev.disabled=index===0;next.disabled=index===a.length-1;
+      if(dots.children.length!==a.length){dots.replaceChildren();a.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",(en?"Card ":"카드 ")+(i+1));b.onclick=()=>go(i);dots.append(b);});}
+      Array.from(dots.children).forEach((b,i)=>b.setAttribute("aria-current",String(i===index)));
+    };
+    prev.onclick=()=>go(index-1);next.onclick=()=>go(index+1);
+    grid.addEventListener("scroll",sync,{passive:true});new ResizeObserver(sync).observe(grid);
+    new MutationObserver(sync).observe(grid,{childList:true,subtree:true});desktop.addEventListener("change",()=>{if(!desktop.matches){controls.style.display="";grid.scrollLeft=0;}else sync();});sync();
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+
+
+
+
+/* Shared mobile current-location indicator. */
+(()=>{
+ const init=()=>{
+  const nav=document.querySelector(".site-header .primary-nav");if(!nav)return;
+  const mobile=matchMedia("(max-width:680px)");
+  const style=document.createElement("style");
+  style.textContent=`
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){position:relative!important;color:#96e400!important;background:#26341c!important;box-shadow:inset 0 0 0 1px #607e34!important;border-radius:8px!important}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{display:block!important;position:static!important;order:-1!important;flex:0 0 6px!important;width:6px!important;height:6px!important;margin:0 7px 0 0!important;border-radius:50%!important;background:#96e400!important;box-shadow:0 0 9px #96e400!important;transform:none!important;pointer-events:none}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) .nav-dot{display:none!important}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::before{content:none!important}
+ @media(min-width:681px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
+ @media(max-width:680px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){padding-inline:42px!important}}
+ `;
+  document.head.append(style);
+  const dividerStyle=document.createElement("style");
+  dividerStyle.textContent="@media(max-width:680px){html[lang] body .site-header .primary-nav > .sss-member-divider{display:block!important;flex:0 0 1px;width:calc(100vw - 40px);max-width:100%;height:1px;min-height:1px;align-self:center;margin:8px 0;background:#354438;border:0;pointer-events:none}html[lang] body .site-header .primary-nav > a[data-community-link]{margin-top:0!important;border-top:0!important;box-shadow:none}html[lang] body .site-header .primary-nav > a[data-community-link].sss-mobile-current{box-shadow:inset 0 0 0 1px #607e34!important}}";
+  document.head.append(dividerStyle);
+  let queued=false;
+  const normalize=p=>p.replace(/index\.html$/,"").replace(/\/$/,"")||"/";
+  const sync=()=>{
+   queued=false;
+   const communityLink=nav.querySelector(":scope > a[data-community-link]");
+   let divider=nav.querySelector(":scope > .sss-member-divider");
+   if(mobile.matches&&communityLink){
+    if(!divider){divider=document.createElement("span");divider.className="sss-member-divider";divider.setAttribute("aria-hidden","true");}
+    if(divider.nextElementSibling!==communityLink)communityLink.before(divider);
+   }else if(divider)divider.remove();
+   const links=Array.from(nav.querySelectorAll(":scope > a:not(.language-switch)"));
+   const path=normalize(location.pathname),route=path.replace(/^\/en(?=\/|$)/,"")||"/";
+   const url=a=>new URL(a.href,location.href);
+   let current=null;
+   {
+    if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
+    else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
+    else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>["#blog","#library"].includes(url(a).hash)||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
+    else if(route==="/"){
+     const sections=links.map(a=>({a,u:url(a)})).filter(x=>x.u.origin===location.origin&&normalize(x.u.pathname)===path&&x.u.hash).map(x=>({a:x.a,el:document.getElementById(x.u.hash.slice(1))})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
+     current=sections[0]?.a||null;
+     for(const x of sections)if(x.el.getBoundingClientRect().top<=Math.min(160,innerHeight*.25))current=x.a;
+     if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&sections.length)current=sections[sections.length-1].a;
+    }else current=links.find(a=>url(a).origin===location.origin&&normalize(url(a).pathname)===path&&!url(a).hash);
+   }
+   for(const a of links){
+    const selected=a===current;
+    a.classList.toggle("sss-mobile-current",selected);
+    const led=a.querySelector(".sss-current-led");
+    if(selected&&!led){const dot=document.createElement("span");dot.className="sss-current-led";dot.setAttribute("aria-hidden","true");a.append(dot);}
+    else if(!selected&&led)led.remove();
+   }
+  };
+  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};
+  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
+  new MutationObserver(schedule).observe(nav,{childList:true,subtree:true});schedule();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+
+/* Sitewide navigation contract: same menu, member group and dimensions on every route. */
+(()=>{
+ const init=()=>{
+ const nav=document.querySelector(".site-header .primary-nav");if(!nav)return;
+ const en=document.documentElement.lang.startsWith("en");
+ const header=document.querySelector(".site-header");
+ const brand=header.querySelector(".brand-logo");
+ if(brand){brand.srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w";brand.sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px";}
+ const member=nav.querySelector("[data-member-auth-link]");
+ const community=nav.querySelector("[data-community-link]");
+ const pair=nav.querySelector(".sss-language-pair");
+ const language=nav.querySelector(".language-switch");
+ if(member&&community&&language){nav.insertBefore(community,language);nav.insertBefore(member,language);if(pair)nav.append(pair);}
+ const left=document.createElement("span"),right=document.createElement("span");
+ left.className="sss-header-separator sss-header-separator-start";right.className="sss-header-separator sss-header-separator-end";
+ for(const el of [left,right])el.setAttribute("aria-hidden","true");
+ if(community)community.before(left);if(language)language.before(right);
+ const style=document.createElement("style");style.id="sss-shared-header-style";style.textContent=`
+ html.sss-shared-header .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;align-items:center}
+ html.sss-shared-header .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px}
+ html.sss-shared-header .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+ html.sss-shared-header .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]::before,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair::after{content:none!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-member-divider{display:none!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{display:block;flex:0 0 1px;width:1px;height:24px;background:rgba(190,210,180,.25);margin:0 6px;pointer-events:none}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]{margin:0!important;border:1px solid transparent!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{margin:0!important;background:rgba(154,230,0,.08)!important;border:1px solid rgba(154,230,0,.28)!important;color:#d8f2b8!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:0!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active,.sss-account-current){color:#a4e44c!important;background:#26341c!important;border-color:#607e34!important;box-shadow:inset 0 0 0 1px #607e34!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active) .sss-current-led{display:block!important}
+ /* Fixed desktop tracks: five equal main slots, two rules, community, account, language.
+    5*84 + 100 + 104 + 100 + 2*1 + 9*4 = 762px. */
+ @media(min-width:681px){
+ html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+ html.sss-shared-header .site-header .header-brand{width:330px;min-width:0;max-width:330px}
+ html.sss-shared-header .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{display:grid!important;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px!important;row-gap:6px!important;width:762px;min-width:0;max-width:none;padding:0!important;margin:0}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){position:relative;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px!important;margin:0!important;gap:0!important;font-family:var(--sans,Arial,sans-serif);font-size:13px!important;font-weight:600;line-height:1.2;letter-spacing:0!important;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]:hover{color:#a4e44c!important;background:rgba(154,230,0,.08)!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{width:100%;min-width:0}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{width:1px;height:24px;margin:0;justify-self:center;align-self:center}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{box-sizing:border-box;width:100px;min-width:100px;height:24px;justify-self:center;align-self:center;justify-content:center}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:47px;flex:0 0 47px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .sss-current-led,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{position:absolute!important;left:4px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;order:0!important;pointer-events:none}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:has(.sss-current-led) .nav-dot{display:none!important}
+ }
+ @media(min-width:681px) and (max-width:1200px){
+ html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+ html.sss-shared-header .site-header .header-brand{justify-self:center}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{justify-self:center;justify-content:center}
+ }
+ @media(min-width:681px) and (max-width:849px){
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+ }
+ @media(max-width:680px){
+ html.sss-shared-header .site-header .header-inner.shell{width:calc(100% - 40px)}
+ html.sss-shared-header .site-header .header-brand{gap:8px;flex:0 1 auto;min-width:0}
+ html.sss-shared-header .site-header .header-brand .brand-name{font-size:19px}
+ html.sss-shared-header .site-header .header-brand .brand-tagline{font-size:10px;white-space:normal}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{height:1px;min-height:1px;flex:0 0 1px;width:100%;margin:8px 0;align-self:center}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]{box-shadow:none;min-height:46px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-height:46px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:4px auto!important}
+ }
+ `;document.head.append(style);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
