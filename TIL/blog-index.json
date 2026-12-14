@@ -1,12 +1,12 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-13T08:51:00.514Z",
-  "active_notion_page_count": 51,
-  "matched_markdown_count": 51,
+  "generated_at": "2026-12-14T00:30:00.000Z",
+  "active_notion_page_count": 52,
+  "matched_markdown_count": 52,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 139,
-  "total_count": 51,
+  "scanned_markdown_count": 140,
+  "total_count": 52,
   "posts": [
     {
       "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
@@ -28,6 +28,27 @@
       "notion_page_id": "42bd9e129df780c79883f7a73918d4f3",
       "notion_url": "https://app.notion.com/p/DLI-2-09-Kit-App-Streaming-42bd9e129df780c79883f7a73918d4f3",
       "seo_slug": "dli-2-09-kit-app-streaming-guide"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-01_hil-sdg-domain-gap.md",
+      "date": "2026-12-01",
+      "number": 56,
+      "created_time": "2026-12-14T00:30:00.000Z",
+      "title": "HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기",
+      "memo": "시뮬레이터 영상에 실제 로봇 컴퓨터를 연결하는 HIL, Replicator 합성 데이터 생성, 객체 검출 모델 검증을 한 흐름으로 설명한다. 합성 데이터 점수와 현실 성능 사이의 차이를 사례로 살펴본다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "436d9e129df78184ac16d64ec0289e98",
+      "notion_url": "https://app.notion.com/p/436d9e129df78184ac16d64ec0289e98",
+      "seo_slug": "hil-sdg-domain-gap"
     },
     {
       "path": "TIL/2026/12/2026-12-01_DLI_2_#08_HIL_기반_로봇_인식_시스템_검증_및_합성_데이터_생성.md",
