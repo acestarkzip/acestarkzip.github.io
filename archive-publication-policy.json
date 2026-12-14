@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "description": "Website-only publishing exclusions. Notion source pages remain unchanged. The external automation must explicitly consume this policy before a sync is run.",
+  "excluded_notion_pages": {
+    "42bd9e129df780c79883f7a73918d4f3": {
+      "retired_slug": "dli-2-09-kit-app-streaming-guide",
+      "replacement_slug": "kit-app-streaming-container",
+      "english_path": "/en/archive/dli-2-09-kit-app-streaming-guide/"
+    },
+    "42bd9e129df7809bb2eaf8d592656841": {
+      "retired_slug": "dli-2-08-hil-validation-data-guide",
+      "replacement_slug": "hil-sdg-domain-gap",
+      "english_path": null
+    },
+    "42bd9e129df780e78f80fcc39f69592f": {
+      "retired_slug": "dli-2-07-sil-isaac-ros-guide",
+      "replacement_slug": "isaac-ros-segmentation-sil",
+      "english_path": null
+    },
+    "42bd9e129df781ed8566f465764bfd80": {
+      "retired_slug": "dli-2-06-sil-hil-ros2-guide",
+      "replacement_slug": "ros2-sil-hil-robot-control",
+      "english_path": null
+    },
+    "425d9e129df780aa8acae3b613c184fa": {
+      "retired_slug": "isaac-sim-05-openusd-assets-optimization-ik-guide",
+      "replacement_slug": "openusd-robot-asset-assembly",
+      "english_path": "/en/archive/isaac-sim-05-openusd-robot-assets-ik/"
+    },
+    "424d9e129df780df8a5def6ac34ae47f": {
+      "retired_slug": "isaac-sim-04-urdf-carter-simulation-guide",
+      "replacement_slug": "urdf-robot-import-sensors",
+      "english_path": "/en/archive/isaac-sim-04-urdf-carter-import/"
+    },
+    "422d9e129df780f584bae0693319b79e": {
+      "retired_slug": "isaac-sim-03-camera-lidar-sensor-configuration-ros2-real-time",
+      "replacement_slug": "isaac-sim-first-mobile-robot",
+      "english_path": "/en/archive/isaac-sim-03-sensors-ros2/"
+    },
+    "422d9e129df7808f8087f1468f2d3f27": {
+      "retired_slug": "isaac-sim-02-4-model-control-guide",
+      "replacement_slug": "isaac-sim-first-mobile-robot",
+      "english_path": null
+    },
+    "422d9e129df780268df4c40f38b8a032": {
+      "retired_slug": "isaac-sim-01-architecture-simulation-environment-guide",
+      "replacement_slug": "autonomous-robotics-foundations",
+      "english_path": null
+    }
+  },
+  "preserve_manual_research_notes": {
+    "435d9e129df781eba841daa3924611f1": "autonomous-robotics-foundations",
+    "435d9e129df781cbb83bd0211a0cea0c": "isaac-sim-first-mobile-robot",
+    "435d9e129df781fb9625dbc031ac092f": "urdf-robot-import-sensors",
+    "435d9e129df781f596e2ccc8aaa39c9b": "openusd-robot-asset-assembly",
+    "435d9e129df7811d9c2fc2c7deb5a02b": "ros2-sil-hil-robot-control",
+    "435d9e129df781f281e9e3f7d6662238": "isaac-ros-segmentation-sil",
+    "436d9e129df78184ac16d64ec0289e98": "hil-sdg-domain-gap",
+    "436d9e129df7816c8419ea125137a30e": "kit-app-streaming-container",
+    "436d9e129df781e9a988e23c6493d95c": "physical-ai-isaac-lab-environments"
+  }
+}

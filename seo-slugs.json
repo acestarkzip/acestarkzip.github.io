@@ -157,6 +157,33 @@
     },
     "42bd9e129df781ed8566f465764bfd80": {
       "ko": "dli-2-06-sil-hil-ros2-guide"
+    },
+    "435d9e129df781eba841daa3924611f1": {
+      "ko": "autonomous-robotics-foundations"
+    },
+    "435d9e129df781cbb83bd0211a0cea0c": {
+      "ko": "isaac-sim-first-mobile-robot"
+    },
+    "435d9e129df781fb9625dbc031ac092f": {
+      "ko": "urdf-robot-import-sensors"
+    },
+    "435d9e129df781f596e2ccc8aaa39c9b": {
+      "ko": "openusd-robot-asset-assembly"
+    },
+    "435d9e129df7811d9c2fc2c7deb5a02b": {
+      "ko": "ros2-sil-hil-robot-control"
+    },
+    "435d9e129df781f281e9e3f7d6662238": {
+      "ko": "isaac-ros-segmentation-sil"
+    },
+    "436d9e129df78184ac16d64ec0289e98": {
+      "ko": "hil-sdg-domain-gap"
+    },
+    "436d9e129df7816c8419ea125137a30e": {
+      "ko": "kit-app-streaming-container"
+    },
+    "436d9e129df781e9a988e23c6493d95c": {
+      "ko": "physical-ai-isaac-lab-environments"
     }
   }
 }
