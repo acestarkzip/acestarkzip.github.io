@@ -1,0 +1,40 @@
+name: Homepage three-card interaction audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-home-three-carousels.mjs'
+      - '.github/workflows/home-three-card-audit.yml'
+      - 'js/member-auth-ui.js'
+      - 'js/main.js'
+      - 'css/home-*.css'
+      - 'index.html'
+      - 'en/index.html'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Measure populated domains, projects and archive tracks
+        run: |
+          node --check scripts/audit-home-three-carousels.mjs
+          node scripts/audit-home-three-carousels.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-three-card-audit
+          path: home-three-card-reports/
+          if-no-files-found: warn
+          retention-days: 7
