@@ -18,7 +18,7 @@
  opacity:.94!important;
  transform:perspective(1100px) translateY(var(--cinematic-lift)) rotateY(var(--cinematic-rotation)) scale(var(--cinematic-scale))!important;
  transform-origin:center center!important;
- transition:transform .56s cubic-bezier(.22,.75,.24,1),opacity .45s ease,border-color .45s ease,box-shadow .45s ease!important;
+ transition:transform .34s cubic-bezier(.22,.75,.24,1),opacity .24s ease!important;
 }
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index].sss-card-left{--cinematic-rotation:9deg}
 :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index].sss-card-right{--cinematic-rotation:-9deg}
