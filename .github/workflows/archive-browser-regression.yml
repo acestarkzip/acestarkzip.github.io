@@ -10,6 +10,9 @@ on:
       - 'scripts/build-archive-reading.mjs'
       - 'js/archive-back-to-top.js'
       - 'css/style.css'
+      - 'css/archive-reading.css'
+      - 'scripts/build-archive-css.mjs'
+      - 'scripts/archive-css-excluded-classes.json'
       - 'scripts/test-archive-reading.mjs'
       - '.github/workflows/archive-browser-regression.yml'
 permissions:
@@ -26,6 +29,7 @@ jobs:
       - name: Syntax checks
         run: |
           node --check js/main.js
+          node scripts/build-archive-css.mjs --check
           node --check js/archive-reading.js
           node scripts/build-archive-reading.mjs --check
           node --check js/archive-back-to-top.js

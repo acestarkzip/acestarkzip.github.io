@@ -10,6 +10,8 @@ on:
       - 'scripts/build-archive-reading.mjs'
       - 'js/archive-back-to-top.js'
       - 'css/style.css'
+      - 'css/archive-reading.css'
+      - 'scripts/build-archive-css.mjs'
       - 'scripts/measure-archive-scroll.mjs'
       - '.github/workflows/archive-performance-lab.yml'
 permissions:

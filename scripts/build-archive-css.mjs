@@ -59,7 +59,7 @@ for(const root of ['archive','en/archive']){
   if(!entry.isDirectory())continue;
   const path=join(root,entry.name,'index.html');let html;try{html=await readFile(path,'utf8')}catch(e){if(e.code==='ENOENT')continue;throw e}
   if(!/<body[^>]*class="[^"]*post-page/.test(html))continue;
-  const classes=new Set();for(const m of html.matchAll(/<[^>]+\\bclass\\s*=\\s*["']([^"']+)["'][^>]*>/g))for(const name of m[1].split(/\\s+/))classes.add(name);
+  const classes=new Set();for(const m of html.matchAll(/<[^>]+\bclass\s*=\s*["']([^"']+)["'][^>]*>/g))for(const name of m[1].split(/\s+/))classes.add(name);
   for(const name of result.excludedClasses)if(classes.has(name))throw Error('Archive CSS scope collision: '+path+' '+name);
  }
 }

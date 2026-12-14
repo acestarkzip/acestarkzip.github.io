@@ -22,6 +22,8 @@ const mockPosts = Array.from({length: 12}, (_,i) => ({
 }));
 const indexFixture = {source_of_truth:'notion_database',posts:mockPosts,total_count:mockPosts.length};
 const check = (condition, message) => assert.ok(condition,message);
+const excludedCssClasses=JSON.parse(await readFile('scripts/archive-css-excluded-classes.json','utf8')).excludedClasses;
+async function checkCssScopes(page){const collisions=await page.evaluate(names=>names.filter(n=>document.getElementsByClassName(n).length>0),excludedCssClasses);check(collisions.length===0,'archive CSS scope collision '+collisions.join(', '));}
 async function intercept(page) {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -91,6 +93,7 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
       await page.setViewportSize({width:390,height:844});
       await verifyLayout(page,390);
       await verifyNarrow(page);
+      await checkCssScopes(page);
       check((await page.locator('script[src*="/js/sss-assistant.js"]').count())===0,'heavy assistant not loaded');
       check((await page.locator('script[src*="/js/archive-reading.js"]').count())===1,'article reading bundle loaded');
       check((await page.locator('script[src*="/js/main.js"]').count())===0,'list bundle not loaded in article');
