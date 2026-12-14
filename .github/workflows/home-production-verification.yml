@@ -1,4 +1,4 @@
-name: Homepage production asset verification
+name: Production asset and cache verification
 on:
   push:
     branches: [main]
@@ -6,6 +6,17 @@ on:
       - 'index.html'
       - 'en/index.html'
       - 'js/main.js'
+      - 'js/sss-assistant.js'
+      - 'archive/**'
+      - 'en/archive/**'
+      - 'js/archive-reading.js'
+      - 'js/archive-member-ui.js'
+      - 'js/visitor-counter.js'
+      - 'css/archive-reading.css'
+      - 'js/archive-back-to-top.js'
+      - 'scripts/verify-archive-public-media.py'
+      - 'images/optimized/archive-covers/**'
+      - '.github/workflows/archive-production-verification.yml'
       - 'js/member-auth-ui.js'
       - 'js/home-*.js'
       - 'css/home-*.css'
@@ -16,7 +27,7 @@ permissions:
   contents: read
 concurrency:
   group: home-production-verification
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   verify-public-assets:
     runs-on: ubuntu-24.04
@@ -30,3 +41,5 @@ jobs:
           node-version: '22'
       - name: Verify published Korean and English homepages and cache headers
         run: node scripts/verify-home-production.mjs
+  verify-archive-assets:
+    uses: ./.github/workflows/archive-production-verification.yml

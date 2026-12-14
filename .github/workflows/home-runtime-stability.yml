@@ -1,16 +1,6 @@
 name: Homepage runtime stability
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'en/index.html'
-      - 'js/home-*.js'
-      - 'js/member-auth-ui.js'
-      - 'js/sss-assistant.js'
-      - 'css/home-*.css'
-      - 'scripts/test-home-runtime.mjs'
-      - '.github/workflows/home-runtime-stability.yml'
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

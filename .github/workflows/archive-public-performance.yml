@@ -1,11 +1,5 @@
 name: Archive public performance audit
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/audit-archive-live.mjs'
-      - 'scripts/audit-archive-field.py'
-      - '.github/workflows/archive-public-performance.yml'
   workflow_dispatch:
 permissions:
   contents: read

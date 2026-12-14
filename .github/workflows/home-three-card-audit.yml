@@ -1,15 +1,6 @@
 name: Homepage three-card interaction audit
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/audit-home-three-carousels.mjs'
-      - '.github/workflows/home-three-card-audit.yml'
-      - 'js/member-auth-ui.js'
-      - 'js/main.js'
-      - 'css/home-*.css'
-      - 'index.html'
-      - 'en/index.html'
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

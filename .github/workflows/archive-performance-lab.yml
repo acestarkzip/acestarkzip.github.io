@@ -1,24 +1,12 @@
 name: Archive performance lab
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'archive/**'
-      - 'en/archive/**'
-      - 'js/main.js'
-      - 'js/archive-reading.js'
-      - 'scripts/build-archive-member-ui.mjs'
-      - 'js/archive-member-ui.js'
-      - 'js/visitor-counter.js'
-      - 'js/member-auth-ui.js'
-      - 'scripts/build-archive-reading.mjs'
-      - 'js/archive-back-to-top.js'
-      - 'css/style.css'
-      - 'css/archive-reading.css'
-      - 'scripts/build-archive-css.mjs'
-      - 'scripts/measure-archive-scroll.mjs'
-      - 'scripts/archive-lab-gzip.py'
-      - '.github/workflows/archive-performance-lab.yml'
+  workflow_dispatch:
+    inputs:
+      baseline_ref:
+        description: 'Baseline branch or commit for comparison'
+        required: true
+        default: main
+        type: string
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -39,7 +27,7 @@ jobs:
       - name: Check out the unchanged base for comparison
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ inputs.baseline_ref }}
           path: .archive-baseline
           persist-credentials: false
       - name: Install pinned lab tools

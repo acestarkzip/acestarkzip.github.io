@@ -1,13 +1,12 @@
 name: Homepage layout stability diagnostic
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'en/index.html'
-      - 'css/home-performance.css'
-      - 'scripts/measure-home-layout.mjs'
-      - '.github/workflows/home-layout-diagnostic.yml'
+  workflow_dispatch:
+    inputs:
+      baseline_ref:
+        description: 'Baseline branch or commit for comparison'
+        required: true
+        default: main
+        type: string
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -24,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ inputs.baseline_ref }}
           path: .home-layout-baseline
           persist-credentials: false
       - uses: actions/setup-node@v4

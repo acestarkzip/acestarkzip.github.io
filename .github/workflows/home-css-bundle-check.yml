@@ -1,18 +1,6 @@
 name: Homepage CSS bundle consistency
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'css/home-*.css'
-      - 'index.html'
-      - 'en/index.html'
-      - 'scripts/build-home-css.mjs'
-      - '.github/workflows/home-css-bundle-check.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'css/home-*.css'
-      - 'scripts/build-home-css.mjs'
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

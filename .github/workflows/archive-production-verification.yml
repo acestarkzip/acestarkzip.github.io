@@ -1,18 +1,7 @@
 name: Archive production asset verification
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'archive/**'
-      - 'en/archive/**'
-      - 'js/main.js'
-      - 'js/archive-reading.js'
-      - 'js/archive-member-ui.js'
-      - 'js/visitor-counter.js'
-      - 'css/archive-reading.css'
-      - 'js/archive-back-to-top.js'
-      - '.github/workflows/archive-production-verification.yml'
-      - 'scripts/verify-archive-public-media.py'
+  workflow_call:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

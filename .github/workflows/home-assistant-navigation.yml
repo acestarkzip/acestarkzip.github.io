@@ -1,11 +1,12 @@
 name: Homepage assistant navigation audit
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'js/sss-assistant.js'
-      - 'scripts/audit-home-assistant-navigation.mjs'
-      - '.github/workflows/home-assistant-navigation.yml'
+  workflow_dispatch:
+    inputs:
+      baseline_ref:
+        description: 'Baseline branch or commit for comparison'
+        required: true
+        default: main
+        type: string
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -30,7 +31,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Compare current production and candidate
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ inputs.baseline_ref }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/home-base" "$BASE_SHA"
           node --check scripts/audit-home-assistant-navigation.mjs

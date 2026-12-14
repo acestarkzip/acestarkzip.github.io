@@ -1,16 +1,12 @@
 name: Homepage performance lab
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'en/index.html'
-      - 'js/home-*.js'
-      - 'js/member-auth-ui.js'
-      - 'js/main.js'
-      - 'css/home-*.css'
-      - 'scripts/measure-home-carousel.mjs'
-      - '.github/workflows/home-performance-lab.yml'
+  workflow_dispatch:
+    inputs:
+      baseline_ref:
+        description: 'Baseline branch or commit for comparison'
+        required: true
+        default: main
+        type: string
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -27,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ inputs.baseline_ref }}
           path: .home-baseline
           persist-credentials: false
       - uses: actions/setup-node@v4

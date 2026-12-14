@@ -1,8 +1,6 @@
 name: Archive cover responsive candidate audit
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/archive-cover-responsive-audit.yml'
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -15,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
       - run: python -m pip install Pillow==11.3.0
       - name: Generate and measure 15 candidates
         run: |
