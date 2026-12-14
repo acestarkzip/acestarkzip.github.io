@@ -57,6 +57,7 @@
     "435d9e129df781f281e9e3f7d6662238": "isaac-ros-segmentation-sil",
     "436d9e129df78184ac16d64ec0289e98": "hil-sdg-domain-gap",
     "436d9e129df7816c8419ea125137a30e": "kit-app-streaming-container",
-    "436d9e129df781e9a988e23c6493d95c": "physical-ai-isaac-lab-environments"
+    "436d9e129df781e9a988e23c6493d95c": "physical-ai-isaac-lab-environments",
+    "436d9e129df781d2ad8be356697c7b7f": "robot-learning-gait-policies"
   }
 }

@@ -6,7 +6,16 @@
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 14 Dec 2026 02:28:21 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:13:42 GMT</lastBuildDate>
+    <item>
+      <title>로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</title>
+      <link>https://www.sssrobotics.com/archive/robot-learning-gait-policies/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/robot-learning-gait-policies/</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description>사족보행 로봇 정책이 무엇을 관찰하고 어떤 관절 행동을 내는지 살펴본다. 목표 속도 추종 강화학습, 학습 곡선, Direct·Manager-Based 과제 구성, 회전 진자 예제를 초보자 관점에서 정리한다.</description>
+      <category>DLI</category>
+      <category>핵심 정리</category>
+    </item>
     <item>
       <title>Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</title>
       <link>https://www.sssrobotics.com/archive/physical-ai-isaac-lab-environments/</link>

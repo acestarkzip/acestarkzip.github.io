@@ -184,6 +184,9 @@
     },
     "436d9e129df781e9a988e23c6493d95c": {
       "ko": "physical-ai-isaac-lab-environments"
+    },
+    "436d9e129df781d2ad8be356697c7b7f": {
+      "ko": "robot-learning-gait-policies"
     }
   }
 }
