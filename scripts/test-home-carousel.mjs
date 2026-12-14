@@ -24,6 +24,11 @@ async function ready(page,path){
  await page.goto(origin+path,{waitUntil:'domcontentloaded'});
  await page.locator('#domains .sss-native-loop .sss-card-focused').first().waitFor();
  await page.locator('#projects .sss-native-loop .sss-card-focused').first().waitFor();
+ for(const section of ['#domains','#projects']){
+  assert.equal(await page.locator(section+' .sss-card-controls.sss-unified-old').count(),0,'legacy controls retained');
+  assert.equal(await page.locator(section+' .sss-card-hint.sss-unified-old').count(),0,'legacy hint retained');
+  assert.equal(await page.locator(section+' .sss-unified-footer .sss-card-controls').count(),1,'native controls missing or duplicated');
+ }
 }
 function controls(page,section){
  const grid=page.locator(section+' .sss-native-loop').first(),footer=page.locator(section+' .sss-unified-footer').first();

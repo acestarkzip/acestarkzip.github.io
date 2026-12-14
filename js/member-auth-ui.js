@@ -471,14 +471,24 @@
       };
       const step=dir=>{const a=grid.children[0],b=grid.children[1];grid.scrollBy({left:dir*Math.abs(b.offsetLeft-a.offsetLeft),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
       prev.onclick=()=>step(-1);next.onclick=()=>step(1);
-      grid.addEventListener("scroll",sync,{passive:true});new ResizeObserver(sync).observe(grid);sync();
+      // Keep the legacy fallback until the native engine successfully builds.
+      const legacy=new AbortController(),signal=legacy.signal;
+      grid.addEventListener("scroll",sync,{passive:true,signal});
+      const legacyResize=new ResizeObserver(sync);legacyResize.observe(grid);sync();
       let drag=null,suppress=false;
+      // Native mouse dragging still needs the browser image drag suppressed.
       grid.addEventListener("dragstart",e=>e.preventDefault());
-      grid.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;suppress=false;drag={x:e.clientX,left:grid.scrollLeft,id:e.pointerId};});
-      grid.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6&&!suppress){suppress=true;grid.classList.add("sss-dragging");grid.setPointerCapture(e.pointerId);}if(suppress){e.preventDefault();grid.scrollLeft=drag.left-dx;}});
+      grid.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;suppress=false;drag={x:e.clientX,left:grid.scrollLeft,id:e.pointerId};},{signal});
+      grid.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6&&!suppress){suppress=true;grid.classList.add("sss-dragging");grid.setPointerCapture(e.pointerId);}if(suppress){e.preventDefault();grid.scrollLeft=drag.left-dx;}},{signal});
       const end=()=>{if(!drag)return;drag=null;grid.classList.remove("sss-dragging");};
-      window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
-      grid.addEventListener("click",e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);
+      window.addEventListener("pointerup",end,{signal});window.addEventListener("pointercancel",end,{signal});
+      grid.addEventListener("click",e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},{capture:true,signal});
+      grid.addEventListener("sss:carousel-ready",()=>{
+        legacy.abort();legacyResize.disconnect();end();
+        prev.onclick=next.onclick=null;
+        // Remove only the superseded controls, not the track or its shared styles.
+        controls.remove();hint.remove();
+      },{once:true});
     });
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
@@ -841,6 +851,7 @@
  let observer;if(archive){observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).some(n=>n.nodeType===1&&!n.hasAttribute("data-loop-copy")))){observer.disconnect();build();observer.observe(grid,{childList:true,subtree:true});}});}
  build();if(observer)observer.observe(grid,{childList:true,subtree:true});
  let width=grid.clientWidth;new ResizeObserver(()=>{if(grid.clientWidth!==width){width=grid.clientWidth;stopMotion();clearTimeout(timer);settling=false;normalize(a[index],true);restart();}}).observe(grid);
+ if(a.length>1)grid.dispatchEvent(new Event("sss:carousel-ready"));
  });
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
