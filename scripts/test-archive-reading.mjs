@@ -47,7 +47,9 @@ async function ready(page,path,width) {
 async function verifyLayout(page,width) {
   const trigger=page.locator('#sss-toc-trigger');
   const aside=page.locator('.article-layout > .article-aside');
-  await page.waitForFunction(w => getComputedStyle(document.getElementById('sss-toc-trigger')).display === (w<1440?'inline-flex':'none'),width);
+  // Fixed-position inline-flex is blockified to flex in computed styles.
+  await trigger.waitFor({state:width<1440?'visible':'hidden'});
+  await aside.waitFor({state:width>=1440?'visible':'hidden'});
   check(await trigger.isVisible() === (width<1440),'trigger at '+width);
   check(await aside.isVisible() === (width>=1440),'sidebar at '+width);
   if(width>=1440) check((await aside.boundingBox()).width>=259,'sidebar minimum width');
@@ -82,6 +84,7 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     await intercept(page);
     const errors=[]; page.on('pageerror',error=>errors.push(error.message));
     for (const path of articles) {
+      console.log(name+' checking '+path);
       await ready(page,path,1920);
       await verifyLayout(page,1920);
       check(await page.locator('.article-aside nav a[href^="#"]').count()>=2,'desktop TOC exists');
@@ -92,6 +95,7 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
     }
     await ready(page,articles[0],1920);
     for(const width of widths) {
+      console.log(name+' breakpoint '+width);
       await page.setViewportSize({width,height:900});
       await verifyLayout(page,width);
     }
