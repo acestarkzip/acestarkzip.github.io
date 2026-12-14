@@ -32,6 +32,25 @@ function controls(page,section){
  const wait=async i=>{await page.waitForFunction(({section,i})=>Array.from(document.querySelectorAll(section+' .sss-unified-dots button')).findIndex(n=>n.getAttribute('aria-current')==='true')===i,{section,i});};
  return {grid,dots,prev:buttons.first(),next:buttons.last(),active,wait};
 }
+
+// Homepage assistant: closed scroll is safe, navigation refreshes on open, chat and close/reopen remain available.
+async function verifyAssistant(page,path){
+ const launcher=page.locator('.sss-assistant-launcher'),panel=page.locator('#sss-assistant-panel');
+ await launcher.waitFor({state:'visible'});
+ await panel.waitFor({state:'hidden'});
+ await page.evaluate(()=>scrollTo(0,Math.min(700,document.documentElement.scrollHeight-innerHeight)));
+ await launcher.click();await panel.waitFor({state:'visible'});
+ await panel.locator('.sss-assistant-menu').waitFor({state:'visible'});
+ await panel.locator('.sss-menu-chat').click();
+ const input=panel.locator('#sss-assistant-question');await input.waitFor({state:'visible'});
+ await input.fill('OpenUSD');await input.press('Enter');
+ await page.waitForFunction(()=>document.querySelector('.sss-assistant-messages')?.textContent.includes('OpenUSD'));
+ await panel.locator('.sss-assistant-close').click();await panel.waitFor({state:'hidden'});
+ await page.evaluate(()=>scrollTo(0,0));await launcher.click();await panel.locator('.sss-assistant-menu').waitFor({state:'visible'});
+ await panel.locator('.sss-assistant-close').click();await panel.waitFor({state:'hidden'});
+ console.log('HOME_ASSISTANT '+JSON.stringify({path,result:'pass'}));
+}
+
 for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
  const browser=await engine.launch({headless:true});
  try{
@@ -55,6 +74,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
    await c.next.click();await c.wait((i+1)%n);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile overflow');
    await page.setViewportSize({width:1366,height:900});
+   await verifyAssistant(page,path);
    console.log('HOME_REDUCED '+JSON.stringify({engine:name,path,result:'pass'}));
   }
   assert.deepEqual(errors,[],'uncaught errors in homepages');
