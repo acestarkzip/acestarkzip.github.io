@@ -6,6 +6,8 @@ on:
       - 'archive/**'
       - 'en/archive/**'
       - 'js/main.js'
+      - 'js/archive-reading.js'
+      - 'scripts/build-archive-reading.mjs'
       - 'js/archive-back-to-top.js'
       - 'css/style.css'
       - 'scripts/test-archive-reading.mjs'
@@ -24,6 +26,8 @@ jobs:
       - name: Syntax checks
         run: |
           node --check js/main.js
+          node --check js/archive-reading.js
+          node scripts/build-archive-reading.mjs --check
           node --check js/archive-back-to-top.js
           node --check scripts/test-archive-reading.mjs
       - name: Install browser test dependencies

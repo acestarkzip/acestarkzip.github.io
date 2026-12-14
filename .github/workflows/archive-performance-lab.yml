@@ -6,6 +6,8 @@ on:
       - 'archive/**'
       - 'en/archive/**'
       - 'js/main.js'
+      - 'js/archive-reading.js'
+      - 'scripts/build-archive-reading.mjs'
       - 'js/archive-back-to-top.js'
       - 'css/style.css'
       - 'scripts/measure-archive-scroll.mjs'

@@ -92,6 +92,8 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
       await verifyLayout(page,390);
       await verifyNarrow(page);
       check((await page.locator('script[src*="/js/sss-assistant.js"]').count())===0,'heavy assistant not loaded');
+      check((await page.locator('script[src*="/js/archive-reading.js"]').count())===1,'article reading bundle loaded');
+      check((await page.locator('script[src*="/js/main.js"]').count())===0,'list bundle not loaded in article');
     }
     await ready(page,articles[0],1920);
     for(const width of widths) {
