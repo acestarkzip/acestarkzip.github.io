@@ -54,7 +54,7 @@ try {
   for(const {target,width,repeats,slow=false} of cases){
     for(let sample=0;sample<repeats;sample++){
       // Alternate ordering to reduce systematic network-order bias.
-      for(const variant of (sample%2?['optional','baseline']:['baseline','optional'])){
+      for(const variant of (sample%2?['optional-delayed','optional-early','baseline']:['baseline','optional-early','optional-delayed'])){
         const context=await diagnostic.newContext({viewport:{width,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'});
         try {
           await context.addInitScript(()=>{
@@ -80,11 +80,16 @@ try {
             },{once:true});
           });
           let htmlResponses=0, fontCssResponses=0, fontDisplayReplacements=0;
+          const fontRequests=[];
+          let fontResponsePromise;
           await context.route('**/*',async route=>{
             const request=route.request(),u=new URL(request.url());
             if(!['GET','HEAD'].includes(request.method())||/\/api\//.test(u.pathname)||/workers\.dev$|cloudflareinsights\.com$|google-analytics\.com$|googletagmanager\.com$/.test(u.hostname))return route.abort();
             if(request.url()===fontUrl && target.name.startsWith('research')){
-              const response=await route.fetch({timeout:25000});
+              // Preload and stylesheet can both request the URL when routing disables browser cache.
+              fontRequests.push({type:request.resourceType(),url:request.url()});
+              fontResponsePromise??=route.fetch({timeout:25000});
+              const response=await fontResponsePromise;
               if(!response.ok())throw Error('Font CSS HTTP '+response.status());
               const original=await response.text();
               const patched=original.replace(/font-display\s*:\s*(?:swap|fallback|block|auto|optional)\s*(?=[;}])/gi,()=>{fontDisplayReplacements++;return 'font-display:optional';});
@@ -92,7 +97,7 @@ try {
               fontCssResponses++;
               const headers={...response.headers()};
               delete headers['content-length'];delete headers['content-encoding'];delete headers['etag'];
-              return route.fulfill({response,headers,body:variant==='optional'?patched:original});
+              return route.fulfill({response,headers,body:variant.startsWith('optional-')?patched:original});
             }
             if(u.origin===origin && u.pathname===target.path && request.isNavigationRequest()){
               const response=await route.fetch({timeout:25000});
@@ -101,7 +106,7 @@ try {
               const headers={...response.headers()};
               delete headers['content-length'];delete headers['content-encoding'];delete headers['etag'];
               htmlResponses++;
-              return route.fulfill({response,headers,body:variant==='optional'?earlyFont(body):body});
+              return route.fulfill({response,headers,body:variant==='optional-early'?earlyFont(body):body});
             }
             return route.continue();
           });
@@ -110,6 +115,9 @@ try {
           const response=await page.goto(origin+target.path,{waitUntil:'load',timeout:45000});
           if(!response?.ok())throw Error('Public article HTTP '+response?.status());
           await page.evaluate(()=>document.fonts.ready);
+          if(target.name.startsWith('research')){
+            await page.waitForFunction(url=>Array.from(document.querySelectorAll('link[rel=stylesheet]')).some(l=>l.href===url&&l.sheet),fontUrl,{timeout:30000});
+          }
           await page.waitForTimeout(slow?4500:2000);
           await page.evaluate(()=>document.fonts.ready);
           const data=await page.evaluate(()=>{
@@ -128,8 +136,8 @@ try {
           const {root}=await cdp.send('DOM.getDocument');
           const title=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'.article-title'});
           const fontsUsed=title.nodeId?(await cdp.send('CSS.getPlatformFontsForNode',{nodeId:title.nodeId})).fonts:[];
-          if(target.name.startsWith('research')&&fontCssResponses!==1)throw Error('Font comparison did not intercept CSS');
-          const record={target:target.name,width,slow,sample,variant,fontCssResponses,fontDisplayReplacements,fontsUsed,...data};
+          if(target.name.startsWith('research')&&(fontCssResponses<1||fontDisplayReplacements<1))throw Error('Font comparison did not intercept CSS: '+JSON.stringify({fontCssResponses,fontDisplayReplacements,fontRequests}));
+          const record={target:target.name,width,slow,sample,variant,fontCssResponses,fontDisplayReplacements,fontRequests,fontsUsed,...data};
           comparisons.push(record);
           console.log('CLS_DIAGNOSTIC '+JSON.stringify(record));
           await writeFile('archive-live-reports/mobile-cls-diagnostic.json',JSON.stringify(comparisons,null,2));
@@ -141,6 +149,9 @@ try {
 const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor(a.length/2)];};
 for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+(x.slow?':slow':'')))]){
   const rows=comparisons.filter(x=>x.target+':'+x.width+(x.slow?':slow':'')===name);
-  const baseline=rows.filter(x=>x.variant==='baseline'),candidate=rows.filter(x=>x.variant==='optional');
-  console.log('CLS_COMPARISON '+JSON.stringify({name,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
+  const baseline=rows.filter(x=>x.variant==='baseline');
+  for(const variant of ['optional-early','optional-delayed']){
+    const candidate=rows.filter(x=>x.variant===variant);
+    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
+  }
 }
