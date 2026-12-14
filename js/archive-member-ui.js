@@ -571,7 +571,10 @@
    }
   };
   const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};
-  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
+  // Article routes resolve the active menu from the URL, never scroll position.
+  const archiveArticle = /^\/(?:en\/)?archive\/(?!index\.html(?:\/|$))[^/]+(?:\/index\.html|\/)?$/.test(location.pathname);
+  if (!archiveArticle) window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
   new MutationObserver(schedule).observe(nav,{childList:true,subtree:true});schedule();
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
