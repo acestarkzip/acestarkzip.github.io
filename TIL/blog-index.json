@@ -1,13 +1,34 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-14T00:30:00.000Z",
-  "active_notion_page_count": 52,
-  "matched_markdown_count": 52,
+  "generated_at": "2026-12-14T00:56:45.075Z",
+  "active_notion_page_count": 53,
+  "matched_markdown_count": 53,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 140,
-  "total_count": 52,
+  "scanned_markdown_count": 141,
+  "total_count": 53,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-02_kit-app-streaming-container.md",
+      "date": "2026-12-02",
+      "number": 57,
+      "created_time": "2026-12-14T00:56:45.075Z",
+      "title": "Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기",
+      "memo": "GPU에서 실행되는 Omniverse Kit 앱을 브라우저로 스트리밍하는 구조를 설명한다. WebRTC 화면·입력, 웹과 Kit 사이 사용자 메시지, 컨테이너 패키징과 클러스터 배포의 관계를 구분하고 수업 실험의 연결 실패도 함께 기록한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "436d9e129df7816c8419ea125137a30e",
+      "notion_url": "https://app.notion.com/p/436d9e129df7816c8419ea125137a30e",
+      "seo_slug": "kit-app-streaming-container"
+    },
     {
       "path": "TIL/2026/12/2026-12-02_DLI_2_#09_Kit_App_Streaming.md",
       "date": "2026-12-02",
