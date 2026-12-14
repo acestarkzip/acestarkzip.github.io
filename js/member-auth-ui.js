@@ -966,7 +966,11 @@
    }
   };
   const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};
-  window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
+  // Archive navigation is route-based, not scroll-position-based. Keep resize,
+  // hash, page restoration and mutation handling for menu and language state.
+  const archiveRoute = /^\/(?:en\/)?(?:archive|posts|articles)(?:\/|$)/.test(location.pathname) || document.body.classList.contains("archive-page");
+  if (!archiveRoute) window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("hashchange",schedule);window.addEventListener("pageshow",schedule);window.addEventListener("resize",schedule);mobile.addEventListener("change",schedule);
   new MutationObserver(schedule).observe(nav,{childList:true,subtree:true});schedule();
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
