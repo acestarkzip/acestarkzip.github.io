@@ -696,13 +696,35 @@
  const nearest=()=>{const g=geometry();let best=null,distance=Infinity;for(const c of items){const d=Math.abs(center(c,g)-g.left);if(d<distance){best=c;distance=d;}}return best;};
  let target=null,frame=0,pendingDir=0,normalizing=false,settling=false;
  let pendingArchiveRender=null,archiveRenderTimer=0;
+ let coverNear=false,coverWarmScheduled=false,coverWarmRunning=false;
+ const warmedCoverUrls=new Set();
+ const scheduleCoverWarm=()=>{
+  if(!archive||!coverNear||document.hidden||coverWarmScheduled||coverWarmRunning)return;
+  coverWarmScheduled=true;
+  const run=()=>{
+   coverWarmScheduled=false;
+   if(!coverNear||document.hidden||archiveBusy()||pendingArchiveRender)return;
+   const images=a.map(card=>card.querySelector("img.sss-report-cover")).filter(Boolean);
+   // Prioritize the current card and its neighbors, using the existing full-quality art.
+   const ordered=images.length?Array.from({length:images.length},(_,i)=>images[(index+i)%images.length]):[];
+   const image=ordered.find(im=>im.getAttribute("src")&&!warmedCoverUrls.has(im.getAttribute("src")));
+   if(!image)return;
+   const url=image.getAttribute("src");warmedCoverUrls.add(url);
+   coverWarmRunning=true;image.loading="eager";
+   const done=()=>{coverWarmRunning=false;scheduleCoverWarm();};
+   if(typeof image.decode==="function")image.decode().then(done,done);
+   else done();
+  };
+  if(typeof requestIdleCallback==="function")requestIdleCallback(run,{timeout:800});
+  else setTimeout(run,80);
+ };
  const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null,resumeTimer=0,manualUntil=0,paused=false;
  const manual=()=>{manualUntil=performance.now()+1200;clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{manualUntil=0;restart();},1200);restart();};
  const gauge=()=>{dots.style.setProperty("--sss-progress",String(Math.max(0,Math.min(1,elapsed/5000))));};
  const eligible=()=>a.length>1&&!paused&&!motion.matches&&!hover&&!focused&&!gesture&&performance.now()>=manualUntil&&inView&&!document.hidden&&!target&&!settling&&!building&&!pendingArchiveRender;
  let lastGauge=0;
  const tickAuto=now=>{autoFrame=0;if(!eligible()){last=null;return;}if(last!==null)elapsed+=now-last;last=now;if(now-lastGauge>=33||elapsed>=5000){lastGauge=now;gauge();}if(elapsed>=5000){elapsed=0;last=null;go(1);return;}autoFrame=requestAnimationFrame(tickAuto);};
- const restart=()=>{if(!eligible()){if(autoFrame)cancelAnimationFrame(autoFrame);autoFrame=0;last=null;return;}if(!autoFrame){last=null;autoFrame=requestAnimationFrame(tickAuto);}};
+ const restart=()=>{scheduleCoverWarm();if(!eligible()){if(autoFrame)cancelAnimationFrame(autoFrame);autoFrame=0;last=null;return;}if(!autoFrame){last=null;autoFrame=requestAnimationFrame(tickAuto);}};
  const resetGauge=()=>{elapsed=0;last=null;gauge();restart();};
  // Keep the canonical update, but don't replace the active track mid-gesture.
  const archiveBusy=()=>!!(gesture||target||settling||building||normalizing||performance.now()<manualUntil);
@@ -723,6 +745,9 @@
   });
   // Suppress native HTML link/image dragging, not ordinary link clicks.
   grid.addEventListener("dragstart",e=>e.preventDefault(),true);
+  if("IntersectionObserver" in window)new IntersectionObserver(entries=>{
+   coverNear=entries[0].isIntersecting;if(coverNear)scheduleCoverWarm();
+  },{rootMargin:"600px 0px",threshold:0}).observe(grid);
  }
  grid.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;restart();}});
  grid.addEventListener("pointerleave",()=>{hover=false;restart();});
@@ -885,7 +910,7 @@
  if(cover.getAttribute("src")!==src)cover.src=src;
  }
  c.dataset.loopIndex=i;const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-controls",grid.id);dot.onclick=()=>{if(i===index&&!target&&!motion.matches&&a.length>1){paused=!paused;syncPause();restart();}else{select(i);}};dots.append(dot);});
- if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
+ if(a.length>1){const copy=c=>{const n=c.cloneNode(true);if(archive)n.querySelectorAll("img.sss-report-cover").forEach(im=>{im.loading="lazy";});n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
  items=Array.from(grid.querySelectorAll("[data-loop-index]"));
  prev.disabled=next.disabled=a.length<2;syncPause();normalize(a[index],true);building=false;resetGauge();
  };

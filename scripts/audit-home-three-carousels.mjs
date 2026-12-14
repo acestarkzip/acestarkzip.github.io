@@ -53,10 +53,19 @@ try{
      await page.mouse.move(1,1);
     };
     const pause=async s=>{
-     if(await dotsOf(s).getAttribute('data-paused')!=='true'){
-      await dotsOf(s).locator('[aria-current="true"]').first().evaluate(b=>b.click());
-      await page.waitForFunction(s=>document.querySelector(s+' .sss-unified-dots')?.dataset.paused==='true',s);
+     // Hover stops auto-advance while an already-running transition finishes.
+     // Retry the current dot atomically; a stale dot may otherwise select a card.
+     if(!profile.touch)await gridOf(s).hover();
+     for(let i=0;i<12;i++){
+      const paused=await dotsOf(s).evaluate(d=>{
+       if(d.dataset.paused==='true')return true;
+       d.querySelector('button[aria-current="true"]')?.click();
+       return d.dataset.paused==='true';
+      });
+      if(paused){await page.mouse.move(1,1);return;}
+      await delay(400);
      }
+     throw Error('Unable to pause carousel '+s);
     };
     const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
     const state=async s=>gridOf(s).evaluate(g=>{
@@ -108,7 +117,8 @@ try{
        await delay(22);
       }
       const held=(await state(s)).scrollLeft;
-      return {movedWhileHeld:Math.abs(held-before),before,held,hit};
+      const heldMutations=await page.evaluate(()=>window.__threeCardTrace?.t.mutations.length??0);
+      return {movedWhileHeld:Math.abs(held-before),before,held,hit,heldMutations};
      }finally{
       if(profile.touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       else await page.mouse.up();
@@ -130,7 +140,8 @@ try{
     // Force the real canonical response to arrive during the first Korean archive gesture.
     // This is a controlled race reproduction, not a claim about actual network timing.
     await show(archive);await pause(archive);
-    await measure(archive,'first-gesture-with-index-response',()=>gesture(archive,1,releaseIndex));
+    const first=await measure(archive,'first-gesture-with-index-response',()=>gesture(archive,1,releaseIndex));
+    if(first.interaction.heldMutations!==0)failures.push({profile:profile.name,path,section:archive,phase:first.phase,reason:'card rebuild during held gesture'});
     releaseIndex();
     if(path==='/')await page.waitForFunction(()=>document.querySelector('#post-list')?.getAttribute('aria-busy')==='false');
     await delay(2100);await stable(archive);
