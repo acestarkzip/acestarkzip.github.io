@@ -131,10 +131,10 @@ try{
      const interaction=await action();
      const settled=await stable(s),trace=await end(),m1=await metrics(),after=await state(s),to=await active(s);
      const row={profile:profile.name,path,section:s,phase,cpu:profile.cpu,from,to,settled,interaction,before,after,indexRequests:requests,indexResponses:responses,
-      frames:trace.frames.length,p95Ms:p95(trace.frames),maxMs:Math.max(0,...trace.frames),over33Ms:trace.frames.filter(v=>v>33.4).length,over50Ms:trace.frames.filter(v=>v>50).length,
+      frames:trace.frames.length,slowFrameRatio:trace.frames.length?trace.frames.filter(v=>v>33.4).length/trace.frames.length:null,p95Ms:p95(trace.frames),maxMs:Math.max(0,...trace.frames),over33Ms:trace.frames.filter(v=>v>33.4).length,over50Ms:trace.frames.filter(v=>v>50).length,
       longTasks:trace.longTasks,mutations:trace.mutations,elapsedMs:trace.elapsedMs,layoutCount:(m1.LayoutCount??0)-(m0.LayoutCount??0),styleRecalcCount:(m1.RecalcStyleCount??0)-(m0.RecalcStyleCount??0),taskDurationMs:1000*((m1.TaskDuration??0)-(m0.TaskDuration??0))};
      results.push(row);
-     console.log('THREE_CARD_AUDIT '+JSON.stringify({profile:row.profile,path,section:s,phase,from,to,settled,interaction,indexRequests:requests,indexResponses:responses,frames:row.frames,p95Ms:row.p95Ms,maxMs:row.maxMs,over33Ms:row.over33Ms,over50Ms:row.over50Ms,longTasks:row.longTasks.length,mutations:row.mutations.length,layoutCount:row.layoutCount,styleRecalcCount:row.styleRecalcCount,taskDurationMs:row.taskDurationMs,originals:after.originals,copies:after.copies,images:after.images}));
+     console.log('THREE_CARD_AUDIT '+JSON.stringify({profile:row.profile,path,section:s,phase,from,to,settled,interaction,indexRequests:requests,indexResponses:responses,frames:row.frames,slowFrameRatio:row.slowFrameRatio,p95Ms:row.p95Ms,maxMs:row.maxMs,over33Ms:row.over33Ms,over50Ms:row.over50Ms,longTasks:row.longTasks.length,mutations:row.mutations.length,layoutCount:row.layoutCount,styleRecalcCount:row.styleRecalcCount,taskDurationMs:row.taskDurationMs,originals:after.originals,copies:after.copies,images:after.images}));
      return row;
     };
     // Force the real canonical response to arrive during the first Korean archive gesture.
@@ -173,6 +173,14 @@ try{
       await next.evaluate(b=>{b.click();b.click();b.click();});return {clicks:3};
      });
      if(!rapid.settled||rapid.to!==(rapid.from+3)%n||rapid.after.focus!==1)failures.push({profile:profile.name,path,section:s,phase:rapid.phase,reason:'rapid button state'});
+     for(const pattern of [Array(30).fill(1),Array.from({length:30},(_,i)=>i%2?-1:1)]){
+      const row=await measure(s,pattern[1]===1?'stress-30-next':'stress-30-alternating',async()=>{
+       const buttons=page.locator(s+' .sss-unified-footer .sss-card-controls > button');
+       for(const dir of pattern){await (dir>0?buttons.last():buttons.first()).evaluate(b=>b.click());await delay(35);}
+       return {clicks:pattern.length,net:pattern.reduce((a,b)=>a+b,0)};
+      });
+      if(!row.settled||row.to!==((row.from+row.interaction.net)%n+n)%n||row.after.focus!==1||row.after.originals!==row.before.originals||row.after.copies!==row.before.copies)failures.push({profile:profile.name,path,section:s,phase:row.phase,reason:'stress state'});
+     }
      await show(s);
      for(const dir of [1,-1]){
       const row=await measure(s,dir>0?'warm-gesture-left':'warm-gesture-right',()=>gesture(s,dir));

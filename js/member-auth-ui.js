@@ -707,9 +707,9 @@
    const images=a.map(card=>card.querySelector("img.sss-report-cover")).filter(Boolean);
    // Prioritize the current card and its neighbors, using the existing full-quality art.
    const ordered=images.length?Array.from({length:images.length},(_,i)=>images[(index+i)%images.length]):[];
-   const image=ordered.find(im=>im.getAttribute("src")&&!warmedCoverUrls.has(im.getAttribute("src")));
+   const image=ordered.find(im=>im.getAttribute("src")&&!warmedCoverUrls.has(im.currentSrc||im.getAttribute("src")));
    if(!image)return;
-   const url=image.getAttribute("src");warmedCoverUrls.add(url);
+   const url=image.currentSrc||image.getAttribute("src");warmedCoverUrls.add(url);
    coverWarmRunning=true;image.loading="eager";
    const done=()=>{coverWarmRunning=false;scheduleCoverWarm();};
    if(typeof image.decode==="function")image.decode().then(done,done);
@@ -773,7 +773,14 @@
  const setCinematicFocus=focus=>{
   const at=items.indexOf(focus);if(at<0||at===focusAt)return;
   const first=focusAt<0?0:Math.min(focusAt,at),last=focusAt<0?items.length-1:Math.max(focusAt,at);
-  for(let i=first;i<=last;i++){const card=items[i];card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);}
+  for(let i=first;i<=last;i++){const card=items[i];
+   // On archive wraps, intermediate cards change side only; avoid redundant
+   // focused/side token operations while preserving the exact visual state.
+   if(!archive||focusAt<0){card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);continue;}
+   const before=i===focusAt?"sss-card-focused":i<focusAt?"sss-card-left":"sss-card-right";
+   const after=i===at?"sss-card-focused":i<at?"sss-card-left":"sss-card-right";
+   if(before!==after&&!card.classList.replace(before,after)){card.classList.remove("sss-card-focused","sss-card-left","sss-card-right");card.classList.add(after);}
+  }
   focusAt=at;
  };
  const paint=(focus=a[index])=>{syncPause();setCinematicFocus(focus);};
@@ -802,7 +809,7 @@
   const finishMove=()=>{
    normalize(dest);target=null;frame=0;
    const next=pendingDir;pendingDir=0;
-   if(next){go(next);return;}resetGauge();
+   if(next){const wanted=((index+next)%a.length+a.length)%a.length;if(wanted!==index){select(wanted);return;}}resetGauge();
   };
   setCinematicFocus(dest);
   if(!duration||Math.abs(to-from)<1){grid.scrollLeft=to;finishMove();return;}
@@ -814,7 +821,8 @@
   if(a.length<2)return;
   const base=target||nearest()||a[index],at=items.indexOf(base);
   const dest=items[at+d];
-  if(!dest){if(target){pendingDir=d;return;}normalize(base,true);moveTo(items[items.indexOf(a[index])+d]);return;}
+  if(target&&pendingDir){pendingDir+=d;return;}
+  if(!dest){if(target){pendingDir+=d;return;}normalize(base,true);moveTo(items[items.indexOf(a[index])+d]);return;}
   pendingDir=0;moveTo(dest);
  };
  const select=i=>{
@@ -907,6 +915,12 @@
  const cover=archive?c.querySelector(".sss-design-document .sss-report-cover"):null;
  if(cover){
  const src="/images/optimized/archive-covers/"+archiveCoverNames[i]+".webp?v=20261209-archive-covers-v2";
+ const base="/images/optimized/archive-covers/"+archiveCoverNames[i];
+ const version="?v=20261214-responsive-v31";
+ const sizes="auto, (max-width: 600px) 85vw, 480px";
+ const srcset=[480,640,960].map(w=>base+"-"+w+".webp"+version+" "+w+"w").concat(src+" 1280w").join(", ");
+ if(cover.getAttribute("sizes")!==sizes)cover.sizes=sizes;
+ if(cover.getAttribute("srcset")!==srcset)cover.srcset=srcset;
  if(cover.getAttribute("src")!==src)cover.src=src;
  }
  c.dataset.loopIndex=i;const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-controls",grid.id);dot.onclick=()=>{if(i===index&&!target&&!motion.matches&&a.length>1){paused=!paused;syncPause();restart();}else{select(i);}};dots.append(dot);});
