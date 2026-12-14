@@ -146,8 +146,8 @@ function dashboard(email) {
   const html=[
 '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SSS Robotics Admin Analytics</title>',
 '<style>:root{color-scheme:dark;--bg:#080b09;--line:#27372a;--muted:#89958b;--green:#76b900;--lime:#a3e635}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#18260d,var(--bg) 45%);color:#edf3ed;font:14px/1.5 system-ui,sans-serif}.wrap{width:min(1240px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid var(--line);padding:20px 0}.head{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-weight:800;letter-spacing:.1em}.brand small{display:block;color:var(--muted);font:9px monospace}.who{color:var(--muted);font-size:11px;text-align:right}main{padding:32px 0 56px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.eyebrow{font:10px monospace;color:var(--lime);letter-spacing:.15em}h1{font-size:clamp(26px,4vw,38px);margin:8px 0}p{color:var(--muted);margin:0}.controls{display:flex;gap:8px}select,button{background:#111a13;color:#edf3ed;border:1px solid var(--line);border-radius:8px;padding:9px 12px}button{cursor:pointer;color:var(--lime)}#msg{min-height:24px;color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.card,.panel{background:linear-gradient(145deg,#121b14,#0a100c);border:1px solid var(--line);border-radius:11px}.card{padding:15px;min-height:112px}.label{font:9px monospace;color:var(--muted);letter-spacing:.08em}.num{font:600 clamp(23px,3vw,32px) monospace;color:var(--lime);margin-top:12px}.sub{font-size:10px;color:var(--muted)}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.panel{padding:16px;min-width:0}.panel h2{font-size:13px;margin:0 0 14px}.chart{height:190px;display:flex;align-items:end;gap:4px;border-bottom:1px solid var(--line);padding:6px 0}.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}.bar{width:min(100%,14px);min-height:2px;background:linear-gradient(var(--lime),var(--green));border-radius:4px 4px 0 0}.col small{font:8px monospace;color:var(--muted);transform:rotate(-35deg)}.lang{display:flex;justify-content:space-between;margin:16px 0 6px;font-size:12px}.track{height:8px;background:#1b281e;border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--lime)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}th{font:9px monospace;color:var(--muted)}td:last-child,th:last-child{text-align:right;font-family:monospace}code{overflow-wrap:anywhere;color:#c9dfc9}.note{margin-top:14px;padding:12px;border:1px solid #33442b;border-radius:8px;color:var(--muted);font-size:11px}.wide{grid-column:1/-1}.empty{color:var(--muted);text-align:center;padding:15px}@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.top{display:block}.controls{margin-top:14px}.grid{grid-template-columns:repeat(2,1fr);gap:7px}.card{padding:12px}.panels{grid-template-columns:1fr}.who{max-width:120px;overflow-wrap:anywhere}.wide{grid-column:auto}}.panel{overflow:hidden}.panel table{max-width:100%}@media(max-width:620px){.panel{padding:12px}.panel table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.panel th,.panel td{white-space:nowrap}.panel td code{white-space:normal;overflow-wrap:anywhere}.chart{height:155px}}</style></head><body>',
-'<header><div class="wrap head"><div class="brand">S³ ROBOTICS<small>PRIVATE ADMIN ANALYTICS</small></div><div class="who">'+esc(email)+'<br><span style="color:var(--lime)">● AUTHENTICATED</span></div></div></header>',
-'<main class="wrap"><div class="top"><div><div class="eyebrow">PRIVATE ANALYTICS / KST</div><h1>VISITOR OVERVIEW.</h1><p>SSS Robotics 웹사이트 방문 및 페이지 이용 현황</p></div><div class="controls"><select id="days"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option></select><button id="refresh">새로고침 ↻</button></div></div>',
+'<header><div class="wrap head"><div class="brand">S³ ROBOTICS<small>PRIVATE ADMIN CENTER</small></div><div class="who">'+esc(email)+'<br><span style="color:var(--lime)">● AUTHENTICATED</span></div></div></header>',
+'<main class="wrap"><nav aria-label="서비스" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px"><a aria-current="page" href="/admin/analytics" style="color:var(--lime)">공식 홈페이지 · 아카이브</a><a href="/admin/academy" style="color:#edf3ed">아카데미 →</a></nav><div class="top"><div><div class="eyebrow">PRIVATE ANALYTICS / KST</div><h1>VISITOR OVERVIEW.</h1><p>SSS Robotics 웹사이트 방문 및 페이지 이용 현황</p></div><div class="controls"><select id="days"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option></select><button id="refresh">새로고침 ↻</button></div></div>',
 '<div id="msg">통계 데이터를 불러오는 중입니다.</div><section class="grid">',
 '<article class="card"><div class="label">LAST 12 MONTHS · VISITORS</div><div class="num" id="total">—</div><div class="sub">최근 12개월 순방문 브라우저</div></article>',
 '<article class="card"><div class="label">TODAY VISITORS</div><div class="num" id="today">—</div><div class="sub">오늘 순방문 브라우저</div></article>',
@@ -182,6 +182,122 @@ function dashboard(email) {
     "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }});
 }
+
+/* Academy aggregate reporting: separate property and stream, read-only OAuth.
+ * Credentials are Worker secrets; never accept a property or URL from a client. */
+const ACADEMY_PROPERTY = "569371648";
+const ACADEMY_STREAM = "16535027363";
+const ACADEMY_FIRST_DAY = "2026-12-12";
+const ACADEMY_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const academyCache = new WeakMap();
+function base64url(bytes) {
+  return btoa(Array.from(bytes, x=>String.fromCharCode(x)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function academyToken(env) {
+  const account = JSON.parse(env.ACADEMY_GA_SERVICE_ACCOUNT);
+  if (account.type !== "service_account" || !account.client_email || !account.private_key) throw Error("invalid_credentials");
+  const now = Math.floor(Date.now()/1000);
+  const enc = new TextEncoder();
+  const encode = v=>base64url(enc.encode(JSON.stringify(v)));
+  const unsigned = encode({alg:"RS256",typ:"JWT"})+"."+encode({iss:account.client_email,scope:"https://www.googleapis.com/auth/analytics.readonly",aud:ACADEMY_TOKEN_URL,iat:now,exp:now+3600});
+  const pem = account.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
+  const key = await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,enc.encode(unsigned));
+  const res = await fetch(ACADEMY_TOKEN_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:unsigned+"."+base64url(new Uint8Array(signature))}),signal:AbortSignal.timeout(12000)});
+  if (!res.ok) throw Error("token_unavailable");
+  const token = await res.json();
+  if (typeof token.access_token !== "string" || !token.access_token) throw Error("token_unavailable");
+  return token.access_token;
+}
+const aExact=(fieldName,value)=>({filter:{fieldName,stringFilter:{matchType:"EXACT",value}}});
+const aList=(fieldName,values)=>({filter:{fieldName,inListFilter:{values}}});
+const aAnd=(...expressions)=>({andGroup:{expressions}});
+const aOr=(...expressions)=>({orGroup:{expressions}});
+const aMatch=(fieldName,value)=>({filter:{fieldName,stringFilter:{matchType:"FULL_REGEXP",value}}});
+function aRead(data) {
+  const metadata=data.metadata||{};
+  if(metadata.subjectToThresholding || metadata.dataLossFromOtherRow || (metadata.samplingMetadatas||[]).length) return {status:"limited",rows:[]};
+  if(metadata.timeZone && metadata.timeZone!=="Asia/Seoul") return {status:"timezone_mismatch",rows:[]};
+  const rows=(data.rows||[]).map(r=>({d:(r.dimensionValues||[]).map(v=>String(v.value||"")),m:(r.metricValues||[]).map(v=>v.value!==""&&v.value!=null&&Number.isFinite(Number(v.value))?Number(v.value):null)}));
+  return {status:"ok",rows};
+}
+function aValue(report,i=0) { return report.status==="ok" ? (report.rows.length?report.rows[0].m[i]??null:0) : null; }
+async function aReport(token,method,body) {
+  try {
+    const stream=aExact("streamId",ACADEMY_STREAM);
+    const query={...body,dimensionFilter:body.dimensionFilter?aAnd(stream,body.dimensionFilter):stream};
+    const res=await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+ACADEMY_PROPERTY+":"+method,{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(query),signal:AbortSignal.timeout(12000)});
+    if(!res.ok)return {status:res.status===429?"quota":res.status===403?"permission":"unavailable",rows:[]};
+    return aRead(await res.json());
+  } catch (_) {return {status:"unavailable",rows:[]};}
+}
+async function getAcademyStats(env,days) {
+  let entries=academyCache.get(env);
+  if(!entries){entries=new Map();academyCache.set(env,entries);}
+  const key=kstDate()+":"+days,old=entries.get(key);
+  if(old&&old.expires>Date.now())return old.value;
+  for(const [k,v] of entries)if(v.expires<=Date.now())entries.delete(k);
+  const promise=buildAcademyStats(env,days);
+  entries.set(key,{expires:Date.now()+120000,value:promise});
+  try {const result=await promise;if(result.state!=="ok")entries.delete(key);return result;}
+  catch(e){entries.delete(key);throw e;}
+}
+async function buildAcademyStats(env,days) {
+  const token=await academyToken(env),end=kstDate(),start=days==="all"?ACADEMY_FIRST_DAY:[ACADEMY_FIRST_DAY,shiftDate(end,1-Number(days))].sort().pop();
+  const dimensions=names=>names.map(name=>({name})),metrics=dimensions;
+  const query=(dims,mets,filter,from=start,to=end,limit=100,orderBys)=>aReport(token,"runReport",{dateRanges:[{startDate:from,endDate:to}],dimensions:dimensions(dims),metrics:metrics(mets),...(filter?{dimensionFilter:filter}:{}),limit:String(limit),...(orderBys?{orderBys}:{})});
+  const top=metricName=>[{metric:{metricName},desc:true}];
+  const learning=aOr(aList("eventName",["lesson_complete","question_answered","question_result","practice_complete","mock_complete","translation_opened","vocabulary_saved"]),aAnd(aExact("eventName","page_view"),aMatch("pagePath","/(lesson/[0-9]+|bankSession|legacyQuestion|legacyMock|cards|glossary|expressions|resource|workspace)")));
+  const events=["pwa_install_detected","pwa_standalone_launch","lesson_complete","question_answered","question_result","practice_complete","mock_complete","translation_opened","vocabulary_saved","language_changed"];
+  const chartStart=[start,shiftDate(end,-89)].sort().pop();
+  const retention=day=>{
+    const cohorts=[];
+    for(let i=0;i<7;i++){const date=shiftDate(end,-day-1-i);if(date>=ACADEMY_FIRST_DAY)cohorts.push({name:"acq"+i,dimension:"firstSessionDate",dateRange:{startDate:date,endDate:date}});}
+    if(!cohorts.length)return Promise.resolve({status:"immature",rows:[]});
+    return aReport(token,"runReport",{dimensions:dimensions(["cohort","cohortNthDay"]),metrics:metrics(["cohortActiveUsers","cohortTotalUsers"]),cohortSpec:{cohorts,cohortsRange:{granularity:"DAILY",startOffset:day,endOffset:day}}});
+  };
+  const requests={
+    summary:()=>query([],["totalUsers","activeUsers","newUsers","sessions","userEngagementDuration"]),
+    today:()=>query([],["activeUsers"],null,end,end),
+    week:()=>query([],["activeUsers"],null,[ACADEMY_FIRST_DAY,shiftDate(end,-6)].sort().pop(),end),
+    month:()=>query([],["activeUsers"],null,[ACADEMY_FIRST_DAY,shiftDate(end,-29)].sort().pop(),end),
+    learners:()=>query([],["totalUsers"],learning),
+    returning:()=>query([],["totalUsers"],aExact("newVsReturning","returning")),
+    events:()=>query(["eventName"],["totalUsers","eventCount"],aList("eventName",events),start,end,30,top("eventCount")),
+    daily:()=>query(["date"],["activeUsers","totalUsers"],null,chartStart,end,100,[{dimension:{dimensionName:"date"}}]),
+    devices:()=>query(["deviceCategory","operatingSystem"],["totalUsers"],null,start,end,15,top("totalUsers")),
+    countries:()=>query(["country"],["totalUsers"],null,start,end,15,top("totalUsers")),
+    channels:()=>query(["sessionDefaultChannelGroup"],["sessions"],null,start,end,15,top("sessions")),
+    lessons:()=>query(["pagePath"],["totalUsers","screenPageViews"],aAnd(aExact("eventName","page_view"),aMatch("pagePath","/lesson/[0-9]+")),start,end,30,top("totalUsers")),
+    accuracy:()=>query(["customEvent:question_id"],["eventCount","customEvent:correct"],aExact("eventName","question_result"),start,end,50,top("eventCount")),
+    languages:()=>query(["customEvent:language"],["eventCount"],aExact("eventName","language_changed"),start,end,10,top("eventCount")),
+    realtime:()=>aReport(token,"runRealtimeReport",{metrics:metrics(["activeUsers"]),minuteRanges:[{name:"last30",startMinutesAgo:29,endMinutesAgo:0}]}),
+    d1:()=>retention(1),d7:()=>retention(7),d30:()=>retention(30)
+  };
+  const reports={};
+  // Limit concurrent Google subrequests and isolate individual report failures.
+  const names=Object.keys(requests);
+  for(let i=0;i<names.length;i+=4)await Promise.all(names.slice(i,i+4).map(async n=>{reports[n]=await requests[n]();}));
+  const s=reports.summary, users=aValue(s),active=aValue(s,1),engagement=aValue(s,4);
+  const event=(name,index)=>reports.events.status==="ok"?(reports.events.rows.find(r=>r.d[0]===name)?.m[index]??0):null;
+  const rate=(a,b)=>a!==null&&b>0?a/b:null;
+  const cohort=(name,day)=>{
+    const r=reports[name];if(r.status!=="ok")return null;
+    const rows=r.rows.filter(x=>Number(x.d[1])===day);
+    if(!rows.length||rows.some(x=>x.m[0]===null||x.m[1]===null))return null;
+    return rate(rows.reduce((s,x)=>s+x.m[0],0),rows.reduce((s,x)=>s+x.m[1],0));
+  };
+  return {state:s.status==="ok"?"ok":"partial",start,end,days,chartStart,generatedAt:new Date().toISOString(),
+    summary:{users,active,newUsers:aValue(s,2),sessions:aValue(s,3),engagement:rate(engagement,active),today:aValue(reports.today),week:aValue(reports.week),month:aValue(reports.month),realtime:aValue(reports.realtime),learners:aValue(reports.learners),returnRate:rate(aValue(reports.returning),users),installs:event("pwa_install_detected",0),standalone:event("pwa_standalone_launch",0),mockUsers:event("mock_complete",0),lessonCompletions:event("lesson_complete",1),d1:cohort("d1",1),d7:cohort("d7",7),d30:cohort("d30",30)},reports};
+}
+function academyDashboard(email) {
+  const html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SSS Robotics Admin Center | Academy</title><style>'+
+  ':root{color-scheme:dark;--bg:#080b09;--line:#27372a;--muted:#a0ada2;--lime:#a3e635}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3ed;font:14px/1.6 system-ui,sans-serif}.wrap{width:min(1240px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid var(--line);padding:18px 0}header .wrap,.top,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.08em}small,p{color:var(--muted)}nav{justify-content:flex-start;margin:18px 0}a,button,select{color:#edf3ed;background:#111a13;border:1px solid var(--line);border-radius:8px;padding:9px 12px;text-decoration:none;font:inherit}a[aria-current]{color:var(--lime);border-color:var(--lime)}button{cursor:pointer}main{padding-bottom:40px}h1{font-size:clamp(25px,4vw,36px);margin:0}h2{font-size:15px}p{margin:6px 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card,.panel{border:1px solid var(--line);border-radius:12px;background:#101812;padding:15px;min-width:0}.num{font:600 26px monospace;color:var(--lime);margin:8px 0}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.wide{grid-column:1/-1}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}th{color:var(--muted)}#status{min-height:28px;margin:12px 0}#trend{display:flex;gap:3px;align-items:flex-end;min-height:140px;overflow-x:auto}.bar{flex:1;min-width:4px;background:var(--lime);border-radius:3px 3px 0 0}.note{color:var(--muted);margin-top:16px}a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:2px}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}.card{padding:10px}.num{font-size:21px}}'+
+  '</style></head><body><header><div class="wrap"><div class="brand">SSS ROBOTICS · ADMIN CENTER</div><small>'+esc(email)+'</small></div></header><main class="wrap"><nav aria-label="서비스"><a href="/admin/analytics">공식 홈페이지 · 아카이브</a><a aria-current="page" href="/admin/academy">아카데미</a></nav><div class="top"><div><h1>ACADEMY ANALYTICS</h1><p>아카데미 전용 GA4 · 관리자 읽기 전용</p></div><div><label for="period">기간 </label><select id="period"><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="all">전체 기간</option></select> <button id="refresh">새로고침</button></div></div><p id="status" role="status">통계 확인 중…</p><section class="grid" id="metrics" aria-label="주요 통계"></section><section class="panels" id="panels"><article class="panel wide"><h2>일별 활성 사용자 (최대 90일)</h2><div id="trend"></div><p id="trendStatus"></p></article></section><p class="note">동의 기반 GA4 데이터입니다. 방문자 수는 GA4 보고 ID 기준이며 회원 수나 실제 설치 대수와 다릅니다. PWA 설치 감지는 설치 이벤트를 보낸 사용자만 집계합니다. D1/D7/D30은 관찰이 끝난 코호트 기준이며, 데이터 제한·미성숙·API 실패는 —로 표시합니다. 기존 공식 홈페이지 D1 방문 통계와 합산하지 않습니다.</p></main>'+
+  '<script>(()=>{const $=id=>document.getElementById(id);const metrics=[["users","기간 방문 사용자"],["newUsers","신규 사용자"],["active","기간 활성 사용자"],["today","DAU"],["week","WAU"],["month","MAU"],["realtime","실시간 활성 (30분)"],["learners","학습 기능 이용 사용자"],["sessions","세션"],["engagement","활성 사용자당 참여 시간","sec"],["returnRate","재방문 사용자 비율","pct"],["installs","PWA 설치 감지 사용자"],["standalone","PWA 단독 실행 사용자"],["mockUsers","모의고사 완료 사용자"],["lessonCompletions","레슨 완료 이벤트"],["d1","D1 유지율","pct"],["d7","D7 유지율","pct"],["d30","D30 유지율","pct"]];const tables=[["events","학습·PWA 이벤트"],["lessons","레슨 조회"],["devices","기기 · 운영체제"],["countries","국가"],["channels","유입 경로"],["languages","언어 변경"],["accuracy","문항별 제출 수 · 정답 합계"]];const make=(tag,txt)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;return el;};const fmt=(v,t)=>v==null?"—":t==="pct"?(v*100).toFixed(1)+"%":t==="sec"?Math.round(v)+"초":new Intl.NumberFormat("ko-KR").format(v);const values={};for(const [k,label,t] of metrics){const el=make("article");el.className="card";el.append(make("small",label));const n=make("div","—");n.className="num";values[k]=n;el.append(n);$("metrics").append(el);}const roots={};for(const [key,label] of tables){const el=make("article");el.className="panel";el.append(make("h2",label));const body=make("div");body.className="table-wrap";roots[key]=body;el.append(body);$("panels").append(el);}const states={limited:"GA4 데이터 제한",immature:"관찰 기간 부족",permission:"권한 확인 필요",quota:"GA4 할당량 제한",timezone_mismatch:"GA4 시간대 확인 필요",unavailable:"조회 실패"};function renderTable(key,r){const root=roots[key];root.replaceChildren();if(!r||r.status!=="ok"){root.append(make("p",states[r&&r.status]||"조회 대기"));return;}if(!r.rows.length){root.append(make("p","수집된 데이터 없음"));return;}const table=make("table"),head=make("thead"),hr=make("tr");const labels={events:["이벤트","사용자","횟수"],lessons:["레슨 경로","사용자","조회"],devices:["기기 / OS","사용자"],countries:["국가","사용자"],channels:["채널","세션"],languages:["언어","횟수"],accuracy:["문항","제출 수","정답 합계"]};for(const l of labels[key]){const th=make("th",l);th.scope="col";hr.append(th);}head.append(hr);table.append(head);const body=make("tbody");for(const row of r.rows){const tr=make("tr");tr.append(make("td",row.d.join(" / ")));for(const n of row.m)tr.append(make("td",fmt(n)));body.append(tr);}table.append(body);root.append(table);}function clear(){for(const n of Object.values(values))n.textContent="—";for(const r of Object.values(roots))r.replaceChildren(make("p","조회 대기"));$("trend").replaceChildren();$("trendStatus").textContent="";}let seq=0;async function load(){const id=++seq;clear();$("status").textContent="통계 갱신 중…";$("refresh").disabled=true;try{const res=await fetch("/api/academy/analytics?days="+encodeURIComponent($("period").value),{cache:"no-store",credentials:"same-origin"});const d=await res.json();if(id!==seq)return;if(!res.ok){$("status").textContent=d.error==="academy_credentials_missing"?"GA4 연결 설정 대기 · 관리자 Worker Secret 및 GA4 조회 권한 필요":"통계 조회 실패 · 관리자 권한 또는 GA4 연결 확인";return;}for(const [key,label,t] of metrics)values[key].textContent=fmt(d.summary[key],t);for(const [key] of tables)renderTable(key,d.reports[key]);const r=d.reports.daily;if(r.status==="ok"&&r.rows.length){const max=Math.max(1,...r.rows.map(x=>x.m[0]||0));for(const row of r.rows){if(row.m[0]==null)continue;const b=make("div");b.className="bar";b.style.height=Math.max(1,row.m[0]/max*135)+"px";b.title=row.d[0]+" : "+row.m[0];b.setAttribute("aria-label",b.title);$("trend").append(b);}$("trendStatus").textContent=d.chartStart+" ~ "+d.end+" · 날짜별 막대에 마우스를 올려 확인";}else $("trendStatus").textContent=r.status==="ok"?"수집된 데이터 없음":states[r.status]||"조회 불가";$("status").textContent=d.start+" ~ "+d.end+" · "+(d.state==="ok"?"조회 완료":"일부 조회 실패")+" · "+new Date(d.generatedAt).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+" KST";}catch(_){if(id===seq)$("status").textContent="통계 조회 실패 · 연결 상태 확인";}finally{if(id===seq)$("refresh").disabled=false;}}$("period").addEventListener("change",load);$("refresh").addEventListener("click",load);load();})();</script></body></html>';
+  return new Response(html,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+}
+
 export default {
   async fetch(request, env, ctx) {
     const email = await authorized(ctx, env);
@@ -191,6 +307,14 @@ export default {
     if (request.method !== "GET") return json({error:"method_not_allowed"},405);
     const url = new URL(request.url);
     if (url.pathname === "/" || url.pathname === "/admin/analytics" || url.pathname === "/admin/analytics/") return dashboard(email);
+    if (url.pathname === "/admin/academy" || url.pathname === "/admin/academy/") return academyDashboard(email);
+    if (url.pathname === "/api/academy/analytics") {
+      const days = url.searchParams.get("days") || "30";
+      if (!["7","30","90","all"].includes(days)) return json({error:"invalid_period"},400);
+      if (!env.ACADEMY_GA_SERVICE_ACCOUNT) return json({error:"academy_credentials_missing"},503);
+      try { return json(await getAcademyStats(env,days)); }
+      catch (_) { return json({error:"academy_analytics_unavailable"},502); }
+    }
     if (url.pathname === "/api/analytics") {
       if (!env.DB) return json({error:"database_binding_missing"},503);
       const requestedDays = Number(url.searchParams.get("days") || 30);
