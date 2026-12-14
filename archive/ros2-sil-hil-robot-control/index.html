@@ -198,68 +198,68 @@ workflow from simulation to real robot hardware.</p>
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="키보드·자율주행 노드 → ROS 2 통신 → Isaac Sim ROS 2 구독 → 속도 명령을 바퀴 목표로 변환 → 가상 로봇 구동 → 실제 로봇 컴퓨터로 연결해 HIL 검증"><svg viewBox="0.00 0.00 249.92 406.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn5-1-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 393.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn5-1-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M175.5,-381C175.5,-381 48.5,-381 48.5,-381 42.5,-381 36.5,-375 36.5,-369 36.5,-369 36.5,-357 36.5,-357 36.5,-351 42.5,-345 48.5,-345 48.5,-345 175.5,-345 175.5,-345 181.5,-345 187.5,-351 187.5,-357 187.5,-357 187.5,-369 187.5,-369 187.5,-375 181.5,-381 175.5,-381"></path>
 <text text-anchor="middle" x="112" y="-359.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">키보드·자율주행 노드</text>
 </g>
-<!-- B -->
+
 <g rn5-1-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M148,-304C148,-304 76,-304 76,-304 70,-304 64,-298 64,-292 64,-292 64,-280 64,-280 64,-274 70,-268 76,-268 76,-268 148,-268 148,-268 154,-268 160,-274 160,-280 160,-280 160,-292 160,-292 160,-298 154,-304 148,-304"></path>
 <text text-anchor="middle" x="112" y="-282.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">ROS 2 통신</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn5-1-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M112,-344.98C112,-335.08 112,-322.43 112,-311.47"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-311.21 112,-304.21 109.55,-311.21 114.45,-311.21"></polygon>
 <text text-anchor="middle" x="151" y="-322" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">/cmd_vel · Twist</text>
 </g>
-<!-- C -->
+
 <g rn5-1-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M178,-237C178,-237 46,-237 46,-237 40,-237 34,-231 34,-225 34,-225 34,-213 34,-213 34,-207 40,-201 46,-201 46,-201 178,-201 178,-201 184,-201 190,-207 190,-213 190,-213 190,-225 190,-225 190,-231 184,-237 178,-237"></path>
 <text text-anchor="middle" x="112" y="-215.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim ROS 2 구독</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn5-1-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M112,-267.92C112,-260.81 112,-252.42 112,-244.66"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-244.19 112,-237.19 109.55,-244.19 114.45,-244.19"></polygon>
 </g>
-<!-- D -->
+
 <g rn5-1-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M194.5,-170C194.5,-170 29.5,-170 29.5,-170 23.5,-170 17.5,-164 17.5,-158 17.5,-158 17.5,-146 17.5,-146 17.5,-140 23.5,-134 29.5,-134 29.5,-134 194.5,-134 194.5,-134 200.5,-134 206.5,-140 206.5,-146 206.5,-146 206.5,-158 206.5,-158 206.5,-164 200.5,-170 194.5,-170"></path>
 <text text-anchor="middle" x="112" y="-148.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">속도 명령을 바퀴 목표로 변환</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn5-1-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M112,-200.92C112,-193.81 112,-185.42 112,-177.66"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-177.19 112,-170.19 109.55,-177.19 114.45,-177.19"></polygon>
 </g>
-<!-- E -->
+
 <g rn5-1-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M155.5,-103C155.5,-103 68.5,-103 68.5,-103 62.5,-103 56.5,-97 56.5,-91 56.5,-91 56.5,-79 56.5,-79 56.5,-73 62.5,-67 68.5,-67 68.5,-67 155.5,-67 155.5,-67 161.5,-67 167.5,-73 167.5,-79 167.5,-79 167.5,-91 167.5,-91 167.5,-97 161.5,-103 155.5,-103"></path>
 <text text-anchor="middle" x="112" y="-81.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">가상 로봇 구동</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn5-1-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M112,-133.92C112,-126.81 112,-118.42 112,-110.66"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-110.19 112,-103.19 109.55,-110.19 114.45,-110.19"></polygon>
 </g>
-<!-- F -->
+
 <g rn5-1-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M212,-36C212,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 212,0 212,0 218,0 224,-6 224,-12 224,-12 224,-24 224,-24 224,-30 218,-36 212,-36"></path>
 <text text-anchor="middle" x="112" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">실제 로봇 컴퓨터로 연결해 HIL 검증</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn5-1-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M112,-66.92C112,-59.81 112,-51.42 112,-43.66"></path>
@@ -379,45 +379,45 @@ HIL에서는 개발 PC에서 가려졌던 메모리 부족, 처리 속도, 전�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="Isaac Sim: 가상 환경·센서 데이터 → 실제 로봇 컴퓨터 / Jetson → 시뮬레이션 속 가상 로봇 → 지연·연산량·동작 결과 측정"><svg viewBox="0.00 0.00 1010.92 61.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn5-2-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 48.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn5-2-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M207,-36C207,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 207,0 207,0 213,0 219,-6 219,-12 219,-12 219,-24 219,-24 219,-30 213,-36 207,-36"></path>
 <text text-anchor="middle" x="109.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim: 가상 환경·센서 데이터</text>
 </g>
-<!-- B -->
+
 <g rn5-2-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M482,-36C482,-36 332,-36 332,-36 326,-36 320,-30 320,-24 320,-24 320,-12 320,-12 320,-6 326,0 332,0 332,0 482,0 482,0 488,0 494,-6 494,-12 494,-12 494,-24 494,-24 494,-30 488,-36 482,-36"></path>
 <text text-anchor="middle" x="407" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">실제 로봇 컴퓨터 / Jetson</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn5-2-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M219.27,-18C249.9,-18 282.92,-18 312.56,-18"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="312.63,-20.45 319.63,-18 312.63,-15.55 312.63,-20.45"></polygon>
 <text text-anchor="middle" x="269.5" y="-21" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">영상·센서 메시지</text>
 </g>
-<!-- C -->
+
 <g rn5-2-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M756,-36C756,-36 618,-36 618,-36 612,-36 606,-30 606,-24 606,-24 606,-12 606,-12 606,-6 612,0 618,0 618,0 756,0 756,0 762,0 768,-6 768,-12 768,-12 768,-24 768,-24 768,-30 762,-36 756,-36"></path>
 <text text-anchor="middle" x="687" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시뮬레이션 속 가상 로봇</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn5-2-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M494.06,-18C527.26,-18 565.19,-18 598.52,-18"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="598.56,-20.45 605.56,-18 598.56,-15.55 598.56,-20.45"></polygon>
 <text text-anchor="middle" x="550" y="-21" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">인식 결과·제어 명령</text>
 </g>
-<!-- D -->
+
 <g rn5-2-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M973,-36C973,-36 811,-36 811,-36 805,-36 799,-30 799,-24 799,-24 799,-12 799,-12 799,-6 805,0 811,0 811,0 973,0 973,0 979,0 985,-6 985,-12 985,-12 985,-24 985,-24 985,-30 979,-36 973,-36"></path>
 <text text-anchor="middle" x="892" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">지연·연산량·동작 결과 측정</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn5-2-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M768.23,-18C775.95,-18 783.85,-18 791.72,-18"></path>
@@ -451,79 +451,79 @@ Isaac Sim에서 ROS 2 명령은 Action Graph로 로봇을 움직인다</h2>
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="Playback Tick → ROS 2 Subscribe Twist → linear.x · angular.z 분리 → Differential Controller → 좌·우 바퀴 속도 배열 → Articulation Controller → Nova Carter 바퀴 관절"><svg viewBox="0.00 0.00 200.92 457.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn5-3-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 444.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn5-3-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M134,-432C134,-432 41,-432 41,-432 35,-432 29,-426 29,-420 29,-420 29,-408 29,-408 29,-402 35,-396 41,-396 41,-396 134,-396 134,-396 140,-396 146,-402 146,-408 146,-408 146,-420 146,-420 146,-426 140,-432 134,-432"></path>
 <text text-anchor="middle" x="87.5" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Playback Tick</text>
 </g>
-<!-- B -->
+
 <g rn5-3-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M160,-366C160,-366 15,-366 15,-366 9,-366 3,-360 3,-354 3,-354 3,-342 3,-342 3,-336 9,-330 15,-330 15,-330 160,-330 160,-330 166,-330 172,-336 172,-342 172,-342 172,-354 172,-354 172,-360 166,-366 160,-366"></path>
 <text text-anchor="middle" x="87.5" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">ROS 2 Subscribe Twist</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn5-3-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M87.5,-395.85C87.5,-388.96 87.5,-380.9 87.5,-373.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="89.95,-373.2 87.5,-366.2 85.05,-373.2 89.95,-373.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn5-3-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M163,-300C163,-300 12,-300 12,-300 6,-300 0,-294 0,-288 0,-288 0,-276 0,-276 0,-270 6,-264 12,-264 12,-264 163,-264 163,-264 169,-264 175,-270 175,-276 175,-276 175,-288 175,-288 175,-294 169,-300 163,-300"></path>
 <text text-anchor="middle" x="87.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">linear.x · angular.z 분리</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn5-3-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M87.5,-329.85C87.5,-322.96 87.5,-314.9 87.5,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="89.95,-307.2 87.5,-300.2 85.05,-307.2 89.95,-307.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn5-3-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M160,-234C160,-234 15,-234 15,-234 9,-234 3,-228 3,-222 3,-222 3,-210 3,-210 3,-204 9,-198 15,-198 15,-198 160,-198 160,-198 166,-198 172,-204 172,-210 172,-210 172,-222 172,-222 172,-228 166,-234 160,-234"></path>
 <text text-anchor="middle" x="87.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Differential Controller</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn5-3-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M87.5,-263.85C87.5,-256.96 87.5,-248.9 87.5,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="89.95,-241.2 87.5,-234.2 85.05,-241.2 89.95,-241.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn5-3-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M148,-168C148,-168 27,-168 27,-168 21,-168 15,-162 15,-156 15,-156 15,-144 15,-144 15,-138 21,-132 27,-132 27,-132 148,-132 148,-132 154,-132 160,-138 160,-144 160,-144 160,-156 160,-156 160,-162 154,-168 148,-168"></path>
 <text text-anchor="middle" x="87.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">좌·우 바퀴 속도 배열</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn5-3-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M87.5,-197.85C87.5,-190.96 87.5,-182.9 87.5,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="89.95,-175.2 87.5,-168.2 85.05,-175.2 89.95,-175.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn5-3-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M162,-102C162,-102 13,-102 13,-102 7,-102 1,-96 1,-90 1,-90 1,-78 1,-78 1,-72 7,-66 13,-66 13,-66 162,-66 162,-66 168,-66 174,-72 174,-78 174,-78 174,-90 174,-90 174,-96 168,-102 162,-102"></path>
 <text text-anchor="middle" x="87.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Articulation Controller</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn5-3-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M87.5,-131.85C87.5,-124.96 87.5,-116.9 87.5,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="89.95,-109.2 87.5,-102.2 85.05,-109.2 89.95,-109.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn5-3-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M155,-36C155,-36 20,-36 20,-36 14,-36 8,-30 8,-24 8,-24 8,-12 8,-12 8,-6 14,0 20,0 20,0 155,0 155,0 161,0 167,-6 167,-12 167,-12 167,-24 167,-24 167,-30 161,-36 155,-36"></path>
 <text text-anchor="middle" x="87.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Nova Carter 바퀴 관절</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn5-3-edge6 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M87.5,-65.85C87.5,-58.96 87.5,-50.9 87.5,-43.42"></path>
@@ -620,49 +620,49 @@ Jazzy를 기준으로 했으며, NVIDIA 공식 일부 실습 페이지는 다른
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="SIL: 개발 PC + 가상 로봇 → HIL: 로봇 컴퓨터 + 가상 환경 → 제한된 실물 시험 → 실측 차이를 시뮬레이션에 반영"><svg viewBox="0.00 0.00 788.92 84.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn5-4-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 71.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn5-4-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M153,-36C153,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 153,0 153,0 159,0 165,-6 165,-12 165,-12 165,-24 165,-24 165,-30 159,-36 153,-36"></path>
 <text text-anchor="middle" x="82.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">SIL: 개발 PC + 가상 로봇</text>
 </g>
-<!-- B -->
+
 <g rn5-4-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M370,-59C370,-59 207,-59 207,-59 201,-59 195,-53 195,-47 195,-47 195,-35 195,-35 195,-29 201,-23 207,-23 207,-23 370,-23 370,-23 376,-23 382,-29 382,-35 382,-35 382,-47 382,-47 382,-53 376,-59 370,-59"></path>
 <text text-anchor="middle" x="288.5" y="-37.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">HIL: 로봇 컴퓨터 + 가상 환경</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn5-4-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M165.01,-27.19C172.48,-28.03 180.11,-28.89 187.73,-29.75"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="187.48,-32.19 194.71,-30.54 188.03,-27.32 187.48,-32.19"></polygon>
 </g>
-<!-- C -->
+
 <g rn5-4-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M523,-59C523,-59 424,-59 424,-59 418,-59 412,-53 412,-47 412,-47 412,-35 412,-35 412,-29 418,-23 424,-23 424,-23 523,-23 523,-23 529,-23 535,-29 535,-35 535,-35 535,-47 535,-47 535,-53 529,-59 523,-59"></path>
 <text text-anchor="middle" x="473.5" y="-37.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">제한된 실물 시험</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn5-4-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M382.07,-41C389.65,-41 397.22,-41 404.57,-41"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="404.85,-43.45 411.85,-41 404.85,-38.55 404.85,-43.45"></polygon>
 </g>
-<!-- D -->
+
 <g rn5-4-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M751,-36C751,-36 577,-36 577,-36 571,-36 565,-30 565,-24 565,-24 565,-12 565,-12 565,-6 571,0 577,0 577,0 751,0 751,0 757,0 763,-6 763,-12 763,-12 763,-24 763,-24 763,-30 757,-36 751,-36"></path>
 <text text-anchor="middle" x="664" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">실측 차이를 시뮬레이션에 반영</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn5-4-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M535.18,-33.6C542.43,-32.71 549.99,-31.79 557.64,-30.86"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="558.04,-33.27 564.7,-29.99 557.45,-28.41 558.04,-33.27"></polygon>
 </g>
-<!-- D&#45;&gt;A -->
+
 <g rn5-4-edge4 class="edge">
 <title>D-&gt;A</title>
 <path fill="none" stroke="#83a76b" d="M564.69,-14.93C547.5,-14.39 535,-14 535,-14 535,-14 195,-14 195,-14 195,-14 185.66,-14.34 172.39,-14.81"></path>
@@ -681,91 +681,91 @@ Jazzy를 기준으로 했으며, NVIDIA 공식 일부 실습 페이지는 다른
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="Isaac Sim·ROS 2 호환 환경 준비 → 공식 차동구동 로봇 장면 열기 → /cmd_vel 구독 흐름 구성 → Twist를 바퀴 속도로 변환 → 저속 직진·회전·정지 시험 → Python API로 단순 장면 생성 → SIL 결과와 한계 기록 → 필요하면 실제 컴퓨터 연결 HIL로 확장"><svg viewBox="0.00 0.00 261.92 523.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn5-5-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 510.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn5-5-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M213.5,-498C213.5,-498 22.5,-498 22.5,-498 16.5,-498 10.5,-492 10.5,-486 10.5,-486 10.5,-474 10.5,-474 10.5,-468 16.5,-462 22.5,-462 22.5,-462 213.5,-462 213.5,-462 219.5,-462 225.5,-468 225.5,-474 225.5,-474 225.5,-486 225.5,-486 225.5,-492 219.5,-498 213.5,-498"></path>
 <text text-anchor="middle" x="118" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim·ROS 2 호환 환경 준비</text>
 </g>
-<!-- B -->
+
 <g rn5-5-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M200.5,-432C200.5,-432 35.5,-432 35.5,-432 29.5,-432 23.5,-426 23.5,-420 23.5,-420 23.5,-408 23.5,-408 23.5,-402 29.5,-396 35.5,-396 35.5,-396 200.5,-396 200.5,-396 206.5,-396 212.5,-402 212.5,-408 212.5,-408 212.5,-420 212.5,-420 212.5,-426 206.5,-432 200.5,-432"></path>
 <text text-anchor="middle" x="118" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">공식 차동구동 로봇 장면 열기</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn5-5-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M118,-461.85C118,-454.96 118,-446.9 118,-439.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="120.45,-439.2 118,-432.2 115.55,-439.2 120.45,-439.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn5-5-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M191.5,-366C191.5,-366 44.5,-366 44.5,-366 38.5,-366 32.5,-360 32.5,-354 32.5,-354 32.5,-342 32.5,-342 32.5,-336 38.5,-330 44.5,-330 44.5,-330 191.5,-330 191.5,-330 197.5,-330 203.5,-336 203.5,-342 203.5,-342 203.5,-354 203.5,-354 203.5,-360 197.5,-366 191.5,-366"></path>
 <text text-anchor="middle" x="118" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">/cmd_vel 구독 흐름 구성</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn5-5-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M118,-395.85C118,-388.96 118,-380.9 118,-373.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="120.45,-373.2 118,-366.2 115.55,-373.2 120.45,-373.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn5-5-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M191.5,-300C191.5,-300 44.5,-300 44.5,-300 38.5,-300 32.5,-294 32.5,-288 32.5,-288 32.5,-276 32.5,-276 32.5,-270 38.5,-264 44.5,-264 44.5,-264 191.5,-264 191.5,-264 197.5,-264 203.5,-270 203.5,-276 203.5,-276 203.5,-288 203.5,-288 203.5,-294 197.5,-300 191.5,-300"></path>
 <text text-anchor="middle" x="118" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Twist를 바퀴 속도로 변환</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn5-5-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M118,-329.85C118,-322.96 118,-314.9 118,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="120.45,-307.2 118,-300.2 115.55,-307.2 120.45,-307.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn5-5-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M193,-234C193,-234 43,-234 43,-234 37,-234 31,-228 31,-222 31,-222 31,-210 31,-210 31,-204 37,-198 43,-198 43,-198 193,-198 193,-198 199,-198 205,-204 205,-210 205,-210 205,-222 205,-222 205,-228 199,-234 193,-234"></path>
 <text text-anchor="middle" x="118" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">저속 직진·회전·정지 시험</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn5-5-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M118,-263.85C118,-256.96 118,-248.9 118,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="120.45,-241.2 118,-234.2 115.55,-241.2 120.45,-241.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn5-5-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M203,-168C203,-168 33,-168 33,-168 27,-168 21,-162 21,-156 21,-156 21,-144 21,-144 21,-138 27,-132 33,-132 33,-132 203,-132 203,-132 209,-132 215,-138 215,-144 215,-144 215,-156 215,-156 215,-162 209,-168 203,-168"></path>
 <text text-anchor="middle" x="118" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Python API로 단순 장면 생성</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn5-5-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M118,-197.85C118,-190.96 118,-182.9 118,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="120.45,-175.2 118,-168.2 115.55,-175.2 120.45,-175.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn5-5-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M178,-102C178,-102 58,-102 58,-102 52,-102 46,-96 46,-90 46,-90 46,-78 46,-78 46,-72 52,-66 58,-66 58,-66 178,-66 178,-66 184,-66 190,-72 190,-78 190,-78 190,-90 190,-90 190,-96 184,-102 178,-102"></path>
 <text text-anchor="middle" x="118" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">SIL 결과와 한계 기록</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn5-5-edge6 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M118,-131.85C118,-124.96 118,-116.9 118,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="120.45,-109.2 118,-102.2 115.55,-109.2 120.45,-109.2"></polygon>
 </g>
-<!-- H -->
+
 <g rn5-5-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M224,-36C224,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 224,0 224,0 230,0 236,-6 236,-12 236,-12 236,-24 236,-24 236,-30 230,-36 224,-36"></path>
 <text text-anchor="middle" x="118" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">필요하면 실제 컴퓨터 연결 HIL로 확장</text>
 </g>
-<!-- G&#45;&gt;H -->
+
 <g rn5-5-edge7 class="edge">
 <title>G-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M118,-65.85C118,-58.96 118,-50.9 118,-43.42"></path>
