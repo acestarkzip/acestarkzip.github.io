@@ -159,91 +159,91 @@ URDF(Unified Robot Description Format)는 로봇의 구조를 적는 XML
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="URDF: 로봇 구조 설명 → 링크: 몸체와 부품 → 관절: 연결과 움직임 → 모양·질량·관성 → URDF Importer → USD 로봇 장면 → 물리·구동·센서 추가 및 검증"><svg viewBox="0.00 0.00 445.92 325.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn3-1-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 312.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn3-1-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M276.5,-300C276.5,-300 149.5,-300 149.5,-300 143.5,-300 137.5,-294 137.5,-288 137.5,-288 137.5,-276 137.5,-276 137.5,-270 143.5,-264 149.5,-264 149.5,-264 276.5,-264 276.5,-264 282.5,-264 288.5,-270 288.5,-276 288.5,-276 288.5,-288 288.5,-288 288.5,-294 282.5,-300 276.5,-300"></path>
 <text text-anchor="middle" x="213" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">URDF: 로봇 구조 설명</text>
 </g>
-<!-- B -->
+
 <g rn3-1-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M114,-234C114,-234 12,-234 12,-234 6,-234 0,-228 0,-222 0,-222 0,-210 0,-210 0,-204 6,-198 12,-198 12,-198 114,-198 114,-198 120,-198 126,-204 126,-210 126,-210 126,-222 126,-222 126,-228 120,-234 114,-234"></path>
 <text text-anchor="middle" x="63" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">링크: 몸체와 부품</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn3-1-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M172.8,-263.85C153.3,-255.53 129.77,-245.49 109.5,-236.84"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="110.45,-234.58 103.05,-234.09 108.52,-239.09 110.45,-234.58"></polygon>
 </g>
-<!-- C -->
+
 <g rn3-1-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M270,-234C270,-234 156,-234 156,-234 150,-234 144,-228 144,-222 144,-222 144,-210 144,-210 144,-204 150,-198 156,-198 156,-198 270,-198 270,-198 276,-198 282,-204 282,-210 282,-210 282,-222 282,-222 282,-228 276,-234 270,-234"></path>
 <text text-anchor="middle" x="213" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">관절: 연결과 움직임</text>
 </g>
-<!-- A&#45;&gt;C -->
+
 <g rn3-1-edge2 class="edge">
 <title>A-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M213,-263.85C213,-256.96 213,-248.9 213,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="215.45,-241.2 213,-234.2 210.55,-241.2 215.45,-241.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn3-1-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M408,-234C408,-234 312,-234 312,-234 306,-234 300,-228 300,-222 300,-222 300,-210 300,-210 300,-204 306,-198 312,-198 312,-198 408,-198 408,-198 414,-198 420,-204 420,-210 420,-210 420,-222 420,-222 420,-228 414,-234 408,-234"></path>
 <text text-anchor="middle" x="360" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">모양·질량·관성</text>
 </g>
-<!-- A&#45;&gt;D -->
+
 <g rn3-1-edge3 class="edge">
 <title>A-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M252.39,-263.85C271.42,-255.57 294.36,-245.58 314.17,-236.95"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="315.31,-239.13 320.75,-234.09 313.36,-234.64 315.31,-239.13"></polygon>
 </g>
-<!-- E -->
+
 <g rn3-1-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M263,-168C263,-168 163,-168 163,-168 157,-168 151,-162 151,-156 151,-156 151,-144 151,-144 151,-138 157,-132 163,-132 163,-132 263,-132 263,-132 269,-132 275,-138 275,-144 275,-144 275,-156 275,-156 275,-162 269,-168 263,-168"></path>
 <text text-anchor="middle" x="213" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">URDF Importer</text>
 </g>
-<!-- B&#45;&gt;E -->
+
 <g rn3-1-edge4 class="edge">
 <title>B-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M103.2,-197.85C122.7,-189.53 146.23,-179.49 166.5,-170.84"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="167.48,-173.09 172.95,-168.09 165.55,-168.58 167.48,-173.09"></polygon>
 </g>
-<!-- C&#45;&gt;E -->
+
 <g rn3-1-edge5 class="edge">
 <title>C-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M213,-197.85C213,-190.96 213,-182.9 213,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="215.45,-175.2 213,-168.2 210.55,-175.2 215.45,-175.2"></polygon>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn3-1-edge6 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M320.61,-197.85C301.58,-189.57 278.64,-179.58 258.83,-170.95"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="259.64,-168.64 252.25,-168.09 257.69,-173.13 259.64,-168.64"></polygon>
 </g>
-<!-- F -->
+
 <g rn3-1-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M257,-102C257,-102 169,-102 169,-102 163,-102 157,-96 157,-90 157,-90 157,-78 157,-78 157,-72 163,-66 169,-66 169,-66 257,-66 257,-66 263,-66 269,-72 269,-78 269,-78 269,-90 269,-90 269,-96 263,-102 257,-102"></path>
 <text text-anchor="middle" x="213" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">USD 로봇 장면</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn3-1-edge7 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M213,-131.85C213,-124.96 213,-116.9 213,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="215.45,-109.2 213,-102.2 210.55,-109.2 215.45,-109.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn3-1-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M295.5,-36C295.5,-36 130.5,-36 130.5,-36 124.5,-36 118.5,-30 118.5,-24 118.5,-24 118.5,-12 118.5,-12 118.5,-6 124.5,0 130.5,0 130.5,0 295.5,0 295.5,0 301.5,0 307.5,-6 307.5,-12 307.5,-12 307.5,-24 307.5,-24 307.5,-30 301.5,-36 295.5,-36"></path>
 <text text-anchor="middle" x="213" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">물리·구동·센서 추가 및 검증</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn3-1-edge8 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M213,-65.85C213,-58.96 213,-50.9 213,-43.42"></path>
@@ -302,71 +302,71 @@ URDF(Unified Robot Description Format)는 로봇의 구조를 적는 XML
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="차체 chassis_link → 왼쪽 바퀴 → 오른쪽 바퀴 → 캐스터 회전부 → 캐스터 바퀴 → IMU 기준 링크"><svg viewBox="0.00 0.00 477.92 215.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn3-2-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 202.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn3-2-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M256.5,-190C256.5,-190 145.5,-190 145.5,-190 139.5,-190 133.5,-184 133.5,-178 133.5,-178 133.5,-166 133.5,-166 133.5,-160 139.5,-154 145.5,-154 145.5,-154 256.5,-154 256.5,-154 262.5,-154 268.5,-160 268.5,-166 268.5,-166 268.5,-178 268.5,-178 268.5,-184 262.5,-190 256.5,-190"></path>
 <text text-anchor="middle" x="201" y="-168.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">차체 chassis_link</text>
 </g>
-<!-- B -->
+
 <g rn3-2-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M72,-113C72,-113 12,-113 12,-113 6,-113 0,-107 0,-101 0,-101 0,-89 0,-89 0,-83 6,-77 12,-77 12,-77 72,-77 72,-77 78,-77 84,-83 84,-89 84,-89 84,-101 84,-101 84,-107 78,-113 72,-113"></path>
 <text text-anchor="middle" x="42" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">왼쪽 바퀴</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn3-2-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M146.18,-153.97C121.58,-146.33 98,-139 98,-139 98,-139 84.25,-128.44 70.37,-117.78"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="71.5,-115.56 64.45,-113.24 68.51,-119.45 71.5,-115.56"></polygon>
 <text text-anchor="middle" x="129" y="-131" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">회전 관절·구동</text>
 </g>
-<!-- C -->
+
 <g rn3-2-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M186,-113C186,-113 114,-113 114,-113 108,-113 102,-107 102,-101 102,-101 102,-89 102,-89 102,-83 108,-77 114,-77 114,-77 186,-77 186,-77 192,-77 198,-83 198,-89 198,-89 198,-101 198,-101 198,-107 192,-113 186,-113"></path>
 <text text-anchor="middle" x="150" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">오른쪽 바퀴</text>
 </g>
-<!-- A&#45;&gt;C -->
+
 <g rn3-2-edge2 class="edge">
 <title>A-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M183.34,-153.88C175.49,-146.27 168,-139 168,-139 168,-139 164.17,-129.84 160.04,-119.98"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="162.28,-119 157.32,-113.49 157.76,-120.89 162.28,-119"></polygon>
 <text text-anchor="middle" x="199" y="-131" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">회전 관절·구동</text>
 </g>
-<!-- D -->
+
 <g rn3-2-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M312,-113C312,-113 228,-113 228,-113 222,-113 216,-107 216,-101 216,-101 216,-89 216,-89 216,-83 222,-77 228,-77 228,-77 312,-77 312,-77 318,-77 324,-83 324,-89 324,-89 324,-101 324,-101 324,-107 318,-113 312,-113"></path>
 <text text-anchor="middle" x="270" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">캐스터 회전부</text>
 </g>
-<!-- A&#45;&gt;D -->
+
 <g rn3-2-edge3 class="edge">
 <title>A-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M216.66,-153.98C226.29,-143.51 238.76,-129.96 249.22,-118.59"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="251.23,-120.02 254.17,-113.21 247.62,-116.7 251.23,-120.02"></polygon>
 <text text-anchor="middle" x="284" y="-131" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">방향을 따라 도는 관절</text>
 </g>
-<!-- F -->
+
 <g rn3-2-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M440,-113C440,-113 354,-113 354,-113 348,-113 342,-107 342,-101 342,-101 342,-89 342,-89 342,-83 348,-77 354,-77 354,-77 440,-77 440,-77 446,-77 452,-83 452,-89 452,-89 452,-101 452,-101 452,-107 446,-113 440,-113"></path>
 <text text-anchor="middle" x="397" y="-91.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">IMU 기준 링크</text>
 </g>
-<!-- A&#45;&gt;F -->
+
 <g rn3-2-edge5 class="edge">
 <title>A-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M268.8,-154.44C300.77,-146.63 332,-139 332,-139 332,-139 348.54,-128.06 364.93,-117.21"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="366.45,-119.15 370.94,-113.24 363.75,-115.06 366.45,-119.15"></polygon>
 <text text-anchor="middle" x="366.5" y="-131" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">고정 연결</text>
 </g>
-<!-- E -->
+
 <g rn3-2-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M306,-36C306,-36 234,-36 234,-36 228,-36 222,-30 222,-24 222,-24 222,-12 222,-12 222,-6 228,0 234,0 234,0 306,0 306,0 312,0 318,-6 318,-12 318,-12 318,-24 318,-24 318,-30 312,-36 306,-36"></path>
 <text text-anchor="middle" x="270" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">캐스터 바퀴</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn3-2-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M270,-76.98C270,-67.08 270,-54.43 270,-43.47"></path>
@@ -481,91 +481,91 @@ URDF(Unified Robot Description Format)는 로봇의 구조를 적는 XML
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="차체 링크 → 고정된 센서 기준 위치 → RGB 카메라 → 2D 라이다 → 움직임·방향 변화 → 센서도 차체와 함께 이동 → 영상: 모양과 색 정보 → 거리: 방향별 측정값"><svg viewBox="0.00 0.00 473.42 259.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn3-3-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 246.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn3-3-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M317.5,-234C317.5,-234 257.5,-234 257.5,-234 251.5,-234 245.5,-228 245.5,-222 245.5,-222 245.5,-210 245.5,-210 245.5,-204 251.5,-198 257.5,-198 257.5,-198 317.5,-198 317.5,-198 323.5,-198 329.5,-204 329.5,-210 329.5,-210 329.5,-222 329.5,-222 329.5,-228 323.5,-234 317.5,-234"></path>
 <text text-anchor="middle" x="287.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">차체 링크</text>
 </g>
-<!-- B -->
+
 <g rn3-3-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M272.5,-168C272.5,-168 146.5,-168 146.5,-168 140.5,-168 134.5,-162 134.5,-156 134.5,-156 134.5,-144 134.5,-144 134.5,-138 140.5,-132 146.5,-132 146.5,-132 272.5,-132 272.5,-132 278.5,-132 284.5,-138 284.5,-144 284.5,-144 284.5,-156 284.5,-156 284.5,-162 278.5,-168 272.5,-168"></path>
 <text text-anchor="middle" x="209.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">고정된 센서 기준 위치</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn3-3-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M266.6,-197.85C257.15,-190.1 245.89,-180.86 235.88,-172.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="237.43,-170.74 230.46,-168.2 234.32,-174.53 237.43,-170.74"></polygon>
 </g>
-<!-- E -->
+
 <g rn3-3-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M418,-168C418,-168 315,-168 315,-168 309,-168 303,-162 303,-156 303,-156 303,-144 303,-144 303,-138 309,-132 315,-132 315,-132 418,-132 418,-132 424,-132 430,-138 430,-144 430,-144 430,-156 430,-156 430,-162 424,-168 418,-168"></path>
 <text text-anchor="middle" x="366.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">움직임·방향 변화</text>
 </g>
-<!-- A&#45;&gt;E -->
+
 <g rn3-3-edge4 class="edge">
 <title>A-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M308.67,-197.85C318.23,-190.1 329.64,-180.86 339.78,-172.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="341.37,-174.51 345.27,-168.2 338.29,-170.7 341.37,-174.51"></polygon>
 </g>
-<!-- C -->
+
 <g rn3-3-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M130,-102C130,-102 57,-102 57,-102 51,-102 45,-96 45,-90 45,-90 45,-78 45,-78 45,-72 51,-66 57,-66 57,-66 130,-66 130,-66 136,-66 142,-72 142,-78 142,-78 142,-90 142,-90 142,-96 136,-102 130,-102"></path>
 <text text-anchor="middle" x="93.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">RGB 카메라</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn3-3-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M178.41,-131.85C163.85,-123.81 146.38,-114.17 131.08,-105.73"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="131.98,-103.43 124.67,-102.2 129.62,-107.72 131.98,-103.43"></polygon>
 </g>
-<!-- D -->
+
 <g rn3-3-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M248.5,-102C248.5,-102 184.5,-102 184.5,-102 178.5,-102 172.5,-96 172.5,-90 172.5,-90 172.5,-78 172.5,-78 172.5,-72 178.5,-66 184.5,-66 184.5,-66 248.5,-66 248.5,-66 254.5,-66 260.5,-72 260.5,-78 260.5,-78 260.5,-90 260.5,-90 260.5,-96 254.5,-102 248.5,-102"></path>
 <text text-anchor="middle" x="216.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">2D 라이다</text>
 </g>
-<!-- B&#45;&gt;D -->
+
 <g rn3-3-edge3 class="edge">
 <title>B-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M211.38,-131.85C212.13,-124.96 213.01,-116.9 213.83,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="216.29,-109.42 214.62,-102.2 211.42,-108.89 216.29,-109.42"></polygon>
 </g>
-<!-- G -->
+
 <g rn3-3-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M129,-36C129,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 129,0 129,0 135,0 141,-6 141,-12 141,-12 141,-24 141,-24 141,-30 135,-36 129,-36"></path>
 <text text-anchor="middle" x="70.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">영상: 모양과 색 정보</text>
 </g>
-<!-- C&#45;&gt;G -->
+
 <g rn3-3-edge6 class="edge">
 <title>C-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M87.34,-65.85C84.81,-58.82 81.84,-50.56 79.11,-42.95"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="81.35,-41.96 76.68,-36.2 76.74,-43.61 81.35,-41.96"></polygon>
 </g>
-<!-- H -->
+
 <g rn3-3-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M285.5,-36C285.5,-36 171.5,-36 171.5,-36 165.5,-36 159.5,-30 159.5,-24 159.5,-24 159.5,-12 159.5,-12 159.5,-6 165.5,0 171.5,0 171.5,0 285.5,0 285.5,0 291.5,0 297.5,-6 297.5,-12 297.5,-12 297.5,-24 297.5,-24 297.5,-30 291.5,-36 285.5,-36"></path>
 <text text-anchor="middle" x="228.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">거리: 방향별 측정값</text>
 </g>
-<!-- D&#45;&gt;H -->
+
 <g rn3-3-edge7 class="edge">
 <title>D-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M219.72,-65.85C221.01,-58.96 222.52,-50.9 223.92,-43.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="226.39,-43.53 225.28,-36.2 221.58,-42.63 226.39,-43.53"></polygon>
 </g>
-<!-- F -->
+
 <g rn3-3-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M435.5,-102C435.5,-102 297.5,-102 297.5,-102 291.5,-102 285.5,-96 285.5,-90 285.5,-90 285.5,-78 285.5,-78 285.5,-72 291.5,-66 297.5,-66 297.5,-66 435.5,-66 435.5,-66 441.5,-66 447.5,-72 447.5,-78 447.5,-78 447.5,-90 447.5,-90 447.5,-96 441.5,-102 435.5,-102"></path>
 <text text-anchor="middle" x="366.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">센서도 차체와 함께 이동</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn3-3-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M366.5,-131.85C366.5,-124.96 366.5,-116.9 366.5,-109.42"></path>
@@ -668,103 +668,103 @@ Action Graph가 구성되어 있는 자산으로, 기본 Nova Carter USD와 구�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="공개 URDF 로봇 모델 준비 → URDF 구조와 치수 확인 → Isaac Sim URDF Importer로 변환 → 베이스·구동 방식 선택 → 바닥 위에서 관절과 저속 주행 확인 → 차동구동과 속도 제한 구성 → 차체 링크에 카메라·라이다 부착 → 장애물 충돌체와 센서 감지 확인 → 준비된 Nova Carter와 구성 비교"><svg viewBox="0.00 0.00 249.92 589.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn3-4-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 576.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn3-4-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M187,-564C187,-564 37,-564 37,-564 31,-564 25,-558 25,-552 25,-552 25,-540 25,-540 25,-534 31,-528 37,-528 37,-528 187,-528 187,-528 193,-528 199,-534 199,-540 199,-540 199,-552 199,-552 199,-558 193,-564 187,-564"></path>
 <text text-anchor="middle" x="112" y="-542.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">공개 URDF 로봇 모델 준비</text>
 </g>
-<!-- B -->
+
 <g rn3-4-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M179.5,-498C179.5,-498 44.5,-498 44.5,-498 38.5,-498 32.5,-492 32.5,-486 32.5,-486 32.5,-474 32.5,-474 32.5,-468 38.5,-462 44.5,-462 44.5,-462 179.5,-462 179.5,-462 185.5,-462 191.5,-468 191.5,-474 191.5,-474 191.5,-486 191.5,-486 191.5,-492 185.5,-498 179.5,-498"></path>
 <text text-anchor="middle" x="112" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">URDF 구조와 치수 확인</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn3-4-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M112,-527.85C112,-520.96 112,-512.9 112,-505.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-505.2 112,-498.2 109.55,-505.2 114.45,-505.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn3-4-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M212,-432C212,-432 12,-432 12,-432 6,-432 0,-426 0,-420 0,-420 0,-408 0,-408 0,-402 6,-396 12,-396 12,-396 212,-396 212,-396 218,-396 224,-402 224,-408 224,-408 224,-420 224,-420 224,-426 218,-432 212,-432"></path>
 <text text-anchor="middle" x="112" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac Sim URDF Importer로 변환</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn3-4-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M112,-461.85C112,-454.96 112,-446.9 112,-439.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-439.2 112,-432.2 109.55,-439.2 114.45,-439.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn3-4-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M177,-366C177,-366 47,-366 47,-366 41,-366 35,-360 35,-354 35,-354 35,-342 35,-342 35,-336 41,-330 47,-330 47,-330 177,-330 177,-330 183,-330 189,-336 189,-342 189,-342 189,-354 189,-354 189,-360 183,-366 177,-366"></path>
 <text text-anchor="middle" x="112" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">베이스·구동 방식 선택</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn3-4-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M112,-395.85C112,-388.96 112,-380.9 112,-373.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-373.2 112,-366.2 109.55,-373.2 114.45,-373.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn3-4-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M208,-300C208,-300 16,-300 16,-300 10,-300 4,-294 4,-288 4,-288 4,-276 4,-276 4,-270 10,-264 16,-264 16,-264 208,-264 208,-264 214,-264 220,-270 220,-276 220,-276 220,-288 220,-288 220,-294 214,-300 208,-300"></path>
 <text text-anchor="middle" x="112" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">바닥 위에서 관절과 저속 주행 확인</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn3-4-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M112,-329.85C112,-322.96 112,-314.9 112,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-307.2 112,-300.2 109.55,-307.2 114.45,-307.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn3-4-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M187,-234C187,-234 37,-234 37,-234 31,-234 25,-228 25,-222 25,-222 25,-210 25,-210 25,-204 31,-198 37,-198 37,-198 187,-198 187,-198 193,-198 199,-204 199,-210 199,-210 199,-222 199,-222 199,-228 193,-234 187,-234"></path>
 <text text-anchor="middle" x="112" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">차동구동과 속도 제한 구성</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn3-4-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M112,-263.85C112,-256.96 112,-248.9 112,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-241.2 112,-234.2 109.55,-241.2 114.45,-241.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn3-4-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M202.5,-168C202.5,-168 21.5,-168 21.5,-168 15.5,-168 9.5,-162 9.5,-156 9.5,-156 9.5,-144 9.5,-144 9.5,-138 15.5,-132 21.5,-132 21.5,-132 202.5,-132 202.5,-132 208.5,-132 214.5,-138 214.5,-144 214.5,-144 214.5,-156 214.5,-156 214.5,-162 208.5,-168 202.5,-168"></path>
 <text text-anchor="middle" x="112" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">차체 링크에 카메라·라이다 부착</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn3-4-edge6 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M112,-197.85C112,-190.96 112,-182.9 112,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-175.2 112,-168.2 109.55,-175.2 114.45,-175.2"></polygon>
 </g>
-<!-- H -->
+
 <g rn3-4-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M200.5,-102C200.5,-102 23.5,-102 23.5,-102 17.5,-102 11.5,-96 11.5,-90 11.5,-90 11.5,-78 11.5,-78 11.5,-72 17.5,-66 23.5,-66 23.5,-66 200.5,-66 200.5,-66 206.5,-66 212.5,-72 212.5,-78 212.5,-78 212.5,-90 212.5,-90 212.5,-96 206.5,-102 200.5,-102"></path>
 <text text-anchor="middle" x="112" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">장애물 충돌체와 센서 감지 확인</text>
 </g>
-<!-- G&#45;&gt;H -->
+
 <g rn3-4-edge7 class="edge">
 <title>G-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M112,-131.85C112,-124.96 112,-116.9 112,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="114.45,-109.2 112,-102.2 109.55,-109.2 114.45,-109.2"></polygon>
 </g>
-<!-- I -->
+
 <g rn3-4-node9 class="node">
 <title>I</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M205,-36C205,-36 19,-36 19,-36 13,-36 7,-30 7,-24 7,-24 7,-12 7,-12 7,-6 13,0 19,0 19,0 205,0 205,0 211,0 217,-6 217,-12 217,-12 217,-24 217,-24 217,-30 211,-36 205,-36"></path>
 <text text-anchor="middle" x="112" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">준비된 Nova Carter와 구성 비교</text>
 </g>
-<!-- H&#45;&gt;I -->
+
 <g rn3-4-edge8 class="edge">
 <title>H-&gt;I</title>
 <path fill="none" stroke="#83a76b" d="M112,-65.85C112,-58.96 112,-50.9 112,-43.42"></path>

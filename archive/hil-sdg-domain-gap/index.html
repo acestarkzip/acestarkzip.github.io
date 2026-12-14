@@ -201,51 +201,51 @@ evaluation.</p>
 </div><div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="시뮬레이션 PC: 카메라 → 로봇 컴퓨터: AI 추론 → 시뮬레이션·모니터링 → 자원·진단 데이터"><svg viewBox="0.00 0.00 736.92 88.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn7-1-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 75.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn7-1-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M143,-63C143,-63 12,-63 12,-63 6,-63 0,-57 0,-51 0,-51 0,-39 0,-39 0,-33 6,-27 12,-27 12,-27 143,-27 143,-27 149,-27 155,-33 155,-39 155,-39 155,-51 155,-51 155,-57 149,-63 143,-63"></path>
 <text text-anchor="middle" x="77.5" y="-41.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시뮬레이션 PC: 카메라</text>
 </g>
-<!-- B -->
+
 <g rn7-1-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M362,-63C362,-63 245,-63 245,-63 239,-63 233,-57 233,-51 233,-51 233,-39 233,-39 233,-33 239,-27 245,-27 245,-27 362,-27 362,-27 368,-27 374,-33 374,-39 374,-39 374,-51 374,-51 374,-57 368,-63 362,-63"></path>
 <text text-anchor="middle" x="303.5" y="-41.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">로봇 컴퓨터: AI 추론</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn7-1-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M155.27,-45C178.11,-45 203.13,-45 225.96,-45"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="225.96,-47.45 232.96,-45 225.96,-42.55 225.96,-47.45"></polygon>
 <text text-anchor="middle" x="194" y="-48" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">ROS 2 영상</text>
 </g>
-<!-- C -->
+
 <g rn7-1-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M699,-63C699,-63 575,-63 575,-63 569,-63 563,-57 563,-51 563,-51 563,-39 563,-39 563,-33 569,-27 575,-27 575,-27 699,-27 699,-27 705,-27 711,-33 711,-39 711,-39 711,-51 711,-51 711,-57 705,-63 699,-63"></path>
 <text text-anchor="middle" x="637" y="-41.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시뮬레이션·모니터링</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn7-1-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M374.4,-45C427.41,-45 500.35,-45 555.74,-45"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="555.75,-47.45 562.75,-45 555.75,-42.55 555.75,-47.45"></polygon>
 <text text-anchor="middle" x="468.5" y="-48" font-family="Noto Sans CJK KR" font-size="10.00" fill="#bdcdb5">결과 토픽</text>
 </g>
-<!-- D -->
+
 <g rn7-1-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M520,-36C520,-36 417,-36 417,-36 411,-36 405,-30 405,-24 405,-24 405,-12 405,-12 405,-6 411,0 417,0 417,0 520,0 520,0 526,0 532,-6 532,-12 532,-12 532,-24 532,-24 532,-30 526,-36 520,-36"></path>
 <text text-anchor="middle" x="468.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">자원·진단 데이터</text>
 </g>
-<!-- B&#45;&gt;D -->
+
 <g rn7-1-edge3 class="edge">
 <title>B-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M374.1,-33.47C381.92,-32.18 389.88,-30.86 397.7,-29.56"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="398.33,-31.94 404.84,-28.38 397.53,-27.11 398.33,-31.94"></polygon>
 </g>
-<!-- D&#45;&gt;C -->
+
 <g rn7-1-edge4 class="edge">
 <title>D-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M532.45,-28.21C540.06,-29.44 547.92,-30.72 555.74,-31.98"></path>
@@ -273,67 +273,67 @@ evaluation.</p>
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="두 PC 네트워크 연결 → ROS 2 도메인 확인 → PC A: Isaac Sim Play → PC B: 카메라 토픽 수신 확인 → PC B: UNet 실행 → 마스크·진단 토픽 수신"><svg viewBox="0.00 0.00 209.92 391.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn7-2-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 378.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn7-2-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M151,-366C151,-366 33,-366 33,-366 27,-366 21,-360 21,-354 21,-354 21,-342 21,-342 21,-336 27,-330 33,-330 33,-330 151,-330 151,-330 157,-330 163,-336 163,-342 163,-342 163,-354 163,-354 163,-360 157,-366 151,-366"></path>
 <text text-anchor="middle" x="92" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">두 PC 네트워크 연결</text>
 </g>
-<!-- B -->
+
 <g rn7-2-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M147.5,-300C147.5,-300 36.5,-300 36.5,-300 30.5,-300 24.5,-294 24.5,-288 24.5,-288 24.5,-276 24.5,-276 24.5,-270 30.5,-264 36.5,-264 36.5,-264 147.5,-264 147.5,-264 153.5,-264 159.5,-270 159.5,-276 159.5,-276 159.5,-288 159.5,-288 159.5,-294 153.5,-300 147.5,-300"></path>
 <text text-anchor="middle" x="92" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">ROS 2 도메인 확인</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn7-2-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M92,-329.85C92,-322.96 92,-314.9 92,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-307.2 92,-300.2 89.55,-307.2 94.45,-307.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn7-2-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M157,-234C157,-234 27,-234 27,-234 21,-234 15,-228 15,-222 15,-222 15,-210 15,-210 15,-204 21,-198 27,-198 27,-198 157,-198 157,-198 163,-198 169,-204 169,-210 169,-210 169,-222 169,-222 169,-228 163,-234 157,-234"></path>
 <text text-anchor="middle" x="92" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">PC A: Isaac Sim Play</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn7-2-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M92,-263.85C92,-256.96 92,-248.9 92,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-241.2 92,-234.2 89.55,-241.2 94.45,-241.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn7-2-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M172,-168C172,-168 12,-168 12,-168 6,-168 0,-162 0,-156 0,-156 0,-144 0,-144 0,-138 6,-132 12,-132 12,-132 172,-132 172,-132 178,-132 184,-138 184,-144 184,-144 184,-156 184,-156 184,-162 178,-168 172,-168"></path>
 <text text-anchor="middle" x="92" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">PC B: 카메라 토픽 수신 확인</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn7-2-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M92,-197.85C92,-190.96 92,-182.9 92,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-175.2 92,-168.2 89.55,-175.2 94.45,-175.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn7-2-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M142.5,-102C142.5,-102 41.5,-102 41.5,-102 35.5,-102 29.5,-96 29.5,-90 29.5,-90 29.5,-78 29.5,-78 29.5,-72 35.5,-66 41.5,-66 41.5,-66 142.5,-66 142.5,-66 148.5,-66 154.5,-72 154.5,-78 154.5,-78 154.5,-90 154.5,-90 154.5,-96 148.5,-102 142.5,-102"></path>
 <text text-anchor="middle" x="92" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">PC B: UNet 실행</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn7-2-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M92,-131.85C92,-124.96 92,-116.9 92,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-109.2 92,-102.2 89.55,-109.2 94.45,-109.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn7-2-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M157,-36C157,-36 27,-36 27,-36 21,-36 15,-30 15,-24 15,-24 15,-12 15,-12 15,-6 21,0 27,0 27,0 157,0 157,0 163,0 169,-6 169,-12 169,-12 169,-24 169,-24 169,-30 163,-36 157,-36"></path>
 <text text-anchor="middle" x="92" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">마스크·진단 토픽 수신</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn7-2-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M92,-65.85C92,-58.96 92,-50.9 92,-43.42"></path>
@@ -449,61 +449,61 @@ GPU 속도와 메모리 대역폭, 전력, 열 제한을 재현하지는 않는�
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="OpenUSD 창고 장면·객체 → 가상 카메라 렌더링 → 객체 의미와 위치 정보 → 이미지와 정답 라벨 → 인식 모델 학습"><svg viewBox="0.00 0.00 329.42 259.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn7-3-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 246.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn7-3-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M224,-234C224,-234 71,-234 71,-234 65,-234 59,-228 59,-222 59,-222 59,-210 59,-210 59,-204 65,-198 71,-198 71,-198 224,-198 224,-198 230,-198 236,-204 236,-210 236,-210 236,-222 236,-222 236,-228 230,-234 224,-234"></path>
 <text text-anchor="middle" x="147.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">OpenUSD 창고 장면·객체</text>
 </g>
-<!-- B -->
+
 <g rn7-3-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M123,-168C123,-168 12,-168 12,-168 6,-168 0,-162 0,-156 0,-156 0,-144 0,-144 0,-138 6,-132 12,-132 12,-132 123,-132 123,-132 129,-132 135,-138 135,-144 135,-144 135,-156 135,-156 135,-162 129,-168 123,-168"></path>
 <text text-anchor="middle" x="67.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">가상 카메라 렌더링</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn7-3-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M126.06,-197.85C116.38,-190.1 104.83,-180.86 94.55,-172.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="95.99,-170.66 89,-168.2 92.93,-174.48 95.99,-170.66"></polygon>
 </g>
-<!-- C -->
+
 <g rn7-3-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M291.5,-168C291.5,-168 165.5,-168 165.5,-168 159.5,-168 153.5,-162 153.5,-156 153.5,-156 153.5,-144 153.5,-144 153.5,-138 159.5,-132 165.5,-132 165.5,-132 291.5,-132 291.5,-132 297.5,-132 303.5,-138 303.5,-144 303.5,-144 303.5,-156 303.5,-156 303.5,-162 297.5,-168 291.5,-168"></path>
 <text text-anchor="middle" x="228.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">객체 의미와 위치 정보</text>
 </g>
-<!-- A&#45;&gt;C -->
+
 <g rn7-3-edge2 class="edge">
 <title>A-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M169.21,-197.85C179.01,-190.1 190.71,-180.86 201.11,-172.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="202.76,-174.46 206.73,-168.2 199.72,-170.62 202.76,-174.46"></polygon>
 </g>
-<!-- D -->
+
 <g rn7-3-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M203,-102C203,-102 92,-102 92,-102 86,-102 80,-96 80,-90 80,-90 80,-78 80,-78 80,-72 86,-66 92,-66 92,-66 203,-66 203,-66 209,-66 215,-72 215,-78 215,-78 215,-90 215,-90 215,-96 209,-102 203,-102"></path>
 <text text-anchor="middle" x="147.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">이미지와 정답 라벨</text>
 </g>
-<!-- B&#45;&gt;D -->
+
 <g rn7-3-edge3 class="edge">
 <title>B-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M88.94,-131.85C98.62,-124.1 110.17,-114.86 120.45,-106.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="122.07,-108.48 126,-102.2 119.01,-104.66 122.07,-108.48"></polygon>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn7-3-edge4 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M206.79,-131.85C196.99,-124.1 185.29,-114.86 174.89,-106.64"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="176.28,-104.62 169.27,-102.2 173.24,-108.46 176.28,-104.62"></polygon>
 </g>
-<!-- E -->
+
 <g rn7-3-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M191,-36C191,-36 104,-36 104,-36 98,-36 92,-30 92,-24 92,-24 92,-12 92,-12 92,-6 98,0 104,0 104,0 191,0 191,0 197,0 203,-6 203,-12 203,-12 203,-24 203,-24 203,-30 197,-36 191,-36"></path>
 <text text-anchor="middle" x="147.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">인식 모델 학습</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn7-3-edge5 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M147.5,-65.85C147.5,-58.96 147.5,-50.9 147.5,-43.42"></path>
@@ -611,61 +611,61 @@ Replicator는 다양한 조건의 이미지를 생성하고 라벨을 기록하�
 </div><div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="USD 장면·의미 라벨 준비 → 카메라·출력 형식 지정 → 프레임 조건 변경 → 렌더링·라벨 계산 → 데이터셋에 저장"><svg viewBox="0.00 0.00 220.92 325.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn7-4-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 312.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn7-4-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M183,-300C183,-300 36,-300 36,-300 30,-300 24,-294 24,-288 24,-288 24,-276 24,-276 24,-270 30,-264 36,-264 36,-264 183,-264 183,-264 189,-264 195,-270 195,-276 195,-276 195,-288 195,-288 195,-294 189,-300 183,-300"></path>
 <text text-anchor="middle" x="109.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">USD 장면·의미 라벨 준비</text>
 </g>
-<!-- B -->
+
 <g rn7-4-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M174.5,-234C174.5,-234 44.5,-234 44.5,-234 38.5,-234 32.5,-228 32.5,-222 32.5,-222 32.5,-210 32.5,-210 32.5,-204 38.5,-198 44.5,-198 44.5,-198 174.5,-198 174.5,-198 180.5,-198 186.5,-204 186.5,-210 186.5,-210 186.5,-222 186.5,-222 186.5,-228 180.5,-234 174.5,-234"></path>
 <text text-anchor="middle" x="109.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">카메라·출력 형식 지정</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn7-4-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M109.5,-263.85C109.5,-256.96 109.5,-248.9 109.5,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="111.95,-241.2 109.5,-234.2 107.05,-241.2 111.95,-241.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn7-4-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M159,-168C159,-168 60,-168 60,-168 54,-168 48,-162 48,-156 48,-156 48,-144 48,-144 48,-138 54,-132 60,-132 60,-132 159,-132 159,-132 165,-132 171,-138 171,-144 171,-144 171,-156 171,-156 171,-162 165,-168 159,-168"></path>
 <text text-anchor="middle" x="109.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">프레임 조건 변경</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn7-4-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M109.5,-197.85C109.5,-190.96 109.5,-182.9 109.5,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="111.95,-175.2 109.5,-168.2 107.05,-175.2 111.95,-175.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn7-4-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M115,-102C115,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 115,-66 115,-66 121,-66 127,-72 127,-78 127,-78 127,-90 127,-90 127,-96 121,-102 115,-102"></path>
 <text text-anchor="middle" x="63.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">렌더링·라벨 계산</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn7-4-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M97.17,-131.85C91.91,-124.53 85.7,-115.88 80.05,-108.02"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="81.94,-106.45 75.86,-102.2 77.96,-109.31 81.94,-106.45"></polygon>
 </g>
-<!-- E -->
+
 <g rn7-4-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M157.5,-36C157.5,-36 61.5,-36 61.5,-36 55.5,-36 49.5,-30 49.5,-24 49.5,-24 49.5,-12 49.5,-12 49.5,-6 55.5,0 61.5,0 61.5,0 157.5,0 157.5,0 163.5,0 169.5,-6 169.5,-12 169.5,-12 169.5,-24 169.5,-24 169.5,-30 163.5,-36 157.5,-36"></path>
 <text text-anchor="middle" x="109.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">데이터셋에 저장</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn7-4-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M75.83,-65.85C81.09,-58.53 87.3,-49.88 92.95,-42.02"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="95.04,-43.31 97.14,-36.2 91.06,-40.45 95.04,-43.31"></polygon>
 </g>
-<!-- E&#45;&gt;C -->
+
 <g rn7-4-edge5 class="edge">
 <title>E-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M119.4,-36.23C127.11,-49.65 136.5,-66 136.5,-66 136.5,-66 136.5,-102 136.5,-102 136.5,-102 129.69,-113.86 122.91,-125.66"></path>
@@ -799,49 +799,49 @@ IoU 0.5 기준, mAP50–95는 여러 IoU 기준을 종합하므로 더 정밀한
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="합성 데이터 생성 → 모델 학습 → 미사용 합성·실제 사진 평가 → 오탐·미탐 원인 분석"><svg viewBox="0.00 0.00 645.92 84.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn7-5-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 71.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn7-5-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M111,-36C111,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 111,0 111,0 117,0 123,-6 123,-12 123,-12 123,-24 123,-24 123,-30 117,-36 111,-36"></path>
 <text text-anchor="middle" x="61.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">합성 데이터 생성</text>
 </g>
-<!-- B -->
+
 <g rn7-5-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M225,-59C225,-59 165,-59 165,-59 159,-59 153,-53 153,-47 153,-47 153,-35 153,-35 153,-29 159,-23 165,-23 165,-23 225,-23 225,-23 231,-23 237,-29 237,-35 237,-35 237,-47 237,-47 237,-53 231,-59 225,-59"></path>
 <text text-anchor="middle" x="195" y="-37.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">모델 학습</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn7-5-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M123.25,-28.62C130.72,-29.93 138.27,-31.25 145.53,-32.52"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="145.35,-34.98 152.67,-33.77 146.19,-30.15 145.35,-34.98"></polygon>
 </g>
-<!-- C -->
+
 <g rn7-5-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M436,-59C436,-59 279,-59 279,-59 273,-59 267,-53 267,-47 267,-47 267,-35 267,-35 267,-29 273,-23 279,-23 279,-23 436,-23 436,-23 442,-23 448,-29 448,-35 448,-35 448,-47 448,-47 448,-53 442,-59 436,-59"></path>
 <text text-anchor="middle" x="357.5" y="-37.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">미사용 합성·실제 사진 평가</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn7-5-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M237.33,-41C244.37,-41 251.94,-41 259.72,-41"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="259.93,-43.45 266.93,-41 259.93,-38.55 259.93,-43.45"></polygon>
 </g>
-<!-- D -->
+
 <g rn7-5-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M608,-36C608,-36 490,-36 490,-36 484,-36 478,-30 478,-24 478,-24 478,-12 478,-12 478,-6 484,0 490,0 490,0 608,0 608,0 614,0 620,-6 620,-12 620,-12 620,-24 620,-24 620,-30 614,-36 608,-36"></path>
 <text text-anchor="middle" x="549" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">오탐·미탐 원인 분석</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn7-5-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M448.26,-30.11C455.72,-29.2 463.22,-28.29 470.58,-27.4"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="471.23,-29.79 477.88,-26.51 470.64,-24.92 471.23,-29.79"></polygon>
 </g>
-<!-- D&#45;&gt;A -->
+
 <g rn7-5-edge4 class="edge">
 <title>D-&gt;A</title>
 <path fill="none" stroke="#83a76b" d="M477.73,-15.19C461.06,-14.52 448,-14 448,-14 448,-14 153,-14 153,-14 153,-14 143.28,-14.43 130.22,-15.01"></path>
@@ -861,91 +861,91 @@ IoU 0.5 기준, mAP50–95는 여러 IoU 기준을 종합하므로 더 정밀한
 <div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="SIL 인식 입력·결과 확인 → 별도 장치에 인식·진단 연결 → 처리율·GPU 자원 측정 → 창고·팔레트잭·방해물 구성 → Replicator 이미지·라벨 생성 → 라벨 변환·데이터셋 분리 → 사전 학습 모델 미세조정 → 합성 검증·실제 사진 오류 분석"><svg viewBox="0.00 0.00 221.92 523.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g rn7-6-graph0 class="graph" transform="scale(1 1) rotate(0) translate(12.96 510.96)">
 <title>G</title>
-<!-- A -->
+
 <g rn7-6-node1 class="node">
 <title>A</title>
 <path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M167.5,-498C167.5,-498 28.5,-498 28.5,-498 22.5,-498 16.5,-492 16.5,-486 16.5,-486 16.5,-474 16.5,-474 16.5,-468 22.5,-462 28.5,-462 28.5,-462 167.5,-462 167.5,-462 173.5,-462 179.5,-468 179.5,-474 179.5,-474 179.5,-486 179.5,-486 179.5,-492 173.5,-498 167.5,-498"></path>
 <text text-anchor="middle" x="98" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">SIL 인식 입력·결과 확인</text>
 </g>
-<!-- B -->
+
 <g rn7-6-node2 class="node">
 <title>B</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M176.5,-432C176.5,-432 19.5,-432 19.5,-432 13.5,-432 7.5,-426 7.5,-420 7.5,-420 7.5,-408 7.5,-408 7.5,-402 13.5,-396 19.5,-396 19.5,-396 176.5,-396 176.5,-396 182.5,-396 188.5,-402 188.5,-408 188.5,-408 188.5,-420 188.5,-420 188.5,-426 182.5,-432 176.5,-432"></path>
 <text text-anchor="middle" x="98" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">별도 장치에 인식·진단 연결</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g rn7-6-edge1 class="edge">
 <title>A-&gt;B</title>
 <path fill="none" stroke="#83a76b" d="M98,-461.85C98,-454.96 98,-446.9 98,-439.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="100.45,-439.2 98,-432.2 95.55,-439.2 100.45,-439.2"></polygon>
 </g>
-<!-- C -->
+
 <g rn7-6-node3 class="node">
 <title>C</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M164,-366C164,-366 32,-366 32,-366 26,-366 20,-360 20,-354 20,-354 20,-342 20,-342 20,-336 26,-330 32,-330 32,-330 164,-330 164,-330 170,-330 176,-336 176,-342 176,-342 176,-354 176,-354 176,-360 170,-366 164,-366"></path>
 <text text-anchor="middle" x="98" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">처리율·GPU 자원 측정</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g rn7-6-edge2 class="edge">
 <title>B-&gt;C</title>
 <path fill="none" stroke="#83a76b" d="M98,-395.85C98,-388.96 98,-380.9 98,-373.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="100.45,-373.2 98,-366.2 95.55,-373.2 100.45,-373.2"></polygon>
 </g>
-<!-- D -->
+
 <g rn7-6-node4 class="node">
 <title>D</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M177.5,-300C177.5,-300 18.5,-300 18.5,-300 12.5,-300 6.5,-294 6.5,-288 6.5,-288 6.5,-276 6.5,-276 6.5,-270 12.5,-264 18.5,-264 18.5,-264 177.5,-264 177.5,-264 183.5,-264 189.5,-270 189.5,-276 189.5,-276 189.5,-288 189.5,-288 189.5,-294 183.5,-300 177.5,-300"></path>
 <text text-anchor="middle" x="98" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">창고·팔레트잭·방해물 구성</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g rn7-6-edge3 class="edge">
 <title>C-&gt;D</title>
 <path fill="none" stroke="#83a76b" d="M98,-329.85C98,-322.96 98,-314.9 98,-307.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="100.45,-307.2 98,-300.2 95.55,-307.2 100.45,-307.2"></polygon>
 </g>
-<!-- E -->
+
 <g rn7-6-node5 class="node">
 <title>E</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M182.5,-234C182.5,-234 13.5,-234 13.5,-234 7.5,-234 1.5,-228 1.5,-222 1.5,-222 1.5,-210 1.5,-210 1.5,-204 7.5,-198 13.5,-198 13.5,-198 182.5,-198 182.5,-198 188.5,-198 194.5,-204 194.5,-210 194.5,-210 194.5,-222 194.5,-222 194.5,-228 188.5,-234 182.5,-234"></path>
 <text text-anchor="middle" x="98" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Replicator 이미지·라벨 생성</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g rn7-6-edge4 class="edge">
 <title>D-&gt;E</title>
 <path fill="none" stroke="#83a76b" d="M98,-263.85C98,-256.96 98,-248.9 98,-241.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="100.45,-241.2 98,-234.2 95.55,-241.2 100.45,-241.2"></polygon>
 </g>
-<!-- F -->
+
 <g rn7-6-node6 class="node">
 <title>F</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M169,-168C169,-168 27,-168 27,-168 21,-168 15,-162 15,-156 15,-156 15,-144 15,-144 15,-138 21,-132 27,-132 27,-132 169,-132 169,-132 175,-132 181,-138 181,-144 181,-144 181,-156 181,-156 181,-162 175,-168 169,-168"></path>
 <text text-anchor="middle" x="98" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">라벨 변환·데이터셋 분리</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g rn7-6-edge5 class="edge">
 <title>E-&gt;F</title>
 <path fill="none" stroke="#83a76b" d="M98,-197.85C98,-190.96 98,-182.9 98,-175.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="100.45,-175.2 98,-168.2 95.55,-175.2 100.45,-175.2"></polygon>
 </g>
-<!-- G -->
+
 <g rn7-6-node7 class="node">
 <title>G</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M167,-102C167,-102 29,-102 29,-102 23,-102 17,-96 17,-90 17,-90 17,-78 17,-78 17,-72 23,-66 29,-66 29,-66 167,-66 167,-66 173,-66 179,-72 179,-78 179,-78 179,-90 179,-90 179,-96 173,-102 167,-102"></path>
 <text text-anchor="middle" x="98" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">사전 학습 모델 미세조정</text>
 </g>
-<!-- F&#45;&gt;G -->
+
 <g rn7-6-edge6 class="edge">
 <title>F-&gt;G</title>
 <path fill="none" stroke="#83a76b" d="M98,-131.85C98,-124.96 98,-116.9 98,-109.42"></path>
 <polygon fill="#83a76b" stroke="#83a76b" points="100.45,-109.2 98,-102.2 95.55,-109.2 100.45,-109.2"></polygon>
 </g>
-<!-- H -->
+
 <g rn7-6-node8 class="node">
 <title>H</title>
 <path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M184,-36C184,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 184,0 184,0 190,0 196,-6 196,-12 196,-12 196,-24 196,-24 196,-30 190,-36 184,-36"></path>
 <text text-anchor="middle" x="98" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">합성 검증·실제 사진 오류 분석</text>
 </g>
-<!-- G&#45;&gt;H -->
+
 <g rn7-6-edge7 class="edge">
 <title>G-&gt;H</title>
 <path fill="none" stroke="#83a76b" d="M98,-65.85C98,-58.96 98,-50.9 98,-43.42"></path>

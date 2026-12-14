@@ -12,6 +12,7 @@ on:
       - 'css/archive-reading.css'
       - 'js/archive-back-to-top.js'
       - '.github/workflows/archive-production-verification.yml'
+      - 'scripts/verify-archive-public-media.py'
 permissions:
   contents: read
 concurrency:
@@ -73,6 +74,9 @@ jobs:
             grep -Fq "$css_url" "$tmp/en_page" || return 1
             grep -Fq "$member_url" "$tmp/en_page" || return 1
             grep -Fq "$counter_url" "$tmp/en_page" || return 1
+            fetch "archive/llm-02-design-image-processing-guide/" media_page || return 1
+            fetch "en/archive/openusd-02-stage-scene-graph/" en_media_page || return 1
+            python3 scripts/verify-archive-public-media.py "$tmp/page" "$tmp/media_page" "$tmp/en_page" "$tmp/en_media_page" || return 1
           }
           ok=false
           for attempt in $(seq 1 10); do
@@ -80,7 +84,7 @@ jobs:
             if verify; then ok=true; break; fi
             if [ "$attempt" -lt 10 ]; then sleep 20; fi
           done
-          for label in page index_page counter_versioned member_versioned css_versioned reading_versioned main_versioned top_versioned main_canonical en_page; do
+          for label in page media_page en_media_page index_page counter_versioned member_versioned css_versioned reading_versioned main_versioned top_versioned main_canonical en_page; do
             if [ -f "$tmp/$label.headers" ]; then
               echo "PUBLIC_HEADERS $label"
               grep -iE '^(HTTP/|age:|cache-control:|cf-cache-status:|etag:|last-modified:|content-encoding:)' "$tmp/$label.headers" || true
