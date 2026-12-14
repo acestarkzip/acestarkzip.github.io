@@ -82,14 +82,7 @@ jobs:
               if curl -fsS --compressed "http://127.0.0.1:$port/archive/robot-learning-gait-policies/" >/dev/null; then break; fi
               sleep 1
             done
-            curl -fsSI -H 'Accept-Encoding: gzip' "http://127.0.0.1:$port/css/archive-reading.css" | tr -d '\r' | grep -i '^Content-Encoding: gzip
-        if: always()
-        with:
-          name: archive-performance-lab
-          path: archive-perf-reports/
-          if-no-files-found: warn
-          retention-days: 7
-
+            curl -fsSI -H 'Accept-Encoding: gzip' "http://127.0.0.1:$port/css/archive-reading.css" | tr -d '\r' | grep -i '^Content-Encoding: gzip$'
           done
           export CHROME_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
           for run in 1 2 3; do
