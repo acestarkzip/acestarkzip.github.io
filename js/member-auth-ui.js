@@ -682,7 +682,6 @@
  const archiveCoverNames=["ivory","graphite","cobalt","sage","burgundy"];
  let a=[],items=[],index=0,timer=0,building=false;
  const center=c=>{if(c.offsetParent===grid)return c.offsetLeft+c.offsetWidth/2-grid.clientWidth/2;const rect=c.getBoundingClientRect();return rect.left+rect.width/2-grid.getBoundingClientRect().left-grid.clientWidth/2+grid.scrollLeft;};
- const all=()=>items;
  const nearest=()=>{const left=grid.scrollLeft;let best=null,distance=Infinity;for(const c of items){const d=Math.abs(center(c)-left);if(d<distance){best=c;distance=d;}}return best;};
  let target=null,frame=0,pendingDir=0,normalizing=false,settling=false;
  const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null,resumeTimer=0,manualUntil=0,paused=false;
@@ -703,7 +702,13 @@
  document.addEventListener("visibilitychange",restart);motion.addEventListener("change",()=>{syncPause();restart();});
  if("IntersectionObserver" in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.25;restart();},{threshold:.25}).observe(grid);else inView=true;
  const reduced=()=>motion.matches;
- const setCinematicFocus=focus=>{const items=all(),at=items.indexOf(focus);items.forEach((card,i)=>{card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);});};
+ let focusAt=-1;
+ const setCinematicFocus=focus=>{
+  const at=items.indexOf(focus);if(at<0||at===focusAt)return;
+  const first=focusAt<0?0:Math.min(focusAt,at),last=focusAt<0?items.length-1:Math.max(focusAt,at);
+  for(let i=first;i<=last;i++){const card=items[i];card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);}
+  focusAt=at;
+ };
  const paint=(focus=a[index])=>{syncPause();setCinematicFocus(focus);};
  const jump=c=>{if(!c)return;grid.scrollLeft=center(c);};
  const stopMotion=()=>{if(frame)cancelAnimationFrame(frame);frame=0;target=null;pendingDir=0;};
@@ -783,7 +788,7 @@
  grid.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){stopMotion();manual();settle();}},{passive:true});
  grid.addEventListener("click",e=>{if(blockClick){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}},true);
  const build=()=>{
- if(building)return;building=true;stopMotion();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];index=0;dots.replaceChildren();footer.hidden=!a.length;
+ if(building)return;building=true;stopMotion();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;index=0;dots.replaceChildren();footer.hidden=!a.length;
  if(!a.length){building=false;restart();return;}
  const decorateCard=c=>{
  if(c.classList.contains("sss-design-card"))return;

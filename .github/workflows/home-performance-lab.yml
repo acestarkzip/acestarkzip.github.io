@@ -1,0 +1,78 @@
+name: Homepage performance lab
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'en/index.html'
+      - 'js/home-*.js'
+      - 'js/member-auth-ui.js'
+      - 'js/main.js'
+      - 'css/home-*.css'
+      - 'scripts/measure-home-carousel.mjs'
+      - '.github/workflows/home-performance-lab.yml'
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .home-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install lab dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0 lighthouse@12.8.2
+          npx playwright install --with-deps chromium
+      - name: Start read-only gzip servers
+        run: |
+          mkdir -p home-perf-reports
+          python3 scripts/archive-lab-gzip.py --port 4185 >/tmp/home-candidate.log 2>&1 &
+          python3 scripts/archive-lab-gzip.py --port 4186 --directory .home-baseline >/tmp/home-base.log 2>&1 &
+          for port in 4185 4186; do
+            for i in $(seq 1 20); do
+              if curl -fsS --compressed "http://127.0.0.1:$port/" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS --compressed "http://127.0.0.1:$port/en/" >/dev/null
+          done
+      - name: Compare carousel frame intervals and duration
+        run: node scripts/measure-home-carousel.mjs
+      - name: Compare Korean and English mobile and desktop Lighthouse results
+        run: |
+          export CHROME_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          for variant in base candidate; do
+            if [ "$variant" = base ]; then port=4186; else port=4185; fi
+            for lang in ko en; do
+              if [ "$lang" = ko ]; then path=/; else path=/en/; fi
+              for mode in mobile desktop; do
+                extra=()
+                if [ "$mode" = desktop ]; then extra+=(--preset=desktop); fi
+                npx lighthouse "http://127.0.0.1:$port$path" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance --blocked-url-patterns='https://*' --output=json --output-path="home-perf-reports/$variant-$lang-$mode.json" "${extra[@]}"
+              done
+            done
+          done
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            for(const variant of ["base","candidate"])for(const lang of ["ko","en"])for(const mode of ["mobile","desktop"]){
+              const r=JSON.parse(readFileSync("home-perf-reports/"+variant+"-"+lang+"-"+mode+".json"));
+              if(r.runtimeError)throw Error(r.runtimeError.message);
+              const a=r.audits;
+              console.log("HOME_LIGHTHOUSE "+JSON.stringify({variant,lang,mode,score:r.categories.performance.score*100,lcpMs:a["largest-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,tbtMs:a["total-blocking-time"].numericValue}));
+            }'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-performance-lab
+          path: home-perf-reports/
+          if-no-files-found: warn
+          retention-days: 7
