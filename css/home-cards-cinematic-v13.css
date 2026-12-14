@@ -576,3 +576,12 @@ body:not(.archive-page) :is(#blog,#library) .sss-native-loop .sss-design-card[da
   margin-top:6px!important;padding-top:6px!important;
  }
 }
+
+/* Archive motion v3.4: retain resting visuals; avoid paint-heavy interpolations. */
+:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]{transition:transform .34s cubic-bezier(.22,.75,.24,1),opacity .24s ease!important}
+:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before,
+:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{transition:opacity .24s ease!important}
+:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index],
+:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]::before,
+:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]::after{transition:none!important}
+@media(prefers-reduced-motion:reduce){:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index],:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before,:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{transition:none!important}}
