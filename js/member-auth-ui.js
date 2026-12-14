@@ -1164,6 +1164,9 @@
  left.className="sss-header-separator sss-header-separator-start";right.className="sss-header-separator sss-header-separator-end";
  for(const el of [left,right])el.setAttribute("aria-hidden","true");
  if(community)community.before(left);if(language)language.before(right);
+ const mobileLanguageLayout=matchMedia("(max-width:680px)");
+ const placeLanguage=()=>{if(!pair)return;if(mobileLanguageLayout.matches){nav.prepend(pair,right);}else{if(language)language.before(right);nav.append(pair);}};
+ placeLanguage();mobileLanguageLayout.addEventListener("change",placeLanguage);
  const style=document.createElement("style");style.id="sss-shared-header-style";style.textContent=`
  html.sss-shared-header .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;align-items:center}
  html.sss-shared-header .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px}
