@@ -16,13 +16,14 @@ on:
       - 'css/archive-reading.css'
       - 'scripts/build-archive-css.mjs'
       - 'scripts/measure-archive-scroll.mjs'
+      - 'scripts/archive-lab-gzip.py'
       - '.github/workflows/archive-performance-lab.yml'
 permissions:
   contents: read
 jobs:
   performance-lab:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +72,48 @@ jobs:
           npx lighthouse "$URL" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance --blocked-url-patterns='https://*' --output=json --output-path=archive-perf-reports/base-mobile.json
           npx lighthouse "$URL" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --preset=desktop --only-categories=performance --blocked-url-patterns='https://*' --output=json --output-path=archive-perf-reports/base-desktop.json
           node -e 'for(const mode of ["base-mobile","base-desktop"]){const r=require("./archive-perf-reports/"+mode+".json");if(r.runtimeError)throw Error(r.runtimeError.message);const a=r.audits;console.log("BASE_LIGHTHOUSE_LAB "+JSON.stringify({mode,score:r.categories.performance.score*100,lcpMs:a["largest-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,tbtMs:a["total-blocking-time"].numericValue}));}'
+      - name: Repeat mobile audits with compressed static responses
+        run: |
+          set -euo pipefail
+          python3 scripts/archive-lab-gzip.py --port 4175 > /tmp/archive-gzip-candidate.log 2>&1 &
+          python3 scripts/archive-lab-gzip.py --port 4176 --directory .archive-baseline > /tmp/archive-gzip-base.log 2>&1 &
+          for port in 4175 4176; do
+            for i in $(seq 1 20); do
+              if curl -fsS --compressed "http://127.0.0.1:$port/archive/robot-learning-gait-policies/" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsSI -H 'Accept-Encoding: gzip' "http://127.0.0.1:$port/css/archive-reading.css" | tr -d '\r' | grep -i '^Content-Encoding: gzip
+        if: always()
+        with:
+          name: archive-performance-lab
+          path: archive-perf-reports/
+          if-no-files-found: warn
+          retention-days: 7
+
+          done
+          export CHROME_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          for run in 1 2 3; do
+            if [ "$run" = 2 ]; then variants="candidate base"; else variants="base candidate"; fi
+            for variant in $variants; do
+              if [ "$variant" = base ]; then port=4176; else port=4175; fi
+              npx lighthouse "http://127.0.0.1:$port/archive/robot-learning-gait-policies/" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance --blocked-url-patterns='https://*' --output=json --output-path="archive-perf-reports/gzip-$variant-mobile-$run.json"
+            done
+          done
+          node --input-type=module -e '
+            import {readFileSync,writeFileSync} from "node:fs";
+            const med=a=>a.sort((x,y)=>x-y)[1];
+            const results={};
+            for(const variant of ["base","candidate"]){
+              const samples=[1,2,3].map(i=>{
+                const r=JSON.parse(readFileSync("archive-perf-reports/gzip-"+variant+"-mobile-"+i+".json"));
+                if(r.runtimeError)throw Error(r.runtimeError.message);
+                const a=r.audits;return {score:r.categories.performance.score*100,lcpMs:a["largest-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,tbtMs:a["total-blocking-time"].numericValue};
+              });
+              results[variant]={samples,median:Object.fromEntries(Object.keys(samples[0]).map(k=>[k,med(samples.map(s=>s[k]))]))};
+            }
+            writeFileSync("archive-perf-reports/gzip-mobile-summary.json",JSON.stringify(results,null,2));
+            console.log("GZIP_MOBILE_LAB "+JSON.stringify(results));
+          '
       - uses: actions/upload-artifact@v4
         if: always()
         with:
