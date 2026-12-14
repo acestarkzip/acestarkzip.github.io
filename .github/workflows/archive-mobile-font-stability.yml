@@ -1,0 +1,40 @@
+name: Archive mobile font stability
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'css/archive-mobile-fonts.css'
+      - 'scripts/test-archive-mobile-fonts.mjs'
+      - '.github/workflows/archive-mobile-font-stability.yml'
+      - 'archive/**'
+      - 'en/archive/**'
+permissions:
+  contents: read
+jobs:
+  font-stability:
+    if: github.head_ref == 'perf/archive-mobile-cls'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .archive-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - run: node scripts/test-archive-mobile-fonts.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archive-font-stability
+          path: archive-font-reports/
+          if-no-files-found: warn
+          retention-days: 7
