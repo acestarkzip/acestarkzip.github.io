@@ -33,9 +33,16 @@
         }
         #sss-archive-back-to-top.is-visible {opacity:1;visibility:visible;pointer-events:auto;transform:none}
         #sss-archive-back-to-top svg {display:block;width:22px;height:22px;pointer-events:none}
+        /* Keep navigation outside the independently scrolling TOC. */
+        body.post-page .article-aside.sss-top-reserved {
+          box-sizing:border-box;
+          max-height:var(--sss-toc-max-height,calc(100vh - 198px)) !important;
+          overflow-y:auto !important; overscroll-behavior-y:contain;
+        }
         #sss-archive-back-to-top.is-aside {
-          position:static; inset:auto; z-index:auto; margin:16px 0 4px;
-          justify-self:start; flex:0 0 auto;
+          position:fixed; right:var(--sss-top-right,24px);
+          bottom:calc(24px + env(safe-area-inset-bottom,0px));
+          margin:0; z-index:100;
         }
         @media(hover:hover) {
           #sss-archive-back-to-top:hover {background:#202b19;border-color:#a3e635;transform:translateY(-2px)}
@@ -58,17 +65,31 @@
       button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
       document.head.appendChild(style);
       document.body.appendChild(button);
+      let reservedAside = null;
       const syncPlacement = () => {
         const aside = document.querySelector(".article-aside");
         const archiveLink = aside && Array.from(aside.querySelectorAll("a[href]")).find(link => {
           const url = new URL(link.href, window.location.href);
           return url.origin === window.location.origin && /^\/(?:en\/)?archive\/(?:index\.html)?$/.test(url.pathname);
         });
-        const docked = !!(archiveLink && aside.getClientRects().length && window.getComputedStyle(aside).visibility !== "hidden");
+        const desktop = window.matchMedia("(min-width: 901px)").matches;
+        const docked = !!(desktop && archiveLink && aside.getClientRects().length && window.getComputedStyle(aside).visibility !== "hidden");
+        if (reservedAside && (!docked || reservedAside !== aside)) {
+          reservedAside.classList.remove("sss-top-reserved");
+          reservedAside.style.removeProperty("--sss-toc-max-height");
+          reservedAside = null;
+        }
+        if (button.parentNode !== document.body) document.body.appendChild(button);
         if (docked) {
-          if (archiveLink.nextElementSibling !== button) archiveLink.after(button);
-        } else if (button.parentNode !== document.body) {
-          document.body.appendChild(button);
+          const stickyTop = parseFloat(window.getComputedStyle(aside).top);
+          const top = Math.max(0, Number.isFinite(stickyTop) ? stickyTop : 110);
+          aside.style.setProperty("--sss-toc-max-height", Math.max(80, window.innerHeight - top - 88) + "px");
+          aside.classList.add("sss-top-reserved");
+          reservedAside = aside;
+          const rect = aside.getBoundingClientRect();
+          button.style.setProperty("--sss-top-right", Math.max(12, document.documentElement.clientWidth - rect.right) + "px");
+        } else {
+          button.style.removeProperty("--sss-top-right");
         }
         button.classList.toggle("is-aside", docked);
       };
