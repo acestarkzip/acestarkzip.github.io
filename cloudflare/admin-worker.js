@@ -239,7 +239,7 @@ async function getAcademyStats(env,days) {
   for(const [k,v] of entries)if(v.expires<=Date.now())entries.delete(k);
   const promise=buildAcademyStats(env,days);
   entries.set(key,{expires:Date.now()+120000,value:promise});
-  try {const result=await promise;if(result.state!=="ok")entries.delete(key);return result;}
+  try {const result=await promise;if(result.reports.summary.status!=="ok")entries.delete(key);return result;}
   catch(e){entries.delete(key);throw e;}
 }
 async function buildAcademyStats(env,days) {
@@ -287,7 +287,7 @@ async function buildAcademyStats(env,days) {
     if(!rows.length||rows.some(x=>x.m[0]===null||x.m[1]===null))return null;
     return rate(rows.reduce((s,x)=>s+x.m[0],0),rows.reduce((s,x)=>s+x.m[1],0));
   };
-  return {state:s.status==="ok"?"ok":"partial",start,end,days,chartStart,generatedAt:new Date().toISOString(),
+  return {state:Object.values(reports).every(r=>r.status==="ok"||r.status==="immature")?"ok":"partial",start,end,days,chartStart,generatedAt:new Date().toISOString(),
     summary:{users,active,newUsers:aValue(s,2),sessions:aValue(s,3),engagement:rate(engagement,active),today:aValue(reports.today),week:aValue(reports.week),month:aValue(reports.month),realtime:aValue(reports.realtime),learners:aValue(reports.learners),returnRate:rate(aValue(reports.returning),users),installs:event("pwa_install_detected",0),standalone:event("pwa_standalone_launch",0),mockUsers:event("mock_complete",0),lessonCompletions:event("lesson_complete",1),d1:cohort("d1",1),d7:cohort("d7",7),d30:cohort("d30",30)},reports};
 }
 function academyDashboard(email) {
