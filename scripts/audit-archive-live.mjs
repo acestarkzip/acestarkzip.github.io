@@ -50,7 +50,9 @@ html = open(html_path, encoding="utf-8").read()
 header = re.search(r'<header class="post-header shell">([\s\S]*?)</header>', html)
 if not header: raise RuntimeError("Missing research post header")
 text = unescape(re.sub(r'<[^>]*>', '', header.group(1)))
-# Keep only actual characters from this immutable header; ASCII not used here is unnecessary.
+# Isolate ASCII coverage from name-table pruning; preserve the original outline hinting.
+if variant in ('reference','ascii-trim'):
+    text += ''.join(chr(i) for i in range(32,127))
 original = TTFont(src)
 cmap = original.getBestCmap()
 wanted = {ord(ch) for ch in text if not ch.isspace()} | {32}
@@ -58,10 +60,9 @@ covered = wanted & set(cmap)
 missing = sorted(wanted - set(cmap))
 options = subset.Options()
 options.layout_features = ['*']
-options.name_IDs = [0,1,2,3,4,5,6,13,14,16,17,21,22,25]
+options.name_IDs = ['*'] if variant in ('reference','exact-full') else [0,1,2,3,4,5,6,13,14,16,17,21,22,25]
 options.name_languages = ['*']
-# Compare retaining hint instructions with stripping them. Only pixel-identical variants can advance.
-options.hinting = variant != 'compact-nohint'
+options.hinting = True
 font = original
 axis = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in font['fvar'].axes]
 units = font['head'].unitsPerEm
@@ -99,14 +100,14 @@ try {
     const html=await readFile(file,'utf8');
     const header=headerOf(html);
     if(!header)throw Error('No post header '+file);
-    for(const variant of ['compact','compact-nohint']){
+    for(const variant of ['reference','ascii-trim','exact-full','exact-trim']){
     const output=join(temp,'subset.woff2');
     const meta=JSON.parse(execFileSync(python,['-c',subsetScript,sourcePath,file,output,variant],{encoding:'utf8',timeout:90000}));
     if(meta.missing.length)throw Error('Critical glyph coverage missing '+file);
     const subsetBytes=await readFile(output);
     if(subsetBytes.length>100000)throw Error('Critical subset exceeds 100KB '+file);
     const range=meta.codepoints.map(cp=>'U+'+cp.toString(16)).join(',');
-    const css='@font-face{font-family:"Archive Critical Lab";src:url(data:font/woff2;base64,'+subsetBytes.toString('base64')+') format("woff2");font-weight:45 930;font-style:normal;font-display:swap;unicode-range:'+range+'}'+
+    const css='@font-face{font-family:"Archive Critical Lab";src:url(data:font/woff2;base64,'+subsetBytes.toString('base64')+') format("woff2");font-weight:45 920;font-style:normal;font-display:swap;unicode-range:'+range+'}'+
       'body.post-page.research-note .post-header{--sans:"Archive Critical Lab","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-family:var(--sans)}';
     subsets.set(route+':'+variant,{header,css,bytes:subsetBytes.length,meta});
     console.log('CRITICAL_SUBSET '+JSON.stringify({route,variant,bytes:subsetBytes.length,glyphs:meta.codepoints.length,missing:meta.missing,axes:meta.axes}));
@@ -122,23 +123,29 @@ const criticalHTML=(html,path,variant)=>{
 };
 const diagnostic = await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const comparisons=[];
+const screenshots=new Map(),pixelDiffs=new Map();
+const keyOf=x=>x.target+':'+x.width+':dpr'+x.dpr+(x.desktop?':desktop':'')+(x.slow?':slow':'')+':'+x.sample;
+const pixelDiff=async(page,a,b)=>page.evaluate(async({a,b})=>{
+  const decode=async s=>{const bytes=Uint8Array.from(atob(s),c=>c.charCodeAt(0));const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));const canvas=new OffscreenCanvas(bitmap.width,bitmap.height);const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);return {width:bitmap.width,height:bitmap.height,pixels:ctx.getImageData(0,0,bitmap.width,bitmap.height).data};};
+  const [x,y]=await Promise.all([decode(a),decode(b)]);
+  if(x.width!==y.width||x.height!==y.height)return {sizeEqual:false,baseline:[x.width,x.height],candidate:[y.width,y.height]};
+  let count=0,maxDelta=0,minX=x.width,minY=x.height,maxX=-1,maxY=-1;
+  for(let i=0;i<x.pixels.length;i+=4){let d=0;for(let c=0;c<4;c++)d=Math.max(d,Math.abs(x.pixels[i+c]-y.pixels[i+c]));if(!d)continue;count++;maxDelta=Math.max(maxDelta,d);const px=(i/4)%x.width,py=Math.floor(i/4/x.width);minX=Math.min(minX,px);minY=Math.min(minY,py);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py);}
+  return {sizeEqual:true,width:x.width,height:x.height,changedPixels:count,fraction:count/(x.width*x.height),maxChannelDelta:maxDelta,bounds:count?{x:minX,y:minY,width:maxX-minX+1,height:maxY-minY+1}:null};
+},{a,b});
 try {
   const cases=[
-    {target:targets[0],width:412,repeats:3},
-    {target:targets[0],width:390,repeats:2},
-    {target:targets[0],width:412,repeats:1,dpr:1},
+    {target:targets[0],width:412,repeats:2},
+    {target:targets[0],width:390,repeats:1},
     {target:targets[0],width:1080,repeats:1,dpr:1,desktop:true},
-    {target:targets[0],width:360,repeats:1},
-    {target:targets[0],width:412,repeats:3,slow:true},
+    {target:targets[0],width:412,repeats:2,slow:true},
     {target:{name:'research-day9',path:'/archive/physical-ai-isaac-lab-environments/'},width:412,repeats:1,slow:true},
-    {target:{name:'research-day1',path:'/archive/autonomous-robotics-foundations/'},width:412,repeats:1,slow:true},
-    {target:targets[1],width:390,repeats:1},
-    {target:targets[2],width:390,repeats:1}
+    {target:{name:'research-day1',path:'/archive/autonomous-robotics-foundations/'},width:412,repeats:1,slow:true}
   ];
   for(const {target,width,repeats,slow=false,dpr=2,desktop=false} of cases){
     for(let sample=0;sample<repeats;sample++){
       // Alternate ordering to reduce systematic network-order bias.
-      for(const variant of (sample%2?['compact-nohint','compact','baseline']:['baseline','compact','compact-nohint'])){
+      for(const variant of (sample%2?['exact-trim','exact-full','ascii-trim','reference','baseline']:['baseline','reference','ascii-trim','exact-full','exact-trim'])){
         const context=await diagnostic.newContext({viewport:{width,height:desktop?1920:844},deviceScaleFactor:dpr,isMobile:!desktop,hasTouch:!desktop,serviceWorkers:'block'});
         try {
           await context.addInitScript(()=>{
@@ -210,9 +217,12 @@ try {
           const title=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'.article-title'});
           const fontsUsed=title.nodeId?(await cdp.send('CSS.getPlatformFontsForNode',{nodeId:title.nodeId})).fonts:[];
           const postHeader=page.locator('.post-header');
-          const headerHash=await postHeader.count()?sha(await postHeader.screenshot({animations:'disabled',timeout:15000})):null;
+          const headerImage=await postHeader.count()?await postHeader.screenshot({animations:'disabled',timeout:15000}):null;
+          const headerHash=headerImage?sha(headerImage):null;
+          const regions=await postHeader.evaluate(el=>{const root=el.getBoundingClientRect();return Array.from(el.querySelectorAll('.article-breadcrumb,.article-meta,.article-title,.rn-description,.rn-meta,.rn-tags')).map(n=>{const r=n.getBoundingClientRect();return {className:n.className,x:r.x-root.x,y:r.y-root.y,width:r.width,height:r.height};});});
           if(variant!=='baseline'&&subsets.has(target.path+':'+variant)&&!fontsUsed.some(f=>f.familyName.includes('Archive Critical')||f.postScriptName?.includes('ArchiveCritical')))throw Error('Critical subset not used by title '+JSON.stringify(fontsUsed));
-          const record={target:target.name,width,dpr,desktop,slow,sample,variant,extraGzipBytes,headerHash,fontsUsed,...data};
+          const record={target:target.name,width,dpr,desktop,slow,sample,variant,extraGzipBytes,headerHash,fontsUsed,regions,...data};
+          if(headerImage){const key=keyOf(record);if(!screenshots.has(key))screenshots.set(key,new Map());const shots=screenshots.get(key);shots.set(variant,headerImage.toString('base64'));if(shots.has('baseline'))for(const [v,img] of shots){if(v==='baseline'||pixelDiffs.has(key+':'+v))continue;const diff=await pixelDiff(page,shots.get('baseline'),img);pixelDiffs.set(key+':'+v,diff);console.log('HEADER_PIXEL_DIFF '+JSON.stringify({key,variant:v,...diff}));}if(shots.size===5)screenshots.delete(key);}
           comparisons.push(record);
           console.log('CLS_DIAGNOSTIC '+JSON.stringify(record));
           await writeFile('archive-live-reports/mobile-cls-diagnostic.json',JSON.stringify(comparisons,null,2));
@@ -225,7 +235,7 @@ const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor(a.length/
 for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+':dpr'+x.dpr+(x.desktop?':desktop':'')+(x.slow?':slow':'')))]){
   const rows=comparisons.filter(x=>x.target+':'+x.width+':dpr'+x.dpr+(x.desktop?':desktop':'')+(x.slow?':slow':'')===name);
   const baseline=rows.filter(x=>x.variant==='baseline');
-  for(const variant of ['compact','compact-nohint']){
+  for(const variant of ['reference','ascii-trim','exact-full','exact-trim']){
     const candidate=rows.filter(x=>x.variant===variant);
     const baselineLcp=median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp=median(candidate.map(x=>x.lcp.at(-1)?.time??0));
     const headerPixelsEqual=baseline.every((b,i)=>b.headerHash===candidate[i].headerHash);
@@ -233,6 +243,6 @@ for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+':dpr'+x.d
     const clsWithinTarget=candidate.every(x=>x.cls<=0.1);
     const lcpWithinBudget=baselineLcp>0&&candidateLcp>0&&candidateLcp<=baselineLcp+200;
     const extraGzipBytes=median(candidate.map(x=>x.extraGzipBytes));
-    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp,candidateLcp,candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),headerPixelsEqual,extraGzipBytes,settledBoundsEqual,clsWithinTarget,lcpWithinBudget,candidatePass:headerPixelsEqual&&settledBoundsEqual&&clsWithinTarget&&lcpWithinBudget}));
+    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp,candidateLcp,candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),headerPixelsEqual,pixelDiffs:candidate.map(x=>pixelDiffs.get(keyOf(x)+':'+variant)),extraGzipBytes,settledBoundsEqual,clsWithinTarget,lcpWithinBudget,candidatePass:headerPixelsEqual&&settledBoundsEqual&&clsWithinTarget&&lcpWithinBudget}));
   }
 }
