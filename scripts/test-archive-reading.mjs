@@ -1,0 +1,110 @@
+// Browser regression checks for the static archive. Run with playwright installed.
+// All site resources come from this checkout; no production data or network mutations.
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { chromium, firefox, webkit } from 'playwright';
+
+const root = process.cwd();
+const origin = 'https://www.sssrobotics.com';
+const widths = [2560,1920,1440,1439,1280,1080,1024,768,390,320];
+const articles = [
+  '/archive/robot-learning-gait-policies/',
+  '/archive/python-01-data-types-computing-core-structure-guide/',
+  '/en/archive/openusd-01-physical-ai-omniverse/'
+];
+const mockPosts = Array.from({length: 12}, (_,i) => ({
+  path: 'TIL/test-' + i + '.md',
+  date: '2026-12-' + String(i+1).padStart(2,'0'),
+  title: i===0?'Unique search needle':'Archive fixture '+i,
+  memo:'Fixture', tags:[{name:'OpenUSD',color:'green'}],
+  seo_slug:'test-'+i
+}));
+const indexFixture = {source_of_truth:'notion_database',posts:mockPosts,total_count:mockPosts.length};
+const check = (condition, message) => assert.ok(condition,message);
+async function intercept(page) {
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.hostname==='raw.githubusercontent.com' && url.pathname.endsWith('/blog-index.json')) {
+      await route.fulfill({json:indexFixture,headers:{'access-control-allow-origin':'*'}});
+      return;
+    }
+    if (url.origin!==origin) { await route.abort(); return; }
+    let path = resolve(root,'.'+decodeURIComponent(url.pathname));
+    if (path!==root && !path.startsWith(root+sep)) { await route.abort(); return; }
+    try {
+      if ((await stat(path)).isDirectory()) path=resolve(path,'index.html');
+      await route.fulfill({path});
+    } catch (_) { await route.fulfill({status:404,body:'Not found'}); }
+  });
+}
+async function ready(page,path,width) {
+  await page.setViewportSize({width,height:900});
+  await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+  await page.locator('body.sss-responsive-toc').waitFor();
+  await page.locator('#sss-archive-back-to-top').waitFor({state:'attached'});
+}
+async function verifyLayout(page,width) {
+  const trigger=page.locator('#sss-toc-trigger');
+  const aside=page.locator('.article-layout > .article-aside');
+  await page.waitForFunction(w => getComputedStyle(document.getElementById('sss-toc-trigger')).display === (w<1440?'inline-flex':'none'),width);
+  check(await trigger.isVisible() === (width<1440),'trigger at '+width);
+  check(await aside.isVisible() === (width>=1440),'sidebar at '+width);
+  if(width>=1440) check((await aside.boundingBox()).width>=259,'sidebar minimum width');
+}
+async function verifyNarrow(page) {
+  const trigger=page.locator('#sss-toc-trigger');
+  const dialog=page.locator('#sss-toc-dialog');
+  await trigger.click();
+  await dialog.waitFor({state:'visible'});
+  const link=dialog.locator('nav a').nth(2);
+  const href=await link.getAttribute('href');
+  await link.click();
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForFunction(h => location.hash===h,href);
+  check(await page.evaluate(h=>!!document.getElementById(decodeURIComponent(h.slice(1))),href),'heading target exists');
+  await trigger.click();
+  await dialog.waitFor({state:'visible'});
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.activeElement?.id==='sss-toc-trigger');
+  await page.evaluate(()=>scrollTo(0,Math.min(900,document.documentElement.scrollHeight-innerHeight)));
+  const top=page.locator('#sss-archive-back-to-top');
+  await top.waitFor({state:'visible'});
+  await top.click();
+  await page.waitForFunction(()=>scrollY<5);
+}
+for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
+  const browser=await engine.launch({headless:true});
+  try {
+    const context=await browser.newContext({reducedMotion:'reduce',serviceWorkers:'block'});
+    const page=await context.newPage();
+    await intercept(page);
+    const errors=[]; page.on('pageerror',error=>errors.push(error.message));
+    for (const path of articles) {
+      await ready(page,path,1920);
+      await verifyLayout(page,1920);
+      check(await page.locator('.article-aside nav a[href^="#"]').count()>=2,'desktop TOC exists');
+      await page.setViewportSize({width:390,height:844});
+      await verifyLayout(page,390);
+      await verifyNarrow(page);
+      check((await page.locator('script[src*="/js/sss-assistant.js"]').count())===0,'heavy assistant not loaded');
+    }
+    await ready(page,articles[0],1920);
+    for(const width of widths) {
+      await page.setViewportSize({width,height:900});
+      await verifyLayout(page,width);
+    }
+    await page.goto(origin+'/archive/',{waitUntil:'domcontentloaded'});
+    await page.locator('#archive-pagination').waitFor({state:'attached'});
+    await page.waitForFunction(()=>document.querySelectorAll('#post-list .post-item').length===10);
+    await page.locator('#post-search').fill('Unique search needle');
+    await page.waitForFunction(()=>document.querySelectorAll('#post-list .post-item').length===1);
+    check((await page.locator('#post-list').textContent()).includes('Unique search needle'),'search result preserved');
+    await page.locator('#post-search').fill('');
+    await page.waitForFunction(()=>document.querySelectorAll('#post-list .post-item').length===10);
+    check(errors.length===0,'uncaught JS errors: '+errors.join('; '));
+    await context.close();
+    console.log(name+': article navigation, 10 breakpoints, search/pagination passed');
+  } finally { await browser.close(); }
+}

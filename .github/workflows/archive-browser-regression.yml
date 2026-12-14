@@ -1,0 +1,34 @@
+name: Archive browser regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'archive/**'
+      - 'en/archive/**'
+      - 'js/main.js'
+      - 'js/archive-back-to-top.js'
+      - 'css/style.css'
+      - 'scripts/test-archive-reading.mjs'
+      - '.github/workflows/archive-browser-regression.yml'
+permissions:
+  contents: read
+jobs:
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check js/main.js
+          node --check js/archive-back-to-top.js
+          node --check scripts/test-archive-reading.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Static archive browser regression
+        run: node scripts/test-archive-reading.mjs
