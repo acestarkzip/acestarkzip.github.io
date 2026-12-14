@@ -1,0 +1,20 @@
+name: Admin Academy regression
+on:
+  pull_request:
+    paths:
+      - 'cloudflare/admin-worker.js'
+      - 'cloudflare/admin-academy.test.mjs'
+      - '.github/workflows/admin-academy-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test cloudflare/admin-academy.test.mjs

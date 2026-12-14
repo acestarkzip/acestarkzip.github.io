@@ -44,3 +44,15 @@ The cleanup deletes page views and daily visitor rows older than 365 days, then 
 Country and city are approximate Cloudflare IP-derived metadata. No raw IP, raw User-Agent, GPS coordinates, postal code, gender, names, emails, phone numbers, full referrer URLs or query strings are stored by the custom D1 system. Device, browser and OS are coarse categories derived from the request header.
 
 Cloudflare Web Analytics is a separate service; its retention and processing are not controlled by this D1 cleanup.
+
+## Academy tab (unified Admin Center)
+The existing Admin Worker now serves /admin/academy and /api/academy/analytics. Both use the same Cloudflare Access identity and ADMIN_EMAIL allowlist before any Google call. Existing D1 and visitor tracking routes remain unchanged. The public Academy repo and its PWA are not modified. The previous Academy Apps Script PR #89 remains available as a separate fallback; do not deploy it publicly.
+
+### Production prerequisites (owner only)
+1. In Google Cloud, enable Google Analytics Data API and create a dedicated service account. In GA4 property 569371648 grant it Viewer access to this property only. Verify web stream 16535027363 and Asia/Seoul property timezone. Do not grant account-wide access.
+2. Create a service-account credential only if organizational policy permits. Store the complete JSON **as a Cloudflare Worker secret** named ACADEMY_GA_SERVICE_ACCOUNT, on sssrobotics-admin only (not the counter Worker, public repository, chat, or plain text vars). Rotate/revoke unused keys. Prefer managed short-lived credentials if available; this v1 uses a server-side signed assertion and the analytics.readonly scope.
+3. Preserve existing DB, ADMIN_EMAIL and Access protection for every Worker hostname/route, including workers.dev. Confirm anonymous and non-allowlisted identity requests cannot access either HTML or API. No new DNS or D1 migration required for this change.
+4. Deploy updated admin-worker.js to the existing sssrobotics-admin Worker. Verify existing visitor totals and Academy tab on desktop/mobile. Validate 7/30/90/all periods, missing configuration, API failure, realtime, device/source, event and cohort reports against GA4. Register event-scoped question_id, language, correct custom definitions if needed; actual compatibility requires live verification. Do not merge or deploy without review of test results and production access controls.
+5. Rollback: redeploy prior Worker version. No public app cache, learning data, database schema or Notion automation changes required.
+
+GA4 and D1 populations are not deduplicated across services, so do not sum them into a unique-user total. PWA install detection is not a verified install count. Reports may be delayed, thresholded or incompatible; null is distinct from an observed zero. No fabricated historical records. The cohort calculation only uses fully elapsed cohorts; D7/D30 can be unavailable during launch. Realtime is a 30-minute window regardless of selected period. The daily chart is limited to 90 days. This first integration does not implement community management, unified unique visitors, or system monitoring.
