@@ -28,19 +28,20 @@ for(const target of targets){
   }finally{await chrome.kill();}
 }
 
-/* v1.1 diagnosis only. Both variants use the same intercepted public CSS;
-   candidate changes live only in the isolated browser, never on the origin. */
-const mobilePreflight = `
-@media(max-width:680px){
-html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:calc(100% - 40px);max-width:1160px;margin-inline:auto;align-items:center}
-html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;gap:8px;flex:0 1 auto;min-width:0}
-html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:19px;line-height:1.15;font-weight:780;white-space:nowrap}
-html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:10px;line-height:1.4;white-space:normal;max-width:none}
-}`;
+/* Font timing candidate: same Pretendard version, earlier stylesheet discovery on
+   Korean research notes only. Candidate is intercepted HTML, never origin writes. */
+const fontUrl="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
+const earlyFont=html=>{
+  if(!/<html lang="ko"/.test(html)||!/<body[^>]*class="[^"]*research-note/.test(html))return html;
+  const delayed='addStylesheet("'+fontUrl+'");';
+  if(html.split(delayed).length!==2||html.split('</head>').length!==2)throw Error('Unexpected research font loader');
+  return html.replace(delayed,'').replace('</head>','<link rel="stylesheet" href="'+fontUrl+'">\n</head>');
+};
 const diagnostic = await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const comparisons=[];
 try {
   const cases=[
+    {target:targets[0],width:412,repeats:3},
     {target:targets[0],width:390,repeats:3},
     {target:targets[0],width:360,repeats:1},
     {target:targets[1],width:390,repeats:1},
@@ -55,7 +56,9 @@ try {
           await context.addInitScript(()=>{
             const nodeLabel=n=>n instanceof Element? n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+[...n.classList].slice(0,5).map(c=>'.'+c).join(''):null;
             const rect=r=>r?{x:r.x,y:r.y,width:r.width,height:r.height}:null;
-            const state={shifts:[],headers:[],errors:[]};
+            const state={shifts:[],headers:[],fonts:[],lcp:[],errors:[]};
+            document.fonts.addEventListener('loadingdone',e=>state.fonts.push({time:performance.now(),faces:[...e.fontfaces].map(f=>f.family)}));
+            try{new PerformanceObserver(list=>{for(const e of list.getEntries())state.lcp.push({time:e.startTime,node:nodeLabel(e.element)});}).observe({type:'largest-contentful-paint',buffered:true});}catch(e){state.errors.push(String(e));}
             window.__archiveLayoutDiagnostic=state;
             try{
               new PerformanceObserver(list=>{
@@ -72,18 +75,18 @@ try {
               }).observe(header);
             },{once:true});
           });
-          let cssResponses=0;
+          let htmlResponses=0;
           await context.route('**/*',async route=>{
             const request=route.request(),u=new URL(request.url());
             if(!['GET','HEAD'].includes(request.method())||/\/api\//.test(u.pathname)||/workers\.dev$|cloudflareinsights\.com$|google-analytics\.com$|googletagmanager\.com$/.test(u.hostname))return route.abort();
-            if(u.origin===origin && u.pathname==='/css/archive-reading.css'){
+            if(u.origin===origin && u.pathname===target.path && request.isNavigationRequest()){
               const response=await route.fetch({timeout:25000});
-              if(!response.ok())throw Error('Archive CSS HTTP '+response.status());
+              if(!response.ok())throw Error('Archive HTML HTTP '+response.status());
               const body=await response.text();
               const headers={...response.headers()};
               delete headers['content-length'];delete headers['content-encoding'];delete headers['etag'];
-              cssResponses++;
-              return route.fulfill({response,headers,body:body+(variant==='candidate'?mobilePreflight:'')});
+              htmlResponses++;
+              return route.fulfill({response,headers,body:variant==='candidate'?earlyFont(body):body});
             }
             return route.continue();
           });
@@ -102,7 +105,7 @@ try {
             const bounds=sel=>{const el=document.querySelector(sel);if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
             return {...s,cls:max,shared:document.documentElement.classList.contains('sss-shared-header'),bounds:{header:bounds('.site-header'),title:bounds('.article-title'),body:bounds('.markdown-body')}};
           });
-          if(cssResponses!==1||!data.shared||data.errors.length)throw Error('Diagnostic setup invalid: '+JSON.stringify({cssResponses,shared:data.shared,errors:data.errors}));
+          if(htmlResponses!==1||!data.shared||data.errors.length)throw Error('Diagnostic setup invalid: '+JSON.stringify({htmlResponses,shared:data.shared,errors:data.errors}));
           const record={target:target.name,width,sample,variant,...data};
           comparisons.push(record);
           console.log('CLS_DIAGNOSTIC '+JSON.stringify(record));
@@ -116,5 +119,5 @@ const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor(a.length/
 for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width))]){
   const rows=comparisons.filter(x=>x.target+':'+x.width===name);
   const baseline=rows.filter(x=>x.variant==='baseline'),candidate=rows.filter(x=>x.variant==='candidate');
-  console.log('CLS_COMPARISON '+JSON.stringify({name,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
+  console.log('CLS_COMPARISON '+JSON.stringify({name,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
 }
