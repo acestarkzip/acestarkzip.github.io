@@ -691,17 +691,39 @@
  const originals=()=>Array.from(grid.querySelectorAll(archive?"a.post-item,a.en-article-card":":scope > article")).filter(c=>!c.hasAttribute("data-loop-copy")).slice(0,archive?5:100);
  const archiveCoverNames=["ivory","graphite","cobalt","sage","burgundy"];
  let a=[],items=[],index=0,timer=0,building=false;
- const center=c=>{if(c.offsetParent===grid)return c.offsetLeft+c.offsetWidth/2-grid.clientWidth/2;const rect=c.getBoundingClientRect();return rect.left+rect.width/2-grid.getBoundingClientRect().left-grid.clientWidth/2+grid.scrollLeft;};
- const nearest=()=>{const left=grid.scrollLeft;let best=null,distance=Infinity;for(const c of items){const d=Math.abs(center(c)-left);if(d<distance){best=c;distance=d;}}return best;};
+ const geometry=()=>({left:grid.scrollLeft,width:grid.clientWidth,rect:null});
+ const center=(c,g=geometry())=>{if(c.offsetParent===grid)return c.offsetLeft+c.offsetWidth/2-g.width/2;const rect=c.getBoundingClientRect();g.rect??=grid.getBoundingClientRect();return rect.left+rect.width/2-g.rect.left-g.width/2+g.left;};
+ const nearest=()=>{const g=geometry();let best=null,distance=Infinity;for(const c of items){const d=Math.abs(center(c,g)-g.left);if(d<distance){best=c;distance=d;}}return best;};
  let target=null,frame=0,pendingDir=0,normalizing=false,settling=false;
+ let pendingArchiveRender=null,archiveRenderTimer=0;
  const motion=matchMedia("(prefers-reduced-motion: reduce)");let hover=false,focused=false,inView=false,gesture=null,autoFrame=0,elapsed=0,last=null,resumeTimer=0,manualUntil=0,paused=false;
  const manual=()=>{manualUntil=performance.now()+1200;clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{manualUntil=0;restart();},1200);restart();};
  const gauge=()=>{dots.style.setProperty("--sss-progress",String(Math.max(0,Math.min(1,elapsed/5000))));};
- const eligible=()=>a.length>1&&!paused&&!motion.matches&&!hover&&!focused&&!gesture&&performance.now()>=manualUntil&&inView&&!document.hidden&&!target&&!settling&&!building;
+ const eligible=()=>a.length>1&&!paused&&!motion.matches&&!hover&&!focused&&!gesture&&performance.now()>=manualUntil&&inView&&!document.hidden&&!target&&!settling&&!building&&!pendingArchiveRender;
  let lastGauge=0;
  const tickAuto=now=>{autoFrame=0;if(!eligible()){last=null;return;}if(last!==null)elapsed+=now-last;last=now;if(now-lastGauge>=33||elapsed>=5000){lastGauge=now;gauge();}if(elapsed>=5000){elapsed=0;last=null;go(1);return;}autoFrame=requestAnimationFrame(tickAuto);};
  const restart=()=>{if(!eligible()){if(autoFrame)cancelAnimationFrame(autoFrame);autoFrame=0;last=null;return;}if(!autoFrame){last=null;autoFrame=requestAnimationFrame(tickAuto);}};
  const resetGauge=()=>{elapsed=0;last=null;gauge();restart();};
+ // Keep the canonical update, but don't replace the active track mid-gesture.
+ const archiveBusy=()=>!!(gesture||target||settling||building||normalizing||performance.now()<manualUntil);
+ const flushArchiveRender=()=>{
+  clearTimeout(archiveRenderTimer);archiveRenderTimer=0;
+  if(!pendingArchiveRender)return;
+  if(archiveBusy()){archiveRenderTimer=setTimeout(flushArchiveRender,180);return;}
+  const apply=pendingArchiveRender;pendingArchiveRender=null;
+  apply();restart();
+ };
+ if(archive){
+  grid.addEventListener("sss:before-home-archive-render",e=>{
+   if(typeof e.detail?.apply!=="function")return;
+   clearTimeout(archiveRenderTimer);archiveRenderTimer=0;
+   if(!archiveBusy()){pendingArchiveRender=null;return;}
+   e.preventDefault();pendingArchiveRender=e.detail.apply;
+   restart();archiveRenderTimer=setTimeout(flushArchiveRender,180);
+  });
+  // Suppress native HTML link/image dragging, not ordinary link clicks.
+  grid.addEventListener("dragstart",e=>e.preventDefault(),true);
+ }
  grid.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;restart();}});
  grid.addEventListener("pointerleave",()=>{hover=false;restart();});
  grid.addEventListener("focusin",e=>{focused=e.target.matches(":focus-visible");restart();});
@@ -755,9 +777,9 @@
  };
  const select=i=>{
   if(a.length<2)return;manual();pendingDir=0;
-  const left=grid.scrollLeft,max=grid.scrollWidth-grid.clientWidth;
+  const g=geometry(),left=g.left,max=grid.scrollWidth-g.width;
   let dest=null,distance=Infinity;
-  for(const c of items){if(Number(c.dataset.loopIndex)!==i)continue;const pos=center(c);if(pos<-.5||pos>max+.5)continue;const d=Math.abs(pos-left);if(d<distance){dest=c;distance=d;}}
+  for(const c of items){if(Number(c.dataset.loopIndex)!==i)continue;const pos=center(c,g);if(pos<-.5||pos>max+.5)continue;const d=Math.abs(pos-left);if(d<distance){dest=c;distance=d;}}
   moveTo(dest||a[i]);
  };
  const settle=()=>{
@@ -798,7 +820,11 @@
  grid.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){stopMotion();manual();settle();}},{passive:true});
  grid.addEventListener("click",e=>{if(blockClick){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}},true);
  const build=()=>{
- if(building)return;building=true;stopMotion();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;index=0;dots.replaceChildren();footer.hidden=!a.length;
+ if(building)return;
+ const previousHref=archive?a[index]?.getAttribute("href"):null;
+ building=true;stopMotion();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;
+ index=previousHref?Math.max(0,a.findIndex(c=>c.getAttribute("href")===previousHref)):0;
+ dots.replaceChildren();footer.hidden=!a.length;
  if(!a.length){building=false;restart();return;}
  const decorateCard=c=>{
  if(c.classList.contains("sss-design-card"))return;
@@ -844,11 +870,15 @@
  c.dataset.loopIndex=i;const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-controls",grid.id);dot.onclick=()=>{if(i===index&&!target&&!motion.matches&&a.length>1){paused=!paused;syncPause();restart();}else{select(i);}};dots.append(dot);});
  if(a.length>1){const copy=c=>{const n=c.cloneNode(true);n.dataset.loopCopy="";n.removeAttribute("id");n.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));n.setAttribute("aria-hidden","true");if(n.matches("a,button,[tabindex]"))n.tabIndex=-1;n.querySelectorAll("a,button,[tabindex]").forEach(x=>x.tabIndex=-1);return n;};const parent=a[0].parentNode;parent.prepend(...a.map(copy));parent.append(...a.map(copy));}
  items=Array.from(grid.querySelectorAll("[data-loop-index]"));
- prev.disabled=next.disabled=a.length<2;syncPause();normalize(a[0],true);building=false;resetGauge();
+ prev.disabled=next.disabled=a.length<2;syncPause();normalize(a[index],true);building=false;resetGauge();
  };
  prev.onclick=()=>{manual();go(-1);};next.onclick=()=>{manual();go(1);};
  grid.addEventListener("scroll",settle,{passive:true});
- let observer;if(archive){observer=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).some(n=>n.nodeType===1&&!n.hasAttribute("data-loop-copy")))){observer.disconnect();build();observer.observe(grid,{childList:true,subtree:true});}});}
+ let observer;if(archive){observer=new MutationObserver(()=>{
+  const current=originals();
+  if(current.length===a.length&&current.every((card,i)=>card===a[i]))return;
+  observer.disconnect();build();observer.observe(grid,{childList:true,subtree:true});
+ });}
  build();if(observer)observer.observe(grid,{childList:true,subtree:true});
  let width=grid.clientWidth;new ResizeObserver(()=>{if(grid.clientWidth!==width){width=grid.clientWidth;stopMotion();clearTimeout(timer);settling=false;normalize(a[index],true);restart();}}).observe(grid);
  if(a.length>1)grid.dispatchEvent(new Event("sss:carousel-ready"));

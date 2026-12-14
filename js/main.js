@@ -805,7 +805,14 @@
     return link;
   }
 
-  function renderPosts(posts, totalCount = posts.length) {
+  function renderPosts(posts, totalCount = posts.length, afterInteraction = false) {
+    // Preserve authoritative updates, but let the native homepage track finish a gesture first.
+    if (!IS_ARCHIVE_PAGE && !afterInteraction && list.classList.contains("sss-native-loop")) {
+      const allowed = list.dispatchEvent(new CustomEvent("sss:before-home-archive-render", {
+        cancelable: true, detail: { apply: () => renderPosts(posts, totalCount, true) }
+      }));
+      if (!allowed) return;
+    }
     if (count) count.textContent = String(totalCount);
 
     // The default archive order is already present in crawlable HTML. Reusing it

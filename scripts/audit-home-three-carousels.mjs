@@ -8,7 +8,7 @@ const root=process.cwd(),origin='https://www.sssrobotics.com';
 const index=JSON.parse(await readFile('TIL/blog-index.json','utf8'));
 assert.equal(index.source_of_truth,'notion_database');
 assert.ok(index.posts.length>=5,'non-empty real archive fixture required');
-const results=[];
+const results=[],failures=[];
 const browser=await chromium.launch({headless:true});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const p95=values=>{const a=[...values].sort((a,b)=>a-b);return a[Math.max(0,Math.ceil(a.length*.95)-1)]??0;};
@@ -96,6 +96,7 @@ try{
      const y=Math.round(Math.max(100,Math.min(profile.height-65,rect.y+rect.height*.45)));
      const from=Math.round(rect.x+rect.width*(dir>0?.80:.20)),to=Math.round(rect.x+rect.width*(dir>0?.20:.80));
      const before=(await state(s)).scrollLeft;
+     const hit=await page.evaluate(({x,y})=>{const el=document.elementFromPoint(x,y);return {tag:el?.tagName,cls:typeof el?.className==='string'?el.className:'',inTrack:!!el?.closest('.sss-native-loop')};},{x:from,y});
      if(profile.touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:from,y}]});
      else{await page.mouse.move(from,y);await page.mouse.down();}
      try{
@@ -107,7 +108,7 @@ try{
        await delay(22);
       }
       const held=(await state(s)).scrollLeft;
-      return {movedWhileHeld:Math.abs(held-before),before,held};
+      return {movedWhileHeld:Math.abs(held-before),before,held,hit};
      }finally{
       if(profile.touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       else await page.mouse.up();
@@ -132,7 +133,7 @@ try{
     await measure(archive,'first-gesture-with-index-response',()=>gesture(archive,1,releaseIndex));
     releaseIndex();
     if(path==='/')await page.waitForFunction(()=>document.querySelector('#post-list')?.getAttribute('aria-busy')==='false');
-    await delay(800);await stable(archive);
+    await delay(2100);await stable(archive);
     for(const s of [archive,'#domains','#projects']){
      await show(s);await pause(s);await stable(s);
      const n=await dotsOf(s).locator('button').count();
@@ -142,25 +143,21 @@ try{
        await (dir>0?buttons.last():buttons.first()).evaluate(b=>b.click());
        return {dir};
       });
-      assert.ok(row.settled,'button did not settle '+s);
-      assert.equal(row.to,(row.from+dir+n)%n,'button selection '+s);
-      assert.equal(row.after.focus,1,'one focused card '+s);
+      if(!row.settled||row.to!==(row.from+dir+n)%n||row.after.focus!==1)failures.push({profile:profile.name,path,section:s,phase:row.phase,reason:'button state'});
      }
      for(const dir of [1,-1]){
       const row=await measure(s,dir>0?'warm-gesture-left':'warm-gesture-right',()=>gesture(s,dir));
-      assert.ok(row.settled,'gesture did not settle '+s);
-      assert.ok(row.interaction.movedWhileHeld>20,'gesture should move track while held '+s);
-      assert.equal(row.after.focus,1,'one focused card '+s);
-      assert.equal(row.after.originals,row.before.originals,'original card growth '+s);
-      assert.equal(row.after.copies,row.before.copies,'clone growth '+s);
+      if(!row.settled||row.interaction.movedWhileHeld<=20||row.after.focus!==1||row.after.originals!==row.before.originals||row.after.copies!==row.before.copies)failures.push({profile:profile.name,path,section:s,phase:row.phase,reason:'gesture state',interaction:row.interaction});
      }
     }
-    assert.deepEqual(errors,[],'uncaught errors '+profile.name+path);
+    if(errors.length)failures.push({profile:profile.name,path,errors});
    }finally{releaseIndex();await context.close();}
   }
  }
 }finally{
  await mkdir('home-three-card-reports',{recursive:true});
- await writeFile('home-three-card-reports/audit.json',JSON.stringify(results,null,2));
+ await writeFile('home-three-card-reports/audit.json',JSON.stringify({results,failures},null,2));
  await browser.close();
 }
+console.log('THREE_CARD_FAILURES '+JSON.stringify(failures));
+assert.deepEqual(failures,[],'three-card regression failures');
