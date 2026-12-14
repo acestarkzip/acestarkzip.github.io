@@ -94,6 +94,8 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
       await verifyLayout(page,390);
       await verifyNarrow(page);
       await checkCssScopes(page);
+      check((await page.locator('link[rel="stylesheet"][href*="/css/archive-reading.css"]').count())===1,'archive stylesheet loaded');
+      check((await page.locator('link[rel="stylesheet"][href*="/css/style.css"]').count())===0,'unrelated full stylesheet not loaded');
       check((await page.locator('script[src*="/js/sss-assistant.js"]').count())===0,'heavy assistant not loaded');
       check((await page.locator('script[src*="/js/archive-reading.js"]').count())===1,'article reading bundle loaded');
       check((await page.locator('script[src*="/js/main.js"]').count())===0,'list bundle not loaded in article');
