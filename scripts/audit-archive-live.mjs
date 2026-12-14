@@ -1,7 +1,12 @@
 // Production network lab: no account credentials and no telemetry/API mutations.
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
-import {writeFile,mkdir} from 'node:fs/promises';
+import {writeFile,mkdir,readFile,mkdtemp,rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
 import {chromium} from 'playwright';
 const origin='https://www.sssrobotics.com';
 const targets=[
@@ -28,15 +33,86 @@ for(const target of targets){
   }finally{await chrome.kill();}
 }
 
-/* Font timing candidate: same Pretendard version, earlier stylesheet discovery on
-   Korean research notes only. Candidate is intercepted HTML, never origin writes. */
+/* Critical font experiment: a small, exact glyph subset of the same pinned
+   variable font, restricted to the post header. Temporary lab artifacts only;
+   no production file or third-party font binary is committed or distributed. */
 const fontUrl="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css";
-const earlyFont=html=>{
-  if(!/<html lang="ko"/.test(html)||!/<body[^>]*class="[^"]*research-note/.test(html))return html;
-  const delayed='addStylesheet("'+fontUrl+'");';
-  if(html.includes('<link rel="stylesheet" href="'+fontUrl+'">')&&!html.includes(delayed))return html; // Already deployed: comparison is a no-op.
-  if(html.split(delayed).length!==2||html.split('</head>').length!==2)throw Error('Unexpected research font loader');
-  return html.replace(delayed,'').replace('</head>','<link rel="stylesheet" href="'+fontUrl+'">\n</head>');
+const fullFontUrl="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2";
+const temp=await mkdtemp(join(tmpdir(),'archive-critical-font-'));
+const python=join(temp,'venv','bin','python');
+const subsetScript=String.raw`
+import sys, re, json
+from html import unescape
+from fontTools.ttLib import TTFont
+from fontTools import subset
+src, html_path, out = sys.argv[1:]
+html = open(html_path, encoding="utf-8").read()
+header = re.search(r'<header class="post-header shell">([\s\S]*?)</header>', html)
+if not header: raise RuntimeError("Missing research post header")
+text = unescape(re.sub(r'<[^>]*>', '', header.group(1))) + ''.join(chr(i) for i in range(32,127))
+original = TTFont(src)
+cmap = original.getBestCmap()
+wanted = {ord(ch) for ch in text if not ch.isspace()} | {32}
+covered = wanted & set(cmap)
+missing = sorted(wanted - set(cmap))
+options = subset.Options()
+options.layout_features = ['*']
+options.name_IDs = ['*']
+options.name_languages = ['*']
+font = original
+axis = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in font['fvar'].axes]
+units = font['head'].unitsPerEm
+sub = subset.Subsetter(options=options)
+sub.populate(unicodes=covered)
+sub.subset(font)
+# Use a separate family name for this modified, transient experimental font.
+for record in font['name'].names:
+    if record.nameID in (1, 3, 4, 6, 16, 21, 25):
+        replacement = "ArchiveCriticalLab" if record.nameID in (6,25) else "Archive Critical Lab"
+        record.string = replacement.encode(record.getEncoding(), errors='replace')
+font.flavor = 'woff2'
+font.save(out)
+check = TTFont(out)
+assert set(check.getBestCmap()) == covered
+assert [(a.axisTag,a.minValue,a.defaultValue,a.maxValue) for a in check['fvar'].axes] == axis
+assert check['head'].unitsPerEm == units
+print(json.dumps({"codepoints":sorted(covered),"missing":missing,"axes":axis}))
+`;
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const headerOf=html=>html.match(/<header class="post-header shell">[\s\S]*?<\/header>/)?.[0];
+const subsets=new Map();
+try {
+  execFileSync('python3',['-m','venv',join(temp,'venv')],{stdio:'inherit',timeout:90000});
+  execFileSync(python,['-m','pip','install','--disable-pip-version-check','fonttools[woff]==4.55.3'],{stdio:'inherit',timeout:120000});
+  const source=await fetch(fullFontUrl,{signal:AbortSignal.timeout(45000)});
+  if(!source.ok)throw Error('Pinned font HTTP '+source.status);
+  const bytes=Buffer.from(await source.arrayBuffer());
+  if(bytes.subarray(0,4).toString()!=='wOF2'||bytes.length>10000000)throw Error('Invalid source WOFF2');
+  const sourcePath=join(temp,'source.woff2');
+  await writeFile(sourcePath,bytes);
+  console.log('CRITICAL_FONT_SOURCE '+JSON.stringify({url:fullFontUrl,sha256:sha(bytes),bytes:bytes.length}));
+  for(const route of [targets[0].path,'/archive/physical-ai-isaac-lab-environments/','/archive/autonomous-robotics-foundations/']){
+    const file=route.slice(1)+'index.html';
+    const html=await readFile(file,'utf8');
+    const header=headerOf(html);
+    if(!header)throw Error('No post header '+file);
+    const output=join(temp,'subset.woff2');
+    const meta=JSON.parse(execFileSync(python,['-c',subsetScript,sourcePath,file,output],{encoding:'utf8',timeout:90000}));
+    const subsetBytes=await readFile(output);
+    if(subsetBytes.length>100000)throw Error('Critical subset exceeds 100KB '+file);
+    const range=meta.codepoints.map(cp=>'U+'+cp.toString(16)).join(',');
+    const css='@font-face{font-family:"Archive Critical Lab";src:url(data:font/woff2;base64,'+subsetBytes.toString('base64')+') format("woff2");font-weight:45 920;font-style:normal;font-display:swap;unicode-range:'+range+'}'+
+      'body.post-page.research-note .post-header{--sans:"Archive Critical Lab","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-family:var(--sans)}';
+    subsets.set(route,{header,css,bytes:subsetBytes.length,meta});
+    console.log('CRITICAL_SUBSET '+JSON.stringify({route,bytes:subsetBytes.length,glyphs:meta.codepoints.length,missing:meta.missing,axes:meta.axes}));
+  }
+}finally{await rm(temp,{recursive:true,force:true});}
+const criticalHTML=(html,path)=>{
+  const item=subsets.get(path);
+  if(!item)return html;
+  if(headerOf(html)!==item.header)throw Error('Live post header differs from audited source '+path);
+  if(html.split('</head>').length!==2)throw Error('Unexpected HTML head');
+  return html.replace('</head>','<style id="archive-critical-lab">'+item.css+'</style>\n</head>');
 };
 const diagnostic = await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const comparisons=[];
@@ -54,7 +130,7 @@ try {
   for(const {target,width,repeats,slow=false} of cases){
     for(let sample=0;sample<repeats;sample++){
       // Alternate ordering to reduce systematic network-order bias.
-      for(const variant of (sample%2?['optional-delayed','optional-early','baseline']:['baseline','optional-early','optional-delayed'])){
+      for(const variant of (sample%2?['critical','baseline']:['baseline','critical'])){
         const context=await diagnostic.newContext({viewport:{width,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'});
         try {
           await context.addInitScript(()=>{
@@ -79,26 +155,10 @@ try {
               }).observe(header);
             },{once:true});
           });
-          let htmlResponses=0, fontCssResponses=0, fontDisplayReplacements=0;
-          const fontRequests=[];
-          let fontResponsePromise;
+          let htmlResponses=0, extraGzipBytes=0;
           await context.route('**/*',async route=>{
             const request=route.request(),u=new URL(request.url());
             if(!['GET','HEAD'].includes(request.method())||/\/api\//.test(u.pathname)||/workers\.dev$|cloudflareinsights\.com$|google-analytics\.com$|googletagmanager\.com$/.test(u.hostname))return route.abort();
-            if(request.url()===fontUrl && target.name.startsWith('research')){
-              // Preload and stylesheet can both request the URL when routing disables browser cache.
-              fontRequests.push({type:request.resourceType(),url:request.url()});
-              fontResponsePromise??=route.fetch({timeout:25000});
-              const response=await fontResponsePromise;
-              if(!response.ok())throw Error('Font CSS HTTP '+response.status());
-              const original=await response.text();
-              const patched=original.replace(/font-display\s*:\s*(?:swap|fallback|block|auto|optional)\s*(?=[;}])/gi,()=>{fontDisplayReplacements++;return 'font-display:optional';});
-              if(!fontDisplayReplacements)throw Error('Font display descriptor missing');
-              fontCssResponses++;
-              const headers={...response.headers()};
-              delete headers['content-length'];delete headers['content-encoding'];delete headers['etag'];
-              return route.fulfill({response,headers,body:variant.startsWith('optional-')?patched:original});
-            }
             if(u.origin===origin && u.pathname===target.path && request.isNavigationRequest()){
               const response=await route.fetch({timeout:25000});
               if(!response.ok())throw Error('Archive HTML HTTP '+response.status());
@@ -106,7 +166,12 @@ try {
               const headers={...response.headers()};
               delete headers['content-length'];delete headers['content-encoding'];delete headers['etag'];
               htmlResponses++;
-              return route.fulfill({response,headers,body:variant==='optional-early'?earlyFont(body):body});
+              const candidate=variant==='critical'?criticalHTML(body,target.path):body;
+              extraGzipBytes=Math.max(0,gzipSync(candidate).length-gzipSync(body).length);
+              // route.fetch/fulfill does not reliably model actual HTML transfer.
+              // Charge extra compressed bytes at the slow-profile throughput as a conservative delay.
+              if(slow&&extraGzipBytes)await new Promise(r=>setTimeout(r,Math.ceil(extraGzipBytes/200000*1000)));
+              return route.fulfill({response,headers,body:candidate});
             }
             return route.continue();
           });
@@ -136,8 +201,10 @@ try {
           const {root}=await cdp.send('DOM.getDocument');
           const title=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'.article-title'});
           const fontsUsed=title.nodeId?(await cdp.send('CSS.getPlatformFontsForNode',{nodeId:title.nodeId})).fonts:[];
-          if(target.name.startsWith('research')&&(fontCssResponses<1||fontDisplayReplacements<1))throw Error('Font comparison did not intercept CSS: '+JSON.stringify({fontCssResponses,fontDisplayReplacements,fontRequests}));
-          const record={target:target.name,width,slow,sample,variant,fontCssResponses,fontDisplayReplacements,fontRequests,fontsUsed,...data};
+          const postHeader=page.locator('.post-header');
+          const headerHash=await postHeader.count()?sha(await postHeader.screenshot({animations:'disabled',timeout:15000})):null;
+          if(variant==='critical'&&subsets.has(target.path)&&!fontsUsed.some(f=>f.familyName.includes('Archive Critical')||f.postScriptName?.includes('ArchiveCritical')))throw Error('Critical subset not used by title '+JSON.stringify(fontsUsed));
+          const record={target:target.name,width,slow,sample,variant,extraGzipBytes,headerHash,fontsUsed,...data};
           comparisons.push(record);
           console.log('CLS_DIAGNOSTIC '+JSON.stringify(record));
           await writeFile('archive-live-reports/mobile-cls-diagnostic.json',JSON.stringify(comparisons,null,2));
@@ -150,8 +217,8 @@ const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor(a.length/
 for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+(x.slow?':slow':'')))]){
   const rows=comparisons.filter(x=>x.target+':'+x.width+(x.slow?':slow':'')===name);
   const baseline=rows.filter(x=>x.variant==='baseline');
-  for(const variant of ['optional-early','optional-delayed']){
+  for(const variant of ['critical']){
     const candidate=rows.filter(x=>x.variant===variant);
-    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
+    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),headerPixelsEqual:baseline.every((b,i)=>b.headerHash===candidate[i].headerHash),extraGzipBytes:median(candidate.map(x=>x.extraGzipBytes)),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
   }
 }
