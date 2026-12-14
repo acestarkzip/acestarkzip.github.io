@@ -707,9 +707,9 @@
    const images=a.map(card=>card.querySelector("img.sss-report-cover")).filter(Boolean);
    // Prioritize the current card and its neighbors, using the existing full-quality art.
    const ordered=images.length?Array.from({length:images.length},(_,i)=>images[(index+i)%images.length]):[];
-   const image=ordered.find(im=>im.getAttribute("src")&&!warmedCoverUrls.has(im.getAttribute("src")));
+   const image=ordered.find(im=>im.getAttribute("src")&&!warmedCoverUrls.has(im.currentSrc||im.getAttribute("src")));
    if(!image)return;
-   const url=image.getAttribute("src");warmedCoverUrls.add(url);
+   const url=image.currentSrc||image.getAttribute("src");warmedCoverUrls.add(url);
    coverWarmRunning=true;image.loading="eager";
    const done=()=>{coverWarmRunning=false;scheduleCoverWarm();};
    if(typeof image.decode==="function")image.decode().then(done,done);
@@ -907,6 +907,12 @@
  const cover=archive?c.querySelector(".sss-design-document .sss-report-cover"):null;
  if(cover){
  const src="/images/optimized/archive-covers/"+archiveCoverNames[i]+".webp?v=20261209-archive-covers-v2";
+ const base="/images/optimized/archive-covers/"+archiveCoverNames[i];
+ const version="?v=20261214-responsive-v31";
+ const sizes="auto, (max-width: 600px) 85vw, 480px";
+ const srcset=[480,640,960].map(w=>base+"-"+w+".webp"+version+" "+w+"w").concat(src+" 1280w").join(", ");
+ if(cover.getAttribute("sizes")!==sizes)cover.sizes=sizes;
+ if(cover.getAttribute("srcset")!==srcset)cover.srcset=srcset;
  if(cover.getAttribute("src")!==src)cover.src=src;
  }
  c.dataset.loopIndex=i;const dot=document.createElement("button");dot.type="button";dot.setAttribute("aria-controls",grid.id);dot.onclick=()=>{if(i===index&&!target&&!motion.matches&&a.length>1){paused=!paused;syncPause();restart();}else{select(i);}};dots.append(dot);});
