@@ -95,7 +95,11 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
       const community=page.locator('.primary-nav [data-community-link]');
       await account.waitFor({state:'visible'});
       check(await community.isVisible(),'community link preserved');
-      check(await page.locator('.sss-language-pair a').count()===2,'language switch preserved');
+      const pair=page.locator('.site-header .primary-nav > .sss-language-pair > a');
+      console.log('HEADER_DIAGNOSTIC '+JSON.stringify({path,count:await pair.count(),errors,nav:await page.locator('.site-header .primary-nav').innerHTML()}));
+      await page.waitForFunction(()=>document.querySelectorAll('.site-header .primary-nav > .sss-language-pair > a').length===2,undefined,{timeout:5000});
+      check(await pair.count()===2,'language switch preserved');
+      check(await pair.first().isVisible() && await pair.last().isVisible(),'both language choices visible');
       await account.click();
       const auth=page.locator('dialog.sss-auth-dialog');
       await auth.waitFor({state:'visible'});
