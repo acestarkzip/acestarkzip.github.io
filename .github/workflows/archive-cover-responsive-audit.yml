@@ -1,0 +1,44 @@
+name: Archive cover responsive candidate audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/archive-cover-responsive-audit.yml'
+permissions:
+  contents: read
+jobs:
+  candidates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow==11.3.0
+      - name: Generate and measure 15 candidates
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageChops, ImageStat
+          from pathlib import Path
+          import json, math
+          src=Path('images/optimized/archive-covers')
+          out=Path('cover-candidates')
+          out.mkdir(exist_ok=True)
+          rows=[]
+          for name in ('ivory','graphite','cobalt','sage','burgundy'):
+              original=src/(name+'.webp')
+              with Image.open(original) as im:
+                  im=im.convert('RGB')
+                  for w in (480,640,960):
+                      ref=im.resize((w,w*9//16),Image.Resampling.LANCZOS)
+                      p=out/f'{name}-{w}.webp'
+                      ref.save(p,'WEBP',quality=85,method=6)
+                      with Image.open(p) as candidate:
+                          assert candidate.size==ref.size
+                          rms=ImageStat.Stat(ImageChops.difference(ref,candidate.convert('RGB'))).rms
+                      mse=sum(x*x for x in rms)/3
+                      rows.append(dict(name=name,width=w,height=w*9//16,bytes=p.stat().st_size,original_bytes=original.stat().st_size,psnr_db=round(10*math.log10(255**2/max(mse,1e-10)),2)))
+          assert len(rows)==15
+          (out/'report.json').write_text(json.dumps(rows,indent=2))
+          print(json.dumps(rows,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive-cover-candidates
+          path: cover-candidates/
