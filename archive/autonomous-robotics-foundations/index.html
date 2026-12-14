@@ -1658,7 +1658,7 @@ Cosmos</a></li>
 소프트웨어를 연결하는 ROS 2</a><a href="#section-10">8.
 NVIDIA Isaac 생태계: 시뮬레이션에서 로봇 소프트웨어까지</a><a href="#section-11">9. Physical AI와 Sim-to-Real</a><a href="#section-12">10. 직접 따라가기: 실습
 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 개념</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
-<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];let frame=0,previous=null;function update(){frame=0;let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}if(active===previous)return;for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active);previous=active}function schedule(){if(!frame)frame=requestAnimationFrame(update)}function stop(){removeEventListener('scroll',schedule);removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame);frame=0}addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});document.addEventListener('sss:archive-toc-ready',stop,{once:true});update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
@@ -1674,7 +1674,7 @@ NVIDIA Isaac 생태계: 시뮬레이션에서 로봇 소프트웨어까지</a><a
     : (callback) => window.setTimeout(callback, 16);
   schedule(() => schedule(() => window.setTimeout(() => {
     const script = document.createElement("script");
-    script.src = "/js/main.js";
+    script.src = "/js/main.js?v=20261214-archive-perf-v1";
     script.async = true;
     document.body.appendChild(script);
   }, 140)));
