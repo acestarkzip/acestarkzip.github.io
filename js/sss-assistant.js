@@ -588,6 +588,7 @@
     // events, and a short stability poll instead of relying on one early resize.
     const visualViewport = window.visualViewport || null;
     const mobileViewportQuery = window.matchMedia("(max-width: 700px)");
+    const homeIdleScope = ["/", "/index.html", "/en/", "/en/index.html"].includes(location.pathname);
     let viewportReferenceWidth = window.innerWidth;
     let viewportReferenceHeight = Math.max(
       window.innerHeight,
@@ -826,7 +827,13 @@
       }
     }
     window.addEventListener("resize", queueFocusedFieldCorrection, { passive: true });
-    window.addEventListener("scroll", queueFocusedFieldCorrection, { passive: true, capture: true });
+    // A closed homepage panel has no focused field to correct. openPanel()
+    // refreshes its viewport synchronously before showing it.
+    const onPageScroll = () => {
+      if (homeIdleScope && panel.hidden && !activeTextField) return;
+      queueFocusedFieldCorrection();
+    };
+    window.addEventListener("scroll", onPageScroll, { passive: true, capture: true });
     panel.addEventListener("input", (event) => {
       if (!isEditableField(event.target)) return;
       queueFocusedFieldCorrection();
@@ -1599,7 +1606,10 @@
       }
     }
     let locationQueued=false;
-    const scheduleLocation=()=>{if(!locationQueued){locationQueued=true;requestAnimationFrame(()=>{locationQueued=false;if(!menu.hidden)syncMenuLocation();});}};
+    const scheduleLocation=()=>{
+      if(homeIdleScope&&(panel.hidden||menu.hidden))return;
+      if(!locationQueued){locationQueued=true;requestAnimationFrame(()=>{locationQueued=false;if(!menu.hidden&&(!homeIdleScope||!panel.hidden))syncMenuLocation();});}
+    };
     window.addEventListener("scroll",scheduleLocation,{passive:true});
     window.addEventListener("hashchange",scheduleLocation);
     window.addEventListener("pageshow",scheduleLocation);
