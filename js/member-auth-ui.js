@@ -785,7 +785,7 @@
  };
  const paint=(focus=a[index])=>{syncPause();setCinematicFocus(focus);};
  const jump=c=>{if(!c)return;grid.scrollLeft=center(c);};
- const stopMotion=()=>{if(frame)cancelAnimationFrame(frame);frame=0;target=null;pendingDir=0;};
+ const stopMotion=()=>{if(frame)cancelAnimationFrame(frame);if(archive&&target)grid.scrollTo({left:grid.scrollLeft,behavior:'instant'});frame=0;target=null;pendingDir=0;};
  let resetFrame=0;
  const clearLoopReset=()=>{if(resetFrame)cancelAnimationFrame(resetFrame);resetFrame=0;grid.classList.remove("sss-loop-reset");};
  const normalize=(c,force=false)=>{
@@ -813,6 +813,17 @@
   };
   setCinematicFocus(dest);
   if(!duration||Math.abs(to-from)<1){grid.scrollLeft=to;finishMove();return;}
+  // Archive: let the browser drive scrolling; JS only observes completion.
+  if(archive&&typeof grid.scrollTo==="function"){
+   const started=performance.now();
+   grid.scrollTo({left:to,behavior:"smooth"});
+   const observe=now=>{
+    if(Math.abs(grid.scrollLeft-to)<=1){finishMove();return;}
+    if(now-started>900){grid.scrollTo({left:to,behavior:"instant"});finishMove();return;}
+    frame=requestAnimationFrame(observe);
+   };
+   frame=requestAnimationFrame(observe);return;
+  }
   const start=performance.now();
   const tick=now=>{const t=Math.min(1,Math.max(0,(now-start)/duration));const eased=1-Math.pow(1-t,3);grid.scrollLeft=from+(to-from)*eased;if(t<1){frame=requestAnimationFrame(tick);return;}finishMove();};
   frame=requestAnimationFrame(tick);
