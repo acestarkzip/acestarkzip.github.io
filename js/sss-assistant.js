@@ -33,6 +33,10 @@
         }
         #sss-archive-back-to-top.is-visible {opacity:1;visibility:visible;pointer-events:auto;transform:none}
         #sss-archive-back-to-top svg {display:block;width:22px;height:22px;pointer-events:none}
+        #sss-archive-back-to-top.is-aside {
+          position:static; inset:auto; z-index:auto; margin:16px 0 4px;
+          justify-self:start; flex:0 0 auto;
+        }
         @media(hover:hover) {
           #sss-archive-back-to-top:hover {background:#202b19;border-color:#a3e635;transform:translateY(-2px)}
         }
@@ -54,6 +58,20 @@
       button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
       document.head.appendChild(style);
       document.body.appendChild(button);
+      const syncPlacement = () => {
+        const aside = document.querySelector(".article-aside");
+        const archiveLink = aside && Array.from(aside.querySelectorAll("a[href]")).find(link => {
+          const url = new URL(link.href, window.location.href);
+          return url.origin === window.location.origin && /^\/(?:en\/)?archive\/(?:index\.html)?$/.test(url.pathname);
+        });
+        const docked = !!(archiveLink && aside.getClientRects().length && window.getComputedStyle(aside).visibility !== "hidden");
+        if (docked) {
+          if (archiveLink.nextElementSibling !== button) archiveLink.after(button);
+        } else if (button.parentNode !== document.body) {
+          document.body.appendChild(button);
+        }
+        button.classList.toggle("is-aside", docked);
+      };
       let pending = false;
       const sync = () => {
         pending = false;
@@ -79,8 +97,10 @@
         }
       });
       window.addEventListener("scroll", schedule, {passive:true});
-      window.addEventListener("resize", schedule, {passive:true});
-      window.addEventListener("pageshow", schedule);
+      const refresh = () => { syncPlacement(); schedule(); };
+      window.addEventListener("resize", refresh, {passive:true});
+      window.addEventListener("pageshow", refresh);
+      syncPlacement();
       sync();
     };
     if (document.readyState === "loading") {
