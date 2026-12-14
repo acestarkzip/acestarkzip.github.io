@@ -51,6 +51,29 @@ async function verifyAssistant(page,path){
  console.log('HOME_ASSISTANT '+JSON.stringify({path,result:'pass'}));
 }
 
+
+// Repeat complete circular navigation with reduced motion; assert no duplicate DOM growth.
+async function verifyRepeatedCards(page,path){
+ for(const section of ['#domains','#projects']){
+  const c=controls(page,section);await c.grid.scrollIntoViewIfNeeded();
+  const stats=await page.evaluate(section=>{
+   const grid=document.querySelector(section+' .sss-native-loop');
+   const dots=document.querySelector(section+' .sss-unified-dots');
+   const buttons=document.querySelectorAll(section+' .sss-unified-footer .sss-card-controls > button');
+   const snapshot=()=>({total:grid.querySelectorAll('[data-loop-index]').length,copies:grid.querySelectorAll('[data-loop-copy]').length,dots:dots.children.length,focus:grid.querySelectorAll('.sss-card-focused').length,index:Array.from(dots.children).findIndex(n=>n.getAttribute('aria-current')==='true')});
+   const before=snapshot(),originals=Array.from(grid.querySelectorAll('[data-loop-index]:not([data-loop-copy])'));
+   if(before.dots<2)throw Error('No carousel');
+   for(let i=0;i<100;i++){buttons[buttons.length-1].click();buttons[0].click();}
+   const after=snapshot();
+   return {before,after,originalsPreserved:originals.every(n=>grid.contains(n))};
+  },section);
+  assert.deepEqual(stats.before,stats.after,'repeated carousel state or node growth: '+section);
+  assert.ok(stats.originalsPreserved);
+  assert.equal(stats.after.focus,1);
+ }
+ console.log('HOME_REPEAT_CARDS '+JSON.stringify({path,cycles:200,interactions:400,result:'pass'}));
+}
+
 for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
  const browser=await engine.launch({headless:true});
  try{
@@ -69,6 +92,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
     await c.dots.nth((start+1)%n).click();await c.wait((start+1)%n);
     assert.equal(await c.grid.locator('.sss-card-focused:not([data-loop-copy])').count(),1);
    }
+   if(name==='chromium')await verifyRepeatedCards(page,path);
    await page.setViewportSize({width:390,height:844});
    const c=controls(page,'#domains');await c.grid.scrollIntoViewIfNeeded();const i=await c.active(),n=await c.dots.count();
    await c.next.click();await c.wait((i+1)%n);
