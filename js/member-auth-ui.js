@@ -887,10 +887,19 @@
  const header=document.querySelector(".site-header");let queued=false;
  const sync=()=>{queued=false;if(!desktop.matches){links.forEach(({link})=>{link.classList.remove("sss-section-current");if(link.getAttribute("aria-current")==="location")link.removeAttribute("aria-current");});return;}
  const threshold=(header?.getBoundingClientRect().bottom||0)+Math.min(120,innerHeight*.15);
- const sorted=links.slice().sort((a,b)=>a.section.getBoundingClientRect().top-b.section.getBoundingClientRect().top);
- let current=sorted[0];for(const item of sorted){if(item.section.getBoundingClientRect().top<=threshold)current=item;}
- if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)current=sorted[sorted.length-1];
- links.forEach(item=>{const selected=item===current;item.link.classList.toggle("sss-section-current",selected);item.link.classList.toggle("active",selected);if(selected)item.link.setAttribute("aria-current","location");else if(item.link.getAttribute("aria-current")==="location")item.link.removeAttribute("aria-current");});};
+ // Snapshot each section once before any navigation DOM writes.
+ const sorted=links.map(item=>({item,top:item.section.getBoundingClientRect().top})).sort((a,b)=>a.top-b.top);
+ let current=sorted[0]?.item;for(const entry of sorted){if(entry.top<=threshold)current=entry.item;}
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)current=sorted[sorted.length-1]?.item;
+ for(const item of links){
+  const selected=item===current,link=item.link;
+  if(link.classList.contains("sss-section-current")!==selected)link.classList.toggle("sss-section-current",selected);
+  if(link.classList.contains("active")!==selected)link.classList.toggle("active",selected);
+  const aria=link.getAttribute("aria-current");
+  if(selected&&aria!=="location")link.setAttribute("aria-current","location");
+  else if(!selected&&aria==="location")link.removeAttribute("aria-current");
+ }
+ };
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync);}};window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);window.addEventListener("hashchange",schedule);desktop.addEventListener("change",schedule);schedule();
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
