@@ -11,6 +11,10 @@ on:
       - 'css/home-*.css'
       - 'scripts/test-home-runtime.mjs'
       - '.github/workflows/home-runtime-stability.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:

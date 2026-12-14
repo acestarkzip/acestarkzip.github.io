@@ -11,6 +11,10 @@ on:
       - 'css/home-*.css'
       - 'scripts/measure-home-carousel.mjs'
       - '.github/workflows/home-performance-lab.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:

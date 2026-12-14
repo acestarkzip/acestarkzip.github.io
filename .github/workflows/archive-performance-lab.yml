@@ -19,6 +19,10 @@ on:
       - 'scripts/measure-archive-scroll.mjs'
       - 'scripts/archive-lab-gzip.py'
       - '.github/workflows/archive-performance-lab.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
