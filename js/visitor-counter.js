@@ -2,7 +2,7 @@
    Keep the counter independent; load the same header script only if the page has no copy. */
 (()=>{
  if(!document.querySelector(".site-header .primary-nav"))return;
- if(Array.from(document.scripts).some(s=>s.src&&new URL(s.src,location.href).pathname==="/js/member-auth-ui.js"))return;
+ if(Array.from(document.scripts).some(s=>s.src&&["/js/member-auth-ui.js","/js/archive-member-ui.js"].includes(new URL(s.src,location.href).pathname)))return;
  const script=document.createElement("script");
  script.src="/js/member-auth-ui.js?v=20261213-header-grid-v3";
  script.async=false;document.head.append(script);

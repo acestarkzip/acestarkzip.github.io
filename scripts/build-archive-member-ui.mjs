@@ -1,0 +1,5 @@
+import {readFile,writeFile} from 'node:fs/promises';
+function derive(s){const marks=["/* Shared homepage card carousel (KO / EN). */","/* Desktop-only archive preview and account-aligned language control. */","/* One native scrolling track per section, with circular navigation. */","/* Shared mobile current-location indicator. */"];const positions=marks.map(m=>{if(s.split(m).length!==2)throw Error("Member bundle marker changed: "+m);return s.indexOf(m)});if(!positions.every((p,i)=>!i||p>positions[i-1]))throw Error("Member bundle order");return "/* Generated archive member UI: retain shared auth, language, header and navigation. */\n"+s.slice(0,positions[0])+s.slice(positions[1],positions[2])+s.slice(positions[3]);}
+const result=derive(await readFile('js/member-auth-ui.js','utf8'));
+if(process.argv.includes('--check')){if(await readFile('js/archive-member-ui.js','utf8')!==result)throw Error('Run node scripts/build-archive-member-ui.mjs');}else await writeFile('js/archive-member-ui.js',result);
+console.log('Archive member UI:',result.length,'characters');
