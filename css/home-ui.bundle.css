@@ -1087,6 +1087,15 @@ body:not(.archive-page) :is(#blog,#library) .sss-native-loop .sss-design-card[da
  }
 }
 
+/* Archive motion v3.4: retain resting visuals; avoid paint-heavy interpolations. */
+:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]{transition:transform .34s cubic-bezier(.22,.75,.24,1),opacity .24s ease!important}
+:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before,
+:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{transition:opacity .24s ease!important}
+:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index],
+:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]::before,
+:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]::after{transition:none!important}
+@media(prefers-reduced-motion:reduce){:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index],:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before,:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{transition:none!important}}
+
 
 /* Source: css/home-community-cinematic-v2.css */
 /* Compact editorial community + breathing glow / corner sweep. Homepage only. */
@@ -1256,12 +1265,3 @@ main #community.sss-home-community .sss-community-cta:focus-visible{outline:2px 
 /* Compact mobile roadmap */
 @media(max-width:680px){.sss-roadmap{padding-bottom:28px}.sss-roadmap .sss-road-heading{margin:12px 0 14px}.sss-roadmap .sss-road-heading p{line-height:1.55}.sss-roadmap .sss-road-toolbar{padding:8px 0}.sss-road-card{padding:12px;gap:8px}.sss-road-visual{aspect-ratio: 2.6/1}.sss-road-badge{font-size:26px}.sss-road-card h3{font-size:18px}.sss-road-card p{font-size:var(--sss-type-secondary, 13px);line-height:1.5}.sss-road-status{padding-top:7px}.sss-road-tags span{padding:3px 6px}}
 
-
-/* Archive motion v3.4: retain resting visuals; avoid paint-heavy interpolations. */
-:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]{transition:transform .34s cubic-bezier(.22,.75,.24,1),opacity .24s ease!important}
-:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before,
-:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{transition:opacity .24s ease!important}
-:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index],
-:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]::before,
-:is(#blog,#library) .sss-native-loop.sss-loop-reset .sss-design-card[data-loop-index]::after{transition:none!important}
-@media(prefers-reduced-motion:reduce){:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index],:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::before,:is(#blog,#library) .sss-native-loop .sss-design-card[data-loop-index]::after{transition:none!important}}
