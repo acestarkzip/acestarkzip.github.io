@@ -9,6 +9,7 @@ on:
       - 'js/archive-reading.js'
       - 'scripts/build-archive-member-ui.mjs'
       - 'js/archive-member-ui.js'
+      - 'js/visitor-counter.js'
       - 'js/member-auth-ui.js'
       - 'scripts/build-archive-reading.mjs'
       - 'js/archive-back-to-top.js'

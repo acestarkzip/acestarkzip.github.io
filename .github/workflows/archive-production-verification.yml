@@ -8,6 +8,7 @@ on:
       - 'js/main.js'
       - 'js/archive-reading.js'
       - 'js/archive-member-ui.js'
+      - 'js/visitor-counter.js'
       - 'css/archive-reading.css'
       - 'js/archive-back-to-top.js'
       - '.github/workflows/archive-production-verification.yml'
@@ -33,9 +34,10 @@ jobs:
           reading_url=$(grep -oE '/js/archive-reading\.js\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
           main_url=$(grep -oE '/js/main\.js\?v=[a-zA-Z0-9._-]+' archive/index.html | head -1)
           css_url=$(grep -oE '/css/archive-reading\.css\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
+          counter_url=$(grep -oE '/js/visitor-counter\.js\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
           member_url=$(grep -oE '/js/archive-member-ui\.js\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
           top_url=$(grep -oE '/js/archive-back-to-top\.js\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
-          test -n "$member_url" && test -n "$css_url" && test -n "$reading_url" && test -n "$main_url" && test -n "$top_url"
+          test -n "$counter_url" && test -n "$member_url" && test -n "$css_url" && test -n "$reading_url" && test -n "$main_url" && test -n "$top_url"
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           fetch() {
@@ -48,6 +50,9 @@ jobs:
             grep -Fq "$top_url" "$tmp/page" || return 1
             grep -Fq "$css_url" "$tmp/page" || return 1
             grep -Fq "$member_url" "$tmp/page" || return 1
+            grep -Fq "$counter_url" "$tmp/page" || return 1
+            fetch "${counter_url#/}" counter_versioned || return 1
+            cmp -s js/visitor-counter.js "$tmp/counter_versioned" || return 1
             fetch "${member_url#/}" member_versioned || return 1
             cmp -s js/archive-member-ui.js "$tmp/member_versioned" || return 1
             fetch "${css_url#/}" css_versioned || return 1
@@ -67,6 +72,7 @@ jobs:
             grep -Fq "$top_url" "$tmp/en_page" || return 1
             grep -Fq "$css_url" "$tmp/en_page" || return 1
             grep -Fq "$member_url" "$tmp/en_page" || return 1
+            grep -Fq "$counter_url" "$tmp/en_page" || return 1
           }
           ok=false
           for attempt in $(seq 1 10); do
@@ -74,14 +80,14 @@ jobs:
             if verify; then ok=true; break; fi
             if [ "$attempt" -lt 10 ]; then sleep 20; fi
           done
-          for label in page index_page member_versioned css_versioned reading_versioned main_versioned top_versioned main_canonical en_page; do
+          for label in page index_page counter_versioned member_versioned css_versioned reading_versioned main_versioned top_versioned main_canonical en_page; do
             if [ -f "$tmp/$label.headers" ]; then
               echo "PUBLIC_HEADERS $label"
               grep -iE '^(HTTP/|age:|cache-control:|cf-cache-status:|etag:|last-modified:|content-encoding:)' "$tmp/$label.headers" || true
             fi
             if [ -f "$tmp/$label" ]; then sha256sum "$tmp/$label"; fi
           done
-          sha256sum js/archive-member-ui.js css/archive-reading.css js/main.js js/archive-reading.js js/archive-back-to-top.js
+          sha256sum js/visitor-counter.js js/archive-member-ui.js css/archive-reading.css js/main.js js/archive-reading.js js/archive-back-to-top.js
           if [ "$ok" != true ]; then
             echo "::error::Public asset verification did not match the deployed source. Check deployment and CDN cache."
             exit 1

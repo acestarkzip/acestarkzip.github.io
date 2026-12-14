@@ -96,10 +96,12 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
       await account.waitFor({state:'visible'});
       check(await community.isVisible(),'community link preserved');
       const pair=page.locator('.site-header .primary-nav > .sss-language-pair > a');
-      console.log('HEADER_DIAGNOSTIC '+JSON.stringify({path,count:await pair.count(),errors,nav:await page.locator('.site-header .primary-nav').innerHTML()}));
+      console.log('HEADER_DIAGNOSTIC '+JSON.stringify({path,count:await pair.count(),errors}));
       await page.waitForFunction(()=>document.querySelectorAll('.site-header .primary-nav > .sss-language-pair > a').length===2,undefined,{timeout:5000});
       check(await pair.count()===2,'language switch preserved');
       check(await pair.first().isVisible() && await pair.last().isVisible(),'both language choices visible');
+      check(await page.locator('.site-header .sss-header-separator').count()===2,'header initialized exactly once');
+      check(await page.locator('script[src*="/js/visitor-counter.js?v=20261214-archive-member-v1"]').count()===1,'updated compatibility guard loaded');
       await account.click();
       const auth=page.locator('dialog.sss-auth-dialog');
       await auth.waitFor({state:'visible'});
