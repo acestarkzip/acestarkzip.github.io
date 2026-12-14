@@ -68,8 +68,52 @@
     });
   }
 
-  // Decorative reading-progress line.
-  if (progress) {
+  // Archive-only frame scheduler: one passive listener for reading UI.
+  const archiveReading = IS_ARCHIVE_PAGE || (document.body.classList.contains("post-page") &&
+    /^\/(?:en\/)?archive\//.test(location.pathname));
+  const archiveFrameTasks = new Set();
+  let archiveFrame = 0;
+  let archiveFrameListening = false;
+  function queueArchiveFrame() {
+    if (archiveFrame) return;
+    archiveFrame = requestAnimationFrame(() => {
+      archiveFrame = 0;
+      archiveFrameTasks.forEach(task => task());
+    });
+  }
+  function registerArchiveFrame(task) {
+    archiveFrameTasks.add(task);
+    if (!archiveFrameListening) {
+      archiveFrameListening = true;
+      window.addEventListener("scroll", queueArchiveFrame, { passive: true });
+      window.addEventListener("resize", queueArchiveFrame, { passive: true });
+      window.addEventListener("pageshow", queueArchiveFrame);
+    }
+    return () => archiveFrameTasks.delete(task);
+  }
+  function frameCoalesce(task) {
+    let pending = false;
+    return () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; task(); });
+    };
+  }
+  // Decorative reading-progress line. Preserve the non-archive homepage path.
+  if (progress && archiveReading) {
+    let last = -1;
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = Math.min(1, Math.max(0, scrollable > 0 ? window.scrollY / scrollable : 0));
+      if (ratio === last) return;
+      last = ratio;
+      progress.style.transform = `scaleX(${ratio})`;
+    };
+    progress.style.transformOrigin = "left center";
+    progress.style.width = "100%";
+    updateProgress();
+    registerArchiveFrame(updateProgress);
+  } else if (progress) {
     const updateProgress = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const percentage = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
@@ -80,9 +124,17 @@
   }
 
 
+  function setCurrent(link, current) {
+    if (!link) return;
+    link.classList.toggle("active",current);
+    if (current) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  }
+
   // Archive reading standard: preserve the original Notion article DOM and existing
   // heading anchors; add an accessible reading index to older Korean articles.
   // Hand-authored research notes already have their own approved TOC.
+  let stopLegacyToc = null;
   function enhanceArchiveReading() {
     if (!document.body.classList.contains("post-page") ||
         document.body.classList.contains("research-note") ||
@@ -138,25 +190,21 @@
     aside.replaceChildren(make("span","archive-toc-title","ON THIS PAGE"),desktopNav,divider,...original);
     document.body.classList.add("archive-reading-standard");
     const links = Array.from(desktopNav.querySelectorAll("a"));
+    let previous = null;
     const update = () => {
       const header = document.querySelector(".site-header");
       const offset = header && getComputedStyle(header).position === "sticky" ? header.offsetHeight + 40 : 40;
       let active = -1;
       entries.forEach((entry,i) => { if (entry.heading.getBoundingClientRect().top < offset) active = i; });
-      links.forEach((link,i) => {
-        link.classList.toggle("active",i === active);
-        if (i === active) link.setAttribute("aria-current","location");
-        else link.removeAttribute("aria-current");
-      });
+      if (active === previous) return;
+      if (previous === null) links.forEach((link,i) => setCurrent(link,i === active));
+      else {
+        if (previous >= 0) setCurrent(links[previous],false);
+        if (active >= 0) setCurrent(links[active],true);
+      }
+      previous = active;
     };
-    let scheduled = false;
-    const onScroll = () => {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(() => { scheduled = false; update(); });
-    };
-    window.addEventListener("scroll",onScroll,{passive:true});
-    window.addEventListener("resize",onScroll);
+    stopLegacyToc = registerArchiveFrame(update);
     mobileNav.addEventListener("click",event => {
       if (event.target.closest("a")) mobile.open = false;
     });
@@ -289,29 +337,57 @@
     document.head.append(style);
     document.body.append(trigger,dialog);
     document.body.classList.add("sss-responsive-toc");
-    let active = -1, frame = 0, timer = 0, destination = null, dragStart = null;
+    // Preserve the original desktop navigation and its threshold while using
+    // one measurement pass for both desktop and the bottom-sheet navigation.
+    const desktopNav = source || aside.querySelector(".sss-toc-links");
+    const desktopLinks = Array.from(desktopNav ? desktopNav.querySelectorAll('a[href^="#"]') : []);
+    const desktopById = new Map();
+    desktopLinks.forEach(link => {
+      try { desktopById.set(decodeURIComponent(link.hash.slice(1)),link); } catch (_) {}
+    });
+    const desktopEntryLinks = entries.map(entry => desktopById.get(entry.heading.id));
+    const research = document.body.classList.contains("research-note");
+    const legacy = document.body.classList.contains("archive-reading-standard");
+    let active = null, desktopActive = null, lastOffset = null;
+    let timer = 0, destination = null, dragStart = null;
     const update = () => {
-      frame = 0;
       const siteHeader = document.querySelector(".site-header");
-      const offset = siteHeader && /sticky|fixed/.test(getComputedStyle(siteHeader).position) ? siteHeader.offsetHeight + 24 : 24;
-      document.body.style.setProperty("--sss-reading-offset",offset+"px");
-      let next = -1;
-      entries.forEach((entry,i) => { if (entry.heading.getBoundingClientRect().top <= offset+3) next = i; });
-      active = next;
-      count.textContent = (active+1)+"/"+entries.length;
-      status.textContent = (active+1)+" / "+entries.length+(active>=0 ? " · "+t.current : "");
-      links.forEach((a,i) => {
-        a.classList.toggle("active",i===active);
-        if (i===active) a.setAttribute("aria-current","location");
-        else a.removeAttribute("aria-current");
+      const position = siteHeader ? getComputedStyle(siteHeader).position : "";
+      const height = siteHeader ? siteHeader.offsetHeight : 0;
+      const offset = /sticky|fixed/.test(position) ? height + 24 : 24;
+      const desktopOffset = research ? (height || 76) + 40 :
+        legacy ? (position === "sticky" ? height + 40 : 40) : offset + 3;
+      let next = -1, nextDesktop = -1;
+      // Read each heading once before changing any DOM state.
+      entries.forEach((entry,i) => {
+        const top = entry.heading.getBoundingClientRect().top;
+        if (top <= offset+3) next = i;
+        if (research || legacy ? top < desktopOffset : top <= desktopOffset) nextDesktop = i;
       });
-      if (!source) aside.querySelectorAll(".sss-toc-links a").forEach((a,i) => {
-        a.classList.toggle("active",i===active);
-        if (i===active) a.setAttribute("aria-current","location");
-        else a.removeAttribute("aria-current");
-      });
+      if (offset !== lastOffset) {
+        document.body.style.setProperty("--sss-reading-offset",offset+"px");
+        lastOffset = offset;
+      }
+      if (next !== active) {
+        if (active === null) links.forEach((a,i) => setCurrent(a,i===next));
+        else {
+          if (active >= 0) setCurrent(links[active],false);
+          if (next >= 0) setCurrent(links[next],true);
+        }
+        active = next;
+        count.textContent = (active+1)+"/"+entries.length;
+        status.textContent = (active+1)+" / "+entries.length+(active>=0 ? " · "+t.current : "");
+      }
+      if (nextDesktop !== desktopActive) {
+        if (desktopActive === null) desktopLinks.forEach(a => setCurrent(a,a===desktopEntryLinks[nextDesktop]));
+        else {
+          if (desktopActive >= 0) setCurrent(desktopEntryLinks[desktopActive],false);
+          if (nextDesktop >= 0) setCurrent(desktopEntryLinks[nextDesktop],true);
+        }
+        desktopActive = nextDesktop;
+      }
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const schedule = queueArchiveFrame;
     const finish = () => {
       clearTimeout(timer);
       timer = 0;
@@ -376,11 +452,12 @@
       dragStart = null;
     });
     handle.addEventListener("pointercancel",() => {dragStart=null;});
-    window.addEventListener("scroll",schedule,{passive:true});
-    window.addEventListener("resize",schedule,{passive:true});
-    window.addEventListener("pageshow",schedule);
+    registerArchiveFrame(update);
     narrow.addEventListener("change",() => {if (!narrow.matches) dismiss(null,true);schedule();});
     update();
+    if (stopLegacyToc) { stopLegacyToc(); stopLegacyToc = null; }
+    // Inline research-note fallbacks remove their listeners only after takeover.
+    document.dispatchEvent(new Event("sss:archive-toc-ready"));
   }
   mountResponsiveArchiveToc();
 
@@ -477,9 +554,10 @@
     }
 
     if (searchInput) {
+      const scheduleSearch = frameCoalesce(updateEnglishArchive);
       searchInput.addEventListener("input", () => {
         englishQuery = searchInput.value || "";
-        updateEnglishArchive();
+        scheduleSearch();
       });
     }
 
@@ -806,11 +884,12 @@
   }
 
   if (searchInput) {
+    const scheduleSearch = IS_ARCHIVE_PAGE ? frameCoalesce(renderSortedPosts) : renderSortedPosts;
     searchInput.addEventListener("focus", activateHomeArchive, { once: true });
     searchInput.addEventListener("input", () => {
       activateHomeArchive();
       searchQuery = searchInput.value || "";
-      renderSortedPosts();
+      scheduleSearch();
     });
   }
   if (tagReset) tagReset.addEventListener("click", () => {
