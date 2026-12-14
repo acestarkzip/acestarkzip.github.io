@@ -140,11 +140,29 @@ try{
      for(const dir of [1,-1]){
       const row=await measure(s,dir>0?'next-button':'previous-button',async()=>{
        const buttons=page.locator(s+' .sss-unified-footer .sss-card-controls > button');
-       await (dir>0?buttons.last():buttons.first()).evaluate(b=>b.click());
+       await (dir>0?buttons.last():buttons.first()).click();
        return {dir};
       });
       if(!row.settled||row.to!==(row.from+dir+n)%n||row.after.focus!==1)failures.push({profile:profile.name,path,section:s,phase:row.phase,reason:'button state'});
      }
+     // Exercise both loop boundaries with real pointer/touch clicks.
+     for(const [start,dir] of [[0,-1],[n-1,1]]){
+      await dotsOf(s).locator('button').nth(start).evaluate((b,i)=>{if(b.getAttribute('aria-current')!=='true')b.click();},start);
+      await page.waitForFunction(({s,start})=>Array.from(document.querySelectorAll(s+' .sss-unified-dots button')).findIndex(b=>b.getAttribute('aria-current')==='true')===start,{s,start});
+      await stable(s);
+      const row=await measure(s,dir>0?'wrap-next-button':'wrap-previous-button',async()=>{
+       const buttons=page.locator(s+' .sss-unified-footer .sss-card-controls > button');
+       await (dir>0?buttons.last():buttons.first()).click();return {dir,start};
+      });
+      if(!row.settled||row.to!==(start+dir+n)%n||row.after.focus!==1)failures.push({profile:profile.name,path,section:s,phase:row.phase,reason:'wrap state'});
+     }
+     const rapid=await measure(s,'rapid-next-button',async()=>{
+      const next=page.locator(s+' .sss-unified-footer .sss-card-controls > button').last();
+      // Same task burst reproduces an impatient repeated click, separately from pointer clicks.
+      await next.evaluate(b=>{b.click();b.click();b.click();});return {clicks:3};
+     });
+     if(!rapid.settled||rapid.to!==(rapid.from+3)%n||rapid.after.focus!==1)failures.push({profile:profile.name,path,section:s,phase:rapid.phase,reason:'rapid button state'});
+     await show(s);
      for(const dir of [1,-1]){
       const row=await measure(s,dir>0?'warm-gesture-left':'warm-gesture-right',()=>gesture(s,dir));
       if(!row.settled||row.interaction.movedWhileHeld<=20||row.after.focus!==1||row.after.originals!==row.before.originals||row.after.copies!==row.before.copies)failures.push({profile:profile.name,path,section:s,phase:row.phase,reason:'gesture state',interaction:row.interaction});

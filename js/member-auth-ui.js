@@ -728,7 +728,17 @@
  grid.addEventListener("pointerleave",()=>{hover=false;restart();});
  grid.addEventListener("focusin",e=>{focused=e.target.matches(":focus-visible");restart();});
  grid.addEventListener("focusout",e=>{focused=!!e.relatedTarget&&grid.contains(e.relatedTarget)&&e.relatedTarget.matches(":focus-visible");restart();});
- const syncPause=()=>{dots.dataset.paused=String(paused);Array.from(dots.children).forEach((b,i)=>{const current=i===index;const position=`${en?"Card":"카드"} ${i+1} / ${a.length}`;const action=current&&!motion.matches&&a.length>1?(paused?(en?"Resume automatic rotation":"자동 넘김 재생"):(en?"Pause automatic rotation":"자동 넘김 일시정지")):"";b.setAttribute("aria-current",String(current));b.setAttribute("aria-label",action?`${position} — ${action}`:position);b.title=action||position;});};
+ const syncPause=()=>{
+  const pausedValue=String(paused);if(dots.dataset.paused!==pausedValue)dots.dataset.paused=pausedValue;
+  Array.from(dots.children).forEach((b,i)=>{
+   const current=i===index,selected=String(current),position=`${en?"Card":"카드"} ${i+1} / ${a.length}`;
+   const action=current&&!motion.matches&&a.length>1?(paused?(en?"Resume automatic rotation":"자동 넘김 재생"):(en?"Pause automatic rotation":"자동 넘김 일시정지")):"";
+   const label=action?`${position} — ${action}`:position,title=action||position;
+   if(b.getAttribute("aria-current")!==selected)b.setAttribute("aria-current",selected);
+   if(b.getAttribute("aria-label")!==label)b.setAttribute("aria-label",label);
+   if(b.title!==title)b.title=title;
+  });
+ };
 
  footer.addEventListener("focusin",e=>{focused=e.target.matches(":focus-visible");restart();});footer.addEventListener("focusout",e=>{focused=!!e.relatedTarget&&(footer.contains(e.relatedTarget)||grid.contains(e.relatedTarget))&&e.relatedTarget.matches(":focus-visible");restart();});
  document.addEventListener("visibilitychange",restart);motion.addEventListener("change",()=>{syncPause();restart();});
@@ -744,19 +754,26 @@
  const paint=(focus=a[index])=>{syncPause();setCinematicFocus(focus);};
  const jump=c=>{if(!c)return;grid.scrollLeft=center(c);};
  const stopMotion=()=>{if(frame)cancelAnimationFrame(frame);frame=0;target=null;pendingDir=0;};
+ let resetFrame=0;
+ const clearLoopReset=()=>{if(resetFrame)cancelAnimationFrame(resetFrame);resetFrame=0;grid.classList.remove("sss-loop-reset");};
  const normalize=(c,force=false)=>{
   if(!c)return;index=Number(c.dataset.loopIndex);const original=a[index];if(!original)return;
   if(c===original&&!force){paint(original);return;}
-  normalizing=true;grid.classList.add("sss-loop-reset");paint(original);jump(original);
-  grid.getBoundingClientRect();grid.classList.remove("sss-loop-reset");normalizing=false;
+  // Read the destination before changing focus/styles. Keep transitions disabled
+  // through the next paint rather than forcing synchronous style/layout.
+  const left=center(original);
+  normalizing=true;if(resetFrame)cancelAnimationFrame(resetFrame);
+  grid.classList.add("sss-loop-reset");paint(original);grid.scrollLeft=left;
+  resetFrame=requestAnimationFrame(()=>{resetFrame=requestAnimationFrame(clearLoopReset);});
+  normalizing=false;
  };
  const moveTo=dest=>{
   if(!dest)return;
   clearTimeout(timer);settling=false;
   if(frame)cancelAnimationFrame(frame);frame=0;
-  target=dest;restart();
-  const from=grid.scrollLeft,to=Math.max(0,Math.min(grid.scrollWidth-grid.clientWidth,center(dest)));
-  const duration=reduced()?0:Math.min(340,Math.max(140,Math.abs(to-from)/Math.max(1,grid.clientWidth)*700));
+  const g=geometry(),from=g.left,to=Math.max(0,Math.min(grid.scrollWidth-g.width,center(dest,g)));
+  const duration=reduced()?0:Math.min(340,Math.max(140,Math.abs(to-from)/Math.max(1,g.width)*700));
+  clearLoopReset();target=dest;restart();
   const finishMove=()=>{
    normalize(dest);target=null;frame=0;
    const next=pendingDir;pendingDir=0;
@@ -783,8 +800,8 @@
   moveTo(dest||a[i]);
  };
  const settle=()=>{
-  clearTimeout(timer);
   if(target||normalizing||building||gesture)return;
+  clearTimeout(timer);
   settling=true;restart();
   timer=setTimeout(()=>{
    if(target||building||gesture){settling=false;restart();return;}
@@ -822,7 +839,7 @@
  const build=()=>{
  if(building)return;
  const previousHref=archive?a[index]?.getAttribute("href"):null;
- building=true;stopMotion();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;
+ building=true;stopMotion();clearLoopReset();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;
  index=previousHref?Math.max(0,a.findIndex(c=>c.getAttribute("href")===previousHref)):0;
  dots.replaceChildren();footer.hidden=!a.length;
  if(!a.length){building=false;restart();return;}
