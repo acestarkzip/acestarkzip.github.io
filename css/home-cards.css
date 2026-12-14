@@ -168,7 +168,7 @@
   line-height:1.28!important;min-height:0!important;max-height:2.56em!important;
   letter-spacing:-.025em!important;
 }
-:is(#domains,#projects) .sss-design-card .sss-design-title{
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-title{
   -webkit-line-clamp:unset!important;max-height:none!important;
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-description{
@@ -176,7 +176,7 @@
   min-height:0!important;max-height:3.2em!important;word-break:keep-all!important;
   overflow-wrap:anywhere!important;
 }
-:is(#domains,#projects) .sss-design-card .sss-design-description{
+:is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-description{
   -webkit-line-clamp:unset!important;max-height:none!important;
 }
 :is(#domains,#projects,#blog,#library) .sss-design-card .sss-design-tags{

@@ -35,14 +35,14 @@ async function verify(){
  }
  for(const [url,file] of assetUrls){
   const result=await fetchPublic(url),actual=hash(result.bytes);
-  if(actual!==local.get(file))throw Error(url+' SHA-256 mismatch');
+  if(actual!==local.get(file))throw Error(url+' SHA-256 mismatch: expected '+local.get(file)+' got '+actual+' headers '+JSON.stringify(result.headers));
   console.log('HOME_PUBLIC_ASSET '+JSON.stringify({url,sha256:actual,headers:result.headers}));
  }
  console.log('HOME_PUBLIC_ASSETS_VERIFIED: both homepage routes and all versioned/canonical assets match.');
 }
 let failure;
-for(let i=1;i<=10;i++){
+for(let i=1;i<=32;i++){
  try{await verify();failure=null;break;}
- catch(e){failure=e;console.error('Attempt '+i+': '+e.message);if(i<10)await new Promise(r=>setTimeout(r,15000));}
+ catch(e){failure=e;console.error('Attempt '+i+': '+e.message);if(i<32)await new Promise(r=>setTimeout(r,15000));}
 }
 if(failure)throw failure;

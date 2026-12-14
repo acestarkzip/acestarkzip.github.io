@@ -27,11 +27,11 @@ permissions:
   contents: read
 concurrency:
   group: home-production-verification
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   verify-public-assets:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
