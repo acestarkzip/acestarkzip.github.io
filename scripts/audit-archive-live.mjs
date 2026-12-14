@@ -34,6 +34,7 @@ const fontUrl="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 const earlyFont=html=>{
   if(!/<html lang="ko"/.test(html)||!/<body[^>]*class="[^"]*research-note/.test(html))return html;
   const delayed='addStylesheet("'+fontUrl+'");';
+  if(html.includes('<link rel="stylesheet" href="'+fontUrl+'">')&&!html.includes(delayed))return html; // Already deployed: comparison is a no-op.
   if(html.split(delayed).length!==2||html.split('</head>').length!==2)throw Error('Unexpected research font loader');
   return html.replace(delayed,'').replace('</head>','<link rel="stylesheet" href="'+fontUrl+'">\n</head>');
 };
@@ -44,10 +45,13 @@ try {
     {target:targets[0],width:412,repeats:3},
     {target:targets[0],width:390,repeats:3},
     {target:targets[0],width:360,repeats:1},
+    {target:targets[0],width:412,repeats:3,slow:true},
+    {target:{name:'research-day9',path:'/archive/physical-ai-isaac-lab-environments/'},width:412,repeats:1,slow:true},
+    {target:{name:'research-day1',path:'/archive/autonomous-robotics-foundations/'},width:412,repeats:1,slow:true},
     {target:targets[1],width:390,repeats:1},
     {target:targets[2],width:390,repeats:1}
   ];
-  for(const {target,width,repeats} of cases){
+  for(const {target,width,repeats,slow=false} of cases){
     for(let sample=0;sample<repeats;sample++){
       // Alternate ordering to reduce systematic network-order bias.
       for(const variant of (sample%2?['candidate','baseline']:['baseline','candidate'])){
@@ -91,10 +95,12 @@ try {
             return route.continue();
           });
           const page=await context.newPage();
+          if(slow){const cdp=await context.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750});await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});}
           const response=await page.goto(origin+target.path,{waitUntil:'load',timeout:45000});
           if(!response?.ok())throw Error('Public article HTTP '+response?.status());
           await page.evaluate(()=>document.fonts.ready);
-          await page.waitForTimeout(2000);
+          await page.waitForTimeout(slow?4500:2000);
+          await page.evaluate(()=>document.fonts.ready);
           const data=await page.evaluate(()=>{
             const s=window.__archiveLayoutDiagnostic;
             let max=0,total=0,start=-Infinity,last=-Infinity;
@@ -106,7 +112,7 @@ try {
             return {...s,cls:max,shared:document.documentElement.classList.contains('sss-shared-header'),bounds:{header:bounds('.site-header'),title:bounds('.article-title'),body:bounds('.markdown-body')}};
           });
           if(htmlResponses!==1||!data.shared||data.errors.length)throw Error('Diagnostic setup invalid: '+JSON.stringify({htmlResponses,shared:data.shared,errors:data.errors}));
-          const record={target:target.name,width,sample,variant,...data};
+          const record={target:target.name,width,slow,sample,variant,...data};
           comparisons.push(record);
           console.log('CLS_DIAGNOSTIC '+JSON.stringify(record));
           await writeFile('archive-live-reports/mobile-cls-diagnostic.json',JSON.stringify(comparisons,null,2));
@@ -116,8 +122,8 @@ try {
   }
 }finally{await diagnostic.close();}
 const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor(a.length/2)];};
-for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width))]){
-  const rows=comparisons.filter(x=>x.target+':'+x.width===name);
+for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+(x.slow?':slow':'')))]){
+  const rows=comparisons.filter(x=>x.target+':'+x.width+(x.slow?':slow':'')===name);
   const baseline=rows.filter(x=>x.variant==='baseline'),candidate=rows.filter(x=>x.variant==='candidate');
   console.log('CLS_COMPARISON '+JSON.stringify({name,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
 }
