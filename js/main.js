@@ -25,6 +25,8 @@
   const tagReset = document.getElementById("tag-reset");
   let selectedTags = new Set();
   let searchQuery = "";
+  let searchRenderTimer = 0;
+  const searchablePostText = new WeakMap();
   let loadedPosts = [];
   let loadedTotalCount = 0;
   let postsReady = false;
@@ -440,6 +442,7 @@
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     update();
+    document.dispatchEvent(new Event("sss:archive-toc-ready"));
   }
   mountResponsiveArchiveToc();
 
@@ -731,8 +734,13 @@
     return loadedPosts.filter((post) => {
       const tags = post.tags || [];
       const matchesTags = selectedTags.size === 0 || tags.some((tag) => selectedTags.has(tag.name));
-      const searchable = [post.title, post.memo, ...tags.map((tag) => tag.name)].join(" ").toLocaleLowerCase();
-      return matchesTags && (!query || searchable.includes(query));
+      if (!matchesTags || !query) return matchesTags;
+      let searchable = searchablePostText.get(post);
+      if (searchable === undefined) {
+        searchable = [post.title, post.memo, ...tags.map((tag) => tag.name)].join(" ").toLocaleLowerCase();
+        searchablePostText.set(post, searchable);
+      }
+      return searchable.includes(query);
     });
   }
 
@@ -830,6 +838,7 @@
   }
 
   function renderSortedPosts() {
+    if (searchRenderTimer) { clearTimeout(searchRenderTimer); searchRenderTimer = 0; }
     // Keep the loading or error state visible until a post response is ready.
     if (!postsReady) return;
     const filtered = getFilteredPosts();
@@ -869,7 +878,10 @@
     searchInput.addEventListener("input", () => {
       activateHomeArchive();
       searchQuery = searchInput.value || "";
-      renderSortedPosts();
+      if (IS_ARCHIVE_PAGE) {
+        clearTimeout(searchRenderTimer);
+        searchRenderTimer = setTimeout(renderSortedPosts, 100);
+      } else renderSortedPosts();
     });
   }
   if (tagReset) tagReset.addEventListener("click", () => {
