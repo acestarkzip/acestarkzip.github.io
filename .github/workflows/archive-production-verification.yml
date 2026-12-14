@@ -1,0 +1,71 @@
+name: Archive production asset verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'archive/**'
+      - 'en/archive/**'
+      - 'js/main.js'
+      - 'js/archive-back-to-top.js'
+      - '.github/workflows/archive-production-verification.yml'
+permissions:
+  contents: read
+concurrency:
+  group: archive-production-verification
+  cancel-in-progress: true
+jobs:
+  verify-public-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public HTML and exact JS content after deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://www.sssrobotics.com
+          page=archive/robot-learning-gait-policies/index.html
+          main_url=$(grep -oE '/js/main\.js\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
+          top_url=$(grep -oE '/js/archive-back-to-top\.js\?v=[a-zA-Z0-9._-]+' "$page" | head -1)
+          test -n "$main_url" && test -n "$top_url"
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          fetch() {
+            curl --silent --show-error --fail --location --compressed --connect-timeout 8 --max-time 15 \
+              -D "$tmp/$2.headers" "$base/$1" -o "$tmp/$2"
+          }
+          verify() {
+            fetch 'archive/robot-learning-gait-policies/' page || return 1
+            grep -Fq "$main_url" "$tmp/page" || return 1
+            grep -Fq "$top_url" "$tmp/page" || return 1
+            fetch "${main_url#/}" main_versioned || return 1
+            cmp -s js/main.js "$tmp/main_versioned" || return 1
+            fetch "${top_url#/}" top_versioned || return 1
+            cmp -s js/archive-back-to-top.js "$tmp/top_versioned" || return 1
+            fetch 'js/main.js' main_canonical || return 1
+            cmp -s js/main.js "$tmp/main_canonical" || return 1
+            fetch 'en/archive/openusd-01-physical-ai-omniverse/' en_page || return 1
+            grep -Fq "$main_url" "$tmp/en_page" || return 1
+            grep -Fq "$top_url" "$tmp/en_page" || return 1
+          }
+          ok=false
+          for attempt in $(seq 1 10); do
+            echo "Public verification attempt $attempt"
+            if verify; then ok=true; break; fi
+            if [ "$attempt" -lt 10 ]; then sleep 20; fi
+          done
+          for label in page main_versioned top_versioned main_canonical en_page; do
+            if [ -f "$tmp/$label.headers" ]; then
+              echo "PUBLIC_HEADERS $label"
+              grep -iE '^(HTTP/|age:|cache-control:|cf-cache-status:|etag:|last-modified:|content-encoding:)' "$tmp/$label.headers" || true
+            fi
+            if [ -f "$tmp/$label" ]; then sha256sum "$tmp/$label"; fi
+          done
+          sha256sum js/main.js js/archive-back-to-top.js
+          if [ "$ok" != true ]; then
+            echo "::error::Public asset verification did not match the deployed source. Check deployment and CDN cache."
+            exit 1
+          fi
+          echo 'PUBLIC_ASSETS_VERIFIED: both language pages and versioned/unversioned scripts match source.'
