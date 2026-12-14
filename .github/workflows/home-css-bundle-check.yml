@@ -1,0 +1,33 @@
+name: Homepage CSS bundle consistency
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'css/home-*.css'
+      - 'index.html'
+      - 'en/index.html'
+      - 'scripts/build-home-css.mjs'
+      - '.github/workflows/home-css-bundle-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'css/home-*.css'
+      - 'scripts/build-home-css.mjs'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-home-css.mjs --check
+      - name: Check locale references
+        run: |
+          grep -F 'href="/css/home-ui.bundle.css?v=' index.html
+          grep -F 'href="/css/home-ui.bundle.css?v=' en/index.html
+          node --check scripts/verify-home-production.mjs

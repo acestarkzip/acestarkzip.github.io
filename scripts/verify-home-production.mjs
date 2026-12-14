@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const origin='https://www.sssrobotics.com';
 const pages=[['/','index.html'],['/en/','en/index.html']];
-const required=['js/main.js','js/member-auth-ui.js','js/home-performance.js','js/home-promotion.js','css/home-performance.css','css/home-cards-cinematic-v13.css'];
+const required=['js/main.js','js/member-auth-ui.js','js/home-performance.js','js/home-promotion.js','css/home-performance.css','css/home-ui.bundle.css','js/sss-assistant.js'];
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const headers=r=>Object.fromEntries(['cache-control','age','cf-cache-status','etag','last-modified','content-encoding'].map(k=>[k,r.headers.get(k)]));
 function refs(html,path){
