@@ -45,11 +45,12 @@ import sys, re, json
 from html import unescape
 from fontTools.ttLib import TTFont
 from fontTools import subset
-src, html_path, out = sys.argv[1:]
+src, html_path, out, variant = sys.argv[1:]
 html = open(html_path, encoding="utf-8").read()
 header = re.search(r'<header class="post-header shell">([\s\S]*?)</header>', html)
 if not header: raise RuntimeError("Missing research post header")
-text = unescape(re.sub(r'<[^>]*>', '', header.group(1))) + ''.join(chr(i) for i in range(32,127))
+text = unescape(re.sub(r'<[^>]*>', '', header.group(1)))
+# Keep only actual characters from this immutable header; ASCII not used here is unnecessary.
 original = TTFont(src)
 cmap = original.getBestCmap()
 wanted = {ord(ch) for ch in text if not ch.isspace()} | {32}
@@ -57,8 +58,10 @@ covered = wanted & set(cmap)
 missing = sorted(wanted - set(cmap))
 options = subset.Options()
 options.layout_features = ['*']
-options.name_IDs = ['*']
+options.name_IDs = [0,1,2,3,4,5,6,13,14,16,17,21,22,25]
 options.name_languages = ['*']
+# Compare retaining hint instructions with stripping them. Only pixel-identical variants can advance.
+options.hinting = variant != 'compact-nohint'
 font = original
 axis = [(a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in font['fvar'].axes]
 units = font['head'].unitsPerEm
@@ -87,7 +90,7 @@ try {
   const source=await fetch(fullFontUrl,{signal:AbortSignal.timeout(45000)});
   if(!source.ok)throw Error('Pinned font HTTP '+source.status);
   const bytes=Buffer.from(await source.arrayBuffer());
-  if(bytes.subarray(0,4).toString()!=='wOF2'||bytes.length>10000000)throw Error('Invalid source WOFF2');
+  if(bytes.subarray(0,4).toString()!=='wOF2'||sha(bytes)!=='9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4')throw Error('Pinned source font SHA256 mismatch');
   const sourcePath=join(temp,'source.woff2');
   await writeFile(sourcePath,bytes);
   console.log('CRITICAL_FONT_SOURCE '+JSON.stringify({url:fullFontUrl,sha256:sha(bytes),bytes:bytes.length}));
@@ -96,19 +99,22 @@ try {
     const html=await readFile(file,'utf8');
     const header=headerOf(html);
     if(!header)throw Error('No post header '+file);
+    for(const variant of ['compact','compact-nohint']){
     const output=join(temp,'subset.woff2');
-    const meta=JSON.parse(execFileSync(python,['-c',subsetScript,sourcePath,file,output],{encoding:'utf8',timeout:90000}));
+    const meta=JSON.parse(execFileSync(python,['-c',subsetScript,sourcePath,file,output,variant],{encoding:'utf8',timeout:90000}));
+    if(meta.missing.length)throw Error('Critical glyph coverage missing '+file);
     const subsetBytes=await readFile(output);
     if(subsetBytes.length>100000)throw Error('Critical subset exceeds 100KB '+file);
     const range=meta.codepoints.map(cp=>'U+'+cp.toString(16)).join(',');
-    const css='@font-face{font-family:"Archive Critical Lab";src:url(data:font/woff2;base64,'+subsetBytes.toString('base64')+') format("woff2");font-weight:45 920;font-style:normal;font-display:swap;unicode-range:'+range+'}'+
+    const css='@font-face{font-family:"Archive Critical Lab";src:url(data:font/woff2;base64,'+subsetBytes.toString('base64')+') format("woff2");font-weight:45 930;font-style:normal;font-display:swap;unicode-range:'+range+'}'+
       'body.post-page.research-note .post-header{--sans:"Archive Critical Lab","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-family:var(--sans)}';
-    subsets.set(route,{header,css,bytes:subsetBytes.length,meta});
-    console.log('CRITICAL_SUBSET '+JSON.stringify({route,bytes:subsetBytes.length,glyphs:meta.codepoints.length,missing:meta.missing,axes:meta.axes}));
+    subsets.set(route+':'+variant,{header,css,bytes:subsetBytes.length,meta});
+    console.log('CRITICAL_SUBSET '+JSON.stringify({route,variant,bytes:subsetBytes.length,glyphs:meta.codepoints.length,missing:meta.missing,axes:meta.axes}));
+    }
   }
 }finally{await rm(temp,{recursive:true,force:true});}
-const criticalHTML=(html,path)=>{
-  const item=subsets.get(path);
+const criticalHTML=(html,path,variant)=>{
+  const item=subsets.get(path+':'+variant);
   if(!item)return html;
   if(headerOf(html)!==item.header)throw Error('Live post header differs from audited source '+path);
   if(html.split('</head>').length!==2)throw Error('Unexpected HTML head');
@@ -119,7 +125,9 @@ const comparisons=[];
 try {
   const cases=[
     {target:targets[0],width:412,repeats:3},
-    {target:targets[0],width:390,repeats:3},
+    {target:targets[0],width:390,repeats:2},
+    {target:targets[0],width:412,repeats:1,dpr:1},
+    {target:targets[0],width:1080,repeats:1,dpr:1,desktop:true},
     {target:targets[0],width:360,repeats:1},
     {target:targets[0],width:412,repeats:3,slow:true},
     {target:{name:'research-day9',path:'/archive/physical-ai-isaac-lab-environments/'},width:412,repeats:1,slow:true},
@@ -127,11 +135,11 @@ try {
     {target:targets[1],width:390,repeats:1},
     {target:targets[2],width:390,repeats:1}
   ];
-  for(const {target,width,repeats,slow=false} of cases){
+  for(const {target,width,repeats,slow=false,dpr=2,desktop=false} of cases){
     for(let sample=0;sample<repeats;sample++){
       // Alternate ordering to reduce systematic network-order bias.
-      for(const variant of (sample%2?['critical','baseline']:['baseline','critical'])){
-        const context=await diagnostic.newContext({viewport:{width,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'});
+      for(const variant of (sample%2?['compact-nohint','compact','baseline']:['baseline','compact','compact-nohint'])){
+        const context=await diagnostic.newContext({viewport:{width,height:desktop?1920:844},deviceScaleFactor:dpr,isMobile:!desktop,hasTouch:!desktop,serviceWorkers:'block'});
         try {
           await context.addInitScript(()=>{
             const nodeLabel=n=>n instanceof Element? n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+[...n.classList].slice(0,5).map(c=>'.'+c).join(''):null;
@@ -166,7 +174,7 @@ try {
               const headers={...response.headers()};
               delete headers['content-length'];delete headers['content-encoding'];delete headers['etag'];
               htmlResponses++;
-              const candidate=variant==='critical'?criticalHTML(body,target.path):body;
+              const candidate=variant==='baseline'?body:criticalHTML(body,target.path,variant);
               extraGzipBytes=Math.max(0,gzipSync(candidate).length-gzipSync(body).length);
               // route.fetch/fulfill does not reliably model actual HTML transfer.
               // Charge extra compressed bytes at the slow-profile throughput as a conservative delay.
@@ -203,8 +211,8 @@ try {
           const fontsUsed=title.nodeId?(await cdp.send('CSS.getPlatformFontsForNode',{nodeId:title.nodeId})).fonts:[];
           const postHeader=page.locator('.post-header');
           const headerHash=await postHeader.count()?sha(await postHeader.screenshot({animations:'disabled',timeout:15000})):null;
-          if(variant==='critical'&&subsets.has(target.path)&&!fontsUsed.some(f=>f.familyName.includes('Archive Critical')||f.postScriptName?.includes('ArchiveCritical')))throw Error('Critical subset not used by title '+JSON.stringify(fontsUsed));
-          const record={target:target.name,width,slow,sample,variant,extraGzipBytes,headerHash,fontsUsed,...data};
+          if(variant!=='baseline'&&subsets.has(target.path+':'+variant)&&!fontsUsed.some(f=>f.familyName.includes('Archive Critical')||f.postScriptName?.includes('ArchiveCritical')))throw Error('Critical subset not used by title '+JSON.stringify(fontsUsed));
+          const record={target:target.name,width,dpr,desktop,slow,sample,variant,extraGzipBytes,headerHash,fontsUsed,...data};
           comparisons.push(record);
           console.log('CLS_DIAGNOSTIC '+JSON.stringify(record));
           await writeFile('archive-live-reports/mobile-cls-diagnostic.json',JSON.stringify(comparisons,null,2));
@@ -214,11 +222,17 @@ try {
   }
 }finally{await diagnostic.close();}
 const median=xs=>{const a=[...xs].sort((a,b)=>a-b);return a[Math.floor(a.length/2)];};
-for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+(x.slow?':slow':'')))]){
-  const rows=comparisons.filter(x=>x.target+':'+x.width+(x.slow?':slow':'')===name);
+for(const name of [...new Set(comparisons.map(x=>x.target+':'+x.width+':dpr'+x.dpr+(x.desktop?':desktop':'')+(x.slow?':slow':'')))]){
+  const rows=comparisons.filter(x=>x.target+':'+x.width+':dpr'+x.dpr+(x.desktop?':desktop':'')+(x.slow?':slow':'')===name);
   const baseline=rows.filter(x=>x.variant==='baseline');
-  for(const variant of ['critical']){
+  for(const variant of ['compact','compact-nohint']){
     const candidate=rows.filter(x=>x.variant===variant);
-    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp:median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp:median(candidate.map(x=>x.lcp.at(-1)?.time??0)),candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),headerPixelsEqual:baseline.every((b,i)=>b.headerHash===candidate[i].headerHash),extraGzipBytes:median(candidate.map(x=>x.extraGzipBytes)),settledBoundsEqual:baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds))}));
+    const baselineLcp=median(baseline.map(x=>x.lcp.at(-1)?.time??0)),candidateLcp=median(candidate.map(x=>x.lcp.at(-1)?.time??0));
+    const headerPixelsEqual=baseline.every((b,i)=>b.headerHash===candidate[i].headerHash);
+    const settledBoundsEqual=baseline.every((b,i)=>JSON.stringify(b.bounds)===JSON.stringify(candidate[i].bounds));
+    const clsWithinTarget=candidate.every(x=>x.cls<=0.1);
+    const lcpWithinBudget=baselineLcp>0&&candidateLcp>0&&candidateLcp<=baselineLcp+200;
+    const extraGzipBytes=median(candidate.map(x=>x.extraGzipBytes));
+    console.log('CLS_COMPARISON '+JSON.stringify({name,variant,baseline:median(baseline.map(x=>x.cls)),candidate:median(candidate.map(x=>x.cls)),baselineLcp,candidateLcp,candidateTitleFonts:candidate.map(x=>x.fontsUsed),baselineTitleFonts:baseline.map(x=>x.fontsUsed),headerPixelsEqual,extraGzipBytes,settledBoundsEqual,clsWithinTarget,lcpWithinBudget,candidatePass:headerPixelsEqual&&settledBoundsEqual&&clsWithinTarget&&lcpWithinBudget}));
   }
 }
