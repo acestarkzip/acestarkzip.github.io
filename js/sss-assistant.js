@@ -1547,7 +1547,10 @@
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const rect = target.getBoundingClientRect();
       const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-      const distance = Math.abs(rect.top - margin);
+      const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const destination = Math.max(0, Math.min(max, scrollY + rect.top - margin - padding));
+      const distance = Math.abs(destination - scrollY);
       // Avoid sweeping through several animated homepage sections on a menu shortcut.
       // Preserve native short-distance motion, anchor spacing and reduced-motion behavior.
       const behavior = reduced || distance > Math.max(320, innerHeight * 1.25) ? "instant" : "smooth";
@@ -1587,8 +1590,8 @@
         window.clearTimeout(scrollRestoreTimer);
         scrollRestoreToken += 1;
         assistantScrollSnapshot = null;
-        if (previousScrollRestoration && "scrollRestoration" in history) history.scrollRestoration = previousScrollRestoration;
-        previousScrollRestoration = null;
+        // Keep manual restoration through the same-page history traversal.
+        // finishPanelClose restores the original browser setting.
         pendingMenuSection = target;
         closePanel();
       });

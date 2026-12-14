@@ -33,9 +33,13 @@ try{
      for(const [from,to,reduced] of [['community','domains',false],['domains','community',false],['contact','domains',false],['domains','contact',false],[archive,'projects',false],['community','domains',true]]){
       await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
       await page.evaluate(id=>document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}),from);
-      await page.waitForTimeout(650);
+      await page.waitForTimeout(800);
       await launcher.click();await panel.locator('.sss-assistant-menu').waitFor({state:'visible'});
-      const before=await page.evaluate(id=>{const el=document.getElementById(id);return {y:scrollY,distance:Math.abs(el.getBoundingClientRect().top),historyLength:history.length};},to);
+      const before=await page.evaluate(id=>{
+       const el=document.getElementById(id),margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0,padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+       const destination=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+el.getBoundingClientRect().top-margin-padding));
+       return {y:scrollY,distance:Math.abs(destination-scrollY),destination,historyLength:history.length};
+      },to);
       await page.evaluate(()=>{
        const t={start:performance.now(),samples:[],longTasks:[],frame:0};
        const tick=now=>{t.samples.push({t:now-t.start,y:scrollY});t.frame=requestAnimationFrame(tick);};t.frame=requestAnimationFrame(tick);
@@ -44,18 +48,23 @@ try{
       });
       await panel.locator('[data-menu-section="'+to+'"]').click();
       await panel.waitFor({state:'hidden'});
-      await page.waitForFunction(id=>{const el=document.getElementById(id),margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;const max=document.documentElement.scrollHeight-innerHeight;return Math.abs(el.getBoundingClientRect().top-margin)<8||scrollY>=max-3;},to,{timeout:8000});
-      await page.waitForTimeout(350);
+      // Observe a complete window including close, scroll, and layout settling.
+      // Do not stop simply because the starting position happens to be at page bottom.
+      await page.waitForTimeout(variant==='base'?2300:1400);
       const info=await page.evaluate(id=>{
        const {t,po}=window.__assistantNavTrace;cancelAnimationFrame(t.frame);po?.disconnect();
-       const el=document.getElementById(id),margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
+       const el=document.getElementById(id),margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0,padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+       const destination=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+el.getBoundingClientRect().top-margin-padding));
        const moving=[];let lastMove=-1;for(let i=1;i<t.samples.length;i++)if(Math.abs(t.samples[i].y-t.samples[i-1].y)>1){moving.push(t.samples[i].t-t.samples[i-1].t);lastMove=t.samples[i].t;}
-       return {y:scrollY,top:el.getBoundingClientRect().top,margin,movingFrames:moving.length,maxMovingFrameMs:Math.max(0,...moving),over33:moving.filter(x=>x>33.4).length,longTasks:t.longTasks,lastMoveMs:lastMove,historyOpen:!!history.state?.__sssAssistantPanelOpen,panelHidden:document.getElementById('sss-assistant-panel').hidden};
+       return {y:scrollY,top:el.getBoundingClientRect().top,margin,padding,destination,landingError:Math.abs(destination-scrollY),movingFrames:moving.length,maxMovingFrameMs:Math.max(0,...moving),over33:moving.filter(x=>x>33.4).length,longTasks:t.longTasks,lastMoveMs:lastMove,historyOpen:!!history.state?.__sssAssistantPanelOpen,panelHidden:document.getElementById('sss-assistant-panel').hidden};
       },to);
       const row={variant,mode,path,from,to,reduced,before,...info};results.push(row);console.log('ASSISTANT_NAV_AUDIT '+JSON.stringify(row));
       assert.ok(info.panelHidden&&!info.historyOpen,'assistant close/history');
-      assert.ok(Math.abs(info.y-before.y)>5,'navigation moved');
-      if(variant==='candidate'&&(reduced||before.distance>height*1.25+100))assert.ok(info.movingFrames<=3,'long shortcut swept intermediate sections');
+      if(variant==='candidate'){
+       assert.ok(info.landingError<=8,'navigation landing '+JSON.stringify(row));
+       if(before.distance>20)assert.ok(Math.abs(info.y-before.y)>5,'navigation moved');
+       if(reduced||before.distance>height*1.25+100)assert.ok(info.movingFrames<=3,'long shortcut swept intermediate sections');
+      }
      }
      assert.deepEqual(errors,[],'uncaught errors');
     }finally{await context.close();}
