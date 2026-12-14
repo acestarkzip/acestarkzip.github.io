@@ -46,7 +46,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
-<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261214-home-resources-v1-3">
+<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261214-archive-motion-v34">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261214-layout-v1-2">
 <style id="sss-home-archive-cleanup">#blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{display:none!important}#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{border-top:0!important;margin-top:24px!important}@media(max-width:680px){#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{margin-top:6px!important}}</style>
 <style id="sss-academy-launch-style">
@@ -414,7 +414,7 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 })();
 </script> 
 <script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261214-cover-warm-v2-2" defer></script>
+<script src="/js/member-auth-ui.js?v=20261214-archive-motion-v34" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
@@ -423,5 +423,5 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 <script src="/js/home-performance.js?v=20261214-v1-1" defer></script>
 <script src="/js/home-promotion.js?v=20261214-runtime-v1-5" defer></script>
 <script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>
-<script src="/js/sss-assistant.js?v=20261214-home-navigation-v2-3" defer></script>
+<script src="/js/sss-assistant.js?v=20261214-smooth-navigation-v35" defer></script>
 </body></html>

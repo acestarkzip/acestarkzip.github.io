@@ -8,7 +8,7 @@ const root=process.cwd(),origin='https://www.sssrobotics.com';
 const index=JSON.parse(await readFile('TIL/blog-index.json','utf8'));
 assert.equal(index.source_of_truth,'notion_database');
 assert.ok(index.posts.length>=5,'non-empty real archive fixture required');
-const results=[],failures=[];
+const results=[],failures=[],pipeline=[];
 const browser=await chromium.launch({headless:true});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const p95=values=>{const a=[...values].sort((a,b)=>a-b);return a[Math.max(0,Math.ceil(a.length*.95)-1)]??0;};
@@ -147,6 +147,14 @@ try{
     await delay(2100);await stable(archive);
     for(const s of [archive,'#domains','#projects']){
      await show(s);await pause(s);await stable(s);
+     const structure=await gridOf(s).evaluate(g=>{
+      const props=['transform','opacity','filter','backdropFilter','boxShadow','transitionProperty','willChange','contain','contentVisibility','scrollSnapType','scrollBehavior'];
+      const styles=e=>Object.fromEntries(props.map(p=>[p,getComputedStyle(e)[p]]));
+      const cards=[...g.querySelectorAll('[data-loop-index]')];
+      return {track:styles(g),nodes:g.querySelectorAll('*').length,cards:cards.length,originals:cards.filter(c=>!c.hasAttribute('data-loop-copy')).map(c=>({nodes:c.querySelectorAll('*').length,style:styles(c),visual: c.querySelector('.sss-design-visual')?styles(c.querySelector('.sss-design-visual')):null,images:[...c.querySelectorAll('img')].map(im=>({src:im.currentSrc,width:im.naturalWidth,height:im.naturalHeight,loading:im.loading}))}))};
+     });
+     pipeline.push({profile:profile.name,path,section:s,structure});
+     console.log('THREE_CARD_STRUCTURE '+JSON.stringify(pipeline.at(-1)));
      const n=await dotsOf(s).locator('button').count();
      for(const dir of [1,-1]){
       const row=await measure(s,dir>0?'next-button':'previous-button',async()=>{
@@ -193,7 +201,7 @@ try{
  }
 }finally{
  await mkdir('home-three-card-reports',{recursive:true});
- await writeFile('home-three-card-reports/audit.json',JSON.stringify({results,failures},null,2));
+ await writeFile('home-three-card-reports/audit.json',JSON.stringify({results,failures,pipeline},null,2));
  await browser.close();
 }
 console.log('THREE_CARD_FAILURES '+JSON.stringify(failures));

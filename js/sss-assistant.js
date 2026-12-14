@@ -1553,7 +1553,7 @@
       const distance = Math.abs(destination - scrollY);
       // Avoid sweeping through several animated homepage sections on a menu shortcut.
       // Preserve native short-distance motion, anchor spacing and reduced-motion behavior.
-      const behavior = reduced || distance > Math.max(320, innerHeight * 1.25) ? "instant" : "smooth";
+      const behavior = reduced ? "instant" : "smooth";
       target.scrollIntoView({ behavior, block: "start" });
     }
     const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["문의하기","contact"],["커뮤니티","community"]];
