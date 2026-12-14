@@ -32,6 +32,8 @@ async function intercept(page) {
       return;
     }
     if (url.origin!==origin) { await route.abort(); return; }
+    if(url.pathname==='/api/members/me'){await route.fulfill({json:{authenticated:false}});return;}
+    if(url.pathname==='/api/members/config'){await route.fulfill({json:{googleEnabled:true,magicLinkEnabled:true,emailPasswordEnabled:true}});return;}
     let path = resolve(root,'.'+decodeURIComponent(url.pathname));
     if (path!==root && !path.startsWith(root+sep)) { await route.abort(); return; }
     try {
@@ -89,6 +91,21 @@ for (const [name,engine] of Object.entries({chromium,firefox,webkit})) {
       console.log(name+' checking '+path);
       await ready(page,path,1920);
       await verifyLayout(page,1920);
+      const account=page.locator('.primary-nav [data-member-auth-link]');
+      const community=page.locator('.primary-nav [data-community-link]');
+      await account.waitFor({state:'visible'});
+      check(await community.isVisible(),'community link preserved');
+      check(await page.locator('.sss-language-pair a').count()===2,'language switch preserved');
+      await account.click();
+      const auth=page.locator('dialog.sss-auth-dialog');
+      await auth.waitFor({state:'visible'});
+      await page.waitForFunction(()=>!document.querySelector('.sss-auth-dialog .sss-google')?.disabled);
+      await auth.locator('[data-mode="signup"]').click();
+      check(await auth.getAttribute('data-mode')==='signup','signup tab works');
+      await auth.locator('.sss-close').click();
+      await auth.waitFor({state:'hidden'});
+      check(await page.locator('script[src*="/js/archive-member-ui.js"]').count()===1,'archive member bundle loaded');
+      check(await page.locator('script[src*="/js/member-auth-ui.js"]').count()===0,'full homepage member bundle not loaded');
       check(await page.locator('.article-aside nav a[href^="#"]').count()>=2,'desktop TOC exists');
       await page.setViewportSize({width:390,height:844});
       await verifyLayout(page,390);

@@ -7,6 +7,9 @@ on:
       - 'en/archive/**'
       - 'js/main.js'
       - 'js/archive-reading.js'
+      - 'scripts/build-archive-member-ui.mjs'
+      - 'js/archive-member-ui.js'
+      - 'js/member-auth-ui.js'
       - 'scripts/build-archive-reading.mjs'
       - 'js/archive-back-to-top.js'
       - 'css/style.css'
@@ -31,6 +34,8 @@ jobs:
           node --check js/main.js
           node scripts/build-archive-css.mjs --check
           node --check js/archive-reading.js
+          node --check js/archive-member-ui.js
+          node scripts/build-archive-member-ui.mjs --check
           node scripts/build-archive-reading.mjs --check
           node --check js/archive-back-to-top.js
           node --check scripts/test-archive-reading.mjs
