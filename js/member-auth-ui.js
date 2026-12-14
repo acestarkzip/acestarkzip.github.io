@@ -785,7 +785,7 @@
  };
  const paint=(focus=a[index])=>{syncPause();setCinematicFocus(focus);};
  const jump=c=>{if(!c)return;grid.scrollLeft=center(c);};
- const stopMotion=()=>{if(frame)cancelAnimationFrame(frame);if(archive&&target)grid.scrollTo({left:grid.scrollLeft,behavior:'instant'});frame=0;target=null;pendingDir=0;};
+ const stopMotion=()=>{if(frame)cancelAnimationFrame(frame);if((archive||project)&&target)grid.scrollTo({left:grid.scrollLeft,behavior:'instant'});frame=0;target=null;pendingDir=0;};
  let resetFrame=0;
  const clearLoopReset=()=>{if(resetFrame)cancelAnimationFrame(resetFrame);resetFrame=0;grid.classList.remove("sss-loop-reset");};
  const normalize=(c,force=false)=>{
@@ -814,7 +814,7 @@
   setCinematicFocus(dest);
   if(!duration||Math.abs(to-from)<1){grid.scrollLeft=to;finishMove();return;}
   // Archive: let the browser drive scrolling; JS only observes completion.
-  if(archive&&typeof grid.scrollTo==="function"){
+  if((archive||project)&&typeof grid.scrollTo==="function"){
    const started=performance.now();
    grid.scrollTo({left:to,behavior:"smooth"});
    const observe=now=>{
