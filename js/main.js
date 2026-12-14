@@ -91,8 +91,10 @@
   // Preserve the existing progress bar design; avoid repeating identical writes.
   if (progress) {
     const isReadingPage = document.body.classList.contains("post-page");
+    const isHomePage = ["/", "/index.html", "/en/", "/en/index.html"].includes(location.pathname);
+    const useTransformProgress = isReadingPage || isHomePage;
     let previous = -1;
-    if (isReadingPage) {
+    if (useTransformProgress) {
       progress.style.width = "100%";
       progress.style.transformOrigin = "left center";
       progress.style.transform = "scaleX(0)";
@@ -102,7 +104,7 @@
       const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
       if (ratio === previous) return;
       previous = ratio;
-      if (isReadingPage) progress.style.transform = "scaleX(" + ratio + ")";
+      if (useTransformProgress) progress.style.transform = "scaleX(" + ratio + ")";
       else progress.style.width = (ratio * 100) + "%";
     };
     registerReadingTask(updateProgress);

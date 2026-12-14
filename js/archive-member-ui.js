@@ -501,7 +501,7 @@
     let index=0;
     const go=i=>{const a=cards();if(!desktop.matches||!a.length)return;grid.scrollTo({left:pos(a[Math.max(0,Math.min(i,a.length-1))]),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};
     const sync=()=>{
-      if(!desktop.matches)return;
+      if(grid.classList.contains("sss-native-loop")||!desktop.matches)return;
       const a=cards();controls.style.display=a.length?"":"none";if(!a.length)return;
       index=a.reduce((best,c,i)=>Math.abs(pos(c)-grid.scrollLeft)<Math.abs(pos(a[best])-grid.scrollLeft)?i:best,0);
       const pad=n=>String(n).padStart(2,"0");count.textContent=pad(index+1)+" / "+pad(a.length);
@@ -511,7 +511,7 @@
     };
     prev.onclick=()=>go(index-1);next.onclick=()=>go(index+1);
     grid.addEventListener("scroll",sync,{passive:true});new ResizeObserver(sync).observe(grid);
-    new MutationObserver(sync).observe(grid,{childList:true,subtree:true});desktop.addEventListener("change",()=>{if(!desktop.matches){controls.style.display="";grid.scrollLeft=0;}else sync();});sync();
+    new MutationObserver(sync).observe(grid,{childList:true,subtree:true});desktop.addEventListener("change",()=>{if(grid.classList.contains("sss-native-loop"))return;if(!desktop.matches){controls.style.display="";grid.scrollLeft=0;}else sync();});sync();
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

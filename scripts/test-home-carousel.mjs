@@ -1,0 +1,90 @@
+// Read-only browser checks for both homepages. No production writes or external requests.
+import assert from 'node:assert/strict';
+import {stat} from 'node:fs/promises';
+import {resolve,sep} from 'node:path';
+import {chromium,firefox,webkit} from 'playwright';
+const root=process.cwd(),origin='https://www.sssrobotics.com';
+async function routeSite(page){
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.hostname==='raw.githubusercontent.com'&&u.pathname.endsWith('/blog-index.json')){
+   return route.fulfill({json:{source_of_truth:'notion_database',posts:[],total_count:0},headers:{'access-control-allow-origin':'*'}});
+  }
+  if(u.origin!==origin)return route.abort();
+  if(u.pathname==='/api/members/me')return route.fulfill({json:{authenticated:false}});
+  if(u.pathname==='/api/members/config')return route.fulfill({json:{googleEnabled:true,magicLinkEnabled:true,emailPasswordEnabled:true}});
+  if(u.pathname.startsWith('/api/'))return route.fulfill({json:{available:false}});
+  let file=resolve(root,'.'+decodeURIComponent(u.pathname));
+  if(file!==root&&!file.startsWith(root+sep))return route.abort();
+  try{if((await stat(file)).isDirectory())file=resolve(file,'index.html');return await route.fulfill({path:file});}
+  catch{return route.fulfill({status:404,body:'Not found'});}
+ });
+}
+async function ready(page,path){
+ await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+ await page.locator('#domains .sss-native-loop .sss-card-focused').first().waitFor();
+ await page.locator('#projects .sss-native-loop .sss-card-focused').first().waitFor();
+}
+function controls(page,section){
+ const grid=page.locator(section+' .sss-native-loop').first(),footer=page.locator(section+' .sss-unified-footer').first();
+ const dots=footer.locator('.sss-unified-dots button'),buttons=footer.locator('.sss-card-controls button');
+ const active=()=>dots.evaluateAll(nodes=>nodes.findIndex(n=>n.getAttribute('aria-current')==='true'));
+ const wait=async i=>{await page.waitForFunction(({section,i})=>Array.from(document.querySelectorAll(section+' .sss-unified-dots button')).findIndex(n=>n.getAttribute('aria-current')==='true')===i,{section,i});};
+ return {grid,dots,prev:buttons.first(),next:buttons.last(),active,wait};
+}
+for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
+ const browser=await engine.launch({headless:true});
+ try{
+  const context=await browser.newContext({viewport:{width:1366,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  const page=await context.newPage();await routeSite(page);
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  for(const path of ['/','/en/']){
+   await ready(page,path);
+   for(const section of ['#domains','#projects']){
+    const c=controls(page,section),n=await c.dots.count();assert.ok(n>=2);
+    await c.grid.scrollIntoViewIfNeeded();const start=await c.active();assert.ok(start>=0);
+    await c.next.click();await c.wait((start+1)%n);
+    await c.prev.click();await c.wait(start);
+    for(let k=0;k<n;k++)await c.next.click();
+    await c.wait(start);
+    await c.dots.nth((start+1)%n).click();await c.wait((start+1)%n);
+    assert.equal(await c.grid.locator('.sss-card-focused:not([data-loop-copy])').count(),1);
+   }
+   await page.setViewportSize({width:390,height:844});
+   const c=controls(page,'#domains');await c.grid.scrollIntoViewIfNeeded();const i=await c.active(),n=await c.dots.count();
+   await c.next.click();await c.wait((i+1)%n);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile overflow');
+   await page.setViewportSize({width:1366,height:900});
+   console.log('HOME_REDUCED '+JSON.stringify({engine:name,path,result:'pass'}));
+  }
+  assert.deepEqual(errors,[],'uncaught errors in homepages');
+  await context.close();
+  const moving=await browser.newContext({viewport:{width:1366,height:900},reducedMotion:'no-preference',serviceWorkers:'block'});
+  const p=await moving.newPage();await routeSite(p);
+  for(const path of ['/','/en/']){
+   await ready(p,path);
+   const c=controls(p,'#domains');await c.grid.scrollIntoViewIfNeeded();await c.grid.hover();
+   const start=await c.active(),n=await c.dots.count();
+   await c.next.evaluate(b=>{b.click();b.click();b.click();});
+   await c.wait((start+3)%n);
+   const before=await c.active();
+   await c.next.evaluate(b=>b.click());await c.prev.evaluate(b=>b.click());await c.wait(before);
+   console.log('HOME_MOTION '+JSON.stringify({engine:name,path,result:'pass'}));
+  }
+  await moving.close();
+  if(name==='chromium'){
+   const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference',serviceWorkers:'block'});
+   const p=await touch.newPage();await routeSite(p);await ready(p,'/');
+   const c=controls(p,'#domains');await c.grid.scrollIntoViewIfNeeded();const rect=await c.grid.boundingBox(),before=await c.grid.evaluate(g=>g.scrollLeft),start=await c.active();
+   const session=await touch.newCDPSession(p);
+   const y=Math.round(rect.y+rect.height/2),x=Math.round(rect.x+rect.width-25);
+   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   for(let k=1;k<=12;k++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-k*23,y}]});await p.waitForTimeout(20);}
+   const during=await c.grid.evaluate(g=>g.scrollLeft);
+   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   assert.ok(Math.abs(during-before)>20,'touch must move track before release');
+   await p.waitForFunction(i=>Array.from(document.querySelectorAll('#domains .sss-unified-dots button')).findIndex(n=>n.getAttribute('aria-current')==='true')!==i,start);
+   console.log('HOME_NATIVE_TOUCH pass');await touch.close();
+  }
+ }finally{await browser.close();}
+}
