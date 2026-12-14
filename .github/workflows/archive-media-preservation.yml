@@ -11,6 +11,8 @@ permissions:
   contents: read
 jobs:
   media-preservation:
+    # Exact before/after equality is specific to this media migration, not future article edits.
+    if: github.head_ref == 'perf/archive-media-and-live-audit'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
