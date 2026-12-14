@@ -612,6 +612,8 @@
     let assistantScrollSnapshot = null;
     let previousScrollRestoration = null;
     let scrollRestoreTimer = null;
+    let menuNavigationTimer = 0;
+    let pendingMenuSection = null;
     let scrollRestoreToken = 0;
     let launcherHintTimer = null;
     let pendingTypingTimers = new Set();
@@ -820,10 +822,14 @@
     });
 
     if (visualViewport) {
+      const onViewportScroll = () => {
+        if (homeIdleScope && panel.hidden && !activeTextField) return;
+        queueFocusedFieldCorrection();
+      };
       visualViewport.addEventListener("resize", queueFocusedFieldCorrection, { passive: true });
-      visualViewport.addEventListener("scroll", queueFocusedFieldCorrection, { passive: true });
+      visualViewport.addEventListener("scroll", onViewportScroll, { passive: true });
       if ("onscrollend" in visualViewport) {
-        visualViewport.addEventListener("scrollend", queueFocusedFieldCorrection, { passive: true });
+        visualViewport.addEventListener("scrollend", onViewportScroll, { passive: true });
       }
     }
     window.addEventListener("resize", queueFocusedFieldCorrection, { passive: true });
@@ -1385,9 +1391,22 @@
       launcher.classList.remove("is-open");
       restoreAssistantPagePosition();
       scheduleLauncherHint();
+      if (pendingMenuSection) {
+        const target = pendingMenuSection;
+        pendingMenuSection = null;
+        window.clearTimeout(menuNavigationTimer);
+        // Keep a short gap after the close paint and same-page history traversal.
+        menuNavigationTimer = window.setTimeout(() => {
+          menuNavigationTimer = 0;
+          if (panel.hidden && target.isConnected) navigateHomeSection(target);
+        }, 90);
+      }
     }
 
     function openPanel() {
+      window.clearTimeout(menuNavigationTimer);
+      menuNavigationTimer = 0;
+      pendingMenuSection = null;
       window.clearTimeout(panelCloseTimer);
       if (!panel.hidden && !panel.classList.contains("is-closing")) return;
 
@@ -1524,6 +1543,19 @@
     backMenu.style.cssText = "background:transparent;color:inherit;border:0;cursor:pointer;padding:8px";
     closeButton.before(backMenu);
     const home = IS_EN ? "/en/" : "/";
+    function navigateHomeSection(target) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const rect = target.getBoundingClientRect();
+      const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const destination = Math.max(0, Math.min(max, scrollY + rect.top - margin - padding));
+      const distance = Math.abs(destination - scrollY);
+      // Avoid sweeping through several animated homepage sections on a menu shortcut.
+      // Preserve native short-distance motion, anchor spacing and reduced-motion behavior.
+      const behavior = reduced || distance > Math.max(320, innerHeight * 1.25) ? "instant" : "smooth";
+      target.scrollIntoView({ behavior, block: "start" });
+    }
     const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["문의하기","contact"],["커뮤니티","community"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
@@ -1558,12 +1590,10 @@
         window.clearTimeout(scrollRestoreTimer);
         scrollRestoreToken += 1;
         assistantScrollSnapshot = null;
-        if (previousScrollRestoration && "scrollRestoration" in history) history.scrollRestoration = previousScrollRestoration;
-        previousScrollRestoration = null;
+        // Keep manual restoration through the same-page history traversal.
+        // finishPanelClose restores the original browser setting.
+        pendingMenuSection = target;
         closePanel();
-        window.setTimeout(() => {
-          target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-        }, 400);
       });
       menu.append(a);
     }
