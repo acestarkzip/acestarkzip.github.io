@@ -585,3 +585,6 @@ body:not(.archive-page) :is(#domains,#projects,#blog,#library) .sss-native-loop 
 body:not(.archive-page) :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index] .sss-design-description{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;max-height:48px!important;margin:0!important;}
 body:not(.archive-page) :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index] .sss-design-tags{margin:0!important;padding:0!important;flex-wrap:nowrap!important;overflow:hidden!important;align-self:end!important;}
 @media(max-width:680px){body:not(.archive-page) :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index] > .sss-design-body{font-size:20px!important;}}
+
+/* Keep title and description adjacent while preserving reserved card geometry. */
+body:not(.archive-page) :is(#domains,#projects,#blog,#library) .sss-native-loop .sss-design-card[data-loop-index] .sss-design-title{align-self:end!important;}
