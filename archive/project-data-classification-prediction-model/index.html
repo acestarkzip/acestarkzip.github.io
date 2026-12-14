@@ -50,6 +50,9 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}</style>
+<script src="/js/main.js?v=20261214-archive-perf-v1" defer></script>
+<script src="/js/archive-back-to-top.js?v=20261214-v1" defer></script>
 </head>
 <body class="post-page">
   <div class="site-noise" aria-hidden="true"></div>
@@ -175,61 +178,8 @@
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script>
-(() => {
-  const schedule = window.requestAnimationFrame
-    ? window.requestAnimationFrame.bind(window)
-    : (callback) => window.setTimeout(callback, 16);
-  schedule(() => schedule(() => window.setTimeout(() => {
-    const script = document.createElement("script");
-    script.src = "/js/main.js";
-    script.async = true;
-    document.body.appendChild(script);
-  }, 140)));
-})();
-</script>
-<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
-<script>
-(() => {
-  "use strict";
 
-  const scheduleAfterPaint = (callback) => {
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (fn) => window.setTimeout(fn, 16);
-    raf(() => raf(callback));
-  };
 
-  const scheduleIdle = (callback, timeout) => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(callback, { timeout });
-    } else {
-      callback();
-    }
-  };
-
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
-  scheduleAfterPaint(() => {
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261214-archive-top-v4");
-        });
-      }, 1800);
-    }, 3800);
-  });
-})();
-</script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
 (() => {
