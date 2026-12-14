@@ -19,7 +19,10 @@ const stage=root.querySelector(".sss-promo-stage");
 const video=document.createElement("video");
 video.className="sss-promo-video";video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload="none";video.poster="/videos/robotics-promotion.jpg";video.setAttribute("aria-hidden","true");video.setAttribute("playsinline","");video.setAttribute("muted","");
 stage.prepend(video);stage.classList.add("has-promo-video");
-function syncVideo(){if(!paused&&!motion.matches&&inView&&!document.hidden){if(!video.getAttribute("src"))video.src="/videos/robotics-promotion.mp4";if(video.paused)video.play().catch(()=>{});}else video.pause();}
+// Show the existing poster first; do not compete with initial page loading.
+let videoReady=document.readyState==="complete";
+if(!videoReady)window.addEventListener("load",()=>{videoReady=true;sync();},{once:true});
+function syncVideo(){if(videoReady&&!paused&&!motion.matches&&inView&&!document.hidden){if(!video.getAttribute("src"))video.src="/videos/robotics-promotion.mp4";if(video.paused)video.play().catch(()=>{});}else video.pause();}
 
 stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;sync();}});
 stage.addEventListener("pointerleave",()=>{hover=false;sync();});

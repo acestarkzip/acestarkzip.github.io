@@ -70,12 +70,26 @@
 
   // Decorative reading-progress line.
   if (progress) {
+    const home = ["/", "/index.html", "/en/", "/en/index.html"].includes(location.pathname);
+    if (home) {
+      // Keep the same visible length without changing layout on every scroll.
+      progress.style.width = "100%";
+      progress.style.transformOrigin = "left center";
+      progress.style.transform = "scaleX(0)";
+    }
+    let progressFrame = null;
     const updateProgress = () => {
+      progressFrame = null;
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const percentage = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-      progress.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      if (home) progress.style.transform = `scaleX(${ratio})`;
+      else progress.style.width = `${ratio * 100}%`;
     };
-    window.addEventListener("scroll", updateProgress, { passive: true });
+    const scheduleProgress = () => {
+      if (progressFrame === null) progressFrame = window.requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener("scroll", home ? scheduleProgress : updateProgress, { passive: true });
+    if (home) window.addEventListener("resize", scheduleProgress, { passive: true });
     updateProgress();
   }
 
