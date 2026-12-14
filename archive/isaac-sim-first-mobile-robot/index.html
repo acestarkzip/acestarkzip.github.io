@@ -57,7 +57,10 @@
   .research-note .markdown-body>#section-1{height:auto;min-height:38px}
   .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
 }
-</style></head>
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}</style>
+<script src="/js/main.js?v=20261214-archive-perf-v1" defer></script>
+<script src="/js/archive-back-to-top.js?v=20261214-v1" defer></script>
+</head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -1500,7 +1503,7 @@ Isaac Sim 5.1 — ROS 2 Troubleshooting</a></li>
 관절</a><a href="#section-6">4. 차동구동 제어와 OmniGraph</a><a href="#section-7">5. 로봇에 센서를 장착한다</a><a href="#section-8">6. 가상 로봇의
 데이터를 ROS 2로 보내는 이유</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 수업 시연 결과와
 엔지니어링 관찰</a><a href="#section-11">9. 헷갈리기 쉬운 점</a><a href="#section-12">10. 핵심 용어 정리</a><a href="#section-13">11. 다음 글</a><a href="#section-14">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
-<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
   </footer>
@@ -1509,61 +1512,8 @@ Isaac Sim 5.1 — ROS 2 Troubleshooting</a></li>
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script>
-(() => {
-  const schedule = window.requestAnimationFrame
-    ? window.requestAnimationFrame.bind(window)
-    : (callback) => window.setTimeout(callback, 16);
-  schedule(() => schedule(() => window.setTimeout(() => {
-    const script = document.createElement("script");
-    script.src = "/js/main.js";
-    script.async = true;
-    document.body.appendChild(script);
-  }, 140)));
-})();
-</script>
-<!-- SSS_ROBOTICS_DEFER_ASSISTANT -->
-<script>
-(() => {
-  "use strict";
 
-  const scheduleAfterPaint = (callback) => {
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (fn) => window.setTimeout(fn, 16);
-    raf(() => raf(callback));
-  };
 
-  const scheduleIdle = (callback, timeout) => {
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(callback, { timeout });
-    } else {
-      callback();
-    }
-  };
-
-  const addScript = (src, onload) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
-    script.addEventListener("error", () => {
-      console.error("SSS Robotics assistant script failed to load:", src);
-    }, { once: true });
-    document.body.appendChild(script);
-  };
-
-  scheduleAfterPaint(() => {
-    window.setTimeout(() => {
-      scheduleIdle(() => {
-        addScript("/js/sss-assistant-config.js?v=20261204-bilingual-v1", () => {
-          addScript("/js/sss-assistant.js?v=20261214-archive-top-v4");
-        });
-      }, 1800);
-    }, 3800);
-  });
-})();
-</script>
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
 (() => {
