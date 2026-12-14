@@ -773,7 +773,14 @@
  const setCinematicFocus=focus=>{
   const at=items.indexOf(focus);if(at<0||at===focusAt)return;
   const first=focusAt<0?0:Math.min(focusAt,at),last=focusAt<0?items.length-1:Math.max(focusAt,at);
-  for(let i=first;i<=last;i++){const card=items[i];card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);}
+  for(let i=first;i<=last;i++){const card=items[i];
+   // On archive wraps, intermediate cards change side only; avoid redundant
+   // focused/side token operations while preserving the exact visual state.
+   if(!archive||focusAt<0){card.classList.toggle("sss-card-focused",i===at);card.classList.toggle("sss-card-left",i<at);card.classList.toggle("sss-card-right",i>at);continue;}
+   const before=i===focusAt?"sss-card-focused":i<focusAt?"sss-card-left":"sss-card-right";
+   const after=i===at?"sss-card-focused":i<at?"sss-card-left":"sss-card-right";
+   if(before!==after&&!card.classList.replace(before,after)){card.classList.remove("sss-card-focused","sss-card-left","sss-card-right");card.classList.add(after);}
+  }
   focusAt=at;
  };
  const paint=(focus=a[index])=>{syncPause();setCinematicFocus(focus);};
@@ -802,7 +809,7 @@
   const finishMove=()=>{
    normalize(dest);target=null;frame=0;
    const next=pendingDir;pendingDir=0;
-   if(next){go(next);return;}resetGauge();
+   if(next){const wanted=((index+next)%a.length+a.length)%a.length;if(wanted!==index){select(wanted);return;}}resetGauge();
   };
   setCinematicFocus(dest);
   if(!duration||Math.abs(to-from)<1){grid.scrollLeft=to;finishMove();return;}
@@ -814,7 +821,8 @@
   if(a.length<2)return;
   const base=target||nearest()||a[index],at=items.indexOf(base);
   const dest=items[at+d];
-  if(!dest){if(target){pendingDir=d;return;}normalize(base,true);moveTo(items[items.indexOf(a[index])+d]);return;}
+  if(target&&pendingDir){pendingDir+=d;return;}
+  if(!dest){if(target){pendingDir+=d;return;}normalize(base,true);moveTo(items[items.indexOf(a[index])+d]);return;}
   pendingDir=0;moveTo(dest);
  };
  const select=i=>{
