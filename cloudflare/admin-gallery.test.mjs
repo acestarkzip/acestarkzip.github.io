@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {Script} from 'node:vm';
 const load=async p=>import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL(p,import.meta.url))).toString('base64'));
-const {default:admin}=await load('./admin-worker.js'),{default:pub}=await load('./worker.js');
+const {default:admin}=await load('./admin-worker.js'),{default:pub}=await load('./gallery-public-worker.js');
 const origin='https://admin.example.test', site='https://www.sssrobotics.com';
 const owner={access:{getIdentity:async()=>({email:'owner@example.test'})}};
 const assets=new Map(),albums=new Map(),objects=new Map();
