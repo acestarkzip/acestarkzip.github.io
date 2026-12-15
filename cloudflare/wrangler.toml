@@ -13,14 +13,3 @@ zone_name = "sssrobotics.com"
 #
 # The command adds a [[d1_databases]] block and its database_id below.
 # Add migrations_dir = "migrations" inside that block (relative to this config file).
-
-# Gallery deployment: configure these bindings on the existing Worker without
-# replacing its other bindings/routes. Fill in the real owner-created D1 ID.
-# [[d1_databases]]
-# binding = "GALLERY_DB"
-# database_name = "sssrobotics-gallery"
-# database_id = "<owner-created-database-id>"
-# migrations_dir = "gallery-migrations"
-# [[r2_buckets]]
-# binding = "GALLERY_MEDIA"
-# bucket_name = "sssrobotics-gallery-media"
