@@ -1,0 +1,11 @@
+name = "sssrobotics-gallery-public"
+main = "gallery-public-worker.js"
+compatibility_date = "2026-12-04"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "www.sssrobotics.com/api/gallery/*"
+zone_name = "sssrobotics.com"
+
+# Configure actual owner-created GALLERY_DB and GALLERY_MEDIA bindings before deployment.
