@@ -87,7 +87,7 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
   0%,100%{outline-color:transparent}
   50%{outline-color:rgba(164,228,76,.66)}
 }
-:is(#projects,#blog,#library) .sss-unified-footer .archive-cta,
+:is(#projects,#blog,#library,#gallery) .sss-unified-footer .archive-cta,
 #community .sss-community-actions .archive-cta,
 #blog .archive-cta-wrap .archive-cta,
 #library .archive-cta-wrap .archive-cta,
@@ -96,14 +96,14 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
   outline-offset:-1px;
   animation:sss-home-action-pulse 2s ease-in-out infinite;
 }
-:is(#projects,#blog,#library) .sss-unified-footer .archive-cta:hover,
+:is(#projects,#blog,#library,#gallery) .sss-unified-footer .archive-cta:hover,
 #community .sss-community-actions .archive-cta:hover,
 #blog .archive-cta-wrap .archive-cta:hover,
 #library .archive-cta-wrap .archive-cta:hover,
 #projects .project-section-footer .text-link:hover{
   animation:none;outline-color:#8cb95d;
 }
-:is(#projects,#blog,#library) .sss-unified-footer .archive-cta:focus-visible,
+:is(#projects,#blog,#library,#gallery) .sss-unified-footer .archive-cta:focus-visible,
 #community .sss-community-actions .archive-cta:focus-visible,
 #blog .archive-cta-wrap .archive-cta:focus-visible,
 #library .archive-cta-wrap .archive-cta:focus-visible,
@@ -111,7 +111,7 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
   animation:none;outline:2px solid #a4e44c;outline-offset:3px;
 }
 @media(prefers-reduced-motion:reduce){
-  :is(#projects,#blog,#library) .sss-unified-footer .archive-cta,
+  :is(#projects,#blog,#library,#gallery) .sss-unified-footer .archive-cta,
   #community .sss-community-actions .archive-cta,
   #blog .archive-cta-wrap .archive-cta,#library .archive-cta-wrap .archive-cta,
   #projects .project-section-footer .text-link{animation:none}
