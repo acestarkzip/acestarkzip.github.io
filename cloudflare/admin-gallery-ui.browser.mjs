@@ -6,11 +6,13 @@ import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
+import { createServer } from 'node:http';
 
 const load = async (p) => import('data:text/javascript;base64,' + Buffer.from(await readFile(new URL(p, import.meta.url))).toString('base64'));
 const { default: admin } = await load('./admin-worker.js');
 const { default: pub } = await load('./gallery-public-worker.js');
-const ORIGIN = 'https://admin.example.test', SITE = 'https://www.sssrobotics.com';
+const SITE = 'https://www.sssrobotics.com';
+let ORIGIN = '';
 const owner = { access: { getIdentity: async () => ({ email: 'owner@example.test' }) } };
 
 function makeEnv() {
@@ -45,16 +47,24 @@ function png(w, h, rgb) {
 }
 const MP4 = Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 0, 0, 0, 0, 105, 115, 111, 109, 109, 112, 52, 49]);
 
+/* Local HTTP server wrapping the real admin Worker: real request bodies in every engine (no interception). */
+let currentEnv = null;
+const server = createServer(async (req, res) => {
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
+  const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+  const out = await admin.fetch(new Request(ORIGIN + req.url, { method: req.method, headers, body }), currentEnv, owner);
+  res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+ORIGIN = 'http://127.0.0.1:' + server.address().port;
 async function wire(context, env) {
+  currentEnv = env;
   await context.route('**/*', async (route) => {
-    const r = route.request(), u = new URL(r.url());
+    const u = new URL(route.request().url());
     if (u.hostname === 'i.ytimg.com') return route.fulfill({ contentType: 'image/png', body: png(32, 18, [40, 40, 40]) });
     if (u.origin !== ORIGIN) return route.abort();
-    const headers = { ...r.headers() };
-    const body = ['GET', 'HEAD'].includes(r.method()) ? undefined : r.postDataBuffer();
-    if (u.pathname.endsWith('/upload') && !body?.length) console.log('harness: empty upload body from ' + r.headers()['content-type'] + ' request (browser interception limitation)');
-    const res = await admin.fetch(new Request(u.href, { method: r.method(), headers, body }), env, owner);
-    return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+    return route.continue();
   });
 }
 const publicAlbums = async (env) => (await pub.fetch(new Request(SITE + '/api/gallery/albums'), env)).json();
@@ -216,3 +226,4 @@ for (const name of wanted) {
     }
   } finally { await browser.close(); }
 }
+server.close();
