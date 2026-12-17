@@ -195,3 +195,17 @@
   .workspace-signed-in .adm-todo-item{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){.workspace-signed-in *{transition:none!important}}
+
+/* Account admin gallery: same workspace surface, separate Access-protected editor. */
+.workspace-signed-in #adminOverview .admin-tabs{flex-wrap:wrap;overflow:visible}
+.workspace-signed-in #adminOverview .admin-tabs button{flex:1 1 auto;min-height:44px}
+.workspace-signed-in #adminOverview .admin-gallery-panel{min-width:0;display:grid;gap:12px;padding:20px;border:1px solid var(--ws-line);border-radius:14px;background:var(--ws-surface)}
+.workspace-signed-in #adminOverview .admin-gallery-panel h3{font-size:17px;margin:0;color:var(--ws-text)}
+.workspace-signed-in #adminOverview .admin-gallery-panel p{margin:0;line-height:1.65;color:var(--ws-muted);overflow-wrap:anywhere}
+.workspace-signed-in #adminOverview .admin-gallery-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:4px}
+.workspace-signed-in #adminOverview .admin-gallery-actions a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;padding:10px 16px;margin:0;border-radius:9px;text-align:center;white-space:normal;font-weight:600;text-decoration:none}
+.workspace-signed-in #adminOverview .admin-gallery-public-link{border:1px solid var(--ws-line-strong);color:var(--ws-text);background:transparent}
+.workspace-signed-in #adminOverview .admin-gallery-public-link:hover{background:var(--ws-raised)}
+.workspace-signed-in #adminOverview .admin-gallery-panel .admin-gallery-note{font-size:12px}
+.workspace-signed-in #adminOverview .admin-gallery-actions a:focus-visible,.workspace-signed-in #adminOverview .admin-tabs button:focus-visible{outline:2px solid var(--ws-green);outline-offset:2px}
+@media(max-width:680px){.workspace-signed-in #adminOverview .admin-tabs button{flex:1 1 29%;white-space:normal;padding:8px 6px;font-size:13px}.workspace-signed-in #adminOverview .admin-gallery-panel{padding:16px}.workspace-signed-in #adminOverview .admin-gallery-actions{flex-direction:column}.workspace-signed-in #adminOverview .admin-gallery-actions a{width:100%}}
