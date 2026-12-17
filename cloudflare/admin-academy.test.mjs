@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { Script } from 'node:vm';
 import { webcrypto } from 'node:crypto';
 const source=await readFile(new URL('./admin-worker.js',import.meta.url),'utf8');
-const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const {default:worker,aRetention}=await import('data:text/javascript;base64,'+Buffer.from(source+'\nexport {aRetention};').toString('base64'));
 const env={ADMIN_EMAIL:'owner@example.test'};
 const ctx={access:{getIdentity:async()=>({email:'owner@example.test'})}};
 const req=(path,method='GET')=>new Request('https://admin.example.test'+path,{method});
@@ -15,10 +15,11 @@ test('all admin routes require trusted Access identity and allowlist',async()=>{
  }
 });
 test('existing dashboard stays available; both pages share navigation and valid inline scripts',async()=>{
- for(const path of ['/admin/analytics','/admin/academy']){
+ for(const path of ['/admin/analytics','/admin/academy','/admin/gallery']){
   const response=await worker.fetch(req(path),env,ctx);
   assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
   const html=await response.text();assert.match(html,/href="\/admin\/academy"/);assert.match(html,/href="\/admin\/analytics"/);
+  assert.match(html,/<nav class="tabs" aria-label="서비스">/);assert.match(html,new RegExp('aria-current="page" href="'+path+'"'));assert.equal((html.match(/aria-current="page"/g)||[]).length,1);assert.doesNotMatch(html,/__ADMIN_SHELL__|__ADMIN_EMAIL__/);
   for(const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(script);
  }
  assert.equal((await worker.fetch(req('/api/analytics'),env,ctx)).status,503);
@@ -50,11 +51,13 @@ test('GA4 requests are signed read-only and fixed to Academy; limited and failed
   if(redirectReport)return new Response(null,{status:307,headers:{Location:'https://untrusted.example.test/report'}});
   if(body.dimensions?.some(x=>x.name==='country'))return Response.json({metadata:{subjectToThresholding:true}});
   if(body.dimensions?.some(x=>x.name==='customEvent:question_id'))return new Response('',{status:403});
+  if(body.dimensions?.some(x=>x.name==='customEvent:language'))return Response.json({error:{message:'Unknown customEvent:language private-fixture-detail'}},{status:400});
+  if(body.cohortSpec){assert.equal(body.cohortSpec.cohortsRange.startOffset,0);assert.equal(body.keepEmptyRows,true);return Response.json({error:{message:'Incompatible cohort dimensions private-fixture-detail'}},{status:400});}
   return Response.json({rows:[],metadata:{timeZone:'Asia/Seoul'}});
  };
  try {
   const response=await worker.fetch(req('/api/academy/analytics?days=7&property=999'),e,ctx);
-  assert.equal(response.status,200);const d=await response.json();assert.equal(d.summary.users,0);assert.equal(d.reports.countries.status,'limited');assert.equal(d.reports.accuracy.status,'permission');assert.ok(calls>1);assert.doesNotMatch(JSON.stringify(d),/test-token|PRIVATE KEY/);
+  assert.equal(response.status,200);const d=await response.json();assert.equal(d.summary.users,0);assert.equal(d.reports.countries.status,'limited');assert.equal(d.reports.accuracy.status,'permission');assert.ok(calls>1);assert.equal(d.reports.languages.status,'custom_field');assert.equal(d.reports.languages.httpStatus,400);assert.ok(['incompatible','immature'].includes(d.reports.d1.status));assert.equal(d.summary.d1,null);assert.doesNotMatch(JSON.stringify(d),/test-token|PRIVATE KEY|private-fixture-detail/);
   redirectToken=true;const before=calls;
   const denied=await worker.fetch(req("/api/academy/analytics?days=7"),{...e},ctx);
   assert.equal(denied.status,502);assert.equal(calls,before+1);assert.deepEqual(await denied.json(),{error:"academy_analytics_unavailable"});
@@ -62,4 +65,15 @@ test('GA4 requests are signed read-only and fixed to Academy; limited and failed
   const partial=await worker.fetch(req("/api/academy/analytics?days=7"),{...e},ctx);
   assert.equal(partial.status,200);const limited=await partial.json();assert.equal(limited.reports.summary.status,"unavailable");assert.equal(limited.summary.users,null);assert.doesNotMatch(JSON.stringify(limited),/untrusted\.example|test-token|PRIVATE KEY/);
  }finally{globalThis.fetch=original;}
+});
+
+test('retention uses matching observed cohorts; explicit zero differs from missing rows and API errors',()=>{
+ const row=(cohort,day,active,total)=>({d:[cohort,String(day).padStart(4,'0')],m:[active,total]});
+ const report=rows=>({status:'ok',rows});
+ const observed=aRetention(report([row('a',0,10,10),row('a',1,2,10),row('b',0,5,5),row('b',1,1,5)]),1);
+ assert.equal(observed.rate,0.2);assert.equal(observed.sampleUsers,15);assert.equal(observed.status,'ok');
+ const zero=aRetention(report([row('a',0,10,10),row('a',1,0,10)]),1);assert.equal(zero.rate,0);assert.equal(zero.status,'ok');
+ assert.equal(aRetention(report([]),1).status,'no_data');assert.equal(aRetention(report([row('a',0,10,10)]),1).status,'incomplete_data');
+ assert.equal(aRetention(report([row('a',0,10,10),row('a',1,2,9)]),1).status,'incomplete_data');
+ assert.deepEqual(aRetention({status:'permission',rows:[]},1),{status:'permission',rows:[]});
 });
