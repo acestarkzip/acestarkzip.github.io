@@ -15,6 +15,7 @@ on:
       - 'css/**'
       - '.github/workflows/gallery-browser-regression.yml'
       - '.github/scripts/gallery-v2.browser.mjs'
+      - '.github/scripts/gallery-performance.mjs'
       - 'cloudflare/admin-worker.js'
       - 'cloudflare/gallery-public-worker.js'
       - 'cloudflare/admin-gallery-ui.browser.mjs'
@@ -27,6 +28,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -227,3 +230,21 @@ jobs:
       - name: Gallery admin CMS browser flow (real Worker code, in-memory D1/R2 doubles)
         if: ${{ !cancelled() }}  # run even when the pre-existing homepage WebKit check fails
         run: node cloudflare/admin-gallery-ui.browser.mjs
+
+      - name: Gallery performance comparison (24 albums, 4x CPU, 8 interleaved runs per version)
+        if: ${{ !cancelled() }}
+        run: |
+          git worktree add --detach /tmp/gallery-main-baseline 3eefeb040aee1f36ca6f69c257adc7348c76f50a
+          git worktree add --detach /tmp/gallery-v20-baseline 374f3b3b5b6b03df65a617d30876645a41e15e12
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/gallery-main-baseline >/tmp/gallery-perf-main.log 2>&1 &
+          p1=$!
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory /tmp/gallery-v20-baseline >/tmp/gallery-perf-v20.log 2>&1 &
+          p2=$!
+          python3 -m http.server 8768 --bind 127.0.0.1 >/tmp/gallery-perf-current.log 2>&1 &
+          p3=$!
+          trap 'kill "$p1" "$p2" "$p3" 2>/dev/null || true' EXIT
+          for port in 8766 8767 8768; do
+            for i in $(seq 1 30); do curl -fsS "http://127.0.0.1:$port/gallery/" >/dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/gallery/" >/dev/null
+          done
+          node .github/scripts/gallery-performance.mjs
