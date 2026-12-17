@@ -378,7 +378,7 @@
         for(const days of [7,30,90]){const o=document.createElement("option");o.value=days;o.textContent=isEnglish?"Last "+days+" days":"최근 "+days+"일";o.selected=days===adminDays;select.append(o);}
         select.onchange=()=>{adminDays=Number(select.value);loadAdmin();};
         const refresh=document.createElement("button");refresh.type="button";refresh.textContent=isEnglish?"Refresh":"새로고침";refresh.onclick=()=>loadAdmin();
-        const link=document.createElement("a");link.href="https://sssrobotics-admin.acestark-zip.workers.dev/admin/analytics/";link.target="_blank";link.rel="noopener noreferrer";link.textContent=isEnglish?"Full desktop analytics ↗":"데스크톱 상세 통계 ↗";
+        const link=document.createElement("a");link.href="https://sssrobotics-admin.acestark-zip.workers.dev/admin/analytics/";link.target="_blank";link.rel="noopener noreferrer";link.textContent=isEnglish?"Operations center · detailed analytics ↗":"운영 관리 센터 · 상세 통계 ↗";
         controls.classList.add("analytics-toolbar");link.className="analytics-desktop-link";controls.append(select,refresh);root.append(link,controls);
       }
       const stats=document.createElement("div");stats.className="workspace-stats";
@@ -659,7 +659,7 @@
     const labels={memberPosts:["내 게시글","My posts"],memberComments:["내 댓글","My comments"],memberBookmarks:["북마크","Bookmarks"],memberNotifications:["알림","Notifications"],profileForm:["프로필 수정","Edit profile"],signoutButton:["계정 설정","Account settings"]};
     const adminView=key==="adminOverview"&&String(currentUser.role).toUpperCase()==="ADMIN";
     $("adminOverview").hidden=!adminView;
-    if(adminView){labels.adminOverview=["관리자 센터","Admin console"];loadAdmin();}
+    if(adminView){labels.adminOverview=["회원·서비스 관리자 센터","Member & Service Admin"];loadAdmin();}
     const detail=Object.prototype.hasOwnProperty.call(labels,key);
     document.querySelector(".workspace-overview").hidden=detail;
     $("workspaceDetail").hidden=!detail;
