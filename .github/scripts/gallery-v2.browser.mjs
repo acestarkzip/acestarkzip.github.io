@@ -102,13 +102,15 @@ for (const name of wanted) {
       assert.equal(await page.locator('#gallery-thumbs .gx-thumb[aria-current="true"]').count(), 1);
       // Swipe (mouse-driven pointer drag works in every engine).
       await page.waitForFunction(() => document.querySelector('#gallery-media img')?.naturalWidth > 0);
+      await page.evaluate(() => { window.__pe = []; for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'dragstart', 'lostpointercapture']) document.querySelector('#gallery-media').addEventListener(t, (e) => { if (window.__pe.length < 40) window.__pe.push(t + ':' + (e.pointerType || '') + ':' + Math.round(e.clientX || 0)); }, true); });
       const box = await page.locator('#gallery-media').boundingBox();
       await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2, { steps: 6 });
       await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 6 });
       await page.mouse.up();
-      await page.waitForFunction(() => document.querySelector('#gallery-position').textContent === '2 / 3');
+      try { await page.waitForFunction(() => document.querySelector('#gallery-position').textContent === '2 / 3', null, { timeout: 5000 }); }
+      catch (e) { console.log('swipe diagnostics ' + name + ': ' + JSON.stringify(await page.evaluate(() => window.__pe))); throw e; }
       assert.ok(await page.locator('#gallery-dialog').evaluate((el) => { const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }), 'viewer overflow');
       await page.keyboard.press('Escape');
       // The dialog "close" event is dispatched asynchronously after open=false; wait for its cleanup.
