@@ -19,7 +19,7 @@ test('existing dashboard stays available; both pages share navigation and valid 
   const response=await worker.fetch(req(path),env,ctx);
   assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
   const html=await response.text();assert.match(html,/href="\/admin\/academy"/);assert.match(html,/href="\/admin\/analytics"/);
-  assert.match(html,/<nav class="tabs" aria-label="서비스">/);assert.match(html,new RegExp('aria-current="page" href="'+path+'"'));assert.equal((html.match(/aria-current="page"/g)||[]).length,1);assert.doesNotMatch(html,/__ADMIN_SHELL__|__ADMIN_EMAIL__/);
+  assert.match(html,/<nav class="tabs" aria-label="서비스">/);assert.match(html,new RegExp('aria-current="page" href="'+path+'"'));assert.equal((html.match(/aria-current="page"/g)||[]).length,1);assert.doesNotMatch(html,/__ADMIN_SHELL__|__ADMIN_EMAIL__/);assert.match(html,/class="admin-brand-name">S급로봇연구소/);assert.match(html,/운영 관리 센터/);assert.ok(html.includes('href="https://www.sssrobotics.com/account/#adminOverview"'));assert.ok(html.includes('src="https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp"'));assert.ok(response.headers.get('content-security-policy').includes('https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp'));
   for(const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(script);
  }
  assert.equal((await worker.fetch(req('/api/analytics'),env,ctx)).status,503);
