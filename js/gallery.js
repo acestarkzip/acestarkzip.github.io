@@ -343,7 +343,7 @@
   stage.addEventListener("pointerdown", (e) => {
     if (!currentImg() || (e.pointerType === "mouse" && e.button !== 0)) return;
     if (e.pointerType === "mouse") e.preventDefault(); // stop native image drag/selection (Firefox); click & dblclick still fire
-    stage.setPointerCapture?.(e.pointerId);
+    try { stage.setPointerCapture?.(e.pointerId); } catch {} // can throw for unknown/synthetic pointers
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
       const [p1, p2] = [...pointers.values()];

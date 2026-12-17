@@ -104,11 +104,22 @@ for (const name of wanted) {
       await page.waitForFunction(() => document.querySelector('#gallery-media img')?.naturalWidth > 0);
       await page.evaluate(() => { window.__pe = []; for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'dragstart', 'lostpointercapture']) document.querySelector('#gallery-media').addEventListener(t, (e) => { if (window.__pe.length < 40) window.__pe.push(t + ':' + (e.pointerType || '') + ':' + Math.round(e.clientX || 0)); }, true); });
       const box = await page.locator('#gallery-media').boundingBox();
-      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2, { steps: 6 });
-      await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 6 });
-      await page.mouse.up();
+      if (width < 500) {
+        // Touch context: Firefox's touch emulation suppresses mouse-derived pointer events, so send touch pointers.
+        await page.evaluate(({ x0, x1, y }) => new Promise((done) => {
+          const t = document.querySelector('#gallery-media img') || document.querySelector('#gallery-media');
+          const fire = (type, x) => t.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y }));
+          fire('pointerdown', x0); let i = 0;
+          const step = () => { i++; fire('pointermove', x0 + (x1 - x0) * i / 8); if (i < 8) requestAnimationFrame(step); else { fire('pointerup', x1); done(); } };
+          requestAnimationFrame(step);
+        }), { x0: box.x + box.width * 0.75, x1: box.x + box.width * 0.2, y: box.y + box.height / 2 });
+      } else {
+        await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.45, box.y + box.height / 2, { steps: 6 });
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 6 });
+        await page.mouse.up();
+      }
       try { await page.waitForFunction(() => document.querySelector('#gallery-position').textContent === '2 / 3', null, { timeout: 5000 }); }
       catch (e) { console.log('swipe diagnostics ' + name + ' ' + width + ': ' + JSON.stringify(await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); const d = document.querySelector('#gallery-dialog'); return { pe: window.__pe, at: el ? el.tagName + '#' + el.id + '.' + el.className : null, box: JSON.stringify(document.querySelector('#gallery-media').getBoundingClientRect()), dlgScroll: d.scrollTop, vp: innerWidth + 'x' + innerHeight }; }, { x: box.x + box.width * 0.7, y: box.y + box.height / 2 }))); throw e; }
       assert.ok(await page.locator('#gallery-dialog').evaluate((el) => { const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }), 'viewer overflow');
