@@ -106,8 +106,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
     <a href="/en/#about">ABOUT</a>
     <a href="/en/#domains">DOMAINS</a>
     <a href="/en/#projects">PROJECTS</a>
-    <a href="/en/#library">ARCHIVE</a>
     <a href="/en/#gallery" data-gallery-link="true">GALLERY</a>
+    <a href="/en/#library">ARCHIVE</a>
     <a href="/en/#contact">CONTACT</a>
     <a href="/en/#community" data-community-link="true">COMMUNITY</a>
     <a class="language-switch" href="https://www.sssrobotics.com/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
@@ -264,8 +264,16 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 </div>
 </section>
+<section class="sss-method shell sss-home-gallery" id="gallery" aria-labelledby="home-gallery-title">
+<div class="section-kicker"><span>03</span> RESEARCH GALLERY</div>
+<div class="sss-road-heading"><h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p>Explore the moments behind our robotics research, simulation and engineering through photos and videos.</p></div>
+<p class="sss-gallery-note sss-gallery-status" role="status">Loading research photos…</p>
+<div id="home-gallery-track" aria-label="Recent research photos"></div>
+<p class="blog-footnote">RESEARCH GALLERY · Visual records of robotics research and simulation.</p>
+<div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/en/gallery/" data-gallery-cta="true"><span class="archive-cta-label">VIEW ALL GALLERY</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
+</section>
 <section class="en-library-preview shell" id="library">
-<div class="section-kicker"><span>03</span> TECHNICAL ARCHIVE</div>
+<div class="section-kicker"><span>04</span> TECHNICAL ARCHIVE</div>
 <h2>SELECTED <span class="green">DOCUMENTS.</span></h2>
 <div class="en-library-grid">
 <!-- SSS_ENGLISH_HOME_LIBRARY_START -->
@@ -284,14 +292,6 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <span class="archive-cta-arrow" aria-hidden="true">↗</span>
 </a>
 </div>
-</section>
-<section class="sss-method shell sss-home-gallery" id="gallery" aria-labelledby="home-gallery-title">
-<div class="section-kicker"><span>04</span> RESEARCH GALLERY</div>
-<div class="sss-road-heading"><h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p>Explore the moments behind our robotics research, simulation and engineering through photos and videos.</p></div>
-<p class="sss-gallery-note sss-gallery-status" role="status">Loading research photos…</p>
-<div id="home-gallery-track" aria-label="Recent research photos"></div>
-<p class="blog-footnote">RESEARCH GALLERY · Visual records of robotics research and simulation.</p>
-<div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/en/gallery/" data-gallery-cta="true"><span class="archive-cta-label">VIEW ALL GALLERY</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
 </section>
 <section class="sss-method shell" id="approach" aria-labelledby="approach-title">
 <div class="section-kicker"><span>05</span> ENGINEERING APPROACH</div>
@@ -424,7 +424,7 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 })();
 </script> 
 <script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261217-gallery-carousel-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261217-gallery-first-v1" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
@@ -433,5 +433,5 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 <script src="/js/home-performance.js?v=20261214-v1-1" defer></script>
 <script src="/js/home-promotion.js?v=20261214-runtime-v1-5" defer></script>
 <script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>
-<script src="/js/sss-assistant.js?v=20261214-smooth-navigation-v35" defer></script>
+<script src="/js/sss-assistant.js?v=20261217-gallery-first-v1" defer></script>
 </body></html>

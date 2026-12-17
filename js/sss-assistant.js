@@ -286,6 +286,12 @@
       answer: "Physical AI focuses on AI systems that perceive and reason about the physical world and take actions through robots and other physical systems.\n\nRelated research topics\n• Simulation-based robot learning\n• Vision-Language-Action (VLA) models and World Models\n• Sim-to-Real workflows and deployment on physical robots\n\nWe continue to document related learning activities and experiments."
     },
     {
+      id: "gallery",
+      label: "Research gallery",
+      keywords: ["gallery", "research gallery", "photos", "pictures", "videos", "research media", "youtube"],
+      answer: "The Research Gallery brings together photos and videos of robotics research, simulation and engineering experiments. Use the gallery to explore albums and filter by research area or media type."
+    },
+    {
       id: "blog",
       label: "Technical archive",
       keywords: ["archive", "technical archive", "blog", "articles", "documentation", "learning records", "technical notes"],
@@ -335,6 +341,12 @@
       label: "Physical AI",
       keywords: ["physical ai", "피지컬 ai", "피지컬", "sim2real", "sim-to-real", "월드 모델", "vla"],
       answer: "Physical AI는 AI가 물리 세계를 인식하고 추론하며, 로봇과 같은 물리 시스템을 통해 행동하도록 만드는 분야입니다.\n\n연구와 연결되는 주제\n• 시뮬레이션 기반 로봇 학습\n• VLA와 World Model\n• Sim-to-Real 및 실제 로봇 적용\n\n관련 학습과 실험 과정을 계속 기록하고 있습니다."
+    },
+    {
+      id: "gallery",
+      label: "연구 갤러리",
+      keywords: ["갤러리", "연구 갤러리", "사진", "영상", "동영상", "앨범", "유튜브", "gallery"],
+      answer: "연구 갤러리는 로봇 연구, 시뮬레이션 및 구현 실험의 사진과 영상을 모아보는 공간입니다. 앨범별로 탐색하고 연구 분야와 미디어 유형으로 필터링할 수 있습니다."
     },
     {
       id: "blog",
@@ -1044,7 +1056,9 @@
       const response = answer
         ? answer.answer
         : TEXT.unknownAnswer;
-      respondWithThinking(cleanQuestion, response);
+      respondWithThinking(cleanQuestion, response, answer?.id === "gallery"
+        ? (row) => { if (row?.isConnected) appendMessageLink(row, IS_EN ? "View research gallery" : "갤러리 전체보기", IS_EN ? "/en/gallery/" : "/gallery/"); }
+        : undefined);
     }
 
     function showWelcome() {
@@ -1556,7 +1570,7 @@
       const behavior = reduced ? "instant" : "smooth";
       target.scrollIntoView({ behavior, block: "start" });
     }
-    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Archive","library"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["아카이브","blog"],["문의하기","contact"],["커뮤니티","community"]];
+    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Gallery","gallery"],["Archive","library"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","blog"],["문의하기","contact"],["커뮤니티","community"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
       panel.classList.add("is-menu-view");
@@ -1576,7 +1590,7 @@
     }
     for (const [label,id] of items) {
       const a = createElement("a", "sss-menu-link");
-      const symbols = {about:"⌂",domains:"◈",projects:"▦",blog:"▤",library:"▤",approach:"◎",future:"↗",community:"♧",contact:"✉"};
+      const symbols = {about:"⌂",domains:"◈",projects:"▦",gallery:"▧",blog:"▤",library:"▤",approach:"◎",future:"↗",community:"♧",contact:"✉"};
       const mark = createElement("span", "sss-menu-icon", symbols[id]);
       mark.setAttribute("aria-hidden","true");
       a.append(createElement("span","",label));
@@ -1618,6 +1632,7 @@
       const route = location.pathname.replace(/^\/en(?=\/|$)/,"").replace(/index\.html$/,"").replace(/\/$/,"") || "/";
       let active = "";
       if (/^\/community(\/|$)/.test(route)) active = "community";
+      else if (/^\/gallery(\/|$)/.test(route)) active = "gallery";
       else if (/^\/(account|login|register|signup)(\/|$)/.test(route)) active = "account";
       else if (/^\/(archive|posts|articles)(\/|$)/.test(route) || document.body.classList.contains("archive-page")) active = IS_EN ? "library" : "blog";
       else if (route === "/") {

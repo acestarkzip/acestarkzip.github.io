@@ -215,6 +215,42 @@ jobs:
                 }
                 await page.locator('.primary-nav > [data-gallery-link]').waitFor({state:'visible'});
                 console.log('PASS homepage gallery anchor, detail CTA, back restoration '+engine+' '+lang+' '+width+'px');
+                // Exercise the real homepage assistant over the existing HTTPS fixture.
+                // Use a fresh page to isolate the viewer's history and browser state.
+                const homePage=await context.newPage();
+                const assistantErrors=[],assistantRequests=[];
+                homePage.on('pageerror',e=>assistantErrors.push(e.message));
+                homePage.on('requestfailed',r=>{if(r.url().includes('sss-assistant'))assistantRequests.push({url:r.url(),failure:r.failure()});});
+                homePage.on('response',r=>{if(r.url().includes('sss-assistant'))assistantRequests.push({url:r.url(),status:r.status()});});
+                await homePage.emulateMedia({reducedMotion:'reduce'});
+                await homePage.goto(origin+homePath,{waitUntil:'domcontentloaded'});
+                const archiveId=lang==='ko'?'blog':'library';
+                const launcher=homePage.locator('.sss-assistant-launcher');
+                try{await launcher.waitFor();}catch(e){console.error('ASSISTANT BOOT DIAGNOSTICS',JSON.stringify({engine,lang,width,assistantErrors,assistantRequests,dom:await homePage.evaluate(()=>({ready:document.readyState,loaded:window.__SSS_ROBOTICS_ASSISTANT_LOADED__,root:!!document.getElementById('sss-robotics-assistant'),scripts:[...document.scripts].map(s=>s.src).filter(s=>s.includes('sss-assistant'))}))}));throw e;}
+                assert.ok(await homePage.evaluate(id=>document.getElementById('gallery').nextElementSibling===document.getElementById(id),archiveId),'gallery section precedes archive');
+                assert.equal(await homePage.locator('#gallery .section-kicker span').innerText(),'03');
+                assert.equal(await homePage.locator('#'+archiveId+' .section-kicker span').innerText(),'04');
+                assert.ok(await homePage.evaluate(id=>document.querySelector('.primary-nav > [data-gallery-link]').nextElementSibling?.getAttribute('href')?.endsWith('#'+id),archiveId),'gallery nav precedes archive');
+                await launcher.click();
+                const panel=homePage.locator('#sss-assistant-panel');
+                const galleryMenu=panel.locator('[data-menu-section="gallery"]');
+                await galleryMenu.waitFor();
+                assert.equal(await galleryMenu.getAttribute('href'),homePath+'#gallery');
+                assert.equal(await galleryMenu.evaluate(el=>el.nextElementSibling?.dataset.menuSection),archiveId);
+                await galleryMenu.click();
+                await panel.waitFor({state:'hidden'});
+                await homePage.waitForFunction(()=>{const top=document.getElementById('gallery').getBoundingClientRect().top;return top>=-100&&top<innerHeight/2;});
+                await launcher.click();
+                await galleryMenu.waitFor();
+                assert.equal(await galleryMenu.getAttribute('aria-current'),'location');
+                await panel.locator('.sss-menu-chat').click();
+                const question=panel.locator('input,textarea').filter({visible:true}).first();
+                await question.fill(lang==='ko'?'갤러리 사진':'Gallery photos');
+                await question.press('Enter');
+                await panel.locator('.sss-assistant-inline-link[href="'+homePath+'gallery/"]').waitFor();
+                assert.deepEqual(assistantErrors,[],'gallery-first navigation runtime errors');
+                console.log('PASS gallery-first homepage, shared header and assistant '+engine+' '+lang+' '+width+'px');
+                await homePage.close();
                 await context.close();
               }
             } finally {await browser.close();}

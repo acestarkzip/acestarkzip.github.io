@@ -19,9 +19,10 @@
       gallery = document.createElement("a");
       gallery.dataset.galleryLink = "true";
       gallery.textContent = isEnglish ? "GALLERY" : "갤러리";
-      archive.after(gallery);
+      archive.before(gallery);
     }
     if (!gallery) return;
+    if (archive && gallery.nextElementSibling !== archive) archive.before(gallery);
     // A stale pre-release homepage without the section retains a working link.
     gallery.href = onHome && !document.getElementById("gallery") ? home + "gallery/" : home + "#gallery";
   };
