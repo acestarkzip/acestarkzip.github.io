@@ -19,13 +19,15 @@ on:
       - 'cloudflare/admin-worker.js'
       - 'cloudflare/gallery-public-worker.js'
       - 'cloudflare/admin-gallery-ui.browser.mjs'
+      - 'cloudflare/admin-center-audit.browser.mjs'
+      - 'account/**'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   gallery-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -230,6 +232,14 @@ jobs:
       - name: Gallery admin CMS browser flow (real Worker code, in-memory D1/R2 doubles)
         if: ${{ !cancelled() }}  # run even when the pre-existing homepage WebKit check fails
         run: node cloudflare/admin-gallery-ui.browser.mjs
+
+      - name: Admin center audit (analytics chart/race/failure retention, Academy retention, member services hub)
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m http.server 8770 --bind 127.0.0.1 >/tmp/admin-audit-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8770/account/ >/dev/null && break; sleep 1; done
+          node cloudflare/admin-center-audit.browser.mjs http://127.0.0.1:8770
 
       - name: Gallery performance comparison (24 albums, 4x CPU, 8 interleaved runs per version)
         if: ${{ !cancelled() }}

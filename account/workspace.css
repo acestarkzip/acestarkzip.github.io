@@ -209,3 +209,16 @@
 .workspace-signed-in #adminOverview .admin-gallery-panel .admin-gallery-note{font-size:12px}
 .workspace-signed-in #adminOverview .admin-gallery-actions a:focus-visible,.workspace-signed-in #adminOverview .admin-tabs button:focus-visible{outline:2px solid var(--ws-green);outline-offset:2px}
 @media(max-width:680px){.workspace-signed-in #adminOverview .admin-tabs button{flex:1 1 29%;white-space:normal;padding:8px 6px;font-size:13px}.workspace-signed-in #adminOverview .admin-gallery-panel{padding:16px}.workspace-signed-in #adminOverview .admin-gallery-actions{flex-direction:column}.workspace-signed-in #adminOverview .admin-gallery-actions a{width:100%}}
+/* Service operations hub (links to the Operations Center; separate Access boundary) */
+.workspace-signed-in #adminOverview .admin-service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.workspace-signed-in #adminOverview .admin-service{display:grid;gap:4px;min-height:64px;padding:14px 16px;border:1px solid var(--ws-line-strong);border-radius:10px;background:transparent;color:var(--ws-text);text-decoration:none;text-align:left}
+.workspace-signed-in #adminOverview .admin-service strong{font-size:15px;font-weight:650}
+.workspace-signed-in #adminOverview .admin-service small{font-size:13px;line-height:1.5;color:var(--ws-muted)}
+.workspace-signed-in #adminOverview .admin-service:hover{background:var(--ws-raised)}
+.workspace-signed-in #adminOverview .admin-service.is-primary{border-color:var(--ws-green);background:var(--ws-raised)}
+.workspace-signed-in #adminOverview .admin-service:focus-visible{outline:2px solid var(--ws-green);outline-offset:2px}
+.workspace-signed-in #adminOverview .admin-loading{margin:16px 0;color:var(--ws-muted)}
+.workspace-signed-in #adminOverview .admin-error{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0;padding:14px 16px;border:1px solid var(--ws-line-strong);border-radius:10px}
+.workspace-signed-in #adminOverview .admin-error p{margin:0;flex:1 1 220px;color:var(--ws-text)}
+.workspace-signed-in #adminOverview .admin-error button{min-height:40px;padding:0 14px;border:1px solid var(--ws-line-strong);border-radius:9px;background:var(--ws-raised);color:var(--ws-text);font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:680px){.workspace-signed-in #adminOverview .admin-service-list{grid-template-columns:1fr}}

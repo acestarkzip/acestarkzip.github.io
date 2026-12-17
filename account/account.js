@@ -350,27 +350,46 @@
     registrationTimer=setInterval(()=>{if(!document.hidden){refreshRegistrationAlerts();refreshInquiryAlerts();}},30000);
   }
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshRegistrationAlerts();});
+  const ADMIN_TABS=[["overview","운영 현황","Overview"],["analytics","방문자 통계","Visitor analytics"],["members","회원 관리","Members"],["inquiries","문의 관리","Inquiries"],["gallery","서비스 운영","Services"]];
+  const OPS_CENTER="https://sssrobotics-admin.acestark-zip.workers.dev";
+  function adminNav(){
+    const nav=document.createElement("nav");nav.className="admin-tabs";nav.setAttribute("aria-label",isEnglish?"Admin sections":"관리자 메뉴");
+    for(const [id,ko,en] of ADMIN_TABS){
+      const b=document.createElement("button");b.type="button";b.dataset.adminTab=id;b.textContent=isEnglish?en:ko;b.setAttribute("aria-pressed",String(adminTab===id));b.onclick=()=>{if(adminTab===id)return;adminTab=id;loadAdmin();};nav.append(b);
+    }
+    return nav;
+  }
+  /* Operations-center services: links only (separate Cloudflare Access boundary), so no member/analytics query is needed. */
+  function renderServices(root){
+    const panel=document.createElement("section");panel.className="admin-gallery-panel admin-services";panel.setAttribute("aria-labelledby","adminGalleryTitle");
+    const heading=document.createElement("h3");heading.id="adminGalleryTitle";heading.textContent=isEnglish?"Service operations":"서비스 운영";
+    const description=document.createElement("p");description.textContent=isEnglish?"Detailed analytics, Academy learning analytics and the gallery editor run in the Operations Center.":"방문자 상세 분석, 아카데미 학습 분석, 갤러리 편집은 운영 관리 센터에서 관리합니다.";
+    const list=document.createElement("div");list.className="admin-service-list";
+    for(const [href,ko,en,koSub,enSub,primary,internal] of [
+      [OPS_CENTER+"/admin/gallery","갤러리 관리","Gallery editor","앨범·사진·영상 등록, 대표 미디어 지정, 게시와 공개 해제","Albums, photos, videos, cover media and publishing",true],
+      [OPS_CENTER+"/admin/analytics","방문자 상세 분석","Detailed visitor analytics","공식 홈페이지·아카이브의 국가, 기기, 유입 경로, 인기 문서","Countries, devices, sources and popular articles"],
+      [OPS_CENTER+"/admin/academy","아카데미 학습 분석","Academy learning analytics","GA4 기반 DAU·WAU·MAU, 학습 이벤트, D1·D7·D30 유지율","GA4 DAU/WAU/MAU, learning events and retention"],
+      [isEnglish?"/en/gallery/":"/gallery/","공개 갤러리","Public gallery","방문자에게 보이는 갤러리 페이지 확인","See the gallery as visitors do",false,true]]){
+      const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.className="admin-service"+(primary?" is-primary":"");
+      const t=document.createElement("strong");t.textContent=(isEnglish?en:ko)+" ↗";const d=document.createElement("small");d.textContent=isEnglish?enSub:koSub;
+      a.setAttribute("aria-label",(isEnglish?en:ko)+(isEnglish?" (opens in a new tab)":" (새 탭에서 열림)"));a.append(t,d);list.append(a);
+      if(primary){a.classList.add("analytics-desktop-link");}
+      if(internal){a.classList.add("admin-gallery-public-link");}
+    }
+    const note=document.createElement("p");note.className="admin-gallery-note";note.textContent=isEnglish?"Operations Center pages open in a new tab and use their own Cloudflare Access sign-in.":"운영 관리 센터는 새 탭에서 열리며, 회원 로그인과 별도로 Cloudflare Access 인증을 사용합니다.";
+    panel.append(heading,description,list,note);root.append(panel);
+  }
   async function loadAdmin(q="",page=0){
     const token=++adminLoad;
-    const root=$("adminOverview");root.textContent=isEnglish?"Loading…":"불러오는 중…";
+    const root=$("adminOverview");
+    if(adminTab==="gallery"){root.replaceChildren(adminNav());paintRegistrationAlerts();paintInquiryAlerts();renderServices(root);return;}
+    const loading=document.createElement("p");loading.className="admin-loading";loading.setAttribute("role","status");loading.textContent=isEnglish?"Loading…":"불러오는 중…";
+    root.replaceChildren(adminNav(),loading);paintRegistrationAlerts();paintInquiryAlerts();root.setAttribute("aria-busy","true");
     try{
       const d=await request("/api/members/admin-overview?q="+encodeURIComponent(q)+"&page="+page+"&days="+adminDays+"&role="+adminRoleFilter,{method:"GET"});
       if(token!==adminLoad||String(currentUser?.role).toUpperCase()!=="ADMIN")return;
       root.replaceChildren();
-      const nav=document.createElement("nav");nav.className="admin-tabs";nav.setAttribute("aria-label",isEnglish?"Admin sections":"관리자 메뉴");
-      for(const [id,ko,en] of [["overview","운영 현황","Overview"],["analytics","방문자 통계","Visitor analytics"],["members","회원 관리","Members"],["inquiries","문의 관리","Inquiries"],["gallery","갤러리 관리","Gallery"]]){
-        const b=document.createElement("button");b.type="button";b.dataset.adminTab=id;b.textContent=isEnglish?en:ko;b.setAttribute("aria-pressed",String(adminTab===id));b.onclick=()=>{adminTab=id;loadAdmin();};nav.append(b);
-      }root.append(nav);paintRegistrationAlerts();paintInquiryAlerts();
-      if(adminTab==="gallery"){
-        const panel=document.createElement("section");panel.className="admin-gallery-panel";panel.setAttribute("aria-labelledby","adminGalleryTitle");
-        const heading=document.createElement("h3");heading.id="adminGalleryTitle";heading.textContent=isEnglish?"Gallery management":"갤러리 관리";
-        const description=document.createElement("p");description.textContent=isEnglish?"Manage research photos, uploaded videos, YouTube links and public or draft albums.":"연구 사진, 직접 등록한 영상, YouTube 링크 및 공개·비공개 앨범을 관리합니다.";
-        const actions=document.createElement("div");actions.className="admin-gallery-actions";
-        const edit=document.createElement("a");edit.className="analytics-desktop-link";edit.href="https://sssrobotics-admin.acestark-zip.workers.dev/admin/gallery";edit.target="_blank";edit.rel="noopener noreferrer";edit.textContent=isEnglish?"Open gallery editor ↗":"갤러리 편집하기 ↗";edit.setAttribute("aria-label",isEnglish?"Open gallery editor in a new tab":"새 탭에서 갤러리 편집 페이지 열기");
-        const view=document.createElement("a");view.className="admin-gallery-public-link";view.href=isEnglish?"/en/gallery/":"/gallery/";view.target="_blank";view.rel="noopener noreferrer";view.textContent=isEnglish?"View public gallery ↗":"공개 갤러리 보기 ↗";
-        const note=document.createElement("p");note.className="admin-gallery-note";note.textContent=isEnglish?"The editor opens in a new tab and may require separate Cloudflare Access authentication.":"편집 페이지는 새 탭에서 열리며, 기존 Cloudflare Access 인증이 별도로 필요할 수 있습니다.";
-        actions.append(edit,view);panel.append(heading,description,actions,note);root.append(panel);return;
-      }
+      root.append(adminNav());paintRegistrationAlerts();paintInquiryAlerts();
       if(adminTab==="inquiries"){await renderInquiries(root,token,q,page);return;}
       if(adminTab==="analytics"){
         const controls=document.createElement("div");controls.className="admin-role-controls";
@@ -440,7 +459,13 @@
         if(adminTab==="analytics"){const table=document.createElement("table");table.className="admin-traffic-table";const head=table.createTHead().insertRow();for(const label of [isEnglish?"Date":"날짜",isEnglish?"Visitors":"방문자"]){const th=document.createElement("th");th.textContent=label;head.append(th);}const body=table.createTBody();for(const x of [...rows].reverse()){const tr=body.insertRow();tr.insertCell().textContent=x.day;tr.insertCell().textContent=Number(x.n).toLocaleString();}root.append(table);}
       }}
 
-    }catch(e){if(token===adminLoad)root.textContent=isEnglish?"Admin data unavailable.":"관리자 데이터를 조회할 수 없습니다.";}
+    }catch(e){
+      if(token!==adminLoad)return;
+      const box=document.createElement("div");box.className="admin-error";box.setAttribute("role","alert");
+      const p=document.createElement("p");p.textContent=(isEnglish?"Admin data unavailable. ":"관리자 데이터를 조회할 수 없습니다. ")+(e&&e.message?e.message:"");
+      const retry=document.createElement("button");retry.type="button";retry.textContent=isEnglish?"Retry":"다시 시도";retry.onclick=()=>loadAdmin(q,page);
+      box.append(p,retry);root.replaceChildren(adminNav(),box);paintRegistrationAlerts();paintInquiryAlerts();
+    }finally{if(token===adminLoad)root.removeAttribute("aria-busy");}
   }
   // ---------- Member management (admin) ----------
   let adminRoleFilter="all";
