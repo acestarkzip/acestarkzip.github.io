@@ -53,17 +53,14 @@
   /* ---------- explorer state ---------- */
   const DEFAULT = { category: "all", type: "all", q: "", sort: "newest" };
   const filter = { ...DEFAULT };
-  let albums = [];
+  let albums = [], newest = [], oldest = [];
   const cards = new Map(); // album id -> card element (built once, reused across filters)
 
   const matchesType = (m) => filter.type === "all" || (filter.type === "photo" ? m.type === "photo" : filter.type === "video" ? isVideo(m) : m.type === "youtube");
   const visibleAlbums = () => {
     const q = norm(filter.q.trim());
-    const list = albums.filter((a) => (filter.category === "all" || a.category === filter.category) && a.media.some(matchesType) && (!q || a.searchText.includes(q)));
-    return list.sort((a, b) => {
-      const c = String(a.date || "").localeCompare(String(b.date || ""));
-      return filter.sort === "oldest" ? c || a.order - b.order : -c || a.order - b.order;
-    });
+    const ordered = filter.sort === "oldest" ? oldest : newest;
+    return ordered.filter((a) => (filter.category === "all" || a.category === filter.category) && (filter.type === "all" || a.media.some(matchesType)) && (!q || a.searchText.includes(q)));
   };
 
   function coverOf(a) {
@@ -140,8 +137,12 @@
     const list = visibleAlbums();
     /* Minimal DOM diff: reuse built cards, only move/remove what changed (no image reloads). */
     const wanted = list.map((a) => cards.get(a.id)), keep = new Set(wanted);
-    for (const child of [...grid.children]) if (!keep.has(child)) child.remove();
-    wanted.forEach((card, i) => { if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i] || null); });
+    if (!grid.firstElementChild || grid.firstElementChild.classList.contains("gx-skeleton")) {
+      grid.replaceChildren(...wanted);
+    } else {
+      for (const child of [...grid.children]) if (!keep.has(child)) child.remove();
+      wanted.forEach((card, i) => { if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i] || null); });
+    }
     grid.hidden = !list.length;
     grid.removeAttribute("aria-busy");
     if (!albums.length) {
@@ -177,7 +178,7 @@
   const MAX_ZOOM = 4;
   let active = null, source = null, index = 0, opener = null, savedScroll = 0;
   const view = { scale: 1, x: 0, y: 0 };
-  let frame = 0;
+  let frame = 0, thumbTimer = 0, warmTimer = 0;
 
   const currentImg = () => (stage.classList.contains("is-photo") ? stage.querySelector("img") : null);
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -222,6 +223,7 @@
   }
 
   function buildThumbs() {
+    clearTimeout(thumbTimer);
     ui.thumbs.replaceChildren();
     if (active.media.length < 2) return;
     active.media.forEach((m, i) => {
@@ -236,7 +238,8 @@
     });
     /* Thumbnails decode after the main item has painted, so opening the viewer stays light. */
     const strip = ui.thumbs;
-    setTimeout(() => requestAnimationFrame(() => strip.querySelectorAll("img[data-src]").forEach((img) => { img.src = img.dataset.src; img.removeAttribute("data-src"); })), 350);
+    const opened=active;
+    thumbTimer=setTimeout(()=>requestAnimationFrame(()=>{if(active!==opened||!dialog.open)return;strip.querySelectorAll("img[data-src]").forEach(img=>{img.src=img.dataset.src;img.removeAttribute("data-src")})}),350);
   }
 
   function syncURL(clear) {
@@ -251,6 +254,7 @@
   function renderMedia() {
     if (!active) return;
     const m = active.media[index], total = active.media.length;
+    clearTimeout(warmTimer);
     releaseMedia();
     view.scale = 1; view.x = 0; view.y = 0;
     ui.title.textContent = localized(active.title);
@@ -297,8 +301,9 @@
     });
     /* Warm the neighbouring photos only after the current item is ready, so they never compete. */
     const neighbours = [index + 1, index - 1].map((n) => active.media[n]).filter((p) => p?.type === "photo");
-    const warm = () => neighbours.forEach((p) => { const pre = new Image(); pre.decoding = "async"; pre.src = safeURL(p.src); });
-    if (neighbours.length) { if (m.type === "photo" && !node.complete) node.addEventListener("load", warm, { once: true }); else setTimeout(warm, 300); }
+    const opened=active,position=index;
+    const warm=()=>{if(active!==opened||index!==position||!dialog.open)return;neighbours.forEach(p=>{const pre=new Image();pre.decoding="async";pre.src=safeURL(p.src)})};
+    if(neighbours.length){if(m.type==="photo"&&!node.complete)node.addEventListener("load",warm,{once:true});else warmTimer=setTimeout(warm,300);}
     syncURL(false);
   }
 
@@ -488,7 +493,10 @@
       .then((data) => {
         albums = prepare(data);
         cards.clear();
-        [...albums].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).forEach((a, i) => cards.set(a.id, buildCard(a, i)));
+        const byDate=(a,b)=>String(a.date||"").localeCompare(String(b.date||""));
+        newest=[...albums].sort((a,b)=>-byDate(a,b)||a.order-b.order);
+        oldest=[...albums].sort((a,b)=>byDate(a,b)||a.order-b.order);
+        newest.forEach((a,i)=>cards.set(a.id,buildCard(a,i)));
         updateStats();
         render();
         openFromQuery();
