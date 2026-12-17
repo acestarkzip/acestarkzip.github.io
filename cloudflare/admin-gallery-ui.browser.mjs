@@ -52,6 +52,7 @@ async function wire(context, env) {
     if (u.origin !== ORIGIN) return route.abort();
     const headers = { ...r.headers() };
     const body = ['GET', 'HEAD'].includes(r.method()) ? undefined : r.postDataBuffer();
+    if (u.pathname.endsWith('/upload') && !body?.length) console.log('harness: empty upload body from ' + r.headers()['content-type'] + ' request (browser interception limitation)');
     const res = await admin.fetch(new Request(u.href, { method: r.method(), headers, body }), env, owner);
     return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
   });
@@ -104,7 +105,8 @@ for (const name of wanted) {
         { name: 'arm-b.png', mimeType: 'image/png', buffer: png(64, 40, [60, 120, 200]) },
         { name: 'clip.mp4', mimeType: 'video/mp4', buffer: MP4 }
       ]);
-      await page.waitForFunction(() => document.querySelectorAll('#tiles .tile').length === 3);
+      await page.waitForFunction(() => document.querySelectorAll('#tiles .tile').length === 3 || document.querySelector('.q.fail'));
+      assert.equal(await page.locator('.q.fail').count(), 0, 'upload failed: ' + (await page.locator('#queue').innerText().catch(() => '')));
       await page.setInputFiles('#files', [{ name: 'bad.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') }]);
       await page.locator('.q.fail', { hasText: '지원하지 않는' }).waitFor();
       // YouTube: invalid then Shorts.

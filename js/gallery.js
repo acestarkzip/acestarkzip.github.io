@@ -324,7 +324,13 @@
     const id = source?.id;
     active = null; source = null;
     root.classList.remove("gx-lock");
-    if (Math.abs(window.scrollY - savedScroll) > 1) window.scrollTo(0, savedScroll);
+    if (Math.abs(window.scrollY - savedScroll) > 1) {
+      /* The site sets html{scroll-behavior:smooth}; restore instantly so the page does not visibly jump. */
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, savedScroll);
+      root.style.scrollBehavior = prev;
+    }
     syncURL(true);
     const target = opener?.isConnected ? opener : id ? grid.querySelector('[data-album-id="' + CSS.escape(id) + '"]') : null;
     target?.focus?.({ preventScroll: true });
