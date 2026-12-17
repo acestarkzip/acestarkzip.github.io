@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'index.html'
+      - 'en/index.html'
+      - 'archive/index.html'
+      - 'en/archive/index.html'
       - 'gallery/**'
       - 'en/gallery/**'
       - 'js/gallery.js'
@@ -150,6 +154,42 @@ jobs:
                 assert.equal(await page.locator('.gallery-card').count(),0);
                 assert.deepEqual(errors,[]);
                 console.log('PASS '+engine+' '+lang+' '+width+'px; '+(engine==='chromium'?'MP4 playback and seek; ':'video element only; ')+'YouTube iframe fixture (not real playback)');
+                fixture=albums;
+                const homePath=lang==='ko'?'/':'/en/';
+                await page.goto(origin+homePath);
+                const navGallery=page.locator('.primary-nav > [data-gallery-link]');
+                await page.waitForSelector('#sss-shared-header-style',{state:'attached'});
+                assert.equal(await navGallery.count(),1);
+                assert.equal(await navGallery.getAttribute('href'),homePath+'#gallery');
+                if(width===390){
+                  const toggle=page.locator('.menu-toggle');
+                  if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+                }
+                await navGallery.waitFor({state:'visible'});
+                if(width===1440){
+                  assert.ok(await page.evaluate(()=>{
+                    const nodes=[...document.querySelectorAll('.primary-nav > a:not(.language-switch), .primary-nav > .sss-language-pair')].filter(e=>e.getBoundingClientRect().width>0);
+                    const boxes=nodes.map(e=>e.getBoundingClientRect());
+                    const brand=document.querySelector('.header-brand').getBoundingClientRect();
+                    return boxes.every((b,i)=>b.left>=brand.right-1&&b.right<=innerWidth+1&&boxes.every((c,j)=>i===j||b.right<=c.left+1||c.right<=b.left+1||b.bottom<=c.top+1||c.bottom<=b.top+1));
+                  }),'desktop header overlap');
+                }
+                await navGallery.click();
+                await page.waitForFunction(()=>location.hash==='#gallery');
+                assert.equal(new URL(page.url()).pathname,homePath);
+                const galleryCTA=page.locator('#gallery [data-gallery-cta]');
+                await galleryCTA.click();
+                await page.waitForURL(origin+homePath+'gallery/');
+                await count(page,'.gallery-card',2);
+                await page.goBack();
+                await page.waitForFunction(()=>location.hash==='#gallery');
+                assert.equal(await page.locator('.primary-nav > [data-gallery-link]').count(),1);
+                if(width===390){
+                  const toggle=page.locator('.menu-toggle');
+                  if(await toggle.isVisible()&&await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+                }
+                await page.locator('.primary-nav > [data-gallery-link]').waitFor({state:'visible'});
+                console.log('PASS homepage gallery anchor, detail CTA, back restoration '+engine+' '+lang+' '+width+'px');
                 await context.close();
               }
             } finally {await browser.close();}
