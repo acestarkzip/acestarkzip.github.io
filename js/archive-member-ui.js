@@ -8,18 +8,25 @@
   const isMemberPage = /^\/(account|community)(\/|$)/.test(location.pathname);
   const isEnglish = isMemberPage ? new URLSearchParams(location.search).get("lang") === "en" : /^\/en(\/|$)/.test(location.pathname);
   const languageSwitch = nav?.querySelector(".language-switch");
-  // Research gallery is shared across all existing page templates.
-  if (nav && !nav.querySelector('[data-gallery-link]')) {
+  // Keep the gallery item on restored pages and use the homepage section like Archive.
+  const ensureGalleryLink = () => {
+    if (!nav) return;
+    const home = isEnglish ? "/en/" : "/";
+    const onHome = /^(?:\/en)?\/(?:index\.html)?$/.test(location.pathname);
     const archive = nav.querySelector('a[href="/#blog"],a[href="/en/#library"],a[data-member-section="archive"],a[href="/archive/"],a[href="/en/archive/"]');
-    if (archive) {
-      const gallery = document.createElement("a");
-      gallery.href = isEnglish ? "/en/gallery/" : "/gallery/";
+    let gallery = nav.querySelector("[data-gallery-link]");
+    if (!gallery && archive) {
+      gallery = document.createElement("a");
       gallery.dataset.galleryLink = "true";
       gallery.textContent = isEnglish ? "GALLERY" : "갤러리";
       archive.after(gallery);
     }
-  }
-
+    if (!gallery) return;
+    // A stale pre-release homepage without the section retains a working link.
+    gallery.href = onHome && !document.getElementById("gallery") ? home + "gallery/" : home + "#gallery";
+  };
+  ensureGalleryLink();
+  window.addEventListener("pageshow", ensureGalleryLink);
 
   if (nav && !nav.querySelector("[data-community-link]")) {
     const community = document.createElement("a");
@@ -566,6 +573,7 @@
    {
     if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
     else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
+    else if(/^\/gallery(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-gallery-link"));
     else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>["#blog","#library"].includes(url(a).hash)||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
     else if(route==="/"){
      const sections=links.map(a=>({a,u:url(a)})).filter(x=>x.u.origin===location.origin&&normalize(x.u.pathname)===path&&x.u.hash).map(x=>({a:x.a,el:document.getElementById(x.u.hash.slice(1))})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
@@ -625,29 +633,28 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:0!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active,.sss-account-current){color:#a4e44c!important;background:#26341c!important;border-color:#607e34!important;box-shadow:inset 0 0 0 1px #607e34!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active) .sss-current-led{display:block!important}
- /* Fixed desktop tracks: six equal main slots, two rules, community, account, language.
-    6*69 + 100 + 104 + 100 + 2*1 + 10*4 = 760px. */
+ /* Content-sized navigation prevents longer English labels and active LEDs from overlapping. */
  @media(min-width:681px){
- html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+ html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:16px}
  html.sss-shared-header .site-header .header-brand{width:330px;min-width:0;max-width:330px}
  html.sss-shared-header .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav{display:grid!important;grid-template-columns:repeat(6,69px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px!important;row-gap:6px!important;width:762px;min-width:0;max-width:none;padding:0!important;margin:0}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){position:relative;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px!important;margin:0!important;gap:0!important;font-family:var(--sans,Arial,sans-serif);font-size:13px!important;font-weight:600;line-height:1.2;letter-spacing:0!important;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{display:flex!important;flex-wrap:nowrap;justify-content:flex-end;align-items:center;column-gap:3px!important;row-gap:6px!important;width:max-content;min-width:0;max-width:100%;padding:0!important;margin:0}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){position:relative;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;width:auto;flex:0 0 auto;min-width:max-content;max-width:none;min-height:36px;height:36px;padding:0 8px!important;margin:0!important;gap:5px!important;font-family:var(--sans,Arial,sans-serif);font-size:13px!important;font-weight:600;line-height:1.2;letter-spacing:0!important;border:1px solid transparent;border-radius:7px;white-space:nowrap}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]:hover{color:#a4e44c!important;background:rgba(154,230,0,.08)!important}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{width:100%;min-width:0}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{width:auto;min-width:max-content}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{width:1px;height:24px;margin:0;justify-self:center;align-self:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{box-sizing:border-box;width:100px;min-width:100px;height:24px;justify-self:center;align-self:center;justify-content:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:47px;flex:0 0 47px}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .sss-current-led,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{position:absolute!important;left:4px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;order:0!important;pointer-events:none}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .sss-current-led,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{position:static!important;transform:none!important;margin:0!important;order:-1!important;flex:0 0 5px!important;width:5px!important;height:5px!important;pointer-events:none}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:has(.sss-current-led) .nav-dot{display:none!important}
  }
- @media(min-width:681px) and (max-width:1200px){
+ @media(min-width:681px) and (max-width:1280px){
  html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
  html.sss-shared-header .site-header .header-brand{justify-self:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav{justify-self:center;justify-content:center}
  }
  @media(min-width:681px) and (max-width:849px){
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav{width:556px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:36px 36px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{width:100%;flex-wrap:wrap!important;justify-content:center}
  }
  @media(max-width:680px){
  html.sss-shared-header .site-header .header-inner.shell{width:calc(100% - 40px)}
