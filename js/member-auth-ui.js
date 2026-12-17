@@ -625,7 +625,7 @@
  .sss-unified-footer .archive-cta .archive-cta-label{font-size:13px!important;letter-spacing:.04em;color:inherit!important}
  .sss-unified-footer .archive-cta .archive-cta-arrow{width:auto!important;height:auto!important;min-width:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:17px!important;color:#9bbd78!important}
  .sss-native-loop{touch-action:pan-x pan-y pinch-zoom;scroll-behavior:auto!important;overflow-anchor:none}
- #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop{scroll-snap-type:none!important}
+ #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop,#gallery .sss-native-loop{scroll-snap-type:none!important}
  .sss-native-loop.sss-loop-reset [data-loop-index]{transition:none!important}
  .sss-native-loop [data-loop-index]{opacity:.78;transform:scale(.975);transform-origin:center;transition:transform 450ms cubic-bezier(.22,1,.36,1),opacity 450ms ease,border-color 450ms ease}
  .sss-native-loop [data-loop-index].sss-card-focused{opacity:1;transform:scale(1);border-color:#52643d}
@@ -644,13 +644,13 @@
  @media(prefers-reduced-motion:reduce){.sss-unified-dots button{transition:none}}
  .sss-unified-dots button{width:10px;height:10px;border:0;border-radius:10px;background:#526b38;padding:0;cursor:pointer}
  .sss-unified-dots button[aria-current=true]{width:25px;background:#a4e44c}
- #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3)!important;gap:16px!important;overflow-x:auto;scroll-snap-type:none;scrollbar-width:none;overscroll-behavior-x:contain;min-width:0}
+ #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop,#gallery .sss-native-loop{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3)!important;gap:16px!important;overflow-x:auto;scroll-snap-type:none;scrollbar-width:none;overscroll-behavior-x:contain;min-width:0}
  .sss-native-loop>*{scroll-snap-align:center!important;min-width:0}
  .sss-native-loop .home-static-fallback{display:contents}
  .sss-native-loop a.post-item,.sss-native-loop a.en-article-card{scroll-snap-align:center!important}
  .sss-native-loop .sss-archive-visual{display:block;width:100%;aspect-ratio:2.15;object-fit:cover}
  @media(max-width:680px){
- #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop{grid-auto-columns:85%!important;gap:12px!important}
+ #domains .sss-native-loop,#projects .sss-native-loop,#blog .sss-native-loop,#library .sss-native-loop,#gallery .sss-native-loop{grid-auto-columns:85%!important;gap:12px!important}
  .sss-native-loop a.post-item,.sss-native-loop a.en-article-card{display:flex!important;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:20px!important;border:1px solid #394831;background:#101710}
  }
  @media(min-width:681px){
@@ -685,9 +685,9 @@
  }
  
  `;document.head.append(style);
- document.querySelectorAll("#domains .sss-card-track,#projects .sss-card-track,.sss-desktop-archive-track").forEach(grid=>{
+ document.querySelectorAll("#domains .sss-card-track,#projects .sss-card-track,.sss-desktop-archive-track,#home-gallery-track").forEach(grid=>{
  const section=grid.closest("section");if(!section)return;
- const archive=grid.classList.contains("sss-desktop-archive-track"),project=section.id==="projects";
+ const archive=grid.classList.contains("sss-desktop-archive-track"),project=section.id==="projects",gallery=section.id==="gallery";
  if(archive&&en&&section.id==="library"){
  const heading=section.querySelector(":scope > h2");if(heading&&!section.querySelector(".sss-en-archive-heading")){
  const wrap=document.createElement("div");wrap.className="sss-en-archive-heading";heading.before(wrap);const copy=document.createElement("div");wrap.append(copy);copy.append(heading);heading.innerHTML="KNOWLEDGE <span class=\"green\">&amp; DOCUMENTATION.</span>";const intro=document.createElement("p");intro.className="sss-en-archive-intro";intro.textContent="Technical documents, implementation guides, experimental results, and engineering records.";copy.append(intro);const toolbar=document.createElement("div");toolbar.className="sss-section-toolbar sss-en-archive-toolbar";const left=document.createElement("span"),light=document.createElement("i"),right=document.createElement("span");light.className="status-light";left.append(light,"RECENT TECHNICAL RECORDS");right.textContent="ENGLISH TECHNICAL ARCHIVE";toolbar.append(left,right);grid.before(toolbar);
@@ -695,7 +695,7 @@
  fetch("/en/archive/",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("archive");return r.text();}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const cards=doc.querySelectorAll("a.post-item");if(cards.length)number.textContent=String(cards.length);}).catch(()=>{});
  }
  }
- const original=archive?section.querySelector(".archive-cta"):project?section.querySelector(".project-section-footer .text-link"):null;
+ const original=(archive||gallery)?section.querySelector(".archive-cta"):project?section.querySelector(".project-section-footer .text-link"):null;
  const footer=document.createElement("div");footer.className="sss-unified-footer";
  const hint=document.createElement("div");hint.className="sss-card-hint";hint.textContent=en?"Swipe or drag":"좌우로 넘기기";
  const row=document.createElement("div");row.className="sss-card-controls";
@@ -703,11 +703,11 @@
  for(const [b,t,l] of [[prev,"←",en?"Previous card":"이전 카드"],[next,"→",en?"Next card":"다음 카드"]]){b.type="button";b.textContent=t;b.setAttribute("aria-label",l);b.setAttribute("aria-controls",grid.id);}
  const controlIcon=type=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${({prev:'<path d="M19 12H5m7 7-7-7 7-7"/>',next:'<path d="M5 12h14m-7-7 7 7-7 7"/>',pause:'<path d="M9 5v14m6-14v14"/>',play:'<path d="m9 5 11 7-11 7Z"/>'})[type]}</svg>`;prev.innerHTML=controlIcon("prev");next.innerHTML=controlIcon("next");
  const centerControls=document.createElement("div");centerControls.className="sss-carousel-center";const dots=document.createElement("div");dots.className="sss-unified-dots";dots.setAttribute("role","group");dots.setAttribute("aria-label",en?"Select slide":"슬라이드 선택");centerControls.append(dots,hint);row.append(prev,centerControls,next);footer.append(row);
- if(original){const link=document.createElement("a");link.className="archive-cta";link.href=original.href;const label=document.createElement("span");label.className="archive-cta-label";label.textContent=archive?(en?"VIEW ALL ARCHIVE":"아카이브 전체보기"):(en?"VIEW ALL PROJECT":"프로젝트 상세보기");const arrow=document.createElement("span");arrow.className="archive-cta-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");link.append(label,arrow);const detail=document.createElement("div");detail.className="sss-footer-detail";detail.append(link);const source=project?section.querySelector(".project-section-footer p"):section.querySelector(".blog-footnote");if(source){const note=document.createElement("p");note.className="sss-footer-note";note.textContent=source.textContent;detail.prepend(note);}footer.append(detail);original.classList.add("sss-unified-old");}
+ if(original){const link=document.createElement("a");link.className="archive-cta";link.href=original.href;const label=document.createElement("span");label.className="archive-cta-label";label.textContent=gallery?(en?"VIEW ALL GALLERY":"갤러리 전체보기"):archive?(en?"VIEW ALL ARCHIVE":"아카이브 전체보기"):(en?"VIEW ALL PROJECT":"프로젝트 상세보기");const arrow=document.createElement("span");arrow.className="archive-cta-arrow";arrow.textContent="↗";arrow.setAttribute("aria-hidden","true");link.append(label,arrow);const detail=document.createElement("div");detail.className="sss-footer-detail";detail.append(link);const source=project?section.querySelector(".project-section-footer p"):section.querySelector(".blog-footnote");if(source){const note=document.createElement("p");note.className="sss-footer-note";note.textContent=source.textContent;detail.prepend(note);}footer.append(detail);if(gallery){link.dataset.galleryCta="true";original.closest(".archive-cta-wrap")?.remove();source?.remove();}else original.classList.add("sss-unified-old");}
  let old=grid.nextElementSibling;while(old?.matches(".sss-card-controls,.sss-card-hint,.sss-desktop-archive-controls")){old.classList.add("sss-unified-old");old=old.nextElementSibling;}
  grid.classList.add("sss-native-loop");grid.after(footer);
  if(section.id==="domains"){const items=Array.from(grid.querySelectorAll(":scope > article"));const rank=c=>{const t=c.querySelector("h3")?.textContent.replace(/\s/g,"").toLowerCase()||"";return ["physicalai","roboticssimulation","openusd","robotsoftware&control"].indexOf(t);};if(items.length===4&&items.every(c=>rank(c)>=0)){items.sort((a,b)=>rank(a)-rank(b));items.forEach((card,i)=>{const meta=card.querySelector(".mono-label")||card.querySelector(":scope > span");if(meta)meta.textContent=meta.textContent.replace(/^\d+/,String(i+1));grid.append(card);});}}
- const originals=()=>Array.from(grid.querySelectorAll(archive?"a.post-item,a.en-article-card":":scope > article")).filter(c=>!c.hasAttribute("data-loop-copy")).slice(0,archive?5:100);
+ const originals=()=>Array.from(grid.querySelectorAll(gallery?"a.sss-gallery-photo-card":archive?"a.post-item,a.en-article-card":":scope > article")).filter(c=>!c.hasAttribute("data-loop-copy")).slice(0,(archive||gallery)?5:100);
  const archiveCoverNames=["ivory","graphite","cobalt","sage","burgundy"];
  let a=[],items=[],index=0,timer=0,building=false;
  const geometry=()=>({left:grid.scrollLeft,width:grid.clientWidth,rect:null});
@@ -883,12 +883,40 @@
  window.addEventListener("pointerup",finish,true);window.addEventListener("pointercancel",finish,true);
  grid.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){stopMotion();manual();settle();}},{passive:true});
  grid.addEventListener("click",e=>{if(blockClick){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}},true);
+ const loadGalleryPhotos=()=>{
+  const status=section.querySelector(".sss-gallery-status"),loc=v=>typeof v==="string"?v:v?.[en?"en":"ko"]||v?.ko||v?.en||"";
+  const make=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value)el.textContent=value;return el;};
+  const safe=v=>{try{const u=new URL(v,location.origin);return typeof v==="string"&&!u.username&&!u.password&&(u.origin===location.origin||u.protocol==="https:")?u.href:null}catch{return null}};
+  const valid=m=>m&&((["photo","video"].includes(m.type)&&safe(m.src))||(m.type==="youtube"&&/^[A-Za-z0-9_-]{11}$/.test(m.id||"")));
+  fetch("/api/gallery/albums",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("gallery");return r.json()}).then(data=>{
+   if(!Array.isArray(data))throw Error("schema");
+   const photos=[];
+   for(const album of [...data].sort((a,b)=>String(b?.date||"").localeCompare(String(a?.date||"")))){
+    if(!album||typeof album.id!=="string"||!Array.isArray(album.media))continue;
+    album.media.filter(valid).forEach((m,i)=>{if(m.type==="photo")photos.push({album,m,i});});
+   }
+   const cards=photos.slice(0,5).map(({album,m,i})=>{
+    const a=make("a","sss-design-card sss-gallery-photo-card"),url=new URL(en?"/en/gallery/":"/gallery/",location.origin);
+    url.searchParams.set("album",album.id);url.searchParams.set("media",String(i));a.href=url.pathname+url.search;
+    const title=loc(m.caption)||loc(album.title)||(en?"Research photo":"연구 사진");
+    const head=make("div","sss-design-meta"),cat=String(album.category||"research");
+    head.append(make("span","sss-design-category",({simulation:"SIMULATION",robotics:"ROBOTICS",research:"RESEARCH",events:"EVENTS"})[cat]||"RESEARCH"));
+    if(album.date)head.append(make("span","sss-design-status",String(album.date).replaceAll("-",".")));
+    const arrow=make("span","sss-design-arrow","↗");arrow.setAttribute("aria-hidden","true");head.append(arrow);
+    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.src);img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;visual.append(img);
+    const body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
+    tags.append(make("span","sss-design-chip",en?"Photo":"사진"),make("span","sss-design-chip",({simulation:en?"Simulation":"시뮬레이션",robotics:en?"Robotics":"로봇",research:en?"Research":"연구",events:en?"Events":"행사"})[cat]||(en?"Research":"연구")));
+    body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(m.alt)||loc(album.description)||title),tags);a.append(head,visual,body);return a;
+   });
+   grid.replaceChildren(...cards);if(status){status.hidden=cards.length>0;status.textContent=cards.length?"":en?"No published research photos yet.":"아직 공개된 연구 사진이 없습니다.";}
+  }).catch(()=>{if(status){status.hidden=false;status.textContent=en?"Research photos could not be loaded. View the gallery for details.":"연구 사진을 불러오지 못했습니다. 갤러리 전체보기에서 확인해 주세요.";}});
+ };
  const build=()=>{
  if(building)return;
- const previousHref=archive?a[index]?.getAttribute("href"):null;
+ const previousHref=(archive||gallery)?a[index]?.getAttribute("href"):null;
  building=true;stopMotion();clearLoopReset();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;
  index=previousHref?Math.max(0,a.findIndex(c=>c.getAttribute("href")===previousHref)):0;
- dots.replaceChildren();footer.hidden=!a.length;
+ dots.replaceChildren();footer.hidden=!gallery&&!a.length;if(gallery)footer.classList.toggle("sss-gallery-no-media",!a.length);
  if(!a.length){building=false;restart();return;}
  const decorateCard=c=>{
  if(c.classList.contains("sss-design-card"))return;
@@ -944,7 +972,7 @@
  };
  prev.onclick=()=>{manual();go(-1);};next.onclick=()=>{manual();go(1);};
  grid.addEventListener("scroll",settle,{passive:true});
- let observer;if(archive){observer=new MutationObserver(()=>{
+ let observer;if(archive||gallery){observer=new MutationObserver(()=>{
   const current=originals();
   if(current.length===a.length&&current.every((card,i)=>card===a[i]))return;
   observer.disconnect();build();observer.observe(grid,{childList:true,subtree:true});
@@ -952,6 +980,7 @@
  build();if(observer)observer.observe(grid,{childList:true,subtree:true});
  let width=grid.clientWidth;new ResizeObserver(()=>{if(grid.clientWidth!==width){width=grid.clientWidth;stopMotion();clearTimeout(timer);settling=false;normalize(a[index],true);restart();}}).observe(grid);
  if(a.length>1)grid.dispatchEvent(new Event("sss:carousel-ready"));
+ if(gallery)loadGalleryPhotos();
  });
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
