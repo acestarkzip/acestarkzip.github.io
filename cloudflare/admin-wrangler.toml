@@ -8,3 +8,14 @@ preview_urls = false
 binding = "DB"
 database_name = "sssrobotics-analytics"
 database_id = "e6a4b1f4-e31d-4ff9-bdd8-1816d24de3ca"
+
+# Gallery deployment: configure these bindings on the existing Worker without
+# replacing its other bindings/routes. Fill in the real owner-created D1 ID.
+# [[d1_databases]]
+# binding = "GALLERY_DB"
+# database_name = "sssrobotics-gallery"
+# database_id = "<owner-created-database-id>"
+# migrations_dir = "gallery-migrations"
+# [[r2_buckets]]
+# binding = "GALLERY_MEDIA"
+# bucket_name = "sssrobotics-gallery-media"

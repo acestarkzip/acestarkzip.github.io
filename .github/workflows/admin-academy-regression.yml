@@ -4,6 +4,8 @@ on:
     paths:
       - 'cloudflare/admin-worker.js'
       - 'cloudflare/admin-academy.test.mjs'
+      - 'cloudflare/admin-gallery.test.mjs'
+      - 'cloudflare/gallery-public-worker.js'
       - '.github/workflows/admin-academy-regression.yml'
   workflow_dispatch:
 permissions:
@@ -17,4 +19,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test cloudflare/admin-academy.test.mjs
+      - run: node --test cloudflare/admin-academy.test.mjs cloudflare/admin-gallery.test.mjs
