@@ -116,7 +116,7 @@ for (const name of wanted) {
       await page.waitForFunction(() => document.querySelectorAll('#tiles .tile').length === 4);
       assert.equal(await page.locator('#tiles .tile').nth(3).locator('.row span').innerText(), 'Shorts');
       assert.equal(await page.locator('#tiles .tile .cov').count(), 1);
-      assert.ok(await page.locator('#tiles .tile').first().locator('img').evaluate((i) => i.complete && i.naturalWidth > 0), 'uploaded photo thumbnail');
+      await page.waitForFunction(() => { const i = document.querySelector('#tiles .tile img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
 
       // Alt text is required before saving; select tiles and fill both languages.
       await act('draft');

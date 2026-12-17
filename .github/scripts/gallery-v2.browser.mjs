@@ -65,9 +65,9 @@ for (const name of wanted) {
 
       // Viewer: scroll position + focus restoration, keyboard, zoom, thumbnails, related note, URL sync.
       await page.evaluate(() => window.scrollTo(0, 260));
-      const before = await page.evaluate(() => scrollY);
       const card = page.locator('[data-album-id="alpha"]');
       await card.focus();
+      const before = await page.evaluate(() => scrollY); // after focus(), which may scroll the card into view
       await page.keyboard.press('Enter');
       await page.locator('#gallery-dialog[open]').waitFor();
       assert.equal(await page.locator('#gallery-position').innerText(), '1 / 3');
