@@ -1109,11 +1109,11 @@ main #community.sss-home-community{
 main #community.sss-home-community .sss-community-heading p{
  color:#b4c2b2!important;font-size:15px!important;line-height:1.75!important;max-width:740px;
 }
-main #community.sss-home-community .sss-community-panel{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-panel{
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
  align-items:stretch!important;gap:12px!important;margin-top:22px!important;counter-reset:community-feature;
 }
-main #community.sss-home-community .sss-community-feature{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature{
  position:relative;isolation:isolate;counter-increment:community-feature;box-sizing:border-box;
  display:grid!important;grid-template-columns:40px minmax(0,1fr)!important;
  grid-template-rows:auto auto!important;column-gap:14px!important;row-gap:5px!important;
@@ -1124,39 +1124,39 @@ main #community.sss-home-community .sss-community-feature{
  box-shadow:inset 0 1px 0 #e2ffce15,0 5px 16px #0003!important;
  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
 }
-main #community.sss-home-community .sss-community-feature::before{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature::before{
  content:"0" counter(community-feature);position:absolute;top:9px;right:12px;
  color:#9db295;font:500 10px/1 var(--mono,monospace);letter-spacing:.08em;pointer-events:none;
 }
-main #community.sss-home-community .sss-community-feature::after{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature::after{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
  background:linear-gradient(133deg,transparent 72%,#b9ed8310 72.2%,transparent 98%),
  linear-gradient(90deg,transparent,#b5eb7666,transparent) top left/65% 1px no-repeat;
 }
-main #community.sss-home-community .sss-community-icon{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-icon{
  grid-column:1!important;grid-row:1 / 3!important;align-self:center!important;
  display:grid!important;place-items:center!important;width:40px!important;height:43px!important;
  margin:0!important;padding:0 10px 0 0!important;box-sizing:border-box;
  border:0!important;border-right:1px solid #607a5366!important;border-radius:0!important;
  background:transparent!important;box-shadow:none!important;color:#c6f393!important;
 }
-main #community.sss-home-community .sss-community-icon svg{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-icon svg{
  width:28px!important;height:28px!important;fill:none;stroke:currentColor;
  stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
  filter:drop-shadow(0 0 5px #a4e44c25);
 }
-main #community.sss-home-community .sss-community-feature > strong{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature > strong{
  grid-column:2!important;grid-row:1!important;display:block!important;
  padding-right:18px!important;margin:0!important;color:#f1f6ef!important;
  font-size:clamp(15px,1.35vw,19px)!important;font-weight:700!important;
  line-height:1.4!important;letter-spacing:-.025em;overflow-wrap:anywhere;
 }
-main #community.sss-home-community .sss-community-feature > small{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature > small{
  grid-column:2!important;grid-row:2!important;display:block!important;
  margin:0!important;color:#c4d0c1!important;font-size:14px!important;line-height:1.6!important;
  word-break:keep-all;overflow-wrap:anywhere;
 }
-main #community.sss-home-community .sss-community-actions{
+main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-actions{
  display:flex!important;justify-content:flex-end!important;align-items:center!important;
  width:100%!important;margin:20px 0 0!important;padding:0!important;
 }
@@ -1209,7 +1209,7 @@ main #community.sss-home-community .sss-community-orbit .orbit-head{
 @keyframes sss-community-corner-sweep{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
 main #community.sss-home-community .sss-community-cta:focus-visible{outline:2px solid #e4ffbc!important;outline-offset:6px!important}
 @media(hover:hover) and (pointer:fine){
- main #community.sss-home-community .sss-community-feature:hover{
+ main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature:hover{
   transform:translateY(-3px);border-color:#8fba68!important;box-shadow:0 8px 22px #0005,inset 0 1px 0 #c8eea526!important;
  }
  main #community.sss-home-community .sss-community-cta.archive-cta:hover{
@@ -1217,18 +1217,41 @@ main #community.sss-home-community .sss-community-cta:focus-visible{outline:2px 
  }
 }
 @media(max-width:850px){
- main #community.sss-home-community .sss-community-panel{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
- main #community.sss-home-community .sss-community-feature{padding:13px 15px!important;column-gap:12px!important;row-gap:3px!important}
- main #community.sss-home-community .sss-community-feature > strong{font-size:17px!important}
- main #community.sss-home-community .sss-community-actions{margin-top:18px!important}
+ main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-panel{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature{padding:13px 15px!important;column-gap:12px!important;row-gap:3px!important}
+ main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature > strong{font-size:17px!important}
+ main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-actions{margin-top:18px!important}
  main #community.sss-home-community .sss-community-cta.archive-cta{width:232px!important}
 }
 @media(prefers-reduced-motion:reduce){
  main #community.sss-home-community .sss-community-cta.archive-cta::before,
  main #community.sss-home-community .sss-community-orbit path{animation:none!important}
- main #community.sss-home-community .sss-community-feature,
+ main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature,
  main #community.sss-home-community .sss-community-cta{transition:none!important;transform:none!important}
 }
+/* Gallery uses the same compact cards and action alignment, without community lighting. */
+main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta{
+ display:inline-flex!important;justify-content:space-between!important;align-items:center!important;
+ width:248px!important;min-width:0!important;max-width:100%!important;min-height:56px!important;
+ box-sizing:border-box;padding:10px 15px 10px 20px!important;margin:0 0 0 auto!important;gap:15px!important;
+ border:1px solid #52664a!important;border-radius:13px!important;background:#141c16!important;
+ color:#c3d3bd!important;font-family:var(--sans,Arial,sans-serif)!important;font-size:15px!important;
+ font-weight:650!important;letter-spacing:.01em!important;line-height:1.4!important;
+ animation:none!important;box-shadow:none!important;transform:none!important;text-decoration:none;
+ transition:background .2s ease,border-color .2s ease;
+}
+main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta::before,
+main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta::after{display:none!important;content:none!important;animation:none!important}
+main #gallery.sss-home-gallery .sss-gallery-cta .archive-cta-label{color:inherit!important;white-space:normal}
+main #gallery.sss-home-gallery .sss-gallery-cta .archive-cta-arrow{
+ display:grid!important;place-items:center!important;width:30px!important;height:30px!important;flex:0 0 30px!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;color:#9bbd78!important;
+ font-size:24px!important;transform:none!important;
+}
+main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta:hover{background:#1c291d!important;border-color:#66854a!important}
+main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta:focus-visible{outline:2px solid #a4e44c!important;outline-offset:3px}
+@media(max-width:850px){main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta{width:232px!important}}
+@media(prefers-reduced-motion:reduce){main #gallery.sss-home-gallery .sss-gallery-cta.archive-cta{transition:none!important}}
 
 /* Source: css/home-roadmap.css */
 /* Homepage engineering workflow and future roadmap. */
