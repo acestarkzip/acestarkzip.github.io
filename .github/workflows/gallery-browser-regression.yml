@@ -91,7 +91,12 @@ jobs:
                   if(await toggle.isVisible()){
                     await toggle.click();
                     assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-                    assert.ok(await page.locator('.language-switch').first().isVisible());
+                    const pair=page.locator('.sss-language-pair');
+                    await pair.waitFor({state:'visible'});
+                    const other=pair.locator('a:not([aria-current="page"])');
+                    await other.waitFor({state:'visible'});
+                    assert.equal(await other.getAttribute('href'),'https://www.sssrobotics.com'+(lang==='ko'?'/en/gallery/':'/gallery/'));
+                    assert.equal(await pair.locator('a[aria-current="page"]').count(),1);
                     await toggle.click();
                   }
                 }
