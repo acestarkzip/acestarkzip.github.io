@@ -68,6 +68,7 @@ async function wire(context, env) {
   currentEnv = env;
   await context.route('**/*', async (route) => {
     const u = new URL(route.request().url());
+    if (u.href === 'https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp') return route.fulfill({ contentType: 'image/png', body: png(64, 64, [120, 185, 0]) });
     if (u.hostname === 'i.ytimg.com') return route.fulfill({ contentType: 'image/png', body: png(32, 18, [40, 40, 40]) });
     if (u.origin !== ORIGIN) return route.abort();
     return route.continue();
@@ -107,11 +108,18 @@ for (const name of wanted) {
       let partial=true;
       await page.route('**/api/academy/analytics?**',r=>r.fulfill({json:{state:partial?'partial':'ok',start:'2026-12-12',end:'2026-12-17',chartStart:'2026-12-12',generatedAt:'2026-12-17T07:00:00Z',summary:{users:36,active:36,newUsers:36,today:2,week:36,month:36,realtime:1,learners:15,sessions:90,engagement:894,returnRate:.278,installs:2,standalone:6,mockUsers:0,lessonCompletions:6,d1:partial?null:0,d7:null,d30:null},reports:partial?reports:{...reports,d1:{status:'ok',rows:[],sampleUsers:10},languages:ok}}}));
       await page.route('**/api/analytics?**',r=>r.fulfill({json:{summary:{totalVisitors:416,todayVisitors:21,yesterdayVisitors:14,totalPageViews:2736,todayPageViews:52},deviceSummary:{mobileSharePercent:41,deviceCoveragePercent:98,classifiedDevicePageViews:2674,periodPageViews:2736},daily:Array.from({length:30},(_,i)=>({date:'2026-11-'+String(i+1).padStart(2,'0'),visitors:i%7===0?0:i})),topPages:[{path:'/archive/'+('long-path-'.repeat(25)),pageViews:1}],generatedAt:'2026-12-17T07:00:00Z'}}));
-      await page.goto(ORIGIN+'/admin/analytics');await page.locator('#total',{hasText:'416'}).waitFor();
+      const checkBrand=async()=>{
+        assert.equal(await page.locator('.admin-brand-name').innerText(),'S급로봇연구소');
+        assert.match(await page.locator('.admin-brand-caption').innerText(),/운영 관리 센터/);
+        assert.equal(await page.locator('.admin-account-return').getAttribute('href'),'https://www.sssrobotics.com/account/#adminOverview');
+        await page.waitForFunction(()=>document.querySelector('.admin-logo')?.naturalWidth>0);
+        assert.ok(await noOverflow(page),'shared header overflow');
+      };
+      await page.goto(ORIGIN+'/admin/analytics');await page.locator('#total',{hasText:'416'}).waitFor();await checkBrand();
       assert.equal(await page.locator('nav.tabs a[aria-current]').getAttribute('href'),'/admin/analytics');
       assert.ok(await noOverflow(page),'analytics overflow');assert.equal(await page.locator('#chart .bar').count(),30);
       await page.locator('nav.tabs a[href="/admin/academy"]').click();
-      await page.locator('#status',{hasText:'일부 조회 실패'}).waitFor();
+      await page.locator('#status',{hasText:'일부 조회 실패'}).waitFor();await checkBrand();
       assert.equal(await page.locator('.metric-group').count(),4);assert.equal(await page.locator('#metrics .card').count(),18);
       assert.ok(await noOverflow(page),'academy overflow');
       await page.locator('#diagnostics summary').click();
@@ -122,7 +130,7 @@ for (const name of wanted) {
       assert.match(await page.locator('.card',{hasText:'D1 유지율'}).innerText(),/0\.0%/);
       assert.ok(await noOverflow(page),'academy refreshed overflow');
       await page.locator('nav.tabs a[href="/admin/gallery"]').click();
-      assert.equal(await page.locator('nav.tabs a[aria-current]').getAttribute('href'),'/admin/gallery');
+      assert.equal(await page.locator('nav.tabs a[aria-current]').getAttribute('href'),'/admin/gallery');await checkBrand();
       console.log('PASS unified analytics shell and report states '+name+' '+width+'px');
 
       await page.locator('.empty', { hasText: '아직 등록된 앨범이 없습니다' }).waitFor();
