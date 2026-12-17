@@ -384,13 +384,20 @@
       if (e.type !== "pointercancel" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) { move(dx < 0 ? 1 : -1); return; }
       paint();
     }
-    if (!g.moved && e.type === "pointerup") {
+    if (!g.moved && e.type === "pointerup" && e.pointerType !== "mouse") {
       const now = Date.now();
       if (now - lastTap < 320) { lastTap = 0; const [px, py] = stagePoint(e.clientX, e.clientY); zoomTo(view.scale > 1 ? 1 : 2.5, px, py); }
       else lastTap = now;
     }
   };
   stage.addEventListener("pointerup", endPointer);
+  /* Mouse double-click uses the native event (reliable across engines); touch uses double-tap above. */
+  stage.addEventListener("dblclick", (e) => {
+    if (!currentImg()) return;
+    e.preventDefault();
+    const [px, py] = stagePoint(e.clientX, e.clientY);
+    zoomTo(view.scale > 1 ? 1 : 2.5, px, py);
+  });
   stage.addEventListener("pointercancel", endPointer);
   stage.addEventListener("wheel", (e) => {
     if (!currentImg()) return;
