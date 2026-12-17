@@ -33,18 +33,21 @@ test('GA4 requests are signed read-only and fixed to Academy; limited and failed
  const pem='-----BEGIN PRIVATE KEY-----\n'+Buffer.from(await webcrypto.subtle.exportKey('pkcs8',keys.privateKey)).toString('base64')+'\n-----END PRIVATE KEY-----';
  const e={...env,ACADEMY_GA_SERVICE_ACCOUNT:JSON.stringify({type:'service_account',client_email:'test@example.test',private_key:pem})};
  const original=globalThis.fetch;
- let calls=0;
+ let calls=0, redirectToken=false, redirectReport=false;
  globalThis.fetch=async(url,opts)=>{
   calls++;
+  assert.equal(opts.redirect,"manual","must not follow redirects or require a new compatibility flag");
   if(url==='https://oauth2.googleapis.com/token'){
    const jwt=opts.body.get('assertion');const [h,p,s]=jwt.split('.');
    const claims=JSON.parse(Buffer.from(p,'base64url').toString());assert.equal(claims.scope,'https://www.googleapis.com/auth/analytics.readonly');
    assert.equal(await webcrypto.subtle.verify('RSASSA-PKCS1-v1_5',keys.publicKey,Buffer.from(s,'base64url'),Buffer.from(h+'.'+p)),true);
+   if(redirectToken)return new Response(null,{status:302,headers:{Location:'https://untrusted.example.test/token'}});
    return Response.json({access_token:'test-token'});
   }
   assert.match(url,/^https:\/\/analyticsdata\.googleapis\.com\/v1beta\/properties\/569371648:run(Realtime)?Report$/);
   assert.equal(opts.headers.Authorization,'Bearer test-token');
   const body=JSON.parse(opts.body);assert.match(JSON.stringify(body.dimensionFilter),/"streamId".*?"16535027363"/);
+  if(redirectReport)return new Response(null,{status:307,headers:{Location:'https://untrusted.example.test/report'}});
   if(body.dimensions?.some(x=>x.name==='country'))return Response.json({metadata:{subjectToThresholding:true}});
   if(body.dimensions?.some(x=>x.name==='customEvent:question_id'))return new Response('',{status:403});
   return Response.json({rows:[],metadata:{timeZone:'Asia/Seoul'}});
@@ -52,5 +55,11 @@ test('GA4 requests are signed read-only and fixed to Academy; limited and failed
  try {
   const response=await worker.fetch(req('/api/academy/analytics?days=7&property=999'),e,ctx);
   assert.equal(response.status,200);const d=await response.json();assert.equal(d.summary.users,0);assert.equal(d.reports.countries.status,'limited');assert.equal(d.reports.accuracy.status,'permission');assert.ok(calls>1);assert.doesNotMatch(JSON.stringify(d),/test-token|PRIVATE KEY/);
+  redirectToken=true;const before=calls;
+  const denied=await worker.fetch(req("/api/academy/analytics?days=7"),{...e},ctx);
+  assert.equal(denied.status,502);assert.equal(calls,before+1);assert.deepEqual(await denied.json(),{error:"academy_analytics_unavailable"});
+  redirectToken=false;redirectReport=true;
+  const partial=await worker.fetch(req("/api/academy/analytics?days=7"),{...e},ctx);
+  assert.equal(partial.status,200);const limited=await partial.json();assert.equal(limited.reports.summary.status,"unavailable");assert.equal(limited.summary.users,null);assert.doesNotMatch(JSON.stringify(limited),/untrusted\.example|test-token|PRIVATE KEY/);
  }finally{globalThis.fetch=original;}
 });
