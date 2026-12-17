@@ -342,6 +342,7 @@
   let gesture = null, lastTap = 0;
   stage.addEventListener("pointerdown", (e) => {
     if (!currentImg() || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (e.pointerType === "mouse") e.preventDefault(); // stop native image drag/selection (Firefox); click & dblclick still fire
     stage.setPointerCapture?.(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
@@ -390,6 +391,7 @@
       else lastTap = now;
     }
   };
+  stage.addEventListener("dragstart", (e) => e.preventDefault());
   stage.addEventListener("pointerup", endPointer);
   /* Mouse double-click uses the native event (reliable across engines); touch uses double-tap above. */
   stage.addEventListener("dblclick", (e) => {
