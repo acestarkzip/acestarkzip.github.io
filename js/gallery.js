@@ -1,19 +1,512 @@
-(()=>{"use strict";
-const en=document.documentElement.lang.startsWith("en"),tr=(a,b)=>en?b:a;
-const grid=document.querySelector("#gallery-grid"),status=document.querySelector("#gallery-status"),dialog=document.querySelector("#gallery-dialog"),media=document.querySelector("#gallery-media");
-if(!grid||!dialog)return;
-const title=document.querySelector("#gallery-title"),caption=document.querySelector("#gallery-caption"),related=document.querySelector("#gallery-related"),position=document.querySelector("#gallery-position"),prev=document.querySelector("#gallery-prev"),next=document.querySelector("#gallery-next");
-const localized=v=>typeof v==="string"?v:(v?.[en?"en":"ko"]||v?.ko||v?.en||"");
-const safeURL=v=>{try{const u=new URL(v,location.origin);return typeof v==="string"&&(u.origin===location.origin||u.protocol==="https:")&&!u.username&&!u.password?u.href:null}catch{return null}};
-const categoryNames={simulation:tr("시뮬레이션","Simulation"),robotics:tr("실물 로봇","Robotics"),research:tr("연구 활동","Research"),events:tr("현장·행사","Events")};
-let albums=[],category="all",type="all",active=null,index=0;
-const elem=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-const validItem=m=>m&&((["photo","video"].includes(m.type)&&safeURL(m.src))||(m.type==="youtube"&&/^[A-Za-z0-9_-]{11}$/.test(m.id||"")));
-const matches=m=>type==="all"||(type==="photo"?m.type==="photo":m.type==="video"||m.type==="youtube");
-function show(){grid.replaceChildren();const filtered=albums.filter(a=>(category==="all"||category===a.category)&&a.media.some(matches));status.textContent=filtered.length?tr(filtered.length+"개 앨범",filtered.length+" album(s)"):albums.length?tr("조건에 맞는 앨범이 없습니다.","No matching albums."):tr("등록된 연구 사진과 영상이 아직 없습니다. 첫 연구 앨범을 준비 중입니다.","No research media has been published yet.");
-for(const a of filtered){const card=elem("button","","gallery-card");card.type="button";const cover=safeURL(a.cover)||safeURL(a.media.find(m=>m.type==="photo")?.src)||(a.media.find(m=>m.type==="youtube")?"https://i.ytimg.com/vi/"+a.media.find(m=>m.type==="youtube").id+"/hqdefault.jpg":null);if(cover){const img=elem("img");img.src=cover;img.alt="";img.loading="lazy";img.decoding="async";img.width=800;img.height=500;card.append(img)}else card.append(elem("span","SSS / MEDIA","gallery-cover-fallback"));const copy=elem("span","","gallery-card-copy");copy.append(elem("small",(categoryNames[a.category]||"")+" · "+(a.date||"")),elem("strong",localized(a.title)),elem("small",a.media.filter(m=>m.type==="photo").length+tr("장 사진 · "," photos · ")+a.media.filter(m=>m.type!=="photo").length+tr("개 영상"," videos")));card.append(copy);card.addEventListener("click",()=>{active={...a,media:a.media.filter(matches)};index=0;renderMedia();dialog.showModal();});grid.append(card)}}
-function renderMedia(){if(!active)return;const m=active.media[index];media.replaceChildren();title.textContent=localized(active.title);caption.textContent=[localized(active.description),localized(m.caption)].filter(Boolean).join("\n\n");position.textContent=(index+1)+" / "+active.media.length;prev.disabled=index===0;next.disabled=index===active.media.length-1;const link=localized(active.archive);related.hidden=true;try{const u=new URL(link,location.origin);if(link&&u.origin===location.origin&&/^\/(en\/)?archive\//.test(u.pathname)){related.href=u.href;related.hidden=false}}catch{}let node;if(m.type==="photo"){node=elem("img");node.src=safeURL(m.src);node.alt=localized(m.alt)||localized(active.title)}else if(m.type==="video"){node=elem("video");node.src=safeURL(m.src);node.controls=true;node.preload="metadata";node.playsInline=true;if(safeURL(m.poster))node.poster=safeURL(m.poster);if(safeURL(m.captions)){const track=elem("track");track.kind="captions";track.src=safeURL(m.captions);track.srclang=en?"en":"ko";track.label=tr("자막","Captions");node.append(track)}}else{node=elem("iframe");node.src="https://www.youtube-nocookie.com/embed/"+m.id;node.title=localized(m.caption)||localized(active.title);node.allowFullscreen=true;node.referrerPolicy="strict-origin-when-cross-origin";node.setAttribute("allow","fullscreen; encrypted-media; picture-in-picture")}media.append(node)}
-function move(delta){if(active&&index+delta>=0&&index+delta<active.media.length){index+=delta;renderMedia()}}
-prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));document.querySelector("#gallery-close").addEventListener("click",()=>dialog.close());dialog.addEventListener("close",()=>{media.replaceChildren();active=null});dialog.addEventListener("keydown",e=>{if(e.target.closest("video,iframe"))return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1)}});document.querySelectorAll("[data-category],[data-type]").forEach(b=>b.addEventListener("click",()=>{const key=b.hasAttribute("data-category")?"category":"type";if(key==="category")category=b.dataset.category;else type=b.dataset.type;document.querySelectorAll("[data-"+key+"]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));show()}));
-fetch("/api/gallery/albums",{cache:"no-store"}).then(r=>{if(r.status===404)return fetch("/data/gallery.json",{cache:"no-store"});return r}).then(r=>{if(!r.ok)throw Error("HTTP");return r.json()}).then(data=>{if(!Array.isArray(data))throw Error("schema");albums=data.filter(a=>a&&a.title&&Array.isArray(a.media)).map(a=>({...a,media:a.media.filter(validItem)})).filter(a=>a.media.length).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));show();const params=new URLSearchParams(location.search),albumId=params.get("album"),mediaIndex=params.get("media");if(albumId&&mediaIndex!==null&&/^\d+$/.test(mediaIndex)){const found=albums.find(a=>a.id===albumId),n=Number(mediaIndex);if(found&&Number.isSafeInteger(n)&&n>=0&&n<found.media.length){active=found;index=n;renderMedia();dialog.showModal();}}}).catch(()=>{status.textContent=tr("앨범을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.","Unable to load albums. Please refresh and try again.")});
+/* SSS Robotics — Research Gallery v2 (public).
+   Data: GET /api/gallery/albums (published only); /data/gallery.json is the 404 preview fallback.
+   Deep links: ?album=<id>&media=<index in the album's full media list> (used by homepage cards). */
+(() => {
+  "use strict";
+  const doc = document, root = doc.documentElement;
+  const en = root.lang.startsWith("en"), tr = (ko, enText) => (en ? enText : ko);
+  const $ = (s) => doc.querySelector(s);
+  const grid = $("#gallery-grid"), status = $("#gallery-status"), dialog = $("#gallery-dialog"), stage = $("#gallery-media");
+  if (!grid || !dialog || !stage) return;
+
+  const ui = {
+    title: $("#gallery-title"), meta: $("#gallery-meta"), caption: $("#gallery-caption"), related: $("#gallery-related"),
+    position: $("#gallery-position"), prev: $("#gallery-prev"), next: $("#gallery-next"), close: $("#gallery-close"),
+    zoomIn: $("#gallery-zoom-in"), zoomOut: $("#gallery-zoom-out"), full: $("#gallery-fullscreen"), thumbs: $("#gallery-thumbs"),
+    search: $("#gallery-search"), sort: $("#gallery-sort"), reset: $("#gallery-reset"), state: $("#gallery-state")
+  };
+  const reduceMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  const number = new Intl.NumberFormat(en ? "en-US" : "ko-KR");
+
+  /* ---------- helpers ---------- */
+  const localized = (v) => (typeof v === "string" ? v : v?.[en ? "en" : "ko"] || v?.ko || v?.en || "");
+  const safeURL = (v) => {
+    try {
+      const u = new URL(v, location.origin);
+      return typeof v === "string" && (u.origin === location.origin || u.protocol === "https:") && !u.username && !u.password ? u.href : null;
+    } catch { return null; }
+  };
+  const elem = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  /* Static, trusted SVG markup only (never user data). */
+  const svgCache = new Map();
+  const svg = (d) => {
+    let node = svgCache.get(d);
+    if (!node) { const t = doc.createElement("template"); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; node = t.content.firstChild; svgCache.set(d, node); }
+    return node.cloneNode(true);
+  };
+  const ICON = {
+    empty: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>'
+  };
+  const CATEGORY = {
+    simulation: tr("시뮬레이션", "Simulation"), robotics: tr("실물 로봇", "Robotics"),
+    research: tr("연구 활동", "Research"), events: tr("현장·행사", "Events")
+  };
+  const TYPE_LABEL = { photo: tr("사진", "Photo"), video: tr("영상", "Video"), youtube: "YouTube" };
+  const fmtDate = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d.replaceAll("-", ".") : "");
+  const norm = (s) => String(s || "").normalize("NFKC").toLocaleLowerCase();
+  const isVideo = (m) => m.type === "video" || m.type === "youtube";
+  const validItem = (m) => m && ((["photo", "video"].includes(m.type) && safeURL(m.src)) || (m.type === "youtube" && /^[A-Za-z0-9_-]{11}$/.test(m.id || "")));
+  const ytThumb = (id, size) => "https://i.ytimg.com/vi/" + id + "/" + size + ".jpg";
+
+  /* ---------- explorer state ---------- */
+  const DEFAULT = { category: "all", type: "all", q: "", sort: "newest" };
+  const filter = { ...DEFAULT };
+  let albums = [], newest = [], oldest = [];
+  const cards = new Map(); // album id -> card element (built once, reused across filters)
+
+  const matchesType = (m) => filter.type === "all" || (filter.type === "photo" ? m.type === "photo" : filter.type === "video" ? isVideo(m) : m.type === "youtube");
+  const visibleAlbums = () => {
+    const q = norm(filter.q.trim());
+    const ordered = filter.sort === "oldest" ? oldest : newest;
+    return ordered.filter((a) => (filter.category === "all" || a.category === filter.category) && (filter.type === "all" || a.media.some(matchesType)) && (!q || a.searchText.includes(q)));
+  };
+
+  function coverOf(a) {
+    const photo = a.media.find((m) => m.type === "photo"), yt = a.media.find((m) => m.type === "youtube");
+    return safeURL(a.cover) || (photo && safeURL(photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
+  }
+
+  function fallback(mediaBox) {
+    mediaBox.classList.remove("is-loading");
+    mediaBox.querySelector("img")?.remove();
+    const f = elem("span", "gx-card-fallback");
+    f.append(svg(ICON.empty), elem("span", "", "SSS / MEDIA"));
+    mediaBox.prepend(f);
+  }
+
+  function buildCard(a, i) {
+    const card = elem("button", "gallery-card");
+    card.type = "button";
+    card.dataset.albumId = a.id;
+    const box = elem("span", "gx-card-media");
+    const cover = coverOf(a);
+    if (cover) {
+      box.classList.add("is-loading");
+      const img = elem("img");
+      img.alt = ""; img.decoding = "async"; img.width = 800; img.height = 500;
+      img.loading = i === 0 ? "eager" : "lazy";
+      if (i === 0) img.fetchPriority = "high";
+      img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
+      img.addEventListener("error", () => fallback(box), { once: true });
+      img.src = cover;
+      box.append(img);
+    } else fallback(box);
+    const top = elem("span", "gx-card-top");
+    const open = elem("span", "gx-card-open", "↗"); open.setAttribute("aria-hidden", "true");
+    top.append(elem("span", "gx-card-cat", CATEGORY[a.category] || tr("연구", "Research")), open);
+    box.append(top);
+    const body = elem("span", "gx-card-body");
+    if (a.date) { const t = elem("time", "gx-card-date", fmtDate(a.date)); t.dateTime = a.date; body.append(t); }
+    body.append(elem("strong", "gx-card-title", localized(a.title)));
+    const desc = localized(a.description);
+    if (desc) body.append(elem("span", "gx-card-desc", desc));
+    const counts = elem("span", "gx-card-counts");
+    if (a.photos) counts.append(elem("span", "gx-badge", tr("사진 ", "") + a.photos + tr("", a.photos === 1 ? " photo" : " photos")));
+    if (a.videos) counts.append(elem("span", "gx-badge is-video", tr("영상 ", "") + a.videos + tr("", a.videos === 1 ? " video" : " videos")));
+    body.append(counts);
+    card.append(box, body);
+    card.addEventListener("click", () => openAlbum(a, card, 0, true));
+    return card;
+  }
+
+  function stateBlock(kind) {
+    const s = ui.state;
+    if (!s) return;
+    if (!kind) { s.hidden = true; s.replaceChildren(); return; }
+    const conf = {
+      empty: [ICON.empty, tr("아직 공개된 연구 앨범이 없습니다", "No albums published yet"), tr("첫 연구 기록을 준비하고 있습니다. 기술 아카이브에서 진행 중인 연구를 먼저 확인해 보세요.", "The first research album is being prepared. Explore the technical archive in the meantime.")],
+      none: [ICON.search, tr("조건에 맞는 앨범이 없습니다", "No matching albums"), tr("검색어를 바꾸거나 필터를 초기화해 보세요.", "Try another keyword or reset the filters.")],
+      error: [ICON.error, tr("앨범을 불러오지 못했습니다", "Albums could not be loaded"), tr("네트워크 상태를 확인한 뒤 다시 시도해 주세요.", "Check your connection and try again.")]
+    }[kind];
+    s.className = "gx-state" + (kind === "error" ? " is-error" : "");
+    const btn = elem("button", "gx-btn", kind === "error" ? tr("다시 시도", "Try again") : kind === "none" ? tr("필터 초기화", "Reset filters") : "");
+    btn.type = "button";
+    btn.addEventListener("click", kind === "error" ? load : resetFilters);
+    const nodes = [svg(conf[0]), elem("strong", "", conf[1]), elem("p", "", conf[2])];
+    if (kind === "empty") { const a = elem("a", "gx-btn", tr("기술 아카이브 보기", "View the archive")); a.href = en ? "/en/archive/" : "/archive/"; nodes.push(a); }
+    else nodes.push(btn);
+    s.replaceChildren(...nodes);
+    s.hidden = false;
+  }
+
+  const isFiltered = () => Object.keys(DEFAULT).some((k) => filter[k] !== DEFAULT[k]);
+
+  function render() {
+    const list = visibleAlbums();
+    /* Minimal DOM diff: reuse built cards, only move/remove what changed (no image reloads). */
+    const wanted = list.map((a) => cards.get(a.id)), keep = new Set(wanted);
+    if (!grid.firstElementChild || grid.firstElementChild.classList.contains("gx-skeleton")) {
+      grid.replaceChildren(...wanted);
+    } else {
+      for (const child of [...grid.children]) if (!keep.has(child)) child.remove();
+      wanted.forEach((card, i) => { if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i] || null); });
+    }
+    grid.hidden = !list.length;
+    grid.removeAttribute("aria-busy");
+    if (!albums.length) {
+      status.textContent = tr("등록된 연구 사진과 영상이 아직 없습니다. 첫 연구 앨범을 준비 중입니다.", "No research media has been published yet.");
+      stateBlock("empty");
+    } else if (!list.length) {
+      status.textContent = tr("조건에 맞는 앨범이 없습니다.", "No matching albums.");
+      stateBlock("none");
+    } else {
+      status.textContent = isFiltered()
+        ? tr(list.length + "개 앨범 · 전체 " + albums.length + "개", list.length + " of " + albums.length + " albums")
+        : tr(list.length + "개 앨범", list.length + (list.length === 1 ? " album" : " albums"));
+      stateBlock(null);
+    }
+    if (ui.reset) ui.reset.hidden = !isFiltered() || !albums.length;
+  }
+
+  function syncControls() {
+    doc.querySelectorAll("[data-category]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.category === filter.category)));
+    doc.querySelectorAll("[data-type]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === filter.type)));
+    if (ui.search && ui.search.value !== filter.q) ui.search.value = filter.q;
+    if (ui.sort) ui.sort.value = filter.sort;
+  }
+  function resetFilters() { Object.assign(filter, DEFAULT); syncControls(); render(); ui.search?.focus(); }
+
+  function updateStats() {
+    const totals = { albums: albums.length, photos: 0, videos: 0 };
+    for (const a of albums) { totals.photos += a.photos; totals.videos += a.videos; }
+    doc.querySelectorAll("[data-stat]").forEach((n) => { n.textContent = number.format(totals[n.dataset.stat] || 0); });
+  }
+
+  /* ---------- viewer ---------- */
+  const MAX_ZOOM = 4;
+  let active = null, source = null, index = 0, opener = null, savedScroll = 0;
+  const view = { scale: 1, x: 0, y: 0 };
+  let frame = 0, thumbTimer = 0, warmTimer = 0;
+
+  const currentImg = () => (stage.classList.contains("is-photo") ? stage.querySelector("img") : null);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function paint() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const img = currentImg();
+      if (img) img.style.transform = view.scale === 1 && !view.x && !view.y ? "" : "translate3d(" + view.x + "px," + view.y + "px,0) scale(" + view.scale + ")";
+      stage.classList.toggle("is-zoomed", view.scale > 1);
+      const photo = !!img;
+      ui.zoomIn.disabled = !photo || view.scale >= MAX_ZOOM;
+      ui.zoomOut.disabled = !photo || view.scale <= 1;
+    });
+  }
+  function clampPan() {
+    const img = currentImg();
+    if (!img) return;
+    const mx = Math.max(0, (img.offsetWidth * view.scale - stage.clientWidth) / 2);
+    const my = Math.max(0, (img.offsetHeight * view.scale - stage.clientHeight) / 2);
+    view.x = clamp(view.x, -mx, mx); view.y = clamp(view.y, -my, my);
+  }
+  /* Zoom keeping the point (px,py) — relative to the stage centre — fixed on screen. */
+  function zoomTo(scale, px = 0, py = 0) {
+    const s = clamp(scale, 1, MAX_ZOOM), k = s / view.scale;
+    view.x = px - (px - view.x) * k; view.y = py - (py - view.y) * k; view.scale = s;
+    if (s === 1) { view.x = 0; view.y = 0; } else clampPan();
+    paint();
+  }
+  function toggleZoomAt(cx, cy) {
+    const [px, py] = stagePoint(cx, cy);
+    zoomTo(view.scale > 1 ? 1 : 2.5, px, py);
+  }
+  function resetZoom() { view.scale = 1; view.x = 0; view.y = 0; paint(); }
+  const stagePoint = (cx, cy) => { const r = stage.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
+
+  function releaseMedia() {
+    stage.querySelectorAll("video").forEach((v) => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} });
+    stage.replaceChildren();
+    stage.className = "gx-media";
+  }
+
+  function buildThumbs() {
+    clearTimeout(thumbTimer);
+    ui.thumbs.replaceChildren();
+    if (active.media.length < 2) return;
+    active.media.forEach((m, i) => {
+      const b = elem("button", "gx-thumb");
+      b.type = "button";
+      b.setAttribute("aria-label", (i + 1) + " / " + active.media.length + " · " + TYPE_LABEL[m.type]);
+      const src = m.type === "photo" ? safeURL(m.src) : m.type === "youtube" ? ytThumb(m.id, "default") : safeURL(m.poster);
+      if (src) { const img = elem("img"); img.alt = ""; img.decoding = "async"; img.width = 72; img.height = 46; img.dataset.src = src; img.addEventListener("error", () => img.remove(), { once: true }); b.append(img); }
+      if (m.type !== "photo") b.append(elem("span", "", m.type === "youtube" ? "▶ YT" : "▶"));
+      b.addEventListener("click", () => go(i));
+      ui.thumbs.append(b);
+    });
+    /* Thumbnails decode after the main item has painted, so opening the viewer stays light. */
+    const strip = ui.thumbs;
+    const opened=active;
+    thumbTimer=setTimeout(()=>requestAnimationFrame(()=>{if(active!==opened||!dialog.open)return;strip.querySelectorAll("img[data-src]").forEach(img=>{img.src=img.dataset.src;img.removeAttribute("data-src")})}),350);
+  }
+
+  function syncURL(clear) {
+    try {
+      const u = new URL(location.href);
+      if (clear || !active) { u.searchParams.delete("album"); u.searchParams.delete("media"); }
+      else { u.searchParams.set("album", source.id); u.searchParams.set("media", String(Math.max(0, source.media.indexOf(active.media[index])))); }
+      if (u.href !== location.href) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    } catch {}
+  }
+
+  function renderMedia() {
+    if (!active) return;
+    const m = active.media[index], total = active.media.length;
+    clearTimeout(warmTimer);
+    releaseMedia();
+    view.scale = 1; view.x = 0; view.y = 0;
+    ui.title.textContent = localized(active.title);
+    ui.meta.textContent = [CATEGORY[active.category], fmtDate(active.date), TYPE_LABEL[m.type]].filter(Boolean).join(" · ");
+    ui.caption.textContent = localized(m.caption) || localized(active.description);
+    ui.position.textContent = (index + 1) + " / " + total;
+    ui.prev.disabled = index === 0;
+    ui.next.disabled = index === total - 1;
+    ui.related.hidden = true;
+    const link = localized(active.archive);
+    try { const u = new URL(link, location.origin); if (link && u.origin === location.origin && /^\/(en\/)?archive\//.test(u.pathname)) { ui.related.href = u.href; ui.related.hidden = false; } } catch {}
+
+    let node;
+    if (m.type === "photo") {
+      stage.classList.add("is-photo");
+      node = elem("img");
+      node.alt = localized(m.alt) || localized(active.title);
+      node.decoding = "async";
+      node.draggable = false;
+      node.addEventListener("error", () => { if (node.isConnected) node.replaceWith(elem("p", "gx-media-error", tr("이미지를 불러오지 못했습니다.", "The image could not be loaded."))); }, { once: true });
+      node.src = safeURL(m.src);
+    } else if (m.type === "video") {
+      node = elem("video");
+      node.controls = true; node.preload = "metadata"; node.playsInline = true;
+      node.setAttribute("controlslist", "nodownload");
+      if (safeURL(m.poster)) node.poster = safeURL(m.poster);
+      node.src = safeURL(m.src);
+      if (safeURL(m.captions)) { const t = elem("track"); t.kind = "captions"; t.src = safeURL(m.captions); t.srclang = en ? "en" : "ko"; t.label = tr("자막", "Captions"); node.append(t); }
+    } else {
+      /* Created only when this item is shown (never on page load). */
+      node = elem("iframe");
+      if (m.orientation === "portrait") node.classList.add("is-portrait");
+      node.src = "https://www.youtube-nocookie.com/embed/" + m.id;
+      node.title = localized(m.caption) || localized(active.title) || "YouTube";
+      node.allowFullscreen = true;
+      node.referrerPolicy = "strict-origin-when-cross-origin";
+      node.setAttribute("allow", "fullscreen; encrypted-media; picture-in-picture");
+    }
+    stage.append(node);
+    paint();
+    ui.thumbs.querySelectorAll(".gx-thumb").forEach((t, i) => {
+      t.setAttribute("aria-current", String(i === index));
+      if (i === index && dialog.open) t.scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
+    });
+    /* Warm the neighbouring photos only after the current item is ready, so they never compete. */
+    const neighbours = [index + 1, index - 1].map((n) => active.media[n]).filter((p) => p?.type === "photo");
+    const opened=active,position=index;
+    const warm=()=>{if(active!==opened||index!==position||!dialog.open)return;neighbours.forEach(p=>{const pre=new Image();pre.decoding="async";pre.src=safeURL(p.src)})};
+    if(neighbours.length){if(m.type==="photo"&&!node.complete)node.addEventListener("load",warm,{once:true});else warmTimer=setTimeout(warm,300);}
+    syncURL(false);
+  }
+
+  function go(i) { if (active && i >= 0 && i < active.media.length && i !== index) { index = i; renderMedia(); } }
+  const move = (d) => go(index + d);
+
+  function openAlbum(a, from, start, filtered) {
+    const media = filtered ? a.media.filter(matchesType) : a.media;
+    if (!media.length) return;
+    source = a; active = { ...a, media }; index = clamp(start, 0, media.length - 1);
+    opener = from || doc.activeElement;
+    buildThumbs();
+    renderMedia();
+    if (!dialog.open) {
+      savedScroll = window.scrollY;
+      root.classList.add("gx-lock");
+      dialog.showModal();
+      ui.close.focus({ preventScroll: true });
+      ui.thumbs.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+  }
+
+  function onClose() {
+    if (doc.fullscreenElement === dialog) doc.exitFullscreen?.().catch(() => {});
+    releaseMedia();
+    ui.thumbs.replaceChildren();
+    const id = source?.id;
+    active = null; source = null;
+    root.classList.remove("gx-lock");
+    if (Math.abs(window.scrollY - savedScroll) > 1) {
+      /* The site sets html{scroll-behavior:smooth}; restore instantly so the page does not visibly jump. */
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, savedScroll);
+      root.style.scrollBehavior = prev;
+    }
+    syncURL(true);
+    const target = opener?.isConnected ? opener : id ? grid.querySelector('[data-album-id="' + CSS.escape(id) + '"]') : null;
+    target?.focus?.({ preventScroll: true });
+    opener = null;
+  }
+
+  /* Pointer gestures on photos: swipe (scale 1), pan (zoomed), pinch, double-tap zoom. */
+  const pointers = new Map();
+  let gesture = null, lastTap = 0, tapToggled = false; // tapToggled: this double-tap already zoomed, skip its dblclick
+  stage.addEventListener("pointerdown", (e) => {
+    if (!currentImg() || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!lastTap) tapToggled = false; // a new gesture begins
+    if (e.pointerType === "mouse") e.preventDefault(); // stop native image drag/selection (Firefox); click & dblclick still fire
+    try { stage.setPointerCapture?.(e.pointerId); } catch {} // can throw for unknown/synthetic pointers
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const [p1, p2] = [...pointers.values()];
+      gesture = { type: "pinch", d: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, s: view.scale, x: view.x, y: view.y };
+    } else if (pointers.size === 1) {
+      gesture = { type: view.scale > 1 ? "pan" : "swipe", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false };
+      if (view.scale > 1) stage.classList.add("is-panning");
+    }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!gesture || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.type === "pinch" && pointers.size >= 2) {
+      const [p1, p2] = [...pointers.values()];
+      const [mx, my] = stagePoint((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+      view.x = gesture.x; view.y = gesture.y; view.scale = gesture.s;
+      zoomTo(gesture.s * Math.hypot(p1.x - p2.x, p1.y - p2.y) / gesture.d, mx, my);
+      return;
+    }
+    const dx = e.clientX - gesture.sx, dy = e.clientY - gesture.sy;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) gesture.moved = true;
+    if (gesture.type === "pan") { view.x = gesture.vx + dx; view.y = gesture.vy + dy; clampPan(); paint(); }
+    else if (gesture.type === "swipe" && Math.abs(dx) > Math.abs(dy)) { view.x = dx * 0.35; paint(); }
+  });
+  const endPointer = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    stage.classList.remove("is-panning");
+    if (!gesture) return;
+    if (gesture.type === "pinch") {
+      if (pointers.size === 1 && view.scale > 1) { const p = [...pointers.values()][0]; gesture = { type: "pan", sx: p.x, sy: p.y, vx: view.x, vy: view.y, moved: true }; }
+      else if (!pointers.size) gesture = null;
+      return;
+    }
+    const dx = e.clientX - gesture.sx, dy = e.clientY - gesture.sy, g = gesture;
+    gesture = null;
+    if (g.type === "swipe") {
+      view.x = 0;
+      if (e.type !== "pointercancel" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) { move(dx < 0 ? 1 : -1); return; }
+      paint();
+    }
+    if (!g.moved && e.type === "pointerup") {
+      const now = Date.now();
+      if (now - lastTap < 320) { lastTap = 0; tapToggled = true; toggleZoomAt(e.clientX, e.clientY); }
+      else lastTap = now;
+    }
+  };
+  stage.addEventListener("dragstart", (e) => e.preventDefault());
+  stage.addEventListener("pointerup", endPointer);
+  /* Native dblclick as a backup; the debounce stops engines that fire both paths from toggling twice. */
+  stage.addEventListener("dblclick", (e) => {
+    if (!currentImg()) return;
+    e.preventDefault();
+    if (tapToggled) { tapToggled = false; return; }
+    toggleZoomAt(e.clientX, e.clientY);
+  });
+  stage.addEventListener("pointercancel", endPointer);
+  stage.addEventListener("wheel", (e) => {
+    if (!currentImg()) return;
+    e.preventDefault();
+    const [px, py] = stagePoint(e.clientX, e.clientY);
+    zoomTo(view.scale * Math.exp(-clamp(e.deltaY, -120, 120) * 0.0025), px, py);
+  }, { passive: false });
+
+  /* Controls — each listener registered exactly once. */
+  ui.prev.addEventListener("click", () => move(-1));
+  ui.next.addEventListener("click", () => move(1));
+  ui.close.addEventListener("click", () => dialog.close());
+  ui.zoomIn.addEventListener("click", () => zoomTo(view.scale * 1.5));
+  ui.zoomOut.addEventListener("click", () => zoomTo(view.scale / 1.5));
+  dialog.addEventListener("close", onClose);
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener("keydown", (e) => {
+    if (e.target.closest?.("video,iframe,input,select,textarea")) return;
+    const k = e.key;
+    if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); move(k === "ArrowLeft" ? -1 : 1); }
+    else if (k === "Home" || k === "End") { e.preventDefault(); go(k === "Home" ? 0 : active.media.length - 1); }
+    else if ((k === "+" || k === "=") && currentImg()) { e.preventDefault(); zoomTo(view.scale * 1.5); }
+    else if (k === "-" && currentImg()) { e.preventDefault(); zoomTo(view.scale / 1.5); }
+    else if (k === "0" && currentImg()) { e.preventDefault(); resetZoom(); }
+  });
+  const fsEnabled = doc.fullscreenEnabled && typeof dialog.requestFullscreen === "function";
+  if (fsEnabled && ui.full) {
+    ui.full.hidden = false;
+    ui.full.addEventListener("click", () => {
+      if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
+      else dialog.requestFullscreen().catch(() => {});
+    });
+  }
+  window.addEventListener("resize", () => { if (view.scale > 1) { clampPan(); paint(); } }, { passive: true });
+
+  /* Filters */
+  doc.querySelectorAll("[data-category],[data-type]").forEach((b) => b.addEventListener("click", () => {
+    if (b.hasAttribute("data-category")) filter.category = b.dataset.category; else filter.type = b.dataset.type;
+    syncControls(); render();
+  }));
+  let searchTimer = 0;
+  ui.search?.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { filter.q = ui.search.value.slice(0, 80); render(); }, 140); });
+  ui.search?.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.search.value) { e.preventDefault(); ui.search.value = ""; filter.q = ""; render(); } });
+  ui.sort?.addEventListener("change", () => { filter.sort = ui.sort.value === "oldest" ? "oldest" : "newest"; render(); });
+  ui.reset?.addEventListener("click", resetFilters);
+
+  /* Data */
+  function prepare(data) {
+    if (!Array.isArray(data)) throw Error("schema");
+    return data
+      .filter((a) => a && typeof a.id === "string" && a.title && Array.isArray(a.media))
+      .map((a, order) => {
+        const media = a.media.filter(validItem);
+        const photos = media.filter((m) => m.type === "photo").length;
+        const title = a.title || {}, desc = a.description || {};
+        return { ...a, media, order, photos, videos: media.length - photos, searchText: norm([localized(title), title.ko, title.en, localized(desc), desc.ko, desc.en].join(" ")) };
+      })
+      .filter((a) => a.media.length);
+  }
+
+  function openFromQuery() {
+    const params = new URLSearchParams(location.search), albumId = params.get("album"), mediaIndex = params.get("media");
+    if (!albumId) return;
+    const found = albums.find((a) => a.id === albumId);
+    if (!found) return;
+    const n = mediaIndex !== null && /^\d+$/.test(mediaIndex) ? Number(mediaIndex) : 0;
+    if (Number.isSafeInteger(n) && n >= 0 && n < found.media.length) openAlbum(found, cards.get(found.id), n, false);
+  }
+
+  function load() {
+    stateBlock(null);
+    grid.hidden = false;
+    grid.setAttribute("aria-busy", "true");
+    if (!grid.querySelector(".gx-skeleton") && !grid.querySelector(".gallery-card")) {
+      grid.replaceChildren(...Array.from({ length: 6 }, () => { const s = elem("div", "gx-skeleton"); s.setAttribute("aria-hidden", "true"); s.append(elem("span"), elem("i"), elem("i")); return s; }));
+    }
+    status.textContent = tr("연구 앨범을 불러오는 중입니다.", "Loading research albums.");
+    fetch("/api/gallery/albums", { cache: "no-store" })
+      .then((r) => (r.status === 404 ? fetch("/data/gallery.json", { cache: "no-store" }) : r))
+      .then((r) => { if (!r.ok) throw Error("HTTP " + r.status); return r.json(); })
+      .then((data) => {
+        albums = prepare(data);
+        cards.clear();
+        const byDate=(a,b)=>String(a.date||"").localeCompare(String(b.date||""));
+        newest=[...albums].sort((a,b)=>-byDate(a,b)||a.order-b.order);
+        oldest=[...albums].sort((a,b)=>byDate(a,b)||a.order-b.order);
+        newest.forEach((a,i)=>cards.set(a.id,buildCard(a,i)));
+        updateStats();
+        render();
+        openFromQuery();
+      })
+      .catch(() => {
+        grid.replaceChildren(); grid.hidden = true; grid.removeAttribute("aria-busy");
+        status.textContent = tr("앨범을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.", "Unable to load albums. Please refresh and try again.");
+        stateBlock("error");
+      });
+  }
+  syncControls();
+  load();
 })();

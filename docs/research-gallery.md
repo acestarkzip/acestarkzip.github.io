@@ -23,3 +23,23 @@ Photos: JPEG/PNG/WebP up to 20 MiB before client-side conversion; re-encoded to 
 
 ### Validation
 Run `node --test cloudflare/admin-academy.test.mjs cloudflare/admin-gallery.test.mjs`. Tests use simulated D1/R2/Access; real Cloudflare binding, SQL behavior, storage, browser upload and live routing require staging/production smoke tests. No photos or videos have been registered automatically. The static manifest is a preview fallback for a missing public API (HTTP 404), not the production publishing source.
+
+## Gallery UI/UX v2 (public page + admin Media CMS)
+Frontend: `gallery/index.html`, `en/gallery/index.html`, `css/gallery.css`, `js/gallery.js` (cache key `20261217-uiux-v2`). The public data contract, `/api/gallery/*` routes and the homepage deep link `?album=<id>&media=<index>` are unchanged. The viewer now also writes that same deep link to the address bar while open (`history.replaceState`, removed on close), so a viewed item can be shared.
+
+Admin: `/admin/gallery` is rebuilt as a Media CMS inside `cloudflare/admin-worker.js` (dashboard, album list with search/status/category filters, card/table view, sectioned editor, multi-file upload with progress and retry, drag-and-drop plus button reordering, cover selection, per-media bilingual caption/alt panel, translation-gap indicators, preview, draft/publish/unpublish, delete confirmation, unsaved-change guard and session backup). No automatic translation or paid service is connected.
+
+### Backend changes (additive, Access-protected, no migration)
+| Change | Reason | Security impact |
+| --- | --- | --- |
+| `GET /api/admin/gallery/media/<uuid>` | Show draft photo thumbnails in the CMS (drafts are intentionally not served by the public API). | Reached only after the existing `authorized()` Access check; images only (video/unknown → 404); `private, no-store`, `nosniff`, same-origin CORP. R2 stays private. Public Worker unchanged. |
+| `updatedAt` in admin album list | "Recently modified" dashboard and list badges. | Read-only column that already exists (`updated_at`). |
+| `orientation:"portrait"` on YouTube items added from `/shorts/` URLs | Render Shorts as 9:16 in the public viewer. | Optional JSON field inside the existing payload; older albums keep working (16:9). |
+| CMS CSP adds `img-src 'self' blob: https://i.ytimg.com` | Thumbnails, local upload previews and YouTube thumbnails. | Scripts/connect/frame-ancestors policies unchanged. |
+
+No D1 schema change and no data migration. Existing albums, revisions, upload limits, signature checks and the publish/draft isolation behave as before.
+
+### Tests
+- `node --test cloudflare/admin-academy.test.mjs cloudflare/admin-gallery.test.mjs` (includes v2 preview-endpoint, Shorts and CSP tests).
+- `node cloudflare/admin-gallery-ui.browser.mjs` — CMS end-to-end in Chromium/Firefox/WebKit against the real Worker code with in-memory D1/R2 doubles.
+- `node .github/scripts/gallery-v2.browser.mjs <origin>` — public page interactions against an isolated fixture API.

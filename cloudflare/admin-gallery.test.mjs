@@ -54,3 +54,27 @@ test('upload, draft isolation, publish, range playback, edit conflict, unpublish
  assert.equal((await call('albums/'+id+'?revision=3','DELETE')).status,200);
  assert.deepEqual(await (await call('albums')).json(),[]);
 });
+test('v2 CMS: admin-only draft image preview, Shorts orientation, updatedAt and CSP',async()=>{
+ const png=new Uint8Array([137,80,78,71,13,10,26,10,1,2]);
+ const up=await admin.fetch(req(route+'upload','POST',png,{'Content-Type':'image/png'}),env,owner);assert.equal(up.status,201);const {assetId}=await up.json();
+ const mp4=new Uint8Array([0,0,0,24,102,116,121,112,1,2,3,4]);
+ const vu=await admin.fetch(req(route+'upload','POST',mp4,{'Content-Type':'video/mp4'}),env,owner);assert.equal(vu.status,201);const video=(await vu.json()).assetId;
+ // Preview requires Access identity and is images only; public worker still hides drafts.
+ assert.equal((await admin.fetch(req(route+'media/'+assetId),env,{})).status,403);
+ assert.equal((await admin.fetch(req(route+'media/'+assetId),env,{access:{getIdentity:async()=>({email:'other@example.test'})}})).status,403);
+ const pv=await call('media/'+assetId);assert.equal(pv.status,200);assert.equal(pv.headers.get('content-type'),'image/png');assert.match(pv.headers.get('cache-control'),/no-store/);assert.equal(pv.headers.get('x-content-type-options'),'nosniff');assert.deepEqual(new Uint8Array(await pv.arrayBuffer()),png);
+ assert.equal((await call('media/'+video)).status,404);
+ assert.equal((await call('media/not-a-uuid')).status,404);
+ assert.equal((await call('media/00000000-0000-4000-8000-000000000000')).status,404);
+ assert.equal((await read('/api/gallery/media/'+assetId)).status,404);
+ assert.equal((await admin.fetch(req(route+'media/'+assetId,'POST','x'),env,owner)).status,404);
+ const base={title:{ko:'쇼츠',en:'Shorts'},date:'2026-12-17',category:'events',status:'draft',media:[{type:'youtube',url:'https://www.youtube.com/shorts/abcdefghijk'},{type:'youtube',url:'https://youtu.be/bcdefghijkl'},{type:'photo',assetId,alt:{ko:'사진',en:'Photo'}}],coverIndex:2};
+ const c=await call('albums','POST',base);assert.equal(c.status,201);const {id}=await c.json();
+ const list=await (await call('albums')).json();const a=list.find(x=>x.id===id);
+ assert.equal(a.media[0].orientation,'portrait');assert.equal(a.media[1].orientation,undefined);assert.ok('updatedAt' in a);assert.equal(a.cover,'/api/gallery/media/'+assetId);
+ const r=await admin.fetch(req('/admin/gallery'),env,owner);const csp=r.headers.get('content-security-policy');
+ assert.match(csp,/img-src 'self' blob: https:\/\/i\.ytimg\.com/);assert.match(csp,/frame-ancestors 'none'/);assert.doesNotMatch(csp,/script-src[^;]*https?:/);
+ const html=await r.text();assert.match(html,/owner@example\.test/);assert.doesNotMatch(html,/__ADMIN_EMAIL__/);
+ const xss=await admin.fetch(req('/admin/gallery'),{...env,ADMIN_EMAIL:'<b>@x.test'},{access:{getIdentity:async()=>({email:'<b>@x.test'})}});assert.doesNotMatch(await xss.text(),/<small><b>@/);
+ assert.equal((await call('albums/'+id+'?revision=1','DELETE')).status,200);
+});
