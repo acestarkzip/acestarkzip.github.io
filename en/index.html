@@ -95,6 +95,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 @media(max-width:850px){.sss-academy-launch-title{font-size:25px}}
 @media(max-width:620px){.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}}
 </style>
+<style id="sss-home-gallery-style">.sss-home-gallery{scroll-margin-top:32px}.sss-home-gallery-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sss-home-gallery-types article{min-width:0;padding:18px;border:1px solid var(--line,#304337);border-radius:12px;background:#101812}.sss-home-gallery-types article>span{font-size:11px;letter-spacing:.08em;color:#a4e44c}.sss-home-gallery-types h3{margin:10px 0 5px;font-size:17px}.sss-home-gallery-types p{margin:0;color:#a8b7aa;font-size:13px;line-height:1.55}.sss-home-gallery .blog-actions{margin-top:20px}@media(min-width:681px) and (max-width:1280px){.sss-home-gallery{scroll-margin-top:90px}}@media(max-width:680px){.sss-home-gallery{scroll-margin-top:12px}.sss-home-gallery-types{grid-template-columns:1fr;gap:8px}.sss-home-gallery-types article{padding:12px 15px}.sss-home-gallery-types h3{margin:4px 0;font-size:15px}}</style>
 </head>
 <body class="en-page">
 <div class="site-noise" aria-hidden="true"></div>
@@ -106,7 +107,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
     <a href="/en/#domains">DOMAINS</a>
     <a href="/en/#projects">PROJECTS</a>
     <a href="/en/#library">ARCHIVE</a>
-    <a href="/en/gallery/" data-gallery-link="true">GALLERY</a>
+    <a href="/en/#gallery" data-gallery-link="true">GALLERY</a>
     <a href="/en/#contact">CONTACT</a>
     <a href="/en/#community" data-community-link="true">COMMUNITY</a>
     <a class="language-switch" href="https://www.sssrobotics.com/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
@@ -284,19 +285,30 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </a>
 </div>
 </section>
+<section class="sss-method shell sss-home-gallery" id="gallery" aria-labelledby="home-gallery-title">
+<div class="section-kicker"><span>04</span> RESEARCH GALLERY</div>
+<div class="sss-road-heading"><h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p>Explore the moments behind our robotics research, simulation and engineering through photos and videos.</p></div>
+<div class="sss-road-toolbar"><span><span class="status-light"></span> VISUAL RESEARCH RECORDS</span><span>PHOTO / VIDEO / YOUTUBE</span></div>
+<div class="sss-home-gallery-types" aria-label="Gallery media types">
+<article><span>01 / PHOTO</span><h3>Research photos</h3><p>Experiments, robotics and development records.</p></article>
+<article><span>02 / VIDEO</span><h3>Simulation &amp; video</h3><p>Robot behavior and engineering demonstrations.</p></article>
+<article><span>03 / YOUTUBE</span><h3>Research videos</h3><p>Video content and short research clips.</p></article>
+</div>
+<div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/en/gallery/" data-gallery-cta="true"><span class="archive-cta-label">VIEW GALLERY</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
+</section>
 <section class="sss-method shell" id="approach" aria-labelledby="approach-title">
-<div class="section-kicker"><span>04</span> ENGINEERING APPROACH</div>
+<div class="section-kicker"><span>05</span> ENGINEERING APPROACH</div>
 <div class="sss-road-heading"><h2 id="approach-title">FROM SIMULATION TO <span class="green">REALITY.</span></h2><p>From research to design, then implementation and validation. We build knowledge applicable to real-world problems through reproducible experiments and technical documentation.</p></div>
 <div class="sss-road-toolbar"><span><span class="status-light"></span> ENGINEERING WORKFLOW</span><span>SIM-TO-REAL</span></div>
 <ol class="sss-method-grid"><li class="sss-method-step" style="--step:0"><span class="sss-step-index">STEP 01</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></span><strong>RESEARCH</strong><small>Technical research and problem definition</small></li><li class="sss-method-step" style="--step:1"><span class="sss-step-index">STEP 02</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><strong>DESIGN</strong><small>System and interface design</small></li><li class="sss-method-step" style="--step:2"><span class="sss-step-index">STEP 03</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>IMPLEMENT</strong><small>Implementation and integration</small></li><li class="sss-method-step" style="--step:3"><span class="sss-step-index">STEP 04</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><strong>VALIDATE</strong><small>Experimentation and performance validation</small></li></ol>
 </section>
 <section class="sss-roadmap shell" id="future" aria-labelledby="future-title">
-<div class="section-kicker"><span>05</span> FUTURE DIRECTIONS</div>
+<div class="section-kicker"><span>06</span> FUTURE DIRECTIONS</div>
 <div class="sss-road-heading"><h2 id="future-title">KNOWLEDGE INTO <span class="green">SOLUTIONS.</span></h2><p>We aim to extend research and technical implementation into education, products, and solutions.</p></div>
 <div class="sss-road-toolbar"><span><span class="status-light"></span> FUTURE INITIATIVES</span><span>LONG-TERM ROADMAP</span></div>
 <div class="sss-road-grid"><article class="sss-road-card"><span class="sss-road-index">01 / EDUCATION</span><div class="sss-road-visual"><img src="/images/domain-simulation.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">EDU+</span><h3>Technical Education</h3><p>We prepare hands-on learning content and curricula for robotics simulation and Physical AI.</p><div class="sss-road-tags"><span>LEARNING</span><span>SIMULATION</span><span>TRAINING</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article><article class="sss-road-card"><span class="sss-road-index">02 / PRODUCTS &amp; SOLUTIONS</span><div class="sss-road-visual"><img src="/images/domain-robot-software.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">SYS+</span><h3>Products &amp; Solutions</h3><p>We explore robotics products and software solutions grounded in real problems and user needs.</p><div class="sss-road-tags"><span>ROBOTICS</span><span>SOFTWARE</span><span>SOLUTIONS</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article></div></section>
 <section class="sss-contact shell" id="contact" aria-labelledby="sss-contact-title">
-<div class="section-kicker"><span>06</span> CONTACT / INQUIRIES</div>
+<div class="section-kicker"><span>07</span> CONTACT / INQUIRIES</div>
 <h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
 <p class="sss-contact-intro">Where technology meets ideas. Let's explore new possibilities together.</p>
 <div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>Research & technical collaboration</h3><p>Research and projects in robotics simulation, Physical AI and OpenUSD.</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>Business & partnerships</h3><p>Proposals for education, technical content, products and solutions.</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>General inquiries</h3><p>Website, technical content and other questions.</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
@@ -415,7 +427,7 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 })();
 </script> 
 <script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261215-gallery-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261217-gallery-nav-v2" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>

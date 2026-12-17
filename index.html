@@ -239,6 +239,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 @media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1}.sss-academy-launch-cta{padding:10px 32px;min-height:44px;font-size:14px}.sss-academy-launch-disclaimer{position:static;grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:9px;line-height:1.35}}
 @media(prefers-reduced-motion:reduce){.sss-academy-launch-link,.sss-academy-launch-cta,.sss-academy-launch-cta::before,.sss-academy-launch-cta-icon{transition:none}.sss-academy-launch-cta{transform:none!important}.sss-academy-launch-cta::before{display:none}.sss-academy-launch-cta-icon{transform:translateY(-50%)!important}.sss-academy-launch-link::after{animation:none}}
 </style>
+<style id="sss-home-gallery-style">.sss-home-gallery{scroll-margin-top:32px}.sss-home-gallery-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sss-home-gallery-types article{min-width:0;padding:18px;border:1px solid var(--line,#304337);border-radius:12px;background:#101812}.sss-home-gallery-types article>span{font-size:11px;letter-spacing:.08em;color:#a4e44c}.sss-home-gallery-types h3{margin:10px 0 5px;font-size:17px}.sss-home-gallery-types p{margin:0;color:#a8b7aa;font-size:13px;line-height:1.55}.sss-home-gallery .blog-actions{margin-top:20px}@media(min-width:681px) and (max-width:1280px){.sss-home-gallery{scroll-margin-top:90px}}@media(max-width:680px){.sss-home-gallery{scroll-margin-top:12px}.sss-home-gallery-types{grid-template-columns:1fr;gap:8px}.sss-home-gallery-types article{padding:12px 15px}.sss-home-gallery-types h3{margin:4px 0;font-size:15px}}</style>
 </head>
 <body>
 
@@ -275,7 +276,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
     <a href="/#domains">연구분야</a>
     <a href="/#projects">프로젝트</a>
     <a href="/#blog">아카이브</a>
-    <a href="/gallery/" data-gallery-link="true">갤러리</a>
+    <a href="/#gallery" data-gallery-link="true">갤러리</a>
     <a href="/#contact">문의</a>
     <a href="/#community" data-community-link="true">커뮤니티</a>
     <a class="language-switch" href="https://www.sssrobotics.com/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
@@ -591,20 +592,31 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 </section>
 
+<section class="sss-method shell sss-home-gallery" id="gallery" aria-labelledby="home-gallery-title">
+<div class="section-kicker"><span>04</span> RESEARCH GALLERY</div>
+<div class="sss-road-heading"><h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p>로봇 연구, 시뮬레이션 그리고 구현의 순간을 사진과 영상으로 만나보세요.</p></div>
+<div class="sss-road-toolbar"><span><span class="status-light"></span> VISUAL RESEARCH RECORDS</span><span>PHOTO / VIDEO / YOUTUBE</span></div>
+<div class="sss-home-gallery-types" aria-label="갤러리 미디어 유형">
+<article><span>01 / PHOTO</span><h3>연구 사진</h3><p>실험, 로봇 및 개발 과정 기록.</p></article>
+<article><span>02 / VIDEO</span><h3>시뮬레이션 및 영상</h3><p>로봇 동작과 기술 시연 기록.</p></article>
+<article><span>03 / YOUTUBE</span><h3>연구 동영상</h3><p>연구 영상 콘텐츠와 짧은 실험 기록.</p></article>
+</div>
+<div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/gallery/" data-gallery-cta="true"><span class="archive-cta-label">갤러리 전체보기</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
+</section>
 <section class="sss-method shell" id="approach" aria-labelledby="approach-title">
-<div class="section-kicker"><span>04</span> ENGINEERING APPROACH</div>
+<div class="section-kicker"><span>05</span> ENGINEERING APPROACH</div>
 <div class="sss-road-heading"><h2 id="approach-title">FROM SIMULATION TO <span class="green">REALITY.</span></h2><p>연구에서 설계로, 설계에서 구현과 검증으로 이어집니다.<br>재현 가능한 실험과 기술 문서를 통해 실제 문제에 적용할 수 있는 지식을 만듭니다.</p></div>
 <div class="sss-road-toolbar"><span><span class="status-light"></span> ENGINEERING WORKFLOW</span><span>SIM-TO-REAL</span></div>
 <ol class="sss-method-grid"><li class="sss-method-step" style="--step:0"><span class="sss-step-index">STEP 01</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></span><strong>RESEARCH</strong><small>기술 조사 및 문제 정의</small></li><li class="sss-method-step" style="--step:1"><span class="sss-step-index">STEP 02</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><strong>DESIGN</strong><small>시스템 및 인터페이스 설계</small></li><li class="sss-method-step" style="--step:2"><span class="sss-step-index">STEP 03</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>IMPLEMENT</strong><small>기술 구현 및 통합</small></li><li class="sss-method-step" style="--step:3"><span class="sss-step-index">STEP 04</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><strong>VALIDATE</strong><small>실험 및 성능 검증</small></li></ol>
 </section>
 <section class="sss-roadmap shell" id="future" aria-labelledby="future-title">
-<div class="section-kicker"><span>05</span> FUTURE DIRECTIONS</div>
+<div class="section-kicker"><span>06</span> FUTURE DIRECTIONS</div>
 <div class="sss-road-heading"><h2 id="future-title">KNOWLEDGE INTO <span class="green">SOLUTIONS.</span></h2><p>연구와 기술 구현을 바탕으로 교육과 제품·솔루션 영역으로 확장합니다.</p></div>
 <div class="sss-road-toolbar"><span><span class="status-light"></span> FUTURE INITIATIVES</span><span>LONG-TERM ROADMAP</span></div>
 <div class="sss-road-grid"><article class="sss-road-card"><span class="sss-road-index">01 / EDUCATION</span><div class="sss-road-visual"><img src="/images/domain-simulation.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">EDU+</span><h3>Technical Education</h3><p>로봇 시뮬레이션과 Physical AI 분야의 실습 중심 교육 콘텐츠 및 커리큘럼을 준비합니다.</p><div class="sss-road-tags"><span>LEARNING</span><span>SIMULATION</span><span>TRAINING</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article><article class="sss-road-card"><span class="sss-road-index">02 / PRODUCTS &amp; SOLUTIONS</span><div class="sss-road-visual"><img src="/images/domain-robot-software.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">SYS+</span><h3>Products &amp; Solutions</h3><p>실제 문제와 사용자 요구를 바탕으로 로봇 관련 제품과 소프트웨어 솔루션의 가능성을 탐색합니다.</p><div class="sss-road-tags"><span>ROBOTICS</span><span>SOFTWARE</span><span>SOLUTIONS</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article></div></section>
 
 <section class="sss-contact shell" id="contact" aria-labelledby="sss-contact-title">
-<div class="section-kicker"><span>06</span> CONTACT / INQUIRIES</div>
+<div class="section-kicker"><span>07</span> CONTACT / INQUIRIES</div>
 <h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
 <p class="sss-contact-intro">기술과 아이디어가 만나는 곳. 새로운 가능성을 함께 만들어갑니다.</p>
 <div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>연구 및 기술 협업</h3><p>로봇 시뮬레이션, Physical AI, OpenUSD 관련 연구 및 프로젝트 협업</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>비즈니스 및 파트너십</h3><p>교육, 기술 콘텐츠, 제품 및 솔루션 관련 제안</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>일반 문의</h3><p>서비스 이용, 기술 콘텐츠 및 기타 문의</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
@@ -768,7 +780,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261214-archive-gesture-v2"), 900)
 
 </script> 
 <script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261215-gallery-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261217-gallery-nav-v2" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
