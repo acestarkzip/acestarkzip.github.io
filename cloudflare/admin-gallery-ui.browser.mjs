@@ -99,7 +99,32 @@ for (const name of wanted) {
       const toast = (re) => page.locator('.toast', { hasText: re }).first().waitFor();
       const act = (k) => page.locator(width < 900 ? '.actionbar [data-act="' + k + '"]' : '.desk [data-act="' + k + '"]').click();
 
-      await page.goto(ORIGIN + '/admin/gallery');
+      // Real Worker HTML for both analytics pages, isolated representative API responses.
+      const ok={status:'ok',rows:[]};
+      const reports=Object.fromEntries(['summary','today','week','month','realtime','learners','returning','events','daily','devices','countries','channels','lessons','accuracy','languages','d1','d7','d30'].map(k=>[k,ok]));
+      reports.daily={status:'ok',rows:[{d:['20261212'],m:[10,10]},{d:['20261213'],m:[0,0]},{d:['20261214'],m:[5,5]}]};
+      reports.d1={status:'incompatible',httpStatus:400,rows:[]};reports.d7={status:'immature',rows:[]};reports.d30={status:'no_data',rows:[]};reports.languages={status:'custom_field',httpStatus:400,rows:[]};
+      let partial=true;
+      await page.route('**/api/academy/analytics?**',r=>r.fulfill({json:{state:partial?'partial':'ok',start:'2026-12-12',end:'2026-12-17',chartStart:'2026-12-12',generatedAt:'2026-12-17T07:00:00Z',summary:{users:36,active:36,newUsers:36,today:2,week:36,month:36,realtime:1,learners:15,sessions:90,engagement:894,returnRate:.278,installs:2,standalone:6,mockUsers:0,lessonCompletions:6,d1:partial?null:0,d7:null,d30:null},reports:partial?reports:{...reports,d1:{status:'ok',rows:[],sampleUsers:10},languages:ok}}}));
+      await page.route('**/api/analytics?**',r=>r.fulfill({json:{summary:{totalVisitors:416,todayVisitors:21,yesterdayVisitors:14,totalPageViews:2736,todayPageViews:52},deviceSummary:{mobileSharePercent:41,deviceCoveragePercent:98,classifiedDevicePageViews:2674,periodPageViews:2736},daily:Array.from({length:30},(_,i)=>({date:'2026-11-'+String(i+1).padStart(2,'0'),visitors:i%7===0?0:i})),topPages:[{path:'/archive/'+('long-path-'.repeat(25)),pageViews:1}],generatedAt:'2026-12-17T07:00:00Z'}}));
+      await page.goto(ORIGIN+'/admin/analytics');await page.locator('#total',{hasText:'416'}).waitFor();
+      assert.equal(await page.locator('nav.tabs a[aria-current]').getAttribute('href'),'/admin/analytics');
+      assert.ok(await noOverflow(page),'analytics overflow');assert.equal(await page.locator('#chart .bar').count(),30);
+      await page.locator('nav.tabs a[href="/admin/academy"]').click();
+      await page.locator('#status',{hasText:'일부 조회 실패'}).waitFor();
+      assert.equal(await page.locator('.metric-group').count(),4);assert.equal(await page.locator('#metrics .card').count(),18);
+      assert.ok(await noOverflow(page),'academy overflow');
+      await page.locator('#diagnostics summary').click();
+      assert.match(await page.locator('#diagnosticList').innerText(),/D1 유지율 · GA4 항목 조합 호환성 확인/);
+      assert.match(await page.locator('#diagnosticList').innerText(),/D7 유지율 · 관찰 기간 부족/);
+      assert.match(await page.locator('#diagnosticList').innerText(),/D30 유지율 · 관측 데이터 없음/);
+      partial=false;await page.locator('#refresh').click();await page.locator('#status',{hasText:'조회 완료'}).waitFor();
+      assert.match(await page.locator('.card',{hasText:'D1 유지율'}).innerText(),/0\.0%/);
+      assert.ok(await noOverflow(page),'academy refreshed overflow');
+      await page.locator('nav.tabs a[href="/admin/gallery"]').click();
+      assert.equal(await page.locator('nav.tabs a[aria-current]').getAttribute('href'),'/admin/gallery');
+      console.log('PASS unified analytics shell and report states '+name+' '+width+'px');
+
       await page.locator('.empty', { hasText: '아직 등록된 앨범이 없습니다' }).waitFor();
       assert.equal(await page.locator('[data-k="total"]').innerText(), '0');
       assert.ok(await noOverflow(page), 'list overflow');
