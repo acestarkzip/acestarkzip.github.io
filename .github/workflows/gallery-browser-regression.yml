@@ -160,9 +160,13 @@ jobs:
                 console.log('PASS '+engine+' '+lang+' '+width+'px; '+(engine==='chromium'?'MP4 playback and seek; ':'video element only; ')+'YouTube iframe fixture (not real playback)');
                 fixture=albums;
                 const homePath=lang==='ko'?'/':'/en/';
+                const homeRequests=[];
+                page.on('requestfailed',req=>{if(req.url().includes('member-auth-ui.js'))homeRequests.push({url:req.url(),failure:req.failure()});});
+                page.on('response',res=>{if(res.url().includes('member-auth-ui.js'))homeRequests.push({url:res.url(),status:res.status()});});
                 await page.goto(origin+homePath);
                 const navGallery=page.locator('.primary-nav > [data-gallery-link]');
-                await page.waitForSelector('#sss-shared-header-style',{state:'attached'});
+                try{await page.waitForSelector('#sss-shared-header-style',{state:'attached'});}
+                catch(e){console.error('HOME HEADER DIAGNOSTICS',JSON.stringify({engine,lang,width,errors,homeRequests,dom:await page.evaluate(()=>({state:document.readyState,shared:document.documentElement.classList.contains('sss-shared-header'),nav:!!document.querySelector('.primary-nav'),scripts:[...document.scripts].map(x=>x.src).filter(x=>x.includes('member-auth-ui'))}))}));throw e;}
                 await count(page,'#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy])',2);
                 await count(page,'#gallery .sss-unified-dots button',2);
                 const preview=page.locator('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy])').first();
