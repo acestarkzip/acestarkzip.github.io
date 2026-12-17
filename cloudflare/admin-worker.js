@@ -311,6 +311,7 @@ function galleryYouTube(v){
  else if(["youtube.com","www.youtube.com","m.youtube.com"].includes(h))id=u.pathname==="/watch"?u.searchParams.get("v"):(/^\/(shorts|live|embed)\//.test(u.pathname)?u.pathname.split("/")[2]:null);
  return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null;}catch{return null;}
 }
+function galleryShorts(v){try{return /^\/shorts\//.test(new URL(v).pathname)}catch{return false}}
 async function galleryBody(request,limit){
  const declared=request.headers.get("content-length");if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>limit))throw new Error("too_large");
  const reader=request.body?.getReader();if(!reader)throw new Error("invalid_body");
@@ -325,7 +326,7 @@ async function galleryNormalize(db,raw){
  const title=galleryLocale(raw?.title,160),description=galleryLocale(raw?.description,1500),date=galleryString(raw?.date,10);
  if(!title.ko||!title.en||!["simulation","robotics","research","events"].includes(raw?.category)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!Array.isArray(raw.media)||raw.media.length>40||!["draft","published"].includes(raw.status))throw Error("invalid_album");
  const archive={};for(const lang of ["ko","en"]){const path=galleryString(raw.archive?.[lang],300);if(path){const re=lang==="ko"?/^\/archive\/[a-z0-9-]+\/$/:/^\/en\/archive\/[a-z0-9-]+\/$/;if(!re.test(path))throw Error("invalid_archive");archive[lang]=path}}
- const media=[];for(const m of raw.media){const caption=galleryLocale(m?.caption,1000);if(m?.type==="youtube"){const id=galleryYouTube(m.url);if(!id)throw Error("invalid_youtube");media.push({type:"youtube",id,caption});continue}
+ const media=[];for(const m of raw.media){const caption=galleryLocale(m?.caption,1000);if(m?.type==="youtube"){const id=galleryYouTube(m.url);if(!id)throw Error("invalid_youtube");media.push({type:"youtube",id,caption,...(galleryShorts(m.url)?{orientation:"portrait"}:{})});continue}
  if(!galleryUUID(m?.assetId))throw Error("invalid_asset");const row=await db.prepare("SELECT mime FROM gallery_assets WHERE id=?").bind(m.assetId).first();if(!row)throw Error("unknown_asset");const type=row.mime.startsWith("image/")?"photo":"video";if(m.type!==type)throw Error("invalid_asset_type");
  const alt=galleryLocale(m.alt,200);if(type==="photo"&&(!alt.ko||!alt.en))throw Error("photo_alt_required");media.push({type,assetId:m.assetId,src:"/api/gallery/media/"+m.assetId,caption,alt});}
  if(raw.status==="published"&&!media.length)throw Error("media_required");
@@ -339,7 +340,10 @@ async function galleryAdmin(request,env,url){
  if(!["GET","POST","PUT","DELETE"].includes(method))return json({error:"method_not_allowed"},405);
  if(method!=="GET"&&(request.headers.get("Origin")!==url.origin||request.headers.get("X-Gallery-Request")!=="1"))return json({error:"origin_not_allowed"},403);
  try{
- if(path==="/api/admin/gallery/albums"&&method==="GET"){const {results}=await db.prepare("SELECT id,status,payload,revision FROM gallery_albums ORDER BY updated_at DESC").all();return json(results.map(x=>({...JSON.parse(x.payload),id:x.id,status:x.status,revision:x.revision})))}
+ if(path==="/api/admin/gallery/albums"&&method==="GET"){const {results}=await db.prepare("SELECT id,status,payload,revision,updated_at FROM gallery_albums ORDER BY updated_at DESC").all();return json(results.map(x=>({...JSON.parse(x.payload),id:x.id,status:x.status,revision:x.revision,updatedAt:x.updated_at||null})))}
+ /* Admin-only image preview for draft thumbnails. Reached only after Access authorization; images only; R2 stays private. */
+ const previewId=path.match(/^\/api\/admin\/gallery\/media\/([^/]+)$/)?.[1];
+ if(previewId!==undefined&&method==="GET"){if(!galleryUUID(previewId))return json({error:"not_found"},404);const row=await db.prepare("SELECT mime FROM gallery_assets WHERE id=?").bind(previewId).first();if(!row||!["image/jpeg","image/png","image/webp"].includes(row.mime))return json({error:"not_found"},404);const object=await bucket.get(previewId);if(!object)return json({error:"not_found"},404);return new Response(object.body,{headers:{"Content-Type":row.mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Disposition":"inline","Cross-Origin-Resource-Policy":"same-origin"}})}
  if(path==="/api/admin/gallery/upload"&&method==="POST"){
  const mime=(request.headers.get("content-type")||"").toLowerCase();if(!Object.hasOwn(GALLERY_MIME,mime))return json({error:"unsupported_media"},415);
  const bytes=await galleryBody(request,GALLERY_MIME[mime]);if(!gallerySignature(bytes,mime))return json({error:"invalid_media_signature"},415);
@@ -356,7 +360,435 @@ async function galleryAdmin(request,env,url){
  }catch(e){const known=["too_large","invalid_body","invalid_album","invalid_archive","invalid_youtube","invalid_asset","unknown_asset","invalid_asset_type","photo_alt_required","media_required"];if(e.message==="too_large")return json({error:"too_large"},413);if(known.includes(e.message)||e instanceof SyntaxError)return json({error:known.includes(e.message)?e.message:"invalid_json"},400);return json({error:"gallery_unavailable"},503)}
 }
 
-function galleryDashboard(){return new Response("<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>갤러리 관리 | SSS Robotics</title><style>body{margin:0;background:#080b09;color:#edf3ed;font:15px/1.5 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:24px}nav,section,.item{display:grid;gap:12px}nav{display:flex;flex-wrap:wrap;margin-bottom:24px}a{color:#a3e635}section,.item{border:1px solid #344538;border-radius:12px;padding:16px;margin-bottom:16px}label{display:grid;gap:5px}input,textarea,select,button{box-sizing:border-box;font:inherit;color:#edf3ed;background:#141d16;border:1px solid #52654c;border-radius:8px;padding:10px;min-width:0}button{cursor:pointer}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #a3e635}#drop{padding:20px;border:1px dashed #729653;border-radius:8px}#media{display:grid;gap:10px}#message{min-height:2em;color:#b8e990;overflow-wrap:anywhere}.item strong{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:8px}#publish{background:#2c4419;color:#d8f6b3}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){main{padding:16px}.pair{grid-template-columns:1fr}}</style></head><body><main><nav><a href=\"/admin/analytics\">공식 홈페이지 · 아카이브</a><a href=\"/admin/academy\">아카데미</a><a aria-current=\"page\" href=\"/admin/gallery\">갤러리 관리</a></nav><h1>갤러리 관리</h1><p>사진, YouTube 링크 및 직접 촬영한 영상을 앨범으로 관리합니다.</p><p id=\"message\" role=\"status\"></p><section><h2>등록된 앨범</h2><button id=\"new\" type=\"button\">+ 새 앨범</button><div id=\"albums\" class=\"actions\"></div></section><section><h2 id=\"editorTitle\">새 앨범</h2><form id=\"editor\"><div class=\"pair\"><label>한국어 제목<input id=\"titleKo\" maxlength=\"160\" required></label><label>영어 제목<input id=\"titleEn\" maxlength=\"160\" required></label><label>한국어 설명<textarea id=\"descriptionKo\" maxlength=\"1500\"></textarea></label><label>영어 설명<textarea id=\"descriptionEn\" maxlength=\"1500\"></textarea></label><label>날짜<input id=\"date\" type=\"date\" required></label><label>카테고리<select id=\"category\"><option value=\"simulation\">시뮬레이션</option><option value=\"robotics\">실물 로봇</option><option value=\"research\">연구 활동</option><option value=\"events\">현장·행사</option></select></label><label>한국어 연구노트 경로<input id=\"archiveKo\" placeholder=\"/archive/slug/\"></label><label>영어 연구노트 경로<input id=\"archiveEn\" placeholder=\"/en/archive/slug/\"></label></div><h3>사진 및 영상</h3><div id=\"drop\"><label>파일 선택 또는 드래그 앤 드롭<input id=\"files\" type=\"file\" multiple accept=\"image/jpeg,image/png,image/webp,video/mp4,video/webm\"></label><small>사진 20MB / 영상 25MB 이하 · 앨범당 최대 40개 · 사진은 웹용 WebP로 변환됩니다.</small></div><label>YouTube URL<input id=\"youtube\" type=\"url\" placeholder=\"https://www.youtube.com/watch?v=...\"></label><button id=\"addYoutube\" type=\"button\">+ YouTube 추가</button><div id=\"media\"></div><label>대표 미디어<select id=\"cover\"></select></label><div class=\"actions\"><button id=\"draft\" type=\"button\">임시 저장</button><button id=\"publish\" type=\"button\">갤러리 게시</button><button id=\"delete\" type=\"button\" hidden>앨범 삭제</button></div><p>공개 권한을 확인한 미디어만 등록하세요. 사진에는 한·영 대체 텍스트가 필요합니다. 파일은 앨범 게시 전까지 비공개입니다.</p></form></section></main><script>\n(()=>{\"use strict\";const $=id=>document.getElementById(id),list=$(\"albums\"),msg=$(\"message\"),form=$(\"editor\");let entries=[],current=null,media=[],busy=false;\nconst safe=(tag,t)=>{const e=document.createElement(tag);if(t)e.textContent=t;return e};\nconst notice=t=>msg.textContent=t;\nasync function api(path,options={}){const res=await fetch(\"/api/admin/gallery/\"+path,{...options,credentials:\"same-origin\",cache:\"no-store\",headers:{\"X-Gallery-Request\":\"1\",...(options.headers||{})}});const data=await res.json();if(!res.ok)throw Error(data.error||\"HTTP \"+res.status);return data}\nconst fields=[\"title\",\"description\",\"archive\"];function locale(key){return {ko:$(key+\"Ko\").value,en:$(key+\"En\").value}}\nfunction setBusy(v){busy=v;form.querySelectorAll(\"button,input,select,textarea\").forEach(x=>x.disabled=v);list.querySelectorAll(\"button\").forEach(x=>x.disabled=v);$(\"new\").disabled=v}\nfunction itemInput(label,val,fn){const l=safe(\"label\",label),i=safe(\"input\");i.value=val||\"\";i.maxLength=label.includes(\"대체\")?200:1000;i.addEventListener(\"input\",()=>fn(i.value));l.append(i);return l}\nfunction render(){const root=$(\"media\");root.replaceChildren();media.forEach((m,i)=>{const row=safe(\"div\");row.className=\"item\";row.append(safe(\"strong\",(i+1)+\". \"+m.type+\" · \"+(m.name||m.url||m.assetId)));const tools=safe(\"div\");for(const [label,fn] of [[\"↑\",()=>{if(i>0){[media[i-1],media[i]]=[media[i],media[i-1]];render()}}],[\"↓\",()=>{if(i<media.length-1){[media[i+1],media[i]]=[media[i],media[i+1]];render()}}],[\"제거\",()=>{media.splice(i,1);render()}]]){const b=safe(\"button\",label);b.type=\"button\";b.addEventListener(\"click\",fn);tools.append(b)}row.append(tools);for(const lang of [\"ko\",\"en\"]){m.caption||={};row.append(itemInput(\"설명 \"+lang,m.caption[lang],v=>m.caption[lang]=v));if(m.type===\"photo\"){m.alt||={};row.append(itemInput(\"대체 텍스트 \"+lang,m.alt[lang],v=>m.alt[lang]=v))}}root.append(row)});const sel=$(\"cover\"),old=Number(sel.value||0);sel.replaceChildren();media.forEach((m,i)=>{const o=safe(\"option\",(i+1)+\". \"+m.type);o.value=i;sel.append(o)});sel.value=String(Math.min(old,Math.max(0,media.length-1)));if(busy)setBusy(true)}\nfunction edit(a){current=a||null;for(const f of fields)for(const lang of [\"Ko\",\"En\"])$(f+lang).value=a?.[f]?.[lang.toLowerCase()]||\"\";$(\"date\").value=a?.date||new Intl.DateTimeFormat(\"sv-SE\",{timeZone:\"Asia/Seoul\",year:\"numeric\",month:\"2-digit\",day:\"2-digit\"}).format(new Date());$(\"category\").value=a?.category||\"simulation\";media=(a?.media||[]).map(m=>({...m,...(m.type===\"youtube\"?{url:\"https://www.youtube.com/watch?v=\"+m.id}:{})}));render();$(\"cover\").value=String(a?.coverIndex||0);$(\"editorTitle\").textContent=a?\"앨범 수정 · \"+a.status:\"새 앨범\";$(\"delete\").hidden=!a;notice(\"\")}\nasync function refresh(){entries=await api(\"albums\");list.replaceChildren();for(const a of entries){const b=safe(\"button\",a.title.ko+\" · \"+(a.status===\"published\"?\"공개\":\"임시 저장\"));b.type=\"button\";b.addEventListener(\"click\",()=>edit(a));list.append(b)}if(!entries.length)list.append(safe(\"p\",\"등록된 앨범 없음\"))}\n$(\"new\").addEventListener(\"click\",()=>edit(null));$(\"addYoutube\").addEventListener(\"click\",()=>{const url=$(\"youtube\").value.trim();if(!url||media.length>=40)return;media.push({type:\"youtube\",url,caption:{}});$(\"youtube\").value=\"\";render()});\nasync function optimize(file){if(!file.type.startsWith(\"image/\"))return file;const bitmap=await createImageBitmap(file);try{const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement(\"canvas\");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext(\"2d\").drawImage(bitmap,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,\"image/webp\",.86));if(!blob)throw Error(\"image_encoding_failed\");return blob}finally{bitmap.close()}}\nasync function upload(files){if(busy||!files.length)return;if(media.length+files.length>40){notice(\"앨범당 최대 40개입니다.\");return}setBusy(true);try{for(const file of files){if(![\"image/jpeg\",\"image/png\",\"image/webp\",\"video/mp4\",\"video/webm\"].includes(file.type)||file.size>(file.type.startsWith(\"image/\")?20:25)*1024*1024)throw Error(\"지원 형식 또는 용량 초과: \"+file.name);notice(\"업로드 중: \"+file.name);const blob=await optimize(file);const data=await api(\"upload\",{method:\"POST\",headers:{\"Content-Type\":blob.type},body:blob});media.push({...data,name:file.name,caption:{},alt:{}});render()}notice(\"업로드 완료. 앨범을 저장해야 등록됩니다.\")}catch(e){notice(\"업로드 오류: \"+e.message)}finally{setBusy(false);$(\"files\").value=\"\"}}\n$(\"files\").addEventListener(\"change\",e=>upload([...e.target.files]));const drop=$(\"drop\");drop.addEventListener(\"dragover\",e=>e.preventDefault());drop.addEventListener(\"drop\",e=>{e.preventDefault();upload([...e.dataTransfer.files])});\nasync function save(status){if(busy||!form.reportValidity())return;if(status===\"published\"&&!confirm(\"이 앨범을 일반 방문자에게 공개할까요?\"))return;setBusy(true);try{const data=await api(\"albums\"+(current?\"/\"+current.id:\"\"),{method:current?\"PUT\":\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify({title:locale(\"title\"),description:locale(\"description\"),archive:locale(\"archive\"),category:$(\"category\").value,date:$(\"date\").value,media,coverIndex:Number($(\"cover\").value||0),status,revision:current?.revision})});await refresh();edit(entries.find(a=>a.id===data.id));notice(status===\"published\"?\"공개 저장 완료\":\"임시 저장 완료\")}catch(e){notice(\"저장 실패: \"+e.message)}finally{setBusy(false)}}\nform.addEventListener(\"submit\",e=>e.preventDefault());$(\"draft\").addEventListener(\"click\",()=>save(\"draft\"));$(\"publish\").addEventListener(\"click\",()=>save(\"published\"));$(\"delete\").addEventListener(\"click\",async()=>{if(!current||busy||!confirm(\"앨범을 삭제할까요? 공개 목록에서 즉시 제거됩니다.\"))return;setBusy(true);try{await api(\"albums/\"+current.id+\"?revision=\"+current.revision,{method:\"DELETE\"});await refresh();edit(null);notice(\"앨범 삭제 완료\")}catch(e){notice(\"삭제 실패: \"+e.message)}finally{setBusy(false)}});edit(null);refresh().catch(e=>notice(\"불러오기 실패: \"+e.message));})();\n</script></body></html>",{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
+/* Gallery Media CMS (admin-only page; served after Access authorization). Static markup, no secrets. */
+const GALLERY_ADMIN_HTML=String.raw`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080b09"><title>갤러리 관리 | SSS Robotics</title>
+<style>
+:root{--bg:#080b09;--s1:#0e1611;--s2:#131d16;--s3:#1a261d;--line:#26352a;--line2:#3a4d3d;--text:#edf3ed;--text2:#c5d0c2;--muted:#8d9b8c;--accent:#76b900;--accent2:#a3e635;--accentbg:#1f3016;--ink:#d8f6b3;--warn:#f5c26b;--warnbg:#2e2512;--danger:#ff8a80;--dangerbg:#2d1513;--ok:#9be38a;--r:14px;--rs:9px;--ctl:42px;--mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans)}
+a{color:var(--accent2)}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+header.top{position:sticky;top:0;z-index:20;background:rgba(8,11,9,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.brand{font:12px var(--mono);letter-spacing:.12em;color:var(--accent2);white-space:nowrap}
+.top small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+nav.tabs a{flex:0 0 auto;padding:12px 14px;color:var(--muted);text-decoration:none;font-size:14px;border-bottom:2px solid transparent}
+nav.tabs a[aria-current]{color:var(--text);border-color:var(--accent2)}
+nav.tabs a.ext{margin-left:auto}
+main{padding:20px 0 120px}
+h1{font-size:clamp(22px,3vw,28px);margin:0;letter-spacing:-.02em}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.page-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl);padding:0 16px;border:1px solid var(--line2);border-radius:var(--rs);background:var(--s2);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;color:var(--text);white-space:nowrap;transition:background-color .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:#5e7a58;background:var(--s3)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0a1206}.btn.primary:hover:not(:disabled){background:#86cc0a;border-color:#86cc0a}
+.btn.danger{color:var(--danger);border-color:#5a2f2b;background:transparent}.btn.danger:hover:not(:disabled){background:var(--dangerbg)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text2)}.btn.ghost:hover:not(:disabled){background:var(--s2);border-color:var(--line)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}.btn.icon{width:34px;padding:0}
+.btn.is-busy::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);color:var(--text2);background:var(--s2);white-space:nowrap}
+.badge.pub{color:var(--ink);border-color:#557d2c;background:var(--accentbg)}.badge.pub::before,.badge.draft::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent2)}
+.badge.draft{color:#d7d2c0;border-color:#4d4a3a;background:#1f1d14}.badge.draft::before{background:#b7ad84}
+.badge.warn{color:var(--warn);border-color:#5d4a22;background:var(--warnbg)}
+.badge.dirty{color:var(--warn);border-color:#5d4a22;background:var(--warnbg)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.stat{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat b{display:block;font-size:26px;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat.recent b{font-size:14px;line-height:1.35;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stat.recent em{font-style:normal;color:var(--muted);font-size:12px}
+/* toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.input,.select,textarea{width:100%;min-height:var(--ctl);padding:9px 12px;border:1px solid var(--line2);border-radius:var(--rs);background:var(--s1);font-size:16px;min-width:0}
+.input:focus,.select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(118,185,0,.18)}
+textarea{min-height:96px;resize:vertical;line-height:1.55}
+.search{flex:1 1 240px;position:relative}.search .input{padding-left:38px}
+.search svg{position:absolute;left:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:1.8}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line2);border-radius:999px;background:var(--s1)}
+.seg button{border:0;background:transparent;color:var(--text2);min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
+.toolbar .select{width:auto;flex:0 0 auto;font-size:14px}
+/* album list */
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.albums.table{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.acard{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden;min-width:0}
+.acard .thumb{position:relative;aspect-ratio:16/9;background:var(--s2);overflow:hidden}
+.thumb{position:relative;overflow:hidden;background:var(--s2)}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:#5f7b55;font:11px var(--mono);letter-spacing:.1em}
+.acard .thumb .badge{position:absolute;left:10px;top:10px}
+.acard .body{display:grid;gap:6px;padding:12px 14px 14px;min-width:0}
+.acard .t{font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.acard .sub{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acard .flags{display:flex;flex-wrap:wrap;gap:5px}
+.acard .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.albums.table .acard{grid-template-rows:none;grid-template-columns:96px minmax(0,1fr);border:0;border-radius:0;border-top:1px solid var(--line)}
+.albums.table .acard:first-child{border-top:0}
+.albums.table .acard .thumb{aspect-ratio:auto;height:100%;min-height:72px}.albums.table .acard .thumb .badge{display:none}
+.albums.table .acard .body{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:10px 14px}
+.albums.table .acard .t{-webkit-line-clamp:1}.albums.table .acard .acts{grid-column:2;grid-row:1/span 3;margin:0}
+.albums.table .acard .flags .badge.st{display:inline-flex}
+.empty{display:grid;justify-items:center;gap:8px;padding:48px 20px;text-align:center;border:1px dashed var(--line2);border-radius:var(--r);color:var(--muted)}
+.empty strong{color:var(--text);font-size:16px}
+.skel{height:230px;border-radius:var(--r);background:linear-gradient(100deg,var(--s1) 30%,var(--s2) 50%,var(--s1) 70%);background-size:300% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-300% 0}}
+/* editor */
+.editor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.editor-head h1{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.side{position:sticky;top:72px;display:grid;gap:12px}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}
+details.panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;min-height:52px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:0 0 auto;margin-left:auto}
+details.panel[open]>summary::after{transform:rotate(-135deg)}
+details.panel>summary .meta{color:var(--muted);font-size:12.5px;font-weight:400}
+.pbody{padding:4px 16px 16px;display:grid;gap:14px}
+.panel+.panel{margin-top:12px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lang{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--rs);background:rgba(19,29,22,.5);min-width:0}
+.lang-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.lang-h b{font:12px var(--mono);letter-spacing:.1em;color:var(--accent2)}
+.field{display:grid;gap:5px;min-width:0}
+.field>span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);font-weight:600}
+.req{color:var(--accent2);font-size:11px;font-weight:600}.opt{color:var(--muted);font-size:11px;font-weight:400}
+.field small{color:var(--muted);font-size:12px}
+.field .count{margin-left:auto;color:var(--muted);font:11px var(--mono);font-weight:400}
+.field.invalid .input,.field.invalid textarea,.field.invalid .select{border-color:var(--danger)}
+.field .err{color:var(--danger);font-size:12px;display:none}.field.invalid .err{display:block}
+.input.missing,textarea.missing{border-color:#6a5524}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* media */
+.drop{display:grid;place-items:center;gap:6px;padding:22px 16px;border:1.5px dashed #4c6942;border-radius:var(--r);background:rgba(31,48,22,.18);text-align:center;cursor:pointer;transition:background-color .15s,border-color .15s}
+.drop.over{background:rgba(118,185,0,.12);border-color:var(--accent2)}
+.drop svg{width:30px;height:30px;fill:none;stroke:var(--accent2);stroke-width:1.6}
+.drop strong{font-size:14px}.drop small{color:var(--muted);font-size:12px}
+.yt{display:flex;gap:8px}.yt .input{flex:1}
+.queue{display:grid;gap:6px}.queue:empty{display:none}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:var(--rs);background:var(--s2);font-size:13px}
+.q .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q .s{color:var(--muted);font-size:12px}
+.q.done .s{color:var(--ok)}.q.fail{border-color:#5a2f2b}.q.fail .s{color:var(--danger)}
+.bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--s3);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.tile{position:relative;display:grid;grid-template-rows:auto auto;border:1px solid var(--line2);border-radius:var(--rs);background:var(--s2);overflow:hidden;cursor:pointer;min-width:0;touch-action:manipulation}
+.tile[aria-selected=true]{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+.tile.dragging{opacity:.4}.tile.drop-before{box-shadow:-3px 0 0 var(--accent2)}.tile.drop-after{box-shadow:3px 0 0 var(--accent2)}
+.tile .thumb{aspect-ratio:4/3}
+.tile .no{position:absolute;left:6px;top:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(5,9,6,.8);font:11px/22px var(--mono);text-align:center}
+.tile .cov{position:absolute;right:6px;top:6px;height:22px;padding:0 7px;border-radius:11px;background:var(--accent);color:#0a1206;font-size:11px;font-weight:700;line-height:22px}
+.tile .warn{position:absolute;right:6px;bottom:44px;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#2a1d00;font:700 12px/20px var(--sans);text-align:center}
+.tile .row{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 6px}
+.tile .row span{font-size:11.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .row .btns{display:flex;gap:2px;flex:0 0 auto}
+.tile .row button{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;font-size:13px}
+.tile .row button:hover{background:var(--s3);color:var(--text)}
+.detail{display:grid;gap:12px;padding:14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--s2)}
+.detail-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detail-h img{width:72px;height:48px;object-fit:cover;border-radius:6px;background:var(--s3)}
+.detail-h .grow{flex:1;min-width:0}.detail-h .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.detail-h .grow small{color:var(--muted)}
+.hint{color:var(--muted);font-size:12.5px;margin:0}
+/* side */
+.side .pbody{padding-top:14px}
+.status-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px}
+.check li{display:flex;gap:8px;align-items:flex-start;color:var(--text2)}
+.check li::before{content:"";flex:0 0 auto;width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid var(--line2)}
+.check li.ok::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--s1)}
+.check li.bad{color:var(--warn)}.check li.bad::before{border-color:var(--warn)}
+.savemeta{color:var(--muted);font-size:12px;margin:0}
+.side .btn{width:100%}
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;gap:8px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:rgba(8,11,9,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.actionbar .btn{flex:1;min-width:0;padding:0 8px}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border:1px solid #5d4a22;border-radius:var(--rs);background:var(--warnbg);color:var(--warn);font-size:13.5px}
+.banner span{flex:1 1 220px}
+/* toast & modal */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;gap:8px;width:min(380px,calc(100% - 32px))}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line2);border-radius:var(--rs);background:#121b14;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px;animation:tin .2s ease}
+.toast.ok{border-color:#557d2c}.toast.err{border-color:#7a3a34}
+.toast p{margin:0;flex:1}.toast .btn{min-height:30px;padding:0 10px;font-size:12.5px}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+dialog.modal{width:min(460px,calc(100% - 32px));padding:0;border:1px solid var(--line2);border-radius:var(--r);background:#0f1712;color:var(--text)}
+dialog.modal::backdrop{background:rgba(0,0,0,.7)}
+.modal-b{padding:20px;display:grid;gap:10px}.modal-b p{margin:0;color:var(--text2);font-size:14px;overflow-wrap:anywhere}
+.modal-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px;flex-wrap:wrap}
+dialog.preview{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:hidden}dialog.preview[open]{display:flex;flex-direction:column}dialog.preview .pv{flex:1;min-height:0}
+.pv{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;padding:18px;overflow:auto}
+.pv-card{border:1px solid #485b49;border-radius:19px;overflow:hidden;background:linear-gradient(145deg,#1b2822,#0f1a15 52%,#0b130f)}
+.pv-card .thumb{aspect-ratio:16/10}.pv-card .b{display:grid;gap:6px;padding:14px 18px 16px}
+.pv-card .d{font:11px var(--mono);color:#cefa9b}.pv-card .tt{font-size:17px;font-weight:700;line-height:1.3}.pv-card .ds{color:var(--muted);font-size:13.5px;line-height:1.6}
+.pv-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;align-content:start}
+.pv-media figure{margin:0;display:grid;gap:4px}.pv-media .thumb{aspect-ratio:4/3;border-radius:8px}.pv-media figcaption{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pv-lang{display:inline-flex;margin-bottom:8px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static}.side .desk{display:none}.actionbar{display:flex}.pv{grid-template-columns:1fr}}
+@media(max-width:640px){.wrap{width:calc(100% - 24px)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat.recent{grid-column:1/-1}.langs,.grid2{grid-template-columns:1fr}.toolbar .search{flex-basis:100%}.albums.table .acard .body{grid-template-columns:1fr}.albums.table .acard .acts{grid-column:auto;grid-row:auto}.top small{display:none}.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.toasts{bottom:84px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="top"><div class="wrap top-in"><div class="brand">SSS ROBOTICS · ADMIN CENTER</div><small>__ADMIN_EMAIL__</small></div></header>
+<div class="wrap"><nav class="tabs" aria-label="서비스"><a href="/admin/analytics">공식 홈페이지 · 아카이브</a><a href="/admin/academy">아카데미</a><a aria-current="page" href="/admin/gallery">갤러리 관리</a><a class="ext" href="https://www.sssrobotics.com/gallery/" target="_blank" rel="noopener">공개 갤러리 ↗</a></nav></div>
+<main class="wrap">
+<section id="listView" aria-labelledby="listTitle">
+ <div class="page-head"><div><h1 id="listTitle">갤러리 관리</h1><p>사진·영상 앨범을 만들고 한·영 콘텐츠를 관리한 뒤 공개 갤러리에 게시합니다.</p></div><button class="btn primary" id="newAlbum" type="button">+ 새 앨범</button></div>
+ <section class="stats" aria-label="운영 현황">
+  <div class="stat"><small>전체 앨범</small><b data-k="total">—</b></div>
+  <div class="stat"><small>공개 앨범</small><b data-k="published">—</b></div>
+  <div class="stat"><small>임시 저장 · 비공개</small><b data-k="draft">—</b></div>
+  <div class="stat"><small>등록된 사진</small><b data-k="photos">—</b></div>
+  <div class="stat"><small>등록된 영상</small><b data-k="videos">—</b></div>
+  <div class="stat recent"><small>최근 수정</small><b data-k="recent">—</b><em data-k="recentAt"></em></div>
+ </section>
+ <div class="toolbar" role="search">
+  <label class="search"><span class="sr">앨범 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input class="input" id="q" type="search" placeholder="제목·설명 검색 (한/영)" autocomplete="off"></label>
+  <div class="seg" role="group" aria-label="공개 상태"><button type="button" data-st="all" aria-pressed="true">전체</button><button type="button" data-st="published" aria-pressed="false">공개</button><button type="button" data-st="draft" aria-pressed="false">임시 저장</button></div>
+  <label><span class="sr">카테고리</span><select class="select" id="fcat"><option value="all">모든 카테고리</option><option value="simulation">시뮬레이션</option><option value="robotics">실물 로봇</option><option value="research">연구 활동</option><option value="events">현장·행사</option></select></label>
+  <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="grid" aria-pressed="true">카드</button><button type="button" data-view="table" aria-pressed="false">목록</button></div>
+ </div>
+ <p id="listStatus" class="hint" role="status" aria-live="polite"></p>
+ <div id="albums" class="albums" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</section>
+
+<section id="editView" hidden aria-labelledby="editTitle">
+ <div class="editor-head"><button class="btn ghost sm" id="back" type="button">← 앨범 목록</button><h1 id="editTitle">새 앨범</h1><span id="editStatus" class="badge draft">임시 저장</span><span id="dirtyBadge" class="badge dirty" hidden>저장되지 않은 변경</span></div>
+ <div id="restoreBanner" class="banner" hidden><span>이 브라우저에 저장되지 않은 편집 내용이 남아 있습니다. 복원할까요?</span><button class="btn sm" id="restoreYes" type="button">복원</button><button class="btn ghost sm" id="restoreNo" type="button">삭제</button></div>
+ <form id="form" novalidate>
+ <div class="layout"><div class="mainc">
+  <details class="panel" open><summary><h2>기본 정보</h2><span class="meta" id="basicMeta"></span></summary><div class="pbody">
+   <div class="langs">
+    <div class="lang" lang="ko"><div class="lang-h"><b>KO · 한국어</b><span id="koState"></span></div>
+     <label class="field" id="f-titleKo"><span>제목 <em class="req">필수</em><i class="count" data-for="titleKo"></i></span><input class="input" id="titleKo" maxlength="160" autocomplete="off"><em class="err">한국어 제목을 입력해 주세요.</em></label>
+     <label class="field"><span>설명 <em class="opt">선택</em><i class="count" data-for="descriptionKo"></i></span><textarea id="descriptionKo" maxlength="1500"></textarea></label>
+    </div>
+    <div class="lang" lang="en"><div class="lang-h"><b>EN · English</b><span id="enState"></span></div>
+     <label class="field" id="f-titleEn"><span>Title <em class="req">필수</em><i class="count" data-for="titleEn"></i></span><input class="input" id="titleEn" maxlength="160" autocomplete="off"><em class="err">영어 제목을 입력해 주세요.</em></label>
+     <label class="field"><span>Description <em class="opt">선택</em><i class="count" data-for="descriptionEn"></i></span><textarea id="descriptionEn" maxlength="1500"></textarea></label>
+    </div>
+   </div>
+   <div class="grid2">
+    <label class="field" id="f-date"><span>날짜 <em class="req">필수</em></span><input class="input" id="date" type="date"><em class="err">날짜를 선택해 주세요.</em></label>
+    <label class="field"><span>카테고리 <em class="req">필수</em></span><select class="select" id="category"><option value="simulation">시뮬레이션</option><option value="robotics">실물 로봇</option><option value="research">연구 활동</option><option value="events">현장·행사</option></select></label>
+    <label class="field" id="f-archiveKo"><span>관련 연구노트 (KO) <em class="opt">선택</em></span><input class="input" id="archiveKo" placeholder="/archive/slug/" autocomplete="off" inputmode="url"><em class="err">형식: /archive/영문-슬러그/</em></label>
+    <label class="field" id="f-archiveEn"><span>관련 연구노트 (EN) <em class="opt">선택</em></span><input class="input" id="archiveEn" placeholder="/en/archive/slug/" autocomplete="off" inputmode="url"><em class="err">형식: /en/archive/slug/</em></label>
+   </div>
+  </div></details>
+
+  <details class="panel" open><summary><h2>미디어 관리</h2><span class="meta" id="mediaMeta"></span></summary><div class="pbody">
+   <label class="drop" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v4h14v-4"/></svg><strong>사진·영상을 끌어다 놓거나 클릭해 선택</strong><small>여러 파일 동시 선택 · 사진 20MB(웹용 WebP로 자동 변환) · 영상 MP4/WebM 25MB · 앨범당 최대 40개</small><input class="sr" id="files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+   <div class="field" id="f-yt"><span>YouTube 링크 추가 <em class="opt">watch · Shorts · live · youtu.be</em></span><div class="yt"><input class="input" id="youtube" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"><button class="btn" id="addYoutube" type="button">추가</button></div><em class="err">유효한 YouTube 주소가 아닙니다.</em></div>
+   <div class="queue" id="queue" aria-live="polite"></div>
+   <p class="hint" id="mediaHint">타일을 선택하면 설명과 대체 텍스트를 편집할 수 있습니다. 드래그하거나 ←→ 버튼으로 순서를 바꿉니다.</p>
+   <div class="tiles" id="tiles" role="listbox" aria-label="앨범 미디어 (순서대로)"></div>
+   <div class="detail" id="detail" hidden></div>
+  </div></details>
+ </div>
+ <aside class="side" aria-label="게시">
+  <div class="panel"><div class="pbody">
+   <div class="status-line"><h2>게시 상태</h2><span id="sideStatus" class="badge draft">임시 저장</span></div>
+   <ul class="check" id="checklist"></ul>
+   <p class="savemeta" id="saveMeta">아직 저장되지 않았습니다.</p>
+   <div class="desk" style="display:grid;gap:8px">
+    <button class="btn primary" type="button" data-act="publish">갤러리 게시</button>
+    <button class="btn" type="button" data-act="draft">임시 저장</button>
+    <button class="btn" type="button" data-act="preview">미리보기</button>
+    <button class="btn" type="button" data-act="unpublish" hidden>공개 해제</button>
+    <button class="btn danger" type="button" data-act="delete" hidden>앨범 삭제</button>
+   </div>
+  </div></div>
+  <p class="hint">공개 권한을 확인한 미디어만 등록하세요. 업로드한 파일은 앨범을 게시하기 전까지 비공개 저장소에만 보관됩니다.</p>
+ </aside></div>
+ </form>
+ <div class="actionbar" id="actionbar"><button class="btn" type="button" data-act="draft">임시 저장</button><button class="btn" type="button" data-act="preview">미리보기</button><button class="btn primary" type="button" data-act="publish">게시</button><button class="btn icon" type="button" data-act="more" aria-label="추가 작업">⋯</button></div>
+</section>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog class="modal" id="confirm" aria-labelledby="cTitle"><form method="dialog"><div class="modal-b"><h2 id="cTitle"></h2><p id="cText"></p></div><div class="modal-f"><button class="btn ghost" value="cancel">취소</button><button class="btn" id="cOk" value="ok">확인</button></div></form></dialog>
+<dialog class="modal" id="more" aria-label="추가 작업"><form method="dialog"><div class="modal-b"><h2>추가 작업</h2></div><div class="modal-f" style="justify-content:stretch;display:grid"><button class="btn" value="unpublish" id="moreUnpub">공개 해제</button><button class="btn danger" value="delete" id="moreDel">앨범 삭제</button><button class="btn ghost" value="cancel">닫기</button></div></form></dialog>
+<dialog class="modal preview" id="preview" aria-labelledby="pvTitle"><div class="modal-b" style="padding-bottom:0"><h2 id="pvTitle">공개 갤러리 미리보기</h2><p>저장 전 내용으로 공개 페이지의 카드와 미디어 구성을 확인합니다. 실제 공개는 게시 후 반영됩니다.</p><div class="seg pv-lang" role="group" aria-label="미리보기 언어"><button type="button" data-pv="ko" aria-pressed="true">한국어</button><button type="button" data-pv="en" aria-pressed="false">English</button></div></div><div class="pv" id="pvBody"></div><div class="modal-f"><button class="btn" type="button" id="pvClose">닫기</button></div></dialog>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const CAT={simulation:"시뮬레이션",robotics:"실물 로봇",research:"연구 활동",events:"현장·행사"};
+const CAT_EN={simulation:"Simulation",robotics:"Robotics",research:"Research",events:"Events"};
+const ERR={too_large:"파일 또는 요청 용량이 제한을 초과했습니다.",invalid_body:"요청 본문이 비어 있습니다. 다시 시도해 주세요.",invalid_json:"요청 형식 오류입니다. 페이지를 새로고침해 주세요.",invalid_album:"필수 항목(한·영 제목, 날짜, 카테고리)을 확인해 주세요.",invalid_archive:"연구노트 경로 형식이 올바르지 않습니다. 예: /archive/slug/",invalid_youtube:"YouTube 주소 중 유효하지 않은 항목이 있습니다.",invalid_asset:"미디어 파일 정보가 올바르지 않습니다. 해당 항목을 삭제 후 다시 업로드해 주세요.",unknown_asset:"서버에 없는 미디어가 포함되어 있습니다. 해당 항목을 다시 업로드해 주세요.",invalid_asset_type:"미디어 유형이 일치하지 않습니다.",photo_alt_required:"모든 사진에 한국어·영어 대체 텍스트가 필요합니다.",media_required:"게시하려면 미디어가 1개 이상 필요합니다.",revision_conflict:"다른 곳에서 이 앨범이 먼저 수정되었습니다. 최신 내용을 불러온 뒤 다시 편집해 주세요.",unsupported_media:"지원하지 않는 파일 형식입니다. (JPEG·PNG·WebP·MP4·WebM)",invalid_media_signature:"파일 내용이 확장자와 일치하지 않습니다.",origin_not_allowed:"보안 확인에 실패했습니다. 관리자 페이지를 새로고침해 주세요.",gallery_bindings_missing:"갤러리 저장소가 아직 연결되지 않았습니다. (D1/R2 바인딩 필요)",gallery_unavailable:"갤러리 서버가 일시적으로 응답하지 않습니다.",method_not_allowed:"허용되지 않은 요청입니다.",not_found:"대상을 찾을 수 없습니다. 이미 삭제되었을 수 있습니다.",network:"네트워크 연결을 확인해 주세요.",forbidden:"관리자 인증이 만료되었습니다. 새로고침 후 다시 로그인해 주세요."};
+const msgOf=e=>ERR[e&&e.message]||("알 수 없는 오류 ("+(e&&e.message||"unknown")+")");
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=text;return e};
+const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const fmtTime=v=>{if(!v)return"";const d=new Date(String(v).replace(" ","T")+(/Z|[+-]\d\d:?\d\d$/.test(v)?"":"Z"));return isNaN(d)?"":d.toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})};
+const ytId=v=>{try{const u=new URL(v);if(u.protocol!=="https:"||u.username||u.password||u.port)return null;const h=u.hostname;let id=null;if(h==="youtu.be")id=u.pathname.split("/")[1];else if(["youtube.com","www.youtube.com","m.youtube.com"].includes(h))id=u.pathname==="/watch"?u.searchParams.get("v"):(/^\/(shorts|live|embed)\//.test(u.pathname)?u.pathname.split("/")[2]:null);return /^[A-Za-z0-9_-]{11}$/.test(id||"")?id:null}catch{return null}};
+const ytURL=m=>m.orientation==="portrait"?"https://www.youtube.com/shorts/"+m.id:"https://www.youtube.com/watch?v="+m.id;
+const thumbSrc=m=>m.preview||(m.type==="photo"&&m.assetId?"/api/admin/gallery/media/"+m.assetId:m.type==="youtube"?"https://i.ytimg.com/vi/"+(m.id||ytId(m.url))+"/mqdefault.jpg":null);
+function thumb(m,cls){const box=el("div","thumb"+(cls?" "+cls:""));const src=thumbSrc(m);if(src){const i=el("img");i.alt="";i.loading="lazy";i.decoding="async";i.src=src;i.addEventListener("error",()=>{i.remove();box.append(el("span","ph","NO PREVIEW"))},{once:true});box.append(i)}else box.append(el("span","ph",m.type==="video"?"▶ VIDEO":"SSS / MEDIA"));return box}
+
+/* ---------- API ---------- */
+async function api(path,opt={}){let res;try{res=await fetch("/api/admin/gallery/"+path,{...opt,credentials:"same-origin",cache:"no-store",headers:{"X-Gallery-Request":"1",...(opt.headers||{})}})}catch{throw Error("network")}
+ if(res.status===401||res.status===403&&!(res.headers.get("content-type")||"").includes("json"))throw Error("forbidden");
+ let data=null;try{data=await res.json()}catch{}if(!res.ok)throw Error(data&&data.error||"HTTP "+res.status);return data}
+function uploadXHR(blob,onProgress){return new Promise((resolve,reject)=>{const x=new XMLHttpRequest();x.open("POST","/api/admin/gallery/upload");x.setRequestHeader("Content-Type",blob.type);x.setRequestHeader("X-Gallery-Request","1");x.responseType="json";x.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded/e.total)};x.onload=()=>x.status===201?resolve(x.response):reject(Error(x.response&&x.response.error||(x.status===403?"forbidden":"HTTP "+x.status)));x.onerror=()=>reject(Error("network"));x.onabort=()=>reject(Error("network"));x.send(blob)})}
+
+/* ---------- toast / confirm ---------- */
+function toast(text,kind,action,key){const box=$("toasts");if(kind==="ok")box.querySelectorAll(".toast.err").forEach(x=>x.remove());if(key)box.querySelectorAll('[data-key="'+key+'"]').forEach(x=>x.remove());while(box.children.length>=3)box.firstElementChild.remove();const t=el("div","toast "+(kind||""));if(key)t.dataset.key=key;t.setAttribute("role",kind==="err"?"alert":"status");t.append(el("p","",text));if(action){const b=el("button","btn",action.label);b.type="button";b.addEventListener("click",()=>{t.remove();action.run()});t.append(b)}const x=el("button","btn ghost","×");x.type="button";x.setAttribute("aria-label","알림 닫기");x.addEventListener("click",()=>t.remove());t.append(x);$("toasts").append(t);setTimeout(()=>t.remove(),kind==="err"?12000:4000)}
+function ask(title,text,ok,danger){return new Promise(resolve=>{const d=$("confirm");$("cTitle").textContent=title;$("cText").textContent=text;$("cOk").textContent=ok;$("cOk").className="btn "+(danger?"danger":"primary");d.returnValue="";d.addEventListener("close",()=>resolve(d.returnValue==="ok"),{once:true});d.showModal();$("cOk").focus()})}
+
+/* ---------- list ---------- */
+let albums=[],listFilter={q:"",st:"all",cat:"all",view:"grid"},loading=false;
+try{listFilter.view=localStorage.getItem("sss-gallery-admin-view")==="table"?"table":"grid"}catch{}
+const missing=a=>{const out=[];if(!a.title?.ko)out.push("KO 제목");if(!a.title?.en)out.push("EN 제목");if(!!a.description?.ko!==!!a.description?.en)out.push("설명 한쪽 누락");const alt=(a.media||[]).filter(m=>m.type==="photo"&&(!m.alt?.ko||!m.alt?.en)).length;if(alt)out.push("대체 텍스트 "+alt);return out};
+const counts=a=>{const p=(a.media||[]).filter(m=>m.type==="photo").length;return{p,v:(a.media||[]).length-p}};
+function renderStats(){const s={total:albums.length,published:0,draft:0,photos:0,videos:0};for(const a of albums){a.status==="published"?s.published++:s.draft++;const c=counts(a);s.photos+=c.p;s.videos+=c.v}
+ document.querySelectorAll("[data-k]").forEach(n=>{const k=n.dataset.k;if(k==="recent"){n.textContent=albums[0]?albums[0].title.ko||albums[0].title.en:"—";n.title=n.textContent}else if(k==="recentAt")n.textContent=albums[0]?fmtTime(albums[0].updatedAt)||albums[0].date:"";else n.textContent=String(s[k])})}
+function renderList(){const root=$("albums");root.className="albums"+(listFilter.view==="table"?" table":"");root.removeAttribute("aria-busy");
+ const q=listFilter.q.trim().toLowerCase();const list=albums.filter(a=>(listFilter.st==="all"||a.status===listFilter.st)&&(listFilter.cat==="all"||a.category===listFilter.cat)&&(!q||[a.title?.ko,a.title?.en,a.description?.ko,a.description?.en].join(" ").toLowerCase().includes(q)));
+ $("listStatus").textContent=albums.length?(list.length===albums.length?"앨범 "+albums.length+"개":"앨범 "+list.length+"개 / 전체 "+albums.length+"개"):"";
+ if(!albums.length){const e=el("div","empty");e.append(el("strong","","아직 등록된 앨범이 없습니다"),el("span","","첫 연구 앨범을 만들어 공개 갤러리를 시작하세요."));const b=el("button","btn primary","+ 새 앨범 만들기");b.type="button";b.addEventListener("click",()=>openEditor(null));e.append(b);root.replaceChildren(e);return}
+ if(!list.length){const e=el("div","empty");e.append(el("strong","","조건에 맞는 앨범이 없습니다"),el("span","","검색어 또는 필터를 바꿔 보세요."));root.replaceChildren(e);return}
+ root.replaceChildren(...list.map(a=>{const c=el("article","acard");const cover=(a.media||[])[a.coverIndex||0]||(a.media||[])[0];const th=cover?thumb(cover):thumb({type:"none"});const st=el("span","badge "+(a.status==="published"?"pub":"draft"),a.status==="published"?"공개":"임시 저장");th.append(st);c.append(th);
+  const b=el("div","body");b.append(el("div","t",a.title.ko||a.title.en||"(제목 없음)"));const cc=counts(a);b.append(el("div","sub",[CAT[a.category],a.date,"사진 "+cc.p+" · 영상 "+cc.v].join(" · ")));
+  const f=el("div","flags");const st2=el("span","badge st "+(a.status==="published"?"pub":"draft"),a.status==="published"?"공개":"임시 저장");st2.style.display=listFilter.view==="table"?"":"none";f.append(st2);const miss=missing(a);if(miss.length){const w=el("span","badge warn","누락 "+miss.length);w.title=miss.join(", ");f.append(w)}if(a.updatedAt)f.append(el("span","badge","수정 "+fmtTime(a.updatedAt)));b.append(f);
+  const acts=el("div","acts");const ed=el("button","btn sm","편집");ed.type="button";ed.addEventListener("click",()=>openEditor(a));const tg=el("button","btn sm",a.status==="published"?"공개 해제":"게시");tg.type="button";tg.addEventListener("click",()=>quickStatus(a,a.status==="published"?"draft":"published",tg));const del=el("button","btn sm danger","삭제");del.type="button";del.addEventListener("click",()=>removeAlbum(a,del));acts.append(ed,tg,del);b.append(acts);c.append(b);return c}))}
+async function refresh(){loading=true;try{albums=await api("albums");renderStats();renderList();return true}catch(e){$("albums").removeAttribute("aria-busy");const box=el("div","empty");box.append(el("strong","","앨범 목록을 불러오지 못했습니다"),el("span","",msgOf(e)));const r=el("button","btn","다시 시도");r.type="button";r.addEventListener("click",refresh);box.append(r);$("albums").replaceChildren(box);return false}finally{loading=false}}
+function payloadOf(a,status){return{title:{ko:a.title?.ko||"",en:a.title?.en||""},description:{ko:a.description?.ko||"",en:a.description?.en||""},archive:{ko:a.archive?.ko||"",en:a.archive?.en||""},category:a.category,date:a.date,status,revision:a.revision,coverIndex:a.coverIndex||0,media:(a.media||[]).map(m=>m.type==="youtube"?{type:"youtube",url:m.url||ytURL(m),caption:m.caption||{}}:{type:m.type,assetId:m.assetId,caption:m.caption||{},alt:m.alt||{}})}}
+async function quickStatus(a,status,btn){if(status==="published"){const miss=missing(a);if(miss.some(x=>x.includes("제목")||x.includes("대체"))){toast("게시 전 필수 항목을 채워 주세요: "+miss.join(", "),"err",{label:"편집",run:()=>openEditor(a)});return}if(!await ask("앨범을 게시할까요?","「"+(a.title.ko||a.title.en)+"」 앨범이 공개 갤러리에 즉시 표시됩니다.","게시"))return}else if(!await ask("공개를 해제할까요?","「"+(a.title.ko||a.title.en)+"」 앨범이 공개 갤러리에서 즉시 사라지고 임시 저장 상태가 됩니다.","공개 해제"))return;
+ btn.disabled=true;btn.classList.add("is-busy");try{await api("albums/"+a.id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payloadOf(a,status))});toast(status==="published"?"게시했습니다.":"공개를 해제했습니다.","ok");await refresh()}catch(e){toast(msgOf(e),"err",e.message==="revision_conflict"?{label:"새로고침",run:refresh}:{label:"재시도",run:()=>quickStatus(a,status,btn)})}finally{btn.disabled=false;btn.classList.remove("is-busy")}}
+async function removeAlbum(a,btn){if(!await ask("앨범을 삭제할까요?","「"+(a.title.ko||a.title.en)+"」 앨범이 목록과 공개 갤러리에서 즉시 제거되며 되돌릴 수 없습니다. 업로드된 원본 파일은 저장소에 보관됩니다.","삭제",true))return false;
+ if(btn){btn.disabled=true;btn.classList.add("is-busy")}try{await api("albums/"+a.id+"?revision="+a.revision,{method:"DELETE"});toast("앨범을 삭제했습니다.","ok");await refresh();return true}catch(e){toast(msgOf(e),"err",e.message==="revision_conflict"?{label:"새로고침",run:refresh}:null);return false}finally{if(btn){btn.disabled=false;btn.classList.remove("is-busy")}}}
+
+/* ---------- editor state ---------- */
+let current=null,media=[],cover=null,selected=null,baseline="",busy=false,uploads=0;
+const F=["titleKo","titleEn","descriptionKo","descriptionEn","archiveKo","archiveEn","date","category"];
+const val=id=>$(id).value.trim();
+function snapshot(){return JSON.stringify({f:F.map(val),m:media.map(m=>[m.type,m.assetId||m.url,m.caption?.ko||"",m.caption?.en||"",m.alt?.ko||"",m.alt?.en||""]),c:media.indexOf(cover)})}
+const isDirty=()=>!$("editView").hidden&&snapshot()!==baseline;
+const backupKey=()=>"sss-gallery-draft:"+(current?current.id:"new");
+let backupTimer=0;
+function changed(){const d=isDirty();$("dirtyBadge").hidden=!d;updateChecks();clearTimeout(backupTimer);backupTimer=setTimeout(()=>{try{if(d)sessionStorage.setItem(backupKey(),JSON.stringify({rev:current?current.revision:0,state:collect("draft")}));else sessionStorage.removeItem(backupKey())}catch{}},400)}
+function collect(status){return{title:{ko:val("titleKo"),en:val("titleEn")},description:{ko:val("descriptionKo"),en:val("descriptionEn")},archive:{ko:val("archiveKo"),en:val("archiveEn")},category:$("category").value,date:$("date").value,media:media.map(m=>m.type==="youtube"?{type:"youtube",url:m.url,caption:{...m.caption}}:{type:m.type,assetId:m.assetId,caption:{...m.caption},alt:m.type==="photo"?{...m.alt}:{}}),coverIndex:Math.max(0,media.indexOf(cover)),status,revision:current?current.revision:undefined}}
+function fill(a){for(const m of media)if(m.preview&&String(m.preview).startsWith("blob:"))try{URL.revokeObjectURL(m.preview)}catch{}for(const [id,v] of [["titleKo",a?.title?.ko],["titleEn",a?.title?.en],["descriptionKo",a?.description?.ko],["descriptionEn",a?.description?.en],["archiveKo",a?.archive?.ko],["archiveEn",a?.archive?.en]])$(id).value=v||"";$("date").value=a?.date||today();$("category").value=a?.category||"simulation";
+ media=(a?.media||[]).map(m=>({...m,caption:{ko:m.caption?.ko||"",en:m.caption?.en||""},alt:{ko:m.alt?.ko||"",en:m.alt?.en||""},...(m.type==="youtube"?{url:m.url||ytURL(m),id:m.id||ytId(m.url)}:{})}));cover=media[a?.coverIndex||0]||media[0]||null;selected=null}
+function openEditor(a,skipDirty){if(!skipDirty&&isDirty())return confirmLeave().then(ok=>ok&&openEditor(a,true));
+ current=a||null;fill(a);document.querySelectorAll(".field.invalid").forEach(f=>f.classList.remove("invalid"));$("queue").replaceChildren();
+ $("editTitle").textContent=a?(a.title.ko||a.title.en):"새 앨범";const pub=a&&a.status==="published";for(const id of ["editStatus","sideStatus"]){$(id).className="badge "+(pub?"pub":"draft");$(id).textContent=pub?"공개 중":a?"임시 저장":"새 앨범"}
+ document.querySelectorAll('[data-act="publish"]').forEach(b=>b.textContent=pub?(b.closest(".actionbar")?"변경 게시":"변경 사항 게시"):(b.closest(".actionbar")?"게시":"갤러리 게시"));
+ document.querySelectorAll('.desk [data-act="unpublish"]').forEach(b=>b.hidden=!pub);document.querySelectorAll('.desk [data-act="delete"]').forEach(b=>b.hidden=!a);$("moreUnpub").hidden=!pub;$("moreDel").hidden=!a;
+ document.querySelector('.actionbar [data-act="more"]').hidden=!a;
+ $("saveMeta").textContent=a?("마지막 저장 "+(fmtTime(a.updatedAt)||a.date)+" · 리비전 "+a.revision):"아직 저장되지 않았습니다.";
+ renderMedia();baseline=snapshot();$("dirtyBadge").hidden=true;updateChecks();updateCounts();
+ $("listView").hidden=true;$("editView").hidden=false;window.scrollTo(0,0);
+ let backup=null;try{backup=JSON.parse(sessionStorage.getItem(backupKey())||"null")}catch{}$("restoreBanner").hidden=!(backup&&backup.rev===(current?current.revision:0));
+ const url=new URL(location.href);url.searchParams.set("album",a?a.id:"new");history.replaceState(null,"",url);$("titleKo").focus({preventScroll:true})}
+function confirmLeave(){return ask("저장하지 않고 나갈까요?","저장되지 않은 변경 사항이 있습니다. 나가면 변경 내용이 사라집니다.","나가기",true)}
+async function closeEditor(skip){if(uploads){toast("업로드가 끝난 뒤 이동해 주세요.","err");return}if(!skip&&isDirty()&&!await confirmLeave())return;try{sessionStorage.removeItem(backupKey())}catch{}current=null;baseline="";media=[];$("editView").hidden=true;$("listView").hidden=false;const url=new URL(location.href);url.searchParams.delete("album");history.replaceState(null,"",url);renderList()}
+$("restoreYes").addEventListener("click",()=>{try{const b=JSON.parse(sessionStorage.getItem(backupKey()));const keep=current;fill({...b.state,media:b.state.media.map(m=>m.type==="youtube"?{...m,id:ytId(m.url)}:m)});current=keep;renderMedia();changed();updateCounts();toast("편집 내용을 복원했습니다.","ok")}catch{toast("복원할 수 없습니다.","err")}$("restoreBanner").hidden=true});
+$("restoreNo").addEventListener("click",()=>{try{sessionStorage.removeItem(backupKey())}catch{}$("restoreBanner").hidden=true});
+
+/* ---------- validation & checklist ---------- */
+function problems(status){const p=[];if(!val("titleKo"))p.push(["titleKo","한국어 제목"]);if(!val("titleEn"))p.push(["titleEn","영어 제목"]);if(!/^\d{4}-\d{2}-\d{2}$/.test($("date").value))p.push(["date","날짜"]);
+ if(val("archiveKo")&&!/^\/archive\/[a-z0-9-]+\/$/.test(val("archiveKo")))p.push(["archiveKo","KO 연구노트 경로 형식"]);if(val("archiveEn")&&!/^\/en\/archive\/[a-z0-9-]+\/$/.test(val("archiveEn")))p.push(["archiveEn","EN 연구노트 경로 형식"]);
+ const alt=media.filter(m=>m.type==="photo"&&(!m.alt.ko.trim()||!m.alt.en.trim()));if(alt.length)p.push(["media","사진 대체 텍스트 "+alt.length+"개 누락",alt[0]]);if(status==="published"&&!media.length)p.push(["media","미디어 1개 이상"]);return p}
+function updateChecks(){const items=[["한국어·영어 제목",val("titleKo")&&val("titleEn")],["날짜·카테고리",/^\d{4}-\d{2}-\d{2}$/.test($("date").value)],["미디어 1개 이상 (게시 시 필수)",media.length>0],["사진 한·영 대체 텍스트",!media.some(m=>m.type==="photo"&&(!m.alt.ko.trim()||!m.alt.en.trim()))],["한·영 설명 짝 맞춤 (권장)",!!val("descriptionKo")===!!val("descriptionEn")],["대표 미디어 지정",!!cover]];
+ $("checklist").replaceChildren(...items.map(([t,ok])=>{const li=el("li",ok?"ok":"bad",t);return li}));
+ const koMiss=[!val("titleKo")&&"제목",!val("descriptionKo")&&val("descriptionEn")&&"설명"].filter(Boolean),enMiss=[!val("titleEn")&&"title",!val("descriptionEn")&&val("descriptionKo")&&"description"].filter(Boolean);
+ $("koState").replaceChildren(koMiss.length?el("span","badge warn","누락: "+koMiss.join(", ")):el("span","badge pub","완료"));$("enState").replaceChildren(enMiss.length?el("span","badge warn","Missing: "+enMiss.join(", ")):el("span","badge pub","Done"));
+ for(const [a,b] of [["descriptionKo","descriptionEn"],["titleKo","titleEn"]]){$(a).classList.toggle("missing",!val(a)&&!!val(b));$(b).classList.toggle("missing",!val(b)&&!!val(a))}
+ const cc=counts({media});$("mediaMeta").textContent=media.length+" / 40 · 사진 "+cc.p+" · 영상 "+cc.v;$("basicMeta").textContent=(koMiss.length||enMiss.length)?"한·영 입력 확인 필요":"입력 완료"}
+function updateCounts(){document.querySelectorAll(".count[data-for]").forEach(c=>{const i=$(c.dataset.for);c.textContent=i.value.length+"/"+i.maxLength})}
+function showProblems(p){document.querySelectorAll(".field.invalid").forEach(f=>f.classList.remove("invalid"));for(const [id] of p){const f=$("f-"+id);if(f)f.classList.add("invalid")}
+ const first=p[0];if(first[0]==="media"){if(first[2]){select(first[2]);$("detail").scrollIntoView({block:"center"})}else $("drop").scrollIntoView({block:"center"})}else{$(first[0]).closest("details").open=true;$(first[0]).focus()}
+ toast("확인이 필요한 항목: "+p.map(x=>x[1]).join(", "),"err",null,"validate")}
+
+/* ---------- media ---------- */
+function renderMedia(){const root=$("tiles");root.replaceChildren(...media.map((m,i)=>{const t=el("div","tile");t.setAttribute("role","option");t.setAttribute("aria-selected",String(m===selected));t.tabIndex=0;t.draggable=true;t.dataset.i=i;
+  const th=thumb(m);t.append(th,el("span","no",String(i+1)));if(m===cover)t.append(el("span","cov","대표"));if(m.type==="photo"&&(!m.alt.ko.trim()||!m.alt.en.trim())){const w=el("span","warn","!");w.title="대체 텍스트 누락";t.append(w)}
+  const row=el("div","row");row.append(el("span","",m.type==="photo"?"사진":m.type==="video"?"영상":(m.orientation==="portrait"?"Shorts":"YouTube")));const btns=el("div","btns");
+  for(const [label,aria,fn] of [["←","앞으로 이동",()=>moveItem(i,i-1)],["→","뒤로 이동",()=>moveItem(i,i+1)],["✕","삭제",()=>removeItem(m)]]){const b=el("button","",label);b.type="button";b.setAttribute("aria-label",(i+1)+"번 "+aria);b.title=aria;if((label==="←"&&i===0)||(label==="→"&&i===media.length-1))b.disabled=true;b.addEventListener("click",e=>{e.stopPropagation();fn()});btns.append(b)}row.append(btns);t.append(row);
+  t.addEventListener("click",()=>select(m));t.addEventListener("keydown",e=>{if(e.target!==t)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();select(m)}else if(e.altKey&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();moveItem(i,i+(e.key==="ArrowLeft"?-1:1),true)}});
+  t.addEventListener("dragstart",e=>{if(busy){e.preventDefault();return}dragFrom=i;t.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i))});
+  t.addEventListener("dragend",()=>{dragFrom=-1;t.classList.remove("dragging");clearDrop()});
+  t.addEventListener("dragover",e=>{if(dragFrom<0)return;e.preventDefault();const r=t.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;clearDrop();t.classList.add(after?"drop-after":"drop-before")});
+  t.addEventListener("drop",e=>{if(dragFrom<0)return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;let to=i+(after?1:0);if(dragFrom<to)to--;moveItem(dragFrom,to);clearDrop()});
+  return t}));$("mediaHint").hidden=!media.length;renderDetail();updateChecks()}
+let dragFrom=-1;const clearDrop=()=>document.querySelectorAll(".drop-before,.drop-after").forEach(x=>x.classList.remove("drop-before","drop-after"));
+function moveItem(from,to,keepFocus){if(busy||to<0||to>=media.length||from===to)return;const [m]=media.splice(from,1);media.splice(to,0,m);renderMedia();changed();if(keepFocus)$("tiles").children[to]?.focus()}
+async function removeItem(m){if(busy)return;if(!await ask("미디어를 앨범에서 뺄까요?","저장하면 이 항목이 앨범에서 제거됩니다. 업로드된 원본 파일은 비공개 저장소에 남습니다.","제거",true))return;const i=media.indexOf(m);media.splice(i,1);if(cover===m)cover=media[0]||null;if(selected===m)selected=null;renderMedia();changed()}
+function select(m){selected=m;renderMedia();if(selected)$("detail").querySelector("input")?.focus({preventScroll:true})}
+function renderDetail(){const d=$("detail");if(!selected||!media.includes(selected)){d.hidden=true;d.replaceChildren();return}const m=selected,i=media.indexOf(m);d.hidden=false;
+ const h=el("div","detail-h");const th=thumbSrc(m);if(th){const im=el("img");im.alt="";im.src=th;h.append(im)}const g=el("div","grow");g.append(el("b","",(i+1)+"번 · "+(m.type==="photo"?"사진":m.type==="video"?"영상":"YouTube")),el("small","",m.name||(m.type==="youtube"?m.url:m.assetId?"업로드 완료":"")));h.append(g);
+ const cv=el("button","btn sm",m===cover?"★ 대표 미디어":"대표로 지정");cv.type="button";cv.disabled=m===cover;cv.addEventListener("click",()=>{cover=m;renderMedia();changed();toast("대표 미디어를 변경했습니다.","ok")});const cl=el("button","btn ghost sm","닫기");cl.type="button";cl.addEventListener("click",()=>{selected=null;renderMedia()});h.append(cv,cl);
+ const langs=el("div","langs");for(const [lang,label] of [["ko","KO · 한국어"],["en","EN · English"]]){const box=el("div","lang");box.lang=lang;const hd=el("div","lang-h");hd.append(el("b","",label));box.append(hd);
+  box.append(field(lang==="ko"?"설명":"Caption",m.caption,lang,1000,false,"공개 뷰어 하단에 표시됩니다."));if(m.type==="photo")box.append(field(lang==="ko"?"대체 텍스트":"Alt text",m.alt,lang,200,true,lang==="ko"?"화면낭독기용 사진 설명":"Describes the photo for screen readers"));langs.append(box)}
+ d.replaceChildren(h,langs);if(m.type==="video")d.append(el("p","hint","직접 업로드한 영상은 대표 미디어로 지정해도 공개 카드에서 기본 이미지가 표시됩니다. 사진이나 YouTube를 대표로 권장합니다."))}
+function field(label,obj,lang,max,req,help){const l=el("label","field");const s=el("span","",label+" ");s.append(el("em",req?"req":"opt",req?"필수":"선택"));const c=el("i","count",(obj[lang]||"").length+"/"+max);s.append(c);const inp=el(max>300?"textarea":"input",max>300?"":"input");if(max>300)inp.style.minHeight="72px";inp.maxLength=max;inp.value=obj[lang]||"";if(req&&!inp.value.trim())inp.classList.add("missing");
+ inp.addEventListener("input",()=>{obj[lang]=inp.value;c.textContent=inp.value.length+"/"+max;if(req){inp.classList.toggle("missing",!inp.value.trim());const t=$("tiles").children[media.indexOf(selected)];const w=t&&t.querySelector(".warn"),need=selected.type==="photo"&&(!selected.alt.ko.trim()||!selected.alt.en.trim());if(w&&!need)w.remove();else if(!w&&need&&t){const x=el("span","warn","!");t.append(x)}}changed()});l.append(s,inp);if(help)l.append(el("small","",help));return l}
+
+/* uploads */
+async function optimize(file){if(!file.type.startsWith("image/"))return file;const bmp=await createImageBitmap(file);try{const sc=Math.min(1,1800/Math.max(bmp.width,bmp.height));const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bmp.width*sc));cv.height=Math.max(1,Math.round(bmp.height*sc));cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+ const enc=(t,q)=>new Promise(r=>cv.toBlob(r,t,q));let blob=await enc("image/webp",.86);if(!blob||blob.type!=="image/webp")blob=await enc("image/jpeg",.88);if(!blob)throw Error("image_encoding_failed");return blob}finally{bmp.close&&bmp.close()}}
+const ALLOWED=["image/jpeg","image/png","image/webp","video/mp4","video/webm"];
+function queueRow(name){const r=el("div","q");const n=el("span","n",name),s=el("span","s","대기 중"),bar=el("div","bar"),fill=el("i");bar.append(fill);r.append(n,s,bar);$("queue").append(r);return{r,s,fill}}
+async function handleFiles(list){const files=[...list];if(!files.length)return;if(busy){toast("저장 중에는 업로드할 수 없습니다.","err");return}
+ const room=40-media.length-uploads;if(room<=0){toast("앨범당 최대 40개까지 등록할 수 있습니다.","err");return}if(files.length>room)toast("최대 40개 제한으로 "+room+"개만 업로드합니다.","err");
+ const jobs=files.slice(0,room).map(file=>({file,ui:queueRow(file.name)}));uploads+=jobs.length;setBusyUI();
+ for(const job of jobs)await runUpload(job);setBusyUI()}
+async function runUpload(job){const {file,ui}=job;ui.r.className="q";try{if(!ALLOWED.includes(file.type))throw Error("unsupported_media");if(file.size>(file.type.startsWith("image/")?20:25)*1048576)throw Error("too_large");
+  ui.s.textContent=file.type.startsWith("image/")?"변환 중…":"업로드 준비";const blob=await optimize(file);ui.s.textContent="업로드 중 0%";
+  const data=await uploadXHR(blob,p=>{ui.fill.style.width=Math.round(p*100)+"%";ui.s.textContent="업로드 중 "+Math.round(p*100)+"%"});
+  const item={type:data.type,assetId:data.assetId,name:file.name,caption:{ko:"",en:""},alt:{ko:"",en:""}};if(data.type==="photo")try{item.preview=URL.createObjectURL(blob)}catch{}
+  media.push(item);if(!cover)cover=item;ui.fill.style.width="100%";ui.r.className="q done";ui.s.textContent="완료";renderMedia();changed();setTimeout(()=>ui.r.remove(),2500)}
+ catch(e){ui.r.className="q fail";ui.s.textContent="실패 · "+msgOf(e);if(!(["network","gallery_unavailable","forbidden"].includes(e.message)||/^HTTP 5/.test(e.message)))return;const retry=el("button","btn sm","재시도");retry.style.gridColumn="1/-1";retry.style.justifySelf="start";retry.type="button";retry.addEventListener("click",async()=>{retry.remove();uploads++;setBusyUI();await runUpload(job);setBusyUI()},{once:true});ui.r.append(retry)}
+ finally{uploads--}}
+$("files").addEventListener("change",e=>{handleFiles(e.target.files);e.target.value=""});
+const drop=$("drop");for(const ev of ["dragenter","dragover"])drop.addEventListener(ev,e=>{if(![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();drop.classList.add("over")});
+for(const ev of ["dragleave","drop"])drop.addEventListener(ev,()=>drop.classList.remove("over"));drop.addEventListener("drop",e=>{e.preventDefault();handleFiles(e.dataTransfer.files)});
+window.addEventListener("dragover",e=>{if(!$("editView").hidden&&[...e.dataTransfer.types].includes("Files"))e.preventDefault()});window.addEventListener("drop",e=>{if([...e.dataTransfer.types].includes("Files"))e.preventDefault()});
+function addYoutube(){const inp=$("youtube"),url=inp.value.trim(),id=ytId(url);$("f-yt").classList.toggle("invalid",!!url&&!id);if(!id)return;if(media.length+uploads>=40){toast("앨범당 최대 40개입니다.","err");return}if(media.some(m=>m.type==="youtube"&&m.id===id)){toast("이미 추가된 영상입니다.","err");return}
+ const portrait=/\/shorts\//.test(url);const item={type:"youtube",url,id,caption:{ko:"",en:""},alt:{ko:"",en:""},...(portrait?{orientation:"portrait"}:{})};media.push(item);if(!cover)cover=item;inp.value="";renderMedia();changed()}
+$("addYoutube").addEventListener("click",addYoutube);$("youtube").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addYoutube()}});$("youtube").addEventListener("input",()=>$("f-yt").classList.remove("invalid"));
+
+/* ---------- save / publish ---------- */
+function setBusyUI(){const block=busy||uploads>0;document.querySelectorAll("[data-act]").forEach(b=>b.disabled=block)}
+let lastSave=null;
+async function save(status,opts={}){if(busy)return;if(uploads){toast("업로드가 끝난 뒤 저장해 주세요.","err");return}const p=problems(status);if(p.length){showProblems(p);return}
+ const wasPub=current&&current.status==="published";
+ if(status==="published"&&!opts.confirmed&&!await ask(wasPub?"변경 사항을 게시할까요?":"앨범을 게시할까요?",wasPub?"공개 갤러리의 내용이 지금 편집한 내용으로 즉시 바뀝니다.":"이 앨범이 일반 방문자에게 즉시 공개됩니다.","게시"))return;
+ if(status==="draft"&&wasPub&&!opts.confirmed&&!await ask("공개를 해제하고 임시 저장할까요?","이 앨범은 현재 공개 중입니다. 임시 저장하면 공개 갤러리에서 즉시 내려갑니다.","공개 해제 후 저장"))return;
+ busy=true;setBusyUI();const btns=[...document.querySelectorAll('[data-act="'+(status==="published"?"publish":opts.unpublish?"unpublish":"draft")+'"]')];btns.forEach(b=>b.classList.add("is-busy"));$("saveMeta").textContent="저장 중…";
+ const body=collect(status);lastSave={status,opts};
+ try{const data=await api("albums"+(current?"/"+current.id:""),{method:current?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  try{sessionStorage.removeItem(backupKey())}catch{}
+  await refresh();const fresh=albums.find(a=>a.id===data.id);const sel=selected?media.indexOf(selected):-1;baseline="";openEditor(fresh||null,true);if(sel>=0&&media[sel]){selected=media[sel];renderMedia()}
+  toast(status==="published"?(wasPub?"변경 사항을 게시했습니다.":"공개 갤러리에 게시했습니다."):(wasPub?"공개를 해제하고 임시 저장했습니다.":"임시 저장했습니다."),"ok")}
+ catch(e){$("saveMeta").textContent="저장 실패 · "+msgOf(e);toast("저장 실패: "+msgOf(e),"err",e.message==="revision_conflict"?{label:"최신 내용 불러오기",run:reloadCurrent}:["network","gallery_unavailable"].includes(e.message)||/^HTTP 5/.test(e.message)?{label:"재시도",run:()=>save(status,{...opts,confirmed:true})}:null)}
+ finally{busy=false;btns.forEach(b=>b.classList.remove("is-busy"));setBusyUI()}}
+async function reloadCurrent(){if(!current)return;const id=current.id;if(isDirty()&&!await ask("최신 내용을 불러올까요?","현재 편집 중인 변경 사항은 이 브라우저에 백업된 뒤 최신 서버 내용으로 바뀝니다.","불러오기"))return;await refresh();const fresh=albums.find(a=>a.id===id);if(fresh)openEditor(fresh,true);else{toast("앨범이 삭제되어 목록으로 이동합니다.","err");closeEditor(true)}}
+async function act(kind){if(kind==="draft")return save("draft");if(kind==="publish")return save("published");if(kind==="unpublish"){if(!current)return;if(!await ask("공개를 해제할까요?","공개 갤러리에서 즉시 내려가고 임시 저장 상태가 됩니다. 편집 중인 내용도 함께 저장됩니다.","공개 해제"))return;return save("draft",{confirmed:true,unpublish:true})}
+ if(kind==="delete"){if(current&&await removeAlbum(current)){try{sessionStorage.removeItem(backupKey())}catch{}baseline="";closeEditor(true)}return}
+ if(kind==="preview")return openPreview();if(kind==="more"){const d=$("more");d.returnValue="";d.addEventListener("close",()=>{if(["unpublish","delete"].includes(d.returnValue))act(d.returnValue)},{once:true});d.showModal()}}
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.act)));
+$("form").addEventListener("submit",e=>{e.preventDefault()});
+$("form").addEventListener("input",e=>{if(e.target.closest(".detail"))return;const f=e.target.closest(".field");if(f)f.classList.remove("invalid");updateCounts();changed()});
+$("form").addEventListener("change",e=>{if(!e.target.closest(".detail"))changed()});
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="s"&&!$("editView").hidden){e.preventDefault();save(current&&current.status==="published"?"published":"draft")}});
+window.addEventListener("beforeunload",e=>{if(isDirty()||uploads){e.preventDefault();e.returnValue=""}});
+
+/* ---------- preview ---------- */
+let pvLang="ko";
+function openPreview(){renderPreview();$("preview").showModal()}
+function renderPreview(){const s=collect("draft"),L=v=>v[pvLang]||v.ko||v.en||"";const body=$("pvBody");const card=el("div","pv-card");const cv=cover?thumb(cover):thumb({type:"none"});card.append(cv);const b=el("div","b");b.append(el("span","d",(pvLang==="en"?CAT_EN:CAT)[s.category]+" · "+(s.date||"").replaceAll("-",".")),el("span","tt",L(s.title)||"—"));if(L(s.description))b.append(el("span","ds",L(s.description)));const cc=counts({media});b.append(el("span","d",pvLang==="en"?cc.p+" photos · "+cc.v+" videos":"사진 "+cc.p+" · 영상 "+cc.v));card.append(b);
+ const grid=el("div","pv-media");media.forEach((m,i)=>{const f=el("figure");f.append(thumb(m));f.append(el("figcaption","",(i+1)+". "+(L(m.caption)||(m.type==="photo"?L(m.alt):"")||"—")));grid.append(f)});if(!media.length)grid.append(el("p","hint","미디어가 없습니다."));body.replaceChildren(card,grid)}
+document.querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>{pvLang=b.dataset.pv;document.querySelectorAll("[data-pv]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderPreview()}));
+$("pvClose").addEventListener("click",()=>$("preview").close());
+
+/* ---------- list controls ---------- */
+$("newAlbum").addEventListener("click",()=>openEditor(null));$("back").addEventListener("click",()=>closeEditor());
+let qT=0;$("q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(()=>{listFilter.q=$("q").value;renderList()},120)});
+$("fcat").addEventListener("change",()=>{listFilter.cat=$("fcat").value;renderList()});
+document.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click",()=>{listFilter.st=b.dataset.st;document.querySelectorAll("[data-st]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderList()}));
+document.querySelectorAll("[data-view]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.view===listFilter.view));b.addEventListener("click",()=>{listFilter.view=b.dataset.view;try{localStorage.setItem("sss-gallery-admin-view",listFilter.view)}catch{}document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderList()})});
+refresh().then(ok=>{if(!ok)return;const id=new URL(location.href).searchParams.get("album");if(id==="new")openEditor(null);else if(id){const a=albums.find(x=>x.id===id);if(a)openEditor(a)}});
+})();
+</script></body></html>`;
+function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_EMAIL__",()=>esc(email)),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
 
 export default {
   async fetch(request, env, ctx) {
@@ -367,7 +799,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/admin/gallery/")) return galleryAdmin(request,env,url);
     if (request.method !== "GET") return json({error:"method_not_allowed"},405);
-    if (["/admin/gallery","/admin/gallery/"].includes(url.pathname)) return galleryDashboard();
+    if (["/admin/gallery","/admin/gallery/"].includes(url.pathname)) return galleryDashboard(email);
     if (url.pathname === "/" || url.pathname === "/admin/analytics" || url.pathname === "/admin/analytics/") return dashboard(email);
     if (url.pathname === "/admin/academy" || url.pathname === "/admin/academy/") return academyDashboard(email);
     if (url.pathname === "/api/academy/analytics") {

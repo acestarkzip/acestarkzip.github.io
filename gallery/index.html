@@ -11,10 +11,10 @@
 <link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/">
 <link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
 <link rel="stylesheet" href="/css/style.css?v=20261206-mobile-layout-v1">
-<link rel="stylesheet" href="/css/gallery.css?v=1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261217-uiux-v2">
 <script src="/js/main.js?v=20261214-archive-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261217-gallery-nav-v2" defer></script>
-<script src="/js/gallery.js?v=3" defer></script>
+<script src="/js/gallery.js?v=20261217-uiux-v2" defer></script>
 </head><body class="gallery-page">
 <header class="site-header">
 
@@ -54,15 +54,27 @@
 </div>
 
 </header>
-<main class="shell gallery-main">
-<nav class="section-kicker" aria-label="현재 위치"><a href="/">홈</a> / <span aria-current="page">갤러리</span></nav>
-<header class="gallery-intro"><span class="gallery-kicker">SSS ROBOTICS / RESEARCH GALLERY</span><h1>RESEARCH IN <span class="green">MOTION.</span></h1><p>S급로봇연구소의 연구, 실험 그리고 구현의 순간들.</p><a class="gallery-archive" href="/archive/">기술 아카이브 보기 ↗</a></header>
-<section aria-label="연구 앨범">
-<div class="gallery-controls" role="group" aria-label="연구 분야"><button type="button" data-category="all" aria-pressed="true">전체</button><button type="button" data-category="simulation" aria-pressed="false">시뮬레이션</button><button type="button" data-category="robotics" aria-pressed="false">실물 로봇</button><button type="button" data-category="research" aria-pressed="false">연구 활동</button><button type="button" data-category="events" aria-pressed="false">현장·행사</button></div>
-<div class="gallery-controls" role="group" aria-label="미디어 유형"><button type="button" data-type="all" aria-pressed="true">전체 미디어</button><button type="button" data-type="photo" aria-pressed="false">사진</button><button type="button" data-type="video" aria-pressed="false">영상</button></div>
-<p id="gallery-status" role="status">연구 앨범을 불러오는 중입니다.</p>
-<div id="gallery-grid" class="gallery-grid"></div>
-<noscript>사진과 영상 앨범을 보려면 JavaScript를 활성화해 주세요.</noscript>
+<main class="gallery-main">
+<header class="gx-hero"><div class="shell gx-hero-inner">
+<nav class="section-kicker gx-crumb" aria-label="현재 위치"><a href="/">홈</a> / <span aria-current="page">갤러리</span></nav>
+<div class="gx-hero-grid"><div class="gx-hero-copy"><span class="gallery-kicker">SSS ROBOTICS / RESEARCH GALLERY</span><h1>RESEARCH IN <span class="green">MOTION.</span></h1><p>로봇 연구, 시뮬레이션 그리고 실물 구현의 순간을 사진과 영상으로 기록합니다.</p><a class="gx-archive-link" href="/archive/">기술 아카이브 <span aria-hidden="true">↗</span></a></div>
+<dl class="gx-stats" aria-label="공개 콘텐츠 통계"><div><dt>앨범</dt><dd data-stat="albums">—</dd></div><div><dt>사진</dt><dd data-stat="photos">—</dd></div><div><dt>영상</dt><dd data-stat="videos">—</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<section class="gx-toolbar" aria-label="갤러리 탐색">
+<div class="gx-toolbar-row"><label class="gx-search"><span class="sr-only">제목·설명 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="gallery-search" type="search" placeholder="제목 또는 설명으로 검색" autocomplete="off" enterkeyhint="search" maxlength="80"></label>
+<label class="gx-sort"><span class="sr-only">정렬</span><select id="gallery-sort"><option value="newest">최신순</option><option value="oldest">오래된순</option></select></label></div>
+<div class="gx-toolbar-row gx-toolbar-filters"><div class="gx-chips gallery-controls" role="group" aria-label="연구 분야"><button type="button" class="gx-chip" data-category="all" aria-pressed="true">전체</button><button type="button" class="gx-chip" data-category="simulation" aria-pressed="false">시뮬레이션</button><button type="button" class="gx-chip" data-category="robotics" aria-pressed="false">실물 로봇</button><button type="button" class="gx-chip" data-category="research" aria-pressed="false">연구 활동</button><button type="button" class="gx-chip" data-category="events" aria-pressed="false">현장·행사</button></div>
+<div class="gx-segment gallery-controls" role="group" aria-label="미디어 유형"><button type="button" class="gx-seg" data-type="all" aria-pressed="true">전체 미디어</button><button type="button" class="gx-seg" data-type="photo" aria-pressed="false">사진</button><button type="button" class="gx-seg" data-type="video" aria-pressed="false">영상</button><button type="button" class="gx-seg" data-type="youtube" aria-pressed="false">YouTube</button></div></div>
 </section>
-<dialog id="gallery-dialog" aria-labelledby="gallery-title"><div class="gallery-dialog-top"><h2 id="gallery-title"></h2><button type="button" id="gallery-close" aria-label="닫기">×</button></div><div id="gallery-media"></div><div class="gallery-dialog-controls"><button type="button" id="gallery-prev">이전</button><span id="gallery-position" aria-live="polite"></span><button type="button" id="gallery-next">다음</button></div><p id="gallery-caption"></p><a id="gallery-related" hidden>관련 연구노트 읽기 ↗</a></dialog>
+<div class="gx-resultbar"><p id="gallery-status" role="status">연구 앨범을 불러오는 중입니다.</p><button type="button" id="gallery-reset" class="gx-text-btn" hidden>필터 초기화</button></div>
+<section aria-label="연구 앨범"><div id="gallery-grid" class="gallery-grid" aria-busy="true"><div class="gx-skeleton" aria-hidden="true"><span></span><i></i><i></i></div><div class="gx-skeleton" aria-hidden="true"><span></span><i></i><i></i></div><div class="gx-skeleton" aria-hidden="true"><span></span><i></i><i></i></div><div class="gx-skeleton" aria-hidden="true"><span></span><i></i><i></i></div><div class="gx-skeleton" aria-hidden="true"><span></span><i></i><i></i></div><div class="gx-skeleton" aria-hidden="true"><span></span><i></i><i></i></div></div><div id="gallery-state" class="gx-state" hidden></div>
+<noscript><p class="gx-state">사진과 영상 앨범을 보려면 JavaScript를 활성화해 주세요.</p></noscript></section>
+</div>
+<dialog id="gallery-dialog" class="gx-viewer" aria-labelledby="gallery-title">
+<div class="gx-viewer-bar"><div class="gx-viewer-heading"><span id="gallery-meta" class="gx-viewer-meta"></span><h2 id="gallery-title"></h2></div>
+<div class="gx-viewer-tools"><span id="gallery-position" class="gx-position" aria-live="polite"></span><button type="button" class="gx-icon-btn" id="gallery-zoom-out" aria-label="축소" title="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 11h6"/></svg></button><button type="button" class="gx-icon-btn" id="gallery-zoom-in" aria-label="확대" title="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 11h6M11 8v6"/></svg></button><button type="button" class="gx-icon-btn" id="gallery-fullscreen" aria-label="전체 화면" title="전체 화면" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="gx-icon-btn" id="gallery-close" aria-label="닫기 (Esc)" title="닫기 (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+<div class="gx-stage"><button type="button" class="gx-nav gx-nav-prev" id="gallery-prev" aria-label="이전 미디어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div id="gallery-media" class="gx-media"></div><button type="button" class="gx-nav gx-nav-next" id="gallery-next" aria-label="다음 미디어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></div>
+<div class="gx-viewer-foot"><div class="gx-viewer-info"><p id="gallery-caption"></p><a id="gallery-related" class="gx-related" hidden>관련 연구노트 읽기 <span aria-hidden="true">↗</span></a></div><div id="gallery-thumbs" class="gx-thumbs" role="group" aria-label="미디어 목록"></div><p class="gx-hint" aria-hidden="true">← → 이동 · Esc 닫기</p></div>
+</dialog>
 </main><footer class="shell gallery-footer">© 2026 SSS Robotics · <a href="/">공식 홈페이지</a></footer></body></html>

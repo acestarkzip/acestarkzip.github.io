@@ -1,0 +1,216 @@
+// Browser regression for the Gallery Media CMS (admin) page.
+// Runs the real admin-worker.js / gallery-public-worker.js against in-memory D1/R2 doubles —
+// no Cloudflare account, production data or network access is used.
+// Usage: node cloudflare/admin-gallery-ui.browser.mjs   (env: BROWSERS=chromium,firefox,webkit  CHROME_PATH=…  SHOTS=dir)
+import { chromium, firefox, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile, mkdir } from 'node:fs/promises';
+import { deflateSync } from 'node:zlib';
+
+const load = async (p) => import('data:text/javascript;base64,' + Buffer.from(await readFile(new URL(p, import.meta.url))).toString('base64'));
+const { default: admin } = await load('./admin-worker.js');
+const { default: pub } = await load('./gallery-public-worker.js');
+const ORIGIN = 'https://admin.example.test', SITE = 'https://www.sssrobotics.com';
+const owner = { access: { getIdentity: async () => ({ email: 'owner@example.test' }) } };
+
+function makeEnv() {
+  const assets = new Map(), albums = new Map(), objects = new Map();
+  let clock = 0;
+  const stamp = () => '2026-12-17 03:' + String(10 + (clock++ % 50)).padStart(2, '0') + ':00';
+  const DB = { prepare(sql) { let args = []; const st = {
+    bind(...v) { args = v; return st; },
+    async run() { let changes = 1;
+      if (sql.startsWith('INSERT INTO gallery_assets')) assets.set(args[0], { mime: args[1], bytes: args[2] });
+      else if (sql.startsWith('INSERT INTO gallery_albums')) albums.set(args[0], { id: args[0], status: args[1], payload: args[2], revision: 1, updated_at: stamp() });
+      else if (sql.startsWith('UPDATE gallery_albums')) { const a = albums.get(args[2]); if (!a || a.revision !== args[3]) changes = 0; else Object.assign(a, { status: args[0], payload: args[1], revision: a.revision + 1, updated_at: stamp() }); }
+      else if (sql.startsWith('DELETE FROM gallery_albums')) { const a = albums.get(args[0]); if (!a || a.revision !== args[1]) changes = 0; else albums.delete(args[0]); }
+      else throw Error(sql);
+      return { meta: { changes } }; },
+    async first() { const a = assets.get(args[0]);
+      if (sql.includes('EXISTS')) return a && [...albums.values()].some((x) => x.status === 'published' && JSON.parse(x.payload).media.some((m) => m.assetId === args[0])) ? a : null;
+      if (sql.startsWith('SELECT mime FROM')) return a || null; throw Error(sql); },
+    async all() { return { results: [...albums.values()].filter((a) => !sql.includes("status='published'") || a.status === 'published').sort((a, b) => b.updated_at.localeCompare(a.updated_at)) }; } }; return st; } };
+  const bucket = { async put(id, data) { objects.set(id, new Uint8Array(data)); }, async delete(id) { objects.delete(id); },
+    async get(id, o) { const d = objects.get(id); if (!d) return null; const r = o?.range; return { body: r ? d.slice(r.offset, r.offset + r.length) : d }; } };
+  return { env: { ADMIN_EMAIL: 'owner@example.test', GALLERY_DB: DB, GALLERY_MEDIA: bucket }, albums };
+}
+
+// Small valid PNG (solid colour) so createImageBitmap/WebP conversion runs for real.
+function png(w, h, rgb) {
+  const crc = (b) => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } let x = 0xffffffff; for (const v of b) x = t[(x ^ v) & 255] ^ (x >>> 8); return (x ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => { const l = Buffer.alloc(4); l.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.concat(Array.from({ length: w }, () => Buffer.from(rgb)))]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: h }, () => row)))), chunk('IEND', Buffer.alloc(0))]);
+}
+const MP4 = Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 0, 0, 0, 0, 105, 115, 111, 109, 109, 112, 52, 49]);
+
+async function wire(context, env) {
+  await context.route('**/*', async (route) => {
+    const r = route.request(), u = new URL(r.url());
+    if (u.hostname === 'i.ytimg.com') return route.fulfill({ contentType: 'image/png', body: png(32, 18, [40, 40, 40]) });
+    if (u.origin !== ORIGIN) return route.abort();
+    const headers = { ...r.headers() };
+    const body = ['GET', 'HEAD'].includes(r.method()) ? undefined : r.postDataBuffer();
+    const res = await admin.fetch(new Request(u.href, { method: r.method(), headers, body }), env, owner);
+    return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
+  });
+}
+const publicAlbums = async (env) => (await pub.fetch(new Request(SITE + '/api/gallery/albums'), env)).json();
+const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+
+const engines = { chromium, firefox, webkit };
+const wanted = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',').map((s) => s.trim()).filter(Boolean);
+const shots = process.env.SHOTS;
+if (shots) await mkdir(shots, { recursive: true });
+
+for (const name of wanted) {
+  const type = engines[name];
+  const browser = await type.launch(name === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
+  try {
+    for (const width of [1440, 390]) {
+      const { env } = makeEnv();
+      const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+      await wire(context, env);
+      const page = await context.newPage();
+      const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+      const confirm = async (expect) => { const d = page.locator('#confirm'); await d.waitFor({ state: 'visible' }); if (expect) assert.match(await page.locator('#cTitle').innerText(), expect); await page.locator('#cOk').click(); await d.waitFor({ state: 'hidden' }); };
+      const toast = (re) => page.locator('.toast', { hasText: re }).first().waitFor();
+      const act = (k) => page.locator(width < 900 ? '.actionbar [data-act="' + k + '"]' : '.desk [data-act="' + k + '"]').click();
+
+      await page.goto(ORIGIN + '/admin/gallery');
+      await page.locator('.empty', { hasText: '아직 등록된 앨범이 없습니다' }).waitFor();
+      assert.equal(await page.locator('[data-k="total"]').innerText(), '0');
+      assert.ok(await noOverflow(page), 'list overflow');
+
+      // New album: validation blocks an empty publish.
+      await page.locator('#newAlbum').click();
+      await page.locator('#editView').waitFor();
+      await act('publish');
+      await toast(/확인이 필요한 항목/);
+      assert.ok(await page.locator('#f-titleKo.invalid').isVisible());
+      await page.fill('#titleKo', '양팔 로봇 조립');
+      assert.match(await page.locator('#enState').innerText(), /Missing/);
+      await page.fill('#titleEn', 'Dual-arm assembly');
+      await page.fill('#descriptionKo', '관절 캘리브레이션 기록');
+      assert.ok(await page.locator('#descriptionEn.missing').count() === 1, 'EN description missing indicator');
+      await page.fill('#descriptionEn', 'Joint calibration log');
+      await page.selectOption('#category', 'robotics');
+      assert.ok(await page.locator('#dirtyBadge').isVisible());
+
+      // Multi-file upload (2 photos + 1 video) with progress queue.
+      await page.setInputFiles('#files', [
+        { name: 'arm-a.png', mimeType: 'image/png', buffer: png(64, 40, [120, 185, 0]) },
+        { name: 'arm-b.png', mimeType: 'image/png', buffer: png(64, 40, [60, 120, 200]) },
+        { name: 'clip.mp4', mimeType: 'video/mp4', buffer: MP4 }
+      ]);
+      await page.waitForFunction(() => document.querySelectorAll('#tiles .tile').length === 3);
+      await page.setInputFiles('#files', [{ name: 'bad.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') }]);
+      await page.locator('.q.fail', { hasText: '지원하지 않는' }).waitFor();
+      // YouTube: invalid then Shorts.
+      await page.fill('#youtube', 'https://youtube.com.evil.test/watch?v=abcdefghijk');
+      await page.locator('#addYoutube').click();
+      assert.ok(await page.locator('#f-yt.invalid').isVisible());
+      await page.fill('#youtube', 'https://www.youtube.com/shorts/abcdefghijk');
+      await page.locator('#youtube').press('Enter');
+      await page.waitForFunction(() => document.querySelectorAll('#tiles .tile').length === 4);
+      assert.equal(await page.locator('#tiles .tile').nth(3).locator('.row span').innerText(), 'Shorts');
+      assert.equal(await page.locator('#tiles .tile .cov').count(), 1);
+      assert.ok(await page.locator('#tiles .tile').first().locator('img').evaluate((i) => i.complete && i.naturalWidth > 0), 'uploaded photo thumbnail');
+
+      // Alt text is required before saving; select tiles and fill both languages.
+      await act('draft');
+      await toast(/대체 텍스트/);
+      for (const i of [0, 1]) {
+        await page.locator('#tiles .tile').nth(i).click();
+        const inputs = page.locator('#detail .lang input');
+        await inputs.nth(0).fill('로봇 팔 ' + (i + 1)); await inputs.nth(1).fill('Robot arm ' + (i + 1));
+        await page.locator('#detail textarea').first().fill('설명 ' + (i + 1));
+      }
+      assert.equal(await page.locator('#tiles .warn').count(), 0);
+      // Reorder: buttons (kept) and drag-and-drop; cover change.
+      await page.locator('#tiles .tile').nth(0).locator('button[aria-label$="뒤로 이동"]').click();
+      assert.match(await page.locator('#tiles .tile').nth(0).locator('img').getAttribute('src'), /^blob:/);
+      if (width >= 900) {
+        await page.locator('#tiles .tile').nth(3).dragTo(page.locator('#tiles .tile').nth(0), { targetPosition: { x: 5, y: 20 } });
+        assert.equal(await page.locator('#tiles .tile').nth(0).locator('.row span').innerText(), 'Shorts');
+      }
+      const target = await page.locator('#tiles .tile').evaluateAll((ts) => ts.findIndex((t) => !t.querySelector('.cov')));
+      await page.locator('#tiles .tile').nth(target).click();
+      await page.locator('#detail button', { hasText: '대표로 지정' }).click();
+      assert.equal(await page.locator('#tiles .tile').nth(target).locator('.cov').count(), 1);
+      assert.equal(await page.locator('#tiles .tile .cov').count(), 1);
+
+      if (shots) { await page.locator('#tiles .tile').nth(0).click(); await page.locator('#tiles').scrollIntoViewIfNeeded(); await page.screenshot({ path: shots + '/admin-media-' + width + '.png' }); }
+      // Draft save.
+      await act('draft');
+      await toast(/임시 저장했습니다/);
+      assert.ok(await page.locator('#dirtyBadge').isHidden());
+      assert.deepEqual(await publicAlbums(env), []);
+      if (shots) await page.screenshot({ path: shots + '/admin-editor-' + width + '.png', fullPage: false });
+
+      // Unsaved-change guard.
+      await page.fill('#titleKo', '양팔 로봇 조립 v2');
+      await page.locator('#back').click();
+      await page.locator('#confirm').waitFor({ state: 'visible' });
+      assert.match(await page.locator('#cTitle').innerText(), /저장하지 않고/);
+      await page.locator('#confirm button[value="cancel"]').click();
+      assert.ok(await page.locator('#editView').isVisible());
+
+      // Preview then publish.
+      await act('preview');
+      await page.locator('#preview .pv-card').waitFor();
+      assert.match(await page.locator('#preview .pv-card').innerText(), /양팔 로봇 조립 v2/);
+      await page.locator('#preview [data-pv="en"]').click();
+      assert.match(await page.locator('#preview .pv-card').innerText(), /Dual-arm assembly/);
+      await page.locator('#pvClose').click();
+      await act('publish');
+      await confirm(/게시/);
+      await toast(/게시했습니다/);
+      let live = await publicAlbums(env);
+      assert.equal(live.length, 1); assert.equal(live[0].title.ko, '양팔 로봇 조립 v2'); assert.equal(live[0].media.length, 4);
+      assert.ok(live[0].media.every((m) => !('assetId' in m)));
+      assert.ok(live[0].media.some((m) => m.orientation === 'portrait'));
+      assert.match(await page.locator('#editStatus').innerText(), /공개 중/);
+
+      // Revision conflict is reported, not overwritten.
+      // Simulate another editor saving first.
+      const id = live[0].id;
+      const listRes = await admin.fetch(new Request(ORIGIN + '/api/admin/gallery/albums'), env, owner);
+      const srv = (await listRes.json()).find((a) => a.id === id);
+      const other = await admin.fetch(new Request(ORIGIN + '/api/admin/gallery/albums/' + id, { method: 'PUT', headers: { Origin: ORIGIN, 'X-Gallery-Request': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ ...srv, status: 'published', media: srv.media.map((m) => m.type === 'youtube' ? { type: 'youtube', url: 'https://www.youtube.com/shorts/' + m.id, caption: m.caption } : m), revision: srv.revision }) }), env, owner);
+      assert.equal(other.status, 200);
+      await page.fill('#descriptionKo', '충돌 테스트');
+      await act('publish');
+      await confirm();
+      await toast(/먼저 수정/);
+      await page.locator('.toast button', { hasText: '최신 내용 불러오기' }).click();
+      await confirm(/최신 내용/);
+      await page.waitForFunction(() => document.querySelector('#descriptionKo').value === '관절 캘리브레이션 기록');
+
+      // Back to list: dashboard, filters, unpublish from list, delete.
+      await page.locator('#back').click();
+      await page.locator('#listView').waitFor();
+      assert.equal(await page.locator('[data-k="published"]').innerText(), '1');
+      assert.equal(await page.locator('[data-k="photos"]').innerText(), '2');
+      assert.equal(await page.locator('[data-k="videos"]').innerText(), '2');
+      await page.locator('[data-st="draft"]').click();
+      await page.locator('.empty', { hasText: '조건에 맞는' }).waitFor();
+      await page.locator('[data-st="all"]').click();
+      await page.locator('[data-view="table"]').click();
+      assert.ok(await page.locator('#albums.table').isVisible());
+      assert.ok(await noOverflow(page), 'table overflow');
+      if (shots) await page.screenshot({ path: shots + '/admin-list-' + width + '.png' });
+      await page.locator('.acard .acts button', { hasText: '공개 해제' }).click();
+      await confirm(/공개를 해제/);
+      await toast(/공개를 해제했습니다/);
+      assert.deepEqual(await publicAlbums(env), []);
+      await page.locator('.acard .acts button', { hasText: '삭제' }).click();
+      await confirm(/삭제/);
+      await page.locator('.empty', { hasText: '아직 등록된 앨범이 없습니다' }).waitFor();
+      assert.deepEqual(errors, []);
+      console.log('PASS admin CMS ' + name + ' ' + width + 'px: validation, multi-upload, YouTube/Shorts, alt text, reorder, cover, draft, dirty guard, preview, publish, conflict, unpublish, delete');
+      await context.close();
+    }
+  } finally { await browser.close(); }
+}
