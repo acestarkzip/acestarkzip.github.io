@@ -145,6 +145,35 @@ for (const name of wanted) {
       await page.waitForFunction(() => document.querySelectorAll('.gallery-card').length === 4);
       assert.deepEqual(errors, []);
       console.log('PASS gallery v2 ' + name + ' ' + lang + ' ' + width + 'px: stats, sort, search, YouTube filter, empty/error states, viewer keyboard/zoom/swipe/thumbs, Shorts, focus+scroll restore, deep link');
+      // Shared gallery-first menu and homepage navigation, in both locales.
+      const homePath = lang === 'ko' ? '/' : '/en/';
+      const archiveId = lang === 'ko' ? 'blog' : 'library';
+      await page.goto(origin + homePath);
+      await page.locator('.sss-assistant-launcher').waitFor();
+      assert.ok(await page.evaluate(id => document.getElementById('gallery').nextElementSibling === document.getElementById(id), archiveId), 'gallery section precedes archive');
+      assert.equal(await page.locator('#gallery .section-kicker span').innerText(), '03');
+      assert.equal(await page.locator('#'+archiveId+' .section-kicker span').innerText(), '04');
+      assert.ok(await page.evaluate(id => document.querySelector('.primary-nav > [data-gallery-link]').nextElementSibling?.getAttribute('href')?.endsWith('#'+id), archiveId), 'gallery nav precedes archive');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.locator('.sss-assistant-launcher').click();
+      const panel = page.locator('#sss-assistant-panel');
+      const galleryMenu = panel.locator('[data-menu-section="gallery"]');
+      await galleryMenu.waitFor();
+      assert.equal(await galleryMenu.getAttribute('href'), homePath+'#gallery');
+      assert.equal(await galleryMenu.evaluate(el => el.nextElementSibling?.dataset.menuSection), archiveId);
+      await galleryMenu.click();
+      await panel.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => { const el=document.getElementById('gallery'); const top=el.getBoundingClientRect().top; return top>=-100 && top<innerHeight/2; });
+      await page.locator('.sss-assistant-launcher').click();
+      await galleryMenu.waitFor();
+      assert.equal(await galleryMenu.getAttribute('aria-current'), 'location');
+      await panel.locator('.sss-menu-chat').click();
+      const question=panel.locator('input,textarea').filter({visible:true}).first();
+      await question.fill(lang === 'ko' ? '갤러리 사진' : 'Gallery photos');
+      await question.press('Enter');
+      await panel.locator('.sss-assistant-inline-link[href="'+homePath+'gallery/"]').waitFor();
+      assert.deepEqual(errors, [], 'gallery-first navigation runtime errors');
+      console.log('PASS gallery-first homepage, shared header and assistant '+name+' '+lang+' '+width);
       await context.close();
     }
   } finally { await browser.close(); }
