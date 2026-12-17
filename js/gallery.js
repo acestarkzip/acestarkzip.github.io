@@ -208,6 +208,10 @@
     if (s === 1) { view.x = 0; view.y = 0; } else clampPan();
     paint();
   }
+  function toggleZoomAt(cx, cy) {
+    const [px, py] = stagePoint(cx, cy);
+    zoomTo(view.scale > 1 ? 1 : 2.5, px, py);
+  }
   function resetZoom() { view.scale = 1; view.x = 0; view.y = 0; paint(); }
   const stagePoint = (cx, cy) => { const r = stage.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
 
@@ -339,9 +343,10 @@
 
   /* Pointer gestures on photos: swipe (scale 1), pan (zoomed), pinch, double-tap zoom. */
   const pointers = new Map();
-  let gesture = null, lastTap = 0;
+  let gesture = null, lastTap = 0, tapToggled = false; // tapToggled: this double-tap already zoomed, skip its dblclick
   stage.addEventListener("pointerdown", (e) => {
     if (!currentImg() || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!lastTap) tapToggled = false; // a new gesture begins
     if (e.pointerType === "mouse") e.preventDefault(); // stop native image drag/selection (Firefox); click & dblclick still fire
     try { stage.setPointerCapture?.(e.pointerId); } catch {} // can throw for unknown/synthetic pointers
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -385,20 +390,20 @@
       if (e.type !== "pointercancel" && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) { move(dx < 0 ? 1 : -1); return; }
       paint();
     }
-    if (!g.moved && e.type === "pointerup" && e.pointerType !== "mouse") {
+    if (!g.moved && e.type === "pointerup") {
       const now = Date.now();
-      if (now - lastTap < 320) { lastTap = 0; const [px, py] = stagePoint(e.clientX, e.clientY); zoomTo(view.scale > 1 ? 1 : 2.5, px, py); }
+      if (now - lastTap < 320) { lastTap = 0; tapToggled = true; toggleZoomAt(e.clientX, e.clientY); }
       else lastTap = now;
     }
   };
   stage.addEventListener("dragstart", (e) => e.preventDefault());
   stage.addEventListener("pointerup", endPointer);
-  /* Mouse double-click uses the native event (reliable across engines); touch uses double-tap above. */
+  /* Native dblclick as a backup; the debounce stops engines that fire both paths from toggling twice. */
   stage.addEventListener("dblclick", (e) => {
     if (!currentImg()) return;
     e.preventDefault();
-    const [px, py] = stagePoint(e.clientX, e.clientY);
-    zoomTo(view.scale > 1 ? 1 : 2.5, px, py);
+    if (tapToggled) { tapToggled = false; return; }
+    toggleZoomAt(e.clientX, e.clientY);
   });
   stage.addEventListener("pointercancel", endPointer);
   stage.addEventListener("wheel", (e) => {
