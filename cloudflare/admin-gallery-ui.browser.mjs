@@ -246,12 +246,12 @@ for (const name of wanted) {
       await page.waitForFunction(()=>document.querySelector('#tiles .tile img')?.src.startsWith('blob:'));
       const removed=await page.locator('#tiles .tile img').getAttribute('src');
       await page.locator('#tiles .tile button[aria-label$="삭제"]').click();await confirm(/미디어를/);
-      assert.ok(await page.evaluate(u=>window.revokedPreviews.includes(u),removed));
+      await page.waitForFunction(u=>window.revokedPreviews.includes(u)&&document.querySelectorAll('#tiles .tile').length===0,removed);
       await page.setInputFiles('#files',[{name:'cleanup2.png',mimeType:'image/png',buffer:png(16,16,[3,2,1])}]);
       await page.waitForFunction(()=>document.querySelector('#tiles .tile img')?.src.startsWith('blob:'));
       const closed=await page.locator('#tiles .tile img').getAttribute('src');
       await page.locator('#back').click();await confirm(/저장하지 않고/);
-      assert.ok(await page.evaluate(u=>window.revokedPreviews.includes(u),closed));
+      await page.waitForFunction(u=>window.revokedPreviews.includes(u)&&document.querySelector('#editView').hidden,closed);
       await page.locator('.acard .acts button',{hasText:'편집'}).click();
       await page.locator('#back').click();
       await page.locator('#listView').waitFor();
