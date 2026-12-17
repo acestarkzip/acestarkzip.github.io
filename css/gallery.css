@@ -171,3 +171,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 /* Localized labels use the sans stack; mono is kept for dates, counts and the kicker. */
 .gx-card-cat,.gx-badge,.gx-archive-link,.gx-related,#gallery-status,.gx-viewer-meta,.gx-hint,.gx-stats dt{font-family:var(--sans,inherit);letter-spacing:.02em;font-weight:600}
 .gx-badge{font-variant-numeric:tabular-nums}
+/* WCAG 2.2 target size (2.5.8): enlarge hit areas of small standalone links without changing their look */
+.gx-crumb a,.gx-archive-link,.gallery-footer a{display:inline-flex;align-items:center;min-height:24px;min-width:24px;justify-content:center}
+.gx-archive-link{padding-block:4px}
