@@ -159,6 +159,11 @@ jobs:
                 await page.goto(origin+homePath);
                 const navGallery=page.locator('.primary-nav > [data-gallery-link]');
                 await page.waitForSelector('#sss-shared-header-style',{state:'attached'});
+                await count(page,'#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy])',2);
+                await count(page,'#gallery .sss-unified-dots button',2);
+                const preview=page.locator('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy])').first();
+                assert.ok((await preview.getAttribute('href')).includes('album=fixture-a&media=1'));
+                assert.equal(await page.locator('#gallery .sss-footer-note').count(),1);
                 assert.equal(await navGallery.count(),1);
                 assert.equal(await navGallery.getAttribute('href'),homePath+'#gallery');
                 if(width===390){
