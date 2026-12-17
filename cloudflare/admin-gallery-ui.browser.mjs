@@ -48,11 +48,17 @@ function png(w, h, rgb) {
 const MP4 = Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 0, 0, 0, 0, 105, 115, 111, 109, 109, 112, 52, 49]);
 
 /* Local HTTP server wrapping the real admin Worker: real request bodies in every engine (no interception). */
-let currentEnv = null;
+let currentEnv = null, failList = false, delayWrite = 0;
 const server = createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
   const headers = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+  if (failList && req.method === 'GET' && req.url === '/api/admin/gallery/albums') {
+    failList = false; res.writeHead(503, {'Content-Type':'application/json'});res.end(JSON.stringify({error:'gallery_unavailable'}));return;
+  }
+  if (delayWrite && ['POST','PUT'].includes(req.method) && /^\/api\/admin\/gallery\/albums(?:\/|$)/.test(req.url)) {
+    const ms=delayWrite;delayWrite=0;await new Promise(r=>setTimeout(r,ms));
+  }
   const out = await admin.fetch(new Request(ORIGIN + req.url, { method: req.method, headers, body }), currentEnv, owner);
   res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
 });
@@ -84,6 +90,10 @@ for (const name of wanted) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
       await wire(context, env);
       const page = await context.newPage();
+      await page.addInitScript(() => {
+        const revoke=URL.revokeObjectURL.bind(URL);window.revokedPreviews=[];
+        URL.revokeObjectURL=url=>{window.revokedPreviews.push(url);return revoke(url)};
+      });
       const errors = []; page.on('pageerror', (e) => errors.push(e.message));
       const confirm = async (expect) => { const d = page.locator('#confirm'); await d.waitFor({ state: 'visible' }); if (expect) assert.match(await page.locator('#cTitle').innerText(), expect); await page.locator('#cOk').click(); await d.waitFor({ state: 'hidden' }); };
       const toast = (re) => page.locator('.toast', { hasText: re }).first().waitFor();
@@ -154,10 +164,34 @@ for (const name of wanted) {
       assert.equal(await page.locator('#tiles .tile .cov').count(), 1);
 
       if (shots) { await page.locator('#tiles .tile').nth(0).click(); await page.locator('#tiles').scrollIntoViewIfNeeded(); await page.screenshot({ path: shots + '/admin-media-' + width + '.png' }); }
-      // Draft save.
+      // A successful POST followed by an unavailable list must keep the saved ID and editor.
+      failList=true;
       await act('draft');
-      await toast(/임시 저장했습니다/);
+      await toast(/목록을 다시 불러오지 못했지만/);
+      assert.equal(await page.locator('#titleKo').inputValue(),'양팔 로봇 조립');
+      assert.equal(await page.locator('#tiles .tile').count(),4);
       assert.ok(await page.locator('#dirtyBadge').isHidden());
+      const savedId=new URL(page.url()).searchParams.get('album');
+      assert.notEqual(savedId,'new');
+      assert.match(await page.locator('#saveMeta').innerText(),/리비전 1/);
+      // Simulate a queued input event arriving after the request snapshot, despite the inert form.
+      delayWrite=800;
+      await page.fill('#descriptionKo','저장 전 입력');
+      await act('draft');
+      await page.waitForFunction(()=>document.querySelector('#form').inert);
+      assert.ok(await page.locator('#back').isDisabled());
+      await page.evaluate(()=>{const n=document.querySelector('#descriptionKo');n.value='저장 중 새 입력';n.dispatchEvent(new Event('input',{bubbles:true}))});
+      await page.waitForFunction(()=>!document.querySelector('#form').inert);
+      assert.equal(new URL(page.url()).searchParams.get('album'),savedId);
+      assert.equal(await page.locator('#descriptionKo').inputValue(),'저장 중 새 입력');
+      assert.ok(await page.locator('#dirtyBadge').isVisible());
+      const backup=await page.evaluate(id=>JSON.parse(sessionStorage.getItem('sss-gallery-draft:'+id)),savedId);
+      assert.equal(backup.rev,2);assert.equal(backup.state.description.ko,'저장 중 새 입력');
+      assert.equal((await (await admin.fetch(new Request(ORIGIN+'/api/admin/gallery/albums'),env,owner)).json()).length,1);
+      await page.fill('#descriptionKo','관절 캘리브레이션 기록');
+      await act('draft');
+      await page.waitForFunction(()=>!document.querySelector('#form').inert&&document.querySelector('#dirtyBadge').hidden);
+      await toast(/임시 저장했습니다/);
       assert.deepEqual(await publicAlbums(env), []);
       if (shots) await page.screenshot({ path: shots + '/admin-editor-' + width + '.png', fullPage: false });
 
@@ -202,6 +236,23 @@ for (const name of wanted) {
       await page.waitForFunction(() => document.querySelector('#descriptionKo').value === '관절 캘리브레이션 기록');
 
       // Back to list: dashboard, filters, unpublish from list, delete.
+      // A pending backup from a discarded edit must not write to a new editor.
+      await page.fill('#descriptionKo','discarded old album edit');
+      await page.locator('#back').click();await confirm(/저장하지 않고/);
+      await page.locator('#newAlbum').click();
+      await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('sss-gallery-draft:new')),null);
+      await page.setInputFiles('#files',[{name:'cleanup.png',mimeType:'image/png',buffer:png(16,16,[1,2,3])}]);
+      await page.waitForFunction(()=>document.querySelector('#tiles .tile img')?.src.startsWith('blob:'));
+      const removed=await page.locator('#tiles .tile img').getAttribute('src');
+      await page.locator('#tiles .tile button[aria-label$="삭제"]').click();await confirm(/미디어를/);
+      assert.ok(await page.evaluate(u=>window.revokedPreviews.includes(u),removed));
+      await page.setInputFiles('#files',[{name:'cleanup2.png',mimeType:'image/png',buffer:png(16,16,[3,2,1])}]);
+      await page.waitForFunction(()=>document.querySelector('#tiles .tile img')?.src.startsWith('blob:'));
+      const closed=await page.locator('#tiles .tile img').getAttribute('src');
+      await page.locator('#back').click();await confirm(/저장하지 않고/);
+      assert.ok(await page.evaluate(u=>window.revokedPreviews.includes(u),closed));
+      await page.locator('.acard .acts button',{hasText:'편집'}).click();
       await page.locator('#back').click();
       await page.locator('#listView').waitFor();
       assert.equal(await page.locator('[data-k="published"]').innerText(), '1');
