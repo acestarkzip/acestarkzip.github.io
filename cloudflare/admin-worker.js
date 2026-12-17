@@ -203,7 +203,9 @@ async function academyToken(env) {
   const pem = account.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
   const key = await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,enc.encode(unsigned));
-  const res = await fetch(ACADEMY_TOKEN_URL,{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:unsigned+"."+base64url(new Uint8Array(signature))}),signal:AbortSignal.timeout(12000)});
+  // Older Workers compatibility dates do not support redirect:"error".
+  // Manual mode never follows redirects; the non-2xx check below fails closed.
+  const res = await fetch(ACADEMY_TOKEN_URL,{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:unsigned+"."+base64url(new Uint8Array(signature))}),signal:AbortSignal.timeout(12000)});
   if (!res.ok) throw Error("token_unavailable");
   const token = await res.json();
   if (typeof token.access_token !== "string" || !token.access_token) throw Error("token_unavailable");
@@ -226,7 +228,7 @@ async function aReport(token,method,body) {
   try {
     const stream=aExact("streamId",ACADEMY_STREAM);
     const query={...body,dimensionFilter:body.dimensionFilter?aAnd(stream,body.dimensionFilter):stream};
-    const res=await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+ACADEMY_PROPERTY+":"+method,{method:"POST",redirect:"error",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(query),signal:AbortSignal.timeout(12000)});
+    const res=await fetch("https://analyticsdata.googleapis.com/v1beta/properties/"+ACADEMY_PROPERTY+":"+method,{method:"POST",redirect:"manual",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(query),signal:AbortSignal.timeout(12000)});
     if(!res.ok)return {status:res.status===429?"quota":res.status===403?"permission":"unavailable",rows:[]};
     return aRead(await res.json());
   } catch (_) {return {status:"unavailable",rows:[]};}
