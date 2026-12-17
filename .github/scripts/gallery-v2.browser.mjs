@@ -110,7 +110,7 @@ for (const name of wanted) {
       await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 6 });
       await page.mouse.up();
       try { await page.waitForFunction(() => document.querySelector('#gallery-position').textContent === '2 / 3', null, { timeout: 5000 }); }
-      catch (e) { console.log('swipe diagnostics ' + name + ': ' + JSON.stringify(await page.evaluate(() => window.__pe))); throw e; }
+      catch (e) { console.log('swipe diagnostics ' + name + ' ' + width + ': ' + JSON.stringify(await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); const d = document.querySelector('#gallery-dialog'); return { pe: window.__pe, at: el ? el.tagName + '#' + el.id + '.' + el.className : null, box: JSON.stringify(document.querySelector('#gallery-media').getBoundingClientRect()), dlgScroll: d.scrollTop, vp: innerWidth + 'x' + innerHeight }; }, { x: box.x + box.width * 0.7, y: box.y + box.height / 2 }))); throw e; }
       assert.ok(await page.locator('#gallery-dialog').evaluate((el) => { const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }), 'viewer overflow');
       await page.keyboard.press('Escape');
       // The dialog "close" event is dispatched asynchronously after open=false; wait for its cleanup.
