@@ -41,7 +41,10 @@ for (const name of wanted) {
       // Stats reflect public data.
       assert.deepEqual(await page.locator('[data-stat]').allInnerTexts(), ['4', '4', '2']);
       // Fallback UI for a broken cover; no skeletons remain.
+      // Cover images are lazy-loaded (engine-specific margins), so bring the card into view first.
+      await page.locator('[data-album-id="broken"]').scrollIntoViewIfNeeded();
       await page.locator('[data-album-id="broken"] .gx-card-fallback').waitFor();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       assert.equal(await page.locator('.gx-skeleton').count(), 0);
       // Sorting, search (both languages), YouTube filter, reset, empty-results state.
       assert.deepEqual(await titles(page), lang === 'ko' ? ['알파 시뮬레이션', '베타 로봇', '감마 행사', '깨진 표지'] : ['Alpha simulation', 'Beta robot', 'Gamma event', 'Broken cover']);

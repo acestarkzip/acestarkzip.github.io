@@ -513,7 +513,7 @@ dialog.modal{width:min(460px,calc(100% - 32px));padding:0;border:1px solid var(-
 dialog.modal::backdrop{background:rgba(0,0,0,.7)}
 .modal-b{padding:20px;display:grid;gap:10px}.modal-b p{margin:0;color:var(--text2);font-size:14px;overflow-wrap:anywhere}
 .modal-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 18px;flex-wrap:wrap}
-dialog.preview{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:hidden}dialog.preview[open]{display:flex;flex-direction:column}dialog.preview .pv{flex:1;min-height:0}
+dialog.preview{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:hidden}dialog.preview[open]{display:flex;flex-direction:column}dialog.preview .pv{flex:1 1 auto;min-height:0}
 .pv{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;padding:18px;overflow:auto}
 .pv-card{border:1px solid #485b49;border-radius:19px;overflow:hidden;background:linear-gradient(145deg,#1b2822,#0f1a15 52%,#0b130f)}
 .pv-card .thumb{aspect-ratio:16/10}.pv-card .b{display:grid;gap:6px;padding:14px 18px 16px}

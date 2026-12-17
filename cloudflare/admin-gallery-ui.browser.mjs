@@ -172,6 +172,7 @@ for (const name of wanted) {
       // Preview then publish.
       await act('preview');
       await page.locator('#preview .pv-card').waitFor();
+      assert.ok((await page.locator('#pvBody').boundingBox()).height > 100, 'preview body collapsed');
       assert.match(await page.locator('#preview .pv-card').innerText(), /양팔 로봇 조립 v2/);
       await page.locator('#preview [data-pv="en"]').click();
       assert.match(await page.locator('#preview .pv-card').innerText(), /Dual-arm assembly/);
