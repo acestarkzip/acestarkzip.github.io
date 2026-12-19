@@ -69,7 +69,8 @@ for (const name of wanted) {
       assert.match(rights, lang === 'ko' ? /외부 저작물의 권리는 해당 저작권자에게 있습니다/ : /Third-party content remains the property/);
       assert.deepEqual(errors, []);
       // Homepage gallery cards use the 960px watermarked thumbnail copy, never the display/original URL.
-      if (protect) {
+      // WebKit applies the homepage CSP upgrade-insecure-requests even on http loopback, so this check runs in Chromium/Firefox.
+      if (protect && name !== 'webkit') {
         await page.goto(origin + (lang === 'ko' ? '/' : '/en/'));
         const card = page.locator('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy]) img').first();
         await card.waitFor({ state: 'attached', timeout: 20000 });
