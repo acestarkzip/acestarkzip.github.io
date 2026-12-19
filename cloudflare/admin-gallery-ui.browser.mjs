@@ -171,16 +171,17 @@ for (const name of wanted) {
       assert.equal(await page.locator('#tiles .tile .cov').count(), 1);
       await page.waitForFunction(() => { const i = document.querySelector('#tiles .tile img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
 
-      // Alt text is required before saving; select tiles and fill both languages.
+      // Media descriptions are required in both languages; alt text stays optional.
       await act('draft');
-      await toast(/대체 텍스트/);
-      for (const i of [0, 1]) {
+      await toast(/미디어 설명/);
+      for (const i of [0, 1, 2, 3]) {
         await page.locator('#tiles .tile').nth(i).click();
-        const inputs = page.locator('#detail .lang input');
-        await inputs.nth(0).fill('로봇 팔 ' + (i + 1)); await inputs.nth(1).fill('Robot arm ' + (i + 1));
-        await page.locator('#detail textarea').first().fill('설명 ' + (i + 1));
+        const descriptions = page.locator('#detail .lang textarea');
+        await descriptions.nth(0).fill('미디어 설명 ' + (i + 1));
+        await descriptions.nth(1).fill('Media description ' + (i + 1));
       }
       assert.equal(await page.locator('#tiles .warn').count(), 0);
+      assert.equal(await page.locator('#detail .field em.opt').count(), 2);
       // Reorder: buttons (kept) and drag-and-drop; cover change.
       await page.locator('#tiles .tile').nth(0).locator('button[aria-label$="뒤로 이동"]').click();
       assert.match(await page.locator('#tiles .tile').nth(0).locator('img').getAttribute('src'), /^blob:/);
@@ -354,7 +355,7 @@ for (const name of wanted) {
       await confirm(/삭제/);
       await page.locator('.empty', { hasText: '아직 등록된 앨범이 없습니다' }).waitFor();
       assert.deepEqual(errors, []);
-      console.log('PASS admin CMS ' + name + ' ' + width + 'px: validation, multi-upload, YouTube/Shorts, alt text, reorder, cover, draft, dirty guard, preview, publish, conflict, unpublish, delete, watermark/protection panel');
+      console.log('PASS admin CMS ' + name + ' ' + width + 'px: validation, multi-upload, YouTube/Shorts, optional alt text, reorder, cover, draft, dirty guard, preview, publish, conflict, unpublish, delete, watermark/protection panel');
       await context.close();
     }
   } finally { await browser.close(); }
