@@ -52,7 +52,7 @@ for (const name of wanted) {
         // Fixed reading controls (TOC pill, back-to-top) must not be what the finger lands on.
         assert.equal(await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && (e.classList.contains('sss-hs-track') || e.classList.contains('sss-hs-thumb')); }, [tb.x + 3, tb.y + tb.height / 2]), true, 'track is the hit target');
         // Event trace for diagnosis if an engine behaves differently (kept in the assertion message).
-        await wrap.evaluate((w) => { const v = w.querySelector('.sss-hs-viewport'), tr = w.querySelector('.sss-hs-track'); window.__hsTrace = []; const rec = (e) => window.__hsTrace.push(e.type + ':' + (e.target.className || e.target.tagName) + ':' + Math.round(v.scrollLeft) + (e.button !== undefined ? ':b' + e.button : '')); ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'click'].forEach((n) => tr.addEventListener(n, rec)); v.addEventListener('scroll', rec); });
+        await wrap.evaluate((w) => { const v = w.querySelector('.sss-hs-viewport'), tr = w.querySelector('.sss-hs-track'); window.__hsTrace = []; const rec = (e) => window.__hsTrace.push(e.type + ':' + (e.target.className || e.target.tagName) + ':' + Math.round(v.scrollLeft) + (e.button !== undefined ? ':b' + e.button : '')); ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'].forEach((n) => tr.addEventListener(n, rec)); v.addEventListener('scroll', rec); });
         await page.mouse.click(tb.x + 3, tb.y + tb.height / 2);
         await page.waitForFunction((el) => el.scrollLeft <= 2, await vp.elementHandle(), { timeout: 3000 }).catch(() => {});
         s = await st(); assert.ok(s.x <= 2, 'track tap jumps to the start: ' + JSON.stringify({ s, trace: await page.evaluate(() => window.__hsTrace.slice(0, 20)) })); assert.doesNotMatch(s.cls, /can-left/);
@@ -60,7 +60,7 @@ for (const name of wanted) {
         await page.mouse.move(th.x + th.width / 2, th.y + th.height / 2); await page.mouse.down();
         await page.mouse.move(tb.x + tb.width + 60, th.y + th.height / 2, { steps: 6 }); await page.mouse.up();
         await page.waitForFunction((el) => el.scrollWidth - el.clientWidth - el.scrollLeft <= 2, await vp.elementHandle(), { timeout: 3000 }).catch(() => {});
-        s = await st(); assert.ok(s.max - s.x <= 2, 'thumb drag reaches the end'); assert.doesNotMatch(s.cls, /can-right/);
+        s = await st(); assert.ok(s.max - s.x <= 2, 'thumb drag reaches the end: ' + JSON.stringify({ s, trace: await page.evaluate(() => window.__hsTrace.slice(-12)) })); assert.doesNotMatch(s.cls, /can-right/);
         // Keyboard: focusable region, Home returns to start.
         await vp.focus(); await page.keyboard.press('Home'); await page.waitForFunction((el) => el.scrollLeft === 0, await vp.elementHandle(), { timeout: 3000 }).catch(() => {}); s = await st(); assert.equal(s.x, 0);
         await page.keyboard.press('ArrowRight'); await page.waitForFunction((el) => el.scrollLeft > 0, await vp.elementHandle(), { timeout: 3000 }).catch(() => {}); s = await st(); assert.ok(s.x > 0, 'arrow key scrolls');

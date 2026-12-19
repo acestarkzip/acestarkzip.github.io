@@ -276,19 +276,31 @@
         if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); jump(vp.scrollLeft + (k === "ArrowLeft" ? -1 : 1) * 48); }
         else if (k === "Home" || k === "End") { e.preventDefault(); jump(k === "Home" ? 0 : max); }
       });
-      /* Custom indicator: drag the thumb or tap the track; both drive the real scroll position. */
-      let drag = null;
+      /* Custom indicator: drag the thumb or tap the track; both drive the real scroll position.
+         Pointer events first; legacy mouse events and a bare click (some engines/inputs deliver only these) as fallbacks. */
+      let drag = null, lastDown = 0;
+      const begin = (x, target) => {
+        lastDown = Date.now();
+        const max = vp.scrollWidth - vp.clientWidth, tw = track.clientWidth, thW = thumb.offsetWidth;
+        if (target !== thumb) { const r = track.getBoundingClientRect(); jump(max * Math.min(1, Math.max(0, (x - r.left - thW / 2) / Math.max(1, tw - thW)))); }
+        drag = { id: null, x, start: vp.scrollLeft, k: max / Math.max(1, tw - thW) };
+      };
+      const moveTo = (x) => { if (drag) jump(drag.start + (x - drag.x) * drag.k); };
       track.addEventListener("pointerdown", (e) => {
         if (e.button !== undefined && e.button > 0) return;
-        e.preventDefault();
-        const max = vp.scrollWidth - vp.clientWidth, tw = track.clientWidth, thW = thumb.offsetWidth;
-        if (e.target !== thumb) { const r = track.getBoundingClientRect(); jump(max * Math.min(1, Math.max(0, (e.clientX - r.left - thW / 2) / Math.max(1, tw - thW)))); }
-        drag = { id: e.pointerId, x: e.clientX, start: vp.scrollLeft, k: max / Math.max(1, tw - thW) };
+        e.preventDefault(); begin(e.clientX, e.target); drag.id = e.pointerId;
         try { track.setPointerCapture(e.pointerId); } catch {}
       });
-      track.addEventListener("pointermove", (e) => { if (drag && e.pointerId === drag.id) jump(drag.start + (e.clientX - drag.x) * drag.k); });
-      const end = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+      track.addEventListener("pointermove", (e) => { if (drag && drag.id === e.pointerId) moveTo(e.clientX); });
+      const end = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
       track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
+      track.addEventListener("mousedown", (e) => {
+        if (e.button > 0 || Date.now() - lastDown < 400) return;
+        e.preventDefault(); begin(e.clientX, e.target);
+        const mm = (ev) => moveTo(ev.clientX), mu = () => { drag = null; doc.removeEventListener("mousemove", mm); doc.removeEventListener("mouseup", mu); };
+        doc.addEventListener("mousemove", mm); doc.addEventListener("mouseup", mu);
+      });
+      track.addEventListener("click", (e) => { if (Date.now() - lastDown < 800) return; begin(e.clientX, e.target); drag = null; });
       s.ro = new ResizeObserver(() => schedule(wrap));
       s.ro.observe(vp); if (el !== vp) s.ro.observe(el);
       /* Content can reflow inside an unchanged box (table layout, web-font swap): watch the inner block too. */
