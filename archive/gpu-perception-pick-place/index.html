@@ -165,91 +165,91 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 1368.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
-<!-- C -->
+
 <g id="node1" class="node">
 <title>C</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M89,-36C89,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 89,0 89,0 95,0 101,-6 101,-12 101,-12 101,-24 101,-24 101,-30 95,-36 89,-36"/>
 <text text-anchor="middle" x="50.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">RGB&#45;D image</text>
 </g>
-<!-- D -->
+
 <g id="node2" class="node">
 <title>D</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M256,-36C256,-36 148,-36 148,-36 142,-36 136,-30 136,-24 136,-24 136,-12 136,-12 136,-6 142,0 148,0 148,0 256,0 256,0 262,0 268,-6 268,-12 268,-12 268,-24 268,-24 268,-30 262,-36 256,-36"/>
 <text text-anchor="middle" x="202" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">RT&#45;DETR detection</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g id="edge1" class="edge">
 <title>C&#45;&gt;D</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M101.37,-18C101.37,-18 128.93,-18 128.93,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="128.93,-20.45 135.93,-18 128.93,-15.55 128.93,-20.45"/>
 </g>
-<!-- Z -->
+
 <g id="node3" class="node">
 <title>Z</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M452,-36C452,-36 315,-36 315,-36 309,-36 303,-30 303,-24 303,-24 303,-12 303,-12 303,-6 309,0 315,0 315,0 452,0 452,0 458,0 464,-6 464,-12 464,-12 464,-24 464,-24 464,-30 458,-36 452,-36"/>
 <text text-anchor="middle" x="383.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Depth and camera pose</text>
 </g>
-<!-- D&#45;&gt;Z -->
+
 <g id="edge2" class="edge">
 <title>D&#45;&gt;Z</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M268.04,-18C268.04,-18 295.98,-18 295.98,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="295.98,-20.45 302.98,-18 295.98,-15.55 295.98,-20.45"/>
 </g>
-<!-- T -->
+
 <g id="node4" class="node">
 <title>T</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M656,-36C656,-36 511,-36 511,-36 505,-36 499,-30 499,-24 499,-24 499,-12 499,-12 499,-6 505,0 511,0 511,0 656,0 656,0 662,0 668,-6 668,-12 668,-12 668,-24 668,-24 668,-30 662,-36 656,-36"/>
 <text text-anchor="middle" x="583.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Transform to robot frame</text>
 </g>
-<!-- Z&#45;&gt;T -->
+
 <g id="edge3" class="edge">
 <title>Z&#45;&gt;T</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M464.27,-18C464.27,-18 491.84,-18 491.84,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="491.84,-20.45 498.84,-18 491.84,-15.55 491.84,-20.45"/>
 </g>
-<!-- G -->
+
 <g id="node5" class="node">
 <title>G</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M814,-36C814,-36 715,-36 715,-36 709,-36 703,-30 703,-24 703,-24 703,-12 703,-12 703,-6 709,0 715,0 715,0 814,0 814,0 820,0 826,-6 826,-12 826,-12 826,-24 826,-24 826,-30 820,-36 814,-36"/>
 <text text-anchor="middle" x="764.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Grasp candidates</text>
 </g>
-<!-- T&#45;&gt;G -->
+
 <g id="edge4" class="edge">
 <title>T&#45;&gt;G</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M668.17,-18C668.17,-18 695.83,-18 695.83,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="695.83,-20.45 702.83,-18 695.83,-15.55 695.83,-20.45"/>
 </g>
-<!-- M -->
+
 <g id="node6" class="node">
 <title>M</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M957,-36C957,-36 873,-36 873,-36 867,-36 861,-30 861,-24 861,-24 861,-12 861,-12 861,-6 867,0 873,0 873,0 957,0 957,0 963,0 969,-6 969,-12 969,-12 969,-24 969,-24 969,-30 963,-36 957,-36"/>
 <text text-anchor="middle" x="915" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">cuMotion plan</text>
 </g>
-<!-- G&#45;&gt;M -->
+
 <g id="edge5" class="edge">
 <title>G&#45;&gt;M</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M826.15,-18C826.15,-18 853.92,-18 853.92,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="853.92,-20.45 860.92,-18 853.92,-15.55 853.92,-20.45"/>
 </g>
-<!-- A -->
+
 <g id="node7" class="node">
 <title>A</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1110,-36C1110,-36 1016,-36 1016,-36 1010,-36 1004,-30 1004,-24 1004,-24 1004,-12 1004,-12 1004,-6 1010,0 1016,0 1016,0 1110,0 1110,0 1116,0 1122,-6 1122,-12 1122,-12 1122,-24 1122,-24 1122,-30 1116,-36 1110,-36"/>
 <text text-anchor="middle" x="1063" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Arm and gripper</text>
 </g>
-<!-- M&#45;&gt;A -->
+
 <g id="edge6" class="edge">
 <title>M&#45;&gt;A</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M969.27,-18C969.27,-18 997,-18 997,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="997,-20.45 1004,-18 997,-15.55 997,-20.45"/>
 </g>
-<!-- O -->
+
 <g id="node8" class="node">
 <title>O</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1333,-36C1333,-36 1169,-36 1169,-36 1163,-36 1157,-30 1157,-24 1157,-24 1157,-12 1157,-12 1157,-6 1163,0 1169,0 1169,0 1333,0 1333,0 1339,0 1345,-6 1345,-12 1345,-12 1345,-24 1345,-24 1345,-30 1339,-36 1333,-36"/>
 <text text-anchor="middle" x="1251" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Contact and object outcome</text>
 </g>
-<!-- A&#45;&gt;O -->
+
 <g id="edge7" class="edge">
 <title>A&#45;&gt;O</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M1122.23,-18C1122.23,-18 1149.99,-18 1149.99,-18"/>
@@ -262,79 +262,79 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 233.04 485.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 473.52)">
 <title>G</title>
-<!-- I -->
+
 <g id="node1" class="node">
 <title>I</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M171,-462C171,-462 39,-462 39,-462 33,-462 27,-456 27,-450 27,-450 27,-438 27,-438 27,-432 33,-426 39,-426 39,-426 171,-426 171,-426 177,-426 183,-432 183,-438 183,-438 183,-450 183,-450 183,-456 177,-462 171,-462"/>
 <text text-anchor="middle" x="105" y="-440.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Same model and input</text>
 </g>
-<!-- W -->
+
 <g id="node2" class="node">
 <title>W</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M157.5,-391C157.5,-391 52.5,-391 52.5,-391 46.5,-391 40.5,-385 40.5,-379 40.5,-379 40.5,-367 40.5,-367 40.5,-361 46.5,-355 52.5,-355 52.5,-355 157.5,-355 157.5,-355 163.5,-355 169.5,-361 169.5,-367 169.5,-367 169.5,-379 169.5,-379 169.5,-385 163.5,-391 157.5,-391"/>
 <text text-anchor="middle" x="105" y="-369.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Warm up backend</text>
 </g>
-<!-- I&#45;&gt;W -->
+
 <g id="edge1" class="edge">
 <title>I&#45;&gt;W</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-425.72C105,-425.72 105,-398.47 105,-398.47"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-398.47 105,-391.47 102.55,-398.47 107.45,-398.47"/>
 </g>
-<!-- B -->
+
 <g id="node3" class="node">
 <title>B</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M180,-320C180,-320 30,-320 30,-320 24,-320 18,-314 18,-308 18,-308 18,-296 18,-296 18,-290 24,-284 30,-284 30,-284 180,-284 180,-284 186,-284 192,-290 192,-296 192,-296 192,-308 192,-308 192,-314 186,-320 180,-320"/>
 <text text-anchor="middle" x="105" y="-298.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Measure inference latency</text>
 </g>
-<!-- W&#45;&gt;B -->
+
 <g id="edge2" class="edge">
 <title>W&#45;&gt;B</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-354.72C105,-354.72 105,-327.47 105,-327.47"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-327.47 105,-320.47 102.55,-327.47 107.45,-327.47"/>
 </g>
-<!-- R -->
+
 <g id="node4" class="node">
 <title>R</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M198,-249C198,-249 12,-249 12,-249 6,-249 0,-243 0,-237 0,-237 0,-225 0,-225 0,-219 6,-213 12,-213 12,-213 198,-213 198,-213 204,-213 210,-219 210,-225 210,-225 210,-237 210,-237 210,-243 204,-249 198,-249"/>
 <text text-anchor="middle" x="105" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Check pose and frame transform</text>
 </g>
-<!-- B&#45;&gt;R -->
+
 <g id="edge3" class="edge">
 <title>B&#45;&gt;R</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-283.72C105,-283.72 105,-256.47 105,-256.47"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-256.47 105,-249.47 102.55,-256.47 107.45,-256.47"/>
 </g>
-<!-- P -->
+
 <g id="node5" class="node">
 <title>P</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M193,-178C193,-178 17,-178 17,-178 11,-178 5,-172 5,-166 5,-166 5,-154 5,-154 5,-148 11,-142 17,-142 17,-142 193,-142 193,-142 199,-142 205,-148 205,-154 205,-154 205,-166 205,-166 205,-172 199,-178 193,-178"/>
 <text text-anchor="middle" x="105" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Check plan and collision scene</text>
 </g>
-<!-- R&#45;&gt;P -->
+
 <g id="edge4" class="edge">
 <title>R&#45;&gt;P</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-212.72C105,-212.72 105,-185.47 105,-185.47"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-185.47 105,-178.47 102.55,-185.47 107.45,-185.47"/>
 </g>
-<!-- G -->
+
 <g id="node6" class="node">
 <title>G</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M172.5,-107C172.5,-107 37.5,-107 37.5,-107 31.5,-107 25.5,-101 25.5,-95 25.5,-95 25.5,-83 25.5,-83 25.5,-77 31.5,-71 37.5,-71 37.5,-71 172.5,-71 172.5,-71 178.5,-71 184.5,-77 184.5,-83 184.5,-83 184.5,-95 184.5,-95 184.5,-101 178.5,-107 172.5,-107"/>
 <text text-anchor="middle" x="105" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Verify grasp and release</text>
 </g>
-<!-- P&#45;&gt;G -->
+
 <g id="edge5" class="edge">
 <title>P&#45;&gt;G</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-141.72C105,-141.72 105,-114.47 105,-114.47"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-114.47 105,-107.47 102.55,-114.47 107.45,-114.47"/>
 </g>
-<!-- E -->
+
 <g id="node7" class="node">
 <title>E</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M198,-36C198,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 198,0 198,0 204,0 210,-6 210,-12 210,-12 210,-24 210,-24 210,-30 204,-36 198,-36"/>
 <text text-anchor="middle" x="105" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Report each outcome separately</text>
 </g>
-<!-- G&#45;&gt;E -->
+
 <g id="edge6" class="edge">
 <title>G&#45;&gt;E</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-70.72C105,-70.72 105,-43.47 105,-43.47"/>
@@ -353,67 +353,67 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 774.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
-<!-- A -->
+
 <g id="node1" class="node">
 <title>A</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M64,-36C64,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 64,0 64,0 70,0 76,-6 76,-12 76,-12 76,-24 76,-24 76,-30 70,-36 64,-36"/>
 <text text-anchor="middle" x="38" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">RGB 영상</text>
 </g>
-<!-- B -->
+
 <g id="node2" class="node">
 <title>B</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M174,-36C174,-36 123,-36 123,-36 117,-36 111,-30 111,-24 111,-24 111,-12 111,-12 111,-6 117,0 123,0 123,0 174,0 174,0 180,0 186,-6 186,-12 186,-12 186,-24 186,-24 186,-30 180,-36 174,-36"/>
 <text text-anchor="middle" x="148.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">물체 검출</text>
 </g>
-<!-- A&#45;&gt;B -->
+
 <g id="edge1" class="edge">
 <title>A&#45;&gt;B</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.03,-18C76.03,-18 103.78,-18 103.78,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="103.78,-20.45 110.78,-18 103.78,-15.55 103.78,-20.45"/>
 </g>
-<!-- C -->
+
 <g id="node3" class="node">
 <title>C</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M338,-36C338,-36 233,-36 233,-36 227,-36 221,-30 221,-24 221,-24 221,-12 221,-12 221,-6 227,0 233,0 233,0 338,0 338,0 344,0 350,-6 350,-12 350,-12 350,-24 350,-24 350,-30 344,-36 338,-36"/>
 <text text-anchor="middle" x="285.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">물체 위치·자세 추정</text>
 </g>
-<!-- B&#45;&gt;C -->
+
 <g id="edge2" class="edge">
 <title>B&#45;&gt;C</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M186.3,-18C186.3,-18 213.74,-18 213.74,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="213.74,-20.45 220.74,-18 213.74,-15.55 213.74,-20.45"/>
 </g>
-<!-- D -->
+
 <g id="node4" class="node">
 <title>D</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M457,-36C457,-36 397,-36 397,-36 391,-36 385,-30 385,-24 385,-24 385,-12 385,-12 385,-6 391,0 397,0 397,0 457,0 457,0 463,0 469,-6 469,-12 469,-12 469,-24 469,-24 469,-30 463,-36 457,-36"/>
 <text text-anchor="middle" x="427" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Grasp 후보</text>
 </g>
-<!-- C&#45;&gt;D -->
+
 <g id="edge3" class="edge">
 <title>C&#45;&gt;D</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M350.04,-18C350.04,-18 377.83,-18 377.83,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="377.83,-20.45 384.83,-18 377.83,-15.55 377.83,-20.45"/>
 </g>
-<!-- E -->
+
 <g id="node5" class="node">
 <title>E</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M596,-36C596,-36 516,-36 516,-36 510,-36 504,-30 504,-24 504,-24 504,-12 504,-12 504,-6 510,0 516,0 516,0 596,0 596,0 602,0 608,-6 608,-12 608,-12 608,-24 608,-24 608,-30 602,-36 596,-36"/>
 <text text-anchor="middle" x="556" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">모션 계획·실행</text>
 </g>
-<!-- D&#45;&gt;E -->
+
 <g id="edge4" class="edge">
 <title>D&#45;&gt;E</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M469.24,-18C469.24,-18 496.75,-18 496.75,-18"/>
 <polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="496.75,-20.45 503.75,-18 496.75,-15.55 496.75,-20.45"/>
 </g>
-<!-- F -->
+
 <g id="node6" class="node">
 <title>F</title>
 <path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M739,-36C739,-36 655,-36 655,-36 649,-36 643,-30 643,-24 643,-24 643,-12 643,-12 643,-6 649,0 655,0 655,0 739,0 739,0 745,0 751,-6 751,-12 751,-12 751,-24 751,-24 751,-30 745,-36 739,-36"/>
 <text text-anchor="middle" x="697" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">잡기·이동·놓기</text>
 </g>
-<!-- E&#45;&gt;F -->
+
 <g id="edge5" class="edge">
 <title>E&#45;&gt;F</title>
 <path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M608.1,-18C608.1,-18 635.75,-18 635.75,-18"/>
