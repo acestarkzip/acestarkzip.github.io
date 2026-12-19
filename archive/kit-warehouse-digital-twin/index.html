@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -161,21 +161,21 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="kit-창고-트윈-구성">Kit 창고 트윈 구성</h3>
-<pre class="mermaid"><code>flowchart TB
+<div class="mermaid">flowchart TB
     A[Warehouse USD assets] --&gt; C[Stage composition]
     C --&gt; L[Layers and variants]
     L --&gt; P[Physics and collision]
     P --&gt; S[Robot and sensor behavior]
     S --&gt; M[Mission UI and state]
-    M --&gt; R[Review and update]</code></pre>
+    M --&gt; R[Review and update]</div>
 <h3 id="사용-시나리오와-검증">사용 시나리오와 검증</h3>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     O[Open project and inspect scene] --&gt; I[Set initial state and mission]
     I --&gt; X[Run simulation]
     X --&gt; V[Review sensors and task result]
     V --&gt; B[Compare with real baseline]
     B --&gt; Q[Record metric, tolerance, revision]
-    Q --&gt; U[Update project layer]</code></pre>
+    Q --&gt; U[Update project layer]</div>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>시각 모형·collision 모형·물리 속성은 서로 다른 레이어다. 용도와 허용 오차를 먼저 정하고 기준 데이터가 없는 항목은 검증 완료로 표시하지 않는다.</p>
 </section>
