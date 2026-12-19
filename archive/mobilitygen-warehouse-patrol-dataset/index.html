@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -161,22 +161,22 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="순찰에서-데이터셋까지">순찰에서 데이터셋까지</h3>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     W[Warehouse USD and occupancy map] --&gt; S[Patrol route and scenario]
     S --&gt; R[MobilityGen robot and sensors]
     R --&gt; C[Record motion and frames]
     C --&gt; I[Inspect state, timestamps, frames]
     I --&gt; Q[Curate and annotate]
-    Q --&gt; D[Manifest and dataset splits]</code></pre>
+    Q --&gt; D[Manifest and dataset splits]</div>
 <h3 id="데이터-품질과-split">데이터 품질과 split</h3>
-<pre class="mermaid"><code>flowchart TB
+<div class="mermaid">flowchart TB
     F[Raw recording] --&gt; V[Preview aligned samples]
     V --&gt; C{Complete and consistent?}
     C --&gt;|yes| K[Keep with scenario metadata]
     C --&gt;|no| X[Reject with reason]
     K --&gt; G[Group by episode, route, seed]
     G --&gt; T[Train and validation sets]
-    G --&gt; H[Held-out test conditions]</code></pre>
+    G --&gt; H[Held-out test conditions]</div>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>원시 파일을 덮어쓰지 않고 curated manifest에 map·scenario·seed·code 버전을 적는다. 인접 frame의 train/test 누수를 막도록 episode 단위로 분리한다.</p>
 </section>
@@ -186,12 +186,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>모션 데이터는 로봇의 시간에 따른 이동 명령과 실제 상태 변화를 함께 나타낸다. 이동 명령에는 평면 선속도와 회전속도가 포함될 수 있고, 기록에는 pose, 관절·센서 정보와 이미지가 들어갈 수 있다. 어떤 필드가 저장되는지는 생성 설정과 데이터셋 포맷을 확인한다.</p>
 <p>MobilityGen은 가상 장면에서 주행을 생성하고 센서 렌더링과 연결한다. 그 결과는 실제 창고에서 찍은 데이터가 아니라 설정한 가상 장면과 센서 모델에서 만든 합성 자료다.</p>
 <h2 id="section-4">2. 데이터 생성 파이프라인</h2>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     A[USD 창고 장면·지도] --&gt; B[MobilityGen 주행 시나리오]
     B --&gt; C[로봇 상태·카메라 기록]
     C --&gt; D[읽기·통계·품질 검사]
     D --&gt; E[선별 데이터셋]
-    E --&gt; F[학습·평가]</code></pre>
+    E --&gt; F[학습·평가]</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
