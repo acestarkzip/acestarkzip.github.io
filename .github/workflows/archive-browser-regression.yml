@@ -55,7 +55,16 @@ jobs:
       - name: Horizontal-scroll affordance for wide code and tables (KO/EN, rotation, keyboard, in-app UA)
         if: ${{ !cancelled() }}
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/archive-hscroll-http.log 2>&1 &
+          # HTTPS like production: WebKit applies the pages' CSP upgrade-insecure-requests even on loopback.
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 -keyout /tmp/hs-key.pem -out /tmp/hs-cert.pem 2>/dev/null
+          python3 -u - <<'PY' >/tmp/archive-hscroll-http.log 2>&1 &
+          import http.server, ssl
+          server = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), http.server.SimpleHTTPRequestHandler)
+          tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+          tls.load_cert_chain('/tmp/hs-cert.pem', '/tmp/hs-key.pem')
+          server.socket = tls.wrap_socket(server.socket, server_side=True)
+          server.serve_forever()
+          PY
           trap 'kill $! 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/archive/ >/dev/null && break; sleep 1; done
-          node .github/scripts/archive-hscroll.browser.mjs http://127.0.0.1:8765
+          for i in $(seq 1 30); do curl -fksS https://127.0.0.1:8765/archive/ >/dev/null && break; sleep 1; done
+          node .github/scripts/archive-hscroll.browser.mjs https://127.0.0.1:8765
