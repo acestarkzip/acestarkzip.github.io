@@ -158,7 +158,7 @@
         ".sss-hs>.sss-hs-viewport{position:relative;z-index:1!important;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}",
         ".sss-hs>.sss-hs-viewport::-webkit-scrollbar{display:none;height:0}",
         ".sss-hs>.sss-hs-viewport:focus-visible{outline:2px solid var(--hs-accent);outline-offset:-2px}",
-        ".sss-hs.is-overflow>.sss-hs-viewport{padding-bottom:calc(var(--hs-pad-bottom,0px) + 14px)!important}",
+        ".sss-hs.is-overflow[data-hs-pad]>.sss-hs-viewport{padding-bottom:calc(var(--hs-pad-bottom,0px) + 14px)!important}",
         ".sss-hs-ui{display:none}.sss-hs.is-overflow>.sss-hs-ui{display:block}",
         ".sss-hs-fade{position:absolute;top:0;bottom:0;width:36px;pointer-events:none;opacity:0;transition:opacity .2s ease;z-index:2!important}",
         ".sss-hs-fade.is-left{left:0;border-radius:inherit;background:linear-gradient(90deg,var(--hs-fade,rgba(5,8,6,.92)),transparent)}",
@@ -169,7 +169,7 @@
         ".sss-hs-btn.is-left{left:6px}.sss-hs-btn.is-right{right:6px}",
         ".sss-hs.can-left .sss-hs-btn.is-left,.sss-hs.can-right .sss-hs-btn.is-right{opacity:1;visibility:visible}",
         ".sss-hs-btn:focus-visible{outline:2px solid var(--hs-accent);outline-offset:2px}",
-        ".sss-hs-track{position:absolute;left:46px;right:46px;bottom:5px;height:4px;z-index:3;border-radius:4px;background:var(--hs-track);cursor:pointer;touch-action:none}",
+        ".sss-hs-track{position:absolute;left:46px;right:46px;bottom:4px;height:4px;z-index:3;border-radius:4px;background:var(--hs-track);cursor:pointer;touch-action:none}",
         ".sss-hs-track::before{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-6px}",
         ".sss-hs-thumb{position:absolute;left:0;top:0;bottom:0;min-width:24px;border-radius:4px;background:var(--hs-accent);will-change:transform}",
         ".sss-hs-hint{position:absolute;top:8px;right:8px;z-index:3;margin:0;padding:4px 9px;border:1px solid var(--hs-btn-line);border-radius:999px;background:var(--hs-hint-bg);color:var(--hs-hint-fg);font:600 11.5px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none;transition:opacity .3s ease}",
@@ -236,7 +236,9 @@
       if (own) { wrap.appendChild(el); el.style.margin = "0"; }
       else { vp = doc.createElement("div"); vp.style.overflowX = "auto"; vp.style.maxWidth = "100%"; vp.appendChild(el); el.style.margin = "0"; wrap.appendChild(vp); }
       vp.classList.add("sss-hs-viewport");
-      vp.style.setProperty("--hs-pad-bottom", getComputedStyle(vp).paddingBottom);
+      /* Room for the indicator: reuse existing bottom padding (code blocks) so nothing moves; add it only when missing. */
+      const pb = parseFloat(getComputedStyle(vp).paddingBottom) || 0;
+      if (pb < 12) { vp.style.setProperty("--hs-pad-bottom", pb + "px"); wrap.dataset.hsPad = "1"; }
       const ui = doc.createElement("div"); ui.className = "sss-hs-ui";
       const mk = (tag, cls, txt) => { const n = doc.createElement(tag); n.className = cls; if (txt) n.textContent = txt; return n; };
       const fl = mk("span", "sss-hs-fade is-left"), fr = mk("span", "sss-hs-fade is-right");

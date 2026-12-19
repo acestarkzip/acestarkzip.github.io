@@ -17,7 +17,7 @@ for (const name of wanted) {
   try {
     for (const p of pages) for (const [w, h] of [[360, 740], [740, 360], [1440, 900]]) {
       const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: name === 'chromium' && w < 900, userAgent: name === 'chromium' && w < 900 ? UA.kakao : undefined, serviceWorkers: 'block' });
-      await context.addInitScript(() => { window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {} });
+      await context.addInitScript(() => { window.__cls = 0; window.__shifts = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__cls += e.value; window.__shifts.push({ v: +e.value.toFixed(4), t: Math.round(e.startTime), src: (e.sources || []).slice(0, 3).map((s) => { const n = s.node; return (n && n.nodeType === 1 ? n.tagName + '.' + String(n.className).slice(0, 40) : String(n && n.nodeName)) + ' ' + Math.round(s.previousRect.y) + '->' + Math.round(s.currentRect.y); }) }); } }).observe({ type: 'layout-shift', buffered: true }); } catch {} });
       await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()));
       const page = await context.newPage(), errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -64,6 +64,7 @@ for (const name of wanted) {
       await page.setViewportSize({ width: h, height: w }); await page.waitForTimeout(300);
       const after = await page.evaluate(() => [...document.querySelectorAll('.sss-hs')].every((w) => { const v = w.querySelector('.sss-hs-viewport'); return w.classList.contains('is-overflow') === (v.scrollWidth - v.clientWidth > 2); }));
       assert.ok(after, 'state follows rotation');
+      if (cls >= 0.05) console.log('LAYOUT SHIFTS', JSON.stringify(await page.evaluate(() => window.__shifts)));
       assert.ok(cls === undefined || cls < 0.1, 'CLS ' + cls);
       assert.deepEqual(errors, []);
       console.log('PASS archive hscroll ' + name + ' ' + p.path + ' ' + w + 'x' + h + ' overflowing=' + over.length + ' CLS=' + (cls ?? 'n/a'));
