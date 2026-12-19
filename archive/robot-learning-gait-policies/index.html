@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -129,12 +129,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-3">1. 보행 로봇은 무엇을 배우는가</h2>
 <p>사족보행 로봇을 앞으로 이동시키려면 네 다리의 관절을 함께 움직여 지면을 딛고 균형을 유지해야 한다. 바퀴 로봇에서 목표 선속도·회전속도를 바퀴 속도로 계산했던 것처럼, 다리 로봇도 이동 명령을 받지만 행동의 형태가 훨씬 복잡하다. 어느 발을 공중에 띄워 앞으로 이동할지, 어느 발로 몸을 지탱할지, 몸체가 기울면 어떻게 반응할지 결정해야 한다.</p>
 <p>강화학습 정책은 관찰한 몸체 상태와 관절 상태에 따라 각 관절의 목표 행동을 출력한다. 좋은 밸런스와 속도 추종은 보상을 받으며, 넘어지거나 불필요하게 큰 힘을 쓰면 과제 정의에 따라 점수가 줄어든다. 처음부터 다리를 교대로 움직이는 모든 규칙을 사람이 직접 작성하는 대신, 시뮬레이션에서 여러 시행을 수행하며 행동을 학습할 수 있다.</p>
-<pre class="mermaid"><code>flowchart LR
-    A[&quot;목표 이동 명령&quot;] --&gt; B[&quot;정책: 관찰로 행동 계산&quot;]
-    C[&quot;몸체·관절 상태&quot;] --&gt; B
-    B --&gt; D[&quot;12개 관절 목표&quot;]
-    D --&gt; E[&quot;물리 계산과 실제 움직임&quot;]
-    E --&gt; C</code></pre>
+<div class="mermaid">flowchart LR
+    A["목표 이동 명령"] --&gt; B["정책: 관찰로 행동 계산"]
+    C["몸체·관절 상태"] --&gt; B
+    B --&gt; D["12개 관절 목표"]
+    D --&gt; E["물리 계산과 실제 움직임"]
+    E --&gt; C</div>
 <p>이번 수업의 ANYmal-C 평지 과제는 로봇이 주어진 선속도와 회전 속도를 따라 걷는 문제다. 특정한 경로를 찾는 Nav2의 경로계획 문제와 다르다. 상위의 자율주행 소프트웨어가 적절한 이동 속도를 정하고, 그 명령을 따라가도록 보행 정책이 몸체를 구동할 수 있다. 인식, 경로 계획과 학습 기반 보행은 연결되는 서로 다른 계층이다.</p>
 <h2 id="section-4">2. 관찰 48개는 센서가 48개 있다는 뜻이 아니다</h2>
 <p>정책은 어떤 순간의 몸체와 관절 상태를 수치 배열로 받아 판단한다. 하나의 벡터에는 x, y, z축 성분이 들어갈 수 있고, 여러 관절을 가진 로봇에서는 같은 종류의 센서 값이 관절 수만큼 들어갈 수 있다. 수업에서 사용한 ANYmal-C 평지 과제는 다음과 같이 48개의 숫자로 정책 입력을 구성했다.</p>
@@ -194,10 +194,10 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>수업의 평지 설정은 지형 높이 스캔 관찰을 제외했다. 험지 과제에서 가상 센서의 높이 배열이 추가되면 관찰 차원이 달라질 수 있다. 따라서 48을 모든 사족보행 정책의 고정된 입력 차원으로 외우면 안 된다.</p>
 <h2 id="section-5">3. 상태와 관찰을 구분하고 센서 오차를 고려한다</h2>
 <p>시뮬레이터는 로봇 몸체의 정확한 위치와 속도, 모든 관절과 접촉 상태를 내부 데이터로 가지고 있다. 이를 상태(State)라고 부를 수 있다. 정책은 이 상태 가운데 과제에 필요한 항목만 관찰(Observation)로 받는다. 실제 로봇의 센서에는 잡음과 오차, 지연이 있으며 모든 시뮬레이션 참값을 쉽게 얻을 수 있는 것은 아니다.</p>
-<pre class="mermaid"><code>flowchart LR
-    A[&quot;시뮬레이터의 물리 상태&quot;] --&gt; B[&quot;필요한 항목 선택&quot;]
-    B --&gt; C[&quot;관찰 잡음·정규화&quot;]
-    C --&gt; D[&quot;정책의 입력 배열&quot;]</code></pre>
+<div class="mermaid">flowchart LR
+    A["시뮬레이터의 물리 상태"] --&gt; B["필요한 항목 선택"]
+    B --&gt; C["관찰 잡음·정규화"]
+    C --&gt; D["정책의 입력 배열"]</div>
 <p>보행 학습 예제는 몸체 선속도·각속도와 중력 방향, 관절 각도와 속도 등의 관찰에 일정 범위의 잡음을 더했다. 이 방식은 정책이 너무 정밀한 시뮬레이션 상태에만 익숙해지는 것을 줄이는 데 활용된다. 잡음의 값과 종류는 실제 센서 특성에 맞춰야 한다. 센서가 측정하지 못하는 값 전체를 임의 잡음 하나로 해결할 수 있는 것은 아니다.</p>
 <p>현실 이전을 고려한다면 관찰 항목마다 “실물에서는 어느 센서 또는 추정기에서 얻는가?”, “좌표계와 단위는 무엇인가?”, “실제 갱신 주기는 얼마인가?”를 정리한다. 학습 시 특정 입력에 익숙해진 정책은 실물에서 그 입력의 순서를 바꾸거나 빼면 기대한 대로 동작하지 않을 수 있다.</p>
 <h2 id="section-6">4. 행동 12개가 실제 로봇 관절 움직임으로 이어지는 방법</h2>
@@ -282,13 +282,13 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>수업의 평지 보행 과제는 몸통이 지면에 닿는 등 종료 조건을 설정했다. 넘어진 상태에서 계속 보내는 행동은 원하는 보행 과제의 의미가 작아지므로, 해당 시행을 종료하고 다시 초기 상태로 돌려 다음 경험을 모은다. 시간 제한도 에피소드 종료에 영향을 주며, 학습 로그에서 실패에 의한 종료와 정상 시간 만료를 구분하면 정책의 동작을 더 잘 해석할 수 있다.</p>
 <h2 id="section-8">6. GPU 병렬 학습은 수많은 경험을 반복해서 모은다</h2>
 <p>강화학습 라이브러리는 정책을 환경에 적용하고 관찰·행동·보상·종료 정보를 수집한다. 일정한 경험이 모이면 정책을 업데이트한다. 수업에서는 Isaac Lab의 공개 ANYmal-C 과제와 RSL-RL 라이브러리의 PPO 계열 설정을 사용했다. PPO는 수집된 경험을 바탕으로 정책을 개선하는 최적화 방식이며, 한 번에 너무 큰 정책 변화가 생기지 않도록 하는 접근을 사용한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;등록된 과제·환경 설정&quot;] --&gt; B[&quot;병렬 가상 로봇 환경 생성&quot;]
-    B --&gt; C[&quot;현재 정책으로 여러 스텝 실행&quot;]
-    C --&gt; D[&quot;관찰·행동·보상 경험 수집&quot;]
-    D --&gt; E[&quot;학습 라이브러리 정책 갱신&quot;]
-    E --&gt; F[&quot;로그·체크포인트 저장&quot;]
-    E --&gt; C</code></pre>
+<div class="mermaid">flowchart TD
+    A["등록된 과제·환경 설정"] --&gt; B["병렬 가상 로봇 환경 생성"]
+    B --&gt; C["현재 정책으로 여러 스텝 실행"]
+    C --&gt; D["관찰·행동·보상 경험 수집"]
+    D --&gt; E["학습 라이브러리 정책 갱신"]
+    E --&gt; F["로그·체크포인트 저장"]
+    E --&gt; C</div>
 <p>수업 예제의 기본값은 병렬 환경 4,096개, 반복당 환경마다 정책 스텝 24개, 학습 반복 300회였다. 한 번의 반복에서 4,096×24=98,304개의 환경 스텝 경험을 수집하는 구조다. 이처럼 학습 반복(iteration) 수는 물리 엔진의 프레임 수와 동일하지 않다. 환경 수, 정책 스텝 수, 물리 시간 간격이 함께 결정한다.</p>
 <p>예제의 물리 시간 스텝 0.005초와 정책 스텝 0.02초는 물리 엔진이 네 번 업데이트되는 동안 같은 정책 행동을 적용하는 구성의 예다. 실제 로봇에 옮길 때도 정책이 얼마 주기로 행동을 내고 저수준 제어기가 얼마 주기로 실행되는지 구분해야 한다. 모든 과제에 같은 주기가 사용되는 것은 아니다.</p>
 <p>환경 수를 무조건 최대값으로 늘리면 GPU 메모리가 부족하거나 계산량이 늘어 학습이 느려질 수 있다. 처음에는 적은 환경 수와 학습 반복으로 실행을 확인한 뒤 장비 자원에 맞춰 늘린다. 카메라 관찰이 있는 과제는 관절과 자세만 입력으로 사용하는 과제보다 더 많은 렌더링·메모리 자원이 필요할 수 있다.</p>
@@ -395,12 +395,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>정책을 ONNX로 내보내면 다른 실행 환경에서 추론할 수 있는 모델 형식으로 활용할 수 있다. 실물에 연결하려면 모델 형식뿐 아니라 입력 배열·출력 스케일, 추론 주기와 안전한 관절 제어를 함께 구성해야 한다.</p>
 <h2 id="section-11">9. Direct와 Manager-Based는 과제 코드를 구성하는 두 방식이다</h2>
 <p>Cartpole은 카트 위의 막대를 움직여 균형을 유지하는 간단한 로봇 학습 과제다. Isaac Lab에서 비슷한 과제를 두 가지 코드 구성 방식으로 만들 수 있다. Direct 환경은 과제 전체의 업데이트, 보상, 종료와 초기화를 환경 클래스에서 직접 정의하기 쉬운 형태다. Manager-Based 환경은 관찰, 행동, 보상, 종료, 이벤트 등의 항목을 관리자로 나누어 선언적 설정으로 조합하기에 좋다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;Cartpole 과제&quot;] --&gt; B[&quot;Direct: 환경 로직 직접 구성&quot;]
-    A --&gt; C[&quot;Manager-Based: 기능별 항 구성&quot;]
-    B --&gt; D[&quot;관찰·행동·보상·종료 반환&quot;]
+<div class="mermaid">flowchart TD
+    A["Cartpole 과제"] --&gt; B["Direct: 환경 로직 직접 구성"]
+    A --&gt; C["Manager-Based: 기능별 항 구성"]
+    B --&gt; D["관찰·행동·보상·종료 반환"]
     C --&gt; D
-    D --&gt; E[&quot;학습 라이브러리&quot;]</code></pre>
+    D --&gt; E["학습 라이브러리"]</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
@@ -477,23 +477,23 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>회전 역진자는 자유도가 적지만 실제 구동기·마찰·지연·각도 센서라는 현실 전이 문제를 모두 포함한다. 보행 로봇의 복잡한 기능에 앞서 이 작은 기구로 정책과 보상, 상태 추정, Sim-to-Real의 개념을 확인할 수 있다.</p>
 <h2 id="section-13">11. 실물 로봇으로 정책을 옮길 때 필요한 연결을 미리 생각한다</h2>
 <p>가상에서 정책을 실행할 때 시뮬레이터가 관절 상태, 몸체 속도 및 접촉 상태를 계산하고 행동도 가상 구동기에 적용한다. 실제 로봇에서는 해당 역할을 센서와 상태 추정기, 정책 추론 프로그램, 구동기 제어기와 실제 물리가 담당한다.</p>
-<pre class="mermaid"><code>flowchart LR
-    A[&quot;실물 센서·상태 추정&quot;] --&gt; B[&quot;관찰 배열 변환&quot;]
-    B --&gt; C[&quot;학습 정책 추론&quot;]
-    C --&gt; D[&quot;행동 변환·안전 제한&quot;]
-    D --&gt; E[&quot;실제 관절 구동&quot;]
-    E --&gt; A</code></pre>
+<div class="mermaid">flowchart LR
+    A["실물 센서·상태 추정"] --&gt; B["관찰 배열 변환"]
+    B --&gt; C["학습 정책 추론"]
+    C --&gt; D["행동 변환·안전 제한"]
+    D --&gt; E["실제 관절 구동"]
+    E --&gt; A</div>
 <p>정책 파일을 실행하는 것만으로 실제 로봇 제어가 완성되지는 않는다. 정책의 입력 순서, 좌표계, 단위 및 관측 스케일과 관절 순서, 목표 자세, 출력 제한, 제어 주기를 일치시켜야 한다. 현실과 시뮬레이션 동작 차이를 비교하고 시스템 식별, 구동기 모델링, 도메인 무작위화 등의 방법을 적용할 수 있다. 실제 장비 시험은 낮은 위험의 제한된 조건과 안전 정지 기능으로 시작한다.</p>
 <h2 id="section-14">12. 직접 따라가기: 실습 로드맵</h2>
 <h3 id="전체-흐름">전체 흐름</h3>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;호환 Isaac Lab 공개 환경 준비&quot;] --&gt; B[&quot;ANYmal-C 관찰·행동·보상 읽기&quot;]
-    B --&gt; C[&quot;적은 환경 수에서 학습 실행&quot;]
-    C --&gt; D[&quot;TensorBoard 로그 확인&quot;]
-    D --&gt; E[&quot;중간·최종 정책 재생&quot;]
-    E --&gt; F[&quot;Cartpole 두 구현 비교&quot;]
-    F --&gt; G[&quot;공개 진자 환경: 상태·행동 확인&quot;]
-    G --&gt; H[&quot;실물 전이 관찰·행동 계약 정리&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["호환 Isaac Lab 공개 환경 준비"] --&gt; B["ANYmal-C 관찰·행동·보상 읽기"]
+    B --&gt; C["적은 환경 수에서 학습 실행"]
+    C --&gt; D["TensorBoard 로그 확인"]
+    D --&gt; E["중간·최종 정책 재생"]
+    E --&gt; F["Cartpole 두 구현 비교"]
+    F --&gt; G["공개 진자 환경: 상태·행동 확인"]
+    G --&gt; H["실물 전이 관찰·행동 계약 정리"]</div>
 <h3 id="필요-환경">필요 환경</h3>
 <ul>
 <li>수업 자료의 Isaac Lab 2.3.2 계열, 호환 Isaac Sim, NVIDIA GPU/Linux, RSL-RL 학습과 TensorBoard 환경을 기준으로 한다. 다른 버전에서는 공식 환경 목록에서 해당 태스크와 실행 문서를 확인한다.</li>
