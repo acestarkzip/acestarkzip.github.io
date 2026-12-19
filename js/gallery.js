@@ -94,12 +94,15 @@
       img.src = cover;
       box.append(img);
     } else fallback(box);
-    const top = elem("span", "gx-card-top");
-    const open = elem("span", "gx-card-open", "↗"); open.setAttribute("aria-hidden", "true");
-    top.append(elem("span", "gx-card-cat", CATEGORY[a.category] || tr("연구", "Research")), open);
-    box.append(top);
+    /* Category, date and the open icon live in the card's info area, never over the photo,
+       so they cannot collide with the watermark wherever the admin places it. */
     const body = elem("span", "gx-card-body");
-    if (a.date) { const t = elem("time", "gx-card-date", fmtDate(a.date)); t.dateTime = a.date; body.append(t); }
+    const meta = elem("span", "gx-card-meta");
+    meta.append(elem("span", "gx-card-cat", CATEGORY[a.category] || tr("연구", "Research")));
+    if (a.date) { const t = elem("time", "gx-card-date", fmtDate(a.date)); t.dateTime = a.date; meta.append(t); }
+    const open = elem("span", "gx-card-open", "↗"); open.setAttribute("aria-hidden", "true");
+    meta.append(open);
+    body.append(meta);
     body.append(elem("strong", "gx-card-title", localized(a.title)));
     const desc = localized(a.description);
     if (desc) body.append(elem("span", "gx-card-desc", desc));
@@ -261,6 +264,7 @@
     ui.title.textContent = localized(active.title);
     ui.meta.textContent = [CATEGORY[active.category], fmtDate(active.date), TYPE_LABEL[m.type]].filter(Boolean).join(" · ");
     ui.caption.textContent = localized(m.caption) || localized(active.description);
+    if (m.thirdParty) ui.caption.append(elem("span", "gx-rights-note", tr("외부 저작물 · 권리는 해당 저작권자에게 있습니다", "Third-party content · rights remain with the respective owner")));
     ui.position.textContent = (index + 1) + " / " + total;
     ui.prev.disabled = index === 0;
     ui.next.disabled = index === total - 1;

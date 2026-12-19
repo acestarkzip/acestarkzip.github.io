@@ -904,7 +904,7 @@
     head.append(make("span","sss-design-category",({simulation:"SIMULATION",robotics:"ROBOTICS",research:"RESEARCH",events:"EVENTS"})[cat]||"RESEARCH"));
     if(album.date)head.append(make("span","sss-design-status",String(album.date).replaceAll("-",".")));
     const arrow=make("span","sss-design-arrow","↗");arrow.setAttribute("aria-hidden","true");head.append(arrow);
-    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.src);img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;visual.append(img);
+    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;visual.append(img);
     const body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
     tags.append(make("span","sss-design-chip",en?"Photo":"사진"),make("span","sss-design-chip",({simulation:en?"Simulation":"시뮬레이션",robotics:en?"Robotics":"로봇",research:en?"Research":"연구",events:en?"Events":"행사"})[cat]||(en?"Research":"연구")));
     body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(m.alt)||loc(album.description)||title),tags);a.append(head,visual,body);return a;

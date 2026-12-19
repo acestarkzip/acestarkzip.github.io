@@ -7,7 +7,7 @@ const origin = process.argv[2] || 'http://127.0.0.1:8765';
 const photoBuf = readFileSync(process.env.PHOTO || '/tmp/gallery-fixture/photo.png');
 const L = (ko, en) => ({ ko, en });
 const id = '11111111-2222-4333-8444-555555555555';
-const photo = { type: 'photo', src: '/api/gallery/media/' + id + '?v=wm1.br.60.130', thumb: '/api/gallery/media/' + id + '?variant=thumb&v=wm1.br.60.130', alt: L('사진', 'Photo') };
+const photo = { type: 'photo', thirdParty: true, src: '/api/gallery/media/' + id + '?v=wm1.br.60.130', thumb: '/api/gallery/media/' + id + '?variant=thumb&v=wm1.br.60.130', alt: L('사진', 'Photo') };
 const albums = [
   { id: 'a', title: L('사진 앨범', 'Photo album'), date: '2026-12-18', category: 'simulation', cover: photo.thumb, media: [photo, { type: 'video', src: '/api/gallery/media/video' }, { type: 'youtube', id: 'abcdefghijk' }] },
   { id: 'b', title: L('영상 앨범', 'Video album'), date: '2026-12-17', category: 'events', media: [{ type: 'youtube', id: 'bcdefghijkl' }] }
@@ -52,6 +52,7 @@ for (const name of wanted) {
       const stageImg = '#gallery-media img';
       await page.locator(stageImg).waitFor();
       assert.equal(await page.locator(stageImg).getAttribute('src'), origin + photo.src);
+      assert.match(await page.locator('#gallery-caption .gx-rights-note').innerText(), lang === 'ko' ? /외부 저작물/ : /Third-party content/);
       assert.equal(await fire(stageImg, 'contextmenu'), protect);
       assert.equal(await page.locator(stageImg).evaluate((el) => { const e = new DragEvent('dragstart', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }), true); // stage always blocked native drag (pre-existing gesture handling)
       await page.waitForFunction(() => [...document.querySelectorAll('#gallery-thumbs img')].some((i) => i.src));
@@ -62,10 +63,19 @@ for (const name of wanted) {
       assert.equal(await page.locator('#gallery-media video').getAttribute('data-gx-protect'), null);
       assert.equal(await fire('#gallery-media video', 'contextmenu'), false, 'video player keeps its native menu');
       await page.keyboard.press('Escape');
+      // (viewer rights note for third-party photos was asserted on open below)
       const rights = await page.locator('.gallery-footer .gx-rights').innerText();
       assert.match(rights, /© 2026 SSS Robotics\. All rights reserved\./);
       assert.match(rights, lang === 'ko' ? /외부 저작물의 권리는 해당 저작권자에게 있습니다/ : /Third-party content remains the property/);
       assert.deepEqual(errors, []);
+      // Homepage gallery cards use the 960px watermarked thumbnail copy, never the display/original URL.
+      if (protect) {
+        await page.goto(origin + (lang === 'ko' ? '/' : '/en/'));
+        const card = page.locator('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy]) img').first();
+        await card.waitFor({ state: 'attached', timeout: 20000 });
+        assert.equal(await card.getAttribute('src'), origin + photo.thumb);
+        assert.equal(await card.getAttribute('loading'), 'lazy');
+      }
       console.log('PASS gallery protection ' + name + ' ' + lang + ' protect=' + protect);
       await context.close();
     }
