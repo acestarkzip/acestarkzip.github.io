@@ -127,7 +127,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p><em>NVIDIA DLI 「Getting Started with Isaac ROS」 Day 13 자료(present_13-1~13-6)와 <code>build_carter_ros_graphs.py</code> 실습 파일을 대조해 재구성했다. 실행 결과를 새로 측정했다고 주장하지 않는다.</em></p>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="센서와-제어의-양방향-경로">센서와 제어의 양방향 경로</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 621.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 855.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
 <!-- L -->
@@ -139,159 +139,159 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <!-- P -->
 <g id="node2" class="node">
 <title>P</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M161,-36C161,-36 131,-36 131,-36 125,-36 119,-30 119,-24 119,-24 119,-12 119,-12 119,-6 125,0 131,0 131,0 161,0 161,0 167,0 173,-6 173,-12 173,-12 173,-24 173,-24 173,-30 167,-36 161,-36"/>
-<text text-anchor="middle" x="146" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">P</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M224,-36C224,-36 131,-36 131,-36 125,-36 119,-30 119,-24 119,-24 119,-12 119,-12 119,-6 125,0 131,0 131,0 224,0 224,0 230,0 236,-6 236,-12 236,-12 236,-24 236,-24 236,-30 230,-36 224,-36"/>
+<text text-anchor="middle" x="177.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">ROS 2 publisher</text>
 </g>
 <!-- L&#45;&gt;P -->
 <g id="edge1" class="edge">
 <title>L&#45;&gt;P</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M84,-18C84,-18 111.79,-18 111.79,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="111.79,-20.45 118.79,-18 111.79,-15.55 111.79,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M84.13,-18C84.13,-18 111.98,-18 111.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="111.98,-20.45 118.98,-18 111.98,-15.55 111.98,-20.45"/>
 </g>
 <!-- R -->
 <g id="node3" class="node">
 <title>R</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M250,-36C250,-36 220,-36 220,-36 214,-36 208,-30 208,-24 208,-24 208,-12 208,-12 208,-6 214,0 220,0 220,0 250,0 250,0 256,0 262,-6 262,-12 262,-12 262,-24 262,-24 262,-30 256,-36 250,-36"/>
-<text text-anchor="middle" x="235" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">R</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M355,-36C355,-36 283,-36 283,-36 277,-36 271,-30 271,-24 271,-24 271,-12 271,-12 271,-6 277,0 283,0 283,0 355,0 355,0 361,0 367,-6 367,-12 367,-12 367,-24 367,-24 367,-30 361,-36 355,-36"/>
+<text text-anchor="middle" x="319" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">ROS 2 graph</text>
 </g>
 <!-- P&#45;&gt;R -->
 <g id="edge2" class="edge">
 <title>P&#45;&gt;R</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M173.19,-18C173.19,-18 200.98,-18 200.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="200.98,-20.45 207.98,-18 200.98,-15.55 200.98,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M236.28,-18C236.28,-18 263.94,-18 263.94,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="263.94,-20.45 270.94,-18 263.94,-15.55 263.94,-20.45"/>
 </g>
 <!-- S -->
 <g id="node4" class="node">
 <title>S</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M339,-36C339,-36 309,-36 309,-36 303,-36 297,-30 297,-24 297,-24 297,-12 297,-12 297,-6 303,0 309,0 309,0 339,0 339,0 345,0 351,-6 351,-12 351,-12 351,-24 351,-24 351,-30 345,-36 339,-36"/>
-<text text-anchor="middle" x="324" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">S</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M507,-36C507,-36 414,-36 414,-36 408,-36 402,-30 402,-24 402,-24 402,-12 402,-12 402,-6 408,0 414,0 414,0 507,0 507,0 513,0 519,-6 519,-12 519,-12 519,-24 519,-24 519,-30 513,-36 507,-36"/>
+<text text-anchor="middle" x="460.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Twist subscriber</text>
 </g>
 <!-- R&#45;&gt;S -->
 <g id="edge3" class="edge">
 <title>R&#45;&gt;S</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M262.19,-18C262.19,-18 289.98,-18 289.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="289.98,-20.45 296.98,-18 289.98,-15.55 289.98,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M367.3,-18C367.3,-18 394.65,-18 394.65,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="394.65,-20.45 401.65,-18 394.65,-15.55 394.65,-20.45"/>
 </g>
 <!-- D -->
 <g id="node5" class="node">
 <title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M428,-36C428,-36 398,-36 398,-36 392,-36 386,-30 386,-24 386,-24 386,-12 386,-12 386,-6 392,0 398,0 398,0 428,0 428,0 434,0 440,-6 440,-12 440,-12 440,-24 440,-24 440,-30 434,-36 428,-36"/>
-<text text-anchor="middle" x="413" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">D</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M662,-36C662,-36 566,-36 566,-36 560,-36 554,-30 554,-24 554,-24 554,-12 554,-12 554,-6 560,0 566,0 566,0 662,0 662,0 668,0 674,-6 674,-12 674,-12 674,-24 674,-24 674,-30 668,-36 662,-36"/>
+<text text-anchor="middle" x="614" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Differential drive</text>
 </g>
 <!-- S&#45;&gt;D -->
 <g id="edge4" class="edge">
 <title>S&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M351.19,-18C351.19,-18 378.98,-18 378.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="378.98,-20.45 385.98,-18 378.98,-15.55 378.98,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M519.41,-18C519.41,-18 546.98,-18 546.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="546.98,-20.45 553.98,-18 546.98,-15.55 546.98,-20.45"/>
 </g>
 <!-- C -->
 <g id="node6" class="node">
 <title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M586,-36C586,-36 487,-36 487,-36 481,-36 475,-30 475,-24 475,-24 475,-12 475,-12 475,-6 481,0 487,0 487,0 586,0 586,0 592,0 598,-6 598,-12 598,-12 598,-24 598,-24 598,-30 592,-36 586,-36"/>
-<text text-anchor="middle" x="536.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Nova Carter pose</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M820,-36C820,-36 721,-36 721,-36 715,-36 709,-30 709,-24 709,-24 709,-12 709,-12 709,-6 715,0 721,0 721,0 820,0 820,0 826,0 832,-6 832,-12 832,-12 832,-24 832,-24 832,-30 826,-36 820,-36"/>
+<text text-anchor="middle" x="770.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Nova Carter pose</text>
 </g>
 <!-- D&#45;&gt;C -->
 <g id="edge5" class="edge">
 <title>D&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M440.1,-18C440.1,-18 467.79,-18 467.79,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="467.79,-20.45 474.79,-18 467.79,-15.55 467.79,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M674.06,-18C674.06,-18 701.79,-18 701.79,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="701.79,-20.45 708.79,-18 701.79,-15.55 701.79,-20.45"/>
 </g>
 </g>
 </svg>
 </figure>
 <h3 id="다중-로봇-토픽-격리">다중 로봇 토픽 격리</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 276.04 272.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 288.04 272.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 260.52)">
 <title>G</title>
 <!-- A -->
 <g id="node1" class="node">
 <title>A</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M103,-249C103,-249 12,-249 12,-249 6,-249 0,-243 0,-237 0,-237 0,-225 0,-225 0,-219 6,-213 12,-213 12,-213 103,-213 103,-213 109,-213 115,-219 115,-225 115,-225 115,-237 115,-237 115,-243 109,-249 103,-249"/>
-<text text-anchor="middle" x="57.5" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 1 sensors</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M106,-249C106,-249 15,-249 15,-249 9,-249 3,-243 3,-237 3,-237 3,-225 3,-225 3,-219 9,-213 15,-213 15,-213 106,-213 106,-213 112,-213 118,-219 118,-225 118,-225 118,-237 118,-237 118,-243 112,-249 106,-249"/>
+<text text-anchor="middle" x="60.5" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 1 sensors</text>
 </g>
 <!-- A1 -->
 <g id="node2" class="node">
 <title>A1</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M72.5,-178C72.5,-178 42.5,-178 42.5,-178 36.5,-178 30.5,-172 30.5,-166 30.5,-166 30.5,-154 30.5,-154 30.5,-148 36.5,-142 42.5,-142 42.5,-142 72.5,-142 72.5,-142 78.5,-142 84.5,-148 84.5,-154 84.5,-154 84.5,-166 84.5,-166 84.5,-172 78.5,-178 72.5,-178"/>
-<text text-anchor="middle" x="57.5" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">A1</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M98,-178C98,-178 23,-178 23,-178 17,-178 11,-172 11,-166 11,-166 11,-154 11,-154 11,-148 17,-142 23,-142 23,-142 98,-142 98,-142 104,-142 110,-148 110,-154 110,-154 110,-166 110,-166 110,-172 104,-178 98,-178"/>
+<text text-anchor="middle" x="60.5" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">/robot1/scan</text>
 </g>
 <!-- A&#45;&gt;A1 -->
 <g id="edge1" class="edge">
 <title>A&#45;&gt;A1</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M57.5,-212.72C57.5,-212.72 57.5,-185.47 57.5,-185.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="59.95,-185.47 57.5,-178.47 55.05,-185.47 59.95,-185.47"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M60.5,-212.72C60.5,-212.72 60.5,-185.47 60.5,-185.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="62.95,-185.47 60.5,-178.47 58.05,-185.47 62.95,-185.47"/>
 </g>
 <!-- A2 -->
 <g id="node3" class="node">
 <title>A2</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M72.5,-107C72.5,-107 42.5,-107 42.5,-107 36.5,-107 30.5,-101 30.5,-95 30.5,-95 30.5,-83 30.5,-83 30.5,-77 36.5,-71 42.5,-71 42.5,-71 72.5,-71 72.5,-71 78.5,-71 84.5,-77 84.5,-83 84.5,-83 84.5,-95 84.5,-95 84.5,-101 78.5,-107 72.5,-107"/>
-<text text-anchor="middle" x="57.5" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">A2</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M109,-107C109,-107 12,-107 12,-107 6,-107 0,-101 0,-95 0,-95 0,-83 0,-83 0,-77 6,-71 12,-71 12,-71 109,-71 109,-71 115,-71 121,-77 121,-83 121,-83 121,-95 121,-95 121,-101 115,-107 109,-107"/>
+<text text-anchor="middle" x="60.5" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">/robot1/cmd_vel</text>
 </g>
 <!-- A1&#45;&gt;A2 -->
 <g id="edge2" class="edge">
 <title>A1&#45;&gt;A2</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M57.5,-141.72C57.5,-141.72 57.5,-114.47 57.5,-114.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="59.95,-114.47 57.5,-107.47 55.05,-114.47 59.95,-114.47"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M60.5,-141.72C60.5,-141.72 60.5,-114.47 60.5,-114.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="62.95,-114.47 60.5,-107.47 58.05,-114.47 62.95,-114.47"/>
 </g>
 <!-- A3 -->
 <g id="node4" class="node">
 <title>A3</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M96,-36C96,-36 19,-36 19,-36 13,-36 7,-30 7,-24 7,-24 7,-12 7,-12 7,-6 13,0 19,0 19,0 96,0 96,0 102,0 108,-6 108,-12 108,-12 108,-24 108,-24 108,-30 102,-36 96,-36"/>
-<text text-anchor="middle" x="57.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 1 drive</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M99,-36C99,-36 22,-36 22,-36 16,-36 10,-30 10,-24 10,-24 10,-12 10,-12 10,-6 16,0 22,0 22,0 99,0 99,0 105,0 111,-6 111,-12 111,-12 111,-24 111,-24 111,-30 105,-36 99,-36"/>
+<text text-anchor="middle" x="60.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 1 drive</text>
 </g>
 <!-- A2&#45;&gt;A3 -->
 <g id="edge3" class="edge">
 <title>A2&#45;&gt;A3</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M57.5,-70.72C57.5,-70.72 57.5,-43.47 57.5,-43.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="59.95,-43.47 57.5,-36.47 55.05,-43.47 59.95,-43.47"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M60.5,-70.72C60.5,-70.72 60.5,-43.47 60.5,-43.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="62.95,-43.47 60.5,-36.47 58.05,-43.47 62.95,-43.47"/>
 </g>
 <!-- B -->
 <g id="node5" class="node">
 <title>B</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M241,-249C241,-249 150,-249 150,-249 144,-249 138,-243 138,-237 138,-237 138,-225 138,-225 138,-219 144,-213 150,-213 150,-213 241,-213 241,-213 247,-213 253,-219 253,-225 253,-225 253,-237 253,-237 253,-243 247,-249 241,-249"/>
-<text text-anchor="middle" x="195.5" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 2 sensors</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M250,-249C250,-249 159,-249 159,-249 153,-249 147,-243 147,-237 147,-237 147,-225 147,-225 147,-219 153,-213 159,-213 159,-213 250,-213 250,-213 256,-213 262,-219 262,-225 262,-225 262,-237 262,-237 262,-243 256,-249 250,-249"/>
+<text text-anchor="middle" x="204.5" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 2 sensors</text>
 </g>
 <!-- B1 -->
 <g id="node6" class="node">
 <title>B1</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M210.5,-178C210.5,-178 180.5,-178 180.5,-178 174.5,-178 168.5,-172 168.5,-166 168.5,-166 168.5,-154 168.5,-154 168.5,-148 174.5,-142 180.5,-142 180.5,-142 210.5,-142 210.5,-142 216.5,-142 222.5,-148 222.5,-154 222.5,-154 222.5,-166 222.5,-166 222.5,-172 216.5,-178 210.5,-178"/>
-<text text-anchor="middle" x="195.5" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">B1</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M242,-178C242,-178 167,-178 167,-178 161,-178 155,-172 155,-166 155,-166 155,-154 155,-154 155,-148 161,-142 167,-142 167,-142 242,-142 242,-142 248,-142 254,-148 254,-154 254,-154 254,-166 254,-166 254,-172 248,-178 242,-178"/>
+<text text-anchor="middle" x="204.5" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">/robot2/scan</text>
 </g>
 <!-- B&#45;&gt;B1 -->
 <g id="edge4" class="edge">
 <title>B&#45;&gt;B1</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M195.5,-212.72C195.5,-212.72 195.5,-185.47 195.5,-185.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="197.95,-185.47 195.5,-178.47 193.05,-185.47 197.95,-185.47"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M204.5,-212.72C204.5,-212.72 204.5,-185.47 204.5,-185.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="206.95,-185.47 204.5,-178.47 202.05,-185.47 206.95,-185.47"/>
 </g>
 <!-- B2 -->
 <g id="node7" class="node">
 <title>B2</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M210.5,-107C210.5,-107 180.5,-107 180.5,-107 174.5,-107 168.5,-101 168.5,-95 168.5,-95 168.5,-83 168.5,-83 168.5,-77 174.5,-71 180.5,-71 180.5,-71 210.5,-71 210.5,-71 216.5,-71 222.5,-77 222.5,-83 222.5,-83 222.5,-95 222.5,-95 222.5,-101 216.5,-107 210.5,-107"/>
-<text text-anchor="middle" x="195.5" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">B2</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M253,-107C253,-107 156,-107 156,-107 150,-107 144,-101 144,-95 144,-95 144,-83 144,-83 144,-77 150,-71 156,-71 156,-71 253,-71 253,-71 259,-71 265,-77 265,-83 265,-83 265,-95 265,-95 265,-101 259,-107 253,-107"/>
+<text text-anchor="middle" x="204.5" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">/robot2/cmd_vel</text>
 </g>
 <!-- B1&#45;&gt;B2 -->
 <g id="edge5" class="edge">
 <title>B1&#45;&gt;B2</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M195.5,-141.72C195.5,-141.72 195.5,-114.47 195.5,-114.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="197.95,-114.47 195.5,-107.47 193.05,-114.47 197.95,-114.47"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M204.5,-141.72C204.5,-141.72 204.5,-114.47 204.5,-114.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="206.95,-114.47 204.5,-107.47 202.05,-114.47 206.95,-114.47"/>
 </g>
 <!-- B3 -->
 <g id="node8" class="node">
 <title>B3</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M234,-36C234,-36 157,-36 157,-36 151,-36 145,-30 145,-24 145,-24 145,-12 145,-12 145,-6 151,0 157,0 157,0 234,0 234,0 240,0 246,-6 246,-12 246,-12 246,-24 246,-24 246,-30 240,-36 234,-36"/>
-<text text-anchor="middle" x="195.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 2 drive</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M243,-36C243,-36 166,-36 166,-36 160,-36 154,-30 154,-24 154,-24 154,-12 154,-12 154,-6 160,0 166,0 166,0 243,0 243,0 249,0 255,-6 255,-12 255,-12 255,-24 255,-24 255,-30 249,-36 243,-36"/>
+<text text-anchor="middle" x="204.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Robot 2 drive</text>
 </g>
 <!-- B2&#45;&gt;B3 -->
 <g id="edge6" class="edge">
 <title>B2&#45;&gt;B3</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M195.5,-70.72C195.5,-70.72 195.5,-43.47 195.5,-43.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="197.95,-43.47 195.5,-36.47 193.05,-43.47 197.95,-43.47"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M204.5,-70.72C204.5,-70.72 204.5,-43.47 204.5,-43.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="206.95,-43.47 204.5,-36.47 202.05,-43.47 206.95,-43.47"/>
 </g>
 </g>
 </svg>
 </figure>
 <h3 id="결과-점검-순서">결과 점검 순서</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 701.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 1033.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
 <!-- B -->
@@ -303,62 +303,62 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <!-- T -->
 <g id="node2" class="node">
 <title>T</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M176,-36C176,-36 146,-36 146,-36 140,-36 134,-30 134,-24 134,-24 134,-12 134,-12 134,-6 140,0 146,0 146,0 176,0 176,0 182,0 188,-6 188,-12 188,-12 188,-24 188,-24 188,-30 182,-36 176,-36"/>
-<text text-anchor="middle" x="161" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">T</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M231,-36C231,-36 146,-36 146,-36 140,-36 134,-30 134,-24 134,-24 134,-12 134,-12 134,-6 140,0 146,0 146,0 231,0 231,0 237,0 243,-6 243,-12 243,-12 243,-24 243,-24 243,-30 237,-36 231,-36"/>
+<text text-anchor="middle" x="188.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Topic and type</text>
 </g>
 <!-- B&#45;&gt;T -->
 <g id="edge1" class="edge">
 <title>B&#45;&gt;T</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M99.05,-18C99.05,-18 126.91,-18 126.91,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="126.91,-20.45 133.91,-18 126.91,-15.55 126.91,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M99.29,-18C99.29,-18 126.88,-18 126.88,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="126.88,-20.45 133.88,-18 126.88,-15.55 126.88,-20.45"/>
 </g>
 <!-- M -->
 <g id="node3" class="node">
 <title>M</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M265,-36C265,-36 235,-36 235,-36 229,-36 223,-30 223,-24 223,-24 223,-12 223,-12 223,-6 229,0 235,0 235,0 265,0 265,0 271,0 277,-6 277,-12 277,-12 277,-24 277,-24 277,-30 271,-36 265,-36"/>
-<text text-anchor="middle" x="250" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">M</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M434,-36C434,-36 290,-36 290,-36 284,-36 278,-30 278,-24 278,-24 278,-12 278,-12 278,-6 284,0 290,0 290,0 434,0 434,0 440,0 446,-6 446,-12 446,-12 446,-24 446,-24 446,-30 440,-36 434,-36"/>
+<text text-anchor="middle" x="362" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Rate and message values</text>
 </g>
 <!-- T&#45;&gt;M -->
 <g id="edge2" class="edge">
 <title>T&#45;&gt;M</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M188.19,-18C188.19,-18 215.98,-18 215.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="215.98,-20.45 222.98,-18 215.98,-15.55 215.98,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M243.4,-18C243.4,-18 270.98,-18 270.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="270.98,-20.45 277.98,-18 270.98,-15.55 270.98,-20.45"/>
 </g>
 <!-- F -->
 <g id="node4" class="node">
 <title>F</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M354,-36C354,-36 324,-36 324,-36 318,-36 312,-30 312,-24 312,-24 312,-12 312,-12 312,-6 318,0 324,0 324,0 354,0 354,0 360,0 366,-6 366,-12 366,-12 366,-24 366,-24 366,-30 360,-36 354,-36"/>
-<text text-anchor="middle" x="339" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">F</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M573,-36C573,-36 493,-36 493,-36 487,-36 481,-30 481,-24 481,-24 481,-12 481,-12 481,-6 487,0 493,0 493,0 573,0 573,0 579,0 585,-6 585,-12 585,-12 585,-24 585,-24 585,-30 579,-36 573,-36"/>
+<text text-anchor="middle" x="533" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Frame and TF</text>
 </g>
 <!-- M&#45;&gt;F -->
 <g id="edge3" class="edge">
 <title>M&#45;&gt;F</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M277.19,-18C277.19,-18 304.98,-18 304.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="304.98,-20.45 311.98,-18 304.98,-15.55 304.98,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M446.25,-18C446.25,-18 473.85,-18 473.85,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="473.85,-20.45 480.85,-18 473.85,-15.55 473.85,-20.45"/>
 </g>
 <!-- C -->
 <g id="node5" class="node">
 <title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M443,-36C443,-36 413,-36 413,-36 407,-36 401,-30 401,-24 401,-24 401,-12 401,-12 401,-6 407,0 413,0 413,0 443,0 443,0 449,0 455,-6 455,-12 455,-12 455,-24 455,-24 455,-30 449,-36 443,-36"/>
-<text text-anchor="middle" x="428" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">C</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M775,-36C775,-36 632,-36 632,-36 626,-36 620,-30 620,-24 620,-24 620,-12 620,-12 620,-6 626,0 632,0 632,0 775,0 775,0 781,0 787,-6 787,-12 787,-12 787,-24 787,-24 787,-30 781,-36 775,-36"/>
+<text text-anchor="middle" x="703.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Small velocity command</text>
 </g>
 <!-- F&#45;&gt;C -->
 <g id="edge4" class="edge">
 <title>F&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M366.19,-18C366.19,-18 393.98,-18 393.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="393.98,-20.45 400.98,-18 393.98,-15.55 393.98,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M585.08,-18C585.08,-18 612.69,-18 612.69,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="612.69,-20.45 619.69,-18 612.69,-15.55 612.69,-20.45"/>
 </g>
 <!-- I -->
 <g id="node6" class="node">
 <title>I</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M666,-36C666,-36 502,-36 502,-36 496,-36 490,-30 490,-24 490,-24 490,-12 490,-12 490,-6 496,0 502,0 502,0 666,0 666,0 672,0 678,-6 678,-12 678,-12 678,-24 678,-24 678,-30 672,-36 666,-36"/>
-<text text-anchor="middle" x="584" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Independent robot response</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M998,-36C998,-36 834,-36 834,-36 828,-36 822,-30 822,-24 822,-24 822,-12 822,-12 822,-6 828,0 834,0 834,0 998,0 998,0 1004,0 1010,-6 1010,-12 1010,-12 1010,-24 1010,-24 1010,-30 1004,-36 998,-36"/>
+<text text-anchor="middle" x="916" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Independent robot response</text>
 </g>
 <!-- C&#45;&gt;I -->
 <g id="edge5" class="edge">
 <title>C&#45;&gt;I</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M455.17,-18C455.17,-18 482.86,-18 482.86,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="482.86,-20.45 489.86,-18 482.86,-15.55 482.86,-20.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M787.18,-18C787.18,-18 814.86,-18 814.86,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="814.86,-20.45 821.86,-18 814.86,-15.55 814.86,-20.45"/>
 </g>
 </g>
 </svg>
@@ -369,7 +369,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>DAY 12에서는 대상 모델을 측정하고 시뮬레이터와 정책의 차이를 다뤘다. 이번에는 시뮬레이터 로봇이 ROS 2 생태계와 데이터를 주고받도록 연결한다. 1~4절은 그래프와 LiDAR·속도 명령, 5~7절은 두 로봇의 토픽 분리, 8절은 Python으로 같은 구성을 만드는 방법이다. 마지막에는 Nav2로 넘어가기 전 점검 항목을 정리한다.</p>
 <h2 id="section-3">1. 오늘 만들 데이터 흐름</h2>
 <p>ROS 2 그래프는 노드와 토픽으로 이어지는 통신 관계다. Isaac Sim 안의 OmniGraph 노드가 ROS 2 Publisher나 Subscriber처럼 동작할 수 있다. LiDAR 센서 데이터는 ROS 2 쪽으로 나가고, 이동 속도 명령은 ROS 2에서 들어온다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 4"><figcaption class="diagram-label">SYSTEM FLOW · 04</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 379.04 131.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 4"><figcaption class="diagram-label">SYSTEM FLOW · 04</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 502.04 131.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 119.52)">
 <title>G</title>
 <!-- A -->
@@ -381,46 +381,46 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <!-- B -->
 <g id="node2" class="node">
 <title>B</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M163,-76C163,-76 133,-76 133,-76 127,-76 121,-70 121,-64 121,-64 121,-52 121,-52 121,-46 127,-40 133,-40 133,-40 163,-40 163,-40 169,-40 175,-46 175,-52 175,-52 175,-64 175,-64 175,-70 169,-76 163,-76"/>
-<text text-anchor="middle" x="148" y="-54.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">B</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M257,-76C257,-76 133,-76 133,-76 127,-76 121,-70 121,-64 121,-64 121,-52 121,-52 121,-46 127,-40 133,-40 133,-40 257,-40 257,-40 263,-40 269,-46 269,-52 269,-52 269,-64 269,-64 269,-70 263,-76 257,-76"/>
+<text text-anchor="middle" x="195" y="-54.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Isaac Sim OmniGraph</text>
 </g>
 <!-- A&#45;&gt;B -->
 <g id="edge1" class="edge">
 <title>A&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M84.2,-58C84.2,-58 113.88,-58 113.88,-58"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="113.88,-60.45 120.88,-58 113.88,-55.55 113.88,-60.45"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M84.21,-58C84.21,-58 113.92,-58 113.92,-58"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="113.92,-60.45 120.92,-58 113.92,-55.55 113.92,-60.45"/>
 </g>
 <!-- C -->
 <g id="node3" class="node">
 <title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M328,-105C328,-105 298,-105 298,-105 292,-105 286,-99 286,-93 286,-93 286,-81 286,-81 286,-75 292,-69 298,-69 298,-69 328,-69 328,-69 334,-69 340,-75 340,-81 340,-81 340,-93 340,-93 340,-99 334,-105 328,-105"/>
-<text text-anchor="middle" x="313" y="-83.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">C</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M467,-105C467,-105 376,-105 376,-105 370,-105 364,-99 364,-93 364,-93 364,-81 364,-81 364,-75 370,-69 376,-69 376,-69 467,-69 467,-69 473,-69 479,-75 479,-81 479,-81 479,-93 479,-93 479,-99 473,-105 467,-105"/>
+<text text-anchor="middle" x="421.5" y="-83.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">ROS 2 도구·노드</text>
 </g>
 <!-- B&#45;&gt;C -->
 <g id="edge2" class="edge">
 <title>B&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M175.25,-71.33C175.25,-71.33 278.99,-71.33 278.99,-71.33"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="278.99,-73.78 285.99,-71.33 278.99,-68.88 278.99,-73.78"/>
-<text text-anchor="middle" x="222.5" y="-100" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">센서 토픽 발행</text>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M269.16,-71.33C269.16,-71.33 356.69,-71.33 356.69,-71.33"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="356.69,-73.78 363.69,-71.33 356.69,-68.88 356.69,-73.78"/>
+<text text-anchor="middle" x="316.5" y="-100" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">센서 토픽 발행</text>
 </g>
 <!-- D -->
 <g id="node4" class="node">
 <title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M344,-36C344,-36 282,-36 282,-36 276,-36 270,-30 270,-24 270,-24 270,-12 270,-12 270,-6 276,0 282,0 282,0 344,0 344,0 350,0 356,-6 356,-12 356,-12 356,-24 356,-24 356,-30 350,-36 344,-36"/>
-<text text-anchor="middle" x="313" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">차동 구동기</text>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M452.5,-36C452.5,-36 390.5,-36 390.5,-36 384.5,-36 378.5,-30 378.5,-24 378.5,-24 378.5,-12 378.5,-12 378.5,-6 384.5,0 390.5,0 390.5,0 452.5,0 452.5,0 458.5,0 464.5,-6 464.5,-12 464.5,-12 464.5,-24 464.5,-24 464.5,-30 458.5,-36 452.5,-36"/>
+<text text-anchor="middle" x="421.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">차동 구동기</text>
 </g>
 <!-- B&#45;&gt;D -->
 <g id="edge4" class="edge">
 <title>B&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M175.25,-54.5C213.37,-54.5 278,-54.5 278,-54.5 278,-54.5 278,-43.25 278,-43.25"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="280.45,-43.25 278,-36.25 275.55,-43.25 280.45,-43.25"/>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M269.01,-54.5C335.26,-54.5 422,-54.5 422,-54.5 422,-54.5 422,-43.25 422,-43.25"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="424.45,-43.25 422,-36.25 419.55,-43.25 424.45,-43.25"/>
 </g>
 <!-- C&#45;&gt;B -->
 <g id="edge3" class="edge">
 <title>C&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M285.75,-73.67C285.75,-73.67 182.01,-73.67 182.01,-73.67"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="182.01,-71.22 175.01,-73.67 182.01,-76.12 182.01,-71.22"/>
-<text text-anchor="middle" x="222.5" y="-61" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">Twist 구독</text>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M363.76,-73.67C363.76,-73.67 276.34,-73.67 276.34,-73.67"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="276.34,-71.22 269.34,-73.67 276.34,-76.12 276.34,-71.22"/>
+<text text-anchor="middle" x="316.5" y="-61" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">Twist 구독</text>
 </g>
 </g>
 </svg>
