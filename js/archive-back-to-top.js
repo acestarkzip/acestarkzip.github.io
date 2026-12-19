@@ -252,6 +252,8 @@
       if (labelled && vp !== el) vp.setAttribute("role", "region");
       const s = { vp, el, ui, prev, next, track, thumb, hint, over: null, lang: null, labelled: labelled && vp !== el, ro: null, addedTab: false, fadeColor: null };
       states.set(wrap, s); registry.add(wrap);
+      /* Direct positioning (track, drag, keys) must cancel any smooth scroll still running (Firefox). */
+      const jump = (x) => { try { vp.scrollTo({ left: x, behavior: "instant" }); } catch { vp.scrollLeft = x; } };
       const step = (dir) => vp.scrollBy({ left: dir * Math.max(80, vp.clientWidth * 0.8), behavior: reduce.matches ? "auto" : "smooth" });
       prev.addEventListener("click", () => step(-1));
       next.addEventListener("click", () => step(1));
@@ -259,8 +261,8 @@
       vp.addEventListener("keydown", (e) => {
         if (e.target !== vp || !s.over || e.altKey || e.ctrlKey || e.metaKey) return;
         const k = e.key, max = vp.scrollWidth - vp.clientWidth;
-        if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); vp.scrollLeft += (k === "ArrowLeft" ? -1 : 1) * 48; }
-        else if (k === "Home" || k === "End") { e.preventDefault(); vp.scrollLeft = k === "Home" ? 0 : max; }
+        if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); jump(vp.scrollLeft + (k === "ArrowLeft" ? -1 : 1) * 48); }
+        else if (k === "Home" || k === "End") { e.preventDefault(); jump(k === "Home" ? 0 : max); }
       });
       /* Custom indicator: drag the thumb or tap the track; both drive the real scroll position. */
       let drag = null;
@@ -268,11 +270,11 @@
         if (e.button !== undefined && e.button > 0) return;
         e.preventDefault();
         const max = vp.scrollWidth - vp.clientWidth, tw = track.clientWidth, thW = thumb.offsetWidth;
-        if (e.target !== thumb) { const r = track.getBoundingClientRect(); vp.scrollLeft = max * Math.min(1, Math.max(0, (e.clientX - r.left - thW / 2) / Math.max(1, tw - thW))); }
+        if (e.target !== thumb) { const r = track.getBoundingClientRect(); jump(max * Math.min(1, Math.max(0, (e.clientX - r.left - thW / 2) / Math.max(1, tw - thW)))); }
         drag = { id: e.pointerId, x: e.clientX, start: vp.scrollLeft, k: max / Math.max(1, tw - thW) };
         try { track.setPointerCapture(e.pointerId); } catch {}
       });
-      track.addEventListener("pointermove", (e) => { if (drag && e.pointerId === drag.id) vp.scrollLeft = drag.start + (e.clientX - drag.x) * drag.k; });
+      track.addEventListener("pointermove", (e) => { if (drag && e.pointerId === drag.id) jump(drag.start + (e.clientX - drag.x) * drag.k); });
       const end = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
       track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
       s.ro = new ResizeObserver(() => schedule(wrap));

@@ -47,10 +47,11 @@ for (const name of wanted) {
         // Track: jump to the end; end state detected.
         await wrap.locator('.sss-hs-track').scrollIntoViewIfNeeded(); const tb = await wrap.locator('.sss-hs-track').boundingBox();
         await page.mouse.click(tb.x + tb.width - 2, tb.y + tb.height / 2);
-        await page.waitForTimeout(100); s = await st(); assert.ok(s.max - s.x <= 2, 'track click reaches the end'); assert.doesNotMatch(s.cls, /can-right/);
+        await page.waitForFunction((el) => el.scrollWidth - el.clientWidth - el.scrollLeft <= 2, await vp.elementHandle(), { timeout: 3000 }).catch(() => {});
+        s = await st(); assert.ok(s.max - s.x <= 2, 'track click reaches the end'); assert.doesNotMatch(s.cls, /can-right/);
         // Keyboard: focusable region, Home returns to start.
-        await vp.focus(); await page.keyboard.press('Home'); await page.waitForTimeout(80); s = await st(); assert.equal(s.x, 0);
-        await page.keyboard.press('ArrowRight'); await page.waitForTimeout(80); s = await st(); assert.ok(s.x > 0, 'arrow key scrolls');
+        await vp.focus(); await page.keyboard.press('Home'); await page.waitForFunction((el) => el.scrollLeft === 0, await vp.elementHandle(), { timeout: 3000 }).catch(() => {}); s = await st(); assert.equal(s.x, 0);
+        await page.keyboard.press('ArrowRight'); await page.waitForFunction((el) => el.scrollLeft > 0, await vp.elementHandle(), { timeout: 3000 }).catch(() => {}); s = await st(); assert.ok(s.x > 0, 'arrow key scrolls');
         // Native swipe/scroll also drives the indicator.
         await vp.evaluate((v) => { v.scrollLeft = v.scrollWidth; }); await page.waitForTimeout(80); s = await st(); assert.doesNotMatch(s.cls, /can-right/);
       }
