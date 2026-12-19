@@ -19,6 +19,9 @@ on:
       - 'cloudflare/admin-worker.js'
       - 'cloudflare/gallery-public-worker.js'
       - 'cloudflare/admin-gallery-ui.browser.mjs'
+      - 'cloudflare/test-d1.mjs'
+      - 'cloudflare/gallery-migrations/**'
+      - '.github/scripts/gallery-protection.browser.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -263,7 +266,14 @@ jobs:
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/gallery/ >/dev/null && break; sleep 1; done
           PHOTO=/tmp/gallery-fixture/photo.png node .github/scripts/gallery-v2.browser.mjs http://127.0.0.1:8765
-      - name: Gallery admin CMS browser flow (real Worker code, in-memory D1/R2 doubles)
+      - name: Gallery image protection (watermarked copies only, photo-only save/drag limits, video untouched, copyright notice)
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/gallery-http-protect.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/gallery/ >/dev/null && break; sleep 1; done
+          PHOTO=/tmp/gallery-fixture/photo.png node .github/scripts/gallery-protection.browser.mjs http://127.0.0.1:8765
+      - name: Gallery admin CMS browser flow (real Worker code, SQLite-backed D1 + in-memory R2, watermark panel)
         if: ${{ !cancelled() }}  # run even when the pre-existing homepage WebKit check fails
         run: node cloudflare/admin-gallery-ui.browser.mjs
 

@@ -1,0 +1,71 @@
+// Public gallery image-protection regression (isolated fixture API; never calls production).
+// Usage: node .github/scripts/gallery-protection.browser.mjs <origin>   env: BROWSERS, CHROME_PATH, PHOTO
+import { chromium, firefox, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const origin = process.argv[2] || 'http://127.0.0.1:8765';
+const photoBuf = readFileSync(process.env.PHOTO || '/tmp/gallery-fixture/photo.png');
+const L = (ko, en) => ({ ko, en });
+const id = '11111111-2222-4333-8444-555555555555';
+const photo = { type: 'photo', src: '/api/gallery/media/' + id + '?v=wm1.br.60.130', thumb: '/api/gallery/media/' + id + '?variant=thumb&v=wm1.br.60.130', alt: L('사진', 'Photo') };
+const albums = [
+  { id: 'a', title: L('사진 앨범', 'Photo album'), date: '2026-12-18', category: 'simulation', cover: photo.thumb, media: [photo, { type: 'video', src: '/api/gallery/media/video' }, { type: 'youtube', id: 'abcdefghijk' }] },
+  { id: 'b', title: L('영상 앨범', 'Video album'), date: '2026-12-17', category: 'events', media: [{ type: 'youtube', id: 'bcdefghijkl' }] }
+];
+const engines = { chromium, firefox, webkit };
+const wanted = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',').filter(Boolean);
+for (const name of wanted) {
+  const browser = await engines[name].launch(name === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
+  try {
+    for (const [lang, protect] of [['ko', true], ['en', true], ['ko', false]]) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block' });
+      const page = await context.newPage(), requested = [], errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await context.route('**/*', (route) => {
+        const u = new URL(route.request().url());
+        if (u.hostname === 'i.ytimg.com') return route.fulfill({ contentType: 'image/png', body: photoBuf });
+        if (u.hostname === 'www.youtube-nocookie.com') return route.fulfill({ contentType: 'text/html', body: '<html></html>' });
+        if (u.origin !== origin) return route.abort();
+        if (u.pathname.startsWith('/api/gallery/media/')) { requested.push(u.pathname + u.search); return u.pathname.endsWith('/video') ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ contentType: 'image/png', body: photoBuf }); }
+        if (u.pathname === '/api/gallery/albums') return route.fulfill({ json: albums });
+        if (u.pathname === '/api/gallery/config') return route.fulfill({ json: { protect: { enabled: protect, contextmenu: true, longpress: true, drag: true, hotlink: true }, originals: 'private', watermark: 'composited' } });
+        if (u.pathname.startsWith('/api/')) return route.fulfill({ status: 404, json: {} });
+        return route.continue();
+      });
+      await page.goto(origin + (lang === 'ko' ? '/gallery/' : '/en/gallery/'));
+      await page.waitForFunction(() => document.querySelectorAll('.gallery-card').length === 2);
+      if (protect) await page.waitForFunction(() => document.documentElement.classList.contains('gx-protect-callout'));
+      else await page.waitForTimeout(400);
+      const fire = (sel, type) => page.locator(sel).first().evaluate((el, t) => { const e = new MouseEvent(t, { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }, type);
+      const photoCover = '.gallery-card[data-album-id="a"] img', ytCover = '.gallery-card[data-album-id="b"] img';
+      await page.locator(photoCover).waitFor();
+      assert.equal(await page.locator(photoCover).getAttribute('src'), origin + photo.thumb, 'card uses the watermarked thumbnail copy');
+      assert.equal(await page.locator(photoCover).getAttribute('data-gx-protect'), '1');
+      assert.equal(await page.locator(ytCover).getAttribute('data-gx-protect'), null, 'YouTube thumbnails are not restricted');
+      assert.equal(await fire(photoCover, 'contextmenu'), protect);
+      assert.equal(await fire(ytCover, 'contextmenu'), false);
+      assert.equal(await page.locator(photoCover).evaluate((el) => getComputedStyle(el).webkitTouchCallout ?? 'n/a') === 'none', protect && name === 'webkit');
+      // Viewer: photo (display copy) protected; thumbnails strip uses thumb copies; video/YouTube untouched.
+      await page.locator('.gallery-card[data-album-id="a"]').click();
+      const stageImg = '#gallery-media img';
+      await page.locator(stageImg).waitFor();
+      assert.equal(await page.locator(stageImg).getAttribute('src'), origin + photo.src);
+      assert.equal(await fire(stageImg, 'contextmenu'), protect);
+      assert.equal(await page.locator(stageImg).evaluate((el) => { const e = new DragEvent('dragstart', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }), true); // stage always blocked native drag (pre-existing gesture handling)
+      await page.waitForFunction(() => [...document.querySelectorAll('#gallery-thumbs img')].some((i) => i.src));
+      assert.ok(requested.some((r) => r.includes('variant=thumb')), 'thumbnail copy requested');
+      assert.ok(!requested.some((r) => /^\/api\/gallery\/media\/[0-9a-f-]{36}$/.test(r)), 'unversioned original-style URL never requested');
+      await page.keyboard.press('ArrowRight');
+      await page.locator('#gallery-media video').waitFor();
+      assert.equal(await page.locator('#gallery-media video').getAttribute('data-gx-protect'), null);
+      assert.equal(await fire('#gallery-media video', 'contextmenu'), false, 'video player keeps its native menu');
+      await page.keyboard.press('Escape');
+      const rights = await page.locator('.gallery-footer .gx-rights').innerText();
+      assert.match(rights, /© 2026 SSS Robotics\. All rights reserved\./);
+      assert.match(rights, lang === 'ko' ? /외부 저작물의 권리는 해당 저작권자에게 있습니다/ : /Third-party content remains the property/);
+      assert.deepEqual(errors, []);
+      console.log('PASS gallery protection ' + name + ' ' + lang + ' protect=' + protect);
+      await context.close();
+    }
+  } finally { await browser.close(); }
+}
