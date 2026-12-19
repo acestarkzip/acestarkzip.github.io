@@ -25,6 +25,7 @@ S급로봇연구소는 가상 시뮬레이션 환경에서 로봇 자산과 물�
 
 ## 주요 기술 문서
 
+- [Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증](https://www.sssrobotics.com/archive/reality-gap-system-identification-sim-to-real/): 회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.
 - [회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증](https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/): 회전 역진자를 예제로 관찰과 행동, 물리 주기, 에너지 보상, PPO 학습 로그, 체크포인트 평가를 이해한다.
 
 - [로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지](https://www.sssrobotics.com/archive/robot-learning-gait-policies/): 사족보행 로봇 정책이 무엇을 관찰하고 어떤 관절 행동을 내는지 살펴본다. 목표 속도 추종 강화학습, 학습 곡선, Direct·Manager-Based 과제 구성, 회전 진자 예제를 초보자 관점에서 정리한다.

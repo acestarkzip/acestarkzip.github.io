@@ -6,7 +6,16 @@
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sat, 19 Dec 2026 01:25:43 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 10:55:40 GMT</lastBuildDate>
+    <item>
+      <title>Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</title>
+      <link>https://www.sssrobotics.com/archive/reality-gap-system-identification-sim-to-real/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/reality-gap-system-identification-sim-to-real/</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <description>회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</description>
+      <category>DLI</category>
+      <category>핵심 정리</category>
+    </item>
     <item>
       <title>회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</title>
       <link>https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/</link>

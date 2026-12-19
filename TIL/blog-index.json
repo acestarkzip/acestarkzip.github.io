@@ -1,13 +1,34 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-19T01:25:43.001Z",
-  "active_notion_page_count": 56,
-  "matched_markdown_count": 47,
+  "generated_at": "2026-12-19T10:55:40.751Z",
+  "active_notion_page_count": 57,
+  "matched_markdown_count": 48,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 135,
-  "total_count": 47,
+  "scanned_markdown_count": 136,
+  "total_count": 48,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-08_reality-gap-system-identification-sim-to-real.md",
+      "date": "2026-12-08",
+      "number": 61,
+      "created_time": "2026-12-19T10:55:40.751Z",
+      "title": "Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증",
+      "memo": "회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df781df8846ff8fe009fa2a",
+      "notion_url": "https://app.notion.com/p/43bd9e129df781df8846ff8fe009fa2a",
+      "seo_slug": "reality-gap-system-identification-sim-to-real"
+    },
     {
       "path": "TIL/2026/12/2026-12-07_rotary-pendulum-reward-policy.md",
       "date": "2026-12-07",
