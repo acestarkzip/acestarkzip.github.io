@@ -187,6 +187,9 @@
     },
     "436d9e129df781d2ad8be356697c7b7f": {
       "ko": "robot-learning-gait-policies"
+    },
+    "43bd9e129df7817ca870ead7fc22d3a8": {
+      "ko": "rotary-pendulum-reward-policy"
     }
   }
 }

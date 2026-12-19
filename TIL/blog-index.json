@@ -1,13 +1,34 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-14T03:13:42.637Z",
-  "active_notion_page_count": 55,
-  "matched_markdown_count": 46,
+  "generated_at": "2026-12-19T01:25:43.001Z",
+  "active_notion_page_count": 56,
+  "matched_markdown_count": 47,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 134,
-  "total_count": 46,
+  "scanned_markdown_count": 135,
+  "total_count": 47,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-07_rotary-pendulum-reward-policy.md",
+      "date": "2026-12-07",
+      "number": 60,
+      "created_time": "2026-12-19T01:25:43.001Z",
+      "title": "회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증",
+      "memo": "회전 역진자를 예제로 관찰과 행동, 물리 주기, 에너지 보상, PPO 학습 로그, 체크포인트 평가를 이해한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df7817ca870ead7fc22d3a8",
+      "notion_url": "https://app.notion.com/p/43bd9e129df7817ca870ead7fc22d3a8",
+      "seo_slug": "rotary-pendulum-reward-policy"
+    },
     {
       "path": "TIL/2026/12/2026-12-04_robot-learning-gait-policies.md",
       "date": "2026-12-04",

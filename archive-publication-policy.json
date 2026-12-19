@@ -58,6 +58,7 @@
     "436d9e129df78184ac16d64ec0289e98": "hil-sdg-domain-gap",
     "436d9e129df7816c8419ea125137a30e": "kit-app-streaming-container",
     "436d9e129df781e9a988e23c6493d95c": "physical-ai-isaac-lab-environments",
-    "436d9e129df781d2ad8be356697c7b7f": "robot-learning-gait-policies"
+    "436d9e129df781d2ad8be356697c7b7f": "robot-learning-gait-policies",
+    "43bd9e129df7817ca870ead7fc22d3a8": "rotary-pendulum-reward-policy"
   }
 }

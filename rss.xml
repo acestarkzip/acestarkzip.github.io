@@ -6,7 +6,16 @@
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 14 Dec 2026 03:13:42 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 01:25:43 GMT</lastBuildDate>
+    <item>
+      <title>회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</title>
+      <link>https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <description>회전 역진자를 예제로 관찰과 행동, 물리 주기, 에너지 보상, PPO 학습 로그, 체크포인트 평가를 이해한다.</description>
+      <category>DLI</category>
+      <category>핵심 정리</category>
+    </item>
     <item>
       <title>로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</title>
       <link>https://www.sssrobotics.com/archive/robot-learning-gait-policies/</link>
