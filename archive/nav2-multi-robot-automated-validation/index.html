@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -158,22 +158,22 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="지도에서-목표-도달까지">지도에서 목표 도달까지</h3>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     M[Occupancy map] --&gt; L[Localization and TF]
     L --&gt; N[Nav2 planner and controller]
     N --&gt; V[/cmd_vel]
     V --&gt; R[Simulated Carter]
     R --&gt; O[Odometry and scan]
-    O --&gt; L</code></pre>
+    O --&gt; L</div>
 <h3 id="두-로봇과-sil-시험">두 로봇과 SIL 시험</h3>
-<pre class="mermaid"><code>flowchart TB
+<div class="mermaid">flowchart TB
     G1[Goal 1] --&gt; N1[Nav2 namespace 1] --&gt; C1[Carter 1]
     G2[Goal 2] --&gt; N2[Nav2 namespace 2] --&gt; C2[Carter 2]
     C1 --&gt; X[Action result and final pose]
     C2 --&gt; X
     X --&gt; Q{Within tolerance before timeout?}
     Q --&gt;|yes| P[Record pass]
-    Q --&gt;|no| F[Record failure reason]</code></pre>
+    Q --&gt;|no| F[Record failure reason]</div>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>지도-odom-base TF, 초기 pose, scan 입력, 각 로봇의 action/topic namespace를 차례로 대조한다. 목표 성공 여부는 action 상태와 최종 위치 오차를 함께 확인한다.</p>
 </section>
@@ -181,12 +181,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>DAY 13은 센서 메시지를 보내고 Twist를 받아 차동 구동을 움직이는 그래프를 연결했다. 이번에는 로봇이 직접 속도를 지정하는 단계를 넘어, 지도 안의 목표 지점까지 Nav2가 주행 명령을 만들도록 한다. 지도를 만들거나 불러온 뒤 단일 로봇, 두 로봇, 시뮬레이터 제어, SIL 자동 검증 순서로 살핀다.</p>
 <h2 id="section-3">1. Nav2는 무엇을 해결하는가</h2>
 <p><code>/cmd_vel</code>에 직접 속도를 발행하면 사용자가 전진·회전 명령을 계속 정해야 한다. Nav2(Navigation 2)는 목표 pose를 받아 경로를 계획하고, 장애물과 현재 위치에 따라 속도 명령을 계산한다. 센서·TF·지도·주행 제어가 서로 맞아야 목표로 갈 수 있다.</p>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     A[지도·목표 pose] --&gt; B[Nav2 경로 계획]
     C[LiDAR·위치·TF] --&gt; B
     B --&gt; D[속도 명령]
     D --&gt; E[차동 구동]
-    E --&gt; C</code></pre>
+    E --&gt; C</div>
 <p>Nav2가 성공을 보장하는 마법 상자는 아니다. map frame과 odom/base frame 변환, 센서 좌표계, 로봇 footprint와 제한값이 어긋나면 계획·제어 결과가 달라진다.</p>
 <h2 id="section-4">2. Occupancy Map 읽기</h2>
 <p>Occupancy Map은 작업 공간을 셀 격자로 나누고 각 셀을 점유·비점유·미지 상태로 표현한다. 벽과 통로, 장애물 사이의 빈 공간을 지도에서 파악하면 경로 계획기가 지나갈 곳을 계산할 수 있다.</p>
