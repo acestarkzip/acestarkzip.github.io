@@ -155,7 +155,7 @@
       style.textContent = [
         ".sss-hs{position:relative;isolation:isolate;max-width:100%;min-width:0;--hs-accent:#a3e635;--hs-track:rgba(163,230,53,.18);--hs-btn-bg:rgba(10,18,12,.88);--hs-btn-fg:#e9f7dc;--hs-btn-line:rgba(163,230,53,.55);--hs-hint-bg:rgba(10,18,12,.9);--hs-hint-fg:#dff5c8}",
         "html[data-theme=light] .sss-hs,.sss-hs[data-hs-theme=light]{--hs-accent:#3f6212;--hs-track:rgba(63,98,18,.18);--hs-btn-bg:rgba(255,255,255,.94);--hs-btn-fg:#1d2b12;--hs-btn-line:rgba(63,98,18,.5);--hs-hint-bg:rgba(255,255,255,.95);--hs-hint-fg:#253a12}",
-        ".sss-hs>.sss-hs-viewport{position:relative;z-index:1!important;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}",
+        ".sss-hs>.sss-hs-viewport{position:relative;z-index:1!important;scroll-behavior:auto!important;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}",
         ".sss-hs>.sss-hs-viewport::-webkit-scrollbar{display:none;height:0}",
         ".sss-hs>.sss-hs-viewport:focus-visible{outline:2px solid var(--hs-accent);outline-offset:-2px}",
         ".sss-hs.is-overflow[data-hs-pad]>.sss-hs-viewport{padding-bottom:calc(var(--hs-pad-bottom,0px) + 14px)!important}",
@@ -254,9 +254,19 @@
       if (labelled && vp !== el) vp.setAttribute("role", "region");
       const s = { vp, el, ui, prev, next, track, thumb, hint, over: null, lang: null, labelled: labelled && vp !== el, ro: null, addedTab: false, fadeColor: null };
       states.set(wrap, s); registry.add(wrap);
-      /* Direct positioning (track, drag, keys) must cancel any smooth scroll still running (Firefox). */
-      const jump = (x) => { try { vp.scrollTo({ left: x, behavior: "instant" }); } catch { vp.scrollLeft = x; } };
-      const step = (dir) => vp.scrollBy({ left: dir * Math.max(80, vp.clientWidth * 0.8), behavior: reduce.matches ? "auto" : "smooth" });
+      /* Own short animation for the arrows (native smooth scrolling cannot be reliably interrupted in every engine);
+         direct positioning (track, drag, keys) always cancels it. */
+      let anim = 0;
+      const jump = (x) => { if (anim) { cancelAnimationFrame(anim); anim = 0; } vp.scrollLeft = x; };
+      const step = (dir) => {
+        const from = vp.scrollLeft, max = vp.scrollWidth - vp.clientWidth;
+        const to = Math.min(max, Math.max(0, from + dir * Math.max(80, vp.clientWidth * 0.8)));
+        if (reduce.matches) { jump(to); return; }
+        if (anim) cancelAnimationFrame(anim);
+        const t0 = performance.now(), dur = 240;
+        const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); vp.scrollLeft = from + (to - from) * e; anim = k < 1 ? requestAnimationFrame(tick) : 0; };
+        anim = requestAnimationFrame(tick);
+      };
       prev.addEventListener("click", () => step(-1));
       next.addEventListener("click", () => step(1));
       vp.addEventListener("scroll", () => schedule(wrap), { passive: true });
