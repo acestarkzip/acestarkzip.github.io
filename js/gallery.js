@@ -10,7 +10,7 @@
   if (!grid || !dialog || !stage) return;
 
   const ui = {
-    title: $("#gallery-title"), meta: $("#gallery-meta"), caption: $("#gallery-caption"), related: $("#gallery-related"),
+    title: $("#gallery-title"), meta: $("#gallery-meta"), albumDescription: $("#gallery-album-description"), albumDescriptionWrap: $("#gallery-album-description-wrap"), caption: $("#gallery-caption"), captionLabel: $("#gallery-caption-label"), captionWrap: $("#gallery-caption-wrap"), related: $("#gallery-related"),
     position: $("#gallery-position"), prev: $("#gallery-prev"), next: $("#gallery-next"), close: $("#gallery-close"),
     zoomIn: $("#gallery-zoom-in"), zoomOut: $("#gallery-zoom-out"), full: $("#gallery-fullscreen"), thumbs: $("#gallery-thumbs"),
     search: $("#gallery-search"), sort: $("#gallery-sort"), reset: $("#gallery-reset"), state: $("#gallery-state")
@@ -277,8 +277,12 @@
     view.scale = 1; view.x = 0; view.y = 0;
     ui.title.textContent = localized(active.title);
     ui.meta.textContent = [CATEGORY[active.category], fmtDate(active.date), TYPE_LABEL[m.type]].filter(Boolean).join(" · ");
-    ui.caption.textContent = localized(m.caption) || localized(active.description);
+    ui.albumDescription.textContent = localized(active.description);
+    ui.albumDescriptionWrap.hidden = !ui.albumDescription.textContent;
+    ui.caption.textContent = localized(m.caption);
+    ui.captionLabel.textContent = m.type === "photo" ? tr("사진 설명", "Photo description") : tr("미디어 설명", "Media description");
     if (m.thirdParty) ui.caption.append(elem("span", "gx-rights-note", tr("외부 저작물 · 권리는 해당 저작권자에게 있습니다", "Third-party content · rights remain with the respective owner")));
+    ui.captionWrap.hidden = !ui.caption.textContent && !m.thirdParty;
     ui.position.textContent = (index + 1) + " / " + total;
     ui.prev.disabled = index === 0;
     ui.next.disabled = index === total - 1;
