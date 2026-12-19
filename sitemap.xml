@@ -218,4 +218,39 @@
     <loc>https://www.sssrobotics.com/archive/reality-gap-system-identification-sim-to-real/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
+
+  <url>
+    <loc>https://www.sssrobotics.com/archive/kit-warehouse-digital-twin/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/mobile-dock-cup-pick-integration/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/gpu-perception-pick-place/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+
+
 </urlset>
