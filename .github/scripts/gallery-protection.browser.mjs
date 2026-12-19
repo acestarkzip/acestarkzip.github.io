@@ -78,6 +78,7 @@ for (const name of wanted) {
       assert.equal(await page.locator('#gallery-media video').getAttribute('data-gx-protect'), null);
       assert.equal(await fire('#gallery-media video', 'contextmenu'), false, 'video player keeps its native menu');
       await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !location.search.includes('album=')); // close leaves through the viewer's history entry
       // (viewer rights note for third-party photos was asserted on open below)
       const rights = await page.locator('.gallery-footer .gx-rights').innerText();
       assert.match(rights, /© 2026 SSS Robotics\. All rights reserved\./);
