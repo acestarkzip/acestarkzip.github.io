@@ -124,6 +124,7 @@ for (const name of wanted) {
       catch (e) { console.log('swipe diagnostics ' + name + ' ' + width + ': ' + JSON.stringify(await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); const d = document.querySelector('#gallery-dialog'); return { pe: window.__pe, at: el ? el.tagName + '#' + el.id + '.' + el.className : null, box: JSON.stringify(document.querySelector('#gallery-media').getBoundingClientRect()), dlgScroll: d.scrollTop, vp: innerWidth + 'x' + innerHeight }; }, { x: box.x + box.width * 0.7, y: box.y + box.height / 2 }))); throw e; }
       assert.ok(await page.locator('#gallery-dialog').evaluate((el) => { const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }), 'viewer overflow');
       await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !location.search.includes('album=')); // close leaves through the viewer's history entry
       // The dialog "close" event is dispatched asynchronously after open=false; wait for its cleanup.
       await page.waitForFunction(() => !document.querySelector('#gallery-dialog').open && !location.search.includes('album='));
       assert.equal(await page.evaluate(() => document.activeElement?.dataset?.albumId), 'alpha', 'focus restored to card');
@@ -136,6 +137,7 @@ for (const name of wanted) {
       assert.equal(await page.locator('#gallery-position').innerText(), '2 / 3');
       assert.equal(await page.locator('#gallery-media img').getAttribute('alt'), lang === 'ko' ? '사진 2' : 'Photo 2');
       await page.locator('#gallery-close').click();
+      await page.waitForFunction(() => !location.search.includes('album=')); // close leaves through the viewer's history entry
       // Error state with retry.
       mode = 'fail';
       await page.goto(base);

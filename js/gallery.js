@@ -250,12 +250,22 @@
     thumbTimer=setTimeout(()=>requestAnimationFrame(()=>{if(active!==opened||!dialog.open)return;strip.querySelectorAll("img[data-src]").forEach(img=>{img.src=img.dataset.src;img.removeAttribute("data-src")})}),350);
   }
 
+  /* History: opening the viewer adds exactly one entry (pushState), so Back closes it and returns to the list,
+     including deep links from homepage cards or shared URLs. Moving between photos only replaces that entry.
+     The close button, Escape and the backdrop go Back through the same entry: no duplicates, no dead entries. */
+  const VIEWER_KEY = "sssGalleryViewer", LIST_KEY = "sssGalleryList";
+  const isViewerEntry = () => !!(history.state && history.state[VIEWER_KEY]);
+  let closingFromHistory = false;
+  const urlWith = (fn) => { const u = new URL(location.href); fn(u.searchParams); return u.pathname + u.search + u.hash; };
   function syncURL(clear) {
     try {
-      const u = new URL(location.href);
-      if (clear || !active) { u.searchParams.delete("album"); u.searchParams.delete("media"); }
-      else { u.searchParams.set("album", source.id); u.searchParams.set("media", String(Math.max(0, source.media.indexOf(active.media[index])))); }
-      if (u.href !== location.href) history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      const listURL = urlWith((q) => { q.delete("album"); q.delete("media"); });
+      const listState = { ...(history.state || {}), [VIEWER_KEY]: false, [LIST_KEY]: { filter: { ...filter }, scroll: savedScroll } };
+      if (clear || !active) { history.replaceState(listState, "", listURL); return; }
+      const viewerURL = urlWith((q) => { q.set("album", source.id); q.set("media", String(Math.max(0, source.media.indexOf(active.media[index])))); });
+      if (isViewerEntry()) { if (viewerURL !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", viewerURL); return; }
+      history.replaceState(listState, "", listURL);           // the list entry remembers filters and scroll
+      history.pushState({ [VIEWER_KEY]: true }, "", viewerURL); // one entry for the open viewer
     } catch {}
   }
 
@@ -326,10 +336,11 @@
     if (!media.length) return;
     source = a; active = { ...a, media }; index = clamp(start, 0, media.length - 1);
     opener = from || doc.activeElement;
+    const opening = !dialog.open;
+    if (opening) savedScroll = window.scrollY;
     buildThumbs();
     renderMedia();
-    if (!dialog.open) {
-      savedScroll = window.scrollY;
+    if (opening) {
       root.classList.add("gx-lock");
       dialog.showModal();
       ui.close.focus({ preventScroll: true });
@@ -351,7 +362,9 @@
       window.scrollTo(0, savedScroll);
       root.style.scrollBehavior = prev;
     }
-    syncURL(true);
+    if (closingFromHistory) closingFromHistory = false;          // Back/Forward already moved the entry
+    else if (isViewerEntry()) history.back();                    // button / Escape / backdrop: leave via the same entry
+    else syncURL(true);
     const target = opener?.isConnected ? opener : id ? grid.querySelector('[data-album-id="' + CSS.escape(id) + '"]') : null;
     target?.focus?.({ preventScroll: true });
     opener = null;
@@ -497,6 +510,21 @@
       .filter((a) => a.media.length);
   }
 
+  window.addEventListener("popstate", () => {
+    const params = new URLSearchParams(location.search);
+    if (isViewerEntry() && params.get("album")) { if (!dialog.open && albums.length) openFromQuery(); return; } // Forward
+    if (dialog.open) { closingFromHistory = true; dialog.close(); }                                           // Back
+    restoreListState();
+  });
+  function restoreListState() {
+    const saved = history.state && history.state[LIST_KEY] && history.state[LIST_KEY].filter;
+    if (!saved || typeof saved !== "object") return;
+    let changed = false;
+    const ok = { category: (v) => v === "all" || Object.hasOwn(CATEGORY, v), type: (v) => ["all", "photo", "video", "youtube"].includes(v), sort: (v) => v === "newest" || v === "oldest", q: () => true };
+    for (const k of Object.keys(DEFAULT)) if (typeof saved[k] === "string" && ok[k](saved[k]) && filter[k] !== saved[k]) { filter[k] = k === "q" ? saved[k].slice(0, 80) : saved[k]; changed = true; }
+    if (changed && albums.length) { syncControls(); render(); }
+  }
+
   function openFromQuery() {
     const params = new URLSearchParams(location.search), albumId = params.get("album"), mediaIndex = params.get("media");
     if (!albumId) return;
@@ -525,6 +553,7 @@
         oldest=[...albums].sort((a,b)=>byDate(a,b)||a.order-b.order);
         newest.forEach((a,i)=>cards.set(a.id,buildCard(a,i)));
         updateStats();
+        if (!new URLSearchParams(location.search).get("album")) { restoreListState(); syncControls(); }
         render();
         openFromQuery();
       })

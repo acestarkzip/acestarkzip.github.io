@@ -23,6 +23,7 @@ on:
       - 'cloudflare/gallery-migrations/**'
       - '.github/scripts/gallery-protection.browser.mjs'
       - '.github/scripts/gallery-fit.browser.mjs'
+      - '.github/scripts/gallery-history.browser.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -162,12 +163,12 @@ jobs:
                 await page.locator('#gallery-prev').click();
                 await page.locator('#gallery-close').click();
                 assert.equal(await page.locator('#gallery-media').count(),1);
-                await page.waitForFunction(()=>!document.querySelector('#gallery-dialog').open&&document.querySelector('#gallery-media').children.length===0);
+                await page.waitForFunction(()=>!document.querySelector('#gallery-dialog').open&&document.querySelector('#gallery-media').children.length===0&&!location.search.includes('album='));
                 await page.locator('[data-type="photo"]').click();
                 await page.locator('.gallery-card').first().click();
                 assert.equal(await page.locator('#gallery-position').innerText(),'1 / 1');
                 await page.keyboard.press('Escape');
-                await page.waitForFunction(()=>!document.querySelector('#gallery-dialog').open);
+                await page.waitForFunction(()=>!document.querySelector('#gallery-dialog').open&&!location.search.includes('album='));
                 fixture=[];
                 await page.reload();
                 await page.waitForFunction(()=>document.querySelector('#gallery-status').textContent.includes(document.documentElement.lang==='en'?'No research media':'등록된 연구 사진'));
@@ -283,6 +284,22 @@ jobs:
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/gallery/ >/dev/null && break; sleep 1; done
           node .github/scripts/gallery-fit.browser.mjs http://127.0.0.1:8765
+      - name: Gallery browser Back/Forward (viewer history entry, list state restore, deep links, close/Escape parity)
+        if: ${{ !cancelled() }}
+        run: |
+          # HTTPS like production: the homepage CSP upgrade-insecure-requests makes WebKit upgrade later loopback navigations.
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 -keyout /tmp/gh-key.pem -out /tmp/gh-cert.pem 2>/dev/null
+          python3 -u - <<'PY' >/tmp/gallery-http-history.log 2>&1 &
+          import http.server, ssl
+          server = http.server.ThreadingHTTPServer(('127.0.0.1', 8765), http.server.SimpleHTTPRequestHandler)
+          tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+          tls.load_cert_chain('/tmp/gh-cert.pem', '/tmp/gh-key.pem')
+          server.socket = tls.wrap_socket(server.socket, server_side=True)
+          server.serve_forever()
+          PY
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fksS https://127.0.0.1:8765/gallery/ >/dev/null && break; sleep 1; done
+          PHOTO=/tmp/gallery-fixture/photo.png node .github/scripts/gallery-history.browser.mjs https://127.0.0.1:8765
       - name: Gallery admin CMS browser flow (real Worker code, SQLite-backed D1 + in-memory R2, watermark panel)
         if: ${{ !cancelled() }}  # run even when the pre-existing homepage WebKit check fails
         run: node cloudflare/admin-gallery-ui.browser.mjs
