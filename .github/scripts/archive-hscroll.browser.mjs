@@ -46,7 +46,7 @@ for (const name of wanted) {
         s = await st(); assert.ok(s.x > 0); assert.match(s.cls, /can-left/); assert.match(s.cls, /was-scrolled/); assert.match(s.t, /translateX\((?!0px)/, 'indicator synced: ' + s.t);
         // Track: tap near the start jumps back; dragging the thumb to the far end reaches the end state.
         const track = wrap.locator('.sss-hs-track'); await track.scrollIntoViewIfNeeded(); const tb = await track.boundingBox();
-        await page.mouse.click(tb.x + 1, tb.y + tb.height / 2);
+        await page.mouse.click(tb.x + 3, tb.y + tb.height / 2);
         await page.waitForFunction((el) => el.scrollLeft <= 2, await vp.elementHandle(), { timeout: 3000 }).catch(() => {});
         s = await st(); assert.ok(s.x <= 2, 'track tap jumps to the start'); assert.doesNotMatch(s.cls, /can-left/);
         const th = await wrap.locator('.sss-hs-thumb').boundingBox();

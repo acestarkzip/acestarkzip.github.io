@@ -165,11 +165,11 @@
         ".sss-hs-fade.is-right{right:0;background:linear-gradient(270deg,var(--hs-fade,rgba(5,8,6,.92)),transparent)}",
         ".sss-hs.can-left .sss-hs-fade.is-left,.sss-hs.can-right .sss-hs-fade.is-right{opacity:1}",
         ".sss-hs-btn{position:absolute;top:calc(min(50%,140px) - 7px);z-index:3;display:grid;place-items:center;width:36px;height:36px;min-width:36px;min-height:36px;margin:-18px 0 0;transform:none!important;box-shadow:none;padding:0;border:1px solid var(--hs-btn-line);border-radius:50%;background:var(--hs-btn-bg);color:var(--hs-btn-fg);font:600 18px/1 system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:3!important}",
-        ".sss-hs-btn::before{content:'';position:absolute;inset:-5px}",
+        ".sss-hs-btn::before{content:'';position:absolute;inset:-4px}",
         ".sss-hs-btn.is-left{left:6px}.sss-hs-btn.is-right{right:6px}",
         ".sss-hs.can-left .sss-hs-btn.is-left,.sss-hs.can-right .sss-hs-btn.is-right{opacity:1;visibility:visible}",
         ".sss-hs-btn:focus-visible{outline:2px solid var(--hs-accent);outline-offset:2px}",
-        ".sss-hs-track{position:absolute;left:46px;right:46px;bottom:4px;height:4px;z-index:3;border-radius:4px;background:var(--hs-track);cursor:pointer;touch-action:none}",
+        ".sss-hs-track{position:absolute;left:50px;right:50px;bottom:4px;height:4px;z-index:3;border-radius:4px;background:var(--hs-track);cursor:pointer;touch-action:none}",
         ".sss-hs-track::before{content:'';position:absolute;left:0;right:0;top:-8px;bottom:-6px}",
         ".sss-hs-thumb{position:absolute;left:0;top:0;bottom:0;min-width:24px;border-radius:4px;background:var(--hs-accent);will-change:transform}",
         ".sss-hs-hint{position:absolute;top:8px;right:8px;z-index:3;margin:0;padding:4px 9px;border:1px solid var(--hs-btn-line);border-radius:999px;background:var(--hs-hint-bg);color:var(--hs-hint-fg);font:600 11.5px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none;transition:opacity .3s ease}",
@@ -281,6 +281,8 @@
       track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
       s.ro = new ResizeObserver(() => schedule(wrap));
       s.ro.observe(vp); if (el !== vp) s.ro.observe(el);
+      /* Content can reflow inside an unchanged box (table layout, web-font swap): watch the inner block too. */
+      if (vp.firstElementChild && vp.firstElementChild !== el) s.ro.observe(vp.firstElementChild);
       update(wrap);
     }
 
@@ -290,6 +292,9 @@
       base.querySelectorAll(selector).forEach(enhance);
     }
     scan(root);
+    const recheck = () => registry.forEach(schedule);
+    window.addEventListener("load", recheck, { once: true });
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(recheck, () => {});
     /* Single-page views re-render content: enhance new nodes, release removed ones (no observer leaks). */
     let pending = false;
     const mo = new MutationObserver((records) => {
