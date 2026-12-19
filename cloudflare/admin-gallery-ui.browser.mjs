@@ -181,6 +181,7 @@ for (const name of wanted) {
         await descriptions.nth(1).fill('Media description ' + (i + 1));
       }
       assert.equal(await page.locator('#tiles .warn').count(), 0);
+      await page.locator('#tiles .tile').nth(0).click();
       assert.equal(await page.locator('#detail .field em.opt').count(), 2);
       // Reorder: buttons (kept) and drag-and-drop; cover change.
       await page.locator('#tiles .tile').nth(0).locator('button[aria-label$="뒤로 이동"]').click();
