@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -125,6 +125,58 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </ul>
 <p><strong>English summary:</strong> This note extends the two-robot ROS 2 graph with an occupancy map and Nav2 navigation. It explains the DLI sequence for map preparation, multi-robot navigation, simulation control through ROS 2 Simulation Interfaces, and software-in-the-loop (SIL) delivery tests.</p>
 <p><em>NVIDIA DLI Getting Started with Isaac ROS Day 14의 <code>present_14-1</code>~<code>present_14-5</code>, <code>multi_carter_nav2.launch.py</code>, <code>sil_delivery_test.py</code> 자료를 기준으로 재구성했다.</em></p>
+<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 실습을 단계별로 따라가기</h2>
+<p>DLI Day 14는 지도 만들기(<code>present_14-1</code>), 두 Carter의 Nav2 구성(<code>14-2</code>), Simulation Interfaces로 시뮬레이터 조종(<code>14-3</code>), 큐브 배송 SIL 시험(<code>14-4</code>), 전체 과제 정리(<code>14-5</code>) 순서다. 하나의 복잡한 테스트로 바로 뛰어들지 않고, 지도를 만들고 주행 스택을 연결한 뒤 자동 시험을 붙이는 구성이다.</p>
+<p>먼저 Occupancy Map의 해상도와 원점을 창고 Stage의 크기·위치와 비교한다. 지도상 free/occupied/unknown 셀은 구분해야 하며, 카메라에서 보이는 공간과 map 좌표의 정합도 별도로 본다. 이어 한 대만 실행해 초기 위치 추정, map→odom→base TF, scan 입력, goal action과 최종 pose가 맞는지 확인한다. 한 로봇이 목표에 도달하기 전에는 다중 로봇 문제를 섞지 않는다.</p>
+<p>두 번째 단계에서 두 Carter의 Nav2를 각각 이름공간 아래 실행하고, 노드 이름뿐 아니라 토픽, action, TF frame과 map 입력이 교차하지 않는지 점검한다. 각 로봇에 다른 goal을 보내 한쪽에만 준 명령이 다른 로봇에 전달되지 않는지 확인한다. 마지막으로 Simulation Interfaces를 사용해 초기 상태를 반복 설정하고 큐브 배송 시나리오를 SIL로 실행한다. goal success 외에 도착 오차, 제한 시간, reset 재현성, 실패 상태를 기록한다. 제공된 launch와 <code>sil_delivery_test.py</code>가 실습의 기준이며, 이 문서에서는 그 스크립트를 새 환경에서 실행했다고 주장하지 않는다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>관찰</th>
+<th>해석 및 다음 점검</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>goal은 accepted지만 pose가 갱신되지 않음</td>
+<td>localization, TF와 odometry 입력</td>
+</tr>
+<tr class="even">
+<td>경로는 있으나 <code>cmd_vel</code>이 없음</td>
+<td>controller lifecycle, action namespace, costmap</td>
+</tr>
+<tr class="odd">
+<td>두 로봇이 같은 경로를 공유</td>
+<td>각 Nav2 인스턴스의 namespace·map·TF</td>
+</tr>
+<tr class="even">
+<td>반복 실행 결과가 다름</td>
+<td>reset 순서, 시작 pose, map revision, timeout</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
+<h3 id="지도에서-목표-도달까지">지도에서 목표 도달까지</h3>
+<pre class="mermaid"><code>flowchart LR
+    M[Occupancy map] --&gt; L[Localization and TF]
+    L --&gt; N[Nav2 planner and controller]
+    N --&gt; V[/cmd_vel]
+    V --&gt; R[Simulated Carter]
+    R --&gt; O[Odometry and scan]
+    O --&gt; L</code></pre>
+<h3 id="두-로봇과-sil-시험">두 로봇과 SIL 시험</h3>
+<pre class="mermaid"><code>flowchart TB
+    G1[Goal 1] --&gt; N1[Nav2 namespace 1] --&gt; C1[Carter 1]
+    G2[Goal 2] --&gt; N2[Nav2 namespace 2] --&gt; C2[Carter 2]
+    C1 --&gt; X[Action result and final pose]
+    C2 --&gt; X
+    X --&gt; Q{Within tolerance before timeout?}
+    Q --&gt;|yes| P[Record pass]
+    Q --&gt;|no| F[Record failure reason]</code></pre>
+<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
+<p>지도-odom-base TF, 초기 pose, scan 입력, 각 로봇의 action/topic namespace를 차례로 대조한다. 목표 성공 여부는 action 상태와 최종 위치 오차를 함께 확인한다.</p>
+</section>
 <h2 id="section-2">이 글을 읽는 순서</h2>
 <p>DAY 13은 센서 메시지를 보내고 Twist를 받아 차동 구동을 움직이는 그래프를 연결했다. 이번에는 로봇이 직접 속도를 지정하는 단계를 넘어, 지도 안의 목표 지점까지 Nav2가 주행 명령을 만들도록 한다. 지도를 만들거나 불러온 뒤 단일 로봇, 두 로봇, 시뮬레이터 제어, SIL 자동 검증 순서로 살핀다.</p>
 <h2 id="section-3">1. Nav2는 무엇을 해결하는가</h2>
@@ -418,6 +470,9 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-15">13. 다음 글</h2>
 <p>DAY 15에서는 GPU 가속 ROS 2 인식, Grasp Editor, RT-DETR 검출의 CPU/GPU 비교와 cuMotion을 이용한 Pick &amp; Place를 다룬다.</p>
 <p><a href="https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/">← 13일차: Isaac Sim·ROS 2·LiDAR·차동 구동</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/gpu-perception-pick-place/">15일차: GPU 가속 인식과 Pick &amp; Place</a></p>
+<nav class="series-shortcuts" aria-labelledby="series-shortcuts"><h2 id="series-shortcuts">연구노트 시리즈 바로가기</h2>
+<p><a href="https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/">← 13일차: Isaac Sim·ROS 2·LiDAR·차동 구동</a> · <a href="https://www.sssrobotics.com/archive/">전체 시리즈</a> · <a href="https://www.sssrobotics.com/archive/gpu-perception-pick-place/">15일차: GPU 가속 인식과 Pick &amp; Place →</a></p>
+</nav>
 <h2 id="section-16">References</h2>
 <ul>
 <li>NVIDIA DLI, <em>Getting Started with Isaac ROS</em>, Day 14 <code>present_14-1</code>~<code>present_14-5</code> (사용자 제공 ZIP)</li>
