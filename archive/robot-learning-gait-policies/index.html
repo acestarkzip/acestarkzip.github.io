@@ -129,8 +129,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-3">1. 보행 로봇은 무엇을 배우는가</h2>
 <p>사족보행 로봇을 앞으로 이동시키려면 네 다리의 관절을 함께 움직여 지면을 딛고 균형을 유지해야 한다. 바퀴 로봇에서 목표 선속도·회전속도를 바퀴 속도로 계산했던 것처럼, 다리 로봇도 이동 명령을 받지만 행동의 형태가 훨씬 복잡하다. 어느 발을 공중에 띄워 앞으로 이동할지, 어느 발로 몸을 지탱할지, 몸체가 기울면 어떻게 반응할지 결정해야 한다.</p>
 <p>강화학습 정책은 관찰한 몸체 상태와 관절 상태에 따라 각 관절의 목표 행동을 출력한다. 좋은 밸런스와 속도 추종은 보상을 받으며, 넘어지거나 불필요하게 큰 힘을 쓰면 과제 정의에 따라 점수가 줄어든다. 처음부터 다리를 교대로 움직이는 모든 규칙을 사람이 직접 작성하는 대신, 시뮬레이션에서 여러 시행을 수행하며 행동을 학습할 수 있다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="479pt" height="86pt"
- viewBox="0.00 0.00 479.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 479.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 74.52)">
 <title>G</title>
 <!-- A -->
@@ -255,8 +254,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>수업의 평지 설정은 지형 높이 스캔 관찰을 제외했다. 험지 과제에서 가상 센서의 높이 배열이 추가되면 관찰 차원이 달라질 수 있다. 따라서 48을 모든 사족보행 정책의 고정된 입력 차원으로 외우면 안 된다.</p>
 <h2 id="section-5">3. 상태와 관찰을 구분하고 센서 오차를 고려한다</h2>
 <p>시뮬레이터는 로봇 몸체의 정확한 위치와 속도, 모든 관절과 접촉 상태를 내부 데이터로 가지고 있다. 이를 상태(State)라고 부를 수 있다. 정책은 이 상태 가운데 과제에 필요한 항목만 관찰(Observation)로 받는다. 실제 로봇의 센서에는 잡음과 오차, 지연이 있으며 모든 시뮬레이션 참값을 쉽게 얻을 수 있는 것은 아니다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="492pt" height="59pt"
- viewBox="0.00 0.00 492.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 492.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
 <!-- A -->
@@ -388,8 +386,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>수업의 평지 보행 과제는 몸통이 지면에 닿는 등 종료 조건을 설정했다. 넘어진 상태에서 계속 보내는 행동은 원하는 보행 과제의 의미가 작아지므로, 해당 시행을 종료하고 다시 초기 상태로 돌려 다음 경험을 모은다. 시간 제한도 에피소드 종료에 영향을 주며, 학습 로그에서 실패에 의한 종료와 정상 시간 만료를 구분하면 정책의 동작을 더 잘 해석할 수 있다.</p>
 <h2 id="section-8">6. GPU 병렬 학습은 수많은 경험을 반복해서 모은다</h2>
 <p>강화학습 라이브러리는 정책을 환경에 적용하고 관찰·행동·보상·종료 정보를 수집한다. 일정한 경험이 모이면 정책을 업데이트한다. 수업에서는 Isaac Lab의 공개 ANYmal-C 과제와 RSL-RL 라이브러리의 PPO 계열 설정을 사용했다. PPO는 수집된 경험을 바탕으로 정책을 개선하는 최적화 방식이며, 한 번에 너무 큰 정책 변화가 생기지 않도록 하는 접근을 사용한다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="164pt" height="414pt"
- viewBox="0.00 0.00 164.04 414.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 164.04 414.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 402.52)">
 <title>G</title>
 <!-- A -->
@@ -573,8 +570,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>정책을 ONNX로 내보내면 다른 실행 환경에서 추론할 수 있는 모델 형식으로 활용할 수 있다. 실물에 연결하려면 모델 형식뿐 아니라 입력 배열·출력 스케일, 추론 주기와 안전한 관절 제어를 함께 구성해야 한다.</p>
 <h2 id="section-11">9. Direct와 Manager-Based는 과제 코드를 구성하는 두 방식이다</h2>
 <p>Cartpole은 카트 위의 막대를 움직여 균형을 유지하는 간단한 로봇 학습 과제다. Isaac Lab에서 비슷한 과제를 두 가지 코드 구성 방식으로 만들 수 있다. Direct 환경은 과제 전체의 업데이트, 보상, 종료와 초기화를 환경 클래스에서 직접 정의하기 쉬운 형태다. Manager-Based 환경은 관찰, 행동, 보상, 종료, 이벤트 등의 항목을 관리자로 나누어 선언적 설정으로 조합하기에 좋다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 4"><figcaption class="diagram-label">SYSTEM FLOW · 04</figcaption><svg width="154pt" height="272pt"
- viewBox="0.00 0.00 154.04 272.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 4"><figcaption class="diagram-label">SYSTEM FLOW · 04</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 154.04 272.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 260.52)">
 <title>G</title>
 <!-- A -->
@@ -716,8 +712,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>회전 역진자는 자유도가 적지만 실제 구동기·마찰·지연·각도 센서라는 현실 전이 문제를 모두 포함한다. 보행 로봇의 복잡한 기능에 앞서 이 작은 기구로 정책과 보상, 상태 추정, Sim-to-Real의 개념을 확인할 수 있다.</p>
 <h2 id="section-13">11. 실물 로봇으로 정책을 옮길 때 필요한 연결을 미리 생각한다</h2>
 <p>가상에서 정책을 실행할 때 시뮬레이터가 관절 상태, 몸체 속도 및 접촉 상태를 계산하고 행동도 가상 구동기에 적용한다. 실제 로봇에서는 해당 역할을 센서와 상태 추정기, 정책 추론 프로그램, 구동기 제어기와 실제 물리가 담당한다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 5"><figcaption class="diagram-label">SYSTEM FLOW · 05</figcaption><svg width="433pt" height="86pt"
- viewBox="0.00 0.00 433.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 5"><figcaption class="diagram-label">SYSTEM FLOW · 05</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 433.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 74.52)">
 <title>G</title>
 <!-- A -->
@@ -786,8 +781,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>정책 파일을 실행하는 것만으로 실제 로봇 제어가 완성되지는 않는다. 정책의 입력 순서, 좌표계, 단위 및 관측 스케일과 관절 순서, 목표 자세, 출력 제한, 제어 주기를 일치시켜야 한다. 현실과 시뮬레이션 동작 차이를 비교하고 시스템 식별, 구동기 모델링, 도메인 무작위화 등의 방법을 적용할 수 있다. 실제 장비 시험은 낮은 위험의 제한된 조건과 안전 정지 기능으로 시작한다.</p>
 <h2 id="section-14">12. 직접 따라가기: 실습 로드맵</h2>
 <h3 id="전체-흐름">전체 흐름</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 6"><figcaption class="diagram-label">SYSTEM FLOW · 06</figcaption><svg width="204pt" height="556pt"
- viewBox="0.00 0.00 204.04 556.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 6"><figcaption class="diagram-label">SYSTEM FLOW · 06</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 204.04 556.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 544.52)">
 <title>G</title>
 <!-- A -->
