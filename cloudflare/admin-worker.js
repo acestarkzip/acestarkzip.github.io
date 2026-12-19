@@ -725,7 +725,8 @@ __ADMIN_SHELL__
      <label class="field"><span>위치</span><select class="select" id="wmPosition"><option value="br">우측 하단</option><option value="bl">좌측 하단</option><option value="tr">우측 상단</option><option value="tl">좌측 상단</option></select></label>
      <label class="wm-check"><input type="checkbox" id="wmThumb"> 썸네일에 적용</label>
      <label class="wm-check"><input type="checkbox" id="wmViewer"> 사진 확대 보기에 적용</label>
-     <label class="wm-check"><input type="checkbox" id="wmFullscreen"> 전체화면 보기에 적용 <small>확대 보기와 같은 공개 이미지를 사용합니다</small></label>
+     <label class="wm-check"><input type="checkbox" id="wmFullscreen"> 전체화면 보기에 적용</label>
+     <p class="hint" id="wmLinkedNote">확대 보기와 전체화면은 같은 2560px 공개 이미지를 사용합니다. 둘 중 하나라도 켜져 있으면 두 화면 모두에 워터마크가 표시되고, 둘 다 꺼야 워터마크 없는 공개본이 됩니다. 이 경우에도 원본은 공개되지 않습니다.</p>
     </div>
     <div class="wm-box"><h3>이미지 보호 <small class="badge" id="wmOrigBadge">원본: 관리자 전용</small></h3>
      <label class="wm-check"><input type="checkbox" id="pEnabled"> 갤러리 이미지 다운로드 제한 사용</label>
@@ -1129,7 +1130,7 @@ function renderAlbum(){
  const box=$("wmPhotos");box.replaceChildren();
  for(const p of state.photos.filter(x=>x.albumId===id)){
   const card=el("div","wm-photo"),th=el("div","thumb"),img=el("img");img.alt="";img.loading="lazy";img.src=p.have.thumb?"/api/admin/gallery/variants/"+p.assetId+"/thumb":"/api/admin/gallery/media/"+p.assetId;th.append(img);
-  const sel=el("select","select");for(const [k,v] of [["inherit","상속 ("+(p.effective.source==="album"?"앨범":"전체")+" 설정)"],["custom","사진 사용자 지정"],["exclude","적용 제외 (외부 저작물·교육자료)"]]){const o=el("option",null,v);o.value=k;sel.append(o)}
+  const sel=el("select","select");for(const [k,v] of [["inherit","상속 ("+(p.effective.source==="album"?"앨범":"전체")+" 설정)"],["custom","사진 사용자 지정"],["exclude","적용 제외 · 외부 저작물 (권리 안내 표시)"]]){const o=el("option",null,v);o.value=k;sel.append(o)}
   sel.value=p.setting.mode;sel.setAttribute("aria-label",(p.index+1)+"번 사진 워터마크 설정");
   const custom=el("div","wm-custom");custom.hidden=p.setting.mode!=="custom";if(!custom.hidden)customFields(custom,p.setting,(v,b)=>saveOverride("asset",p.assetId,v,b));
   sel.addEventListener("change",()=>{if(sel.value==="custom"){custom.hidden=false;customFields(custom,p.setting.mode==="custom"?p.setting:{},(v,b)=>saveOverride("asset",p.assetId,v,b))}else{custom.hidden=true;saveOverride("asset",p.assetId,{mode:sel.value})}});
@@ -1181,6 +1182,8 @@ async function refresh(autoGenerate){
  }catch(e){$("wmMeta").textContent="불러오기 실패";$("wmJob").textContent=msg(e)}
 }
 document.addEventListener("gallery:saved",()=>refresh(true));
+/* Leaving while public copies are being generated would leave new photos hidden until the next visit. */
+window.addEventListener("beforeunload",e=>{if(job){e.preventDefault();e.returnValue=""}});
 let started=false;const start=()=>{if(!started){started=true;refresh(true)}};
 /* New and changed photos get their public copies automatically whenever the admin centre is open. */
 if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:1500});else setTimeout(start,600);

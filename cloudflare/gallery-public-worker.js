@@ -17,7 +17,7 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
 const PROTECT_DEFAULT = { enabled: true, contextmenu: true, longpress: true, drag: true, hotlink: true };
 const SITE_HOSTS = new Set(["www.sssrobotics.com", "sssrobotics.com"]);
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
-const EDGE_TTL = 3600; // edge copy of a watermarked image; bounds how long an unpublished copy can linger
+const EDGE_TTL = 86400; // edge copy of a watermarked image; every hit is re-authorised against D1 (unpublish/delete take effect immediately)
 const RATE = { windowMs: 60000, max: 600 }; // per IP per isolate (best effort; pair with a Cloudflare WAF rule)
 const hits = new Map();
 const protectCaches = new WeakMap(); // per D1 binding
@@ -42,6 +42,13 @@ async function variantMap(db) {
     return map;
   } catch { return new Map(); } // migration not applied yet: photos stay hidden (never fall back to originals)
 }
+async function excludedAssets(db) {
+  /* Photos the admin marked "exclude" (third-party / educational material): shown with a rights note, never claimed as SSS Robotics content. */
+  try {
+    const { results } = await db.prepare("SELECT scope_id FROM gallery_settings WHERE scope='asset' AND json_extract(settings,'$.mode')='exclude'").all();
+    return new Set(results.map((r) => r.scope_id));
+  } catch { return new Set(); }
+}
 const publicURL = (id, variant, fp) => "/api/gallery/media/" + id + "?" + (variant === "thumb" ? "variant=thumb&" : "") + "v=" + encodeURIComponent(fp);
 
 function hotlinked(request) {
@@ -65,14 +72,14 @@ async function handleGallery(request,env,url,ctx){
  const db=env.GALLERY_DB,bucket=env.GALLERY_MEDIA;
  try{
  if(url.pathname==="/api/gallery/albums"){
- const [{results},variants]=await Promise.all([db.prepare("SELECT id,payload FROM gallery_albums WHERE status='published' ORDER BY updated_at DESC").all(),variantMap(db)]);
+ const [{results},variants,thirdParty]=await Promise.all([db.prepare("SELECT id,payload FROM gallery_albums WHERE status='published' ORDER BY updated_at DESC").all(),variantMap(db),excludedAssets(db)]);
  const albums=results.map(x=>({...JSON.parse(x.payload),id:x.id}));
  for(const a of albums){
   const coverId=typeof a.cover==="string"?a.cover.match(/^\/api\/gallery\/media\/([a-f0-9-]{36})$/)?.[1]:null;
   a.media=a.media.filter(m=>{
    if(m.type!=="photo"){delete m.assetId;return true}
    const v=variants.get(m.assetId);if(!v?.display)return false; // no watermarked copy yet: hide rather than expose the original
-   m.src=publicURL(m.assetId,"display",v.display);m.thumb=v.thumb?publicURL(m.assetId,"thumb",v.thumb):m.src;delete m.assetId;return true});
+   if(thirdParty.has(m.assetId))m.thirdParty=true;m.src=publicURL(m.assetId,"display",v.display);m.thumb=v.thumb?publicURL(m.assetId,"thumb",v.thumb):m.src;delete m.assetId;return true});
   const cv=coverId&&variants.get(coverId);
   if(coverId){if(cv?.display)a.cover=cv.thumb?publicURL(coverId,"thumb",cv.thumb):publicURL(coverId,"display",cv.display);else delete a.cover}
  }
@@ -89,12 +96,13 @@ async function handleGallery(request,env,url,ctx){
  /* Fast path: an immutable edge copy of a watermarked image (never an original). */
  const cache=typeof caches!=="undefined"?caches.default:null;
  const cacheKey=v?new Request(url.origin+"/api/gallery/media/"+id+"?variant="+variant+"&v="+encodeURIComponent(v)):null;
- if(cache&&cacheKey&&request.method==="GET"){
-  const hit=await cache.match(cacheKey);
-  if(hit){if((await protectConfig(db)).hotlink&&hotlinked(request))return jsonResponse({error:"hotlink_blocked"},403);return withClientCache(hit)}
- }
  const asset=await db.prepare("SELECT mime,bytes FROM gallery_assets WHERE id=? AND EXISTS (SELECT 1 FROM gallery_albums AS a,json_each(a.payload,'$.media') AS m WHERE a.status='published' AND json_extract(m.value,'$.assetId')=?)").bind(id,id).first();
  if(!asset||!["image/jpeg","image/png","image/webp","video/mp4","video/webm"].includes(asset.mime))return jsonResponse({error:"not_found"},404);
+ if(asset.mime.startsWith("image/")&&cache&&cacheKey&&request.method==="GET"){
+  /* Authorisation (published album) is checked above on every request, so a cached copy is never served after unpublish/delete. */
+  if((await protectConfig(db)).hotlink&&hotlinked(request))return jsonResponse({error:"hotlink_blocked"},403);
+  const hit=await cache.match(cacheKey);if(hit)return withClientCache(hit);
+ }
  if(asset.mime.startsWith("image/"))return servePhoto(request,db,bucket,id,variant,v,cache,cacheKey,ctx);
  const size=Number(asset.bytes),range=request.headers.get("Range");let offset=0,length=size,partial=false;
  if(!Number.isSafeInteger(size)||size<=0)return jsonResponse({error:"not_found"},404);
@@ -112,7 +120,7 @@ async function handleGallery(request,env,url,ctx){
 }
 
 function withClientCache(response){
- const r=new Response(response.body,response);r.headers.set("Cache-Control","public, max-age=31536000, immutable");return r;
+ const r=new Response(response.body,response);r.headers.set("Cache-Control","private, max-age=31536000, immutable");return r;
 }
 async function servePhoto(request,db,bucket,id,variant,v,cache,cacheKey,ctx){
  if((await protectConfig(db)).hotlink&&hotlinked(request))return jsonResponse({error:"hotlink_blocked"},403);
@@ -120,7 +128,7 @@ async function servePhoto(request,db,bucket,id,variant,v,cache,cacheKey,ctx){
  /* Only public/ keys are ever read here; the original object (key = asset id) is unreachable. */
  if(!row||typeof row.r2_key!=="string"||!row.r2_key.startsWith("public/"))return jsonResponse({error:"not_found"},404);
  const current=v===row.fingerprint;
- const headers=new Headers({"Content-Type":row.mime,"Content-Length":String(row.bytes),"Cache-Control":current?"public, max-age=31536000, immutable":"public, max-age=300","X-Content-Type-Options":"nosniff","Content-Disposition":'inline; filename="sssrobotics-'+id.slice(0,8)+"-"+variant+(row.mime==="image/webp"?".webp":".jpg")+'"',"Cross-Origin-Resource-Policy":"same-origin","ETag":'"'+row.fingerprint+"-"+variant+'"'});
+ const headers=new Headers({"Content-Type":row.mime,"Content-Length":String(row.bytes),"Cache-Control":current?"private, max-age=31536000, immutable":"private, max-age=300","X-Content-Type-Options":"nosniff","Content-Disposition":'inline; filename="sssrobotics-'+id.slice(0,8)+"-"+variant+(row.mime==="image/webp"?".webp":".jpg")+'"',"Cross-Origin-Resource-Policy":"same-origin","ETag":'"'+row.fingerprint+"-"+variant+'"'});
  if(request.method==="HEAD")return new Response(null,{status:200,headers});
  const object=await bucket.get(row.r2_key);
  if(!object)return jsonResponse({error:"not_found"},404);

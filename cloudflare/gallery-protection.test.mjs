@@ -133,8 +133,8 @@ test('public copies: originals are byte-identical (SHA-256) before/after and nev
     assert.match(r.headers.get('content-disposition'), /^inline; filename="sssrobotics-/);
     assert.equal(r.headers.get('cross-origin-resource-policy'), 'same-origin');
   }
-  const cur = await t.read(albums[0].media[0].src); assert.equal(cur.headers.get('cache-control'), 'public, max-age=31536000, immutable');
-  const old = await t.read('/api/gallery/media/' + a1 + '?v=wm1.br.60.130'); assert.equal(old.headers.get('cache-control'), 'public, max-age=300');
+  const cur = await t.read(albums[0].media[0].src); assert.equal(cur.headers.get('cache-control'), 'private, max-age=31536000, immutable');
+  const old = await t.read('/api/gallery/media/' + a1 + '?v=wm1.br.60.130'); assert.equal(old.headers.get('cache-control'), 'private, max-age=300');
   const ranged = await t.read(albums[0].media[0].src, { Range: 'bytes=0-3' }); assert.equal(ranged.status, 200); // images: whole public copy, no byte-range probing of anything else
   const head = await pub.fetch(new Request(site + albums[0].media[0].src, { method: 'HEAD' }), t.env, {}); assert.equal(head.status, 200); assert.equal(head.headers.get('content-length'), '32');
   assert.equal(sha(bucket.objects.get(a1)), origHash[a1]);
@@ -209,4 +209,23 @@ test('missing migration fails closed (no originals), videos unaffected, brand lo
   assert.match(html, /@font-face\{font-family:SSSBrand;src:url\(data:font\/woff2;base64,/);
   assert.match(html, /gallery:saved/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(scripts.length, 2); for (const [, s] of scripts) new Script(s);
+});
+
+test('edge cache never outlives unpublish; third-party photos carry a rights flag', async () => {
+  const store = new Map();
+  globalThis.caches = { default: { async match(r) { const x = store.get(r.url); return x ? x.clone() : undefined; }, async put(r, res) { store.set(r.url, res.clone()); } } };
+  try {
+    const t = setup(); const { a1, a2, album, body } = await seed(t);
+    for (const id of [a1, a2]) await putVariant(t, id, 'display', 'wm1.br.60.130');
+    assert.equal((await t.call('protection/asset/' + a2, 'PUT', { mode: 'exclude' })).status, 200);
+    await putVariant(t, a2, 'display', 'wm1.off');
+    const albums = await (await t.read('/api/gallery/albums')).json();
+    assert.equal(albums[0].media[0].thirdParty, undefined); assert.equal(albums[0].media[1].thirdParty, true);
+    const url = albums[0].media[0].src;
+    assert.equal((await t.read(url)).status, 200); assert.equal(store.size, 1);
+    const hit = await t.read(url); assert.equal(hit.status, 200); assert.equal(hit.headers.get('cache-control'), 'private, max-age=31536000, immutable');
+    assert.equal((await t.read(url, { Referer: 'https://evil.example/' })).status, 403, 'hotlink check also applies to cached copies');
+    assert.equal((await t.call('albums/' + album, 'PUT', { ...body, status: 'draft', revision: 1 })).status, 200);
+    assert.equal((await t.read(url)).status, 404, 'cached copy must not be served after unpublish');
+  } finally { delete globalThis.caches; }
 });
