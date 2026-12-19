@@ -657,7 +657,9 @@
  @media(min-width:681px){
  /* The global html scroll-padding already clears the sticky header. */
  #blog.blog-section,#library.en-library-preview{scroll-margin-top:0!important;padding-top:clamp(30px,3.4vw,40px)!important}
- #blog.blog-section > .section-heading{padding-top:0!important}
+ #blog.blog-section > .section-heading,#gallery.sss-home-gallery > .section-heading{padding-top:0!important}
+ #gallery.sss-home-gallery > .section-heading{gap:20px}
+ #gallery.sss-home-gallery > .section-heading > div:first-child{min-width:0}
  #blog.blog-section .blog-toolbar{margin-top:24px}
  .sss-unified-footer{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;row-gap:8px;align-items:center;justify-items:center;margin:20px 0 24px}
  .sss-unified-footer > .sss-card-hint{grid-column:2;grid-row:1}
@@ -895,9 +897,11 @@
    if(!Array.isArray(data))throw Error("schema");
    const photos=[];
    for(const album of [...data].sort((a,b)=>String(b?.date||"").localeCompare(String(a?.date||"")))){
-    if(!album||typeof album.id!=="string"||!Array.isArray(album.media))continue;
+    if(!album||typeof album.id!=="string"||!album.title||!Array.isArray(album.media))continue;
     album.media.filter(valid).forEach((m,i)=>{if(m.type==="photo")photos.push({album,m,i});});
    }
+   const count=section.querySelector("#home-gallery-photo-count");
+   if(count)count.textContent=new Intl.NumberFormat(en?"en-US":"ko-KR").format(photos.length);
    const cards=photos.slice(0,5).map(({album,m,i})=>{
     const a=make("a","sss-design-card sss-gallery-photo-card"),url=new URL(en?"/en/gallery/":"/gallery/",location.origin);
     url.searchParams.set("album",album.id);url.searchParams.set("media",String(i));a.href=url.pathname+url.search;
@@ -1060,20 +1064,20 @@
  .sss-unified-footer > .sss-footer-detail{display:flex!important;flex-direction:column;align-items:center!important;width:100%;gap:10px}
  .sss-unified-footer .archive-cta{align-self:center!important;margin:8px auto 0!important;width:auto!important;min-width:0!important;max-width:100%;justify-content:center!important}
  .sss-unified-footer .sss-footer-note{display:block!important;text-align:center!important;font-size:11px;line-height:1.65;color:var(--muted-2);max-width:320px;margin:0;word-break:keep-all}
- #blog.blog-section > .section-heading,#library.en-library-preview .sss-en-archive-heading{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:12px;padding-top:0!important}
- #blog.blog-section .section-heading > div:first-child{width:100%}
- #blog.blog-section .section-description{max-width:100%;word-break:keep-all}
- #blog.blog-section .post-counter,#library.en-library-preview .sss-en-archive-heading .post-counter{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;gap:8px!important;margin:0!important;padding:6px 10px!important;border:1px solid var(--line);border-radius:6px;background:rgba(118,185,0,.04);width:auto!important}
- #blog.blog-section .post-counter strong,#library.en-library-preview .post-counter strong{font-size:22px!important;line-height:1!important;letter-spacing:-.03em!important}
- #blog.blog-section .post-counter span,#library.en-library-preview .post-counter span{font-size:9px!important;line-height:1.4!important;letter-spacing:.04em}
- #blog.blog-section .post-counter br,#library.en-library-preview .post-counter br{display:none}
- #blog.blog-section .post-counter br::after,#library.en-library-preview .post-counter br::after{content:" "}
+ #blog.blog-section > .section-heading,#library.en-library-preview .sss-en-archive-heading,#gallery.sss-home-gallery > .section-heading{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:12px;padding-top:0!important}
+ #blog.blog-section .section-heading > div:first-child,#gallery.sss-home-gallery .section-heading > div:first-child{width:100%}
+ #blog.blog-section .section-description,#gallery.sss-home-gallery .section-description{max-width:100%;word-break:keep-all}
+ #blog.blog-section .post-counter,#library.en-library-preview .sss-en-archive-heading .post-counter,#gallery.sss-home-gallery .post-counter{display:inline-flex!important;align-items:center!important;align-self:flex-start!important;gap:8px!important;margin:0!important;padding:6px 10px!important;border:1px solid var(--line);border-radius:6px;background:rgba(118,185,0,.04);width:auto!important}
+ #blog.blog-section .post-counter strong,#library.en-library-preview .post-counter strong,#gallery.sss-home-gallery .post-counter strong{font-size:22px!important;line-height:1!important;letter-spacing:-.03em!important}
+ #blog.blog-section .post-counter span,#library.en-library-preview .post-counter span,#gallery.sss-home-gallery .post-counter span{font-size:9px!important;line-height:1.4!important;letter-spacing:.04em}
+ #blog.blog-section .post-counter br,#library.en-library-preview .post-counter br,#gallery.sss-home-gallery .post-counter br{display:none}
+ #blog.blog-section .post-counter br::after,#library.en-library-preview .post-counter br::after,#gallery.sss-home-gallery .post-counter br::after{content:" "}
  #blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{margin-top:16px!important;padding:10px 0!important}
  body:not(.archive-page) #blog.blog-section .blog-discovery{display:none!important}
  #blog.blog-section .section-heading{margin-bottom:0!important}
  }
  `;document.head.append(style);
- const init=()=>{document.querySelectorAll("#blog.blog-section .post-counter span,#library.en-library-preview .post-counter span").forEach(el=>{for(const br of el.querySelectorAll("br"))br.before(document.createTextNode(" "));});};
+ const init=()=>{document.querySelectorAll("#blog.blog-section .post-counter span,#library.en-library-preview .post-counter span,#gallery.sss-home-gallery .post-counter span").forEach(el=>{for(const br of el.querySelectorAll("br"))br.before(document.createTextNode(" "));});};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 

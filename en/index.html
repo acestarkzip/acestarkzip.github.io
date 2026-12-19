@@ -265,8 +265,11 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </div>
 </section>
 <section class="sss-method shell sss-home-gallery" id="gallery" aria-labelledby="home-gallery-title">
-<div class="section-kicker"><span>03</span> RESEARCH GALLERY</div>
-<div class="sss-road-heading"><h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p>Explore the moments behind our robotics research, simulation and engineering through photos and videos.</p></div>
+<div class="section-heading">
+<div><div class="section-kicker"><span>03</span> RESEARCH GALLERY</div>
+<h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p class="section-description">Explore the moments behind our robotics research, simulation and engineering through photos and videos.</p></div>
+<div class="post-counter"><strong id="home-gallery-photo-count" aria-live="polite">—</strong><span>TOTAL<br>PHOTOS</span></div>
+</div>
 <p class="sss-gallery-note sss-gallery-status" role="status">Loading research photos…</p>
 <div id="home-gallery-track" aria-label="Recent research photos"></div>
 <p class="blog-footnote">RESEARCH GALLERY · Visual records of robotics research and simulation.</p>
@@ -424,7 +427,7 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 })();
 </script> 
 <script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261219-inapp-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261219-gallery-count-v1" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>

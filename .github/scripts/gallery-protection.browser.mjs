@@ -80,8 +80,8 @@ for (const name of wanted) {
       await page.keyboard.press('Escape');
       // (viewer rights note for third-party photos was asserted on open below)
       const rights = await page.locator('.gallery-footer .gx-rights').innerText();
-      assert.match(rights, /© 2026 SSS Robotics\. All rights reserved\./);
-      assert.match(rights, lang === 'ko' ? /외부 저작물의 권리는 해당 저작권자에게 있습니다/ : /Third-party content remains the property/);
+      assert.equal(rights.trim(), "© 2026 SSS Robotics. All rights reserved.");
+      assert.equal(await page.locator(".gallery-footer a").count(), 0, "redundant footer homepage link removed");
       assert.deepEqual(errors, []);
       // Homepage gallery cards use the 960px watermarked thumbnail copy, never the display/original URL.
       // WebKit applies the homepage CSP upgrade-insecure-requests even on http loopback, so this check runs in Chromium/Firefox.
