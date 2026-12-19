@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -127,38 +127,38 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p><em>NVIDIA DLI 「Getting Started with Isaac ROS」 Day 13 자료(present_13-1~13-6)와 <code>build_carter_ros_graphs.py</code> 실습 파일을 대조해 재구성했다. 실행 결과를 새로 측정했다고 주장하지 않는다.</em></p>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="센서와-제어의-양방향-경로">센서와 제어의 양방향 경로</h3>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     L[RTX LiDAR] --&gt; P[ROS 2 publisher]
     P --&gt; R[ROS 2 graph]
     R --&gt; S[Twist subscriber]
     S --&gt; D[Differential drive]
-    D --&gt; C[Nova Carter pose]</code></pre>
+    D --&gt; C[Nova Carter pose]</div>
 <h3 id="다중-로봇-토픽-격리">다중 로봇 토픽 격리</h3>
-<pre class="mermaid"><code>flowchart TB
+<div class="mermaid">flowchart TB
     A[Robot 1 sensors] --&gt; A1[/robot1/scan]
     A1 --&gt; A2[/robot1/cmd_vel]
     A2 --&gt; A3[Robot 1 drive]
     B[Robot 2 sensors] --&gt; B1[/robot2/scan]
     B1 --&gt; B2[/robot2/cmd_vel]
-    B2 --&gt; B3[Robot 2 drive]</code></pre>
+    B2 --&gt; B3[Robot 2 drive]</div>
 <h3 id="결과-점검-순서">결과 점검 순서</h3>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     B[Bridge active] --&gt; T[Topic and type]
     T --&gt; M[Rate and message values]
     M --&gt; F[Frame and TF]
     F --&gt; C[Small velocity command]
-    C --&gt; I[Independent robot response]</code></pre>
+    C --&gt; I[Independent robot response]</div>
 <p>검증 기록은 토픽 이름·타입, publisher/subscriber 수, 메시지 주기, frame ID, 명령을 받은 로봇의 pose 변화로 나눈다. 토픽 목록만으로 센서 정확도나 실물 주행을 판정하지 않는다.</p>
 </section>
 <h2 id="section-2">이 글을 읽는 순서</h2>
 <p>DAY 12에서는 대상 모델을 측정하고 시뮬레이터와 정책의 차이를 다뤘다. 이번에는 시뮬레이터 로봇이 ROS 2 생태계와 데이터를 주고받도록 연결한다. 1~4절은 그래프와 LiDAR·속도 명령, 5~7절은 두 로봇의 토픽 분리, 8절은 Python으로 같은 구성을 만드는 방법이다. 마지막에는 Nav2로 넘어가기 전 점검 항목을 정리한다.</p>
 <h2 id="section-3">1. 오늘 만들 데이터 흐름</h2>
 <p>ROS 2 그래프는 노드와 토픽으로 이어지는 통신 관계다. Isaac Sim 안의 OmniGraph 노드가 ROS 2 Publisher나 Subscriber처럼 동작할 수 있다. LiDAR 센서 데이터는 ROS 2 쪽으로 나가고, 이동 속도 명령은 ROS 2에서 들어온다.</p>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     A[RTX LiDAR] --&gt; B[Isaac Sim OmniGraph]
     B --&gt;|센서 토픽 발행| C[ROS 2 도구·노드]
     C --&gt;|Twist 구독| B
-    B --&gt; D[차동 구동기]</code></pre>
+    B --&gt; D[차동 구동기]</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
