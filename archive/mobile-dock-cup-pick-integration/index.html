@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -162,7 +162,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="통합-미션-상태-흐름">통합 미션 상태 흐름</h3>
-<pre class="mermaid"><code>stateDiagram-v2
+<div class="mermaid">stateDiagram-v2
     [*] --&gt; Navigate
     Navigate --&gt; Dock: goal reached
     Navigate --&gt; Recover: timeout or obstacle
@@ -177,15 +177,15 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
     Verify --&gt; Recover: object not held
     Place --&gt; Complete: release confirmed
     Recover --&gt; Navigate: retry available
-    Recover --&gt; Failed: retry limit</code></pre>
+    Recover --&gt; Failed: retry limit</div>
 <h3 id="카메라에서-로봇팔-목표까지">카메라에서 로봇팔 목표까지</h3>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     I[Camera image] --&gt; D[Cup detection]
     D --&gt; Z[Depth estimate]
     Z --&gt; T[Camera to base transform]
     T --&gt; P[Grasp pose in robot frame]
     P --&gt; C[Collision-aware plan]
-    C --&gt; G[Gripper action and verification]</code></pre>
+    C --&gt; G[Gripper action and verification]</div>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>주행 goal 완료 후 base 정지와 도킹 허용 오차를 확인해야 팔 단계로 넘어간다. 인식·파지·놓기 실패는 상태별 timeout/retry와 결과 로그에 남긴다.</p>
 </section>
@@ -244,7 +244,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>성공 조건의 숫자는 실제 로봇 크기와 센서 오차를 측정해 정해야 한다. 임의의 수치를 성능 기준처럼 복사하지 않는다.</p>
 <h2 id="section-4">2. 미션 상태 기계</h2>
 <p>작업을 상태 기계로 표현하면 동시에 여러 노드가 명령하는 일을 막고 실패 위치를 알 수 있다.</p>
-<pre class="mermaid"><code>stateDiagram-v2
+<div class="mermaid">stateDiagram-v2
     [*] --&gt; Navigate
     Navigate --&gt; Dock: 목표 도달
     Dock --&gt; Detect: 정렬 확인
@@ -254,7 +254,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
     Place --&gt; Complete: 놓기 확인
     Navigate --&gt; Abort: timeout/안전 오류
     Dock --&gt; Abort: 재시도 초과
-    Detect --&gt; Abort: 대상 미검출</code></pre>
+    Detect --&gt; Abort: 대상 미검출</div>
 <p>각 상태는 완료·취소·오류 결과를 반환해야 다음으로 넘어간다. Nav2 goal을 보냈다는 이유로 바로 팔 작업을 시작하면 로봇이 실제로 정지하기 전에 팔이 움직일 수 있다.</p>
 <h2 id="section-5">3. 이동에서 도킹으로 handoff</h2>
 <p>Nav2는 전역 지도에서 목표로 주행한다. 도킹은 마지막 수십 cm 구간의 정렬·접근처럼 더 엄격한 위치 조건을 다룰 수 있다. 두 단계의 책임을 분리한다.</p>
