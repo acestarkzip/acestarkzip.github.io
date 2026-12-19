@@ -127,8 +127,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p><em>NVIDIA DLI 「Getting Started with Isaac ROS」 Day 13 자료(present_13-1~13-6)와 <code>build_carter_ros_graphs.py</code> 실습 파일을 대조해 재구성했다. 실행 결과를 새로 측정했다고 주장하지 않는다.</em></p>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="센서와-제어의-양방향-경로">센서와 제어의 양방향 경로</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="621pt" height="59pt"
- viewBox="0.00 0.00 621.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 621.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
 <!-- L -->
@@ -201,8 +200,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </svg>
 </figure>
 <h3 id="다중-로봇-토픽-격리">다중 로봇 토픽 격리</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="276pt" height="272pt"
- viewBox="0.00 0.00 276.04 272.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 276.04 272.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 260.52)">
 <title>G</title>
 <!-- A -->
@@ -293,8 +291,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </svg>
 </figure>
 <h3 id="결과-점검-순서">결과 점검 순서</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="701pt" height="59pt"
- viewBox="0.00 0.00 701.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 701.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
 <title>G</title>
 <!-- B -->
@@ -372,8 +369,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>DAY 12에서는 대상 모델을 측정하고 시뮬레이터와 정책의 차이를 다뤘다. 이번에는 시뮬레이터 로봇이 ROS 2 생태계와 데이터를 주고받도록 연결한다. 1~4절은 그래프와 LiDAR·속도 명령, 5~7절은 두 로봇의 토픽 분리, 8절은 Python으로 같은 구성을 만드는 방법이다. 마지막에는 Nav2로 넘어가기 전 점검 항목을 정리한다.</p>
 <h2 id="section-3">1. 오늘 만들 데이터 흐름</h2>
 <p>ROS 2 그래프는 노드와 토픽으로 이어지는 통신 관계다. Isaac Sim 안의 OmniGraph 노드가 ROS 2 Publisher나 Subscriber처럼 동작할 수 있다. LiDAR 센서 데이터는 ROS 2 쪽으로 나가고, 이동 속도 명령은 ROS 2에서 들어온다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 4"><figcaption class="diagram-label">SYSTEM FLOW · 04</figcaption><svg width="379pt" height="131pt"
- viewBox="0.00 0.00 379.04 131.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 4"><figcaption class="diagram-label">SYSTEM FLOW · 04</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 379.04 131.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 119.52)">
 <title>G</title>
 <!-- A -->
