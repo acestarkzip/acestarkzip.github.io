@@ -385,7 +385,7 @@ async function galleryNormalize(db,raw){
    Originals stay in private R2 under their asset id and are never modified. Visitors only receive
    watermarked copies ("public variants", R2 keys under public/) that the admin centre renders once
    per image+setting and uploads here. Setting precedence: photo > album > whole gallery. */
-const WM_VERSION="wm1"; // bump when the brand asset or drawing algorithm changes (forces regeneration)
+const WM_VERSION="wm2"; // bump when the brand asset or drawing algorithm changes (forces regeneration). wm2: dark outline for legibility on white UI screenshots
 const WM_DEFAULT=Object.freeze({enabled:true,opacity:60,scale:130,position:"br",thumb:true,viewer:true,fullscreen:true});
 const PROTECT_DEFAULT=Object.freeze({enabled:true,contextmenu:true,longpress:true,drag:true,hotlink:true});
 const WM_POSITIONS=["br","bl","tr","tl"],WM_VARIANTS=["display","thumb"],WM_VARIANT_MAX=6*1024*1024;
@@ -1062,9 +1062,13 @@ function drawWatermark(ctx,W,H,eff){
  const pad=Math.ceil(L*0.2),lw=Math.ceil(total+pad*2),lh=Math.ceil(L+pad*2),layer=document.createElement("canvas");layer.width=lw;layer.height=lh;const g=layer.getContext("2d");
  g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=Math.max(2,L*0.09);g.shadowOffsetY=Math.max(1,L*0.02);
  g.drawImage(logo,pad,pad,L,L);
+ g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=Math.max(1,L*0.035);g.shadowOffsetY=0;g.globalAlpha=.55;g.drawImage(logo,pad,pad,L,L);g.restore();g.drawImage(logo,pad,pad,L,L);
  g.font=font+"px SSSBrand, \"Pretendard Variable\", sans-serif";g.textBaseline="middle";g.fillStyle=BRAND.color;
- const text=()=>{let cx=pad+L+gap;for(const ch of BRAND.name){g.fillText(ch,cx,pad+L/2);cx+=g.measureText(ch).width+tracking*font}};
- text();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=Math.max(1,font*0.12);g.shadowOffsetY=0;text();
+ const text=(stroke)=>{let cx=pad+L+gap;for(const ch of BRAND.name){stroke?g.strokeText(ch,cx,pad+L/2):g.fillText(ch,cx,pad+L/2);cx+=g.measureText(ch).width+tracking*font}};
+ text();
+ /* wm2: a fine dark outline keeps the light title legible on white RViz / Isaac Sim panels without a box. */
+ g.save();g.shadowColor="transparent";g.lineJoin="round";g.miterLimit=2;g.lineWidth=Math.max(1.2,font*0.11);g.strokeStyle="rgba(8,14,10,.72)";text(true);g.restore();
+ g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=Math.max(1,font*0.12);g.shadowOffsetY=0;text();
  ctx.save();ctx.globalAlpha=eff.opacity/100;ctx.drawImage(layer,x-pad,y-pad);
  ctx.restore();
 }

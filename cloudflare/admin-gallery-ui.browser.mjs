@@ -305,7 +305,7 @@ for (const name of wanted) {
       assert.equal(await page.locator('#wmPosition').inputValue(), 'br');
       const photosOf = async () => (await publicAlbums(env))[0].media.filter((m) => m.type === 'photo');
       let ph = await photosOf();
-      assert.ok(ph.every((m) => /\?v=wm1\.br\.60\.130$/.test(m.src) && /variant=thumb&v=wm1\.br\.60\.130$/.test(m.thumb)), JSON.stringify(ph));
+      assert.ok(ph.every((m) => /\?v=wm2\.br\.60\.130$/.test(m.src) && /variant=thumb&v=wm2\.br\.60\.130$/.test(m.thumb)), JSON.stringify(ph));
       for (const m of ph) for (const u of [m.src, m.thumb]) {
         const r = await pub.fetch(new Request(SITE + u), env, {}); assert.equal(r.status, 200);
         const b = new Uint8Array(await r.arrayBuffer()); assert.ok([...originals.values()].every((h) => h !== sha(b)), 'public copy equals an original');
@@ -323,15 +323,15 @@ for (const name of wanted) {
       await page.waitForFunction(() => /저장했습니다|실패|생성/.test(document.querySelector('#wmJob').textContent));
       assert.doesNotMatch(await page.locator('#wmJob').innerText(), /실패/);
       await page.waitForFunction(() => /공개 이미지 4 \/ 4 최신/.test(document.querySelector('#wmStat')?.textContent || '') && /좌측 상단/.test(document.querySelector('#wmMeta').textContent), null, { timeout: 30000 });
-      ph = await photosOf(); assert.ok(ph.every((m) => /v=wm1\.tl\.80\.130$/.test(m.src)), JSON.stringify(ph));
+      ph = await photosOf(); assert.ok(ph.every((m) => /v=wm2\.tl\.80\.130$/.test(m.src)), JSON.stringify(ph));
       const st = await (await admin.fetch(new Request(ORIGIN + '/api/admin/gallery/protection'), env, owner)).json();
       assert.equal(st.global.protect.hotlink, false); assert.equal(st.global.watermark.opacity, 80);
       // Photo-level exclusion (e.g. NVIDIA DLI material) beats the gallery setting.
       await page.locator('#wmPhotos .wm-photo select').first().selectOption('exclude');
       await page.waitForFunction(() => /사진 설정을 저장|생성|실패/.test(document.querySelector('#wmJob').textContent));
       assert.doesNotMatch(await page.locator('#wmJob').innerText(), /실패/);
-      for (let i = 0; i < 150; i++) { ph = await photosOf(); if (ph.some((m) => /v=wm1\.off$/.test(m.src)) && (await page.locator('#wmStat').innerText()).includes('4 / 4')) break; await page.waitForTimeout(200); }
-      assert.equal(ph.filter((m) => /v=wm1\.off$/.test(m.src)).length, 1, JSON.stringify(ph));
+      for (let i = 0; i < 150; i++) { ph = await photosOf(); if (ph.some((m) => /v=wm2\.off$/.test(m.src)) && (await page.locator('#wmStat').innerText()).includes('4 / 4')) break; await page.waitForTimeout(200); }
+      assert.equal(ph.filter((m) => /v=wm2\.off$/.test(m.src)).length, 1, JSON.stringify(ph));
       // Back to defaults.
       await page.locator('#wmReset').click(); assert.equal(await page.locator('#wmPosition').inputValue(), 'br'); assert.ok(await page.locator('#pHotlink').isChecked());
       await page.locator('#wmSave').click();
