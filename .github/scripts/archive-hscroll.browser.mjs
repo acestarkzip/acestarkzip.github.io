@@ -36,7 +36,7 @@ for (const name of wanted) {
         const wrap = page.locator('.sss-hs.is-overflow').first();
         await wrap.scrollIntoViewIfNeeded();
         const vp = wrap.locator('.sss-hs-viewport');
-        const st = () => vp.evaluate((v) => ({ x: v.scrollLeft, max: v.scrollWidth - v.clientWidth, cls: v.parentElement.className, t: v.parentElement.querySelector('.sss-hs-thumb').style.transform, prevVis: getComputedStyle(v.parentElement.querySelector('.sss-hs-btn.is-left')).visibility, nextVis: getComputedStyle(v.parentElement.querySelector('.sss-hs-btn.is-right')).visibility, nativeBar: v.offsetHeight - v.clientHeight - parseFloat(getComputedStyle(v).borderTopWidth) - parseFloat(getComputedStyle(v).borderBottomWidth) }));
+        const st = () => vp.evaluate(async (v) => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return ({ x: v.scrollLeft, max: v.scrollWidth - v.clientWidth, cls: v.parentElement.className, t: v.parentElement.querySelector('.sss-hs-thumb').style.transform, prevVis: getComputedStyle(v.parentElement.querySelector('.sss-hs-btn.is-left')).visibility, nextVis: getComputedStyle(v.parentElement.querySelector('.sss-hs-btn.is-right')).visibility, nativeBar: v.offsetHeight - v.clientHeight - parseFloat(getComputedStyle(v).borderTopWidth) - parseFloat(getComputedStyle(v).borderBottomWidth) }); });
         let s = await st();
         assert.equal(s.x, 0); assert.match(s.cls, /can-right/); assert.doesNotMatch(s.cls, /can-left/);
         assert.equal(s.prevVis, 'hidden'); assert.equal(s.nextVis, 'visible'); assert.ok(s.nativeBar <= 0, 'native scrollbar hidden (custom indicator instead)');
