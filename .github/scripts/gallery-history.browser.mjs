@@ -21,7 +21,7 @@ for (const name of wanted) {
   const browser = await engines[name].launch(name === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
   try {
     for (const lang of ['ko', 'en']) for (const width of [390, 1280]) {
-      const context = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: 'block', hasTouch: width < 500 });
+      const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width, height: 800 }, serviceWorkers: 'block', hasTouch: width < 500 });
       const page = await context.newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(e.message));
       await context.route('**/*', (route) => {
