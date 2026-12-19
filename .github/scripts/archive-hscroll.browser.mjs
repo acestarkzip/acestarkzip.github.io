@@ -24,6 +24,8 @@ for (const name of wanted) {
       await page.goto(origin + p.path, { waitUntil: 'load' });
       await page.waitForFunction(() => document.querySelectorAll('.sss-hs').length > 0);
       await page.waitForTimeout(250);
+      // Load-time layout stability (measured before any scripted scrolling or viewport rotation).
+      const cls = await page.evaluate(() => window.__cls);
       const info = await page.evaluate(() => [...document.querySelectorAll('.sss-hs')].map((w) => { const v = w.querySelector('.sss-hs-viewport'); return { over: w.classList.contains('is-overflow'), real: v.scrollWidth - v.clientWidth > 2, hint: w.querySelector('.sss-hs-hint').textContent, tag: v.tagName }; }));
       for (const i of info) assert.equal(i.over, i.real, 'UI state matches real overflow');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no page-level horizontal scroll');
@@ -56,7 +58,6 @@ for (const name of wanted) {
       await page.setViewportSize({ width: h, height: w }); await page.waitForTimeout(300);
       const after = await page.evaluate(() => [...document.querySelectorAll('.sss-hs')].every((w) => { const v = w.querySelector('.sss-hs-viewport'); return w.classList.contains('is-overflow') === (v.scrollWidth - v.clientWidth > 2); }));
       assert.ok(after, 'state follows rotation');
-      const cls = await page.evaluate(() => window.__cls);
       assert.ok(cls === undefined || cls < 0.1, 'CLS ' + cls);
       assert.deepEqual(errors, []);
       console.log('PASS archive hscroll ' + name + ' ' + p.path + ' ' + w + 'x' + h + ' overflowing=' + over.length + ' CLS=' + (cls ?? 'n/a'));
