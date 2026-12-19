@@ -40,13 +40,13 @@ for (const name of wanted) {
         let s = await st();
         assert.equal(s.x, 0); assert.match(s.cls, /can-right/); assert.doesNotMatch(s.cls, /can-left/);
         assert.equal(s.prevVis, 'hidden'); assert.equal(s.nextVis, 'visible'); assert.ok(s.nativeBar <= 0, 'native scrollbar hidden (custom indicator instead)');
-        await wrap.locator('.sss-hs-btn.is-right').evaluate((b) => b.scrollIntoView({ block: 'center' }));
+        await wrap.locator('.sss-hs-btn.is-right').evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await wrap.locator('.sss-hs-btn.is-right').click();
         await page.waitForFunction((el) => el.scrollLeft > 0, await vp.elementHandle());
         await page.waitForTimeout(500);
         s = await st(); assert.ok(s.x > 0); assert.match(s.cls, /can-left/); assert.match(s.cls, /was-scrolled/); assert.match(s.t, /translateX\((?!0px)/, 'indicator synced: ' + s.t);
         // Track: tap near the start jumps back; dragging the thumb to the far end reaches the end state.
-        const track = wrap.locator('.sss-hs-track'); await track.evaluate((el) => el.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); const tb = await track.boundingBox();
+        const track = wrap.locator('.sss-hs-track'); await track.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(300); const tb = await track.boundingBox();
         // Fixed reading controls (TOC pill, back-to-top) must not be what the finger lands on.
         assert.equal(await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e && (e.classList.contains('sss-hs-track') || e.classList.contains('sss-hs-thumb')); }, [tb.x + 3, tb.y + tb.height / 2]), true, 'track is the hit target');
         await page.mouse.click(tb.x + 3, tb.y + tb.height / 2);
