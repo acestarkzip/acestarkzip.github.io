@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -158,23 +158,23 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="usd-composition">USD composition</h3>
-<pre class="mermaid"><code>flowchart TB
+<div class="mermaid">flowchart TB
     R[Root layer] --&gt; A[References: robot and assets]
     R --&gt; E[Project edit layer]
     R --&gt; V[Variant selection]
     A --&gt; P[Optional payload subtree]
     E --&gt; S[Composed Stage]
     V --&gt; S
-    P --&gt; S</code></pre>
+    P --&gt; S</div>
 <h3 id="kit-extension-lifecycle">Kit extension lifecycle</h3>
-<pre class="mermaid"><code>stateDiagram-v2
+<div class="mermaid">stateDiagram-v2
     [*] --&gt; Disabled
     Disabled --&gt; Enabled: on_startup
     Enabled --&gt; StageReady: acquire USD context
     StageReady --&gt; UIActive: create window and callbacks
     UIActive --&gt; StageReady: selection or stage change
     StageReady --&gt; Disabled: disconnect and cleanup
-    Disabled --&gt; [*]</code></pre>
+    Disabled --&gt; [*]</div>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>원본 asset은 reference로 재사용하고 수정은 project layer에 남긴다. Stage 변경과 extension shutdown에서 context·window·callback을 다시 확인한다.</p>
 </section>
