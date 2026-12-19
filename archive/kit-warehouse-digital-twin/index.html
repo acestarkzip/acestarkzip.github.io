@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -161,21 +161,177 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="kit-창고-트윈-구성">Kit 창고 트윈 구성</h3>
-<div class="mermaid">flowchart TB
-    A[Warehouse USD assets] --&gt; C[Stage composition]
-    C --&gt; L[Layers and variants]
-    L --&gt; P[Physics and collision]
-    P --&gt; S[Robot and sensor behavior]
-    S --&gt; M[Mission UI and state]
-    M --&gt; R[Review and update]</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="176pt" height="485pt"
+ viewBox="0.00 0.00 176.04 485.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 473.52)">
+<title>G</title>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M141,-462C141,-462 12,-462 12,-462 6,-462 0,-456 0,-450 0,-450 0,-438 0,-438 0,-432 6,-426 12,-426 12,-426 141,-426 141,-426 147,-426 153,-432 153,-438 153,-438 153,-450 153,-450 153,-456 147,-462 141,-462"/>
+<text text-anchor="middle" x="76.5" y="-440.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Warehouse USD assets</text>
+</g>
+<!-- C -->
+<g id="node2" class="node">
+<title>C</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M91.5,-391C91.5,-391 61.5,-391 61.5,-391 55.5,-391 49.5,-385 49.5,-379 49.5,-379 49.5,-367 49.5,-367 49.5,-361 55.5,-355 61.5,-355 61.5,-355 91.5,-355 91.5,-355 97.5,-355 103.5,-361 103.5,-367 103.5,-367 103.5,-379 103.5,-379 103.5,-385 97.5,-391 91.5,-391"/>
+<text text-anchor="middle" x="76.5" y="-369.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">C</text>
+</g>
+<!-- A&#45;&gt;C -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;C</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.5,-425.72C76.5,-425.72 76.5,-398.47 76.5,-398.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="78.95,-398.47 76.5,-391.47 74.05,-398.47 78.95,-398.47"/>
+</g>
+<!-- L -->
+<g id="node3" class="node">
+<title>L</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M91.5,-320C91.5,-320 61.5,-320 61.5,-320 55.5,-320 49.5,-314 49.5,-308 49.5,-308 49.5,-296 49.5,-296 49.5,-290 55.5,-284 61.5,-284 61.5,-284 91.5,-284 91.5,-284 97.5,-284 103.5,-290 103.5,-296 103.5,-296 103.5,-308 103.5,-308 103.5,-314 97.5,-320 91.5,-320"/>
+<text text-anchor="middle" x="76.5" y="-298.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">L</text>
+</g>
+<!-- C&#45;&gt;L -->
+<g id="edge2" class="edge">
+<title>C&#45;&gt;L</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.5,-354.72C76.5,-354.72 76.5,-327.47 76.5,-327.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="78.95,-327.47 76.5,-320.47 74.05,-327.47 78.95,-327.47"/>
+</g>
+<!-- P -->
+<g id="node4" class="node">
+<title>P</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M91.5,-249C91.5,-249 61.5,-249 61.5,-249 55.5,-249 49.5,-243 49.5,-237 49.5,-237 49.5,-225 49.5,-225 49.5,-219 55.5,-213 61.5,-213 61.5,-213 91.5,-213 91.5,-213 97.5,-213 103.5,-219 103.5,-225 103.5,-225 103.5,-237 103.5,-237 103.5,-243 97.5,-249 91.5,-249"/>
+<text text-anchor="middle" x="76.5" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">P</text>
+</g>
+<!-- L&#45;&gt;P -->
+<g id="edge3" class="edge">
+<title>L&#45;&gt;P</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.5,-283.72C76.5,-283.72 76.5,-256.47 76.5,-256.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="78.95,-256.47 76.5,-249.47 74.05,-256.47 78.95,-256.47"/>
+</g>
+<!-- S -->
+<g id="node5" class="node">
+<title>S</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M91.5,-178C91.5,-178 61.5,-178 61.5,-178 55.5,-178 49.5,-172 49.5,-166 49.5,-166 49.5,-154 49.5,-154 49.5,-148 55.5,-142 61.5,-142 61.5,-142 91.5,-142 91.5,-142 97.5,-142 103.5,-148 103.5,-154 103.5,-154 103.5,-166 103.5,-166 103.5,-172 97.5,-178 91.5,-178"/>
+<text text-anchor="middle" x="76.5" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">S</text>
+</g>
+<!-- P&#45;&gt;S -->
+<g id="edge4" class="edge">
+<title>P&#45;&gt;S</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.5,-212.72C76.5,-212.72 76.5,-185.47 76.5,-185.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="78.95,-185.47 76.5,-178.47 74.05,-185.47 78.95,-185.47"/>
+</g>
+<!-- M -->
+<g id="node6" class="node">
+<title>M</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M91.5,-107C91.5,-107 61.5,-107 61.5,-107 55.5,-107 49.5,-101 49.5,-95 49.5,-95 49.5,-83 49.5,-83 49.5,-77 55.5,-71 61.5,-71 61.5,-71 91.5,-71 91.5,-71 97.5,-71 103.5,-77 103.5,-83 103.5,-83 103.5,-95 103.5,-95 103.5,-101 97.5,-107 91.5,-107"/>
+<text text-anchor="middle" x="76.5" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">M</text>
+</g>
+<!-- S&#45;&gt;M -->
+<g id="edge5" class="edge">
+<title>S&#45;&gt;M</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.5,-141.72C76.5,-141.72 76.5,-114.47 76.5,-114.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="78.95,-114.47 76.5,-107.47 74.05,-114.47 78.95,-114.47"/>
+</g>
+<!-- R -->
+<g id="node7" class="node">
+<title>R</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M132,-36C132,-36 21,-36 21,-36 15,-36 9,-30 9,-24 9,-24 9,-12 9,-12 9,-6 15,0 21,0 21,0 132,0 132,0 138,0 144,-6 144,-12 144,-12 144,-24 144,-24 144,-30 138,-36 132,-36"/>
+<text text-anchor="middle" x="76.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Review and update</text>
+</g>
+<!-- M&#45;&gt;R -->
+<g id="edge6" class="edge">
+<title>M&#45;&gt;R</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.5,-70.72C76.5,-70.72 76.5,-43.47 76.5,-43.47"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="78.95,-43.47 76.5,-36.47 74.05,-43.47 78.95,-43.47"/>
+</g>
+</g>
+</svg>
+</figure>
 <h3 id="사용-시나리오와-검증">사용 시나리오와 검증</h3>
-<div class="mermaid">flowchart LR
-    O[Open project and inspect scene] --&gt; I[Set initial state and mission]
-    I --&gt; X[Run simulation]
-    X --&gt; V[Review sensors and task result]
-    V --&gt; B[Compare with real baseline]
-    B --&gt; Q[Record metric, tolerance, revision]
-    Q --&gt; U[Update project layer]</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="849pt" height="59pt"
+ viewBox="0.00 0.00 849.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
+<title>G</title>
+<!-- O -->
+<g id="node1" class="node">
+<title>O</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M192,-36C192,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 192,0 192,0 198,0 204,-6 204,-12 204,-12 204,-24 204,-24 204,-30 198,-36 192,-36"/>
+<text text-anchor="middle" x="102" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Open project and inspect scene</text>
+</g>
+<!-- I -->
+<g id="node2" class="node">
+<title>I</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M281,-36C281,-36 251,-36 251,-36 245,-36 239,-30 239,-24 239,-24 239,-12 239,-12 239,-6 245,0 251,0 251,0 281,0 281,0 287,0 293,-6 293,-12 293,-12 293,-24 293,-24 293,-30 287,-36 281,-36"/>
+<text text-anchor="middle" x="266" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">I</text>
+</g>
+<!-- O&#45;&gt;I -->
+<g id="edge1" class="edge">
+<title>O&#45;&gt;I</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M204.47,-18C204.47,-18 231.81,-18 231.81,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="231.81,-20.45 238.81,-18 231.81,-15.55 231.81,-20.45"/>
+</g>
+<!-- X -->
+<g id="node3" class="node">
+<title>X</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M370,-36C370,-36 340,-36 340,-36 334,-36 328,-30 328,-24 328,-24 328,-12 328,-12 328,-6 334,0 340,0 340,0 370,0 370,0 376,0 382,-6 382,-12 382,-12 382,-24 382,-24 382,-30 376,-36 370,-36"/>
+<text text-anchor="middle" x="355" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">X</text>
+</g>
+<!-- I&#45;&gt;X -->
+<g id="edge2" class="edge">
+<title>I&#45;&gt;X</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M293.19,-18C293.19,-18 320.98,-18 320.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="320.98,-20.45 327.98,-18 320.98,-15.55 320.98,-20.45"/>
+</g>
+<!-- V -->
+<g id="node4" class="node">
+<title>V</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M459,-36C459,-36 429,-36 429,-36 423,-36 417,-30 417,-24 417,-24 417,-12 417,-12 417,-6 423,0 429,0 429,0 459,0 459,0 465,0 471,-6 471,-12 471,-12 471,-24 471,-24 471,-30 465,-36 459,-36"/>
+<text text-anchor="middle" x="444" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">V</text>
+</g>
+<!-- X&#45;&gt;V -->
+<g id="edge3" class="edge">
+<title>X&#45;&gt;V</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M382.19,-18C382.19,-18 409.98,-18 409.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="409.98,-20.45 416.98,-18 409.98,-15.55 409.98,-20.45"/>
+</g>
+<!-- B -->
+<g id="node5" class="node">
+<title>B</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M548,-36C548,-36 518,-36 518,-36 512,-36 506,-30 506,-24 506,-24 506,-12 506,-12 506,-6 512,0 518,0 518,0 548,0 548,0 554,0 560,-6 560,-12 560,-12 560,-24 560,-24 560,-30 554,-36 548,-36"/>
+<text text-anchor="middle" x="533" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">B</text>
+</g>
+<!-- V&#45;&gt;B -->
+<g id="edge4" class="edge">
+<title>V&#45;&gt;B</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M471.19,-18C471.19,-18 498.98,-18 498.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="498.98,-20.45 505.98,-18 498.98,-15.55 498.98,-20.45"/>
+</g>
+<!-- Q -->
+<g id="node6" class="node">
+<title>Q</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M637,-36C637,-36 607,-36 607,-36 601,-36 595,-30 595,-24 595,-24 595,-12 595,-12 595,-6 601,0 607,0 607,0 637,0 637,0 643,0 649,-6 649,-12 649,-12 649,-24 649,-24 649,-30 643,-36 637,-36"/>
+<text text-anchor="middle" x="622" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Q</text>
+</g>
+<!-- B&#45;&gt;Q -->
+<g id="edge5" class="edge">
+<title>B&#45;&gt;Q</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M560.19,-18C560.19,-18 587.98,-18 587.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="587.98,-20.45 594.98,-18 587.98,-15.55 587.98,-20.45"/>
+</g>
+<!-- U -->
+<g id="node7" class="node">
+<title>U</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M814,-36C814,-36 696,-36 696,-36 690,-36 684,-30 684,-24 684,-24 684,-12 684,-12 684,-6 690,0 696,0 696,0 814,0 814,0 820,0 826,-6 826,-12 826,-12 826,-24 826,-24 826,-30 820,-36 814,-36"/>
+<text text-anchor="middle" x="755" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Update project layer</text>
+</g>
+<!-- Q&#45;&gt;U -->
+<g id="edge6" class="edge">
+<title>Q&#45;&gt;U</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M649.24,-18C649.24,-18 676.83,-18 676.83,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="676.83,-20.45 683.83,-18 676.83,-15.55 676.83,-20.45"/>
+</g>
+</g>
+</svg>
+</figure>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>시각 모형·collision 모형·물리 속성은 서로 다른 레이어다. 용도와 허용 오차를 먼저 정하고 기준 데이터가 없는 항목은 검증 완료로 표시하지 않는다.</p>
 </section>
