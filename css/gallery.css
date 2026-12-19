@@ -176,3 +176,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 .gx-protect-callout img[data-gx-protect]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .gallery-footer{display:grid;gap:8px}.gx-rights{margin:0;font-size:12px;line-height:1.6;color:var(--gx-muted)}.gx-rights span{display:block;color:var(--gx-text,inherit)}
 .gx-rights-note{display:block;margin-top:4px;color:var(--gx-muted);font-size:12px}
+/* In-app browser long-press protection layer (photos only; enabled by the admin protection setting). */
+.gx-shield{display:none;position:absolute;inset:0;z-index:2;background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.gx-protect-shield .gx-shield{display:block}
+.gx-thumb span.gx-shield{display:none;background:transparent}.gx-protect-shield .gx-thumb span.gx-shield{display:block}
+.gx-media .gx-shield{cursor:zoom-in}.gx-media.is-zoomed .gx-shield{cursor:grab}.gx-media.is-panning .gx-shield{cursor:grabbing}

@@ -47,12 +47,27 @@ for (const name of wanted) {
       // Long-press save sheet suppression: -webkit-touch-callout is iOS-only (not computable in desktop engines), so assert the rule applies.
       assert.equal(await page.locator(photoCover).evaluate((el) => el.matches('.gx-protect-callout img[data-gx-protect]')), protect);
       assert.equal(await page.locator(photoCover).evaluate((el) => { const cs = getComputedStyle(el); return (cs.userSelect || cs.webkitUserSelect) === 'none'; }), protect);
+      // In-app WebViews pick their native "save image" menu from the element under the finger:
+      // with protection on, a press on any photo surface must land on the transparent shield, not the <img>.
+      const hit = (sel) => page.locator(sel).first().evaluate((el) => { const r = el.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t ? (t.classList.contains('gx-shield') ? 'shield' : t.tagName.toLowerCase()) : null; });
+      assert.equal(await hit(photoCover), protect ? 'shield' : 'img', 'card hit target');
+      assert.notEqual(await hit(ytCover), 'shield', 'YouTube cover has no shield');
+      assert.equal(await page.locator('.gx-shield').first().evaluate((el) => getComputedStyle(el).webkitTouchCallout ?? 'none'), 'none');
       // Viewer: photo (display copy) protected; thumbnails strip uses thumb copies; video/YouTube untouched.
       await page.locator('.gallery-card[data-album-id="a"]').click();
       const stageImg = '#gallery-media img';
       await page.locator(stageImg).waitFor();
       assert.equal(await page.locator(stageImg).getAttribute('src'), origin + photo.src);
       assert.match(await page.locator('#gallery-caption .gx-rights-note').innerText(), lang === 'ko' ? /외부 저작물/ : /Third-party content/);
+      assert.equal(await hit(stageImg), protect ? 'shield' : 'img', 'viewer hit target');
+      await page.waitForFunction(() => [...document.querySelectorAll('#gallery-thumbs img')].some((i) => i.src && i.complete));
+      assert.equal(await hit('#gallery-thumbs .gx-thumb[aria-current="true"] img'), protect ? 'shield' : 'img', 'thumbnail hit target');
+      // Gestures still reach the viewer through the shield: double-click zoom, Escape-free reset, swipe to the next item.
+      const box = await page.locator('#gallery-media').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+      await page.mouse.dblclick(cx, cy);
+      await page.waitForFunction(() => document.querySelector('#gallery-media').classList.contains('is-zoomed'));
+      await page.keyboard.press('0');
+      await page.waitForFunction(() => !document.querySelector('#gallery-media').classList.contains('is-zoomed'));
       assert.equal(await fire(stageImg, 'contextmenu'), protect);
       assert.equal(await page.locator(stageImg).evaluate((el) => { const e = new DragEvent('dragstart', { bubbles: true, cancelable: true }); el.dispatchEvent(e); return e.defaultPrevented; }), true); // stage always blocked native drag (pre-existing gesture handling)
       await page.waitForFunction(() => [...document.querySelectorAll('#gallery-thumbs img')].some((i) => i.src));
@@ -76,6 +91,11 @@ for (const name of wanted) {
         await card.waitFor({ state: 'attached', timeout: 20000 });
         assert.equal(await card.getAttribute('src'), origin + photo.thumb);
         assert.equal(await card.getAttribute('loading'), 'lazy');
+        await page.waitForFunction(() => document.querySelector('#home-gallery-track .sss-gallery-photo-card .sss-gallery-shield'));
+        // The shield covers the whole photo and stacks above it (page-level hit tests vary with the carousel position).
+        const cover = await card.evaluate((img) => { const sh = img.parentElement.querySelector('.sss-gallery-shield'), a = img.getBoundingClientRect(), b = sh.getBoundingClientRect(), cs = getComputedStyle(sh);
+          return { covers: b.left <= a.left + 1 && b.top <= a.top + 1 && b.right >= a.right - 1 && b.bottom >= a.bottom - 1, pos: cs.position, z: cs.zIndex, after: !!(img.compareDocumentPosition(sh) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+        assert.deepEqual(cover, { covers: true, pos: 'absolute', z: '1', after: true }, 'homepage card shield');
       }
       console.log('PASS gallery protection ' + name + ' ' + lang + ' protect=' + protect);
       await context.close();

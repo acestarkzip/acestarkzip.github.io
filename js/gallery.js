@@ -27,6 +27,9 @@
     } catch { return null; }
   };
   const elem = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  /* Transparent layer over photos: in-app WebViews (KakaoTalk, Naver, Instagram) decide on their native
+     "save image" menu from the element under the finger, so a long press must land on this, not the <img>. */
+  const shield = () => { const s = elem("span", "gx-shield"); s.setAttribute("aria-hidden", "true"); return s; };
   /* Static, trusted SVG markup only (never user data). */
   const svgCache = new Map();
   const svg = (d) => {
@@ -93,6 +96,7 @@
       img.addEventListener("error", () => fallback(box), { once: true });
       img.src = cover;
       box.append(img);
+      if (img.dataset.gxProtect) box.append(shield());
     } else fallback(box);
     /* Category, date and the open icon live in the card's info area, never over the photo,
        so they cannot collide with the watermark wherever the admin places it. */
@@ -235,7 +239,7 @@
       b.type = "button";
       b.setAttribute("aria-label", (i + 1) + " / " + active.media.length + " · " + TYPE_LABEL[m.type]);
       const src = m.type === "photo" ? safeURL(m.thumb || m.src) : m.type === "youtube" ? ytThumb(m.id, "default") : safeURL(m.poster);
-      if (src) { const img = elem("img"); img.alt = ""; img.decoding = "async"; img.width = 72; img.height = 46; img.dataset.src = src; if (m.type === "photo") { img.dataset.gxProtect = "1"; img.draggable = false; } img.addEventListener("error", () => img.remove(), { once: true }); b.append(img); }
+      if (src) { const img = elem("img"); img.alt = ""; img.decoding = "async"; img.width = 72; img.height = 46; img.dataset.src = src; if (m.type === "photo") { img.dataset.gxProtect = "1"; img.draggable = false; } img.addEventListener("error", () => img.remove(), { once: true }); b.append(img); if (m.type === "photo") b.append(shield()); }
       if (m.type !== "photo") b.append(elem("span", "", m.type === "youtube" ? "▶ YT" : "▶"));
       b.addEventListener("click", () => go(i));
       ui.thumbs.append(b);
@@ -300,6 +304,7 @@
       node.setAttribute("allow", "fullscreen; encrypted-media; picture-in-picture");
     }
     stage.append(node);
+    if (m.type === "photo") stage.append(shield());
     paint();
     ui.thumbs.querySelectorAll(".gx-thumb").forEach((t, i) => {
       t.setAttribute("aria-current", String(i === index));
@@ -466,7 +471,7 @@
      the actual protection is server-side (visitors only receive watermarked public copies; originals stay private). */
   const protect = { contextmenu: false, longpress: false, drag: false };
   let lastPointer = "mouse";
-  const guarded = (e) => e.target instanceof Element && e.target.matches("img[data-gx-protect]");
+  const guarded = (e) => e.target instanceof Element && e.target.matches("img[data-gx-protect], .gx-shield");
   doc.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; }, { passive: true, capture: true });
   doc.addEventListener("contextmenu", (e) => { if (guarded(e) && (protect.contextmenu || (protect.longpress && lastPointer !== "mouse"))) e.preventDefault(); });
   doc.addEventListener("dragstart", (e) => { if (protect.drag && guarded(e)) e.preventDefault(); });
@@ -475,6 +480,7 @@
     if (!p || p.enabled !== true) return;
     protect.contextmenu = p.contextmenu === true; protect.longpress = p.longpress === true; protect.drag = p.drag === true;
     root.classList.toggle("gx-protect-callout", protect.longpress);
+    root.classList.toggle("gx-protect-shield", protect.longpress || protect.contextmenu);
   }).catch(() => {});
 
   /* Data */
