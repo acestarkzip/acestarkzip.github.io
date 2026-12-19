@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { createD1, createR2 } from './test-d1.mjs';
 
 const load = async (p) => import('data:text/javascript;base64,' + Buffer.from(await readFile(new URL(p, import.meta.url))).toString('base64'));
 const { default: admin } = await load('./admin-worker.js');
@@ -16,26 +18,22 @@ let ORIGIN = '';
 const owner = { access: { getIdentity: async () => ({ email: 'owner@example.test' }) } };
 
 function makeEnv() {
-  const assets = new Map(), albums = new Map(), objects = new Map();
+  // Real SQLite (migrations 0001+0002) behind the D1 API; deterministic, increasing updated_at like production edits.
+  const DB = createD1(), bucket = createR2();
   let clock = 0;
   const stamp = () => '2026-12-17 03:' + String(10 + (clock++ % 50)).padStart(2, '0') + ':00';
-  const DB = { prepare(sql) { let args = []; const st = {
-    bind(...v) { args = v; return st; },
-    async run() { let changes = 1;
-      if (sql.startsWith('INSERT INTO gallery_assets')) assets.set(args[0], { mime: args[1], bytes: args[2] });
-      else if (sql.startsWith('INSERT INTO gallery_albums')) albums.set(args[0], { id: args[0], status: args[1], payload: args[2], revision: 1, updated_at: stamp() });
-      else if (sql.startsWith('UPDATE gallery_albums')) { const a = albums.get(args[2]); if (!a || a.revision !== args[3]) changes = 0; else Object.assign(a, { status: args[0], payload: args[1], revision: a.revision + 1, updated_at: stamp() }); }
-      else if (sql.startsWith('DELETE FROM gallery_albums')) { const a = albums.get(args[0]); if (!a || a.revision !== args[1]) changes = 0; else albums.delete(args[0]); }
-      else throw Error(sql);
-      return { meta: { changes } }; },
-    async first() { const a = assets.get(args[0]);
-      if (sql.includes('EXISTS')) return a && [...albums.values()].some((x) => x.status === 'published' && JSON.parse(x.payload).media.some((m) => m.assetId === args[0])) ? a : null;
-      if (sql.startsWith('SELECT mime FROM')) return a || null; throw Error(sql); },
-    async all() { return { results: [...albums.values()].filter((a) => !sql.includes("status='published'") || a.status === 'published').sort((a, b) => b.updated_at.localeCompare(a.updated_at)) }; } }; return st; } };
-  const bucket = { async put(id, data) { objects.set(id, new Uint8Array(data)); }, async delete(id) { objects.delete(id); },
-    async get(id, o) { const d = objects.get(id); if (!d) return null; const r = o?.range; return { body: r ? d.slice(r.offset, r.offset + r.length) : d }; } };
-  return { env: { ADMIN_EMAIL: 'owner@example.test', GALLERY_DB: DB, GALLERY_MEDIA: bucket }, albums };
+  const prepare = DB.prepare.bind(DB);
+  DB.prepare = (sql) => { const st = prepare(sql); const run = st.run; let args = [];
+    const bind = st.bind; st.bind = (...v) => { args = v; bind(...v); return st; };
+    st.run = async () => { const r = await run(); if (r.meta.changes && /^(INSERT INTO|UPDATE) gallery_albums/.test(sql)) DB.raw.prepare('UPDATE gallery_albums SET updated_at=? WHERE id=?').run(stamp(), sql.startsWith('INSERT') ? args[0] : args[2]); return r; };
+    return st; };
+  return { env: { ADMIN_EMAIL: 'owner@example.test', GALLERY_DB: DB, GALLERY_MEDIA: bucket }, objects: bucket.objects };
 }
+const sha = (b) => createHash('sha256').update(b).digest('hex');
+/* The admin Worker proxies the official header logo for the watermark canvas; serve the repository copy (no network). */
+const LOGO = await readFile(new URL('../images/optimized/sss-robotics-logo.webp', import.meta.url));
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, o) => String(u) === 'https://www.sssrobotics.com/images/optimized/sss-robotics-logo.webp' ? new Response(LOGO, { headers: { 'Content-Type': 'image/webp' } }) : realFetch(u, o);
 
 // Small valid PNG (solid colour) so createImageBitmap/WebP conversion runs for real.
 function png(w, h, rgb) {
@@ -87,7 +85,7 @@ for (const name of wanted) {
   const browser = await type.launch(name === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
   try {
     for (const width of [1440, 390]) {
-      const { env } = makeEnv();
+      const { env, objects } = makeEnv();
       const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
       await wire(context, env);
       const page = await context.newPage();
@@ -247,7 +245,9 @@ for (const name of wanted) {
       await act('publish');
       await confirm(/게시/);
       await toast(/게시했습니다/);
+      // Photos appear publicly once the admin centre has rendered their watermarked public copies (automatic after save).
       let live = await publicAlbums(env);
+      for (let i = 0; i < 150 && live[0]?.media.length !== 4; i++) { await page.waitForTimeout(200); live = await publicAlbums(env); }
       assert.equal(live.length, 1); assert.equal(live[0].title.ko, '양팔 로봇 조립 v2'); assert.equal(live[0].media.length, 4);
       assert.ok(live[0].media.every((m) => !('assetId' in m)));
       assert.ok(live[0].media.some((m) => m.orientation === 'portrait'));
@@ -294,6 +294,54 @@ for (const name of wanted) {
       await page.locator('[data-st="draft"]').click();
       await page.locator('.empty', { hasText: '조건에 맞는' }).waitFor();
       await page.locator('[data-st="all"]').click();
+
+      // Watermark & image protection: auto-generated public copies, live preview, settings, precedence, originals intact.
+      const originals = new Map([...objects].filter(([k]) => !k.startsWith('public/')).map(([k, v]) => [k, sha(v)]));
+      const wait4 = () => page.waitForFunction(() => /공개 이미지 4 \/ 4 최신/.test(document.querySelector('#wmStat')?.textContent || ''), null, { timeout: 30000 });
+      await page.locator('#wmPanel > summary').click();
+      await wait4();
+      await page.locator('#wmStage canvas').waitFor();
+      assert.equal(await page.locator('#wmOpacityOut').innerText(), '60%'); assert.equal(await page.locator('#wmScaleOut').innerText(), '130%');
+      assert.equal(await page.locator('#wmPosition').inputValue(), 'br');
+      const photosOf = async () => (await publicAlbums(env))[0].media.filter((m) => m.type === 'photo');
+      let ph = await photosOf();
+      assert.ok(ph.every((m) => /\?v=wm1\.br\.60\.130$/.test(m.src) && /variant=thumb&v=wm1\.br\.60\.130$/.test(m.thumb)), JSON.stringify(ph));
+      for (const m of ph) for (const u of [m.src, m.thumb]) {
+        const r = await pub.fetch(new Request(SITE + u), env, {}); assert.equal(r.status, 200);
+        const b = new Uint8Array(await r.arrayBuffer()); assert.ok([...originals.values()].every((h) => h !== sha(b)), 'public copy equals an original');
+        const isWebp = b[0] === 82 && b[8] === 87, isJpeg = b[0] === 255 && b[1] === 216; assert.ok(isWebp || isJpeg, 'public copy format');
+      }
+      const setRange = (sel, v) => page.locator(sel).evaluate((e, val) => { e.value = val; e.dispatchEvent(new Event('input', { bubbles: true })); }, String(v));
+      await setRange('#wmOpacity', 80); await page.locator('#wmPosition').selectOption('tl');
+      assert.equal(await page.locator('#wmOpacityOut').innerText(), '80%');
+      await page.waitForFunction(() => /좌측 상단 · 불투명도 80%/.test(document.querySelector('#wmSampleInfo').textContent));
+      await page.locator('[data-wmview="original"]').click();
+      await page.waitForFunction(() => /^원본/.test(document.querySelector('#wmSampleInfo').textContent));
+      await page.locator('[data-wmview="public"]').click();
+      await page.locator('#pHotlink').uncheck();
+      await page.locator('#wmSave').click();
+      await page.waitForFunction(() => /저장했습니다|실패|생성/.test(document.querySelector('#wmJob').textContent));
+      assert.doesNotMatch(await page.locator('#wmJob').innerText(), /실패/);
+      await page.waitForFunction(() => /공개 이미지 4 \/ 4 최신/.test(document.querySelector('#wmStat')?.textContent || '') && /좌측 상단/.test(document.querySelector('#wmMeta').textContent), null, { timeout: 30000 });
+      ph = await photosOf(); assert.ok(ph.every((m) => /v=wm1\.tl\.80\.130$/.test(m.src)), JSON.stringify(ph));
+      const st = await (await admin.fetch(new Request(ORIGIN + '/api/admin/gallery/protection'), env, owner)).json();
+      assert.equal(st.global.protect.hotlink, false); assert.equal(st.global.watermark.opacity, 80);
+      // Photo-level exclusion (e.g. NVIDIA DLI material) beats the gallery setting.
+      await page.locator('#wmPhotos .wm-photo select').first().selectOption('exclude');
+      await page.waitForFunction(() => /사진 설정을 저장|생성|실패/.test(document.querySelector('#wmJob').textContent));
+      assert.doesNotMatch(await page.locator('#wmJob').innerText(), /실패/);
+      for (let i = 0; i < 150; i++) { ph = await photosOf(); if (ph.some((m) => /v=wm1\.off$/.test(m.src)) && (await page.locator('#wmStat').innerText()).includes('4 / 4')) break; await page.waitForTimeout(200); }
+      assert.equal(ph.filter((m) => /v=wm1\.off$/.test(m.src)).length, 1, JSON.stringify(ph));
+      // Back to defaults.
+      await page.locator('#wmReset').click(); assert.equal(await page.locator('#wmPosition').inputValue(), 'br'); assert.ok(await page.locator('#pHotlink').isChecked());
+      await page.locator('#wmSave').click();
+      await page.waitForFunction(() => /우측 하단 · 60%/.test(document.querySelector('#wmMeta').textContent), null, { timeout: 30000 });
+      // Originals: byte-identical (SHA-256), and only public/ keys were added.
+      for (const [k, h] of originals) assert.equal(sha(objects.get(k)), h, 'original changed: ' + k);
+      assert.deepEqual([...objects.keys()].filter((k) => !k.startsWith('public/')).sort(), [...originals.keys()].sort());
+      assert.ok(await noOverflow(page), 'watermark panel overflow');
+      if (shots) await page.locator('#wmPanel').screenshot({ path: shots + '/admin-watermark-' + width + '.png' });
+      await page.locator('#wmPanel > summary').click();
       await page.locator('[data-view="table"]').click();
       assert.ok(await page.locator('#albums.table').isVisible());
       assert.ok(await noOverflow(page), 'table overflow');
@@ -306,7 +354,7 @@ for (const name of wanted) {
       await confirm(/삭제/);
       await page.locator('.empty', { hasText: '아직 등록된 앨범이 없습니다' }).waitFor();
       assert.deepEqual(errors, []);
-      console.log('PASS admin CMS ' + name + ' ' + width + 'px: validation, multi-upload, YouTube/Shorts, alt text, reorder, cover, draft, dirty guard, preview, publish, conflict, unpublish, delete');
+      console.log('PASS admin CMS ' + name + ' ' + width + 'px: validation, multi-upload, YouTube/Shorts, alt text, reorder, cover, draft, dirty guard, preview, publish, conflict, unpublish, delete, watermark/protection panel');
       await context.close();
     }
   } finally { await browser.close(); }

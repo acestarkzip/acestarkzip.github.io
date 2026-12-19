@@ -6,6 +6,9 @@ on:
       - 'cloudflare/admin-academy.test.mjs'
       - 'cloudflare/admin-gallery.test.mjs'
       - 'cloudflare/gallery-public-worker.js'
+      - 'cloudflare/gallery-protection.test.mjs'
+      - 'cloudflare/test-d1.mjs'
+      - 'cloudflare/gallery-migrations/**'
       - '.github/workflows/admin-academy-regression.yml'
   workflow_dispatch:
 permissions:
@@ -19,4 +22,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test cloudflare/admin-academy.test.mjs cloudflare/admin-gallery.test.mjs
+      - run: node --test cloudflare/admin-academy.test.mjs cloudflare/admin-gallery.test.mjs cloudflare/gallery-protection.test.mjs

@@ -171,3 +171,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 /* Localized labels use the sans stack; mono is kept for dates, counts and the kicker. */
 .gx-card-cat,.gx-badge,.gx-archive-link,.gx-related,#gallery-status,.gx-viewer-meta,.gx-hint,.gx-stats dt{font-family:var(--sans,inherit);letter-spacing:.02em;font-weight:600}
 .gx-badge{font-variant-numeric:tabular-nums}
+/* Image protection (photos only): suppress the iOS/Android long-press save sheet when enabled in the admin centre. */
+.gx-protect-callout img[data-gx-protect]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gallery-footer{display:grid;gap:8px}.gx-rights{margin:0;font-size:12px;line-height:1.6;color:var(--gx-muted)}.gx-rights span{display:block;color:var(--gx-text,inherit)}

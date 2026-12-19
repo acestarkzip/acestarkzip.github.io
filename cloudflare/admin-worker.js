@@ -381,12 +381,128 @@ async function galleryNormalize(db,raw){
  const coverMedia=media[coverIndex];const cover=coverMedia?.type==="photo"?coverMedia.src:coverMedia?.type==="youtube"?"https://i.ytimg.com/vi/"+coverMedia.id+"/hqdefault.jpg":undefined;
  return {title,description,date,category:raw.category,archive,media,coverIndex,...(cover?{cover}:{})};
 }
+/* ---------- Gallery watermark & image protection (admin API) ----------
+   Originals stay in private R2 under their asset id and are never modified. Visitors only receive
+   watermarked copies ("public variants", R2 keys under public/) that the admin centre renders once
+   per image+setting and uploads here. Setting precedence: photo > album > whole gallery. */
+const WM_VERSION="wm1"; // bump when the brand asset or drawing algorithm changes (forces regeneration)
+const WM_DEFAULT=Object.freeze({enabled:true,opacity:60,scale:130,position:"br",thumb:true,viewer:true,fullscreen:true});
+const PROTECT_DEFAULT=Object.freeze({enabled:true,contextmenu:true,longpress:true,drag:true,hotlink:true});
+const WM_POSITIONS=["br","bl","tr","tl"],WM_VARIANTS=["display","thumb"],WM_VARIANT_MAX=6*1024*1024;
+const BRAND_LOGO_URL="https://www.sssrobotics.com/images/optimized/sss-robotics-logo.webp";
+function wmField(raw,key,kind,def){
+ const v=raw?.[key];if(v===undefined)return def;
+ if(kind==="bool"){if(typeof v!=="boolean")throw Error("invalid_settings");return v}
+ if(kind==="opacity"){if(!Number.isInteger(v)||v<10||v>100)throw Error("invalid_settings");return v}
+ if(kind==="scale"){if(!Number.isInteger(v)||v<50||v>200)throw Error("invalid_settings");return v}
+ if(kind==="position"){if(!WM_POSITIONS.includes(v))throw Error("invalid_settings");return v}
+ throw Error("invalid_settings");
+}
+function wmGlobal(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("invalid_settings");
+ const w=raw.watermark??{},p=raw.protect??{};if(typeof w!=="object"||typeof p!=="object"||Array.isArray(w)||Array.isArray(p))throw Error("invalid_settings");
+ return {watermark:{enabled:wmField(w,"enabled","bool",WM_DEFAULT.enabled),opacity:wmField(w,"opacity","opacity",WM_DEFAULT.opacity),scale:wmField(w,"scale","scale",WM_DEFAULT.scale),position:wmField(w,"position","position",WM_DEFAULT.position),thumb:wmField(w,"thumb","bool",WM_DEFAULT.thumb),viewer:wmField(w,"viewer","bool",WM_DEFAULT.viewer),fullscreen:wmField(w,"fullscreen","bool",WM_DEFAULT.fullscreen)},
+  protect:{enabled:wmField(p,"enabled","bool",PROTECT_DEFAULT.enabled),contextmenu:wmField(p,"contextmenu","bool",PROTECT_DEFAULT.contextmenu),longpress:wmField(p,"longpress","bool",PROTECT_DEFAULT.longpress),drag:wmField(p,"drag","bool",PROTECT_DEFAULT.drag),hotlink:wmField(p,"hotlink","bool",PROTECT_DEFAULT.hotlink)}};
+}
+/* Album: inherit | custom. Photo: inherit | custom | exclude (third-party / educational material). */
+function wmOverride(raw,allowExclude){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("invalid_settings");
+ const mode=raw.mode;if(!(mode==="inherit"||mode==="custom"||(allowExclude&&mode==="exclude")))throw Error("invalid_settings");
+ if(mode!=="custom")return {mode};
+ const out={mode};for(const [k,kind] of [["enabled","bool"],["opacity","opacity"],["scale","scale"],["position","position"]]){const v=wmField(raw,k,kind,undefined);if(v!==undefined)out[k]=v}
+ return out;
+}
+function wmEffective(global,album,asset){
+ const g=global.watermark,e={enabled:g.enabled,opacity:g.opacity,scale:g.scale,position:g.position,source:"global"};
+ for(const [o,source] of [[album,"album"],[asset,"photo"]])if(o&&o.mode==="custom"){for(const k of ["enabled","opacity","scale","position"])if(o[k]!==undefined)e[k]=o[k];e.source=source}
+ if(asset&&asset.mode==="exclude"){e.enabled=false;e.source="excluded"}
+ e.display=e.enabled&&(g.viewer||g.fullscreen);e.thumb=e.enabled&&g.thumb;return e;
+}
+const wmFingerprint=(eff,variant)=>WM_VERSION+"."+(eff[variant]?eff.position+"."+eff.opacity+"."+eff.scale:"off");
+async function wmLoadGlobal(db){const row=await db.prepare("SELECT settings,revision FROM gallery_settings WHERE scope='global' AND scope_id=''").first();let s;try{s=wmGlobal(row?JSON.parse(row.settings):{})}catch{s=wmGlobal({})}return {settings:s,revision:row?row.revision:0}}
+async function wmState(db){
+ const [{settings,revision},rows,albumRows,assetRows,variantRows]=await Promise.all([wmLoadGlobal(db),
+  db.prepare("SELECT scope,scope_id,settings FROM gallery_settings WHERE scope IN ('album','asset')").all(),
+  db.prepare("SELECT id,status,payload,updated_at FROM gallery_albums ORDER BY (status='published') DESC, updated_at DESC").all(),
+  db.prepare("SELECT id,mime,bytes FROM gallery_assets WHERE mime LIKE 'image/%'").all(),
+  db.prepare("SELECT asset_id,variant,mime,bytes,width,height,fingerprint,created_at FROM gallery_public_variants").all()]);
+ const albums={},assets={};for(const r of rows.results){try{const v=wmOverride(JSON.parse(r.settings),r.scope==="asset");(r.scope==="album"?albums:assets)[r.scope_id]=v}catch{}}
+ const images=new Map(assetRows.results.map(r=>[r.id,r])),variants={};for(const v of variantRows.results)(variants[v.asset_id]??={})[v.variant]=v;
+ const photos=[],seen=new Set();
+ for(const a of albumRows.results){let p;try{p=JSON.parse(a.payload)}catch{continue}
+  (p.media||[]).forEach((m,i)=>{if(m.type!=="photo"||!images.has(m.assetId)||seen.has(m.assetId))return;seen.add(m.assetId);const eff=wmEffective(settings,albums[a.id],assets[m.assetId]),have=variants[m.assetId]||{};
+   photos.push({assetId:m.assetId,albumId:a.id,albumTitle:p.title||{},albumStatus:a.status,index:i,alt:m.alt||{},mime:images.get(m.assetId).mime,bytes:images.get(m.assetId).bytes,setting:assets[m.assetId]||{mode:"inherit"},effective:eff,
+    want:{display:wmFingerprint(eff,"display"),thumb:wmFingerprint(eff,"thumb")},have:{display:have.display||null,thumb:have.thumb||null}})})}
+ return {version:WM_VERSION,global:settings,revision,albums,assets,photos};
+}
+function wmVariantSignature(b,mime){return mime==="image/webp"?gallerySignature(b,"image/webp"):mime==="image/jpeg"?gallerySignature(b,"image/jpeg"):false}
+const brandLogoCache={body:null,expires:0};
+async function galleryProtectionAdmin(request,env,url,db,bucket){
+ const path=url.pathname,method=request.method,P="/api/admin/gallery/protection";
+ if(path===P&&method==="GET")return json(await wmState(db));
+ if(path===P+"/global"&&method==="PUT"){
+  const raw=JSON.parse(new TextDecoder().decode(await galleryBody(request,8000)));const s=wmGlobal(raw);const rev=raw.revision;
+  if(!Number.isInteger(rev)||rev<0)return json({error:"invalid_revision"},400);
+  const r=rev===0?await db.prepare("INSERT INTO gallery_settings(scope,scope_id,settings) VALUES('global','',?) ON CONFLICT(scope,scope_id) DO NOTHING").bind(JSON.stringify(s)).run()
+   :await db.prepare("UPDATE gallery_settings SET settings=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE scope='global' AND scope_id='' AND revision=?").bind(JSON.stringify(s),rev).run();
+  return r.meta.changes?json({settings:s,revision:rev+1}):json({error:"revision_conflict"},409);
+ }
+ const scoped=path.match(/^\/api\/admin\/gallery\/protection\/(album|asset)\/([^/]+)$/);
+ if(scoped&&method==="PUT"){
+  const [,scope,id]=scoped;if(!galleryUUID(id))return json({error:"not_found"},404);
+  const exists=scope==="album"?await db.prepare("SELECT id FROM gallery_albums WHERE id=?").bind(id).first():await db.prepare("SELECT id FROM gallery_assets WHERE id=? AND mime LIKE 'image/%'").bind(id).first();
+  if(!exists)return json({error:"not_found"},404);
+  const s=wmOverride(JSON.parse(new TextDecoder().decode(await galleryBody(request,4000))),scope==="asset");
+  if(s.mode==="inherit")await db.prepare("DELETE FROM gallery_settings WHERE scope=? AND scope_id=?").bind(scope,id).run();
+  else await db.prepare("INSERT INTO gallery_settings(scope,scope_id,settings) VALUES(?,?,?) ON CONFLICT(scope,scope_id) DO UPDATE SET settings=excluded.settings,revision=gallery_settings.revision+1,updated_at=CURRENT_TIMESTAMP").bind(scope,id,JSON.stringify(s)).run();
+  return json({scope,id,settings:s});
+ }
+ const vm=path.match(/^\/api\/admin\/gallery\/variants\/([^/]+)\/([a-z]+)$/);
+ if(vm){
+  const [,id,variant]=vm;if(!galleryUUID(id)||!WM_VARIANTS.includes(variant))return json({error:"not_found"},404);
+  if(method==="GET"){const row=await db.prepare("SELECT r2_key,mime FROM gallery_public_variants WHERE asset_id=? AND variant=?").bind(id,variant).first();if(!row)return json({error:"not_found"},404);const o=await bucket.get(row.r2_key);if(!o)return json({error:"not_found"},404);
+   return new Response(o.body,{headers:{"Content-Type":row.mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Disposition":"inline","Cross-Origin-Resource-Policy":"same-origin"}})}
+  if(method==="PUT"){
+   const asset=await db.prepare("SELECT mime FROM gallery_assets WHERE id=?").bind(id).first();if(!asset||!asset.mime.startsWith("image/"))return json({error:"not_found"},404);
+   const mime=(request.headers.get("content-type")||"").toLowerCase();if(!["image/webp","image/jpeg"].includes(mime))return json({error:"unsupported_media"},415);
+   const state=await wmState(db),photo=state.photos.find(p=>p.assetId===id);const fp=url.searchParams.get("fp")||"";
+   if(!photo)return json({error:"not_found"},404);if(fp!==photo.want[variant])return json({error:"stale_variant",want:photo.want[variant]},409);
+   const dim=k=>{const n=Number(url.searchParams.get(k));return Number.isInteger(n)&&n>0&&n<=8192?n:null};
+   const bytes=await galleryBody(request,WM_VARIANT_MAX);if(!bytes.byteLength||!wmVariantSignature(bytes,mime))return json({error:"invalid_media_signature"},415);
+   const key="public/"+id+"/"+variant+"."+fp+"."+(mime==="image/webp"?"webp":"jpg");
+   const prev=await db.prepare("SELECT r2_key FROM gallery_public_variants WHERE asset_id=? AND variant=?").bind(id,variant).first();
+   await bucket.put(key,bytes,{httpMetadata:{contentType:mime}});
+   try{await db.prepare("INSERT INTO gallery_public_variants(asset_id,variant,r2_key,mime,bytes,width,height,fingerprint) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(asset_id,variant) DO UPDATE SET r2_key=excluded.r2_key,mime=excluded.mime,bytes=excluded.bytes,width=excluded.width,height=excluded.height,fingerprint=excluded.fingerprint,created_at=CURRENT_TIMESTAMP").bind(id,variant,key,mime,bytes.byteLength,dim("w"),dim("h"),fp).run()}
+   catch(e){if(prev?.r2_key!==key)await bucket.delete(key);throw e}
+   /* Old copies are public/ keys only; an original (key = bare asset id) can never match this guard. */
+   if(prev&&prev.r2_key!==key&&prev.r2_key.startsWith("public/"))await bucket.delete(prev.r2_key);
+   return json({assetId:id,variant,fingerprint:fp,bytes:bytes.byteLength},201);
+  }
+  return json({error:"method_not_allowed"},405);
+ }
+ const om=path.match(/^\/api\/admin\/gallery\/original\/([^/]+)$/);
+ if(om&&method==="GET"){
+  const id=om[1];if(!galleryUUID(id))return json({error:"not_found"},404);
+  const row=await db.prepare("SELECT mime,bytes FROM gallery_assets WHERE id=?").bind(id).first();if(!row)return json({error:"not_found"},404);
+  const o=await bucket.get(id);if(!o)return json({error:"not_found"},404);
+  const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4","video/webm":"webm"}[row.mime]||"bin";
+  return new Response(o.body,{headers:{"Content-Type":row.mime,"Content-Length":String(row.bytes),"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin","Content-Disposition":(url.searchParams.get("download")==="1"?"attachment":"inline")+'; filename="sssrobotics-original-'+id+"."+ext+'"'}});
+ }
+ if(path==="/api/admin/gallery/brand/logo"&&method==="GET"){
+  /* The official header logo, proxied so the admin canvas stays same-origin (untainted). */
+  if(!brandLogoCache.body||brandLogoCache.expires<Date.now()){const r=await fetch(BRAND_LOGO_URL,{cf:{cacheTtl:3600}});if(!r.ok||!(r.headers.get("content-type")||"").startsWith("image/webp"))return json({error:"brand_unavailable"},502);brandLogoCache.body=new Uint8Array(await r.arrayBuffer());brandLogoCache.expires=Date.now()+3600000}
+  return new Response(brandLogoCache.body,{headers:{"Content-Type":"image/webp","Cache-Control":"private, max-age=3600","X-Content-Type-Options":"nosniff"}});
+ }
+ return null;
+}
+
 async function galleryAdmin(request,env,url){
  const path=url.pathname,method=request.method,db=env.GALLERY_DB,bucket=env.GALLERY_MEDIA;
  if(!db||!bucket)return json({error:"gallery_bindings_missing"},503);
  if(!["GET","POST","PUT","DELETE"].includes(method))return json({error:"method_not_allowed"},405);
  if(method!=="GET"&&(request.headers.get("Origin")!==url.origin||request.headers.get("X-Gallery-Request")!=="1"))return json({error:"origin_not_allowed"},403);
  try{
+ {const handled=await galleryProtectionAdmin(request,env,url,db,bucket);if(handled)return handled}
  if(path==="/api/admin/gallery/albums"&&method==="GET"){const {results}=await db.prepare("SELECT id,status,payload,revision,updated_at FROM gallery_albums ORDER BY updated_at DESC").all();return json(results.map(x=>({...JSON.parse(x.payload),id:x.id,status:x.status,revision:x.revision,updatedAt:x.updated_at||null})))}
  /* Admin-only image preview for draft thumbnails. Reached only after Access authorization; images only; R2 stays private. */
  const previewId=path.match(/^\/api\/admin\/gallery\/media\/([^/]+)$/)?.[1];
@@ -404,7 +520,7 @@ async function galleryAdmin(request,env,url){
  if(galleryUUID(id)&&method==="PUT"){const raw=JSON.parse(new TextDecoder().decode(await galleryBody(request,400000)));if(!Number.isInteger(raw.revision)||raw.revision<1)return json({error:"invalid_revision"},400);const payload=await galleryNormalize(db,raw);const r=await db.prepare("UPDATE gallery_albums SET status=?,payload=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=? AND revision=?").bind(raw.status,JSON.stringify(payload),id,raw.revision).run();return r.meta.changes?json({id,revision:raw.revision+1}):json({error:"revision_conflict"},409)}
  if(galleryUUID(id)&&method==="DELETE"){const rev=Number(url.searchParams.get("revision"));if(!Number.isInteger(rev)||rev<1)return json({error:"invalid_revision"},400);const r=await db.prepare("DELETE FROM gallery_albums WHERE id=? AND revision=?").bind(id,rev).run();return r.meta.changes?json({deleted:true}):json({error:"revision_conflict"},409)}
  return json({error:"not_found"},404);
- }catch(e){const known=["too_large","invalid_body","invalid_album","invalid_archive","invalid_youtube","invalid_asset","unknown_asset","invalid_asset_type","photo_alt_required","media_required"];if(e.message==="too_large")return json({error:"too_large"},413);if(known.includes(e.message)||e instanceof SyntaxError)return json({error:known.includes(e.message)?e.message:"invalid_json"},400);return json({error:"gallery_unavailable"},503)}
+ }catch(e){const known=["invalid_settings","too_large","invalid_body","invalid_album","invalid_archive","invalid_youtube","invalid_asset","unknown_asset","invalid_asset_type","photo_alt_required","media_required"];if(e.message==="too_large")return json({error:"too_large"},413);if(known.includes(e.message)||e instanceof SyntaxError)return json({error:known.includes(e.message)?e.message:"invalid_json"},400);return json({error:"gallery_unavailable"},503)}
 }
 
 /* Gallery Media CMS (admin-only page; served after Access authorization). Static markup, no secrets. */
@@ -558,6 +674,32 @@ dialog.preview{width:min(1000px,calc(100% - 24px));max-height:calc(100dvh - 24px
 @media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static}.side .desk{display:none}.actionbar{display:flex}.pv{grid-template-columns:1fr}}
 @media(max-width:640px){.wrap{width:calc(100% - 24px)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat.recent{grid-column:1/-1}.langs,.grid2{grid-template-columns:1fr}.toolbar .search{flex-basis:100%}.albums.table .acard .body{grid-template-columns:1fr}.albums.table .acard .acts{grid-column:auto;grid-row:auto}.top small{display:none}.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.toasts{bottom:84px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* watermark & image protection */
+@font-face{font-family:SSSBrand;src:url(data:font/woff2;base64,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) format("woff2");font-display:block}
+.wm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.wm-col{display:grid;gap:14px;min-width:0}
+.wm-box{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--rs);background:rgba(19,29,22,.5);min-width:0}
+.wm-box h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wm-check{display:flex;align-items:center;gap:10px;min-height:34px;font-size:14px;color:var(--text2);cursor:pointer}
+.wm-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);flex:0 0 auto}
+.wm-check small{color:var(--muted);font-size:12px}
+.wm-range{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:center}
+.wm-range input{width:100%;accent-color:var(--accent)}
+.wm-range output{font:13px var(--mono);color:var(--ink);text-align:right}
+.wm-stage{position:relative;display:grid;place-items:center;min-height:220px;border:1px solid var(--line);border-radius:var(--rs);background:#050806;overflow:hidden}
+.wm-stage canvas{display:block;max-width:100%;max-height:420px;height:auto}
+.wm-stage .ph{color:var(--muted);font-size:13px;padding:20px;text-align:center}
+.wm-acts{display:flex;gap:8px;flex-wrap:wrap}
+.wm-stat{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.wm-photo{display:grid;gap:6px;padding:8px;border:1px solid var(--line2);border-radius:var(--rs);background:var(--s2);min-width:0}
+.wm-photo .thumb{aspect-ratio:4/3;border-radius:6px}
+.wm-photo .select{font-size:13px;min-height:34px;padding:4px 8px}
+.wm-photo .links{display:flex;gap:4px;flex-wrap:wrap}
+.wm-photo .links a{font-size:12px;color:var(--accent2);text-decoration:none;border-bottom:1px solid rgba(163,230,53,.35)}
+.wm-custom{display:grid;gap:8px}
+.wm-note{margin:0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--rs);color:var(--text2);font-size:12.5px;line-height:1.55}
+@media(max-width:900px){.wm-grid{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style></head><body>
 __ADMIN_SHELL__
@@ -572,6 +714,50 @@ __ADMIN_SHELL__
   <div class="stat"><small>등록된 영상</small><b data-k="videos">—</b></div>
   <div class="stat recent"><small>최근 수정</small><b data-k="recent">—</b><em data-k="recentAt"></em></div>
  </section>
+ <details class="panel" id="wmPanel" style="margin-bottom:18px"><summary><h2>워터마크 · 이미지 보호</h2><span class="meta" id="wmMeta">불러오는 중…</span></summary><div class="pbody">
+  <p class="wm-note">방문자에게는 공식 로고와 브랜드 제목이 합성된 <b>공개 이미지</b>만 제공됩니다. <b>원본은 비공개 저장소에 그대로 보관</b>되며 관리자만 열람·다운로드할 수 있습니다. 보호 설정을 꺼도 원본은 공개되지 않습니다. 화면 캡처나 편집 도구를 통한 워터마크 제거까지 완전히 막을 수는 없습니다.</p>
+  <div class="wm-grid">
+   <div class="wm-col">
+    <div class="wm-box"><h3>전체 갤러리 워터마크</h3>
+     <label class="wm-check"><input type="checkbox" id="wmEnabled"> 워터마크 사용</label>
+     <label class="field"><span>불투명도</span><div class="wm-range"><input type="range" id="wmOpacity" min="10" max="100" step="5"><output id="wmOpacityOut"></output></div></label>
+     <label class="field"><span>크기 <small>기본 크기 대비</small></span><div class="wm-range"><input type="range" id="wmScale" min="50" max="200" step="5"><output id="wmScaleOut"></output></div></label>
+     <label class="field"><span>위치</span><select class="select" id="wmPosition"><option value="br">우측 하단</option><option value="bl">좌측 하단</option><option value="tr">우측 상단</option><option value="tl">좌측 상단</option></select></label>
+     <label class="wm-check"><input type="checkbox" id="wmThumb"> 썸네일에 적용</label>
+     <label class="wm-check"><input type="checkbox" id="wmViewer"> 사진 확대 보기에 적용</label>
+     <label class="wm-check"><input type="checkbox" id="wmFullscreen"> 전체화면 보기에 적용 <small>확대 보기와 같은 공개 이미지를 사용합니다</small></label>
+    </div>
+    <div class="wm-box"><h3>이미지 보호 <small class="badge" id="wmOrigBadge">원본: 관리자 전용</small></h3>
+     <label class="wm-check"><input type="checkbox" id="pEnabled"> 갤러리 이미지 다운로드 제한 사용</label>
+     <label class="wm-check"><input type="checkbox" id="pContext"> 우클릭 이미지 저장 메뉴 제한</label>
+     <label class="wm-check"><input type="checkbox" id="pLongpress"> 모바일 길게 누르기 저장 제한</label>
+     <label class="wm-check"><input type="checkbox" id="pDrag"> 이미지 드래그 제한</label>
+     <label class="wm-check"><input type="checkbox" id="pHotlink"> 외부 사이트 이미지 삽입(Hotlink) 제한</label>
+     <p class="hint">우클릭·길게 누르기·드래그 제한은 편의상 장치일 뿐 보안 기능이 아닙니다. 실제 보호는 원본 접근 차단과 공개 이미지 워터마크 합성입니다. YouTube·동영상에는 적용되지 않습니다.</p>
+    </div>
+    <div class="wm-acts"><button class="btn primary" type="button" id="wmSave">설정 저장</button><button class="btn" type="button" id="wmReset">기본값 복원</button></div>
+   </div>
+   <div class="wm-col">
+    <div class="wm-box"><h3>실시간 미리보기 <span class="seg" role="group" aria-label="미리보기 종류"><button type="button" data-wmview="public" aria-pressed="true">공개 이미지</button><button type="button" data-wmview="original" aria-pressed="false">원본</button></span></h3>
+     <label class="field"><span class="sr">미리보기 사진</span><select class="select" id="wmSample"></select></label>
+     <div class="wm-stage" id="wmStage"><p class="ph">사진을 불러오는 중…</p></div>
+     <p class="hint" id="wmSampleInfo"></p>
+    </div>
+    <div class="wm-box"><h3>공개 이미지 생성 상태</h3>
+     <div class="wm-stat" id="wmStat"></div>
+     <div class="bar" style="grid-column:auto"><i id="wmBar"></i></div>
+     <p class="hint" id="wmJob" role="status" aria-live="polite"></p>
+     <div class="wm-acts"><button class="btn sm" type="button" id="wmGenerate">누락·변경분 생성</button><button class="btn sm" type="button" id="wmHash">원본 SHA-256 보고서</button></div>
+    </div>
+   </div>
+  </div>
+  <div class="wm-box"><h3>앨범·개별 사진 설정 <small class="hint">우선순위: 개별 사진 &gt; 앨범 &gt; 전체 갤러리</small></h3>
+   <div class="grid2"><label class="field"><span>앨범</span><select class="select" id="wmAlbum"></select></label>
+    <label class="field"><span>앨범 워터마크</span><select class="select" id="wmAlbumMode"><option value="inherit">전체 설정 상속</option><option value="custom">앨범 사용자 지정</option></select></label></div>
+   <div class="wm-custom" id="wmAlbumCustom" hidden></div>
+   <div class="wm-photos" id="wmPhotos"></div>
+  </div>
+ </div></details>
  <div class="toolbar" role="search">
   <label class="search"><span class="sr">앨범 검색</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input class="input" id="q" type="search" placeholder="제목·설명 검색 (한/영)" autocomplete="off"></label>
   <div class="seg" role="group" aria-label="공개 상태"><button type="button" data-st="all" aria-pressed="true">전체</button><button type="button" data-st="published" aria-pressed="false">공개</button><button type="button" data-st="draft" aria-pressed="false">임시 저장</button></div>
@@ -804,6 +990,7 @@ async function save(status,opts={}){if(busy)return;if(uploads){toast("업로드�
   $("restoreBanner").hidden=true;$("dirtyBadge").hidden=!isDirty();updateChecks();updateCounts();
   const refreshed=await refresh();
   if(refreshed){const fresh=albums.find(a=>a.id===saved.id&&a.revision===saved.revision);if(fresh){current=fresh;updateEditorMeta(fresh)}}
+  document.dispatchEvent(new CustomEvent("gallery:saved",{detail:{id:saved.id}}));
   toast(status==="published"?(wasPub?"변경 사항을 게시했습니다.":"공개 갤러리에 게시했습니다."):(wasPub?"공개를 해제하고 임시 저장했습니다.":"임시 저장했습니다."),"ok");
   if(!refreshed)toast("저장은 완료되었습니다. 목록을 다시 불러오지 못했지만 편집 내용과 저장된 앨범은 유지됩니다.","err",{label:"목록 새로고침",run:refresh});
   if(isDirty())backupNow();}
@@ -837,8 +1024,169 @@ document.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click",()=
 document.querySelectorAll("[data-view]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.view===listFilter.view));b.addEventListener("click",()=>{listFilter.view=b.dataset.view;try{localStorage.setItem("sss-gallery-admin-view",listFilter.view)}catch{}document.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderList()})});
 refresh().then(ok=>{if(!ok)return;const id=new URL(location.href).searchParams.get("album");if(id==="new")openEditor(null);else if(id){const a=albums.find(x=>x.id===id);if(a)openEditor(a)}});
 })();
+</script>
+<script>
+/* Watermark & image protection panel. Public copies are rendered here once per image+setting
+   (canvas, admin browser only) and uploaded; visitors never run canvas code and never get originals. */
+(()=>{"use strict";
+const $=id=>document.getElementById(id),panel=$("wmPanel");if(!panel)return;
+const DEF={watermark:{enabled:true,opacity:60,scale:130,position:"br",thumb:true,viewer:true,fullscreen:true},protect:{enabled:true,contextmenu:true,longpress:true,drag:true,hotlink:true}};
+const POS={br:"우측 하단",bl:"좌측 하단",tr:"우측 상단",tl:"좌측 상단"};
+const BRAND={name:"S급로봇연구소",color:"#f1f5ef",fontRatio:24/90,gapRatio:12/90,tracking:-0.025};
+const MAX={display:2560,thumb:960},QUALITY={display:.9,thumb:.82};
+let state=null,revision=0,logo=null,sample=null,sampleBitmap=null,view="public",job=null,dirty=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const loc=v=>typeof v==="string"?v:(v&&(v.ko||v.en))||"";
+const fmtKB=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.round(n/1024)+"KB";
+const ERR={invalid_settings:"설정값이 허용 범위를 벗어났습니다.",revision_conflict:"다른 곳에서 먼저 설정이 바뀌었습니다. 새로고침 후 다시 시도해 주세요.",stale_variant:"설정이 바뀌어 다시 생성합니다.",forbidden:"관리자 인증이 만료되었습니다. 새로고침 후 다시 로그인해 주세요.",network:"네트워크 연결을 확인해 주세요.",gallery_bindings_missing:"갤러리 저장소가 연결되지 않았습니다.",gallery_unavailable:"갤러리 서버가 일시적으로 응답하지 않습니다. (D1 마이그레이션 0002 적용 여부를 확인해 주세요)",brand_unavailable:"공식 로고를 불러오지 못했습니다.",unsupported_media:"지원하지 않는 이미지 형식입니다.",invalid_media_signature:"이미지 파일이 손상되었습니다.",not_found:"대상을 찾을 수 없습니다."};
+const msg=e=>ERR[e&&e.message]||String(e&&e.message||e);
+async function call(path,opt={}){let r;try{r=await fetch("/api/admin/gallery/"+path,{...opt,credentials:"same-origin",cache:"no-store",headers:{"X-Gallery-Request":"1",...(opt.headers||{})}})}catch{throw Error("network")}
+ if(r.status===403)throw Error("forbidden");const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"HTTP "+r.status);return d}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.decoding="async";i.onload=()=>ok(i);i.onerror=()=>no(Error("brand_unavailable"));i.src=src});
+async function brand(){if(!logo){logo=await loadImg("/api/admin/gallery/brand/logo");try{await document.fonts.load("40px SSSBrand",BRAND.name)}catch{}}return logo}
+async function bitmapOf(id){const r=await fetch("/api/admin/gallery/media/"+id,{credentials:"same-origin",cache:"no-store"});if(r.status===403)throw Error("forbidden");if(!r.ok)throw Error("not_found");const b=await r.blob();
+ try{return await createImageBitmap(b,{imageOrientation:"from-image"})}catch{return await createImageBitmap(b)}}
+
+/* Official header lockup: logo + brand title, same ratios as the site header (90px logo · 12px gap · 24px/780 title · -0.025em). */
+function drawWatermark(ctx,W,H,eff){
+ const short=Math.min(W,H),tracking=BRAND.tracking;
+ let L=Math.max(14,short*0.06)*eff.scale/100;
+ const measure=size=>{ctx.font=size+"px SSSBrand, \"Pretendard Variable\", sans-serif";let w=0;for(const ch of BRAND.name)w+=ctx.measureText(ch).width;return w+tracking*size*(BRAND.name.length-1)};
+ const width=l=>l+l*BRAND.gapRatio+measure(l*BRAND.fontRatio);
+ const maxW=W*0.42,maxH=H*0.22;let k=Math.min(1,maxW/width(L),maxH/L);L*=k; // never cover the subject excessively
+ const font=L*BRAND.fontRatio,gap=L*BRAND.gapRatio,tw=measure(font),total=L+gap+tw,m=Math.round(Math.max(8,short*0.035));
+ const x=eff.position[1]==="l"?m:W-m-total,y=eff.position[0]==="t"?m:H-m-L;
+ /* Lockup is drawn once at full strength on its own layer (so opacity applies uniformly), with a soft
+    shadow plus a tight dark edge on the title: legible on bright and dark photos, no box or border. */
+ const pad=Math.ceil(L*0.2),lw=Math.ceil(total+pad*2),lh=Math.ceil(L+pad*2),layer=document.createElement("canvas");layer.width=lw;layer.height=lh;const g=layer.getContext("2d");
+ g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=Math.max(2,L*0.09);g.shadowOffsetY=Math.max(1,L*0.02);
+ g.drawImage(logo,pad,pad,L,L);
+ g.font=font+"px SSSBrand, \"Pretendard Variable\", sans-serif";g.textBaseline="middle";g.fillStyle=BRAND.color;
+ const text=()=>{let cx=pad+L+gap;for(const ch of BRAND.name){g.fillText(ch,cx,pad+L/2);cx+=g.measureText(ch).width+tracking*font}};
+ text();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=Math.max(1,font*0.12);g.shadowOffsetY=0;text();
+ ctx.save();ctx.globalAlpha=eff.opacity/100;ctx.drawImage(layer,x-pad,y-pad);
+ ctx.restore();
+}
+function render(bmp,variant,eff){
+ const k=Math.min(1,MAX[variant]/Math.max(bmp.width,bmp.height)),W=Math.max(1,Math.round(bmp.width*k)),H=Math.max(1,Math.round(bmp.height*k));
+ const c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(bmp,0,0,W,H);
+ if(eff[variant])drawWatermark(ctx,W,H,eff);return c;
+}
+const toBlob=(c,type,q)=>new Promise(ok=>c.toBlob(ok,type,q));
+async function encode(c,variant){let b=await toBlob(c,"image/webp",QUALITY[variant]);if(!b||b.type!=="image/webp")b=await toBlob(c,"image/jpeg",QUALITY[variant]);return b}
+
+/* ---------- form ---------- */
+const F={enabled:$("wmEnabled"),opacity:$("wmOpacity"),scale:$("wmScale"),position:$("wmPosition"),thumb:$("wmThumb"),viewer:$("wmViewer"),fullscreen:$("wmFullscreen")};
+const PF={enabled:$("pEnabled"),contextmenu:$("pContext"),longpress:$("pLongpress"),drag:$("pDrag"),hotlink:$("pHotlink")};
+function fill(s){for(const k in F)F[k].type==="checkbox"?F[k].checked=s.watermark[k]:F[k].value=String(s.watermark[k]);for(const k in PF)PF[k].checked=s.protect[k];syncOut()}
+function read(){const w={};for(const k in F)w[k]=F[k].type==="checkbox"?F[k].checked:F[k].type==="range"?Number(F[k].value):F[k].value;const p={};for(const k in PF)p[k]=PF[k].checked;return {watermark:w,protect:p}}
+function syncOut(){$("wmOpacityOut").textContent=F.opacity.value+"%";$("wmScaleOut").textContent=F.scale.value+"%";for(const k of ["contextmenu","longpress","drag","hotlink"])PF[k].disabled=!PF.enabled.checked;for(const k of ["opacity","scale","position","thumb","viewer","fullscreen"])F[k].disabled=!F.enabled.checked}
+function effFor(photo,globalDraft){ // mirrors the server precedence for the live preview
+ const g=globalDraft.watermark,albumS=state.albums[photo.albumId],assetS=state.assets[photo.assetId],e={enabled:g.enabled,opacity:g.opacity,scale:g.scale,position:g.position};
+ for(const o of [albumS,assetS])if(o&&o.mode==="custom")for(const k of ["enabled","opacity","scale","position"])if(o[k]!==undefined)e[k]=o[k];
+ if(assetS&&assetS.mode==="exclude")e.enabled=false;e.display=e.enabled&&(g.viewer||g.fullscreen);e.thumb=e.enabled&&g.thumb;return e}
+Object.values(F).concat(Object.values(PF)).forEach(i=>i.addEventListener("input",()=>{dirty=true;syncOut();preview()}));
+$("wmReset").addEventListener("click",()=>{fill(DEF);dirty=true;preview();$("wmJob").textContent="기본값으로 되돌렸습니다. '설정 저장'을 눌러 적용하세요."});
+$("wmSave").addEventListener("click",async()=>{const b=$("wmSave");b.disabled=true;b.classList.add("is-busy");
+ try{const r=await call("protection/global",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...read(),revision})});revision=r.revision;dirty=false;$("wmJob").textContent="설정을 저장했습니다. 변경된 공개 이미지를 다시 생성합니다.";await refresh(true)}
+ catch(e){$("wmJob").textContent="저장 실패 · "+msg(e)}finally{b.disabled=false;b.classList.remove("is-busy")}});
+
+/* ---------- preview ---------- */
+document.querySelectorAll("[data-wmview]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.wmview;document.querySelectorAll("[data-wmview]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));preview()}));
+$("wmSample").addEventListener("change",async()=>{sample=state.photos.find(p=>p.assetId===$("wmSample").value)||null;sampleBitmap=null;await preview()});
+let previewToken=0;
+async function preview(){
+ const stage=$("wmStage"),token=++previewToken;if(!sample){stage.replaceChildren(el("p","ph","공개 갤러리에 사진이 없습니다."));return}
+ try{await brand();if(!sampleBitmap)sampleBitmap=await bitmapOf(sample.assetId);if(token!==previewToken)return;
+  const eff=effFor(sample,read()),c=render(sampleBitmap,"display",view==="original"?{...eff,display:false}:eff);stage.replaceChildren(c);
+  $("wmSampleInfo").textContent=(view==="original"?"원본 (관리자 전용) · ":"공개 이미지 · ")+sampleBitmap.width+"×"+sampleBitmap.height+" · "+(eff.display&&view!=="original"?POS[eff.position]+" · 불투명도 "+eff.opacity+"% · 크기 "+eff.scale+"%":"워터마크 없음")}
+ catch(e){stage.replaceChildren(el("p","ph","미리보기 실패 · "+msg(e)))}
+}
+
+/* ---------- album & photo overrides ---------- */
+function customFields(target,s,onChange){
+ target.replaceChildren();const c=el("label","wm-check"),en=el("input");en.type="checkbox";en.checked=s.enabled!==false;c.append(en," 워터마크 사용");
+ const op=el("input");op.type="range";op.min=10;op.max=100;op.step=5;op.value=s.opacity??state.global.watermark.opacity;const opo=el("output");
+ const sc=el("input");sc.type="range";sc.min=50;sc.max=200;sc.step=5;sc.value=s.scale??state.global.watermark.scale;const sco=el("output");
+ const pos=el("select","select");for(const [k,v] of Object.entries(POS)){const o=el("option",null,v);o.value=k;pos.append(o)}pos.value=s.position??state.global.watermark.position;
+ const row=(label,input,out)=>{const f=el("label","field");const w=el("div","wm-range");w.append(input,out);f.append(el("span",null,label),w);return f};
+ const sync=()=>{opo.textContent=op.value+"%";sco.textContent=sc.value+"%"};sync();
+ const save=document.createElement("button");save.type="button";save.className="btn sm";save.textContent="이 설정 저장";
+ [en,op,sc,pos].forEach(i=>i.addEventListener("input",sync));
+ save.addEventListener("click",()=>onChange({mode:"custom",enabled:en.checked,opacity:Number(op.value),scale:Number(sc.value),position:pos.value},save));
+ const posField=el("label","field");posField.append(el("span",null,"위치"),pos);
+ target.append(c,row("불투명도",op,opo),row("크기",sc,sco),posField,save);
+}
+async function saveOverride(scope,id,s,btn){if(btn){btn.disabled=true;btn.classList.add("is-busy")}
+ try{await call("protection/"+scope+"/"+id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(s)});$("wmJob").textContent=(scope==="album"?"앨범":"사진")+" 설정을 저장했습니다.";await refresh(true)}
+ catch(e){$("wmJob").textContent="저장 실패 · "+msg(e)}finally{if(btn){btn.disabled=false;btn.classList.remove("is-busy")}}}
+$("wmAlbum").addEventListener("change",renderAlbum);
+$("wmAlbumMode").addEventListener("change",()=>{const id=$("wmAlbum").value;if(!id)return;if($("wmAlbumMode").value==="inherit")saveOverride("album",id,{mode:"inherit"});else{$("wmAlbumCustom").hidden=false;customFields($("wmAlbumCustom"),state.albums[id]||{},(s,b)=>saveOverride("album",id,s,b))}});
+function badge(p){const ok=v=>p.have[v]&&p.have[v].fingerprint===p.want[v];return ok("display")&&ok("thumb")?el("span","badge pub","공개 이미지 최신"):p.have.display?el("span","badge warn","재생성 대기"):el("span","badge warn","공개 이미지 없음")}
+function renderAlbum(){
+ const id=$("wmAlbum").value,s=state.albums[id];$("wmAlbumMode").value=s&&s.mode==="custom"?"custom":"inherit";
+ $("wmAlbumCustom").hidden=!(s&&s.mode==="custom");if(s&&s.mode==="custom")customFields($("wmAlbumCustom"),s,(v,b)=>saveOverride("album",id,v,b));
+ const box=$("wmPhotos");box.replaceChildren();
+ for(const p of state.photos.filter(x=>x.albumId===id)){
+  const card=el("div","wm-photo"),th=el("div","thumb"),img=el("img");img.alt="";img.loading="lazy";img.src=p.have.thumb?"/api/admin/gallery/variants/"+p.assetId+"/thumb":"/api/admin/gallery/media/"+p.assetId;th.append(img);
+  const sel=el("select","select");for(const [k,v] of [["inherit","상속 ("+(p.effective.source==="album"?"앨범":"전체")+" 설정)"],["custom","사진 사용자 지정"],["exclude","적용 제외 (외부 저작물·교육자료)"]]){const o=el("option",null,v);o.value=k;sel.append(o)}
+  sel.value=p.setting.mode;sel.setAttribute("aria-label",(p.index+1)+"번 사진 워터마크 설정");
+  const custom=el("div","wm-custom");custom.hidden=p.setting.mode!=="custom";if(!custom.hidden)customFields(custom,p.setting,(v,b)=>saveOverride("asset",p.assetId,v,b));
+  sel.addEventListener("change",()=>{if(sel.value==="custom"){custom.hidden=false;customFields(custom,p.setting.mode==="custom"?p.setting:{},(v,b)=>saveOverride("asset",p.assetId,v,b))}else{custom.hidden=true;saveOverride("asset",p.assetId,{mode:sel.value})}});
+  const links=el("div","links");const a=(t,h,dl)=>{const x=el("a",null,t);x.href=h;x.target="_blank";x.rel="noopener";if(dl)x.setAttribute("download","");links.append(x)};
+  a("원본 보기","/api/admin/gallery/original/"+p.assetId);a("원본 다운로드","/api/admin/gallery/original/"+p.assetId+"?download=1",true);if(p.have.display)a("공개 이미지","/api/admin/gallery/variants/"+p.assetId+"/display");
+  card.append(th,el("small","hint",(p.index+1)+". "+(loc(p.alt)||p.assetId.slice(0,8))),badge(p),sel,custom,links);box.append(card)}
+ if(!box.children.length)box.append(el("p","hint","이 앨범에는 사진이 없습니다."));
+}
+
+/* ---------- generation ---------- */
+const pending=()=>state.photos.flatMap(p=>["display","thumb"].filter(v=>!p.have[v]||p.have[v].fingerprint!==p.want[v]).map(v=>({p,v})));
+async function generate(){
+ if(job)return;const list=pending();if(!list.length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
+ job={done:0,total:list.length,fail:0};$("wmGenerate").disabled=true;
+ try{await brand();let cur=null,bmp=null;
+  for(const {p,v} of list){
+   $("wmJob").textContent="공개 이미지 생성 중 · "+(job.done+1)+" / "+job.total;
+   try{if(cur!==p.assetId){bmp&&bmp.close&&bmp.close();bmp=await bitmapOf(p.assetId);cur=p.assetId}
+    const c=render(bmp,v,p.effective),blob=await encode(c,v);
+    await call("variants/"+p.assetId+"/"+v+"?fp="+encodeURIComponent(p.want[v])+"&w="+c.width+"&h="+c.height,{method:"PUT",headers:{"Content-Type":blob.type},body:blob})}
+   catch(e){job.fail++;if(e.message==="forbidden")throw e}
+   job.done++;$("wmBar").style.width=Math.round(job.done/job.total*100)+"%"}
+  bmp&&bmp.close&&bmp.close();
+  $("wmJob").textContent="생성 완료 · "+(job.total-job.fail)+"개 성공"+(job.fail?" · "+job.fail+"개 실패 (다시 시도해 주세요)":"")}
+ catch(e){$("wmJob").textContent="생성 중단 · "+msg(e)}
+ finally{job=null;$("wmGenerate").disabled=false;await refresh(false)}
+}
+$("wmGenerate").addEventListener("click",generate);
+$("wmHash").addEventListener("click",async()=>{const b=$("wmHash");b.disabled=true;const out=[];
+ try{for(const [i,p] of state.photos.entries()){$("wmJob").textContent="원본 SHA-256 계산 중 · "+(i+1)+" / "+state.photos.length;
+   const r=await fetch("/api/admin/gallery/original/"+p.assetId,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error(r.status===403?"forbidden":"not_found");const buf=await r.arrayBuffer();
+   const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",buf))].map(x=>x.toString(16).padStart(2,"0")).join("");out.push({assetId:p.assetId,mime:p.mime,bytes:buf.byteLength,recordedBytes:p.bytes,sha256:h})}
+  const blob=new Blob([JSON.stringify({generatedAt:new Date().toISOString(),count:out.length,originals:out},null,1)],{type:"application/json"}),a=el("a");a.href=URL.createObjectURL(blob);a.download="sssrobotics-gallery-originals-sha256.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  $("wmJob").textContent="원본 "+out.length+"개의 SHA-256 보고서를 내려받았습니다. 바이트 수 불일치 "+out.filter(x=>x.bytes!==x.recordedBytes).length+"개."}
+ catch(e){$("wmJob").textContent="보고서 실패 · "+msg(e)}finally{b.disabled=false}});
+
+/* ---------- load ---------- */
+async function refresh(autoGenerate){
+ try{state=await call("protection");revision=state.revision;if(!dirty)fill(state.global);
+  const total=state.photos.length*2,todo=pending().length,bytes=state.photos.reduce((n,p)=>n+(p.have.display?p.have.display.bytes:0)+(p.have.thumb?p.have.thumb.bytes:0),0),orig=state.photos.reduce((n,p)=>n+p.bytes,0);
+  $("wmMeta").textContent=state.global.watermark.enabled?"워터마크 사용 · "+POS[state.global.watermark.position]+" · "+state.global.watermark.opacity+"%":"워터마크 꺼짐";
+  const st=$("wmStat");st.replaceChildren(el("span","badge "+(todo?"warn":"pub"),"공개 이미지 "+(total-todo)+" / "+total+" 최신"),el("span","badge","사진 "+state.photos.length+"장"),el("span","badge","원본 "+fmtKB(orig)),el("span","badge","공개본 "+fmtKB(bytes)));
+  if(!job)$("wmBar").style.width=total?Math.round((total-todo)/total*100)+"%":"0%";
+  const albumSel=$("wmAlbum"),keep=albumSel.value,seen=new Map();for(const p of state.photos)if(!seen.has(p.albumId))seen.set(p.albumId,(p.albumStatus==="published"?"":"[비공개] ")+loc(p.albumTitle));
+  albumSel.replaceChildren(...[...seen].map(([id,t])=>{const o=el("option",null,t);o.value=id;return o}));if(seen.has(keep))albumSel.value=keep;
+  const sampleSel=$("wmSample"),sk=sampleSel.value;sampleSel.replaceChildren(...state.photos.map(p=>{const o=el("option",null,loc(p.albumTitle).slice(0,28)+" · "+(p.index+1)+"번");o.value=p.assetId;return o}));
+  if(state.photos.some(p=>p.assetId===sk))sampleSel.value=sk;const ns=state.photos.find(p=>p.assetId===sampleSel.value)||null;if(!sample||!ns||ns.assetId!==sample.assetId){sample=ns;sampleBitmap=null}else sample=ns;
+  renderAlbum();preview();if(autoGenerate&&todo)generate();
+ }catch(e){$("wmMeta").textContent="불러오기 실패";$("wmJob").textContent=msg(e)}
+}
+document.addEventListener("gallery:saved",()=>refresh(true));
+let started=false;const start=()=>{if(!started){started=true;refresh(true)}};
+/* New and changed photos get their public copies automatically whenever the admin centre is open. */
+if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:1500});else setTimeout(start,600);
+})();
 </script></body></html>`;
-function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"gallery")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
+function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"gallery")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
 
 export default {
   async fetch(request, env, ctx) {

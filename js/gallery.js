@@ -65,7 +65,7 @@
 
   function coverOf(a) {
     const photo = a.media.find((m) => m.type === "photo"), yt = a.media.find((m) => m.type === "youtube");
-    return safeURL(a.cover) || (photo && safeURL(photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
+    return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
   }
 
   function fallback(mediaBox) {
@@ -86,6 +86,7 @@
       box.classList.add("is-loading");
       const img = elem("img");
       img.alt = ""; img.decoding = "async"; img.width = 800; img.height = 500;
+      if (!cover.startsWith("https://i.ytimg.com/")) { img.dataset.gxProtect = "1"; img.draggable = false; }
       img.loading = i === 0 ? "eager" : "lazy";
       if (i === 0) img.fetchPriority = "high";
       img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
@@ -230,8 +231,8 @@
       const b = elem("button", "gx-thumb");
       b.type = "button";
       b.setAttribute("aria-label", (i + 1) + " / " + active.media.length + " · " + TYPE_LABEL[m.type]);
-      const src = m.type === "photo" ? safeURL(m.src) : m.type === "youtube" ? ytThumb(m.id, "default") : safeURL(m.poster);
-      if (src) { const img = elem("img"); img.alt = ""; img.decoding = "async"; img.width = 72; img.height = 46; img.dataset.src = src; img.addEventListener("error", () => img.remove(), { once: true }); b.append(img); }
+      const src = m.type === "photo" ? safeURL(m.thumb || m.src) : m.type === "youtube" ? ytThumb(m.id, "default") : safeURL(m.poster);
+      if (src) { const img = elem("img"); img.alt = ""; img.decoding = "async"; img.width = 72; img.height = 46; img.dataset.src = src; if (m.type === "photo") { img.dataset.gxProtect = "1"; img.draggable = false; } img.addEventListener("error", () => img.remove(), { once: true }); b.append(img); }
       if (m.type !== "photo") b.append(elem("span", "", m.type === "youtube" ? "▶ YT" : "▶"));
       b.addEventListener("click", () => go(i));
       ui.thumbs.append(b);
@@ -274,6 +275,7 @@
       node.alt = localized(m.alt) || localized(active.title);
       node.decoding = "async";
       node.draggable = false;
+      node.dataset.gxProtect = "1";
       node.addEventListener("error", () => { if (node.isConnected) node.replaceWith(elem("p", "gx-media-error", tr("이미지를 불러오지 못했습니다.", "The image could not be loaded."))); }, { once: true });
       node.src = safeURL(m.src);
     } else if (m.type === "video") {
@@ -455,6 +457,21 @@
   ui.search?.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.search.value) { e.preventDefault(); ui.search.value = ""; filter.q = ""; render(); } });
   ui.sort?.addEventListener("change", () => { filter.sort = ui.sort.value === "oldest" ? "oldest" : "newest"; render(); });
   ui.reset?.addEventListener("click", resetFilters);
+
+  /* Image protection — gallery photos only (never video players or YouTube). This is friction, not security:
+     the actual protection is server-side (visitors only receive watermarked public copies; originals stay private). */
+  const protect = { contextmenu: false, longpress: false, drag: false };
+  let lastPointer = "mouse";
+  const guarded = (e) => e.target instanceof Element && e.target.matches("img[data-gx-protect]");
+  doc.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; }, { passive: true, capture: true });
+  doc.addEventListener("contextmenu", (e) => { if (guarded(e) && (protect.contextmenu || (protect.longpress && lastPointer !== "mouse"))) e.preventDefault(); });
+  doc.addEventListener("dragstart", (e) => { if (protect.drag && guarded(e)) e.preventDefault(); });
+  fetch("/api/gallery/config").then((r) => (r.ok ? r.json() : null)).then((c) => {
+    const p = c && c.protect;
+    if (!p || p.enabled !== true) return;
+    protect.contextmenu = p.contextmenu === true; protect.longpress = p.longpress === true; protect.drag = p.drag === true;
+    root.classList.toggle("gx-protect-callout", protect.longpress);
+  }).catch(() => {});
 
   /* Data */
   function prepare(data) {
