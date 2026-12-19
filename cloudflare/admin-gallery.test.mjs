@@ -43,7 +43,7 @@ test('upload, draft isolation, publish, range playback, edit conflict, unpublish
  assert.equal((await pub.fetch(new Request(site+'/api/gallery/media/'+assetId,{headers:{Range:'bytes=2-4'}}),env)).status,404);
  // Range playback is preserved for videos (videos are not watermarked).
  const mp4=new Uint8Array([0,0,0,24,102,116,121,112,1,2,3,4]);const vu=await admin.fetch(req(route+'upload','POST',mp4,{'Content-Type':'video/mp4'}),env,owner);const video=(await vu.json()).assetId;
- const pv=await call('albums/'+id,'PUT',{...base,media:[...base.media,{type:'video',assetId:video}],status:'published',revision:2});assert.equal(pv.status,200);
+ const pv=await call('albums/'+id,'PUT',{...base,media:[...base.media,{type:'video',assetId:video,caption:{ko:'영상 설명',en:'Video description'}}],status:'published',revision:2});assert.equal(pv.status,200);
  const range=await pub.fetch(new Request(site+'/api/gallery/media/'+video,{headers:{Range:'bytes=2-4'}}),env);assert.equal(range.status,206);assert.equal(range.headers.get('content-range'),'bytes 2-4/12');assert.deepEqual(new Uint8Array(await range.arrayBuffer()),mp4.slice(2,5));
  assert.equal((await pub.fetch(new Request(site+'/api/gallery/media/'+video,{headers:{Range:'bytes=100-200'}}),env)).status,416);
  assert.equal((await call('albums/'+id,'PUT',{...base,revision})).status,409);
@@ -66,7 +66,7 @@ test('v2 CMS: admin-only draft image preview, Shorts orientation, updatedAt and 
  assert.equal((await call('media/00000000-0000-4000-8000-000000000000')).status,404);
  assert.equal((await read('/api/gallery/media/'+assetId)).status,404);
  assert.equal((await admin.fetch(req(route+'media/'+assetId,'POST','x'),env,owner)).status,404);
- const base={title:{ko:'쇼츠',en:'Shorts'},date:'2026-12-17',category:'events',status:'draft',media:[{type:'youtube',url:'https://www.youtube.com/shorts/abcdefghijk'},{type:'youtube',url:'https://youtu.be/bcdefghijkl'},{type:'photo',assetId,alt:{ko:'사진',en:'Photo'}}],coverIndex:2};
+ const base={title:{ko:'쇼츠',en:'Shorts'},date:'2026-12-17',category:'events',status:'draft',media:[{type:'youtube',url:'https://www.youtube.com/shorts/abcdefghijk',caption:{ko:'쇼츠 설명',en:'Shorts description'}},{type:'youtube',url:'https://youtu.be/bcdefghijkl',caption:{ko:'영상 설명',en:'Video description'}},{type:'photo',assetId,alt:{ko:'사진',en:'Photo'},caption:{ko:'사진 설명',en:'Photo description'}}],coverIndex:2};
  const c=await call('albums','POST',base);assert.equal(c.status,201);const {id}=await c.json();
  const list=await (await call('albums')).json();const a=list.find(x=>x.id===id);
  assert.equal(a.media[0].orientation,'portrait');assert.equal(a.media[1].orientation,undefined);assert.ok('updatedAt' in a);assert.equal(a.cover,'/api/gallery/media/'+assetId);
