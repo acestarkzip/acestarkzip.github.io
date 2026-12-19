@@ -385,7 +385,7 @@ async function galleryNormalize(db,raw){
    Originals stay in private R2 under their asset id and are never modified. Visitors only receive
    watermarked copies ("public variants", R2 keys under public/) that the admin centre renders once
    per image+setting and uploads here. Setting precedence: photo > album > whole gallery. */
-const WM_VERSION="wm1"; // bump when the brand asset or drawing algorithm changes (forces regeneration)
+const WM_VERSION="wm2"; // bump when the brand asset or drawing algorithm changes (forces regeneration). wm2: dark outline for legibility on white UI screenshots
 const WM_DEFAULT=Object.freeze({enabled:true,opacity:60,scale:130,position:"br",thumb:true,viewer:true,fullscreen:true});
 const PROTECT_DEFAULT=Object.freeze({enabled:true,contextmenu:true,longpress:true,drag:true,hotlink:true});
 const WM_POSITIONS=["br","bl","tr","tl"],WM_VARIANTS=["display","thumb"],WM_VARIANT_MAX=6*1024*1024;
@@ -725,7 +725,8 @@ __ADMIN_SHELL__
      <label class="field"><span>위치</span><select class="select" id="wmPosition"><option value="br">우측 하단</option><option value="bl">좌측 하단</option><option value="tr">우측 상단</option><option value="tl">좌측 상단</option></select></label>
      <label class="wm-check"><input type="checkbox" id="wmThumb"> 썸네일에 적용</label>
      <label class="wm-check"><input type="checkbox" id="wmViewer"> 사진 확대 보기에 적용</label>
-     <label class="wm-check"><input type="checkbox" id="wmFullscreen"> 전체화면 보기에 적용 <small>확대 보기와 같은 공개 이미지를 사용합니다</small></label>
+     <label class="wm-check"><input type="checkbox" id="wmFullscreen"> 전체화면 보기에 적용</label>
+     <p class="hint" id="wmLinkedNote">확대 보기와 전체화면은 같은 2560px 공개 이미지를 사용합니다. 둘 중 하나라도 켜져 있으면 두 화면 모두에 워터마크가 표시되고, 둘 다 꺼야 워터마크 없는 공개본이 됩니다. 이 경우에도 원본은 공개되지 않습니다.</p>
     </div>
     <div class="wm-box"><h3>이미지 보호 <small class="badge" id="wmOrigBadge">원본: 관리자 전용</small></h3>
      <label class="wm-check"><input type="checkbox" id="pEnabled"> 갤러리 이미지 다운로드 제한 사용</label>
@@ -1061,9 +1062,13 @@ function drawWatermark(ctx,W,H,eff){
  const pad=Math.ceil(L*0.2),lw=Math.ceil(total+pad*2),lh=Math.ceil(L+pad*2),layer=document.createElement("canvas");layer.width=lw;layer.height=lh;const g=layer.getContext("2d");
  g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=Math.max(2,L*0.09);g.shadowOffsetY=Math.max(1,L*0.02);
  g.drawImage(logo,pad,pad,L,L);
+ g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=Math.max(1,L*0.035);g.shadowOffsetY=0;g.globalAlpha=.55;g.drawImage(logo,pad,pad,L,L);g.restore();g.drawImage(logo,pad,pad,L,L);
  g.font=font+"px SSSBrand, \"Pretendard Variable\", sans-serif";g.textBaseline="middle";g.fillStyle=BRAND.color;
- const text=()=>{let cx=pad+L+gap;for(const ch of BRAND.name){g.fillText(ch,cx,pad+L/2);cx+=g.measureText(ch).width+tracking*font}};
- text();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=Math.max(1,font*0.12);g.shadowOffsetY=0;text();
+ const text=(stroke)=>{let cx=pad+L+gap;for(const ch of BRAND.name){stroke?g.strokeText(ch,cx,pad+L/2):g.fillText(ch,cx,pad+L/2);cx+=g.measureText(ch).width+tracking*font}};
+ text();
+ /* wm2: a fine dark outline keeps the light title legible on white RViz / Isaac Sim panels without a box. */
+ g.save();g.shadowColor="transparent";g.lineJoin="round";g.miterLimit=2;g.lineWidth=Math.max(1.2,font*0.11);g.strokeStyle="rgba(8,14,10,.72)";text(true);g.restore();
+ g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=Math.max(1,font*0.12);g.shadowOffsetY=0;text();
  ctx.save();ctx.globalAlpha=eff.opacity/100;ctx.drawImage(layer,x-pad,y-pad);
  ctx.restore();
 }
@@ -1129,7 +1134,7 @@ function renderAlbum(){
  const box=$("wmPhotos");box.replaceChildren();
  for(const p of state.photos.filter(x=>x.albumId===id)){
   const card=el("div","wm-photo"),th=el("div","thumb"),img=el("img");img.alt="";img.loading="lazy";img.src=p.have.thumb?"/api/admin/gallery/variants/"+p.assetId+"/thumb":"/api/admin/gallery/media/"+p.assetId;th.append(img);
-  const sel=el("select","select");for(const [k,v] of [["inherit","상속 ("+(p.effective.source==="album"?"앨범":"전체")+" 설정)"],["custom","사진 사용자 지정"],["exclude","적용 제외 (외부 저작물·교육자료)"]]){const o=el("option",null,v);o.value=k;sel.append(o)}
+  const sel=el("select","select");for(const [k,v] of [["inherit","상속 ("+(p.effective.source==="album"?"앨범":"전체")+" 설정)"],["custom","사진 사용자 지정"],["exclude","적용 제외 · 외부 저작물 (권리 안내 표시)"]]){const o=el("option",null,v);o.value=k;sel.append(o)}
   sel.value=p.setting.mode;sel.setAttribute("aria-label",(p.index+1)+"번 사진 워터마크 설정");
   const custom=el("div","wm-custom");custom.hidden=p.setting.mode!=="custom";if(!custom.hidden)customFields(custom,p.setting,(v,b)=>saveOverride("asset",p.assetId,v,b));
   sel.addEventListener("change",()=>{if(sel.value==="custom"){custom.hidden=false;customFields(custom,p.setting.mode==="custom"?p.setting:{},(v,b)=>saveOverride("asset",p.assetId,v,b))}else{custom.hidden=true;saveOverride("asset",p.assetId,{mode:sel.value})}});
@@ -1181,6 +1186,8 @@ async function refresh(autoGenerate){
  }catch(e){$("wmMeta").textContent="불러오기 실패";$("wmJob").textContent=msg(e)}
 }
 document.addEventListener("gallery:saved",()=>refresh(true));
+/* Leaving while public copies are being generated would leave new photos hidden until the next visit. */
+window.addEventListener("beforeunload",e=>{if(job){e.preventDefault();e.returnValue=""}});
 let started=false;const start=()=>{if(!started){started=true;refresh(true)}};
 /* New and changed photos get their public copies automatically whenever the admin centre is open. */
 if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:1500});else setTimeout(start,600);
