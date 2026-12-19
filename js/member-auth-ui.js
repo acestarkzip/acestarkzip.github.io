@@ -895,17 +895,22 @@
   let shieldOn=false;const cfg=fetch("/api/gallery/config").then(r=>r.ok?r.json():null).then(c=>{const p=c&&c.protect;shieldOn=!!(p&&p.enabled===true&&(p.longpress===true||p.contextmenu===true))}).catch(()=>{});
   Promise.all([fetch("/api/gallery/albums",{cache:"no-store"}),cfg]).then(([r])=>{if(!r.ok)throw Error("gallery");return r.json()}).then(data=>{
    if(!Array.isArray(data))throw Error("schema");
-   const photos=[];
+   const photos=[];let photoCount=0;
    for(const album of [...data].sort((a,b)=>String(b?.date||"").localeCompare(String(a?.date||"")))){
     if(!album||typeof album.id!=="string"||!album.title||!Array.isArray(album.media))continue;
-    album.media.filter(valid).forEach((m,i)=>{if(m.type==="photo")photos.push({album,m,i});});
+    const albumPhotos=album.media.map((m,i)=>({m,i})).filter(({m})=>valid(m)&&m.type==="photo");
+    photoCount+=albumPhotos.length;
+    if(!albumPhotos.length)continue;
+    const cover=safe(album.cover);
+    const featured=albumPhotos.find(({m})=>cover&&[m.thumb,m.src].some(src=>safe(src)===cover))||albumPhotos[0];
+    photos.push({album,...featured});
    }
    const count=section.querySelector("#home-gallery-photo-count");
-   if(count)count.textContent=new Intl.NumberFormat(en?"en-US":"ko-KR").format(photos.length);
+   if(count)count.textContent=new Intl.NumberFormat(en?"en-US":"ko-KR").format(photoCount);
    const cards=photos.slice(0,5).map(({album,m,i})=>{
     const a=make("a","sss-design-card sss-gallery-photo-card"),url=new URL(en?"/en/gallery/":"/gallery/",location.origin);
     url.searchParams.set("album",album.id);url.searchParams.set("media",String(i));a.href=url.pathname+url.search;
-    const title=loc(m.caption)||loc(album.title)||(en?"Research photo":"연구 사진");
+    const title=loc(album.title)||(en?"Research album":"연구 앨범");
     const head=make("div","sss-design-meta"),cat=String(album.category||"research");
     head.append(make("span","sss-design-category",({simulation:"SIMULATION",robotics:"ROBOTICS",research:"RESEARCH",events:"EVENTS"})[cat]||"RESEARCH"));
     if(album.date)head.append(make("span","sss-design-status",String(album.date).replaceAll("-",".")));
@@ -913,7 +918,7 @@
     const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;img.style.webkitTouchCallout="none";visual.append(img);if(shieldOn){const sh=make("span","sss-gallery-shield");sh.setAttribute("aria-hidden","true");sh.style.cssText="position:absolute;inset:0;z-index:1;background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none";visual.style.position="relative";visual.append(sh);a.addEventListener("contextmenu",e=>{if(e.target===sh)e.preventDefault()});}
     const body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
     tags.append(make("span","sss-design-chip",en?"Photo":"사진"),make("span","sss-design-chip",({simulation:en?"Simulation":"시뮬레이션",robotics:en?"Robotics":"로봇",research:en?"Research":"연구",events:en?"Events":"행사"})[cat]||(en?"Research":"연구")));
-    body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(m.alt)||loc(album.description)||title),tags);a.append(head,visual,body);return a;
+    body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(album.description)||loc(m.caption)||title),tags);a.append(head,visual,body);return a;
    });
    grid.replaceChildren(...cards);if(status){status.hidden=cards.length>0;status.textContent=cards.length?"":en?"No published research photos yet.":"아직 공개된 연구 사진이 없습니다.";}
   }).catch(()=>{if(status){status.hidden=false;status.textContent=en?"Research photos could not be loaded. View the gallery for details.":"연구 사진을 불러오지 못했습니다. 갤러리 전체보기에서 확인해 주세요.";}});
