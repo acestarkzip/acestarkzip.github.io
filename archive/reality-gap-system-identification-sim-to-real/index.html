@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -187,13 +187,13 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;대상 모델 기록&quot;] --&gt; B[&quot;시스템 식별: 물리값 추정&quot;]
-    B --&gt; C[&quot;보정된 시뮬레이션&quot;]
-    C --&gt; D[&quot;도메인 랜덤화 + 센서 모델&quot;]
-    D --&gt; E[&quot;정책 학습&quot;]
-    E --&gt; F[&quot;대상 모델 독립 평가&quot;]
-    F --&gt; B</code></pre>
+<div class="mermaid">flowchart TD
+    A["대상 모델 기록"] --&gt; B["시스템 식별: 물리값 추정"]
+    B --&gt; C["보정된 시뮬레이션"]
+    C --&gt; D["도메인 랜덤화 + 센서 모델"]
+    D --&gt; E["정책 학습"]
+    E --&gt; F["대상 모델 독립 평가"]
+    F --&gt; B</div>
 <p>Real-to-Sim이 현실 정보를 시뮬레이션에 가져오는 방향이라면 Sim-to-Real은 시뮬레이션에서 얻은 정책을 실제 시스템에 옮기는 방향이다. 이 과정은 서로 반복되며, 모델을 정교하게 만들더라도 실제 장치의 안전하고 안정적인 동작이 자동으로 보장되는 것은 아니다.</p>
 <h2 id="section-4">2. 그래프를 겹치면 차이는 보이지만 원인이 확정되지는 않는다</h2>
 <p>DAY 11의 에너지 보상 정책은 이상 환경에서 256개 시도 모두 진자를 세웠고, 대상 모델에서는 20개 시도 모두 1초 유지에 실패했다. 같은 정책 파일을 쓰고 8초 동안 진자 각도·팔 각도·정규화 행동을 기록한다.</p>
@@ -264,25 +264,25 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tbody>
 </table></div>
 <p>명령 기록을 물리 스텝마다 갱신하고, 각 환경의 지연에 해당하는 과거 명령을 꺼낸다. 기록의 인덱스 0이 현재 명령이라면 28번은 28개 물리 스텝 전의 명령이다. 새 에피소드가 시작되면 해당 환경의 기록을 초기화해 이전 시행의 명령이 섞이지 않게 한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;정책 출력 a&quot;] --&gt; B[&quot;최대 가속도 × 가속 배율&quot;]
-    B --&gt; C[&quot;명령 기록에 저장&quot;]
-    C --&gt; D[&quot;지연된 명령 선택&quot;]
-    D --&gt; E[&quot;회전 경계 제동&quot;]
-    E --&gt; F[&quot;목표 속도 누적 및 제한&quot;]
-    F --&gt; G[&quot;물리 구동&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["정책 출력 a"] --&gt; B["최대 가속도 × 가속 배율"]
+    B --&gt; C["명령 기록에 저장"]
+    C --&gt; D["지연된 명령 선택"]
+    D --&gt; E["회전 경계 제동"]
+    E --&gt; F["목표 속도 누적 및 제한"]
+    F --&gt; G["물리 구동"]</div>
 <p>수업의 가속도 제한은 150 rad/s², 목표 속도 제한은 ±5 rad/s, 팔의 제동 경계는 ±125°다. 제동은 지연된 명령을 선택한 뒤 덮어쓰는 별도의 물리 스텝 처리다. 즉, 안전 제동에도 같은 지연과 가속 배율이 적용된다고 가정하면 해당 구현과 달라진다. 시뮬레이션의 제동 규칙을 실제 장비의 안전 보장으로 해석하지도 않는다.</p>
 <p>지연만 40 ms로 설정해 1,000회 PPO 학습을 진행한 강의 시연에서는 대상 모델이 여전히 0/20이었다. 지연을 보정하는 것 하나만으로는 부족했다.</p>
 <h2 id="section-6">4. 시스템 식별: 물리 특성을 각각 측정하는 이유</h2>
 <p>시스템 식별(System Identification)은 알고 있는 입력과 측정된 출력을 이용해 실제 시스템을 설명하는 모델의 파라미터를 추정하는 과정이다.</p>
 <p>복잡한 스윙업 동작을 그대로 이용하면 여러 물리 효과가 서로 섞인다. 진자의 마찰을 알아보려면 팔을 고정하고 자유 관절의 진동을 관찰한다. 팔의 구동 지연과 가속 반응은 제어 가능한 입력을 따로 만들어 측정한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;물리 차이 측정&quot;] --&gt; B[&quot;자유진동 실험&quot;]
-    A --&gt; C[&quot;스텝 응답 실험&quot;]
-    B --&gt; D[&quot;점성·쿨롱 마찰 추정&quot;]
-    C --&gt; E[&quot;지연·가속 배율 추정&quot;]
-    D --&gt; F[&quot;시뮬레이션 보정&quot;]
-    E --&gt; F</code></pre>
+<div class="mermaid">flowchart TD
+    A["물리 차이 측정"] --&gt; B["자유진동 실험"]
+    A --&gt; C["스텝 응답 실험"]
+    B --&gt; D["점성·쿨롱 마찰 추정"]
+    C --&gt; E["지연·가속 배율 추정"]
+    D --&gt; F["시뮬레이션 보정"]
+    E --&gt; F</div>
 <h3 id="4-1-자유진동으로-마찰을-측정한다">4-1. 자유진동으로 마찰을 측정한다</h3>
 <p>아래로 늘어진 상태를 0°로 하는 측정 좌표에서 진자를 약 120° 들어 올리고 놓는다. 이 각도는 정책에서 사용하는 위쪽 0° 좌표와 다르므로 변환을 확인한다. 팔에는 구동 명령을 주지 않고 대상의 진자 센서 값을 12초간 물리 계산 간격으로 기록한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -312,12 +312,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>예를 들어 두 배율이 2라면 기준 계수에 각각 2를 곱하는 것이지 마찰 토크가 모든 속도에서 2 N·m이라는 뜻이 아니다.</p>
 <h3 id="4-2-225개-후보를-계산해-가장-잘-맞는-모델을-찾는다">4-2. 225개 후보를 계산해 가장 잘 맞는 모델을 찾는다</h3>
 <p>각 마찰 배율을 0.5부터 4.0까지 0.25 간격으로 나누면 15가지씩, 15 × 15 = 225개 조합이다. 시작 각도와 시간 간격을 맞추고 동시에 가상 진자들을 놓아 대상 모델의 기록과 비교한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;측정 각도 CSV&quot;] --&gt; C[&quot;같은 시간·초기 상태로 비교&quot;]
-    B[&quot;15 × 15 마찰 배율 후보&quot;] --&gt; C
-    C --&gt; D[&quot;후보별 RMS 각도 오차&quot;]
-    D --&gt; E[&quot;최소 오차 후보 선택&quot;]
-    E --&gt; F[&quot;별도 초기 각도로 검증&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["측정 각도 CSV"] --&gt; C["같은 시간·초기 상태로 비교"]
+    B["15 × 15 마찰 배율 후보"] --&gt; C
+    C --&gt; D["후보별 RMS 각도 오차"]
+    D --&gt; E["최소 오차 후보 선택"]
+    E --&gt; F["별도 초기 각도로 검증"]</div>
 <p>RMS(Root Mean Square) 오차는 각 시각의 차이를 제곱하고 평균을 내어 제곱근을 취한다.</p>
 <p><strong>RMS = √[Σ(θ_sim,i − θ_target,i)² / N]</strong></p>
 <p>이 실험에서는 두 시계열의 각도 단위와 시간을 통일하고 계산한다. 회전 경계를 넘어가는 기록을 비교할 때는 단순 값 차이 대신 원형 각도 차이를 써야 할 수도 있다.</p>
@@ -518,14 +518,14 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </table></div>
 <p>진자 각도는 먼저 엔코더 눈금에 맞게 양자화하고 평균 0인 가상 잡음을 추가한다. 각도 센서만 있는 경우 연속 각도 값의 차이를 시간으로 나누어 속도를 추정한다. 179°에서 −179°로 바뀌는 각도를 단순히 빼면 −358°라는 거짓 변화가 생긴다. sin·cos와 atan2를 이용하여 원형 각도 차이를 구해야 한다.</p>
 <p>팔 각도는 명령 속도를 누적하고 모터의 눈금에 맞게 내림하며, 팔 속도는 명령 속도를 쓴다. 이 값은 실제 관절 센서로 측정한 현재 위치와 속도가 아니다. 실제 장치에서 스텝이 유실되거나 명령을 따라가지 못하면 추가 검증이 필요하다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;진자 실제 상태&quot;] --&gt; B[&quot;엔코더 양자화 + 잡음&quot;]
-    B --&gt; C[&quot;sin·cos 및 각도 차분&quot;]
-    D[&quot;팔 명령 누적&quot;] --&gt; E[&quot;팔 각도·속도 추정&quot;]
-    C --&gt; F[&quot;관찰 배열 6개&quot;]
+<div class="mermaid">flowchart TD
+    A["진자 실제 상태"] --&gt; B["엔코더 양자화 + 잡음"]
+    B --&gt; C["sin·cos 및 각도 차분"]
+    D["팔 명령 누적"] --&gt; E["팔 각도·속도 추정"]
+    C --&gt; F["관찰 배열 6개"]
     E --&gt; F
-    G[&quot;직전 정책 행동&quot;] --&gt; F
-    F --&gt; H[&quot;정책 추론&quot;]</code></pre>
+    G["직전 정책 행동"] --&gt; F
+    F --&gt; H["정책 추론"]</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
@@ -596,15 +596,15 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tbody>
 </table></div>
 <p>강의에서는 각 환경이 리셋될 때마다 지정된 범위에서 물리값을 뽑고, 해당 에피소드 안에서는 값을 유지한다. 4,096개 병렬 환경에 각기 다른 특성을 부여하면 하나의 정책으로 여러 장치 조건을 경험할 수 있다. 센서 잡음은 관찰을 생성할 때 새로 적용할 수 있다. 시간마다 바뀌는 잡음과 에피소드마다 고정되는 물리 파라미터를 구별한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;측정 중심값&quot;] --&gt; B[&quot;근거 있는 물리 범위&quot;]
-    B --&gt; C[&quot;환경 A: 샘플 조합 1&quot;]
-    B --&gt; D[&quot;환경 B: 샘플 조합 2&quot;]
-    B --&gt; E[&quot;환경 C: 샘플 조합 3&quot;]
-    C --&gt; F[&quot;공통 정책 학습&quot;]
+<div class="mermaid">flowchart TD
+    A["측정 중심값"] --&gt; B["근거 있는 물리 범위"]
+    B --&gt; C["환경 A: 샘플 조합 1"]
+    B --&gt; D["환경 B: 샘플 조합 2"]
+    B --&gt; E["환경 C: 샘플 조합 3"]
+    C --&gt; F["공통 정책 학습"]
     D --&gt; F
     E --&gt; F
-    F --&gt; G[&quot;학습과 분리한 조건 평가&quot;]</code></pre>
+    F --&gt; G["학습과 분리한 조건 평가"]</div>
 <p>범위를 넓힐수록 무조건 좋은 것은 아니다. 불가능한 조건까지 포함하면 학습이 어려워지거나, 정상 조건에서도 과도하게 보수적인 정책이 나올 수 있다. 추정 오차, 부품 공차 및 장비 반응을 바탕으로 범위를 정하고, 실패한 조건을 분석한 뒤 수정한다.</p>
 <h2 id="section-11">9. 단계별 평가: 최종 보상보다 전이 성공률을 본다</h2>
 <p>다음 표는 강의의 대상 시뮬레이션 평가 기록이다. 각 정책은 매달린 자세에서 시작해 8초 동안 위쪽 10° 미만인 상태를 연속 1초 유지하는 조건으로 시험했다.</p>
@@ -656,12 +656,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-12">10. ONNX 내보내기: 정책 파일과 실제 제어기는 다르다</h2>
 <p>학습 중 저장한 체크포인트에는 정책 네트워크 외에도 학습에 필요한 상태가 포함될 수 있다. ONNX(Open Neural Network Exchange)는 신경망 추론 계산을 다른 호환 런타임에 전달할 수 있는 형식이다.</p>
 <p>이번 진자 정책에서 Actor의 신경망 구조는 6 → 64 → 64 → 1이며 중간 활성화 함수는 ELU다. 학습에 사용된 Critic은 추론 행동을 만드는 데 필요하지 않으므로 내보내지 않는다. 다만 신경망만 분리하면 입력의 크기가 학습 때와 다를 수 있다. 관찰 정규화와 출력 범위 제한도 함께 내보낸다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;관찰 obs: N × 6&quot;] --&gt; B[&quot;저장된 평균·표준편차로 정규화&quot;]
-    B --&gt; C[&quot;Actor 6 → 64 → 64 → 1&quot;]
-    C --&gt; D[&quot;행동 제한 -1~1&quot;]
-    D --&gt; E[&quot;action: N × 1&quot;]
-    E --&gt; F[&quot;구동 명령 변환 및 안전 제한&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["관찰 obs: N × 6"] --&gt; B["저장된 평균·표준편차로 정규화"]
+    B --&gt; C["Actor 6 → 64 → 64 → 1"]
+    C --&gt; D["행동 제한 -1~1"]
+    D --&gt; E["action: N × 1"]
+    E --&gt; F["구동 명령 변환 및 안전 제한"]</div>
 <p>강의의 내보내기 계산은 관찰별 평균을 빼고 표준편차에 0.01을 더한 값으로 나눈 후 Actor에 전달한다. 이 상수는 해당 구현에서 사용한 정규화 설정이다. 파일 내부에서 이미 정규화하므로 외부에서 중복 정규화하지 않는다. 입력/출력 이름은 각각 obs/action, ONNX opset은 17이고 배치 축은 가변으로 내보냈다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
