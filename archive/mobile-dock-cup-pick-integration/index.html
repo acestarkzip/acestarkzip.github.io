@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -162,30 +162,268 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="통합-미션-상태-흐름">통합 미션 상태 흐름</h3>
-<div class="mermaid">stateDiagram-v2
-    [*] --&gt; Navigate
-    Navigate --&gt; Dock: goal reached
-    Navigate --&gt; Recover: timeout or obstacle
-    Dock --&gt; Detect: pose settled
-    Dock --&gt; Recover: alignment failed
-    Detect --&gt; Plan: cup pose valid
-    Detect --&gt; Recover: detection unstable
-    Plan --&gt; Pick: collision-free plan
-    Plan --&gt; Recover: planning failed
-    Pick --&gt; Verify: gripper closes
-    Verify --&gt; Place: object held
-    Verify --&gt; Recover: object not held
-    Place --&gt; Complete: release confirmed
-    Recover --&gt; Navigate: retry available
-    Recover --&gt; Failed: retry limit</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 745.04 697.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 685.52)">
+<title>G</title>
+<!-- __start__ -->
+<g id="node1" class="node">
+<title>__start__</title>
+<ellipse fill="#9bdc28" stroke="#9bdc28" stroke-width="1.4" cx="516" cy="-668" rx="6" ry="6"/>
+</g>
+<!-- Navigate -->
+<g id="node2" class="node">
+<title>Navigate</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M542,-625C542,-625 490,-625 490,-625 484,-625 478,-619 478,-613 478,-613 478,-601 478,-601 478,-595 484,-589 490,-589 490,-589 542,-589 542,-589 548,-589 554,-595 554,-601 554,-601 554,-613 554,-613 554,-619 548,-625 542,-625"/>
+<text text-anchor="middle" x="516" y="-603.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Navigate</text>
+</g>
+<!-- __start__&#45;&gt;Navigate -->
+<g id="edge1" class="edge">
+<title>__start__&#45;&gt;Navigate</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M516,-661.93C516,-661.93 516,-632.15 516,-632.15"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="518.45,-632.15 516,-625.15 513.55,-632.15 518.45,-632.15"/>
+</g>
+<!-- Dock -->
+<g id="node3" class="node">
+<title>Dock</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M437.5,-542C437.5,-542 406.5,-542 406.5,-542 400.5,-542 394.5,-536 394.5,-530 394.5,-530 394.5,-518 394.5,-518 394.5,-512 400.5,-506 406.5,-506 406.5,-506 437.5,-506 437.5,-506 443.5,-506 449.5,-512 449.5,-518 449.5,-518 449.5,-530 449.5,-530 449.5,-536 443.5,-542 437.5,-542"/>
+<text text-anchor="middle" x="422" y="-520.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Dock</text>
+</g>
+<!-- Navigate&#45;&gt;Dock -->
+<g id="edge2" class="edge">
+<title>Navigate&#45;&gt;Dock</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M477.77,-598C451.74,-598 422,-598 422,-598 422,-598 422,-549.29 422,-549.29"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="424.45,-549.29 422,-542.29 419.55,-549.29 424.45,-549.29"/>
+<text text-anchor="middle" x="460.5" y="-563" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">goal reached</text>
+</g>
+<!-- Recover -->
+<g id="node4" class="node">
+<title>Recover</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M385,-127C385,-127 337,-127 337,-127 331,-127 325,-121 325,-115 325,-115 325,-103 325,-103 325,-97 331,-91 337,-91 337,-91 385,-91 385,-91 391,-91 397,-97 397,-103 397,-103 397,-115 397,-115 397,-121 391,-127 385,-127"/>
+<text text-anchor="middle" x="361" y="-105.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Recover</text>
+</g>
+<!-- Navigate&#45;&gt;Recover -->
+<g id="edge3" class="edge">
+<title>Navigate&#45;&gt;Recover</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M477.92,-616C429.43,-616 351.83,-616 351.83,-616 351.83,-616 351.83,-134.04 351.83,-134.04"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="354.28,-134.04 351.83,-127.04 349.38,-134.04 354.28,-134.04"/>
+<text text-anchor="middle" x="676.5" y="-355.5" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">timeout or obstacle</text>
+</g>
+<!-- Dock&#45;&gt;Recover -->
+<g id="edge5" class="edge">
+<title>Dock&#45;&gt;Recover</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M432,-505.9C432,-426.03 432,-109 432,-109 432,-109 404.33,-109 404.33,-109"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="404.33,-106.55 397.33,-109 404.33,-111.45 404.33,-106.55"/>
+<text text-anchor="middle" x="460.5" y="-314" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">alignment failed</text>
+</g>
+<!-- Detect -->
+<g id="node5" class="node">
+<title>Detect</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M318.5,-459C318.5,-459 279.5,-459 279.5,-459 273.5,-459 267.5,-453 267.5,-447 267.5,-447 267.5,-435 267.5,-435 267.5,-429 273.5,-423 279.5,-423 279.5,-423 318.5,-423 318.5,-423 324.5,-423 330.5,-429 330.5,-435 330.5,-435 330.5,-447 330.5,-447 330.5,-453 324.5,-459 318.5,-459"/>
+<text text-anchor="middle" x="299" y="-437.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Detect</text>
+</g>
+<!-- Dock&#45;&gt;Detect -->
+<g id="edge4" class="edge">
+<title>Dock&#45;&gt;Detect</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M414.5,-505.99C414.5,-481.58 414.5,-441 414.5,-441 414.5,-441 337.56,-441 337.56,-441"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="337.56,-438.55 330.56,-441 337.56,-443.45 337.56,-438.55"/>
+<text text-anchor="middle" x="352" y="-480" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">pose settled</text>
+</g>
+<!-- Recover&#45;&gt;Navigate -->
+<g id="edge14" class="edge">
+<title>Recover&#45;&gt;Navigate</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M373.17,-127.02C373.17,-216.3 373.17,-607 373.17,-607 373.17,-607 470.72,-607 470.72,-607"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="470.72,-609.45 477.72,-607 470.72,-604.55 470.72,-609.45"/>
+<text text-anchor="middle" x="550.5" y="-355.5" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">retry available</text>
+</g>
+<!-- Failed -->
+<g id="node11" class="node">
+<title>Failed</title>
+<path fill="#172218" stroke="#76b900" stroke-width="1.4" d="M379,-40C379,-40 343,-40 343,-40 337,-40 331,-34 331,-28 331,-28 331,-16 331,-16 331,-10 337,-4 343,-4 343,-4 379,-4 379,-4 385,-4 391,-10 391,-16 391,-16 391,-28 391,-28 391,-34 385,-40 379,-40"/>
+<path fill="none" stroke="#76b900" stroke-width="1.4" d="M383,-44C383,-44 339,-44 339,-44 333,-44 327,-38 327,-32 327,-32 327,-12 327,-12 327,-6 333,0 339,0 339,0 383,0 383,0 389,0 395,-6 395,-12 395,-12 395,-32 395,-32 395,-38 389,-44 383,-44"/>
+<text text-anchor="middle" x="361" y="-18.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Failed</text>
+</g>
+<!-- Recover&#45;&gt;Failed -->
+<g id="edge15" class="edge">
+<title>Recover&#45;&gt;Failed</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M361,-90.97C361,-90.97 361,-51.02 361,-51.02"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="363.45,-51.02 361,-44.02 358.55,-51.02 363.45,-51.02"/>
+<text text-anchor="middle" x="384.5" y="-65" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">retry limit</text>
+</g>
+<!-- Detect&#45;&gt;Recover -->
+<g id="edge7" class="edge">
+<title>Detect&#45;&gt;Recover</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M296.25,-422.77C296.25,-354.65 296.25,-119 296.25,-119 296.25,-119 317.84,-119 317.84,-119"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="317.84,-121.45 324.84,-119 317.84,-116.55 317.84,-121.45"/>
+<text text-anchor="middle" x="343" y="-272.5" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">detection unstable</text>
+</g>
+<!-- Plan -->
+<g id="node6" class="node">
+<title>Plan</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M227,-376C227,-376 197,-376 197,-376 191,-376 185,-370 185,-364 185,-364 185,-352 185,-352 185,-346 191,-340 197,-340 197,-340 227,-340 227,-340 233,-340 239,-346 239,-352 239,-352 239,-364 239,-364 239,-370 233,-376 227,-376"/>
+<text text-anchor="middle" x="212" y="-354.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Plan</text>
+</g>
+<!-- Detect&#45;&gt;Plan -->
+<g id="edge6" class="edge">
+<title>Detect&#45;&gt;Plan</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M267.1,-441C242.27,-441 212,-441 212,-441 212,-441 212,-383.01 212,-383.01"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="214.45,-383.01 212,-376.01 209.55,-383.01 214.45,-383.01"/>
+<text text-anchor="middle" x="247.5" y="-397" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">cup pose valid</text>
+</g>
+<!-- Plan&#45;&gt;Recover -->
+<g id="edge9" class="edge">
+<title>Plan&#45;&gt;Recover</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M212,-339.91C212,-283.1 212,-112 212,-112 212,-112 317.93,-112 317.93,-112"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="317.93,-114.45 324.93,-112 317.93,-109.55 317.93,-114.45"/>
+<text text-anchor="middle" x="247.5" y="-231" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">planning failed</text>
+</g>
+<!-- Pick -->
+<g id="node7" class="node">
+<title>Pick</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M126,-293C126,-293 96,-293 96,-293 90,-293 84,-287 84,-281 84,-281 84,-269 84,-269 84,-263 90,-257 96,-257 96,-257 126,-257 126,-257 132,-257 138,-263 138,-269 138,-269 138,-281 138,-281 138,-287 132,-293 126,-293"/>
+<text text-anchor="middle" x="111" y="-271.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Pick</text>
+</g>
+<!-- Plan&#45;&gt;Pick -->
+<g id="edge8" class="edge">
+<title>Plan&#45;&gt;Pick</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M184.93,-358C155.02,-358 111,-358 111,-358 111,-358 111,-300.01 111,-300.01"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="113.45,-300.01 111,-293.01 108.55,-300.01 113.45,-300.01"/>
+<text text-anchor="middle" x="153" y="-314" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">collision&#45;free plan</text>
+</g>
+<!-- Verify -->
+<g id="node8" class="node">
+<title>Verify</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M127.5,-210C127.5,-210 94.5,-210 94.5,-210 88.5,-210 82.5,-204 82.5,-198 82.5,-198 82.5,-186 82.5,-186 82.5,-180 88.5,-174 94.5,-174 94.5,-174 127.5,-174 127.5,-174 133.5,-174 139.5,-180 139.5,-186 139.5,-186 139.5,-198 139.5,-198 139.5,-204 133.5,-210 127.5,-210"/>
+<text text-anchor="middle" x="111" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Verify</text>
+</g>
+<!-- Pick&#45;&gt;Verify -->
+<g id="edge10" class="edge">
+<title>Pick&#45;&gt;Verify</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M111,-256.99C111,-256.99 111,-217.26 111,-217.26"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="113.45,-217.26 111,-210.26 108.55,-217.26 113.45,-217.26"/>
+<text text-anchor="middle" x="143.5" y="-231" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">gripper closes</text>
+</g>
+<!-- Verify&#45;&gt;Recover -->
+<g id="edge12" class="edge">
+<title>Verify&#45;&gt;Recover</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M114.75,-173.97C114.75,-148.49 114.75,-105 114.75,-105 114.75,-105 317.93,-105 317.93,-105"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="317.93,-107.45 324.93,-105 317.93,-102.55 317.93,-107.45"/>
+<text text-anchor="middle" x="160" y="-148" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">object not held</text>
+</g>
+<!-- Place -->
+<g id="node9" class="node">
+<title>Place</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M61.5,-127C61.5,-127 28.5,-127 28.5,-127 22.5,-127 16.5,-121 16.5,-115 16.5,-115 16.5,-103 16.5,-103 16.5,-97 22.5,-91 28.5,-91 28.5,-91 61.5,-91 61.5,-91 67.5,-91 73.5,-97 73.5,-103 73.5,-103 73.5,-115 73.5,-115 73.5,-121 67.5,-127 61.5,-127"/>
+<text text-anchor="middle" x="45" y="-105.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Place</text>
+</g>
+<!-- Verify&#45;&gt;Place -->
+<g id="edge11" class="edge">
+<title>Verify&#45;&gt;Place</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M86.25,-173.88C86.25,-146.56 86.25,-98 86.25,-98 86.25,-98 80.65,-98 80.65,-98"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="80.65,-95.55 73.65,-98 80.65,-100.45 80.65,-95.55"/>
+<text text-anchor="middle" x="71" y="-148" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">object held</text>
+</g>
+<!-- Complete -->
+<g id="node10" class="node">
+<title>Complete</title>
+<path fill="#172218" stroke="#76b900" stroke-width="1.4" d="M74,-40C74,-40 16,-40 16,-40 10,-40 4,-34 4,-28 4,-28 4,-16 4,-16 4,-10 10,-4 16,-4 16,-4 74,-4 74,-4 80,-4 86,-10 86,-16 86,-16 86,-28 86,-28 86,-34 80,-40 74,-40"/>
+<path fill="none" stroke="#76b900" stroke-width="1.4" d="M78,-44C78,-44 12,-44 12,-44 6,-44 0,-38 0,-32 0,-32 0,-12 0,-12 0,-6 6,0 12,0 12,0 78,0 78,0 84,0 90,-6 90,-12 90,-12 90,-32 90,-32 90,-38 84,-44 78,-44"/>
+<text text-anchor="middle" x="45" y="-18.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Complete</text>
+</g>
+<!-- Place&#45;&gt;Complete -->
+<g id="edge13" class="edge">
+<title>Place&#45;&gt;Complete</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M45,-90.97C45,-90.97 45,-51.02 45,-51.02"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="47.45,-51.02 45,-44.02 42.55,-51.02 47.45,-51.02"/>
+<text text-anchor="middle" x="86" y="-65" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">release confirmed</text>
+</g>
+</g>
+</svg>
+</figure>
 <h3 id="카메라에서-로봇팔-목표까지">카메라에서 로봇팔 목표까지</h3>
-<div class="mermaid">flowchart LR
-    I[Camera image] --&gt; D[Cup detection]
-    D --&gt; Z[Depth estimate]
-    Z --&gt; T[Camera to base transform]
-    T --&gt; P[Grasp pose in robot frame]
-    P --&gt; C[Collision-aware plan]
-    C --&gt; G[Gripper action and verification]</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 809.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
+<title>G</title>
+<!-- I -->
+<g id="node1" class="node">
+<title>I</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M96,-36C96,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 96,0 96,0 102,0 108,-6 108,-12 108,-12 108,-24 108,-24 108,-30 102,-36 96,-36"/>
+<text text-anchor="middle" x="54" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Camera image</text>
+</g>
+<!-- D -->
+<g id="node2" class="node">
+<title>D</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M185,-36C185,-36 155,-36 155,-36 149,-36 143,-30 143,-24 143,-24 143,-12 143,-12 143,-6 149,0 155,0 155,0 185,0 185,0 191,0 197,-6 197,-12 197,-12 197,-24 197,-24 197,-30 191,-36 185,-36"/>
+<text text-anchor="middle" x="170" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">D</text>
+</g>
+<!-- I&#45;&gt;D -->
+<g id="edge1" class="edge">
+<title>I&#45;&gt;D</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M108.26,-18C108.26,-18 135.92,-18 135.92,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="135.92,-20.45 142.92,-18 135.92,-15.55 135.92,-20.45"/>
+</g>
+<!-- Z -->
+<g id="node3" class="node">
+<title>Z</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M274,-36C274,-36 244,-36 244,-36 238,-36 232,-30 232,-24 232,-24 232,-12 232,-12 232,-6 238,0 244,0 244,0 274,0 274,0 280,0 286,-6 286,-12 286,-12 286,-24 286,-24 286,-30 280,-36 274,-36"/>
+<text text-anchor="middle" x="259" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Z</text>
+</g>
+<!-- D&#45;&gt;Z -->
+<g id="edge2" class="edge">
+<title>D&#45;&gt;Z</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M197.19,-18C197.19,-18 224.98,-18 224.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="224.98,-20.45 231.98,-18 224.98,-15.55 224.98,-20.45"/>
+</g>
+<!-- T -->
+<g id="node4" class="node">
+<title>T</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M363,-36C363,-36 333,-36 333,-36 327,-36 321,-30 321,-24 321,-24 321,-12 321,-12 321,-6 327,0 333,0 333,0 363,0 363,0 369,0 375,-6 375,-12 375,-12 375,-24 375,-24 375,-30 369,-36 363,-36"/>
+<text text-anchor="middle" x="348" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">T</text>
+</g>
+<!-- Z&#45;&gt;T -->
+<g id="edge3" class="edge">
+<title>Z&#45;&gt;T</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M286.19,-18C286.19,-18 313.98,-18 313.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="313.98,-20.45 320.98,-18 313.98,-15.55 313.98,-20.45"/>
+</g>
+<!-- P -->
+<g id="node5" class="node">
+<title>P</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M452,-36C452,-36 422,-36 422,-36 416,-36 410,-30 410,-24 410,-24 410,-12 410,-12 410,-6 416,0 422,0 422,0 452,0 452,0 458,0 464,-6 464,-12 464,-12 464,-24 464,-24 464,-30 458,-36 452,-36"/>
+<text text-anchor="middle" x="437" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">P</text>
+</g>
+<!-- T&#45;&gt;P -->
+<g id="edge4" class="edge">
+<title>T&#45;&gt;P</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M375.19,-18C375.19,-18 402.98,-18 402.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="402.98,-20.45 409.98,-18 402.98,-15.55 402.98,-20.45"/>
+</g>
+<!-- C -->
+<g id="node6" class="node">
+<title>C</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M541,-36C541,-36 511,-36 511,-36 505,-36 499,-30 499,-24 499,-24 499,-12 499,-12 499,-6 505,0 511,0 511,0 541,0 541,0 547,0 553,-6 553,-12 553,-12 553,-24 553,-24 553,-30 547,-36 541,-36"/>
+<text text-anchor="middle" x="526" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">C</text>
+</g>
+<!-- P&#45;&gt;C -->
+<g id="edge5" class="edge">
+<title>P&#45;&gt;C</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M464.19,-18C464.19,-18 491.98,-18 491.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="491.98,-20.45 498.98,-18 491.98,-15.55 491.98,-20.45"/>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M774,-36C774,-36 600,-36 600,-36 594,-36 588,-30 588,-24 588,-24 588,-12 588,-12 588,-6 594,0 600,0 600,0 774,0 774,0 780,0 786,-6 786,-12 786,-12 786,-24 786,-24 786,-30 780,-36 774,-36"/>
+<text text-anchor="middle" x="687" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Gripper action and verification</text>
+</g>
+<!-- C&#45;&gt;G -->
+<g id="edge6" class="edge">
+<title>C&#45;&gt;G</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M553.31,-18C553.31,-18 580.76,-18 580.76,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="580.76,-20.45 587.76,-18 580.76,-15.55 580.76,-20.45"/>
+</g>
+</g>
+</svg>
+</figure>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>주행 goal 완료 후 base 정지와 도킹 허용 오차를 확인해야 팔 단계로 넘어간다. 인식·파지·놓기 실패는 상태별 timeout/retry와 결과 로그에 남긴다.</p>
 </section>
@@ -244,17 +482,135 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>성공 조건의 숫자는 실제 로봇 크기와 센서 오차를 측정해 정해야 한다. 임의의 수치를 성능 기준처럼 복사하지 않는다.</p>
 <h2 id="section-4">2. 미션 상태 기계</h2>
 <p>작업을 상태 기계로 표현하면 동시에 여러 노드가 명령하는 일을 막고 실패 위치를 알 수 있다.</p>
-<div class="mermaid">stateDiagram-v2
-    [*] --&gt; Navigate
-    Navigate --&gt; Dock: 목표 도달
-    Dock --&gt; Detect: 정렬 확인
-    Detect --&gt; Reach: 컵 pose 유효
-    Reach --&gt; Grasp: 접근 완료
-    Grasp --&gt; Place: 접촉 성공
-    Place --&gt; Complete: 놓기 확인
-    Navigate --&gt; Abort: timeout/안전 오류
-    Dock --&gt; Abort: 재시도 초과
-    Detect --&gt; Abort: 대상 미검출</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 377.04 614.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 602.52)">
+<title>G</title>
+<!-- __start__ -->
+<g id="node1" class="node">
+<title>__start__</title>
+<ellipse fill="#9bdc28" stroke="#9bdc28" stroke-width="1.4" cx="234" cy="-585" rx="6" ry="6"/>
+</g>
+<!-- Navigate -->
+<g id="node2" class="node">
+<title>Navigate</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M260,-542C260,-542 208,-542 208,-542 202,-542 196,-536 196,-530 196,-530 196,-518 196,-518 196,-512 202,-506 208,-506 208,-506 260,-506 260,-506 266,-506 272,-512 272,-518 272,-518 272,-530 272,-530 272,-536 266,-542 260,-542"/>
+<text text-anchor="middle" x="234" y="-520.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Navigate</text>
+</g>
+<!-- __start__&#45;&gt;Navigate -->
+<g id="edge1" class="edge">
+<title>__start__&#45;&gt;Navigate</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M234,-578.93C234,-578.93 234,-549.15 234,-549.15"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="236.45,-549.15 234,-542.15 231.55,-549.15 236.45,-549.15"/>
+</g>
+<!-- Dock -->
+<g id="node3" class="node">
+<title>Dock</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M207.5,-459C207.5,-459 176.5,-459 176.5,-459 170.5,-459 164.5,-453 164.5,-447 164.5,-447 164.5,-435 164.5,-435 164.5,-429 170.5,-423 176.5,-423 176.5,-423 207.5,-423 207.5,-423 213.5,-423 219.5,-429 219.5,-435 219.5,-435 219.5,-447 219.5,-447 219.5,-453 213.5,-459 207.5,-459"/>
+<text text-anchor="middle" x="192" y="-437.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Dock</text>
+</g>
+<!-- Navigate&#45;&gt;Dock -->
+<g id="edge2" class="edge">
+<title>Navigate&#45;&gt;Dock</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M207.75,-505.99C207.75,-505.99 207.75,-466.26 207.75,-466.26"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="210.2,-466.26 207.75,-459.26 205.3,-466.26 210.2,-466.26"/>
+<text text-anchor="middle" x="225.5" y="-480" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">목표 도달</text>
+</g>
+<!-- Abort -->
+<g id="node9" class="node">
+<title>Abort</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M209,-293C209,-293 175,-293 175,-293 169,-293 163,-287 163,-281 163,-281 163,-269 163,-269 163,-263 169,-257 175,-257 175,-257 209,-257 209,-257 215,-257 221,-263 221,-269 221,-269 221,-281 221,-281 221,-287 215,-293 209,-293"/>
+<text text-anchor="middle" x="192" y="-271.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Abort</text>
+</g>
+<!-- Navigate&#45;&gt;Abort -->
+<g id="edge8" class="edge">
+<title>Navigate&#45;&gt;Abort</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M246.5,-505.69C246.5,-448.19 246.5,-275 246.5,-275 246.5,-275 228.16,-275 228.16,-275"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="228.16,-272.55 221.16,-275 228.16,-277.45 228.16,-272.55"/>
+<text text-anchor="middle" x="314.5" y="-397" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">timeout/안전 오류</text>
+</g>
+<!-- Detect -->
+<g id="node4" class="node">
+<title>Detect</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M133.5,-376C133.5,-376 94.5,-376 94.5,-376 88.5,-376 82.5,-370 82.5,-364 82.5,-364 82.5,-352 82.5,-352 82.5,-346 88.5,-340 94.5,-340 94.5,-340 133.5,-340 133.5,-340 139.5,-340 145.5,-346 145.5,-352 145.5,-352 145.5,-364 145.5,-364 145.5,-370 139.5,-376 133.5,-376"/>
+<text text-anchor="middle" x="114" y="-354.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Detect</text>
+</g>
+<!-- Dock&#45;&gt;Detect -->
+<g id="edge3" class="edge">
+<title>Dock&#45;&gt;Detect</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M182.83,-422.99C182.83,-398.58 182.83,-358 182.83,-358 182.83,-358 152.6,-358 152.6,-358"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="152.6,-355.55 145.6,-358 152.6,-360.45 152.6,-355.55"/>
+<text text-anchor="middle" x="144.5" y="-397" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">정렬 확인</text>
+</g>
+<!-- Dock&#45;&gt;Abort -->
+<g id="edge9" class="edge">
+<title>Dock&#45;&gt;Abort</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M201.17,-422.92C201.17,-422.92 201.17,-300.06 201.17,-300.06"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="203.62,-300.06 201.17,-293.06 198.72,-300.06 203.62,-300.06"/>
+<text text-anchor="middle" x="216" y="-355.5" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">재시도 초과</text>
+</g>
+<!-- Reach -->
+<g id="node5" class="node">
+<title>Reach</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M63.5,-293C63.5,-293 26.5,-293 26.5,-293 20.5,-293 14.5,-287 14.5,-281 14.5,-281 14.5,-269 14.5,-269 14.5,-263 20.5,-257 26.5,-257 26.5,-257 63.5,-257 63.5,-257 69.5,-257 75.5,-263 75.5,-269 75.5,-269 75.5,-281 75.5,-281 75.5,-287 69.5,-293 63.5,-293"/>
+<text text-anchor="middle" x="45" y="-271.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Reach</text>
+</g>
+<!-- Detect&#45;&gt;Reach -->
+<g id="edge4" class="edge">
+<title>Detect&#45;&gt;Reach</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M86.25,-339.99C86.25,-313.98 86.25,-269 86.25,-269 86.25,-269 82.84,-269 82.84,-269"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="82.84,-266.55 75.84,-269 82.84,-271.45 82.84,-266.55"/>
+<text text-anchor="middle" x="72" y="-314" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">컵 pose 유효</text>
+</g>
+<!-- Detect&#45;&gt;Abort -->
+<g id="edge10" class="edge">
+<title>Detect&#45;&gt;Abort</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M117.75,-339.75C117.75,-316.98 117.75,-281 117.75,-281 117.75,-281 155.65,-281 155.65,-281"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="155.65,-283.45 162.65,-281 155.65,-278.55 155.65,-283.45"/>
+<text text-anchor="middle" x="151" y="-314" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">대상 미검출</text>
+</g>
+<!-- Grasp -->
+<g id="node6" class="node">
+<title>Grasp</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M62.5,-210C62.5,-210 27.5,-210 27.5,-210 21.5,-210 15.5,-204 15.5,-198 15.5,-198 15.5,-186 15.5,-186 15.5,-180 21.5,-174 27.5,-174 27.5,-174 62.5,-174 62.5,-174 68.5,-174 74.5,-180 74.5,-186 74.5,-186 74.5,-198 74.5,-198 74.5,-204 68.5,-210 62.5,-210"/>
+<text text-anchor="middle" x="45" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Grasp</text>
+</g>
+<!-- Reach&#45;&gt;Grasp -->
+<g id="edge5" class="edge">
+<title>Reach&#45;&gt;Grasp</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M45,-256.99C45,-256.99 45,-217.26 45,-217.26"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="47.45,-217.26 45,-210.26 42.55,-217.26 47.45,-217.26"/>
+<text text-anchor="middle" x="64.5" y="-231" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">접근 완료</text>
+</g>
+<!-- Place -->
+<g id="node7" class="node">
+<title>Place</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M61.5,-127C61.5,-127 28.5,-127 28.5,-127 22.5,-127 16.5,-121 16.5,-115 16.5,-115 16.5,-103 16.5,-103 16.5,-97 22.5,-91 28.5,-91 28.5,-91 61.5,-91 61.5,-91 67.5,-91 73.5,-97 73.5,-103 73.5,-103 73.5,-115 73.5,-115 73.5,-121 67.5,-127 61.5,-127"/>
+<text text-anchor="middle" x="45" y="-105.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Place</text>
+</g>
+<!-- Grasp&#45;&gt;Place -->
+<g id="edge6" class="edge">
+<title>Grasp&#45;&gt;Place</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M45,-173.99C45,-173.99 45,-134.26 45,-134.26"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="47.45,-134.26 45,-127.26 42.55,-134.26 47.45,-134.26"/>
+<text text-anchor="middle" x="64.5" y="-148" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">접촉 성공</text>
+</g>
+<!-- Complete -->
+<g id="node8" class="node">
+<title>Complete</title>
+<path fill="#172218" stroke="#76b900" stroke-width="1.4" d="M74,-40C74,-40 16,-40 16,-40 10,-40 4,-34 4,-28 4,-28 4,-16 4,-16 4,-10 10,-4 16,-4 16,-4 74,-4 74,-4 80,-4 86,-10 86,-16 86,-16 86,-28 86,-28 86,-34 80,-40 74,-40"/>
+<path fill="none" stroke="#76b900" stroke-width="1.4" d="M78,-44C78,-44 12,-44 12,-44 6,-44 0,-38 0,-32 0,-32 0,-12 0,-12 0,-6 6,0 12,0 12,0 78,0 78,0 84,0 90,-6 90,-12 90,-12 90,-32 90,-32 90,-38 84,-44 78,-44"/>
+<text text-anchor="middle" x="45" y="-18.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Complete</text>
+</g>
+<!-- Place&#45;&gt;Complete -->
+<g id="edge7" class="edge">
+<title>Place&#45;&gt;Complete</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M45,-90.97C45,-90.97 45,-51.02 45,-51.02"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="47.45,-51.02 45,-44.02 42.55,-51.02 47.45,-51.02"/>
+<text text-anchor="middle" x="64.5" y="-65" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">놓기 확인</text>
+</g>
+</g>
+</svg>
+</figure>
 <p>각 상태는 완료·취소·오류 결과를 반환해야 다음으로 넘어간다. Nav2 goal을 보냈다는 이유로 바로 팔 작업을 시작하면 로봇이 실제로 정지하기 전에 팔이 움직일 수 있다.</p>
 <h2 id="section-5">3. 이동에서 도킹으로 handoff</h2>
 <p>Nav2는 전역 지도에서 목표로 주행한다. 도킹은 마지막 수십 cm 구간의 정렬·접근처럼 더 엄격한 위치 조건을 다룰 수 있다. 두 단계의 책임을 분리한다.</p>

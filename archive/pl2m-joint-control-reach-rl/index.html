@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -161,22 +161,177 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </section>
 <section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
 <h3 id="로봇-모델에서-관절-응답까지">로봇 모델에서 관절 응답까지</h3>
-<div class="mermaid">flowchart LR
-    U[URDF/USD assets] --&gt; J[Joint name, axis, limit]
-    J --&gt; A[Articulation and drives]
-    A --&gt; P[Physics and gravity]
-    P --&gt; O[Joint and end-effector observations]
-    O --&gt; C[Position or effort action]
-    C --&gt; A</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 591.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 74.52)">
+<title>G</title>
+<!-- U -->
+<g id="node1" class="node">
+<title>U</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M111,-36C111,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 111,0 111,0 117,0 123,-6 123,-12 123,-12 123,-24 123,-24 123,-30 117,-36 111,-36"/>
+<text text-anchor="middle" x="61.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">URDF/USD assets</text>
+</g>
+<!-- J -->
+<g id="node2" class="node">
+<title>J</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M200,-36C200,-36 170,-36 170,-36 164,-36 158,-30 158,-24 158,-24 158,-12 158,-12 158,-6 164,0 170,0 170,0 200,0 200,0 206,0 212,-6 212,-12 212,-12 212,-24 212,-24 212,-30 206,-36 200,-36"/>
+<text text-anchor="middle" x="185" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">J</text>
+</g>
+<!-- U&#45;&gt;J -->
+<g id="edge1" class="edge">
+<title>U&#45;&gt;J</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M123.25,-18C123.25,-18 150.9,-18 150.9,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="150.9,-20.45 157.9,-18 150.9,-15.55 150.9,-20.45"/>
+</g>
+<!-- A -->
+<g id="node3" class="node">
+<title>A</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M289,-36C289,-36 259,-36 259,-36 253,-36 247,-30 247,-24 247,-24 247,-12 247,-12 247,-6 253,0 259,0 259,0 289,0 289,0 295,0 301,-6 301,-12 301,-12 301,-24 301,-24 301,-30 295,-36 289,-36"/>
+<text text-anchor="middle" x="274" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">A</text>
+</g>
+<!-- J&#45;&gt;A -->
+<g id="edge2" class="edge">
+<title>J&#45;&gt;A</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M212.19,-18C212.19,-18 239.98,-18 239.98,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="239.98,-20.45 246.98,-18 239.98,-15.55 239.98,-20.45"/>
+</g>
+<!-- P -->
+<g id="node4" class="node">
+<title>P</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M378,-63C378,-63 348,-63 348,-63 342,-63 336,-57 336,-51 336,-51 336,-39 336,-39 336,-33 342,-27 348,-27 348,-27 378,-27 378,-27 384,-27 390,-33 390,-39 390,-39 390,-51 390,-51 390,-57 384,-63 378,-63"/>
+<text text-anchor="middle" x="363" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">P</text>
+</g>
+<!-- A&#45;&gt;P -->
+<g id="edge3" class="edge">
+<title>A&#45;&gt;P</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M301.19,-31.5C301.19,-31.5 328.98,-31.5 328.98,-31.5"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="328.98,-33.95 335.98,-31.5 328.98,-29.05 328.98,-33.95"/>
+</g>
+<!-- O -->
+<g id="node5" class="node">
+<title>O</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M467,-63C467,-63 437,-63 437,-63 431,-63 425,-57 425,-51 425,-51 425,-39 425,-39 425,-33 431,-27 437,-27 437,-27 467,-27 467,-27 473,-27 479,-33 479,-39 479,-39 479,-51 479,-51 479,-57 473,-63 467,-63"/>
+<text text-anchor="middle" x="452" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">O</text>
+</g>
+<!-- P&#45;&gt;O -->
+<g id="edge4" class="edge">
+<title>P&#45;&gt;O</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M390.19,-45C390.19,-45 417.98,-45 417.98,-45"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="417.98,-47.45 424.98,-45 417.98,-42.55 417.98,-47.45"/>
+</g>
+<!-- C -->
+<g id="node6" class="node">
+<title>C</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M556,-36C556,-36 526,-36 526,-36 520,-36 514,-30 514,-24 514,-24 514,-12 514,-12 514,-6 520,0 526,0 526,0 556,0 556,0 562,0 568,-6 568,-12 568,-12 568,-24 568,-24 568,-30 562,-36 556,-36"/>
+<text text-anchor="middle" x="541" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">C</text>
+</g>
+<!-- O&#45;&gt;C -->
+<g id="edge5" class="edge">
+<title>O&#45;&gt;C</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M479.19,-31.5C479.19,-31.5 506.98,-31.5 506.98,-31.5"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="506.98,-33.95 513.98,-31.5 506.98,-29.05 506.98,-33.95"/>
+</g>
+<!-- C&#45;&gt;A -->
+<g id="edge6" class="edge">
+<title>C&#45;&gt;A</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M513.93,-13.5C513.93,-13.5 308.14,-13.5 308.14,-13.5"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="308.14,-11.05 301.14,-13.5 308.14,-15.95 308.14,-11.05"/>
+</g>
+</g>
+</svg>
+</figure>
 <h3 id="reach-학습과-평가">Reach 학습과 평가</h3>
-<div class="mermaid">flowchart LR
-    T[Target and arm state] --&gt; O[Observation]
-    O --&gt; M[Policy action]
-    M --&gt; S[Physics step]
-    S --&gt; R[Distance and motion reward]
-    R --&gt; D{Done or timeout?}
-    D --&gt;|no| O
-    D --&gt;|yes| V[Held-out evaluation and metrics]</div>
+<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 883.04 98.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 86.52)">
+<title>G</title>
+<!-- T -->
+<g id="node1" class="node">
+<title>T</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M131,-36C131,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 131,0 131,0 137,0 143,-6 143,-12 143,-12 143,-24 143,-24 143,-30 137,-36 131,-36"/>
+<text text-anchor="middle" x="71.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Target and arm state</text>
+</g>
+<!-- O -->
+<g id="node2" class="node">
+<title>O</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M222,-36C222,-36 192,-36 192,-36 186,-36 180,-30 180,-24 180,-24 180,-12 180,-12 180,-6 186,0 192,0 192,0 222,0 222,0 228,0 234,-6 234,-12 234,-12 234,-24 234,-24 234,-30 228,-36 222,-36"/>
+<text text-anchor="middle" x="207" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">O</text>
+</g>
+<!-- T&#45;&gt;O -->
+<g id="edge1" class="edge">
+<title>T&#45;&gt;O</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M143.22,-18C143.22,-18 172.9,-18 172.9,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="172.9,-20.45 179.9,-18 172.9,-15.55 172.9,-20.45"/>
+</g>
+<!-- M -->
+<g id="node3" class="node">
+<title>M</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M313,-75C313,-75 283,-75 283,-75 277,-75 271,-69 271,-63 271,-63 271,-51 271,-51 271,-45 277,-39 283,-39 283,-39 313,-39 313,-39 319,-39 325,-45 325,-51 325,-51 325,-63 325,-63 325,-69 319,-75 313,-75"/>
+<text text-anchor="middle" x="298" y="-53.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">M</text>
+</g>
+<!-- O&#45;&gt;M -->
+<g id="edge2" class="edge">
+<title>O&#45;&gt;M</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M234.3,-24C261.11,-24 298,-24 298,-24 298,-24 298,-31.96 298,-31.96"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="295.55,-31.96 298,-38.96 300.45,-31.96 295.55,-31.96"/>
+</g>
+<!-- S -->
+<g id="node4" class="node">
+<title>S</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M404,-75C404,-75 374,-75 374,-75 368,-75 362,-69 362,-63 362,-63 362,-51 362,-51 362,-45 368,-39 374,-39 374,-39 404,-39 404,-39 410,-39 416,-45 416,-51 416,-51 416,-63 416,-63 416,-69 410,-75 404,-75"/>
+<text text-anchor="middle" x="389" y="-53.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">S</text>
+</g>
+<!-- M&#45;&gt;S -->
+<g id="edge3" class="edge">
+<title>M&#45;&gt;S</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M325.3,-57C325.3,-57 354.72,-57 354.72,-57"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="354.72,-59.45 361.72,-57 354.72,-54.55 354.72,-59.45"/>
+</g>
+<!-- R -->
+<g id="node5" class="node">
+<title>R</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M495,-75C495,-75 465,-75 465,-75 459,-75 453,-69 453,-63 453,-63 453,-51 453,-51 453,-45 459,-39 465,-39 465,-39 495,-39 495,-39 501,-39 507,-45 507,-51 507,-51 507,-63 507,-63 507,-69 501,-75 495,-75"/>
+<text text-anchor="middle" x="480" y="-53.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">R</text>
+</g>
+<!-- S&#45;&gt;R -->
+<g id="edge4" class="edge">
+<title>S&#45;&gt;R</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M416.3,-57C416.3,-57 445.72,-57 445.72,-57"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="445.72,-59.45 452.72,-57 445.72,-54.55 445.72,-59.45"/>
+</g>
+<!-- D -->
+<g id="node6" class="node">
+<title>D</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M586,-36C586,-36 556,-36 556,-36 550,-36 544,-30 544,-24 544,-24 544,-12 544,-12 544,-6 550,0 556,0 556,0 586,0 586,0 592,0 598,-6 598,-12 598,-12 598,-24 598,-24 598,-30 592,-36 586,-36"/>
+<text text-anchor="middle" x="571" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">D</text>
+</g>
+<!-- R&#45;&gt;D -->
+<g id="edge5" class="edge">
+<title>R&#45;&gt;D</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M507.3,-57C534.11,-57 571,-57 571,-57 571,-57 571,-43.13 571,-43.13"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="573.45,-43.13 571,-36.13 568.55,-43.13 573.45,-43.13"/>
+</g>
+<!-- D&#45;&gt;O -->
+<g id="edge6" class="edge">
+<title>D&#45;&gt;O</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M543.94,-12C543.94,-12 241.24,-12 241.24,-12"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="241.24,-9.55 234.24,-12 241.24,-14.45 241.24,-9.55"/>
+<text text-anchor="middle" x="389" y="-7" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">no</text>
+</g>
+<!-- V -->
+<g id="node7" class="node">
+<title>V</title>
+<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M848,-36C848,-36 662,-36 662,-36 656,-36 650,-30 650,-24 650,-24 650,-12 650,-12 650,-6 656,0 662,0 662,0 848,0 848,0 854,0 860,-6 860,-12 860,-12 860,-24 860,-24 860,-30 854,-36 848,-36"/>
+<text text-anchor="middle" x="755" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Held&#45;out evaluation and metrics</text>
+</g>
+<!-- D&#45;&gt;V -->
+<g id="edge7" class="edge">
+<title>D&#45;&gt;V</title>
+<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M598.15,-18C598.15,-18 642.89,-18 642.89,-18"/>
+<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="642.89,-20.45 649.89,-18 642.89,-15.55 642.89,-20.45"/>
+<text text-anchor="middle" x="624" y="-21" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">yes</text>
+</g>
+</g>
+</svg>
+</figure>
 <h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
 <p>Reach task는 USD/URDF 관절 배열과 action 배열이 일치해야 한다. 학습 reward만 보지 말고 성공률·최종 거리·정착 시간·collision·joint limit을 분리해 기록한다.</p>
 </section>
