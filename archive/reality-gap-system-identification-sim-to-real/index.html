@@ -113,10 +113,9 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </div>
 <div class="article-meta"><span class="category">RESEARCH NOTE / DAY 12</span><time datetime="2026-12-08">2026-12-08</time></div>
 <h1 class="article-title" id="article-title">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</h1><p class="rn-description">회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</p>
-<div class="rn-meta"><span>2026.12.08 학습</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 12</span></div><div class="rn-tags"><span>Isaac Lab</span><span>Sim-to-Real</span><span>시스템 식별</span><span>도메인 랜덤화</span><span>ONNX</span></div></header>
+<div class="rn-meta"><span>2026.12.08</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 12</span></div><div class="rn-tags"><span>Isaac Lab</span><span>Sim-to-Real</span><span>시스템 식별</span><span>도메인 랜덤화</span><span>ONNX</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 가상에서 성공한 정책이 왜 다른 모델에서는 실패할까?</a><a href="#section-4">2. 그래프를 겹치면 차이는 보이지만 원인이 확정되지는 않는다</a><a href="#section-5">3. 명령이 늦게 전달되는 현상을 모델링한다</a><a href="#section-6">4. 시스템 식별: 물리 특성을 각각 측정하는 이유</a><a href="#section-7">5. 스텝 응답으로 구동기의 지연과 가속 반응을 측정한다</a><a href="#section-8">6. 추정값을 반영하니 정책의 전이 성능이 달라졌다</a><a href="#section-9">7. 센서 모델: 정책이 볼 수 있는 값만 사용한다</a><a href="#section-10">8. 도메인 랜덤화: 측정 하나가 모든 조건의 정답은 아니다</a><a href="#section-11">9. 단계별 평가: 최종 보상보다 전이 성공률을 본다</a><a href="#section-12">10. ONNX 내보내기: 정책 파일과 실제 제어기는 다르다</a><a href="#section-13">11. 사족보행 로봇에 연결하면 무엇을 검증해야 할까?</a><a href="#section-14">12. 직접 따라가기: 실습 로드맵</a><a href="#section-15">13. 헷갈리기 쉬운 점</a><a href="#section-16">14. 핵심 정리</a><a href="#section-17">15. 스스로 점검하기</a><a href="#section-18">16. 다음 글</a><a href="#section-19">References</a></nav></details>
-<h2 id="section-1">요약</h2>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 가상에서 성공한 정책이 왜 다른 모델에서는 실패할까?</a><a href="#section-4">2. 그래프를 겹치면 차이는 보이지만 원인이 확정되지는 않는다</a><a href="#section-5">3. 명령이 늦게 전달되는 현상을 모델링한다</a><a href="#section-6">4. 시스템 식별: 물리 특성을 각각 측정하는 이유</a><a href="#section-7">5. 스텝 응답으로 구동기의 지연과 가속 반응을 측정한다</a><a href="#section-8">6. 추정값을 반영하니 정책의 전이 성능이 달라졌다</a><a href="#section-9">7. 센서 모델: 정책이 볼 수 있는 값만 사용한다</a><a href="#section-10">8. 도메인 랜덤화: 측정 하나가 모든 조건의 정답은 아니다</a><a href="#section-11">9. 단계별 평가: 최종 보상보다 전이 성공률을 본다</a><a href="#section-12">10. ONNX 내보내기: 정책 파일과 실제 제어기는 다르다</a><a href="#section-13">11. 사족보행 로봇에 연결하면 무엇을 검증해야 할까?</a><a href="#section-14">12. 직접 따라가기: 실습 로드맵</a><a href="#section-15">13. 헷갈리기 쉬운 점</a><a href="#section-16">14. 핵심 정리</a><a href="#section-17">15. 스스로 점검하기</a><a href="#section-18">16. 다음 글</a><a href="#section-19">References</a></nav></details><h2 id="section-1">요약</h2>
 <ul>
 <li>시뮬레이션에서 학습에 성공한 진자 정책이 다른 물리·센서 특성을 가진 대상 모델에서는 실패한다. 이를 Reality Gap의 사례로 살핀다.</li>
 <li>자유진동 실험으로 진자의 마찰을, 스텝 응답 실험으로 구동 팔의 지연과 가속 배율을 추정한다. 측정값을 가상 모델에 반영하는 Real-to-Sim의 과정이다.</li>
@@ -130,12 +129,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>자료에서 실물(real)이라고 부르는 장치는 실제 하드웨어가 아니라 실제 장치의 숨은 물리 특성을 흉내 낸 두 번째 Isaac Sim 모델이다. 이하에서는 이를 <strong>대상 모델</strong>이라고 부른다. 두 가상 모델의 결과로 시스템 식별과 현실 전이 방법을 배우되, 실물 로봇의 성능은 별도로 검증해야 한다.</p>
 <h2 id="section-3">1. 가상에서 성공한 정책이 왜 다른 모델에서는 실패할까?</h2>
 <p>시뮬레이션은 현실을 수학적으로 표현한 모델이다. 같은 외형의 로봇이라도 모터 명령이 전달되는 시간, 관절 마찰, 모터의 속도 및 힘, 센서 오차가 달라지면 결과가 바뀐다. 학습된 정책은 현재 관찰을 보고 다음 행동을 결정하므로 작은 차이가 매 제어 주기마다 누적될 수 있다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>비교 항목</th>
@@ -167,12 +161,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tbody>
 </table></div>
 <p>세 가지 방법을 함께 사용해서 차이를 줄인다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>방법</th>
@@ -198,83 +187,17 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="대상 모델 기록 → 시스템 식별: 물리값 추정 · 시스템 식별: 물리값 추정 → 보정된 시뮬레이션 · 보정된 시뮬레이션 → 도메인 랜덤화 + 센서 모델 · 도메인 랜덤화 + 센서 모델 → 정책 학습 · 정책 학습 → 대상 모델 독립 평가 · 대상 모델 독립 평가 → 시스템 식별: 물리값 추정">
-<svg viewBox="9.36 9.36 218.86 343.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 339.36)">
-<title>
-G
-</title>
-<g id="d1-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M164,-326C164,-326 90,-326 90,-326 84,-326 78,-320 78,-314 78,-314 78,-302 78,-302 78,-296 84,-290 90,-290 90,-290 164,-290 164,-290 170,-290 176,-296 176,-302 176,-302 176,-314 176,-314 176,-320 170,-326 164,-326"/> <text text-anchor="middle" x="127" y="-304.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">대상 모델 기록</text> </g>
-<g id="d1-node2" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M189.5,-268C189.5,-268 64.5,-268 64.5,-268 58.5,-268 52.5,-262 52.5,-256 52.5,-256 52.5,-244 52.5,-244 52.5,-238 58.5,-232 64.5,-232 64.5,-232 189.5,-232 189.5,-232 195.5,-232 201.5,-238 201.5,-244 201.5,-244 201.5,-256 201.5,-256 201.5,-262 195.5,-268 189.5,-268"/> <text text-anchor="middle" x="127" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">시스템 식별: 물리값 추정</text> </g>
-<g id="d1-edge1" class="edge">
-<title>
-A-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M127,-289.89C127,-285.23 127,-280.08 127,-275.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="129.45,-275 127,-268 124.55,-275 129.45,-275"/> </g>
-<g id="d1-node3" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M135,-210C135,-210 41,-210 41,-210 35,-210 29,-204 29,-198 29,-198 29,-186 29,-186 29,-180 35,-174 41,-174 41,-174 135,-174 135,-174 141,-174 147,-180 147,-186 147,-186 147,-198 147,-198 147,-204 141,-210 135,-210"/> <text text-anchor="middle" x="88" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">보정된 시뮬레이션</text> </g>
-<g id="d1-edge2" class="edge">
-<title>
-B-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M115.09,-231.89C111.61,-226.9 107.75,-221.36 104.06,-216.06"/> <polygon fill="#83a76b" stroke="#83a76b" points="105.85,-214.35 99.84,-210 101.83,-217.15 105.85,-214.35"/> </g>
-<g id="d1-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M144,-152C144,-152 12,-152 12,-152 6,-152 0,-146 0,-140 0,-140 0,-128 0,-128 0,-122 6,-116 12,-116 12,-116 144,-116 144,-116 150,-116 156,-122 156,-128 156,-128 156,-140 156,-140 156,-146 150,-152 144,-152"/> <text text-anchor="middle" x="78" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">도메인 랜덤화 + 센서 모델</text> </g>
-<g id="d1-edge3" class="edge">
-<title>
-C-&gt;D
-</title>
-<path fill="none" stroke="#83a76b" d="M84.95,-173.89C84.11,-169.23 83.19,-164.08 82.3,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="84.68,-158.46 81.04,-152 79.85,-159.32 84.68,-158.46"/> </g>
-<g id="d1-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M123.5,-94C123.5,-94 74.5,-94 74.5,-94 68.5,-94 62.5,-88 62.5,-82 62.5,-82 62.5,-70 62.5,-70 62.5,-64 68.5,-58 74.5,-58 74.5,-58 123.5,-58 123.5,-58 129.5,-58 135.5,-64 135.5,-70 135.5,-70 135.5,-82 135.5,-82 135.5,-88 129.5,-94 123.5,-94"/> <text text-anchor="middle" x="99" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">정책 학습</text> </g>
-<g id="d1-edge4" class="edge">
-<title>
-D-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M84.41,-115.89C86.21,-111.12 88.19,-105.84 90.09,-100.75"/> <polygon fill="#83a76b" stroke="#83a76b" points="92.46,-101.42 92.62,-94 87.87,-99.7 92.46,-101.42"/> </g>
-<g id="d1-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M177,-36C177,-36 77,-36 77,-36 71,-36 65,-30 65,-24 65,-24 65,-12 65,-12 65,-6 71,0 77,0 77,0 177,0 177,0 183,0 189,-6 189,-12 189,-12 189,-24 189,-24 189,-30 183,-36 177,-36"/> <text text-anchor="middle" x="127" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">대상 모델 독립 평가</text> </g>
-<g id="d1-edge5" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M107.55,-57.89C110,-53.01 112.7,-47.6 115.3,-42.41"/> <polygon fill="#83a76b" stroke="#83a76b" points="117.56,-43.36 118.5,-36 113.18,-41.17 117.56,-43.36"/> </g>
-<g id="d1-edge6" class="edge">
-<title>
-F-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M135.63,-36.34C144.57,-55.34 157.91,-86.98 163,-116 170.25,-157.34 169.56,-171.02 154,-210 151.85,-215.38 148.85,-220.74 145.62,-225.7"/> <polygon fill="#83a76b" stroke="#83a76b" points="143.42,-224.57 141.46,-231.72 147.45,-227.36 143.42,-224.57"/> </g> </g>
-</svg>
-</div>
-</div>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;대상 모델 기록&quot;] --&gt; B[&quot;시스템 식별: 물리값 추정&quot;]
+    B --&gt; C[&quot;보정된 시뮬레이션&quot;]
+    C --&gt; D[&quot;도메인 랜덤화 + 센서 모델&quot;]
+    D --&gt; E[&quot;정책 학습&quot;]
+    E --&gt; F[&quot;대상 모델 독립 평가&quot;]
+    F --&gt; B</code></pre>
 <p>Real-to-Sim이 현실 정보를 시뮬레이션에 가져오는 방향이라면 Sim-to-Real은 시뮬레이션에서 얻은 정책을 실제 시스템에 옮기는 방향이다. 이 과정은 서로 반복되며, 모델을 정교하게 만들더라도 실제 장치의 안전하고 안정적인 동작이 자동으로 보장되는 것은 아니다.</p>
 <h2 id="section-4">2. 그래프를 겹치면 차이는 보이지만 원인이 확정되지는 않는다</h2>
 <p>DAY 11의 에너지 보상 정책은 이상 환경에서 256개 시도 모두 진자를 세웠고, 대상 모델에서는 20개 시도 모두 1초 유지에 실패했다. 같은 정책 파일을 쓰고 8초 동안 진자 각도·팔 각도·정규화 행동을 기록한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>기록</th>
@@ -304,7 +227,7 @@ F-&gt;B
 <p>이 숫자가 곧바로 모터의 순수 지연이라는 뜻은 아니다. 실제 움직임이 1°에 도달하는 시간에는 지연과 구동 반응이 함께 들어 있다. 대상 팔이 약 34~51 ms 사이에 작은 움직임을 시작한 것을 바탕으로 지연을 약 40 ms로 가정했다. 더 정확히 알려면 양쪽에 같은 입력을 보내는 실험이 필요하다.</p>
 <h2 id="section-5">3. 명령이 늦게 전달되는 현상을 모델링한다</h2>
 <p>물리 간격은 DAY 11과 같은 1/700초이고, 정책은 물리 스텝 12회마다 갱신된다. 지연을 넣을 때에는 정책 스텝과 물리 스텝을 구별해야 한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>항목</th>
@@ -341,170 +264,28 @@ F-&gt;B
 </tbody>
 </table></div>
 <p>명령 기록을 물리 스텝마다 갱신하고, 각 환경의 지연에 해당하는 과거 명령을 꺼낸다. 기록의 인덱스 0이 현재 명령이라면 28번은 28개 물리 스텝 전의 명령이다. 새 에피소드가 시작되면 해당 환경의 기록을 초기화해 이전 시행의 명령이 섞이지 않게 한다.</p>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="정책 출력 a → 최대 가속도 × 가속 배율 · 최대 가속도 × 가속 배율 → 명령 기록에 저장 · 명령 기록에 저장 → 지연된 명령 선택 · 지연된 명령 선택 → 회전 경계 제동 · 회전 경계 제동 → 목표 속도 누적 및 제한 · 목표 속도 누적 및 제한 → 물리 구동">
-<svg viewBox="9.36 9.36 167.36 401.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 397.36)">
-<title>
-G
-</title>
-<g id="d2-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M104,-384C104,-384 46,-384 46,-384 40,-384 34,-378 34,-372 34,-372 34,-360 34,-360 34,-354 40,-348 46,-348 46,-348 104,-348 104,-348 110,-348 116,-354 116,-360 116,-360 116,-372 116,-372 116,-378 110,-384 104,-384"/> <text text-anchor="middle" x="75" y="-362.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">정책 출력 a</text> </g>
-<g id="d2-node2" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M138,-326C138,-326 12,-326 12,-326 6,-326 0,-320 0,-314 0,-314 0,-302 0,-302 0,-296 6,-290 12,-290 12,-290 138,-290 138,-290 144,-290 150,-296 150,-302 150,-302 150,-314 150,-314 150,-320 144,-326 138,-326"/> <text text-anchor="middle" x="75" y="-304.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">최대 가속도 × 가속 배율</text> </g>
-<g id="d2-edge1" class="edge">
-<title>
-A-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M75,-347.89C75,-343.23 75,-338.08 75,-333.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="77.45,-333 75,-326 72.55,-333 77.45,-333"/> </g>
-<g id="d2-node3" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M117.5,-268C117.5,-268 32.5,-268 32.5,-268 26.5,-268 20.5,-262 20.5,-256 20.5,-256 20.5,-244 20.5,-244 20.5,-238 26.5,-232 32.5,-232 32.5,-232 117.5,-232 117.5,-232 123.5,-232 129.5,-238 129.5,-244 129.5,-244 129.5,-256 129.5,-256 129.5,-262 123.5,-268 117.5,-268"/> <text text-anchor="middle" x="75" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">명령 기록에 저장</text> </g>
-<g id="d2-edge2" class="edge">
-<title>
-B-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M75,-289.89C75,-285.23 75,-280.08 75,-275.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="77.45,-275 75,-268 72.55,-275 77.45,-275"/> </g>
-<g id="d2-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M117.5,-210C117.5,-210 32.5,-210 32.5,-210 26.5,-210 20.5,-204 20.5,-198 20.5,-198 20.5,-186 20.5,-186 20.5,-180 26.5,-174 32.5,-174 32.5,-174 117.5,-174 117.5,-174 123.5,-174 129.5,-180 129.5,-186 129.5,-186 129.5,-198 129.5,-198 129.5,-204 123.5,-210 117.5,-210"/> <text text-anchor="middle" x="75" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">지연된 명령 선택</text> </g>
-<g id="d2-edge3" class="edge">
-<title>
-C-&gt;D
-</title>
-<path fill="none" stroke="#83a76b" d="M75,-231.89C75,-227.23 75,-222.08 75,-217.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="77.45,-217 75,-210 72.55,-217 77.45,-217"/> </g>
-<g id="d2-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M112,-152C112,-152 38,-152 38,-152 32,-152 26,-146 26,-140 26,-140 26,-128 26,-128 26,-122 32,-116 38,-116 38,-116 112,-116 112,-116 118,-116 124,-122 124,-128 124,-128 124,-140 124,-140 124,-146 118,-152 112,-152"/> <text text-anchor="middle" x="75" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">회전 경계 제동</text> </g>
-<g id="d2-edge4" class="edge">
-<title>
-D-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M75,-173.89C75,-169.23 75,-164.08 75,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="77.45,-159 75,-152 72.55,-159 77.45,-159"/> </g>
-<g id="d2-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M132,-94C132,-94 18,-94 18,-94 12,-94 6,-88 6,-82 6,-82 6,-70 6,-70 6,-64 12,-58 18,-58 18,-58 132,-58 132,-58 138,-58 144,-64 144,-70 144,-70 144,-82 144,-82 144,-88 138,-94 132,-94"/> <text text-anchor="middle" x="75" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">목표 속도 누적 및 제한</text> </g>
-<g id="d2-edge5" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M75,-115.89C75,-111.23 75,-106.08 75,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="77.45,-101 75,-94 72.55,-101 77.45,-101"/> </g>
-<g id="d2-node7" class="node">
-<title>
-G
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M99.5,-36C99.5,-36 50.5,-36 50.5,-36 44.5,-36 38.5,-30 38.5,-24 38.5,-24 38.5,-12 38.5,-12 38.5,-6 44.5,0 50.5,0 50.5,0 99.5,0 99.5,0 105.5,0 111.5,-6 111.5,-12 111.5,-12 111.5,-24 111.5,-24 111.5,-30 105.5,-36 99.5,-36"/> <text text-anchor="middle" x="75" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">물리 구동</text> </g>
-<g id="d2-edge6" class="edge">
-<title>
-F-&gt;G
-</title>
-<path fill="none" stroke="#83a76b" d="M75,-57.89C75,-53.23 75,-48.08 75,-43.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="77.45,-43 75,-36 72.55,-43 77.45,-43"/> </g> </g>
-</svg>
-</div>
-</div>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;정책 출력 a&quot;] --&gt; B[&quot;최대 가속도 × 가속 배율&quot;]
+    B --&gt; C[&quot;명령 기록에 저장&quot;]
+    C --&gt; D[&quot;지연된 명령 선택&quot;]
+    D --&gt; E[&quot;회전 경계 제동&quot;]
+    E --&gt; F[&quot;목표 속도 누적 및 제한&quot;]
+    F --&gt; G[&quot;물리 구동&quot;]</code></pre>
 <p>수업의 가속도 제한은 150 rad/s², 목표 속도 제한은 ±5 rad/s, 팔의 제동 경계는 ±125°다. 제동은 지연된 명령을 선택한 뒤 덮어쓰는 별도의 물리 스텝 처리다. 즉, 안전 제동에도 같은 지연과 가속 배율이 적용된다고 가정하면 해당 구현과 달라진다. 시뮬레이션의 제동 규칙을 실제 장비의 안전 보장으로 해석하지도 않는다.</p>
 <p>지연만 40 ms로 설정해 1,000회 PPO 학습을 진행한 강의 시연에서는 대상 모델이 여전히 0/20이었다. 지연을 보정하는 것 하나만으로는 부족했다.</p>
 <h2 id="section-6">4. 시스템 식별: 물리 특성을 각각 측정하는 이유</h2>
 <p>시스템 식별(System Identification)은 알고 있는 입력과 측정된 출력을 이용해 실제 시스템을 설명하는 모델의 파라미터를 추정하는 과정이다.</p>
 <p>복잡한 스윙업 동작을 그대로 이용하면 여러 물리 효과가 서로 섞인다. 진자의 마찰을 알아보려면 팔을 고정하고 자유 관절의 진동을 관찰한다. 팔의 구동 지연과 가속 반응은 제어 가능한 입력을 따로 만들어 측정한다.</p>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="물리 차이 측정 → 자유진동 실험 · 물리 차이 측정 → 스텝 응답 실험 · 자유진동 실험 → 점성·쿨롱 마찰 추정 · 스텝 응답 실험 → 지연·가속 배율 추정 · 점성·쿨롱 마찰 추정 → 시뮬레이션 보정 · 지연·가속 배율 추정 → 시뮬레이션 보정">
-<svg viewBox="9.36 9.36 284.36 227.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 223.36)">
-<title>
-G
-</title>
-<g id="d3-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M170.5,-210C170.5,-210 96.5,-210 96.5,-210 90.5,-210 84.5,-204 84.5,-198 84.5,-198 84.5,-186 84.5,-186 84.5,-180 90.5,-174 96.5,-174 96.5,-174 170.5,-174 170.5,-174 176.5,-174 182.5,-180 182.5,-186 182.5,-186 182.5,-198 182.5,-198 182.5,-204 176.5,-210 170.5,-210"/> <text text-anchor="middle" x="133.5" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">물리 차이 측정</text> </g>
-<g id="d3-node2" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M114,-152C114,-152 43,-152 43,-152 37,-152 31,-146 31,-140 31,-140 31,-128 31,-128 31,-122 37,-116 43,-116 43,-116 114,-116 114,-116 120,-116 126,-122 126,-128 126,-128 126,-140 126,-140 126,-146 120,-152 114,-152"/> <text text-anchor="middle" x="78.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">자유진동 실험</text> </g>
-<g id="d3-edge1" class="edge">
-<title>
-A-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M116.7,-173.89C111.48,-168.57 105.64,-162.63 100.13,-157.03"/> <polygon fill="#83a76b" stroke="#83a76b" points="101.85,-155.28 95.2,-152 98.35,-158.71 101.85,-155.28"/> </g>
-<g id="d3-node3" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M232.5,-152C232.5,-152 158.5,-152 158.5,-152 152.5,-152 146.5,-146 146.5,-140 146.5,-140 146.5,-128 146.5,-128 146.5,-122 152.5,-116 158.5,-116 158.5,-116 232.5,-116 232.5,-116 238.5,-116 244.5,-122 244.5,-128 244.5,-128 244.5,-140 244.5,-140 244.5,-146 238.5,-152 232.5,-152"/> <text text-anchor="middle" x="195.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">스텝 응답 실험</text> </g>
-<g id="d3-edge2" class="edge">
-<title>
-A-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M152.44,-173.89C158.33,-168.57 164.91,-162.63 171.11,-157.03"/> <polygon fill="#83a76b" stroke="#83a76b" points="173.12,-158.51 176.68,-152 169.84,-154.88 173.12,-158.51"/> </g>
-<g id="d3-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M115,-94C115,-94 12,-94 12,-94 6,-94 0,-88 0,-82 0,-82 0,-70 0,-70 0,-64 6,-58 12,-58 12,-58 115,-58 115,-58 121,-58 127,-64 127,-70 127,-70 127,-82 127,-82 127,-88 121,-94 115,-94"/> <text text-anchor="middle" x="63.5" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">점성·쿨롱 마찰 추정</text> </g>
-<g id="d3-edge3" class="edge">
-<title>
-B-&gt;D
-</title>
-<path fill="none" stroke="#83a76b" d="M73.92,-115.89C72.67,-111.23 71.29,-106.08 69.96,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="72.23,-100.13 68.05,-94 67.5,-101.4 72.23,-100.13"/> </g>
-<g id="d3-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M255,-94C255,-94 152,-94 152,-94 146,-94 140,-88 140,-82 140,-82 140,-70 140,-70 140,-64 146,-58 152,-58 152,-58 255,-58 255,-58 261,-58 267,-64 267,-70 267,-70 267,-82 267,-82 267,-88 261,-94 255,-94"/> <text text-anchor="middle" x="203.5" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">지연·가속 배율 추정</text> </g>
-<g id="d3-edge4" class="edge">
-<title>
-C-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M197.94,-115.89C198.61,-111.23 199.35,-106.08 200.06,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="202.51,-101.28 201.07,-94 197.66,-100.58 202.51,-101.28"/> </g>
-<g id="d3-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M174.5,-36C174.5,-36 92.5,-36 92.5,-36 86.5,-36 80.5,-30 80.5,-24 80.5,-24 80.5,-12 80.5,-12 80.5,-6 86.5,0 92.5,0 92.5,0 174.5,0 174.5,0 180.5,0 186.5,-6 186.5,-12 186.5,-12 186.5,-24 186.5,-24 186.5,-30 180.5,-36 174.5,-36"/> <text text-anchor="middle" x="133.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">시뮬레이션 보정</text> </g>
-<g id="d3-edge5" class="edge">
-<title>
-D-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M84.88,-57.89C91.67,-52.47 99.26,-46.39 106.39,-40.69"/> <polygon fill="#83a76b" stroke="#83a76b" points="108.31,-42.29 112.25,-36 105.25,-38.46 108.31,-42.29"/> </g>
-<g id="d3-edge6" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M182.12,-57.89C175.33,-52.47 167.74,-46.39 160.61,-40.69"/> <polygon fill="#83a76b" stroke="#83a76b" points="161.75,-38.46 154.75,-36 158.69,-42.29 161.75,-38.46"/> </g> </g>
-</svg>
-</div>
-</div>
-<h3 id="자유진동으로-마찰을-측정한다">4-1. 자유진동으로 마찰을 측정한다</h3>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;물리 차이 측정&quot;] --&gt; B[&quot;자유진동 실험&quot;]
+    A --&gt; C[&quot;스텝 응답 실험&quot;]
+    B --&gt; D[&quot;점성·쿨롱 마찰 추정&quot;]
+    C --&gt; E[&quot;지연·가속 배율 추정&quot;]
+    D --&gt; F[&quot;시뮬레이션 보정&quot;]
+    E --&gt; F</code></pre>
+<h3 id="4-1-자유진동으로-마찰을-측정한다">4-1. 자유진동으로 마찰을 측정한다</h3>
 <p>아래로 늘어진 상태를 0°로 하는 측정 좌표에서 진자를 약 120° 들어 올리고 놓는다. 이 각도는 정책에서 사용하는 위쪽 0° 좌표와 다르므로 변환을 확인한다. 팔에는 구동 명령을 주지 않고 대상의 진자 센서 값을 12초간 물리 계산 간격으로 기록한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>마찰</th>
@@ -529,80 +310,18 @@ E-&gt;F
 <p><strong>τ_f = −s_v × b × ω − s_c × c × tanh(ω / 0.05)</strong></p>
 <p>여기서 ω는 rad/s 단위의 진자 각속도, b는 기준 점성 계수, c는 기준 쿨롱 마찰 토크, s_v와 s_c는 각 계수에 곱하는 무차원 배율이다. tanh 함수로 0 부근의 부호 변화를 부드럽게 표현한다. 0.05는 강의 모델의 속도 스케일이며 보편적인 마찰 상수가 아니다.</p>
 <p>예를 들어 두 배율이 2라면 기준 계수에 각각 2를 곱하는 것이지 마찰 토크가 모든 속도에서 2 N·m이라는 뜻이 아니다.</p>
-<h3 id="개-후보를-계산해-가장-잘-맞는-모델을-찾는다">4-2. 225개 후보를 계산해 가장 잘 맞는 모델을 찾는다</h3>
+<h3 id="4-2-225개-후보를-계산해-가장-잘-맞는-모델을-찾는다">4-2. 225개 후보를 계산해 가장 잘 맞는 모델을 찾는다</h3>
 <p>각 마찰 배율을 0.5부터 4.0까지 0.25 간격으로 나누면 15가지씩, 15 × 15 = 225개 조합이다. 시작 각도와 시간 간격을 맞추고 동시에 가상 진자들을 놓아 대상 모델의 기록과 비교한다.</p>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="측정 각도 CSV → 같은 시간·초기 상태로 비교 · 15 × 15 마찰 배율 후보 → 같은 시간·초기 상태로 비교 · 같은 시간·초기 상태로 비교 → 후보별 RMS 각도 오차 · 후보별 RMS 각도 오차 → 최소 오차 후보 선택 · 최소 오차 후보 선택 → 별도 초기 각도로 검증">
-<svg viewBox="9.36 9.36 273.86 285.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 281.36)">
-<title>
-G
-</title>
-<g id="d4-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M85,-268C85,-268 12,-268 12,-268 6,-268 0,-262 0,-256 0,-256 0,-244 0,-244 0,-238 6,-232 12,-232 12,-232 85,-232 85,-232 91,-232 97,-238 97,-244 97,-244 97,-256 97,-256 97,-262 91,-268 85,-268"/> <text text-anchor="middle" x="48.5" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">측정 각도 CSV</text> </g>
-<g id="d4-node2" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M185.5,-210C185.5,-210 45.5,-210 45.5,-210 39.5,-210 33.5,-204 33.5,-198 33.5,-198 33.5,-186 33.5,-186 33.5,-180 39.5,-174 45.5,-174 45.5,-174 185.5,-174 185.5,-174 191.5,-174 197.5,-180 197.5,-186 197.5,-186 197.5,-198 197.5,-198 197.5,-204 191.5,-210 185.5,-210"/> <text text-anchor="middle" x="115.5" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">같은 시간·초기 상태로 비교</text> </g>
-<g id="d4-edge1" class="edge">
-<title>
-A-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M68.97,-231.89C75.46,-226.47 82.73,-220.39 89.56,-214.69"/> <polygon fill="#83a76b" stroke="#83a76b" points="91.36,-216.37 95.16,-210 88.22,-212.61 91.36,-216.37"/> </g>
-<g id="d4-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M172,-152C172,-152 59,-152 59,-152 53,-152 47,-146 47,-140 47,-140 47,-128 47,-128 47,-122 53,-116 59,-116 59,-116 172,-116 172,-116 178,-116 184,-122 184,-128 184,-128 184,-140 184,-140 184,-146 178,-152 172,-152"/> <text text-anchor="middle" x="115.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">후보별 RMS 각도 오차</text> </g>
-<g id="d4-edge3" class="edge">
-<title>
-C-&gt;D
-</title>
-<path fill="none" stroke="#83a76b" d="M115.5,-173.89C115.5,-169.23 115.5,-164.08 115.5,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="117.95,-159 115.5,-152 113.05,-159 117.95,-159"/> </g>
-<g id="d4-node3" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M244.5,-268C244.5,-268 122.5,-268 122.5,-268 116.5,-268 110.5,-262 110.5,-256 110.5,-256 110.5,-244 110.5,-244 110.5,-238 116.5,-232 122.5,-232 122.5,-232 244.5,-232 244.5,-232 250.5,-232 256.5,-238 256.5,-244 256.5,-244 256.5,-256 256.5,-256 256.5,-262 250.5,-268 244.5,-268"/> <text text-anchor="middle" x="183.5" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">15 × 15 마찰 배율 후보</text> </g>
-<g id="d4-edge2" class="edge">
-<title>
-B-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M162.73,-231.89C156.14,-226.47 148.76,-220.39 141.83,-214.69"/> <polygon fill="#83a76b" stroke="#83a76b" points="143.11,-212.56 136.14,-210 139.99,-216.34 143.11,-212.56"/> </g>
-<g id="d4-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M165.5,-94C165.5,-94 65.5,-94 65.5,-94 59.5,-94 53.5,-88 53.5,-82 53.5,-82 53.5,-70 53.5,-70 53.5,-64 59.5,-58 65.5,-58 65.5,-58 165.5,-58 165.5,-58 171.5,-58 177.5,-64 177.5,-70 177.5,-70 177.5,-82 177.5,-82 177.5,-88 171.5,-94 165.5,-94"/> <text text-anchor="middle" x="115.5" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">최소 오차 후보 선택</text> </g>
-<g id="d4-edge4" class="edge">
-<title>
-D-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M115.5,-115.89C115.5,-111.23 115.5,-106.08 115.5,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="117.95,-101 115.5,-94 113.05,-101 117.95,-101"/> </g>
-<g id="d4-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M171,-36C171,-36 60,-36 60,-36 54,-36 48,-30 48,-24 48,-24 48,-12 48,-12 48,-6 54,0 60,0 60,0 171,0 171,0 177,0 183,-6 183,-12 183,-12 183,-24 183,-24 183,-30 177,-36 171,-36"/> <text text-anchor="middle" x="115.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">별도 초기 각도로 검증</text> </g>
-<g id="d4-edge5" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M115.5,-57.89C115.5,-53.23 115.5,-48.08 115.5,-43.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="117.95,-43 115.5,-36 113.05,-43 117.95,-43"/> </g> </g>
-</svg>
-</div>
-</div>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;측정 각도 CSV&quot;] --&gt; C[&quot;같은 시간·초기 상태로 비교&quot;]
+    B[&quot;15 × 15 마찰 배율 후보&quot;] --&gt; C
+    C --&gt; D[&quot;후보별 RMS 각도 오차&quot;]
+    D --&gt; E[&quot;최소 오차 후보 선택&quot;]
+    E --&gt; F[&quot;별도 초기 각도로 검증&quot;]</code></pre>
 <p>RMS(Root Mean Square) 오차는 각 시각의 차이를 제곱하고 평균을 내어 제곱근을 취한다.</p>
 <p><strong>RMS = √[Σ(θ_sim,i − θ_target,i)² / N]</strong></p>
 <p>이 실험에서는 두 시계열의 각도 단위와 시간을 통일하고 계산한다. 회전 경계를 넘어가는 기록을 비교할 때는 단순 값 차이 대신 원형 각도 차이를 써야 할 수도 있다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>강의 자유진동 적합 시연</th>
@@ -623,7 +342,7 @@ E-&gt;F
 <p>마찰 후보 상위 다섯 조합의 오차는 약 0.4~0.7°에 모여 있었다. 서로 다른 점성·쿨롱 마찰 조합이 비슷한 진동 결과를 만들 수 있다는 뜻이다. 따라서 최솟값 하나를 실제 계수의 유일한 정답으로 보지 않는다. 다른 시작 각도와 부하의 기록에서 모델을 검증한다.</p>
 <h2 id="section-7">5. 스텝 응답으로 구동기의 지연과 가속 반응을 측정한다</h2>
 <p>스텝 응답(Step Response)은 입력을 일정한 값에서 다른 값으로 갑자기 바꾼 뒤 시스템의 시간 반응을 관찰하는 방법이다. 먼저 입력을 0으로 두고, 수업의 예제에서는 0.100초부터 +1을 0.15초 동안, 이어 −1을 0.15초 동안 보내고 다시 0으로 되돌린다. 팔 각도를 700 Hz로 기록한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>반응에서 볼 부분</th>
@@ -646,7 +365,7 @@ E-&gt;F
 </tbody>
 </table></div>
 <p>카메라 측정을 대신하는 대상 모델의 팔 각도에는 표준편차 0.05°의 가상 잡음이 추가된다. 실제 카메라의 성능을 측정한 값은 아니다. 이처럼 폐루프 정책을 빼고 양쪽 모델에 동일한 입력을 주면 원인을 더 쉽게 구별할 수 있다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>지연 후보</th>
@@ -663,7 +382,7 @@ E-&gt;F
 </tbody>
 </table></div>
 <p>여기서 후보의 마지막 지연 48은 기록 길이 때문에 실제로 47로 제한된다. 원자료 코드 리뷰에서도 마지막 후보의 표시 지연과 적용 지연이 다를 수 있음을 확인했다. 후보 경계에서 오차가 가장 작아졌다면 탐색 범위와 기록 길이도 다시 검토해야 한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>강의 스텝 응답 적합 시연</th>
@@ -688,7 +407,7 @@ E-&gt;F
 <p>위 수치는 대상 시뮬레이션의 한 측정 입력에 대한 적합 결과다. 실제 서보모터의 토크-속도 곡선, 통신 지연, 부하·전압·온도에 따른 변화를 뜻하지 않는다. 0.8배 역시 해당 예제의 가속도 명령 배율이다.</p>
 <p>지연만 추정할 때는 약 40 ms를 가정했다. 스텝 응답을 같은 입력으로 분석한 뒤에는 40 ms와 0.8배라는 구동 파라미터를 함께 추정했다. 단순 관찰에서 시작해 실험으로 좁혀 가는 것이 핵심이다.</p>
 <h2 id="section-8">6. 추정값을 반영하니 정책의 전이 성능이 달라졌다</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>설정</th>
@@ -731,7 +450,7 @@ E-&gt;F
 </tbody>
 </table></div>
 <p>측정 기반 설정을 적용해 1,000회 학습한 시연의 마지막 정책은 학습 모델에서 256/256, 대상에서 18/20 성공했다. 성공한 대상 시도의 평균 위쪽 진입 시간은 약 3.52초, 가장 느린 성공 시도는 약 6.75초였다. 종료 시에는 20/20이 위쪽 범위 안에 있었다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>평가 지표</th>
@@ -766,7 +485,7 @@ E-&gt;F
 <p>초기 팔 반응의 1° 기준 시점도 약 0.034초 대 0.086초에서 보정 뒤 약 0.069초 대 0.086초로 좁아졌다. 그래프에서 반응 차이가 줄어든 사실과 독립 성공률을 함께 본다.</p>
 <h2 id="section-9">7. 센서 모델: 정책이 볼 수 있는 값만 사용한다</h2>
 <p>모델 내부의 정확한 각도와 속도를 관찰하는 정책은 실제 센서만 사용하는 시스템에서 달라질 수 있다. 강의의 센서 모델은 진자의 각도 엔코더와 스텝모터 명령 기반 팔 위치를 가정한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>수업 센서 설정</th>
@@ -799,95 +518,15 @@ E-&gt;F
 </table></div>
 <p>진자 각도는 먼저 엔코더 눈금에 맞게 양자화하고 평균 0인 가상 잡음을 추가한다. 각도 센서만 있는 경우 연속 각도 값의 차이를 시간으로 나누어 속도를 추정한다. 179°에서 −179°로 바뀌는 각도를 단순히 빼면 −358°라는 거짓 변화가 생긴다. sin·cos와 atan2를 이용하여 원형 각도 차이를 구해야 한다.</p>
 <p>팔 각도는 명령 속도를 누적하고 모터의 눈금에 맞게 내림하며, 팔 속도는 명령 속도를 쓴다. 이 값은 실제 관절 센서로 측정한 현재 위치와 속도가 아니다. 실제 장치에서 스텝이 유실되거나 명령을 따라가지 못하면 추가 검증이 필요하다.</p>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="진자 실제 상태 → 엔코더 양자화 + 잡음 · 엔코더 양자화 + 잡음 → sin·cos 및 각도 차분 · 팔 명령 누적 → 팔 각도·속도 추정 · sin·cos 및 각도 차분 → 관찰 배열 6개 · 팔 각도·속도 추정 → 관찰 배열 6개 · 직전 정책 행동 → 관찰 배열 6개 · 관찰 배열 6개 → 정책 추론">
-<svg viewBox="9.36 9.36 388.86 285.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d5-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 281.36)">
-<title>
-G
-</title>
-<g id="d5-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M102.5,-268C102.5,-268 28.5,-268 28.5,-268 22.5,-268 16.5,-262 16.5,-256 16.5,-256 16.5,-244 16.5,-244 16.5,-238 22.5,-232 28.5,-232 28.5,-232 102.5,-232 102.5,-232 108.5,-232 114.5,-238 114.5,-244 114.5,-244 114.5,-256 114.5,-256 114.5,-262 108.5,-268 102.5,-268"/> <text text-anchor="middle" x="65.5" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">진자 실제 상태</text> </g>
-<g id="d5-node2" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M118.5,-210C118.5,-210 12.5,-210 12.5,-210 6.5,-210 0.5,-204 0.5,-198 0.5,-198 0.5,-186 0.5,-186 0.5,-180 6.5,-174 12.5,-174 12.5,-174 118.5,-174 118.5,-174 124.5,-174 130.5,-180 130.5,-186 130.5,-186 130.5,-198 130.5,-198 130.5,-204 124.5,-210 118.5,-210"/> <text text-anchor="middle" x="65.5" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">엔코더 양자화 + 잡음</text> </g>
-<g id="d5-edge1" class="edge">
-<title>
-A-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M65.5,-231.89C65.5,-227.23 65.5,-222.08 65.5,-217.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="67.95,-217 65.5,-210 63.05,-217 67.95,-217"/> </g>
-<g id="d5-node3" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M119,-152C119,-152 12,-152 12,-152 6,-152 0,-146 0,-140 0,-140 0,-128 0,-128 0,-122 6,-116 12,-116 12,-116 119,-116 119,-116 125,-116 131,-122 131,-128 131,-128 131,-140 131,-140 131,-146 125,-152 119,-152"/> <text text-anchor="middle" x="65.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">sin·cos 및 각도 차분</text> </g>
-<g id="d5-edge2" class="edge">
-<title>
-B-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M65.5,-173.89C65.5,-169.23 65.5,-164.08 65.5,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="67.95,-159 65.5,-152 63.05,-159 67.95,-159"/> </g>
-<g id="d5-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M237.5,-94C237.5,-94 167.5,-94 167.5,-94 161.5,-94 155.5,-88 155.5,-82 155.5,-82 155.5,-70 155.5,-70 155.5,-64 161.5,-58 167.5,-58 167.5,-58 237.5,-58 237.5,-58 243.5,-58 249.5,-64 249.5,-70 249.5,-70 249.5,-82 249.5,-82 249.5,-88 243.5,-94 237.5,-94"/> <text text-anchor="middle" x="202.5" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">관찰 배열 6개</text> </g>
-<g id="d5-edge4" class="edge">
-<title>
-C-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M107.35,-115.89C122.09,-109.87 138.78,-103.05 154.02,-96.82"/> <polygon fill="#83a76b" stroke="#83a76b" points="155.35,-98.92 160.91,-94 153.5,-94.38 155.35,-98.92"/> </g>
-<g id="d5-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M234,-210C234,-210 171,-210 171,-210 165,-210 159,-204 159,-198 159,-198 159,-186 159,-186 159,-180 165,-174 171,-174 171,-174 234,-174 234,-174 240,-174 246,-180 246,-186 246,-186 246,-198 246,-198 246,-204 240,-210 234,-210"/> <text text-anchor="middle" x="202.5" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">팔 명령 누적</text> </g>
-<g id="d5-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M248.5,-152C248.5,-152 156.5,-152 156.5,-152 150.5,-152 144.5,-146 144.5,-140 144.5,-140 144.5,-128 144.5,-128 144.5,-122 150.5,-116 156.5,-116 156.5,-116 248.5,-116 248.5,-116 254.5,-116 260.5,-122 260.5,-128 260.5,-128 260.5,-140 260.5,-140 260.5,-146 254.5,-152 248.5,-152"/> <text text-anchor="middle" x="202.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">팔 각도·속도 추정</text> </g>
-<g id="d5-edge3" class="edge">
-<title>
-D-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M202.5,-173.89C202.5,-169.23 202.5,-164.08 202.5,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="204.95,-159 202.5,-152 200.05,-159 204.95,-159"/> </g>
-<g id="d5-edge5" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M202.5,-115.89C202.5,-111.23 202.5,-106.08 202.5,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="204.95,-101 202.5,-94 200.05,-101 204.95,-101"/> </g>
-<g id="d5-node8" class="node">
-<title>
-H
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M227,-36C227,-36 178,-36 178,-36 172,-36 166,-30 166,-24 166,-24 166,-12 166,-12 166,-6 172,0 178,0 178,0 227,0 227,0 233,0 239,-6 239,-12 239,-12 239,-24 239,-24 239,-30 233,-36 227,-36"/> <text text-anchor="middle" x="202.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">정책 추론</text> </g>
-<g id="d5-edge7" class="edge">
-<title>
-F-&gt;H
-</title>
-<path fill="none" stroke="#83a76b" d="M202.5,-57.89C202.5,-53.23 202.5,-48.08 202.5,-43.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="204.95,-43 202.5,-36 200.05,-43 204.95,-43"/> </g>
-<g id="d5-node7" class="node">
-<title>
-G
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M359.5,-152C359.5,-152 285.5,-152 285.5,-152 279.5,-152 273.5,-146 273.5,-140 273.5,-140 273.5,-128 273.5,-128 273.5,-122 279.5,-116 285.5,-116 285.5,-116 359.5,-116 359.5,-116 365.5,-116 371.5,-122 371.5,-128 371.5,-128 371.5,-140 371.5,-140 371.5,-146 365.5,-152 359.5,-152"/> <text text-anchor="middle" x="322.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">직전 정책 행동</text> </g>
-<g id="d5-edge6" class="edge">
-<title>
-G-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M285.84,-115.89C273.05,-109.92 258.58,-103.17 245.33,-96.99"/> <polygon fill="#83a76b" stroke="#83a76b" points="246.31,-94.74 238.93,-94 244.24,-99.18 246.31,-94.74"/> </g> </g>
-</svg>
-</div>
-</div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;진자 실제 상태&quot;] --&gt; B[&quot;엔코더 양자화 + 잡음&quot;]
+    B --&gt; C[&quot;sin·cos 및 각도 차분&quot;]
+    D[&quot;팔 명령 누적&quot;] --&gt; E[&quot;팔 각도·속도 추정&quot;]
+    C --&gt; F[&quot;관찰 배열 6개&quot;]
+    E --&gt; F
+    G[&quot;직전 정책 행동&quot;] --&gt; F
+    F --&gt; H[&quot;정책 추론&quot;]</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>관찰 순서</th>
@@ -925,7 +564,7 @@ G-&gt;F
 <p>학습 보상은 시뮬레이터가 아는 참값을 이용할 수 있다. 반면 실행 Actor는 지정된 관찰만 받아야 한다. 실제 장치에서 운동을 평가할 때에는 센서 또는 외부 측정으로 평가 기준을 충족하는지 확인한다.</p>
 <h2 id="section-10">8. 도메인 랜덤화: 측정 하나가 모든 조건의 정답은 아니다</h2>
 <p>실제 장치는 제조 편차와 사용 조건에 따라 동일 명령에도 반응이 조금씩 다를 수 있다. 측정한 중심값을 기준으로 주변 범위를 만들어 정책이 다양한 조건을 경험하게 한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>물리 변수</th>
@@ -957,98 +596,19 @@ G-&gt;F
 </tbody>
 </table></div>
 <p>강의에서는 각 환경이 리셋될 때마다 지정된 범위에서 물리값을 뽑고, 해당 에피소드 안에서는 값을 유지한다. 4,096개 병렬 환경에 각기 다른 특성을 부여하면 하나의 정책으로 여러 장치 조건을 경험할 수 있다. 센서 잡음은 관찰을 생성할 때 새로 적용할 수 있다. 시간마다 바뀌는 잡음과 에피소드마다 고정되는 물리 파라미터를 구별한다.</p>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="측정 중심값 → 근거 있는 물리 범위 · 근거 있는 물리 범위 → 환경 A: 샘플 조합 1 · 근거 있는 물리 범위 → 환경 B: 샘플 조합 2 · 근거 있는 물리 범위 → 환경 C: 샘플 조합 3 · 환경 A: 샘플 조합 1 → 공통 정책 학습 · 환경 B: 샘플 조합 2 → 공통 정책 학습 · 환경 C: 샘플 조합 3 → 공통 정책 학습 · 공통 정책 학습 → 학습과 분리한 조건 평가">
-<svg viewBox="9.36 9.36 408.36 285.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d6-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 281.36)">
-<title>
-G
-</title>
-<g id="d6-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M225.5,-268C225.5,-268 165.5,-268 165.5,-268 159.5,-268 153.5,-262 153.5,-256 153.5,-256 153.5,-244 153.5,-244 153.5,-238 159.5,-232 165.5,-232 165.5,-232 225.5,-232 225.5,-232 231.5,-232 237.5,-238 237.5,-244 237.5,-244 237.5,-256 237.5,-256 237.5,-262 231.5,-268 225.5,-268"/> <text text-anchor="middle" x="195.5" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">측정 중심값</text> </g>
-<g id="d6-node2" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M245.5,-210C245.5,-210 145.5,-210 145.5,-210 139.5,-210 133.5,-204 133.5,-198 133.5,-198 133.5,-186 133.5,-186 133.5,-180 139.5,-174 145.5,-174 145.5,-174 245.5,-174 245.5,-174 251.5,-174 257.5,-180 257.5,-186 257.5,-186 257.5,-198 257.5,-198 257.5,-204 251.5,-210 245.5,-210"/> <text text-anchor="middle" x="195.5" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">근거 있는 물리 범위</text> </g>
-<g id="d6-edge1" class="edge">
-<title>
-A-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M195.5,-231.89C195.5,-227.23 195.5,-222.08 195.5,-217.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="197.95,-217 195.5,-210 193.05,-217 197.95,-217"/> </g>
-<g id="d6-node3" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M109,-152C109,-152 12,-152 12,-152 6,-152 0,-146 0,-140 0,-140 0,-128 0,-128 0,-122 6,-116 12,-116 12,-116 109,-116 109,-116 115,-116 121,-122 121,-128 121,-128 121,-140 121,-140 121,-146 115,-152 109,-152"/> <text text-anchor="middle" x="60.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">환경 A: 샘플 조합 1</text> </g>
-<g id="d6-edge2" class="edge">
-<title>
-B-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M154.26,-173.89C139.74,-167.87 123.29,-161.05 108.27,-154.82"/> <polygon fill="#83a76b" stroke="#83a76b" points="108.89,-152.42 101.49,-152 107.01,-156.95 108.89,-152.42"/> </g>
-<g id="d6-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M244.5,-152C244.5,-152 146.5,-152 146.5,-152 140.5,-152 134.5,-146 134.5,-140 134.5,-140 134.5,-128 134.5,-128 134.5,-122 140.5,-116 146.5,-116 146.5,-116 244.5,-116 244.5,-116 250.5,-116 256.5,-122 256.5,-128 256.5,-128 256.5,-140 256.5,-140 256.5,-146 250.5,-152 244.5,-152"/> <text text-anchor="middle" x="195.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">환경 B: 샘플 조합 2</text> </g>
-<g id="d6-edge3" class="edge">
-<title>
-B-&gt;D
-</title>
-<path fill="none" stroke="#83a76b" d="M195.5,-173.89C195.5,-169.23 195.5,-164.08 195.5,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="197.95,-159 195.5,-152 193.05,-159 197.95,-159"/> </g>
-<g id="d6-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M379,-152C379,-152 282,-152 282,-152 276,-152 270,-146 270,-140 270,-140 270,-128 270,-128 270,-122 276,-116 282,-116 282,-116 379,-116 379,-116 385,-116 391,-122 391,-128 391,-128 391,-140 391,-140 391,-146 385,-152 379,-152"/> <text text-anchor="middle" x="330.5" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">환경 C: 샘플 조합 3</text> </g>
-<g id="d6-edge4" class="edge">
-<title>
-B-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M236.74,-173.89C251.26,-167.87 267.71,-161.05 282.73,-154.82"/> <polygon fill="#83a76b" stroke="#83a76b" points="283.99,-156.95 289.51,-152 282.11,-152.42 283.99,-156.95"/> </g>
-<g id="d6-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M232.5,-94C232.5,-94 158.5,-94 158.5,-94 152.5,-94 146.5,-88 146.5,-82 146.5,-82 146.5,-70 146.5,-70 146.5,-64 152.5,-58 158.5,-58 158.5,-58 232.5,-58 232.5,-58 238.5,-58 244.5,-64 244.5,-70 244.5,-70 244.5,-82 244.5,-82 244.5,-88 238.5,-94 232.5,-94"/> <text text-anchor="middle" x="195.5" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">공통 정책 학습</text> </g>
-<g id="d6-edge5" class="edge">
-<title>
-C-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M101.74,-115.89C116.26,-109.87 132.71,-103.05 147.73,-96.82"/> <polygon fill="#83a76b" stroke="#83a76b" points="148.99,-98.95 154.51,-94 147.11,-94.42 148.99,-98.95"/> </g>
-<g id="d6-edge6" class="edge">
-<title>
-D-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M195.5,-115.89C195.5,-111.23 195.5,-106.08 195.5,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="197.95,-101 195.5,-94 193.05,-101 197.95,-101"/> </g>
-<g id="d6-edge7" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M289.26,-115.89C274.74,-109.87 258.29,-103.05 243.27,-96.82"/> <polygon fill="#83a76b" stroke="#83a76b" points="243.89,-94.42 236.49,-94 242.01,-98.95 243.89,-94.42"/> </g>
-<g id="d6-node7" class="node">
-<title>
-G
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M256.5,-36C256.5,-36 134.5,-36 134.5,-36 128.5,-36 122.5,-30 122.5,-24 122.5,-24 122.5,-12 122.5,-12 122.5,-6 128.5,0 134.5,0 134.5,0 256.5,0 256.5,0 262.5,0 268.5,-6 268.5,-12 268.5,-12 268.5,-24 268.5,-24 268.5,-30 262.5,-36 256.5,-36"/> <text text-anchor="middle" x="195.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">학습과 분리한 조건 평가</text> </g>
-<g id="d6-edge8" class="edge">
-<title>
-F-&gt;G
-</title>
-<path fill="none" stroke="#83a76b" d="M195.5,-57.89C195.5,-53.23 195.5,-48.08 195.5,-43.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="197.95,-43 195.5,-36 193.05,-43 197.95,-43"/> </g> </g>
-</svg>
-</div>
-</div>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;측정 중심값&quot;] --&gt; B[&quot;근거 있는 물리 범위&quot;]
+    B --&gt; C[&quot;환경 A: 샘플 조합 1&quot;]
+    B --&gt; D[&quot;환경 B: 샘플 조합 2&quot;]
+    B --&gt; E[&quot;환경 C: 샘플 조합 3&quot;]
+    C --&gt; F[&quot;공통 정책 학습&quot;]
+    D --&gt; F
+    E --&gt; F
+    F --&gt; G[&quot;학습과 분리한 조건 평가&quot;]</code></pre>
 <p>범위를 넓힐수록 무조건 좋은 것은 아니다. 불가능한 조건까지 포함하면 학습이 어려워지거나, 정상 조건에서도 과도하게 보수적인 정책이 나올 수 있다. 추정 오차, 부품 공차 및 장비 반응을 바탕으로 범위를 정하고, 실패한 조건을 분석한 뒤 수정한다.</p>
 <h2 id="section-11">9. 단계별 평가: 최종 보상보다 전이 성공률을 본다</h2>
 <p>다음 표는 강의의 대상 시뮬레이션 평가 기록이다. 각 정책은 매달린 자세에서 시작해 8초 동안 위쪽 10° 미만인 상태를 연속 1초 유지하는 조건으로 시험했다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>정책</th>
@@ -1096,76 +656,14 @@ F-&gt;G
 <h2 id="section-12">10. ONNX 내보내기: 정책 파일과 실제 제어기는 다르다</h2>
 <p>학습 중 저장한 체크포인트에는 정책 네트워크 외에도 학습에 필요한 상태가 포함될 수 있다. ONNX(Open Neural Network Exchange)는 신경망 추론 계산을 다른 호환 런타임에 전달할 수 있는 형식이다.</p>
 <p>이번 진자 정책에서 Actor의 신경망 구조는 6 → 64 → 64 → 1이며 중간 활성화 함수는 ELU다. 학습에 사용된 Critic은 추론 행동을 만드는 데 필요하지 않으므로 내보내지 않는다. 다만 신경망만 분리하면 입력의 크기가 학습 때와 다를 수 있다. 관찰 정규화와 출력 범위 제한도 함께 내보낸다.</p>
-<div class="diagram">
-<div class="diagram-label">
-SYSTEM FLOW
-</div>
-<div role="img" aria-label="관찰 obs: N × 6 → 저장된 평균·표준편차로 정규화 · 저장된 평균·표준편차로 정규화 → Actor 6 → 64 → 64 → 1 · Actor 6 → 64 → 64 → 1 → 행동 제한 -1~1 · 행동 제한 -1~1 → action: N × 1 · action: N × 1 → 구동 명령 변환 및 안전 제한">
-<svg viewBox="9.36 9.36 201.36 343.36" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="d7-graph0" class="graph" transform="scale(1 1) rotate(0) translate(13.36 339.36)">
-<title>
-G
-</title>
-<g id="d7-node1" class="node">
-<title>
-A
-</title>
-<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M135,-326C135,-326 49,-326 49,-326 43,-326 37,-320 37,-314 37,-314 37,-302 37,-302 37,-296 43,-290 49,-290 49,-290 135,-290 135,-290 141,-290 147,-296 147,-302 147,-302 147,-314 147,-314 147,-320 141,-326 135,-326"/> <text text-anchor="middle" x="92" y="-304.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">관찰 obs: N × 6</text> </g>
-<g id="d7-node2" class="node">
-<title>
-B
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M172,-268C172,-268 12,-268 12,-268 6,-268 0,-262 0,-256 0,-256 0,-244 0,-244 0,-238 6,-232 12,-232 12,-232 172,-232 172,-232 178,-232 184,-238 184,-244 184,-244 184,-256 184,-256 184,-262 178,-268 172,-268"/> <text text-anchor="middle" x="92" y="-246.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">저장된 평균·표준편차로 정규화</text> </g>
-<g id="d7-edge1" class="edge">
-<title>
-A-&gt;B
-</title>
-<path fill="none" stroke="#83a76b" d="M92,-289.89C92,-285.23 92,-280.08 92,-275.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-275 92,-268 89.55,-275 94.45,-275"/> </g>
-<g id="d7-node3" class="node">
-<title>
-C
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M156,-210C156,-210 28,-210 28,-210 22,-210 16,-204 16,-198 16,-198 16,-186 16,-186 16,-180 22,-174 28,-174 28,-174 156,-174 156,-174 162,-174 168,-180 168,-186 168,-186 168,-198 168,-198 168,-204 162,-210 156,-210"/> <text text-anchor="middle" x="92" y="-188.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">Actor 6 → 64 → 64 → 1</text> </g>
-<g id="d7-edge2" class="edge">
-<title>
-B-&gt;C
-</title>
-<path fill="none" stroke="#83a76b" d="M92,-231.89C92,-227.23 92,-222.08 92,-217.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-217 92,-210 89.55,-217 94.45,-217"/> </g>
-<g id="d7-node4" class="node">
-<title>
-D
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M130,-152C130,-152 54,-152 54,-152 48,-152 42,-146 42,-140 42,-140 42,-128 42,-128 42,-122 48,-116 54,-116 54,-116 130,-116 130,-116 136,-116 142,-122 142,-128 142,-128 142,-140 142,-140 142,-146 136,-152 130,-152"/> <text text-anchor="middle" x="92" y="-130.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">행동 제한 -1~1</text> </g>
-<g id="d7-edge3" class="edge">
-<title>
-C-&gt;D
-</title>
-<path fill="none" stroke="#83a76b" d="M92,-173.89C92,-169.23 92,-164.08 92,-159.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-159 92,-152 89.55,-159 94.45,-159"/> </g>
-<g id="d7-node5" class="node">
-<title>
-E
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M130,-94C130,-94 54,-94 54,-94 48,-94 42,-88 42,-82 42,-82 42,-70 42,-70 42,-64 48,-58 54,-58 54,-58 130,-58 130,-58 136,-58 142,-64 142,-70 142,-70 142,-82 142,-82 142,-88 136,-94 130,-94"/> <text text-anchor="middle" x="92" y="-72.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">action: N × 1</text> </g>
-<g id="d7-edge4" class="edge">
-<title>
-D-&gt;E
-</title>
-<path fill="none" stroke="#83a76b" d="M92,-115.89C92,-111.23 92,-106.08 92,-101.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-101 92,-94 89.55,-101 94.45,-101"/> </g>
-<g id="d7-node6" class="node">
-<title>
-F
-</title>
-<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M161.5,-36C161.5,-36 22.5,-36 22.5,-36 16.5,-36 10.5,-30 10.5,-24 10.5,-24 10.5,-12 10.5,-12 10.5,-6 16.5,0 22.5,0 22.5,0 161.5,0 161.5,0 167.5,0 173.5,-6 173.5,-12 173.5,-12 173.5,-24 173.5,-24 173.5,-30 167.5,-36 161.5,-36"/> <text text-anchor="middle" x="92" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#f1f5ef">구동 명령 변환 및 안전 제한</text> </g>
-<g id="d7-edge5" class="edge">
-<title>
-E-&gt;F
-</title>
-<path fill="none" stroke="#83a76b" d="M92,-57.89C92,-53.23 92,-48.08 92,-43.1"/> <polygon fill="#83a76b" stroke="#83a76b" points="94.45,-43 92,-36 89.55,-43 94.45,-43"/> </g> </g>
-</svg>
-</div>
-</div>
+<pre class="mermaid"><code>flowchart TD
+    A[&quot;관찰 obs: N × 6&quot;] --&gt; B[&quot;저장된 평균·표준편차로 정규화&quot;]
+    B --&gt; C[&quot;Actor 6 → 64 → 64 → 1&quot;]
+    C --&gt; D[&quot;행동 제한 -1~1&quot;]
+    D --&gt; E[&quot;action: N × 1&quot;]
+    E --&gt; F[&quot;구동 명령 변환 및 안전 제한&quot;]</code></pre>
 <p>강의의 내보내기 계산은 관찰별 평균을 빼고 표준편차에 0.01을 더한 값으로 나눈 후 Actor에 전달한다. 이 상수는 해당 구현에서 사용한 정규화 설정이다. 파일 내부에서 이미 정규화하므로 외부에서 중복 정규화하지 않는다. 입력/출력 이름은 각각 obs/action, ONNX opset은 17이고 배치 축은 가변으로 내보냈다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>항목</th>
@@ -1208,7 +706,7 @@ E-&gt;F
 <h2 id="section-13">11. 사족보행 로봇에 연결하면 무엇을 검증해야 할까?</h2>
 <p>DAY 10의 ANYmal-C 학습 예제에서는 구동기 모델, 물리값 변화, 외란, 관찰 잡음 등을 적용한다. 구동기 네트워크가 관절 명령과 상태에 기반한 토크를 예측할 수 있고, 랜덤화는 질량·무게중심 등의 불확실성을 경험하게 한다. 학습 중 Critic에만 더 많은 정보를 주는 비대칭 Actor–Critic도 사용할 수 있다. 실행 Actor는 실제 시스템에서 얻을 수 있는 관찰을 사용해야 한다.</p>
 <p>회전 진자에서 배운 방법은 사족보행에도 다음과 같이 연결된다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>진자에서 배운 것</th>
@@ -1242,12 +740,7 @@ E-&gt;F
 <p>실물 시험 전에는 제한된 단일 관절 시험과 위험이 낮은 지지 상태에서의 제어 확인, 독립적인 정지 기능 및 제조사 제약 확인이 필요하다. 성공한 가상 정책을 바로 자유 보행 모드로 적용해서는 안 된다.</p>
 <h2 id="section-14">12. 직접 따라가기: 실습 로드맵</h2>
 <p>수업의 Isaac Lab 2.3.2와 Isaac Sim 5.1 환경을 기준으로 한다. 아래의 진자 전용 파일명은 제공된 STEP 3 실습 패키지에 대한 안내이며 원본 교재나 전용 모델은 공개 배포하지 않는다. 패키지가 없는 독자는 공개 Isaac Lab에서 단일 구동 관절 또는 Cartpole 예제로 원리를 적용할 수 있다. 두 예제의 구조와 수업 수치는 같지 않다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -1298,86 +791,81 @@ E-&gt;F
 </tr>
 </tbody>
 </table></div>
-<h3 id="수업-패키지가-있을-때-실행-순서">12-1. 수업 패키지가 있을 때 실행 순서</h3>
+<h3 id="12-1-수업-패키지가-있을-때-실행-순서">12-1. 수업 패키지가 있을 때 실행 순서</h3>
 <p>아래 명령은 로컬에 해당 수업 패키지가 있을 때 실행하는 예다. <code>PACK</code>은 실제 설치 경로로, 체크포인트 경로는 자신의 학습 결과로 바꾼다. 먼저 수업 설정 파일의 단계별 파라미터를 적용하고, 각 학습의 설정과 모델을 별도 폴더에 보관한다.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/nvidia_dli/IsaacLab</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">PACK</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Downloads/seongsu_step3&quot;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> <span class="at">-f</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/train.py&quot;</span> <span class="kw">||</span> <span class="bu">echo</span> <span class="st">&quot;실습 패키지 경로 확인&quot;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/measure_swing.py&quot;</span> <span class="at">--headless</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/fit_swing.py&quot;</span> <span class="at">--headless</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/measure_step.py&quot;</span> <span class="at">--headless</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/fit_step.py&quot;</span> <span class="at">--headless</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/nvidia_dli/IsaacLab</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="va">PACK</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/Downloads/seongsu_step3&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> <span class="at">-f</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/train.py&quot;</span> <span class="kw">||</span> <span class="bu">echo</span> <span class="st">&quot;실습 패키지 경로 확인&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/measure_swing.py&quot;</span> <span class="at">--headless</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/fit_swing.py&quot;</span> <span class="at">--headless</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/measure_step.py&quot;</span> <span class="at">--headless</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/fit_step.py&quot;</span> <span class="at">--headless</span></span></code></pre></div>
 <p>강의는 지연만 반영한 정책과 측정 기반 정책을 각각 1,000회, 센서·범위를 추가한 최종 정책을 2,000회 학습했다. <code>my_gap.py</code>의 해당 설정을 적용한 상태에서 각 학습을 독립적으로 실행한다. 배치 수 및 반복 수는 설치 환경에 맞춰 조절하고 기록하되, 성능을 비교할 때는 조건 차이를 보고한다.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 측정 기반 설정을 적용한 뒤</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/train.py&quot;</span> <span class="dt">\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--max_iterations</span> 1000 <span class="at">--name</span> measured</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 센서와 범위 설정 적용 뒤 별도 학습</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/train.py&quot;</span> <span class="dt">\</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--max_iterations</span> 2000 <span class="at">--name</span> final</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 측정 기반 설정을 적용한 뒤</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/train.py&quot;</span> <span class="dt">\</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--max_iterations</span> 1000 <span class="at">--name</span> measured</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 센서와 범위 설정 적용 뒤 별도 학습</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/train.py&quot;</span> <span class="dt">\</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--max_iterations</span> 2000 <span class="at">--name</span> final</span></code></pre></div>
 <p>실제 체크포인트를 지정해 대상 모델에서 평가하고 내보낸다. <code>--tries</code>는 시도 수, <code>--seconds</code>는 한 시도의 기간이다. 여기서도 <code>real</code>은 강의가 제공한 대상 시뮬레이션이다.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 아래 경로를 본인의 최종 체크포인트 경로로 변경</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">CKPT</span><span class="op">=</span><span class="st">&quot;/path/to/final/model_1999.pt&quot;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/run_on_real.py&quot;</span> <span class="dt">\</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--tries</span> 20 <span class="at">--seconds</span> 8 <span class="at">--checkpoint</span> <span class="st">&quot;</span><span class="va">$CKPT</span><span class="st">&quot;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/export_onnx.py&quot;</span> <span class="dt">\</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--checkpoint</span> <span class="st">&quot;</span><span class="va">$CKPT</span><span class="st">&quot;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 필요한 경우 해당 환경에 onnxruntime 설치</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="at">-m</span> pip install onnxruntime</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/run_on_real.py&quot;</span> <span class="dt">\</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--tries</span> 20 <span class="at">--seconds</span> 8 <span class="dt">\</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">--onnx</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">dirname</span> <span class="st">&quot;</span><span class="va">$CKPT</span><span class="st">&quot;</span><span class="va">)</span><span class="st">/policy.onnx&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 아래 경로를 본인의 최종 체크포인트 경로로 변경</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="va">CKPT</span><span class="op">=</span><span class="st">&quot;/path/to/final/model_1999.pt&quot;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/run_on_real.py&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--tries</span> 20 <span class="at">--seconds</span> 8 <span class="at">--checkpoint</span> <span class="st">&quot;</span><span class="va">$CKPT</span><span class="st">&quot;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/pendulum/export_onnx.py&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--checkpoint</span> <span class="st">&quot;</span><span class="va">$CKPT</span><span class="st">&quot;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 필요한 경우 해당 환경에 onnxruntime 설치</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="at">-m</span> pip install onnxruntime</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="ex">./isaaclab.sh</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$PACK</span><span class="st">/real/run_on_real.py&quot;</span> <span class="dt">\</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--headless</span> <span class="at">--tries</span> 20 <span class="at">--seconds</span> 8 <span class="dt">\</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">--onnx</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">dirname</span> <span class="st">&quot;</span><span class="va">$CKPT</span><span class="st">&quot;</span><span class="va">)</span><span class="st">/policy.onnx&quot;</span></span></code></pre></div>
 <p>내보내기 스크립트가 같은 폴더의 policy.onnx를 덮어쓸 수 있으므로 체크포인트마다 파일을 구분해서 보관한다. 강의 시연 GPU 학습은 이번 글 작성 중 재실행하지 않았다.</p>
-<h3 id="gpu-없이-원리를-검산하는-python-예제">12-2. GPU 없이 원리를 검산하는 Python 예제</h3>
+<h3 id="12-2-gpu-없이-원리를-검산하는-python-예제">12-2. GPU 없이 원리를 검산하는 Python 예제</h3>
 <p>다음 코드는 수업의 전용 코드를 복제하지 않고 지연, 원형 각도, RMS의 계산 원리를 확인하기 위해 새로 작성한 표준 라이브러리 예제다. 실제 측정 데이터 대신 가상의 숫자를 사용한다.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> atan2, cos, degrees, radians, sin, sqrt</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> delayed(history, delay_ms, physics_hz<span class="op">=</span><span class="dv">700</span>):</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># history[0]이 현재 명령, 뒤쪽은 과거 명령</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> <span class="bu">round</span>(delay_ms <span class="op">*</span> physics_hz <span class="op">/</span> <span class="dv">1000</span>)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="dv">0</span> <span class="op">&lt;=</span> index <span class="op">&lt;</span> <span class="bu">len</span>(history):</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;지연 범위가 기록 길이를 초과함&quot;</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> history[index]</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> angle_diff_deg(measured, previous):</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> radians(measured <span class="op">-</span> previous)</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> degrees(atan2(sin(d), cos(d)))</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rms_error(reference, candidate):</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> reference <span class="kw">or</span> <span class="bu">len</span>(reference) <span class="op">!=</span> <span class="bu">len</span>(candidate):</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;비교할 시계열 길이를 확인하세요&quot;</span>)</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sqrt(<span class="bu">sum</span>((a <span class="op">-</span> b) <span class="op">**</span> <span class="dv">2</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(reference, candidate))</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                <span class="op">/</span> <span class="bu">len</span>(reference))</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>history <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">48</span>))</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> delayed(history, <span class="dv">0</span>) <span class="op">==</span> <span class="dv">0</span></span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> delayed(history, <span class="dv">40</span>) <span class="op">==</span> <span class="dv">28</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(angle_diff_deg(<span class="op">-</span><span class="dv">179</span>, <span class="dv">179</span>) <span class="op">-</span> <span class="dv">2</span>) <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> rms_error([<span class="dv">0</span>, <span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">2</span>]) <span class="op">==</span> <span class="dv">0</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>]  <span class="co"># 설명용 가상 각도 기록</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>candidates <span class="op">=</span> {<span class="st">&quot;A&quot;</span>: [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], <span class="st">&quot;B&quot;</span>: [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>]}</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>errors <span class="op">=</span> {k: rms_error(target, v)</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> k, v <span class="kw">in</span> candidates.items()}</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">min</span>(errors, key<span class="op">=</span>errors.get)</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> best <span class="op">==</span> <span class="st">&quot;B&quot;</span> <span class="kw">and</span> errors[best] <span class="op">==</span> <span class="fl">0.5</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;지연 28스텝, 원형 각도 2도, B의 RMS 0.5도&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> atan2, cos, degrees, radians, sin, sqrt</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> delayed(history, delay_ms, physics_hz<span class="op">=</span><span class="dv">700</span>):</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># history[0]이 현재 명령, 뒤쪽은 과거 명령</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    index <span class="op">=</span> <span class="bu">round</span>(delay_ms <span class="op">*</span> physics_hz <span class="op">/</span> <span class="dv">1000</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="dv">0</span> <span class="op">&lt;=</span> index <span class="op">&lt;</span> <span class="bu">len</span>(history):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;지연 범위가 기록 길이를 초과함&quot;</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> history[index]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> angle_diff_deg(measured, previous):</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> radians(measured <span class="op">-</span> previous)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> degrees(atan2(sin(d), cos(d)))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rms_error(reference, candidate):</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> reference <span class="kw">or</span> <span class="bu">len</span>(reference) <span class="op">!=</span> <span class="bu">len</span>(candidate):</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;비교할 시계열 길이를 확인하세요&quot;</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sqrt(<span class="bu">sum</span>((a <span class="op">-</span> b) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(reference, candidate))</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>                <span class="op">/</span> <span class="bu">len</span>(reference))</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>history <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">48</span>))</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> delayed(history, <span class="dv">0</span>) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> delayed(history, <span class="dv">40</span>) <span class="op">==</span> <span class="dv">28</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(angle_diff_deg(<span class="op">-</span><span class="dv">179</span>, <span class="dv">179</span>) <span class="op">-</span> <span class="dv">2</span>) <span class="op">&lt;</span> <span class="fl">1e-9</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> rms_error([<span class="dv">0</span>, <span class="dv">2</span>], [<span class="dv">0</span>, <span class="dv">2</span>]) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>]  <span class="co"># 설명용 가상 각도 기록</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>candidates <span class="op">=</span> {<span class="st">&quot;A&quot;</span>: [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], <span class="st">&quot;B&quot;</span>: [<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>]}</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>errors <span class="op">=</span> {k: rms_error(target, v)</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> k, v <span class="kw">in</span> candidates.items()}</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">min</span>(errors, key<span class="op">=</span>errors.get)</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> best <span class="op">==</span> <span class="st">&quot;B&quot;</span> <span class="kw">and</span> errors[best] <span class="op">==</span> <span class="fl">0.5</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;지연 28스텝, 원형 각도 2도, B의 RMS 0.5도&quot;</span>)</span></code></pre></div>
 <p>이 코드는 지연 범위를 초과한 입력을 조용히 자르지 않고 오류 처리한다. 실제 시뮬레이션 구현과는 다른 교육용 검산 정책이다. 같은 길이의 배열이라도 샘플 시각·좌표와 단위가 일치하는지 먼저 확인해야 한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>AI에게 부탁할 것</th>
@@ -1414,11 +902,7 @@ E-&gt;F
 </tbody>
 </table></div>
 <h2 id="section-15">13. 헷갈리기 쉬운 점</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>구분</th>
@@ -1465,7 +949,7 @@ E-&gt;F
 </tbody>
 </table></div>
 <h2 id="section-16">14. 핵심 정리</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">
 <th>용어</th>
@@ -1533,55 +1017,56 @@ E-&gt;F
 </table></div>
 <h2 id="section-17">15. 스스로 점검하기</h2>
 <details>
-<summary>
-학습 모델에서 256/256 성공하면 대상 모델에서도 성공하는가?
-</summary>
+<summary>학습 모델에서 256/256 성공하면 대상 모델에서도 성공하는가?</summary>
+
 <p>아니다. 구동과 센서의 특성이 달라지면 정책이 보게 되는 관찰과 다음 움직임이 달라진다.</p>
 </details>
+
 <details>
-<summary>
-700 Hz 물리 계산에서 40 ms 지연은 몇 스텝인가?
-</summary>
+<summary>700 Hz 물리 계산에서 40 ms 지연은 몇 스텝인가?</summary>
+
 <p>0.040 × 700 = 28개 물리 스텝이다. 정책 주기 기준 스텝과 혼동하지 않는다.</p>
 </details>
+
 <details>
-<summary>
-마찰과 구동 반응을 다른 실험으로 측정하는 이유는?
-</summary>
+<summary>마찰과 구동 반응을 다른 실험으로 측정하는 이유는?</summary>
+
 <p>서로 섞여 있는 영향을 줄이기 위해서다. 자유진동에서 마찰을, 동일 스텝 입력에 대한 반응에서 지연과 가속 배율을 추정한다.</p>
 </details>
+
 <details>
-<summary>
-RMS가 가장 작은 마찰 후보를 고르면 실제 마찰이 확정되는가?
-</summary>
+<summary>RMS가 가장 작은 마찰 후보를 고르면 실제 마찰이 확정되는가?</summary>
+
 <p>아니다. 서로 다른 후보가 비슷한 궤적을 만들 수 있다. 별도의 초기조건과 측정으로 검증한다.</p>
 </details>
+
 <details>
-<summary>
-센서가 읽은 진자 각도에서 속도를 구할 때 왜 회전 경계를 처리해야 하는가?
-</summary>
+<summary>센서가 읽은 진자 각도에서 속도를 구할 때 왜 회전 경계를 처리해야 하는가?</summary>
+
 <p>179°에서 −179°로 바뀌는 실제 변화는 2°지만 단순 차이는 −358°가 되기 때문이다.</p>
 </details>
+
 <details>
-<summary>
-최종 대상 모델에서 20/20 성공했는데 랜덤화된 학습 모델은 왜 240/256인가?
-</summary>
+<summary>최종 대상 모델에서 20/20 성공했는데 랜덤화된 학습 모델은 왜 240/256인가?</summary>
+
 <p>대상 모델은 한 물리 모델의 반복 시험이고, 랜덤화된 학습 모델은 다양한 물리 조합을 경험한다. 평가 분포가 다르다.</p>
 </details>
+
 <details>
-<summary>
-ONNX 파일에 관찰 정규화가 포함되어 있다면 외부에서도 정규화해야 하는가?
-</summary>
+<summary>ONNX 파일에 관찰 정규화가 포함되어 있다면 외부에서도 정규화해야 하는가?</summary>
+
 <p>아니다. 학습 때와 같은 변환을 한 번만 수행해야 한다. 중복 정규화하면 Actor 입력이 달라진다.</p>
 </details>
+
 <details>
-<summary>
-이번 20/20 성공이 실제 서보모터 기반 로봇의 Sim-to-Real 성공을 증명하는가?
-</summary>
+<summary>이번 20/20 성공이 실제 서보모터 기반 로봇의 Sim-to-Real 성공을 증명하는가?</summary>
+
 <p>아니다. 대상도 Isaac Sim 모델이다. 실제 센서와 구동기, 실행 주기 및 안전성을 별도의 실물 검증으로 확인해야 한다.</p>
 </details>
+
 <h2 id="section-18">16. 다음 글</h2>
-<p>13일차에는 Isaac Sim에서 ROS 2를 연결하는 방법을 살핀다. 정책과 제어기가 실제 로봇 소프트웨어에 연결되려면 센서 데이터의 토픽, 좌표계, 시간 동기화 및 제어 명령 전달을 정확히 구성해야 한다.</p>
+<p>13일차에는 Isaac Sim의 Nova Carter RTX LiDAR와 ROS 2 그래프를 연결하고, Twist 기반 차동 구동과 두 로봇의 namespace 분리를 살핀다.</p>
+<p><a href="https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/">← 11일차: 강화학습 보상 설계와 진자 정책</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/">13일차: Isaac Sim·ROS 2·LiDAR·차동 구동</a></p>
 <p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
 <ol type="1">
 <li>자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</li>
@@ -1594,9 +1079,9 @@ ONNX 파일에 관찰 정규화가 포함되어 있다면 외부에서도 정규
 <li>Omniverse Kit 앱 제작과 스트리밍</li>
 <li>Physical AI와 Isaac Lab 학습 환경</li>
 <li>로봇 학습 과제와 보행 정책</li>
-<li><a href="/archive/rotary-pendulum-reward-policy/">강화학습 보상 설계와 진자 정책</a></li>
+<li>강화학습 보상 설계와 진자 정책</li>
 <li>Reality Gap, 시스템 식별과 Sim-to-Real (이 글)</li>
-<li>Isaac Sim과 ROS 2 그래프 연결</li>
+<li>Isaac Sim·ROS 2·LiDAR·차동 구동</li>
 <li>Nav2 기반 다중 로봇 주행과 자동 시험</li>
 <li>GPU 가속 인식과 로봇팔 Pick and Place</li>
 <li>PL-2M 관절 제어와 Reach 강화학습</li>
@@ -1615,8 +1100,7 @@ ONNX 파일에 관찰 정규화가 포함되어 있다면 외부에서도 정규
 <li><a href="https://onnxruntime.ai/docs/api/python/api_summary.html">ONNX Runtime — Python API</a></li>
 </ul>
 
-<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/rotary-pendulum-reward-policy/"><span class="related-post-date">이전 연구노트 · 2026-12-07</span><span class="related-post-title">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</span><span class="related-post-summary">회전 역진자를 예제로 관찰과 행동, 물리 주기, 에너지 보상, PPO 학습 로그, 체크포인트 평가를 이해한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/robot-learning-gait-policies/"><span class="related-post-date">이전 연구노트 · 2026-12-04</span><span class="related-post-title">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</span><span class="related-post-summary">사족보행 로봇 정책이 무엇을 관찰하고 어떤 관절 행동을 내는지 살펴본다. 목표 속도 추종 강화학습, 학습 곡선, Direct·Manager-Based 과제 구성, 회전 진자 예제를 초보자 관점에서 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/physical-ai-isaac-lab-environments/"><span class="related-post-date">이전 연구노트 · 2026-12-03</span><span class="related-post-title">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</span><span class="related-post-summary">Physical AI의 범위와 Sim-to-Real 문제를 입문자 눈높이로 설명하고, Isaac Sim과 Isaac Lab의 역할, 학습 환경의 구성 순서, 로봇·센서 예제를 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/autonomous-robotics-foundations/"><span class="related-post-date">로봇공학 기초 · 2026-11-23</span><span class="related-post-title">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</span><span class="related-post-summary">자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
-<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+</article>
 <aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 12 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 가상에서 성공한 정책이 왜 다른 모델에서는 실패할까?</a><a href="#section-4">2. 그래프를 겹치면 차이는 보이지만 원인이 확정되지는 않는다</a><a href="#section-5">3. 명령이 늦게 전달되는 현상을 모델링한다</a><a href="#section-6">4. 시스템 식별: 물리 특성을 각각 측정하는 이유</a><a href="#section-7">5. 스텝 응답으로 구동기의 지연과 가속 반응을 측정한다</a><a href="#section-8">6. 추정값을 반영하니 정책의 전이 성능이 달라졌다</a><a href="#section-9">7. 센서 모델: 정책이 볼 수 있는 값만 사용한다</a><a href="#section-10">8. 도메인 랜덤화: 측정 하나가 모든 조건의 정답은 아니다</a><a href="#section-11">9. 단계별 평가: 최종 보상보다 전이 성공률을 본다</a><a href="#section-12">10. ONNX 내보내기: 정책 파일과 실제 제어기는 다르다</a><a href="#section-13">11. 사족보행 로봇에 연결하면 무엇을 검증해야 할까?</a><a href="#section-14">12. 직접 따라가기: 실습 로드맵</a><a href="#section-15">13. 헷갈리기 쉬운 점</a><a href="#section-16">14. 핵심 정리</a><a href="#section-17">15. 스스로 점검하기</a><a href="#section-18">16. 다음 글</a><a href="#section-19">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
