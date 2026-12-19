@@ -278,7 +278,7 @@
       });
       /* Custom indicator: drag the thumb or tap the track; both drive the real scroll position.
          Pointer events first; legacy mouse events and a bare click (some engines/inputs deliver only these) as fallbacks. */
-      let drag = null, lastDown = 0;
+      let drag = null, lastDown = 0, lastPointer = 0;
       const begin = (x, target) => {
         lastDown = Date.now();
         const max = vp.scrollWidth - vp.clientWidth, tw = track.clientWidth, thW = thumb.offsetWidth;
@@ -288,14 +288,14 @@
       const moveTo = (x) => { if (drag) jump(drag.start + (x - drag.x) * drag.k); };
       track.addEventListener("pointerdown", (e) => {
         if (e.button !== undefined && e.button > 0) return;
-        e.preventDefault(); begin(e.clientX, e.target); drag.id = e.pointerId;
+        lastPointer = Date.now(); e.preventDefault(); begin(e.clientX, e.target); drag.id = e.pointerId;
         try { track.setPointerCapture(e.pointerId); } catch {}
       });
       track.addEventListener("pointermove", (e) => { if (drag && drag.id === e.pointerId) moveTo(e.clientX); });
       const end = (e) => { if (drag && drag.id === e.pointerId) drag = null; };
       track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
       track.addEventListener("mousedown", (e) => {
-        if (e.button > 0 || Date.now() - lastDown < 400) return;
+        if (e.button > 0 || Date.now() - lastPointer < 400) return; // already handled as a pointer event
         e.preventDefault(); begin(e.clientX, e.target);
         const mm = (ev) => moveTo(ev.clientX), mu = () => { drag = null; doc.removeEventListener("mousemove", mm); doc.removeEventListener("mouseup", mu); };
         doc.addEventListener("mousemove", mm); doc.addEventListener("mouseup", mu);
