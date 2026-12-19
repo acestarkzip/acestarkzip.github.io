@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre.mermaid').forEach(p=>{const d=document.createElement('div');d.className='mermaid';d.textContent=p.innerText;p.replaceWith(d)});if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -125,6 +125,70 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </ul>
 <p><strong>English summary:</strong> This note integrates mobile navigation, docking, cup perception, and arm manipulation as a staged robot mission. It focuses on explicit handoff conditions, shared coordinate frames, retries, timeouts, and observable success criteria.</p>
 <p><em>사용자 제공 NVIDIA DLI STEPS DLI3+DLI5 STEP 6 자료를 기준으로 재구성했다. 통합 흐름은 강의 구성 설명이며 실물 로봇의 성능 결과가 아니다.</em></p>
+<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 실습을 단계별로 따라가기</h2>
+<p>STEP 6은 로봇의 눈에서 행동까지(<code>6-1</code>), 부스 안의 PL-2M을 ROS 2로 제어(<code>6-2</code>), mission으로 이동·도킹·팔 연결(<code>6-3</code>), 머리 카메라로 컵 찾기(<code>6-4</code>), 찾은 컵 집기(<code>6-5</code>), 통합 mission과 정리(<code>6-8</code>~<code>6-9</code>) 순으로 묶는다. 각 단계를 따로 검증한 다음 연결해야 실패 원인을 좁힐 수 있다.</p>
+<p>먼저 base의 Nav2 goal이 성공했는지와 정지 후 pose·속도가 안정됐는지를 구분한다. 이동이 끝나면 mission coordinator가 도킹 허용 오차를 확인하고 팔 작업을 열어 준다. 카메라에서 컵을 검출하면 depth 또는 장면 기하를 이용해 위치를 추정하고, camera frame에서 base/arm planning frame으로 변환한다. 이 transform이 누락되거나 timestamp가 맞지 않으면 이미지상 컵은 보이더라도 팔 목표는 잘못된 곳에 놓인다.</p>
+<p>그립을 계획하고 움직인 뒤에는 단순히 action result가 성공인지 보는 데 그치지 않고 컵이 손 안에 있는지, 목표 위치에서 놓였는지 확인한다. 통합 시험은 navigate, dock, detect, plan, pick, place의 단계별 시간·오차·상태와 전체 성공률을 모두 보존한다. STEP 6-6의 추가 AI/음성 연결은 기본 컵 집기 mission 위에 붙이는 확장 경로이며, 기본 통합의 선행 성공을 대체하지 않는다. 시뮬레이션의 정지/복구도 실물 비상정지 기능을 대신하지 않는다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>단계 통과 조건</th>
+<th>증거</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>이동</td>
+<td>Nav2 action, 최종 pose, 속도 정지 확인</td>
+</tr>
+<tr class="even">
+<td>도킹</td>
+<td>허용 오차 내 상대 pose와 안정 시간</td>
+</tr>
+<tr class="odd">
+<td>인식</td>
+<td>confidence, 컵 pose, frame·timestamp</td>
+</tr>
+<tr class="even">
+<td>파지</td>
+<td>충돌 없는 접근, 그리퍼와 object contact</td>
+</tr>
+<tr class="odd">
+<td>놓기</td>
+<td>목표 위치 오차, release 확인, 최종 상태</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
+<h3 id="통합-미션-상태-흐름">통합 미션 상태 흐름</h3>
+<pre class="mermaid"><code>stateDiagram-v2
+    [*] --&gt; Navigate
+    Navigate --&gt; Dock: goal reached
+    Navigate --&gt; Recover: timeout or obstacle
+    Dock --&gt; Detect: pose settled
+    Dock --&gt; Recover: alignment failed
+    Detect --&gt; Plan: cup pose valid
+    Detect --&gt; Recover: detection unstable
+    Plan --&gt; Pick: collision-free plan
+    Plan --&gt; Recover: planning failed
+    Pick --&gt; Verify: gripper closes
+    Verify --&gt; Place: object held
+    Verify --&gt; Recover: object not held
+    Place --&gt; Complete: release confirmed
+    Recover --&gt; Navigate: retry available
+    Recover --&gt; Failed: retry limit</code></pre>
+<h3 id="카메라에서-로봇팔-목표까지">카메라에서 로봇팔 목표까지</h3>
+<pre class="mermaid"><code>flowchart LR
+    I[Camera image] --&gt; D[Cup detection]
+    D --&gt; Z[Depth estimate]
+    Z --&gt; T[Camera to base transform]
+    T --&gt; P[Grasp pose in robot frame]
+    P --&gt; C[Collision-aware plan]
+    C --&gt; G[Gripper action and verification]</code></pre>
+<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
+<p>주행 goal 완료 후 base 정지와 도킹 허용 오차를 확인해야 팔 단계로 넘어간다. 인식·파지·놓기 실패는 상태별 timeout/retry와 결과 로그에 남긴다.</p>
+</section>
 <h2 id="section-2">이 글을 읽는 순서</h2>
 <p>DAY 13·14에서 이동 명령과 Nav2를, DAY 15~17에서 인식·조작·PL-2M·USD 구성을 살폈다. DAY 18은 각 기능을 작업 순서로 연결한다. 이동이 끝난 후에야 인식과 팔 조작으로 넘어가는 미션 상태 전이를 먼저 설계하고, 좌표계·실패 경로와 시험 기록을 점검한다.</p>
 <h2 id="section-3">1. 통합 미션의 성공 기준</h2>
@@ -369,6 +433,9 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-13">11. 다음 글</h2>
 <p>DAY 19에서는 MobilityGen으로 창고 순찰 시나리오를 만들고, 주행 모션과 센서 기록을 선별해 학습용 데이터셋으로 구성한다.</p>
 <p><a href="https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/">← 17일차: OpenUSD 작업 부스와 Kit 익스텐션</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/">19일차: MobilityGen 창고 순찰 데이터</a></p>
+<nav class="series-shortcuts" aria-labelledby="series-shortcuts"><h2 id="series-shortcuts">연구노트 시리즈 바로가기</h2>
+<p><a href="https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/">← 17일차: OpenUSD 작업 부스와 Kit 익스텐션</a> · <a href="https://www.sssrobotics.com/archive/">전체 시리즈</a> · <a href="https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/">19일차: MobilityGen 창고 순찰 데이터 생성 →</a></p>
+</nav>
 <h2 id="section-14">References</h2>
 <ul>
 <li>NVIDIA DLI STEP 6 통합 미션 자료, 사용자 제공 STEPS DLI3+DLI5 ZIP</li>
