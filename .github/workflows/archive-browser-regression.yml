@@ -19,6 +19,7 @@ on:
       - 'scripts/archive-css-excluded-classes.json'
       - 'scripts/test-archive-reading.mjs'
       - '.github/workflows/archive-browser-regression.yml'
+      - '.github/scripts/archive-hscroll.browser.mjs'
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -51,3 +52,10 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
       - name: Static archive browser regression
         run: node scripts/test-archive-reading.mjs
+      - name: Horizontal-scroll affordance for wide code and tables (KO/EN, rotation, keyboard, in-app UA)
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/archive-hscroll-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/archive/ >/dev/null && break; sleep 1; done
+          node .github/scripts/archive-hscroll.browser.mjs http://127.0.0.1:8765

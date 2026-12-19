@@ -1,0 +1,66 @@
+// Archive research notes: horizontal-scroll affordance for wide code/tables (isolated local server; no production calls).
+// Usage: node .github/scripts/archive-hscroll.browser.mjs <origin>   env: BROWSERS, CHROME_PATH
+import { chromium, firefox, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+const origin = process.argv[2] || 'http://127.0.0.1:8765';
+const pages = [
+  { path: '/archive/llm-01-openai-api-integration-implementation-guide/', lang: 'ko', kind: 'code' },
+  { path: '/archive/rotary-pendulum-reward-policy/', lang: 'ko', kind: 'table' },
+  { path: '/en/archive/openusd-02-stage-scene-graph/', lang: 'en', kind: 'code' }
+];
+const engines = { chromium, firefox, webkit };
+const wanted = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',').filter(Boolean);
+// KakaoTalk / Naver / Instagram in-app UA strings (layout only; they do not change the code path).
+const UA = { kakao: 'Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 KAKAOTALK/10.9.0' };
+for (const name of wanted) {
+  const browser = await engines[name].launch(name === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
+  try {
+    for (const p of pages) for (const [w, h] of [[360, 740], [740, 360], [1440, 900]]) {
+      const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: name === 'chromium' && w < 900, userAgent: name === 'chromium' && w < 900 ? UA.kakao : undefined, serviceWorkers: 'block' });
+      await context.addInitScript(() => { window.__cls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch {} });
+      await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()));
+      const page = await context.newPage(), errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(origin + p.path, { waitUntil: 'load' });
+      await page.waitForFunction(() => document.querySelectorAll('.sss-hs').length > 0);
+      await page.waitForTimeout(250);
+      const info = await page.evaluate(() => [...document.querySelectorAll('.sss-hs')].map((w) => { const v = w.querySelector('.sss-hs-viewport'); return { over: w.classList.contains('is-overflow'), real: v.scrollWidth - v.clientWidth > 2, hint: w.querySelector('.sss-hs-hint').textContent, tag: v.tagName }; }));
+      for (const i of info) assert.equal(i.over, i.real, 'UI state matches real overflow');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no page-level horizontal scroll');
+      const over = info.filter((i) => i.over);
+      if (w < 400) assert.ok(over.length > 0, 'wide ' + p.kind + ' detected on narrow screens');
+      if (over.length) {
+        assert.equal(over[0].hint, p.lang === 'ko' ? '좌우로 밀어서 전체 내용 보기' : 'Swipe horizontally to view more');
+        const wrap = page.locator('.sss-hs.is-overflow').first();
+        await wrap.scrollIntoViewIfNeeded();
+        const vp = wrap.locator('.sss-hs-viewport');
+        const st = () => vp.evaluate((v) => ({ x: v.scrollLeft, max: v.scrollWidth - v.clientWidth, cls: v.parentElement.className, t: v.parentElement.querySelector('.sss-hs-thumb').style.transform, prevVis: getComputedStyle(v.parentElement.querySelector('.sss-hs-btn.is-left')).visibility, nextVis: getComputedStyle(v.parentElement.querySelector('.sss-hs-btn.is-right')).visibility, nativeBar: v.offsetHeight - v.clientHeight - parseFloat(getComputedStyle(v).borderTopWidth) - parseFloat(getComputedStyle(v).borderBottomWidth) }));
+        let s = await st();
+        assert.equal(s.x, 0); assert.match(s.cls, /can-right/); assert.doesNotMatch(s.cls, /can-left/);
+        assert.equal(s.prevVis, 'hidden'); assert.equal(s.nextVis, 'visible'); assert.ok(s.nativeBar <= 0, 'native scrollbar hidden (custom indicator instead)');
+        await wrap.locator('.sss-hs-btn.is-right').click();
+        await page.waitForFunction((el) => el.scrollLeft > 0, await vp.elementHandle());
+        await page.waitForTimeout(500);
+        s = await st(); assert.ok(s.x > 0); assert.match(s.cls, /can-left/); assert.match(s.cls, /was-scrolled/); assert.match(s.t, /translateX\((?!0px)/, 'indicator synced: ' + s.t);
+        // Track: jump to the end; end state detected.
+        await wrap.locator('.sss-hs-track').scrollIntoViewIfNeeded(); const tb = await wrap.locator('.sss-hs-track').boundingBox();
+        await page.mouse.click(tb.x + tb.width - 2, tb.y + tb.height / 2);
+        await page.waitForTimeout(100); s = await st(); assert.ok(s.max - s.x <= 2, 'track click reaches the end'); assert.doesNotMatch(s.cls, /can-right/);
+        // Keyboard: focusable region, Home returns to start.
+        await vp.focus(); await page.keyboard.press('Home'); await page.waitForTimeout(80); s = await st(); assert.equal(s.x, 0);
+        await page.keyboard.press('ArrowRight'); await page.waitForTimeout(80); s = await st(); assert.ok(s.x > 0, 'arrow key scrolls');
+        // Native swipe/scroll also drives the indicator.
+        await vp.evaluate((v) => { v.scrollLeft = v.scrollWidth; }); await page.waitForTimeout(80); s = await st(); assert.doesNotMatch(s.cls, /can-right/);
+      }
+      // Rotation / resize: state recomputed.
+      await page.setViewportSize({ width: h, height: w }); await page.waitForTimeout(300);
+      const after = await page.evaluate(() => [...document.querySelectorAll('.sss-hs')].every((w) => { const v = w.querySelector('.sss-hs-viewport'); return w.classList.contains('is-overflow') === (v.scrollWidth - v.clientWidth > 2); }));
+      assert.ok(after, 'state follows rotation');
+      const cls = await page.evaluate(() => window.__cls);
+      assert.ok(cls === undefined || cls < 0.1, 'CLS ' + cls);
+      assert.deepEqual(errors, []);
+      console.log('PASS archive hscroll ' + name + ' ' + p.path + ' ' + w + 'x' + h + ' overflowing=' + over.length + ' CLS=' + (cls ?? 'n/a'));
+      await context.close();
+    }
+  } finally { await browser.close(); }
+}

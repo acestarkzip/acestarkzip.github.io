@@ -889,7 +889,9 @@
   const make=(tag,cls,value)=>{const el=document.createElement(tag);el.className=cls;if(value)el.textContent=value;return el;};
   const safe=v=>{try{const u=new URL(v,location.origin);return typeof v==="string"&&!u.username&&!u.password&&(u.origin===location.origin||u.protocol==="https:")?u.href:null}catch{return null}};
   const valid=m=>m&&((["photo","video"].includes(m.type)&&safe(m.src))||(m.type==="youtube"&&/^[A-Za-z0-9_-]{11}$/.test(m.id||"")));
-  fetch("/api/gallery/albums",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("gallery");return r.json()}).then(data=>{
+  /* Same image protection policy as the gallery: in-app WebViews offer "save image" for the element under a long press. */
+  let shieldOn=false;const cfg=fetch("/api/gallery/config").then(r=>r.ok?r.json():null).then(c=>{const p=c&&c.protect;shieldOn=!!(p&&p.enabled===true&&(p.longpress===true||p.contextmenu===true))}).catch(()=>{});
+  Promise.all([fetch("/api/gallery/albums",{cache:"no-store"}),cfg]).then(([r])=>{if(!r.ok)throw Error("gallery");return r.json()}).then(data=>{
    if(!Array.isArray(data))throw Error("schema");
    const photos=[];
    for(const album of [...data].sort((a,b)=>String(b?.date||"").localeCompare(String(a?.date||"")))){
@@ -904,7 +906,7 @@
     head.append(make("span","sss-design-category",({simulation:"SIMULATION",robotics:"ROBOTICS",research:"RESEARCH",events:"EVENTS"})[cat]||"RESEARCH"));
     if(album.date)head.append(make("span","sss-design-status",String(album.date).replaceAll("-",".")));
     const arrow=make("span","sss-design-arrow","↗");arrow.setAttribute("aria-hidden","true");head.append(arrow);
-    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;visual.append(img);
+    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;img.style.webkitTouchCallout="none";visual.append(img);if(shieldOn){const sh=make("span","sss-gallery-shield");sh.setAttribute("aria-hidden","true");sh.style.cssText="position:absolute;inset:0;z-index:1;background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none";visual.style.position="relative";visual.append(sh);a.addEventListener("contextmenu",e=>{if(e.target===sh)e.preventDefault()});}
     const body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
     tags.append(make("span","sss-design-chip",en?"Photo":"사진"),make("span","sss-design-chip",({simulation:en?"Simulation":"시뮬레이션",robotics:en?"Robotics":"로봇",research:en?"Research":"연구",events:en?"Events":"행사"})[cat]||(en?"Research":"연구")));
     body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(m.alt)||loc(album.description)||title),tags);a.append(head,visual,body);return a;
