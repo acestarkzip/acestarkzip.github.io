@@ -1,13 +1,181 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-19T10:55:40.751Z",
-  "active_notion_page_count": 57,
-  "matched_markdown_count": 48,
+  "generated_at": "2026-12-19T12:11:58.558Z",
+  "active_notion_page_count": 65,
+  "matched_markdown_count": 56,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 136,
-  "total_count": 48,
+  "scanned_markdown_count": 144,
+  "total_count": 56,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-18_kit-warehouse-digital-twin.md",
+      "date": "2026-12-18",
+      "number": 69,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합",
+      "memo": "OpenUSD Stage와 Kit 도구를 사용해 창고 장면을 조립하고, 물리·컨베이어·미션을 연결해 디지털 트윈 앱으로 구성한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df7813287a8cd80362863cc",
+      "notion_url": "https://app.notion.com/p/43bd9e129df7813287a8cd80362863cc",
+      "seo_slug": "kit-warehouse-digital-twin"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-17_mobilitygen-warehouse-patrol-dataset.md",
+      "date": "2026-12-17",
+      "number": 68,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별",
+      "memo": "MobilityGen에서 창고 순찰 모션을 생성하고 주행 상태와 센서 자료를 기록·검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df7818c88b1e530aea203ae",
+      "notion_url": "https://app.notion.com/p/43bd9e129df7818c88b1e530aea203ae",
+      "seo_slug": "mobilitygen-warehouse-patrol-dataset"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-16_mobile-dock-cup-pick-integration.md",
+      "date": "2026-12-16",
+      "number": 67,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기",
+      "memo": "이동 로봇과 PL-2M 팔이 이동, 정렬·도킹, 컵 인식, 접근·집기·놓기를 순차 수행하도록 미션과 시스템 간 handoff를 설계한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df78190995ee46c70bd3036",
+      "notion_url": "https://app.notion.com/p/43bd9e129df78190995ee46c70bd3036",
+      "seo_slug": "mobile-dock-cup-pick-integration"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-15_openusd-workbooth-kit-extension.md",
+      "date": "2026-12-15",
+      "number": 66,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기",
+      "memo": "OpenUSD의 reference, payload, variant, layer를 이용해 작업 부스를 조립하고, Kit 익스텐션으로 장면의 정보를 읽고 조작하는 흐름을 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df781d88c02cd465aa25d94",
+      "notion_url": "https://app.notion.com/p/43bd9e129df781d88c02cd465aa25d94",
+      "seo_slug": "openusd-workbooth-kit-extension"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-14_pl2m-joint-control-reach-rl.md",
+      "date": "2026-12-14",
+      "number": 65,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지",
+      "memo": "PL-2M을 Isaac Sim·Isaac Lab에 구성하고 TF·URDF, 관절 drive와 중력 보상, Manager-Based Reach 학습·평가를 이어 본다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df78181977bd8e0711e3c69",
+      "notion_url": "https://app.notion.com/p/43bd9e129df78181977bd8e0711e3c69",
+      "seo_slug": "pl2m-joint-control-reach-rl"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-11_gpu-perception-pick-place.md",
+      "date": "2026-12-11",
+      "number": 64,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지",
+      "memo": "Isaac Sim·ROS 2의 GPU 가속 인식 흐름을 살펴보고 Grasp Editor, RT-DETR CPU/GPU 비교, cuMotion을 이용한 Pick & Place 실습을 잇는다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df781d0851ce4ec4dcbe5c3",
+      "notion_url": "https://app.notion.com/p/43bd9e129df781d0851ce4ec4dcbe5c3",
+      "seo_slug": "gpu-perception-pick-place"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-10_nav2-multi-robot-automated-validation.md",
+      "date": "2026-12-10",
+      "number": 63,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지",
+      "memo": "창고 지도를 바탕으로 두 Carter 로봇에 Nav2를 연결하고, ROS 2 Simulation Interfaces와 SIL 시험으로 주행 과정을 확인한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df78111bbb2c4aa999dca1b",
+      "notion_url": "https://app.notion.com/p/43bd9e129df78111bbb2c4aa999dca1b",
+      "seo_slug": "nav2-multi-robot-automated-validation"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-09_isaac-sim-ros2-lidar-differential-drive.md",
+      "date": "2026-12-09",
+      "number": 62,
+      "created_time": "2026-12-19T12:11:58.558Z",
+      "title": "Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에 연결하기",
+      "memo": "Nova Carter의 RTX LiDAR와 ROS 2 그래프를 연결하고 Twist 속도 명령으로 차동 구동을 확인한 뒤, 네임스페이스로 두 로봇의 토픽을 분리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "green"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "gray"
+        }
+      ],
+      "notion_page_id": "43bd9e129df7817daaa1c3769a37bce5",
+      "notion_url": "https://app.notion.com/p/43bd9e129df7817daaa1c3769a37bce5",
+      "seo_slug": "isaac-sim-ros2-lidar-differential-drive"
+    },
     {
       "path": "TIL/2026/12/2026-12-08_reality-gap-system-identification-sim-to-real.md",
       "date": "2026-12-08",
