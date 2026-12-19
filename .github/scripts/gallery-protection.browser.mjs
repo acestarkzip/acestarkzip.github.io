@@ -44,7 +44,9 @@ for (const name of wanted) {
       assert.equal(await page.locator(ytCover).getAttribute('data-gx-protect'), null, 'YouTube thumbnails are not restricted');
       assert.equal(await fire(photoCover, 'contextmenu'), protect);
       assert.equal(await fire(ytCover, 'contextmenu'), false);
-      assert.equal(await page.locator(photoCover).evaluate((el) => getComputedStyle(el).webkitTouchCallout ?? 'n/a') === 'none', protect && name === 'webkit');
+      // Long-press save sheet suppression: -webkit-touch-callout is iOS-only (not computable in desktop engines), so assert the rule applies.
+      assert.equal(await page.locator(photoCover).evaluate((el) => el.matches('.gx-protect-callout img[data-gx-protect]')), protect);
+      assert.equal(await page.locator(photoCover).evaluate((el) => { const cs = getComputedStyle(el); return (cs.userSelect || cs.webkitUserSelect) === 'none'; }), protect);
       // Viewer: photo (display copy) protected; thumbnails strip uses thumb copies; video/YouTube untouched.
       await page.locator('.gallery-card[data-album-id="a"]').click();
       const stageImg = '#gallery-media img';
