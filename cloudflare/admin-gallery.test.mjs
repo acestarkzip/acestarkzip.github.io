@@ -31,9 +31,9 @@ test('upload, draft isolation, publish, range playback, edit conflict, unpublish
  assert.equal((await admin.fetch(req(route+'upload','POST','not an image',{'Content-Type':'image/jpeg'}),env,owner)).status,415);
  const r=await admin.fetch(req(route+'upload','POST',jpg,{'Content-Type':'image/jpeg'}),env,owner);assert.equal(r.status,201);const {assetId}=await r.json();
  assert.equal((await read('/api/gallery/media/'+assetId)).status,404);
- const base={title:{ko:'연구',en:'Research'},description:{ko:'설명',en:'Description'},date:'2026-12-15',category:'simulation',status:'draft',media:[{type:'photo',assetId,alt:{ko:'사진',en:'Photo'}},{type:'youtube',url:'https://youtu.be/abcdefghijk'}],coverIndex:0};
+ const base={title:{ko:'연구',en:'Research'},description:{ko:'설명',en:'Description'},date:'2026-12-15',category:'simulation',status:'draft',media:[{type:'photo',assetId,alt:{ko:'사진',en:'Photo'},caption:{ko:'사진 설명',en:'Photo description'}},{type:'youtube',url:'https://youtu.be/abcdefghijk',caption:{ko:'영상 설명',en:'Video description'}}],coverIndex:0};
  assert.equal((await call('albums','POST',{...base,media:[{type:'youtube',url:'https://youtube.com.evil.test/watch?v=abcdefghijk'}]})).status,400);
- assert.equal((await call('albums','POST',{...base,media:[{type:'photo',assetId}]})).status,400);
+ const noAlt=await call('albums','POST',{...base,media:[{type:'photo',assetId,caption:{ko:'사진 설명',en:'Photo description'}}]});assert.equal(noAlt.status,201);const {id:noAltId}=await noAlt.json();assert.equal((await call('albums/'+noAltId+'?revision=1','DELETE')).status,200);
  const d=await call('albums','POST',base);assert.equal(d.status,201);const {id,revision}=await d.json();
  assert.deepEqual(await (await read('/api/gallery/albums')).json(),[]);
  assert.equal((await read('/api/gallery/media/'+assetId)).status,404);
