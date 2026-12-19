@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -124,18 +124,74 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </ul>
 <p><strong>English summary:</strong> This note follows the DLI MobilityGen workflow for generating warehouse patrol motion and sensor data in Isaac Sim. It covers scene and route setup, recording, dataset inspection, curation, and the handoff to vision training.</p>
 <p><em>NVIDIA DLI 6 Assembling Digital Twins for Physical AI 업데이트본의 Day 20 자료를 사용자의 4주 일정 Day 19에 대응해 정리했다. 해당 ZIP 업데이트본을 기준으로 삼았다.</em></p>
+<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 업데이트 자료를 따라가기</h2>
+<p>이 아카이브 DAY 19는 제공된 DLI 6 업데이트 자료 내부에서는 MobilityGen의 Day 20으로 표기돼 있다. 교육 일정의 20일과 과정 원본 내부 일차 번호를 구분해야 강의 파일과 노트가 정확히 연결된다. 해당 자료의 흐름은 MobilityGen 개념(<code>20-1</code>), occupancy map 생성(<code>20-2</code>), H1 조종 및 기록(<code>20-3</code>), Carter 자동 기록과 카메라 수정(<code>20-4</code>), 사용자 정의 patrol scenario(<code>20-5</code>), 재생·센서 렌더링(<code>20-6</code>), Python 기록 읽기·선별(<code>20-7</code>), 이미지 장애물 인식(<code>20-8</code>), 데이터셋 미션·풀이(<code>20-9</code>)다.</p>
+<p>창고 USD와 Occupancy Map이 같은 좌표계·원점을 사용하도록 먼저 맞춘다. MobilityGen에서 로봇 유형과 patrol scenario를 지정하고 기록을 시작한다. 코드 실습은 <code>patrol_scenario_blank.py</code>의 도착 처리 로직을 완성해 여러 순찰 지점을 이어 돈다. 제공 자료는 도착과 충돌 모두를 상위 <code>step</code>에서 종료 신호로 표현할 수 있으므로 pose와 목표 끝점의 거리를 추가로 검사해 마지막 순찰점인지, 다음 목표로 갈지 구분한다. 강의 파일에서 안내하는 Isaac Sim 종료·재실행, extension 활성화와 시나리오 선택 순서를 지킨다.</p>
+<p>생성된 파일은 이름만 보고 데이터셋으로 확정하지 않는다. <code>reader.py</code>, <code>l1_read_state.py</code>, <code>l2_dataset_stats.py</code>, <code>l3_frames.py</code> 계열 도구로 state, timestamp, 센서 frame을 읽고 실제 장면과 동기화가 맞는지 일부를 재생한다. <code>l6_curate.py</code>와 manifest에서 제외 이유·레이블·scenario를 추적하고, 학습/검증은 인접 frame이 양쪽에 섞이지 않도록 episode·route·seed 기준으로 분리한다. 생성 영상은 합성 데이터이며 실창고에서 센서 데이터를 수집한 결과가 아니다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>재현 메타데이터</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DLI 업데이트 파일·Isaac Sim/extension 버전</td>
+<td>API 및 시나리오 실행 재현</td>
+</tr>
+<tr class="even">
+<td>USD·map revision·원점</td>
+<td>주행 경로와 frame 정합 확인</td>
+</tr>
+<tr class="odd">
+<td>로봇·scenario·seed·기록 시간</td>
+<td>episode 재현과 데이터 분할</td>
+</tr>
+<tr class="even">
+<td>원본 기록·curation manifest</td>
+<td>데이터 제외/포함 과정 추적</td>
+</tr>
+<tr class="odd">
+<td>split 기준과 평가 조건</td>
+<td>인접 frame 누수 방지</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
+<h3 id="순찰에서-데이터셋까지">순찰에서 데이터셋까지</h3>
+<div class="mermaid">flowchart LR
+    W[Warehouse USD and occupancy map] --&gt; S[Patrol route and scenario]
+    S --&gt; R[MobilityGen robot and sensors]
+    R --&gt; C[Record motion and frames]
+    C --&gt; I[Inspect state, timestamps, frames]
+    I --&gt; Q[Curate and annotate]
+    Q --&gt; D[Manifest and dataset splits]</div>
+<h3 id="데이터-품질과-split">데이터 품질과 split</h3>
+<div class="mermaid">flowchart TB
+    F[Raw recording] --&gt; V[Preview aligned samples]
+    V --&gt; C{Complete and consistent?}
+    C --&gt;|yes| K[Keep with scenario metadata]
+    C --&gt;|no| X[Reject with reason]
+    K --&gt; G[Group by episode, route, seed]
+    G --&gt; T[Train and validation sets]
+    G --&gt; H[Held-out test conditions]</div>
+<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
+<p>원시 파일을 덮어쓰지 않고 curated manifest에 map·scenario·seed·code 버전을 적는다. 인접 frame의 train/test 누수를 막도록 episode 단위로 분리한다.</p>
+</section>
 <h2 id="section-2">이 글을 읽는 순서</h2>
 <p>DAY 18은 로봇 이동과 도킹, 컵 조작을 미션으로 묶었다. 이제 창고 자율주행을 개선·평가할 학습 자료가 필요하다. MobilityGen의 역할을 이해하고, 순찰 시나리오 구성→기록→데이터 읽기→품질 점검→선별→후속 비전 학습 순서로 읽는다.</p>
 <h2 id="section-3">1. 모션 데이터란</h2>
 <p>모션 데이터는 로봇의 시간에 따른 이동 명령과 실제 상태 변화를 함께 나타낸다. 이동 명령에는 평면 선속도와 회전속도가 포함될 수 있고, 기록에는 pose, 관절·센서 정보와 이미지가 들어갈 수 있다. 어떤 필드가 저장되는지는 생성 설정과 데이터셋 포맷을 확인한다.</p>
 <p>MobilityGen은 가상 장면에서 주행을 생성하고 센서 렌더링과 연결한다. 그 결과는 실제 창고에서 찍은 데이터가 아니라 설정한 가상 장면과 센서 모델에서 만든 합성 자료다.</p>
 <h2 id="section-4">2. 데이터 생성 파이프라인</h2>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     A[USD 창고 장면·지도] --&gt; B[MobilityGen 주행 시나리오]
     B --&gt; C[로봇 상태·카메라 기록]
     C --&gt; D[읽기·통계·품질 검사]
     D --&gt; E[선별 데이터셋]
-    E --&gt; F[학습·평가]</code></pre>
+    E --&gt; F[학습·평가]</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">

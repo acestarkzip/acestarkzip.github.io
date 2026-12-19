@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -161,11 +161,11 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<pre class="mermaid"><code>flowchart LR
-    A[&quot;정책: 팔 가속도 결정&quot;] --&gt; B[&quot;구동 관절: 수평 팔&quot;]
-    B --&gt; C[&quot;수동 관절: 진자&quot;]
-    C --&gt; D[&quot;각도와 속도 관찰&quot;]
-    D --&gt; A</code></pre>
+<div class="mermaid">flowchart LR
+    A["정책: 팔 가속도 결정"] --&gt; B["구동 관절: 수평 팔"]
+    B --&gt; C["수동 관절: 진자"]
+    C --&gt; D["각도와 속도 관찰"]
+    D --&gt; A</div>
 <p>직접 제어할 수 있는 입력보다 움직이는 자유도가 많은 시스템을 부족구동 시스템(underactuated system)이라 한다. 휴머노이드와 같은 구조라는 뜻은 아니지만, 중력과 관성, 구동기 제약 속에서 간접적으로 원하는 자세를 만드는 사고방식은 로봇 제어 전반에 중요하다.</p>
 <h2 id="section-4">2. 좌표와 성공 조건부터 정한다</h2>
 <p>진자가 한 바퀴를 돌기 때문에 기준 각도가 중요하다. 수업에서는 아래에서 0인 원래 관절 좌표를 위쪽이 0인 좌표로 바꾼다. 기준을 혼동하면 아래에 있는 진자에 최고 보상을 주는 실수가 생긴다.</p>
@@ -289,10 +289,10 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<pre class="mermaid"><code>flowchart LR
-    A[&quot;정책 행동 결정&quot;] --&gt; B[&quot;물리 계산 12회&quot;]
-    B --&gt; C[&quot;관찰·보상·종료 갱신&quot;]
-    C --&gt; A</code></pre>
+<div class="mermaid">flowchart LR
+    A["정책 행동 결정"] --&gt; B["물리 계산 12회"]
+    B --&gt; C["관찰·보상·종료 갱신"]
+    C --&gt; A</div>
 <p>PPO의 수집 길이는 에피소드 길이와 같지 않아도 된다. 여러 환경에서 일정량의 경험을 모아 학습하고, 종료된 환경은 초기화한다. 학습 iteration 1회는 진자를 한 번 세우는 시도 1회가 아니다.</p>
 <p>Isaac Lab의 Direct 방식에서는 관찰, 행동, 보상, 종료, 초기화의 각 훅을 환경 코드에서 구현한다. 업데이트된 STEP 2 코드 리뷰에 나온 실행 순서를 따라가면 보상이나 종료 조건을 어느 시점의 상태로 계산하는지 알 수 있다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -359,10 +359,10 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <li>위쪽을 빠르게 지나감: 운동에너지 때문에 E가 양수가 될 수 있다.</li>
 </ul>
 <p>에너지 오차의 절댓값에 상한 2를 적용하고 0.5를 곱해 보상에서 뺀다. 아래에 매달려 정지했을 때 에너지 벌점은 0.5다. 팔이 진자를 흔들어 운동에너지를 쌓으면 같은 높이에서도 목표 에너지에 더 가까워질 수 있다. 이후 위쪽 자세를 선호하도록 위치 보상과 함께 쓴다. 옆으로 누운 진자가 충분히 빠르게 움직여 에너지 오차가 0이 되는 경우에도, 자세 점수는 0.5다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;아래: 에너지 부족&quot;] --&gt; B[&quot;팔의 가감속으로 에너지 축적&quot;]
-    B --&gt; C[&quot;위쪽 도달&quot;]
-    C --&gt; D[&quot;움직임 감쇠와 균형 유지&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["아래: 에너지 부족"] --&gt; B["팔의 가감속으로 에너지 축적"]
+    B --&gt; C["위쪽 도달"]
+    C --&gt; D["움직임 감쇠와 균형 유지"]</div>
 <h3 id="5-3-불필요한-움직임에는-페널티를-준다">5-3. 불필요한 움직임에는 페널티를 준다</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -403,12 +403,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p>페널티를 너무 크게 설정하면 진자를 세울 만큼 움직이지 않을 수 있다. 반대로 목표 보상만 크게 하면 지나치게 공격적인 동작을 얻을 수 있다. 각각의 보상 항이 행동에 어떤 영향을 주는지 로그로 확인한다.</p>
 <h2 id="section-8">6. PPO 학습과 로그 해석</h2>
 <p>PPO(Proximal Policy Optimization)는 수집한 경험을 이용해 정책을 개선하되, 정책이 한 번에 너무 크게 변하는 것을 제한하는 강화학습 알고리즘이다. 행동을 고르는 actor와 예상 누적 보상을 계산하는 critic이 학습에 쓰인다. 실행 시에는 actor가 행동을 출력한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;병렬 환경 경험 수집&quot;] --&gt; B[&quot;관찰·행동·보상 기록&quot;]
-    B --&gt; C[&quot;Actor·Critic 업데이트&quot;]
-    C --&gt; D[&quot;체크포인트 저장&quot;]
-    D --&gt; E[&quot;독립 평가&quot;]
-    C --&gt; A</code></pre>
+<div class="mermaid">flowchart TD
+    A["병렬 환경 경험 수집"] --&gt; B["관찰·행동·보상 기록"]
+    B --&gt; C["Actor·Critic 업데이트"]
+    C --&gt; D["체크포인트 저장"]
+    D --&gt; E["독립 평가"]
+    C --&gt; A</div>
 <p>아래는 강의 시연 기록이며 새로 수행한 학습 실험 결과가 아니다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -509,21 +509,21 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-10">8. 다른 환경에 정책을 옮기면 왜 실패할까?</h2>
 <p>수업에는 학습 환경 외에 현실 조건의 숨은 물리 특성을 모사한 두 번째 Isaac Sim 진자 모델이 있다. 자료에서 real이라고 표시하지만 <strong>실제 하드웨어가 아닌 또 다른 시뮬레이션 모델</strong>이다.</p>
 <p>같은 정책을 적용했을 때 이상 환경에서는 256/256 성공한 반면, 대상 환경은 0/20 성공했다. 시간 그래프에서는 처음 약 0.3초부터 거동이 달라지고 대상 진자는 위쪽 45° 이내에도 진입하지 못했다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;같은 학습 정책&quot;] --&gt; B[&quot;이상적 구동기·마찰 모델&quot;]
-    A --&gt; C[&quot;숨은 물리 특성이 다른 모델&quot;]
-    B --&gt; D[&quot;시연: 256/256 성공&quot;]
-    C --&gt; E[&quot;시연: 0/20 성공&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["같은 학습 정책"] --&gt; B["이상적 구동기·마찰 모델"]
+    A --&gt; C["숨은 물리 특성이 다른 모델"]
+    B --&gt; D["시연: 256/256 성공"]
+    C --&gt; E["시연: 0/20 성공"]</div>
 <p>같은 명령에도 물리 반응이 달라지면 다음 관찰과 행동도 달라져 전체 폐루프 궤적이 변한다. 단순히 정책의 신경망 구조를 바꾸기 전에 지연, 마찰, 센서 등의 차이를 구별해야 한다. 12일차의 시스템 식별과 도메인 랜덤화가 이 문제를 다룬다.</p>
 <h2 id="section-11">9. 직접 따라가기: 실습 로드맵</h2>
 <p><strong>실습 기준 환경</strong>은 Ubuntu, NVIDIA RTX GPU, Isaac Sim 5.1과 Isaac Lab 2.3.2, RSL-RL, TensorBoard다. 강의에서는 4,096개 환경을 사용했다. 처음 환경을 확인할 때는 공개 Cartpole을 32개 환경으로 짧게 돌리고, 회전 진자 비교 실험에서는 환경 수와 시드를 기록한다.</p>
-<pre class="mermaid"><code>flowchart TD
-    A[&quot;공개 Cartpole Direct 예제 실행&quot;] --&gt; B[&quot;회전 진자 모델 구성&quot;]
-    B --&gt; C[&quot;관찰·행동·시간 설정&quot;]
-    C --&gt; D[&quot;위치 보상 기준 학습&quot;]
-    D --&gt; E[&quot;에너지 보상 추가&quot;]
-    E --&gt; F[&quot;체크포인트 독립 평가&quot;]
-    F --&gt; G[&quot;다른 물리 모델 평가&quot;]</code></pre>
+<div class="mermaid">flowchart TD
+    A["공개 Cartpole Direct 예제 실행"] --&gt; B["회전 진자 모델 구성"]
+    B --&gt; C["관찰·행동·시간 설정"]
+    C --&gt; D["위치 보상 기준 학습"]
+    D --&gt; E["에너지 보상 추가"]
+    E --&gt; F["체크포인트 독립 평가"]
+    F --&gt; G["다른 물리 모델 평가"]</div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr class="header">

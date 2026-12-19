@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -125,16 +125,72 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </ul>
 <p><strong>English summary:</strong> This note connects GPU-accelerated object detection with robotic grasping and motion planning. It follows the DLI labs for the Grasp Editor, RT-DETR CPU-versus-GPU inference, and a lower-spec Pick and Place workflow using cuMotion, while separating perception, grasp generation, planning, and execution.</p>
 <p><em>NVIDIA DLI Getting Started with Isaac ROS Day 15 <code>present_15-1</code>~<code>present_15-5</code>, <code>rtdetr_cpu_vs_gpu.py</code>, <code>check_grasps.py</code>, <code>sim_pick_and_place.py</code>를 기준으로 재구성했다.</em></p>
+<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 실습을 단계별로 따라가기</h2>
+<p>DLI Day 15의 구성은 Isaac for Manipulation 소개·실습 준비(<code>present_15-1</code>), Grasp Editor로 파지 자세 설정(<code>15-2</code>), RT-DETR와 CPU/GPU 비교(<code>15-3</code>), 저사양 Pick and Place 및 cuMotion(<code>15-4</code>), 측정값 정리(<code>15-5</code>)다. 단계별 산출물을 분리하면 “GPU 인식”을 로봇 조작 전체의 속도 향상으로 오해하지 않는다.</p>
+<p>먼저 ROS 2 manipulation 구성에서 카메라, 인식, 물체 pose, grasp 생성, 모션 계획, 팔/그리퍼 실행이 어떤 노드와 메시지 경로로 이어지는지 확인한다. Grasp Editor에서는 물체 기준 파지 후보를 만들고 접근 방향·그리퍼 닫힘 폭이 모델에 맞는지 본다. 이후 RT-DETR 실습에서 이미지상의 검출 상자와 3D pose를 구분한다. depth와 카메라 캘리브레이션을 사용해 검출 결과를 로봇 기준 좌표로 변환해야 팔이 목표를 사용할 수 있다.</p>
+<p>CPU/GPU 비교는 동일 이미지·모델·정밀도와 반복 횟수로 수행한다. 첫 추론의 model load와 warm-up 시간을 측정 구간에 섞지 않고, latency와 초당 처리량을 따로 기록한다. 마지막 Pick and Place에서는 cuMotion이 충돌 제약을 고려한 팔 궤적을 계획하고, 시뮬레이션 접촉과 그리퍼 조건이 물체를 실제로 붙잡았는지 확인한다. 저사양 구성은 DLI가 제공한 실습 환경의 제약을 보여 주는 비교 사례이며, 모든 GPU·모델에서 동일한 성능이 난다는 주장이 아니다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>결과 항목</th>
+<th>기록할 값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>검출</td>
+<td>class, confidence, bounding box</td>
+</tr>
+<tr class="even">
+<td>좌표변환</td>
+<td>depth, frame, timestamp, 3D pose</td>
+</tr>
+<tr class="odd">
+<td>벤치마크</td>
+<td>장치·모델·정밀도·반복 횟수·latency·throughput</td>
+</tr>
+<tr class="even">
+<td>계획</td>
+<td>grasp pose, planner status, trajectory, collision 결과</td>
+</tr>
+<tr class="odd">
+<td>실행</td>
+<td>gripper command, contact, 물체 유지·놓기 여부</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
+<h3 id="인식에서-집기까지">인식에서 집기까지</h3>
+<div class="mermaid">flowchart LR
+    C[RGB-D image] --&gt; D[RT-DETR detection]
+    D --&gt; Z[Depth and camera pose]
+    Z --&gt; T[Transform to robot frame]
+    T --&gt; G[Grasp candidates]
+    G --&gt; M[cuMotion plan]
+    M --&gt; A[Arm and gripper]
+    A --&gt; O[Contact and object outcome]</div>
+<h3 id="병목과-실패-계층">병목과 실패 계층</h3>
+<div class="mermaid">flowchart TB
+    I[Same model and input] --&gt; W[Warm up backend]
+    W --&gt; B[Measure inference latency]
+    B --&gt; R[Check pose and frame transform]
+    R --&gt; P[Check plan and collision scene]
+    P --&gt; G[Verify grasp and release]
+    G --&gt; E[Report each outcome separately]</div>
+<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
+<p>RT-DETR 검출 박스와 grasp pose는 서로 다른 산출물이다. depth·카메라 캘리브레이션·timestamp·base frame을 점검하고, CPU/GPU 비교는 동일 입력 및 warm-up 이후 반복값으로 한다.</p>
+</section>
 <h2 id="section-2">이 글을 읽는 순서</h2>
 <p>DAY 13·14에서는 이동로봇의 LiDAR와 Nav2를 연결했다. DAY 15는 카메라로 물체를 알아보고 팔이 집어 옮기는 조작 작업을 다룬다. 1~4절은 영상·검출과 GPU 추론, 5~7절은 파지와 모션 계획, 8절 이후는 실험과 오류 진단 순서다.</p>
 <h2 id="section-3">1. Pick &amp; Place는 여러 문제의 연결이다</h2>
 <p>로봇이 물체를 집어 옮기려면 단순히 영상에서 물체 이름을 맞히는 것만으로 충분하지 않다. 카메라 관측을 로봇 기준 pose로 변환하고, 물체에 맞는 그립을 선택하고, 충돌 없이 팔을 움직여 그리퍼를 닫은 뒤 놓을 위치까지 이동해야 한다.</p>
-<pre class="mermaid"><code>flowchart LR
+<div class="mermaid">flowchart LR
     A[RGB 영상] --&gt; B[물체 검출]
     B --&gt; C[물체 위치·자세 추정]
     C --&gt; D[Grasp 후보]
     D --&gt; E[모션 계획·실행]
-    E --&gt; F[잡기·이동·놓기]</code></pre>
+    E --&gt; F[잡기·이동·놓기]</div>
 <p>각 블록은 서로 다른 검증 기준을 가진다. 검출 정확도, 3D pose 오차, 계획 성공률, 충돌 여부, 실제 그리퍼 접촉 성공률을 하나의 숫자로 뭉치지 않는다.</p>
 <h2 id="section-4">2. GPU 가속 ROS 2의 위치</h2>
 <p>GPU는 영상 전처리나 신경망 추론을 가속할 수 있다. ROS 2 노드가 영상과 검출 결과를 교환하고, Isaac Sim은 가상 카메라와 로봇 장면을 제공한다. GPU를 썼다는 사실만으로 전체 작업이 빨라진다고 단정할 수는 없다. 이미지 복사, 데이터 형식 변환, 네트워크 전송, 플래닝·그리퍼 동작이 전체 시간에 영향을 준다.</p>

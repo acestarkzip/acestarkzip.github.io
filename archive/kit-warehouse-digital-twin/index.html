@@ -85,7 +85,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </style>
 <script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
 <script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js" defer></script><style>.markdown-body .mermaid{max-width:100%;overflow-x:auto;text-align:center}.markdown-body .mermaid svg{max-width:100%;height:auto}</style><script>document.addEventListener('DOMContentLoaded',()=>{if(window.mermaid){window.mermaid.initialize({startOnLoad:false,theme:'dark',securityLevel:'strict'});window.mermaid.run({querySelector:'.markdown-body .mermaid'})}});</script></head>
 <body class="post-page research-note" id="top">
 <div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
 <header class="site-header">
@@ -124,6 +124,61 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </ul>
 <p><strong>English summary:</strong> The final day assembles a warehouse digital twin as a Kit application. It connects OpenUSD composition and asset management with physics, a conveyor, and mission behavior, while emphasizing that visual similarity alone does not validate a digital twin.</p>
 <p><em>NVIDIA DLI 6 Assembling Digital Twins for Physical AI 업데이트 ZIP의 Day 21 Kit app 자료를 사용자의 20일차 일정에 맞춰 재구성했다. 4주 로드맵 표기와 DLI ZIP 내부 day numbering이 다를 수 있음을 명시한다.</em></p>
+<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 업데이트 자료를 따라가기</h2>
+<p>이 아카이브 DAY 20은 DLI 6 업데이트 ZIP 내부에서는 Kit 디지털 트윈 과정의 Day 21로 표기돼 있다. 원본 자료의 순서는 트윈 준비·데이터 계획(<code>21-1</code>), USD Explorer Kit 앱(<code>21-2</code>), layer/payload(<code>21-3</code>), variant와 asset(<code>21-4</code>), 복제 방식(<code>21-5</code>), Review 도구(<code>21-6</code>), 물리 기초와 낙하(<code>21-7</code>), 컨베이어(<code>21-8</code>), collision·중력·마찰 실험(<code>21-9</code>), 통로 검토 mission과 퀴즈(<code>21-10</code>~<code>21-11</code>)다. 이는 로드맵 Day 19의 MobilityGen 순찰 결과물을 바탕으로 창고 장면을 앱에서 검토하고 물리·미션을 통합하는 마지막 단계다.</p>
+<p>먼저 창고에서 무엇을 판단하려는지 정한다. 단순 시각 검토라면 에셋과 layout이 핵심이고, 로봇 통로 평가라면 치수·collision 형상·map 정합이 필요하다. USD Explorer 앱에서는 Stage의 prim 계층, layer stack, reference/payload, variant를 탐색한다. 에셋 복제는 파일 reference 복사와 Stage 내 인스턴싱의 차이를 확인하고, Review 도구의 측정·markup·waypoint·section으로 통로 폭이나 장애물 후보를 기록한다.</p>
+<p>물리 단계는 눈에 보이는 geometry와 collision proxy가 다를 수 있음을 확인한다. 상자 낙하에서는 중력과 collider를, 컨베이어에서는 속도 설정과 물체 접촉·마찰을, 마지막 실험에서는 collision shape·질량·마찰이 결과에 주는 영향을 한 번에 하나씩 바꿔 비교한다. 재현 기록에는 변경한 속성, 초기 상태, 물리 step, 시뮬레이션 시간과 결과를 남긴다. 마무리 mission에서는 창고 통로를 검토해 waypoint/markup을 남기고, 센서·주행 데이터와 USD 변경 버전을 연결한다. 시각적으로 닮았다는 판단만으로 현장 디지털 트윈을 검증했다고 하지 않는다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>검증 항목</th>
+<th>비교 자료와 질문</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stage 구성</td>
+<td>원본 reference, project layer, variant가 의도대로 합성됐나?</td>
+</tr>
+<tr class="even">
+<td>통로</td>
+<td>현장 도면·치수와 폭·회전 공간이 맞나?</td>
+</tr>
+<tr class="odd">
+<td>충돌/물리</td>
+<td>collider, 질량, 마찰과 접촉이 재현 가능한가?</td>
+</tr>
+<tr class="even">
+<td>미션</td>
+<td>waypoint와 작업 절차가 정의된 사용 사례를 반영하나?</td>
+</tr>
+<tr class="odd">
+<td>변경 이력</td>
+<td>USD revision, 원본 데이터와 검토 결과가 연결됐나?</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
+<h3 id="kit-창고-트윈-구성">Kit 창고 트윈 구성</h3>
+<div class="mermaid">flowchart TB
+    A[Warehouse USD assets] --&gt; C[Stage composition]
+    C --&gt; L[Layers and variants]
+    L --&gt; P[Physics and collision]
+    P --&gt; S[Robot and sensor behavior]
+    S --&gt; M[Mission UI and state]
+    M --&gt; R[Review and update]</div>
+<h3 id="사용-시나리오와-검증">사용 시나리오와 검증</h3>
+<div class="mermaid">flowchart LR
+    O[Open project and inspect scene] --&gt; I[Set initial state and mission]
+    I --&gt; X[Run simulation]
+    X --&gt; V[Review sensors and task result]
+    V --&gt; B[Compare with real baseline]
+    B --&gt; Q[Record metric, tolerance, revision]
+    Q --&gt; U[Update project layer]</div>
+<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
+<p>시각 모형·collision 모형·물리 속성은 서로 다른 레이어다. 용도와 허용 오차를 먼저 정하고 기준 데이터가 없는 항목은 검증 완료로 표시하지 않는다.</p>
+</section>
 <h2 id="section-2">이 글을 읽는 순서</h2>
 <p>DAY 19에서 MobilityGen 창고 순찰 데이터를 생성·검사했다. 마지막 날에는 장면 자체를 구성하고 로봇·물류 장비·물리 동작과 미션을 하나의 Kit 앱 안에서 살펴본다. 먼저 디지털 트윈의 범위를 정의하고, USD composition, 물리, 장비, 미션과 앱 구조를 연결한다.</p>
 <h2 id="section-3">1. 디지털 트윈은 무엇인가</h2>
