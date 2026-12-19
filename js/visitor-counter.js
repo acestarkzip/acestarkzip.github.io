@@ -15,6 +15,7 @@
   const VISITOR_ID_KEY = "sss-robotics-visitor-id-v1";
   const ATTRIBUTION_KEY = "sss-robotics-attribution-v1";
   const ROOT_ID = "sss-visitor-counter";
+  const trackOnly = document.currentScript?.dataset.counterMode === "track-only";
   const ATTRIBUTION_TTL = 30 * 24 * 60 * 60 * 1000;
 
   function makeVisitorId() {
@@ -215,11 +216,12 @@
   }
 
   async function init() {
-    const widget = buildWidget();
-    if (!widget) return;
+    const widget = trackOnly ? null : buildWidget();
+    if (!widget && !trackOnly) return;
     try {
       const visitorId = readOrCreateVisitorId();
       await recordVisit(visitorId);
+      if (trackOnly) return;
       const stats = await fetchStats();
       if (!render(widget, stats)) throw new Error("Invalid visitor counter statistics payload.");
     } catch (error) {

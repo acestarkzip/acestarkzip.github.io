@@ -55,7 +55,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script src="/js/member-auth-ui.js?v=20261219-inapp-v1" defer></script>
 <style>
 #archive-pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}#archive-pagination[hidden]{display:none}#archive-pagination button{min-width:36px;min-height:36px;border:1px solid #394831;background:#141b13;color:#b5c4ad;border-radius:5px;cursor:pointer}#archive-pagination button[aria-current=page]{border-color:#76b900;color:#a4e44c;background:#263819}#archive-pagination button:disabled{opacity:.35}
-body.archive-page .archive-actions{display:flex;justify-content:center}body.archive-page .archive-actions .archive-cta{width:auto!important;min-width:0!important;margin:0 auto!important;justify-content:center!important}
+body.archive-page .archive-compact-footer{padding-block:20px;border-top:1px solid #2a3a2d;color:var(--text,#f1f5ef)}body.archive-page .archive-compact-footer p{margin:0;font-size:12px;line-height:1.6}
 @media(max-width:680px){body.archive-page main>.archive-blog-section{padding-top:16px!important;margin-top:0!important}body.archive-page .archive-blog-section>.section-heading{padding-top:0!important;margin-top:0!important;gap:12px!important}body.archive-page .archive-blog-section .section-heading h1,body.archive-page .archive-blog-section .section-heading h2{margin-top:12px!important;margin-bottom:8px!important}body.archive-page .archive-blog-section .blog-toolbar{margin-top:20px!important}body.archive-page #post-list{scroll-margin-top:100px}}
 </style>
 </head>
@@ -163,55 +163,9 @@ body.archive-page .archive-actions{display:flex;justify-content:center}body.arch
         <a class="post-item" href="/archive/linux-01-development-environment-architecture-fundamentals-guide/" aria-label="Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어, 2026-10-12, Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다 게시글 읽기"><span class="post-number">1</span><time class="post-date" datetime="2026-10-12">2026.10.12</time><span class="post-main"><span class="post-category">INFRASTRUCTURE</span><span class="post-title">Linux #01 | Ubuntu·WSL2 개발 환경과 터미널 기본 명령어</span></span><span class="post-tags"><span class="post-tag-chip">가이드</span><span class="post-tag-chip">Linux</span></span><span class="post-memo">Ubuntu와 WSL2로 개발 환경을 준비하고, 디렉터리 이동·파일 관리·편집·검색 명령어와 파이프·리디렉션을 로보틱스 개발 관점에서 정리합니다</span><span class="post-arrow" aria-hidden="true">↗</span></a>
         <!-- SSS_STATIC_ARCHIVE_END -->
       </div>
-      <p class="blog-footnote">S급로봇연구소가 축적한 로봇 시뮬레이션, OpenUSD, ROS 2 및 Physical AI 분야의 기술 문서와 구현 사례를 제공합니다.</p>
-      <div class="blog-actions archive-actions">
-        <a class="archive-cta" href="/" aria-label="Back to home"><span class="archive-cta-label">BACK TO HOME</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a>
-      </div>
     </section>
   </main>
-  <footer class="site-footer shell" id="contact">
-    <div class="footer-main">
-      <div class="footer-brand-block">
-        <a class="brand footer-brand" href="/" aria-label="S급로봇연구소 홈">
-          <img class="footer-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="42px" alt="S급로봇연구소 로고" width="42" height="42">
-          <span class="footer-brand-copy">
-            <span class="brand-name">S급로봇연구소</span>
-            <span class="footer-caption">로봇과 인간이 공존할 미래를 준비합니다.</span>
-          </span>
-        </a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="current-year">2026</span> S급로봇연구소</span>
-    </div>
-  </footer>
-  <script>
-  (() => {
-    "use strict";
-    const raf = window.requestAnimationFrame
-      ? window.requestAnimationFrame.bind(window)
-      : (callback) => window.setTimeout(callback, 16);
-    const loadAssistant = () => {
-      const config = document.createElement("script");
-      config.src = "/js/sss-assistant-config.js?v=20261204-bilingual-v1";
-      config.async = true;
-      config.addEventListener("load", () => {
-        const assistant = document.createElement("script");
-        assistant.src = "/js/sss-assistant.js?v=20261217-gallery-first-v1";
-        assistant.async = true;
-        document.body.appendChild(assistant);
-      }, { once: true });
-      document.body.appendChild(config);
-    };
-    raf(() => raf(() => window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(loadAssistant, { timeout: 2200 });
-      } else {
-        loadAssistant();
-      }
-    }, 3600)));
-  })();
-  </script>
+  <footer class="shell archive-compact-footer"><p>© 2026 SSS Robotics. All rights reserved.</p></footer>
 
 <!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
 <script>
@@ -255,7 +209,7 @@ body.archive-page .archive-actions{display:flex;justify-content:center}body.arch
   });
 })();
 </script>
-<script src="/js/visitor-counter.js?v=20261213-header-grid-v3" defer data-sss-visitor-counter="true"></script>
+<script src="/js/visitor-counter.js?v=20261219-track-only-v1" defer data-sss-visitor-counter="true" data-counter-mode="track-only"></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
