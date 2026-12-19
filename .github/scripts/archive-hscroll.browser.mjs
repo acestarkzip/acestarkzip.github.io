@@ -44,11 +44,16 @@ for (const name of wanted) {
         await page.waitForFunction((el) => el.scrollLeft > 0, await vp.elementHandle());
         await page.waitForTimeout(500);
         s = await st(); assert.ok(s.x > 0); assert.match(s.cls, /can-left/); assert.match(s.cls, /was-scrolled/); assert.match(s.t, /translateX\((?!0px)/, 'indicator synced: ' + s.t);
-        // Track: jump to the end; end state detected.
-        await wrap.locator('.sss-hs-track').scrollIntoViewIfNeeded(); const tb = await wrap.locator('.sss-hs-track').boundingBox();
-        await page.mouse.click(tb.x + tb.width - 2, tb.y + tb.height / 2);
+        // Track: tap near the start jumps back; dragging the thumb to the far end reaches the end state.
+        const track = wrap.locator('.sss-hs-track'); await track.scrollIntoViewIfNeeded(); const tb = await track.boundingBox();
+        await page.mouse.click(tb.x + 1, tb.y + tb.height / 2);
+        await page.waitForFunction((el) => el.scrollLeft <= 2, await vp.elementHandle(), { timeout: 3000 }).catch(() => {});
+        s = await st(); assert.ok(s.x <= 2, 'track tap jumps to the start'); assert.doesNotMatch(s.cls, /can-left/);
+        const th = await wrap.locator('.sss-hs-thumb').boundingBox();
+        await page.mouse.move(th.x + th.width / 2, th.y + th.height / 2); await page.mouse.down();
+        await page.mouse.move(tb.x + tb.width + 60, th.y + th.height / 2, { steps: 6 }); await page.mouse.up();
         await page.waitForFunction((el) => el.scrollWidth - el.clientWidth - el.scrollLeft <= 2, await vp.elementHandle(), { timeout: 3000 }).catch(() => {});
-        s = await st(); assert.ok(s.max - s.x <= 2, 'track click reaches the end'); assert.doesNotMatch(s.cls, /can-right/);
+        s = await st(); assert.ok(s.max - s.x <= 2, 'thumb drag reaches the end'); assert.doesNotMatch(s.cls, /can-right/);
         // Keyboard: focusable region, Home returns to start.
         await vp.focus(); await page.keyboard.press('Home'); await page.waitForFunction((el) => el.scrollLeft === 0, await vp.elementHandle(), { timeout: 3000 }).catch(() => {}); s = await st(); assert.equal(s.x, 0);
         await page.keyboard.press('ArrowRight'); await page.waitForFunction((el) => el.scrollLeft > 0, await vp.elementHandle(), { timeout: 3000 }).catch(() => {}); s = await st(); assert.ok(s.x > 0, 'arrow key scrolls');

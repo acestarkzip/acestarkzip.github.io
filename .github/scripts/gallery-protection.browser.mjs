@@ -92,10 +92,10 @@ for (const name of wanted) {
         assert.equal(await card.getAttribute('src'), origin + photo.thumb);
         assert.equal(await card.getAttribute('loading'), 'lazy');
         await page.waitForFunction(() => document.querySelector('#home-gallery-track .sss-gallery-photo-card .sss-gallery-shield'));
-        await card.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
-        await page.waitForTimeout(400);
-        const homeHit = await card.evaluate((el) => { const q = el.getBoundingClientRect(), x = Math.min(innerWidth - 2, Math.max(1, q.left + q.width / 2)), y = Math.min(innerHeight - 2, Math.max(1, q.top + q.height / 2)), t = document.elementFromPoint(x, y); return t && String(t.className); });
-        assert.match(String(homeHit), /sss-gallery-shield/, 'homepage card hit target');
+        // The shield covers the whole photo and stacks above it (page-level hit tests vary with the carousel position).
+        const cover = await card.evaluate((img) => { const sh = img.parentElement.querySelector('.sss-gallery-shield'), a = img.getBoundingClientRect(), b = sh.getBoundingClientRect(), cs = getComputedStyle(sh);
+          return { covers: b.left <= a.left + 1 && b.top <= a.top + 1 && b.right >= a.right - 1 && b.bottom >= a.bottom - 1, pos: cs.position, z: cs.zIndex, after: !!(img.compareDocumentPosition(sh) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
+        assert.deepEqual(cover, { covers: true, pos: 'absolute', z: '1', after: true }, 'homepage card shield');
       }
       console.log('PASS gallery protection ' + name + ' ' + lang + ' protect=' + protect);
       await context.close();
