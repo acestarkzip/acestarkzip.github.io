@@ -116,9 +116,16 @@
         const context = canvas.getContext("2d");
         if (!context || !video.videoWidth || !video.videoHeight) throw new Error("Video frame unavailable");
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const poster = canvas.toDataURL("image/webp", 0.82);
-        finish(true);
-        job.image.src = poster;
+        /* Same watermark as the photo thumbnails, stamped into the captured poster before it is shown. */
+        const eff = wmFromPhotos(albums.flatMap((a) => a.media || []), "thumb") || { position: "br", opacity: 60, scale: 130 };
+        const ready = eff.off ? Promise.resolve(null) : loadBrand();
+        ready.then((logo) => {
+          if (finished) return;
+          if (logo) stampWatermark(context, canvas.width, canvas.height, eff, logo);
+          const poster = canvas.toDataURL("image/webp", 0.82);
+          finish(true);
+          job.image.src = poster;
+        }).catch(() => finish(false)); // never show an unmarked poster
       } catch { finish(false); }
     }, { once: true });
     video.addEventListener("error", () => finish(false), { once: true });
@@ -602,13 +609,40 @@
      with the photo compositor's proportions over the rendered video. Position/opacity/size follow the admin
      setting, read from the fingerprint the photo copies carry (?v=wm2.<pos>.<opacity>.<scale>). */
   const WM_LOGO = "/images/optimized/sss-robotics-logo.webp", WM_NAME = "S급로봇연구소";
-  const wmFromPhotos = (list) => {
+  const wmFromPhotos = (list, key = "src") => {
     const seen = new Map();
-    for (const m of list) { if (m?.type !== "photo") continue; let v = ""; try { v = new URL(safeURL(m.src) || "", location.origin).searchParams.get("v") || ""; } catch {} const p = /^wm\d+\.(?:(off)|(br|bl|tr|tl)\.(\d{1,3})\.(\d{2,3}))$/.exec(v); if (!p) continue; const k = p[1] ? "off" : p[2] + "." + p[3] + "." + p[4]; seen.set(k, (seen.get(k) || 0) + 1); }
+    for (const m of list) { if (m?.type !== "photo") continue; let v = ""; try { v = new URL(safeURL(m[key]) || "", location.origin).searchParams.get("v") || ""; } catch {} const p = /^wm\d+\.(?:(off)|(br|bl|tr|tl)\.(\d{1,3})\.(\d{2,3}))$/.exec(v); if (!p) continue; const k = p[1] ? "off" : p[2] + "." + p[3] + "." + p[4]; seen.set(k, (seen.get(k) || 0) + 1); }
     let best = null, n = 0; for (const [k, c] of seen) if (c > n) { best = k; n = c; }
     if (!best) return null; if (best === "off") return { off: true };
     const [position, opacity, scale] = best.split("."); return { position, opacity: Math.min(100, Math.max(10, +opacity)), scale: Math.min(300, Math.max(30, +scale)) };
   };
+  /* Canvas port of the admin compositor's drawWatermark (wm2): logo + title on one layer at full strength,
+     soft shadow, fine dark outline on the title, then applied once at the configured opacity. */
+  let brandAssets = null;
+  const loadBrand = () => brandAssets || (brandAssets = Promise.all([
+    new Promise((resolve, reject) => { const i = new Image(); i.decoding = "async"; i.onload = () => resolve(i); i.onerror = reject; i.src = WM_LOGO; }),
+    (doc.fonts && doc.fonts.load ? doc.fonts.load("40px SSSBrand", WM_NAME) : Promise.resolve()).catch(() => {})
+  ]).then(([logo]) => logo).catch((e) => { brandAssets = null; throw e; }));
+  function stampWatermark(ctx, W, H, eff, logo) {
+    const tracking = -0.025, fontRatio = 24 / 90, gapRatio = 12 / 90, short = Math.min(W, H), FONT = (n) => n + 'px SSSBrand, "Pretendard Variable", sans-serif';
+    let L = Math.max(14, short * 0.06) * eff.scale / 100;
+    const measure = (size) => { ctx.font = FONT(size); let w = 0; for (const ch of WM_NAME) w += ctx.measureText(ch).width; return w + tracking * size * (WM_NAME.length - 1); };
+    const width = (l) => l + l * gapRatio + measure(l * fontRatio);
+    L *= Math.min(1, W * 0.42 / width(L), H * 0.22 / L);
+    const font = L * fontRatio, gap = L * gapRatio, tw = measure(font), total = L + gap + tw, m = Math.round(Math.max(8, short * 0.035));
+    const x = eff.position[1] === "l" ? m : W - m - total, y = eff.position[0] === "t" ? m : H - m - L;
+    const pad = Math.ceil(L * 0.2), layer = doc.createElement("canvas"); layer.width = Math.ceil(total + pad * 2); layer.height = Math.ceil(L + pad * 2);
+    const g = layer.getContext("2d"); if (!g) return;
+    g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = Math.max(2, L * 0.09); g.shadowOffsetY = Math.max(1, L * 0.02);
+    g.drawImage(logo, pad, pad, L, L);
+    g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = Math.max(1, L * 0.035); g.shadowOffsetY = 0; g.globalAlpha = 0.55; g.drawImage(logo, pad, pad, L, L); g.restore(); g.drawImage(logo, pad, pad, L, L);
+    g.font = FONT(font); g.textBaseline = "middle"; g.fillStyle = "#f1f5ef";
+    const text = (stroke) => { let cx = pad + L + gap; for (const ch of WM_NAME) { stroke ? g.strokeText(ch, cx, pad + L / 2) : g.fillText(ch, cx, pad + L / 2); cx += g.measureText(ch).width + tracking * font; } };
+    text();
+    g.save(); g.shadowColor = "transparent"; g.lineJoin = "round"; g.miterLimit = 2; g.lineWidth = Math.max(1.2, font * 0.11); g.strokeStyle = "rgba(8,14,10,.72)"; text(true); g.restore();
+    g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = Math.max(1, font * 0.12); g.shadowOffsetY = 0; text();
+    ctx.save(); ctx.globalAlpha = eff.opacity / 100; ctx.drawImage(layer, x - pad, y - pad); ctx.restore();
+  }
   function videoWatermark() {
     const eff = wmFromPhotos(active?.media || []) || wmFromPhotos(albums.flatMap((a) => a.media || [])) || { position: "br", opacity: 60, scale: 130 };
     if (eff.off) return null;
