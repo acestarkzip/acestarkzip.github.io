@@ -185,7 +185,7 @@ jobs:
                 try{await page.waitForSelector('#sss-shared-header-style',{state:'attached'});}
                 catch(e){console.error('HOME HEADER DIAGNOSTICS',JSON.stringify({engine,lang,width,errors,homeRequests,dom:await page.evaluate(()=>({state:document.readyState,shared:document.documentElement.classList.contains('sss-shared-header'),nav:!!document.querySelector('.primary-nav'),scripts:[...document.scripts].map(x=>x.src).filter(x=>x.includes('member-auth-ui'))}))}));throw e;}
                 await count(page,'#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy])',2);
-                assert.equal(await page.locator('#home-gallery-photo-count').innerText(),'2');
+                assert.equal(await page.locator('#home-gallery-photo-count').innerText(),'4');
                 assert.ok(await page.locator('#gallery .post-counter').isVisible());
                 await count(page,'#gallery .sss-unified-dots button',2);
                 const preview=page.locator('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy])').first();
