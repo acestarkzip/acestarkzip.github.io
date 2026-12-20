@@ -601,3 +601,9 @@ body:not(.archive-page) :is(#domains,#projects,#blog,#library,#gallery) .sss-nat
 #gallery .sss-gallery-status[hidden],#gallery #home-gallery-track:empty{display:none!important}
 #gallery .sss-unified-footer>.sss-footer-detail{min-width:0}
 @media(max-width:680px){#gallery .sss-gallery-no-media{display:flex!important}#gallery .sss-unified-footer>.sss-footer-detail{display:flex!important;align-items:center!important;width:100%!important}}
+
+/* Home gallery counter: total media large, photo/video split as a quiet line under the label. */
+body:not(.archive-page) #gallery.sss-home-gallery .post-counter span small{
+ display:block;margin-top:6px;font-size:11px;line-height:1.4;letter-spacing:.06em;
+ color:var(--green-bright,#a4e44c);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums;
+}

@@ -904,18 +904,20 @@
   let shieldOn=false;const cfg=fetch("/api/gallery/config").then(r=>r.ok?r.json():null).then(c=>{const p=c&&c.protect;shieldOn=!!(p&&p.enabled===true&&(p.longpress===true||p.contextmenu===true))}).catch(()=>{});
   Promise.all([fetch("/api/gallery/albums",{cache:"no-store"}),cfg]).then(([r])=>{if(!r.ok)throw Error("gallery");return r.json()}).then(data=>{
    if(!Array.isArray(data))throw Error("schema");
-   const photos=[];let photoCount=0;
+   const photos=[];let photoCount=0,videoCount=0;
    for(const album of [...data].sort((a,b)=>String(b?.date||"").localeCompare(String(a?.date||"")))){
     if(!album||typeof album.id!=="string"||!album.title||!Array.isArray(album.media))continue;
     const albumPhotos=album.media.map((m,i)=>({m,i})).filter(({m})=>valid(m)&&m.type==="photo");
-    photoCount+=albumPhotos.length;
+    photoCount+=albumPhotos.length;videoCount+=album.media.filter(m=>valid(m)&&m.type!=="photo").length;
     if(!albumPhotos.length)continue;
     const cover=safe(album.cover);
     const featured=albumPhotos.find(({m})=>cover&&[m.thumb,m.src].some(src=>safe(src)===cover))||albumPhotos[0];
     photos.push({album,...featured});
    }
    const count=section.querySelector("#home-gallery-photo-count");
-   if(count)count.textContent=new Intl.NumberFormat(en?"en-US":"ko-KR").format(photoCount);
+   const nf=new Intl.NumberFormat(en?"en-US":"ko-KR"),mix=section.querySelector("#home-gallery-media-mix");
+   if(count)count.textContent=nf.format(photoCount+videoCount);
+   if(mix)mix.textContent=en?"PHOTOS "+nf.format(photoCount)+" · VIDEOS "+nf.format(videoCount):"사진 "+nf.format(photoCount)+" · 영상 "+nf.format(videoCount);
    const cards=photos.slice(0,5).map(({album,m,i})=>{
     const a=make("a","sss-design-card sss-gallery-photo-card"),url=new URL(en?"/en/gallery/":"/gallery/",location.origin);
     url.searchParams.set("album",album.id);url.searchParams.set("media",String(i));a.href=url.pathname+url.search;
