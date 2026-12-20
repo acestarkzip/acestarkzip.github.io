@@ -17,6 +17,8 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
 const PROTECT_DEFAULT = { enabled: true, contextmenu: true, longpress: true, drag: true, hotlink: true };
 const SITE_HOSTS = new Set(["www.sssrobotics.com", "sssrobotics.com"]);
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const ALBUMS_TTL = 60; // published-album list: browser + edge copy for 60 s, then refreshed in the background
+const VIDEO_TTL = 86400; // browser cache for video bytes (Range requests re-use it on replay / revisit)
 const EDGE_TTL = 86400; // edge copy of a watermarked image; every hit is re-authorised against D1 (unpublish/delete take effect immediately)
 const RATE = { windowMs: 60000, max: 600 }; // per IP per isolate (best effort; pair with a Cloudflare WAF rule)
 const hits = new Map();
@@ -72,18 +74,24 @@ async function handleGallery(request,env,url,ctx){
  const db=env.GALLERY_DB,bucket=env.GALLERY_MEDIA;
  try{
  if(url.pathname==="/api/gallery/albums"){
+ /* Edge copy keyed on the path only (query strings ignored), so every visitor shares one D1 read per minute. */
+ const listCache=typeof caches!=="undefined"?caches.default:null,listKey=new Request(url.origin+"/api/gallery/albums");
+ if(listCache&&request.method==="GET"){const hit=await listCache.match(listKey);if(hit)return hit}
  const [{results},variants,thirdParty]=await Promise.all([db.prepare("SELECT id,payload FROM gallery_albums WHERE status='published' ORDER BY updated_at DESC").all(),variantMap(db),excludedAssets(db)]);
  const albums=results.map(x=>({...JSON.parse(x.payload),id:x.id}));
  for(const a of albums){
   const coverId=typeof a.cover==="string"?a.cover.match(/^\/api\/gallery\/media\/([a-f0-9-]{36})$/)?.[1]:null;
   a.media=a.media.filter(m=>{
+   if(m.type==="video"){const pv=variants.get(m.assetId)?.thumb;if(pv)m.poster=publicURL(m.assetId,"thumb",pv);delete m.assetId;return true}
    if(m.type!=="photo"){delete m.assetId;return true}
    const v=variants.get(m.assetId);if(!v?.display)return false; // no watermarked copy yet: hide rather than expose the original
    if(thirdParty.has(m.assetId))m.thirdParty=true;m.src=publicURL(m.assetId,"display",v.display);m.thumb=v.thumb?publicURL(m.assetId,"thumb",v.thumb):m.src;delete m.assetId;return true});
   const cv=coverId&&variants.get(coverId);
   if(coverId){if(cv?.display)a.cover=cv.thumb?publicURL(coverId,"thumb",cv.thumb):publicURL(coverId,"display",cv.display);else delete a.cover}
  }
- const response=jsonResponse(albums);return request.method==="HEAD"?new Response(null,{status:200,headers:response.headers}):response;
+ const response=jsonResponse(albums,200,{"Cache-Control":"public, max-age="+ALBUMS_TTL+", stale-while-revalidate=300"});
+ if(listCache&&request.method==="GET"){const put=listCache.put(listKey,response.clone()).catch(()=>{});ctx?.waitUntil?ctx.waitUntil(put):await put}
+ return request.method==="HEAD"?new Response(null,{status:200,headers:response.headers}):response;
  }
  if(url.pathname==="/api/gallery/config"){
   const protect=await protectConfig(db);
@@ -98,19 +106,21 @@ async function handleGallery(request,env,url,ctx){
  const cacheKey=v?new Request(url.origin+"/api/gallery/media/"+id+"?variant="+variant+"&v="+encodeURIComponent(v)):null;
  const asset=await db.prepare("SELECT mime,bytes FROM gallery_assets WHERE id=? AND EXISTS (SELECT 1 FROM gallery_albums AS a,json_each(a.payload,'$.media') AS m WHERE a.status='published' AND json_extract(m.value,'$.assetId')=?)").bind(id,id).first();
  if(!asset||!["image/jpeg","image/png","image/webp","video/mp4","video/webm"].includes(asset.mime))return jsonResponse({error:"not_found"},404);
- if(asset.mime.startsWith("image/")&&cache&&cacheKey&&request.method==="GET"){
+ /* A video's "thumb" variant is its watermarked poster frame: served exactly like a photo variant. */
+ const still=asset.mime.startsWith("image/")||(asset.mime.startsWith("video/")&&variant==="thumb");
+ if(still&&cache&&cacheKey&&request.method==="GET"){
   /* Authorisation (published album) is checked above on every request, so a cached copy is never served after unpublish/delete. */
   if((await protectConfig(db)).hotlink&&hotlinked(request))return jsonResponse({error:"hotlink_blocked"},403);
   const hit=await cache.match(cacheKey);if(hit)return withClientCache(hit);
  }
- if(asset.mime.startsWith("image/"))return servePhoto(request,db,bucket,id,variant,v,cache,cacheKey,ctx);
+ if(still)return servePhoto(request,db,bucket,id,variant,v,cache,cacheKey,ctx);
  const size=Number(asset.bytes),range=request.headers.get("Range");let offset=0,length=size,partial=false;
  if(!Number.isSafeInteger(size)||size<=0)return jsonResponse({error:"not_found"},404);
  if(range&&request.method==="GET"){const match=range.match(/^bytes=(\d*)-(\d*)$/);let valid=!!match;
  if(valid){const [,start,end]=match;if(!start&&!end)valid=false;else if(!start){const suffix=Number(end);valid=Number.isSafeInteger(suffix)&&suffix>0;offset=Math.max(0,size-suffix);length=size-offset}else{offset=Number(start);const last=end?Math.min(Number(end),size-1):size-1;valid=Number.isSafeInteger(offset)&&Number.isSafeInteger(last)&&offset<size&&last>=offset;length=last-offset+1}}
  if(!valid)return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+size,"Cache-Control":"no-store"}});
  partial=true}
- const headers=new Headers({"Content-Type":asset.mime,"Content-Length":String(length),"Accept-Ranges":"bytes","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Content-Disposition":"inline","Cross-Origin-Resource-Policy":"same-origin"});
+ const headers=new Headers({"Content-Type":asset.mime,"Content-Length":String(length),"Accept-Ranges":"bytes","Cache-Control":"private, max-age="+VIDEO_TTL,"X-Content-Type-Options":"nosniff","Content-Disposition":"inline","Cross-Origin-Resource-Policy":"same-origin"});
  if(partial)headers.set("Content-Range","bytes "+offset+"-"+(offset+length-1)+"/"+size);
  if(request.method==="HEAD")return new Response(null,{status:200,headers});
  const object=await bucket.get(id,partial?{range:{offset,length}}:undefined);

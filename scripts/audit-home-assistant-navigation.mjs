@@ -16,7 +16,7 @@ try{
      const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
      await page.route('**/*',async route=>{
       const u=new URL(route.request().url());
-      if(u.hostname==='raw.githubusercontent.com'&&u.pathname.endsWith('/blog-index.json'))return route.fulfill({json:index,headers:{'access-control-allow-origin':'*'}});
+      if(u.pathname.endsWith('/blog-index.json'))return route.fulfill({json:index,headers:{'access-control-allow-origin':'*'}});
       if(u.origin!==origin)return route.abort();
       if(u.pathname==='/api/members/me')return route.fulfill({json:{authenticated:false}});
       if(u.pathname==='/api/members/config')return route.fulfill({json:{googleEnabled:true,emailPasswordEnabled:true}});

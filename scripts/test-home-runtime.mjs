@@ -7,7 +7,7 @@ const root=process.cwd(),origin='https://www.sssrobotics.com',results=[];
 async function routeSite(page){
  await page.route('**/*',async route=>{
   const u=new URL(route.request().url());
-  if(u.hostname==='raw.githubusercontent.com'&&u.pathname.endsWith('/blog-index.json'))return route.fulfill({json:{source_of_truth:'notion_database',posts:[],total_count:0},headers:{'access-control-allow-origin':'*'}});
+  if(u.pathname.endsWith('/blog-index.json'))return route.fulfill({json:{source_of_truth:'notion_database',posts:[],total_count:0},headers:{'access-control-allow-origin':'*'}});
   if(u.origin!==origin)return route.abort();
   if(u.pathname==='/api/members/me')return route.fulfill({json:{authenticated:false}});
   if(u.pathname==='/api/members/config')return route.fulfill({json:{googleEnabled:true,magicLinkEnabled:true,emailPasswordEnabled:true}});

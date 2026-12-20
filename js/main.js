@@ -574,13 +574,9 @@
     return;
   }
 
-  const apiUrl = `https://api.github.com/repos/${REPOSITORY.owner}/${REPOSITORY.name}/git/trees/${REPOSITORY.branch}?recursive=1`;
-  const indexUrl = `https://raw.githubusercontent.com/${REPOSITORY.owner}/${REPOSITORY.name}/${REPOSITORY.branch}/${REPOSITORY.directory}/blog-index.json`;
-
-  function getPostDate(filename) {
-    const match = filename.match(/^(\d{4}-\d{2}-\d{2})[_\s-]/);
-    return match ? match[1] : null;
-  }
+  // Same-origin copy of the Notion-authoritative index (deployed with the site): no extra DNS/TLS hop to
+  // raw.githubusercontent.com, and a cheap ETag revalidation (304) instead of a full download on every visit.
+  const indexUrl = `/${REPOSITORY.directory}/blog-index.json`;
 
   function getPostTitle(filename) {
     return filename
@@ -602,70 +598,9 @@
     return "TECHNICAL NOTE";
   }
 
-  function toPost(item) {
-    const filename = item.path.split("/").pop();
-    const date = getPostDate(filename);
-    if (!date) return null;
-    const title = getPostTitle(filename);
-    return {
-      path: item.path,
-      date,
-      title,
-      category: getCategory(title)
-    };
-  }
-
   function formatDate(dateString) {
     const [yearValue, monthValue, dayValue] = dateString.split("-");
     return `${yearValue}.${monthValue}.${dayValue}`;
-  }
-
-  // Read the "간단메모" saved in the Markdown metadata by update_readme.py.
-  // Supports both the current blockquote-list format and the earlier plain format.
-  function extractPostMemo(markdown) {
-    const lines = String(markdown || "").split(/\r?\n/);
-
-    for (const line of lines.slice(0, 20)) {
-      const match = line.match(/^\s*>\s*(?:-\s*)?\*{0,2}간단메모\s*:\*{0,2}\s*(.*?)\s*$/);
-      if (match) return match[1].trim();
-    }
-
-    return "";
-  }
-
-  async function loadPostMemo(post) {
-    const rawUrl = `https://raw.githubusercontent.com/${REPOSITORY.owner}/${REPOSITORY.name}/${REPOSITORY.branch}/${post.path
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")}`;
-
-    try {
-      const response = await fetch(rawUrl, { cache: "no-store" });
-      if (!response.ok) return { ...post, memo: "" };
-
-      const markdown = await response.text();
-      return { ...post, memo: extractPostMemo(markdown) };
-    } catch (error) {
-      // A memo fetch failure must not prevent the post list from appearing.
-      console.warn("Could not load post memo:", post.path, error);
-      return { ...post, memo: "" };
-    }
-  }
-
-  async function loadMemosWithConcurrency(posts, concurrency = 8) {
-    const results = new Array(posts.length);
-    let nextIndex = 0;
-
-    async function worker() {
-      while (nextIndex < posts.length) {
-        const currentIndex = nextIndex++;
-        results[currentIndex] = await loadPostMemo(posts[currentIndex]);
-      }
-    }
-
-    const workerCount = Math.min(Math.max(1, concurrency), posts.length);
-    await Promise.all(Array.from({ length: workerCount }, () => worker()));
-    return results;
   }
 
   const NOTION_TAG_COLORS = {
@@ -966,9 +901,9 @@
   async function loadCanonicalIndex() {
     // The deploy workflow builds this file from a complete Notion database snapshot.
     // Only currently active Notion page IDs are included; matching Markdown paths remain stored in GitHub.
-    const response = await fetch(`${indexUrl}?v=${Date.now()}`, {
+    const response = await fetch(indexUrl, {
       headers: { Accept: "application/json" },
-      cache: "no-store"
+      cache: "no-cache"
     });
     if (!response.ok) throw new Error(`blog-index.json 응답 오류 (${response.status})`);
     const data = await response.json();
@@ -989,39 +924,6 @@
       posts,
       totalCount: Number.isFinite(data.total_count) ? data.total_count : posts.length
     };
-  }
-
-  async function loadLegacyTree() {
-    // Backward compatibility while the first canonical index is being deployed.
-    const response = await fetch(apiUrl, {
-      headers: { Accept: "application/vnd.github+json" },
-      cache: "no-store"
-    });
-    if (!response.ok) {
-      if (response.status === 403 || response.status === 429) {
-        throw new Error("GitHub API 요청 한도에 도달했을 수 있습니다. 잠시 후 다시 방문해 주세요.");
-      }
-      throw new Error(`GitHub 응답 오류 (${response.status})`);
-    }
-
-    const data = await response.json();
-    if (!Array.isArray(data.tree)) throw new Error("저장소 파일 목록을 확인할 수 없습니다.");
-    if (data.truncated) throw new Error("GitHub가 파일 목록을 일부만 반환했습니다. TIL 폴더에서 확인해 주세요.");
-
-    const posts = data.tree
-      .filter((item) => item.type === "blob")
-      .filter((item) => item.path.startsWith(`${REPOSITORY.directory}/`))
-      .filter((item) => /\.md$/i.test(item.path))
-      .map(toPost)
-      .filter(Boolean)
-      .sort((a, b) => b.date.localeCompare(a.date) || b.path.localeCompare(a.path));
-
-    posts.forEach((post, index) => {
-      post.number = posts.length - index;
-    });
-    const visiblePosts = IS_ARCHIVE_PAGE ? posts : posts.slice(0, MAX_HOME_POSTS);
-    const postsWithMemo = await loadMemosWithConcurrency(visiblePosts, 8);
-    return { posts: postsWithMemo, totalCount: posts.length };
   }
 
   async function loadPosts() {

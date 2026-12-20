@@ -424,16 +424,20 @@ async function wmState(db){
  const [{settings,revision},rows,albumRows,assetRows,variantRows]=await Promise.all([wmLoadGlobal(db),
   db.prepare("SELECT scope,scope_id,settings FROM gallery_settings WHERE scope IN ('album','asset')").all(),
   db.prepare("SELECT id,status,payload,updated_at FROM gallery_albums ORDER BY (status='published') DESC, updated_at DESC").all(),
-  db.prepare("SELECT id,mime,bytes FROM gallery_assets WHERE mime LIKE 'image/%'").all(),
+  db.prepare("SELECT id,mime,bytes FROM gallery_assets WHERE mime LIKE 'image/%' OR mime LIKE 'video/%'").all(),
   db.prepare("SELECT asset_id,variant,mime,bytes,width,height,fingerprint,created_at FROM gallery_public_variants").all()]);
  const albums={},assets={};for(const r of rows.results){try{const v=wmOverride(JSON.parse(r.settings),r.scope==="asset");(r.scope==="album"?albums:assets)[r.scope_id]=v}catch{}}
- const images=new Map(assetRows.results.map(r=>[r.id,r])),variants={};for(const v of variantRows.results)(variants[v.asset_id]??={})[v.variant]=v;
- const photos=[],seen=new Set();
+ const images=new Map(assetRows.results.filter(r=>r.mime.startsWith("image/")).map(r=>[r.id,r])),clips=new Map(assetRows.results.filter(r=>r.mime.startsWith("video/")).map(r=>[r.id,r])),variants={};for(const v of variantRows.results)(variants[v.asset_id]??={})[v.variant]=v;
+ const photos=[],videos=[],seen=new Set();
  for(const a of albumRows.results){let p;try{p=JSON.parse(a.payload)}catch{continue}
-  (p.media||[]).forEach((m,i)=>{if(m.type!=="photo"||!images.has(m.assetId)||seen.has(m.assetId))return;seen.add(m.assetId);const eff=wmEffective(settings,albums[a.id],assets[m.assetId]),have=variants[m.assetId]||{};
+  (p.media||[]).forEach((m,i)=>{
+   /* Video poster: one watermarked "thumb" frame made once in this admin centre, so visitors never decode a video just to draw a card. */
+   if(m.type==="video"&&clips.has(m.assetId)&&!seen.has(m.assetId)){seen.add(m.assetId);const eff=wmEffective(settings,albums[a.id],null),have=variants[m.assetId]||{};
+    videos.push({assetId:m.assetId,albumId:a.id,albumTitle:p.title||{},albumStatus:a.status,index:i,mime:clips.get(m.assetId).mime,bytes:clips.get(m.assetId).bytes,effective:eff,want:{thumb:wmFingerprint(eff,"thumb")},have:{thumb:have.thumb||null}});return}
+   if(m.type!=="photo"||!images.has(m.assetId)||seen.has(m.assetId))return;seen.add(m.assetId);const eff=wmEffective(settings,albums[a.id],assets[m.assetId]),have=variants[m.assetId]||{};
    photos.push({assetId:m.assetId,albumId:a.id,albumTitle:p.title||{},albumStatus:a.status,index:i,alt:m.alt||{},mime:images.get(m.assetId).mime,bytes:images.get(m.assetId).bytes,setting:assets[m.assetId]||{mode:"inherit"},effective:eff,
     want:{display:wmFingerprint(eff,"display"),thumb:wmFingerprint(eff,"thumb")},have:{display:have.display||null,thumb:have.thumb||null}})})}
- return {version:WM_VERSION,global:settings,revision,albums,assets,photos};
+ return {version:WM_VERSION,global:settings,revision,albums,assets,photos,videos};
 }
 function wmVariantSignature(b,mime){return mime==="image/webp"?gallerySignature(b,"image/webp"):mime==="image/jpeg"?gallerySignature(b,"image/jpeg"):false}
 const brandLogoCache={body:null,expires:0};
@@ -463,9 +467,9 @@ async function galleryProtectionAdmin(request,env,url,db,bucket){
   if(method==="GET"){const row=await db.prepare("SELECT r2_key,mime FROM gallery_public_variants WHERE asset_id=? AND variant=?").bind(id,variant).first();if(!row)return json({error:"not_found"},404);const o=await bucket.get(row.r2_key);if(!o)return json({error:"not_found"},404);
    return new Response(o.body,{headers:{"Content-Type":row.mime,"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Content-Disposition":"inline","Cross-Origin-Resource-Policy":"same-origin"}})}
   if(method==="PUT"){
-   const asset=await db.prepare("SELECT mime FROM gallery_assets WHERE id=?").bind(id).first();if(!asset||!asset.mime.startsWith("image/"))return json({error:"not_found"},404);
+   const asset=await db.prepare("SELECT mime FROM gallery_assets WHERE id=?").bind(id).first();if(!asset||!(asset.mime.startsWith("image/")||(asset.mime.startsWith("video/")&&variant==="thumb")))return json({error:"not_found"},404);
    const mime=(request.headers.get("content-type")||"").toLowerCase();if(!["image/webp","image/jpeg"].includes(mime))return json({error:"unsupported_media"},415);
-   const state=await wmState(db),photo=state.photos.find(p=>p.assetId===id);const fp=url.searchParams.get("fp")||"";
+   const state=await wmState(db),photo=asset.mime.startsWith("video/")?state.videos.find(p=>p.assetId===id):state.photos.find(p=>p.assetId===id);const fp=url.searchParams.get("fp")||"";
    if(!photo)return json({error:"not_found"},404);if(fp!==photo.want[variant])return json({error:"stale_variant",want:photo.want[variant]},409);
    const dim=k=>{const n=Number(url.searchParams.get(k));return Number.isInteger(n)&&n>0&&n<=8192?n:null};
    const bytes=await galleryBody(request,WM_VARIANT_MAX);if(!bytes.byteLength||!wmVariantSignature(bytes,mime))return json({error:"invalid_media_signature"},415);
@@ -1101,6 +1105,16 @@ async function call(path,opt={}){let r;try{r=await fetch("/api/admin/gallery/"+p
  if(r.status===403)throw Error("forbidden");const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"HTTP "+r.status);return d}
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.decoding="async";i.onload=()=>ok(i);i.onerror=()=>no(Error("brand_unavailable"));i.src=src});
 async function brand(){if(!logo){logo=await loadImg("/api/admin/gallery/brand/logo");try{await document.fonts.load("40px SSSBrand",BRAND.name)}catch{}}return logo}
+/* Poster frame for a video asset: the admin's own browser decodes the original once (a blob URL, R2 stays private). */
+async function frameOf(id){const r=await fetch("/api/admin/gallery/original/"+id,{credentials:"same-origin",cache:"no-store"});if(r.status===403)throw Error("forbidden");if(!r.ok)throw Error("not_found");
+ const url=URL.createObjectURL(await r.blob()),v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
+ const wait=(t,ms)=>new Promise(ok=>{const h=()=>{clearTimeout(x);v.removeEventListener("error",h2);ok(true)},h2=()=>{clearTimeout(x);v.removeEventListener(t,h);ok(false)};const x=setTimeout(()=>{v.removeEventListener(t,h);v.removeEventListener("error",h2);ok(false)},ms);v.addEventListener(t,h,{once:true});v.addEventListener("error",h2,{once:true})});
+ const blank=()=>{const c=document.createElement("canvas");c.width=48;c.height=27;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0,48,27);const d=g.getImageData(0,0,48,27).data;let max=0,sum=0;for(let i=0;i<d.length;i+=4){const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];sum+=l;if(l>max)max=l}return max<40&&sum/1296<14};
+ try{const meta=wait("loadeddata",20000);v.src=url;if(!(await meta)||!v.videoWidth)throw Error("video_unreadable");
+  const dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:4;
+  for(const t of [Math.min(1.5,Math.max(.1,dur*.12)),dur*.35,dur*.6]){const s=wait("seeked",8000);v.currentTime=Math.max(.05,Math.min(t,dur-.1));await s;if(!blank())break}
+  return await createImageBitmap(v)}
+ finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url)}}
 async function bitmapOf(id){const r=await fetch("/api/admin/gallery/media/"+id,{credentials:"same-origin",cache:"no-store"});if(r.status===403)throw Error("forbidden");if(!r.ok)throw Error("not_found");const b=await r.blob();
  try{return await createImageBitmap(b,{imageOrientation:"from-image"})}catch{return await createImageBitmap(b)}}
 
@@ -1202,10 +1216,27 @@ function renderAlbum(){
 
 /* ---------- generation ---------- */
 const pending=()=>state.photos.flatMap(p=>["display","thumb"].filter(v=>!p.have[v]||p.have[v].fingerprint!==p.want[v]).map(v=>({p,v})));
-async function generate(){
- if(job)return;const list=pending();if(!list.length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
+/* Video posters: generated after the photos, by the same watermark code. A video this browser cannot decode is
+   skipped by automatic runs (shown in the status badge) and retried only when the button is pressed. */
+const videoFailed=new Set();
+const pendingVideos=all=>(state.videos||[]).filter(p=>(!p.have.thumb||p.have.thumb.fingerprint!==p.want.thumb)&&(all||!videoFailed.has(p.assetId)));
+async function posters(all){
+ const list=pendingVideos(all);let made=0;if(!list.length)return 0;
+ for(const [i,p] of list.entries()){
+  $("wmJob").textContent="영상 포스터 생성 중 · "+(i+1)+" / "+list.length;
+  let bmp=null;
+  try{bmp=await frameOf(p.assetId);const c=render(bmp,"thumb",p.effective),blob=await encode(c,"thumb");
+   await call("variants/"+p.assetId+"/thumb?fp="+encodeURIComponent(p.want.thumb)+"&w="+c.width+"&h="+c.height,{method:"PUT",headers:{"Content-Type":blob.type},body:blob});videoFailed.delete(p.assetId);made++}
+  catch(e){if(e.message==="forbidden")throw e;videoFailed.add(p.assetId)}
+  finally{bmp&&bmp.close&&bmp.close()}}
+ return made;
+}
+async function generate(ev){
+ const manual=ev instanceof Event;
+ if(job)return;const list=pending();if(!list.length&&!pendingVideos(manual).length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
  job={done:0,total:list.length,fail:0};$("wmGenerate").disabled=true;
- try{await brand();let cur=null,bmp=null;
+ try{await brand();let cur=null,bmp=null,summary="";
+  if(list.length){
   for(const {p,v} of list){
    $("wmJob").textContent="공개 이미지 생성 중 · "+(job.done+1)+" / "+job.total;
    try{if(cur!==p.assetId){bmp&&bmp.close&&bmp.close();bmp=await bitmapOf(p.assetId);cur=p.assetId}
@@ -1214,7 +1245,9 @@ async function generate(){
    catch(e){job.fail++;if(e.message==="forbidden")throw e}
    job.done++;$("wmBar").style.width=Math.round(job.done/job.total*100)+"%"}
   bmp&&bmp.close&&bmp.close();
-  $("wmJob").textContent="생성 완료 · "+(job.total-job.fail)+"개 성공"+(job.fail?" · "+job.fail+"개 실패 (다시 시도해 주세요)":"")}
+  summary="생성 완료 · "+(job.total-job.fail)+"개 성공"+(job.fail?" · "+job.fail+"개 실패 (다시 시도해 주세요)":"")}
+  const made=await posters(manual);
+  $("wmJob").textContent=(summary||"공개 이미지는 최신 상태입니다.")+(made?" · 영상 포스터 "+made+"개 생성":"")}
  catch(e){$("wmJob").textContent="생성 중단 · "+msg(e)}
  finally{job=null;$("wmGenerate").disabled=false;await refresh(false)}
 }
@@ -1232,13 +1265,13 @@ async function refresh(autoGenerate){
  try{state=await call("protection");revision=state.revision;if(!dirty)fill(state.global);
   const total=state.photos.length*2,todo=pending().length,bytes=state.photos.reduce((n,p)=>n+(p.have.display?p.have.display.bytes:0)+(p.have.thumb?p.have.thumb.bytes:0),0),orig=state.photos.reduce((n,p)=>n+p.bytes,0);
   $("wmMeta").textContent=state.global.watermark.enabled?"워터마크 사용 · "+POS[state.global.watermark.position]+" · "+state.global.watermark.opacity+"%":"워터마크 꺼짐";
-  const st=$("wmStat");st.replaceChildren(el("span","badge "+(todo?"warn":"pub"),"공개 이미지 "+(total-todo)+" / "+total+" 최신"),el("span","badge","사진 "+state.photos.length+"장"),el("span","badge","원본 "+fmtKB(orig)),el("span","badge","공개본 "+fmtKB(bytes)));
+  const st=$("wmStat");st.replaceChildren(el("span","badge "+(todo?"warn":"pub"),"공개 이미지 "+(total-todo)+" / "+total+" 최신"),el("span","badge","사진 "+state.photos.length+"장"),...((state.videos||[]).length?[(()=>{const vs=state.videos,ok=vs.filter(p=>p.have.thumb&&p.have.thumb.fingerprint===p.want.thumb).length,bad=vs.filter(p=>videoFailed.has(p.assetId)&&!(p.have.thumb&&p.have.thumb.fingerprint===p.want.thumb)).length;return el("span","badge "+(ok===vs.length?"pub":"warn"),"영상 포스터 "+ok+" / "+vs.length+(bad?" · "+bad+"개는 이 브라우저에서 읽지 못함":""))})()]:[]),el("span","badge","원본 "+fmtKB(orig)),el("span","badge","공개본 "+fmtKB(bytes)));
   if(!job)$("wmBar").style.width=total?Math.round((total-todo)/total*100)+"%":"0%";
   const albumSel=$("wmAlbum"),keep=albumSel.value,seen=new Map();for(const p of state.photos)if(!seen.has(p.albumId))seen.set(p.albumId,(p.albumStatus==="published"?"":"[비공개] ")+loc(p.albumTitle));
   albumSel.replaceChildren(...[...seen].map(([id,t])=>{const o=el("option",null,t);o.value=id;return o}));if(seen.has(keep))albumSel.value=keep;
   const sampleSel=$("wmSample"),sk=sampleSel.value;sampleSel.replaceChildren(...state.photos.map(p=>{const o=el("option",null,loc(p.albumTitle).slice(0,28)+" · "+(p.index+1)+"번");o.value=p.assetId;return o}));
   if(state.photos.some(p=>p.assetId===sk))sampleSel.value=sk;const ns=state.photos.find(p=>p.assetId===sampleSel.value)||null;if(!sample||!ns||ns.assetId!==sample.assetId){sample=ns;sampleBitmap=null}else sample=ns;
-  renderAlbum();preview();if(autoGenerate&&todo)generate();
+  renderAlbum();preview();if(autoGenerate&&(todo||pendingVideos(false).length))generate();
  }catch(e){$("wmMeta").textContent="불러오기 실패";$("wmJob").textContent=msg(e)}
 }
 document.addEventListener("gallery:saved",()=>refresh(true));
@@ -1249,7 +1282,7 @@ let started=false;const start=()=>{if(!started){started=true;refresh(true)}};
 if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:1500});else setTimeout(start,600);
 })();
 </script></body></html>`;
-function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"gallery")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
+function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"gallery")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; media-src blob:; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
 
 export default {
   async fetch(request, env, ctx) {
