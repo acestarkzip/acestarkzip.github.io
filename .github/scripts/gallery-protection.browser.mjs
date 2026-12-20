@@ -84,7 +84,11 @@ for (const name of wanted) {
       assert.equal(await page.locator(vid).evaluate((v) => v.controls), !protect, 'native controls only without protection');
       assert.equal(await fire(vid, 'contextmenu'), protect);
       assert.equal(await page.locator(vid).evaluate((el) => el.matches('.gx-protect-callout video[data-gx-protect]')), protect);
-      assert.equal(await page.locator('#gallery-media .gx-vguard').count(), protect ? 1 : 0);
+      assert.equal(await page.locator('#gallery-media .gx-vguard:not(.is-open)').count(), protect ? 1 : 0);
+      // The photo watermark lockup (logo + brand title) rides on the video either way, never catching input.
+      assert.equal(await page.locator('#gallery-media .gx-vmark img').getAttribute('src'), '/images/optimized/sss-robotics-logo.webp');
+      assert.equal(await page.locator('#gallery-media .gx-vmark-name').innerText(), 'S급로봇연구소');
+      assert.equal(await page.locator('#gallery-media .gx-vmark').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
       if (protect) {
         assert.equal(await hit(vid), 'shield', 'video hit target');
         assert.equal(await fire('#gallery-media .gx-vshield', 'contextmenu'), true);

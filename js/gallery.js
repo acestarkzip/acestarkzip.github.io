@@ -370,10 +370,6 @@
     if (m.type === "photo") stage.append(shield());
     else if (m.type === "video") {
       stage.classList.add("is-video");
-      const watermark = elem("span", "gx-video-watermark");
-      watermark.setAttribute("aria-label", "SSS Robotics");
-      watermark.append(elem("strong", "", "SSS"), elem("span", "", "ROBOTICS"));
-      stage.append(watermark);
       guardVideo(node);
       node.play().catch(() => {});
     }
@@ -565,21 +561,54 @@
   const fmtTime = (t) => { t = Number.isFinite(t) && t > 0 ? Math.floor(t) : 0; const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s; };
   const vbtn = (cls, label) => { const b = elem("button", "gx-vbtn " + cls); b.type = "button"; b.setAttribute("aria-label", label); b.title = label; return b; };
   const VICON = { play: '<path d="m8 5.5 11 6.5-11 6.5z"/>', pause: '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/>', sound: '<path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>', mute: '<path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>', cc: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M10.5 10.3a2.3 2.3 0 1 0 0 3.4M17 10.3a2.3 2.3 0 1 0 0 3.4"/>', full: '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>' };
+  /* Video watermark = the photo watermark's lockup (official logo + "S급로봇연구소" in the brand font), drawn
+     with the photo compositor's proportions over the rendered video. Position/opacity/size follow the admin
+     setting, read from the fingerprint the photo copies carry (?v=wm2.<pos>.<opacity>.<scale>). */
+  const WM_LOGO = "/images/optimized/sss-robotics-logo.webp", WM_NAME = "S급로봇연구소";
+  const wmFromPhotos = (list) => {
+    const seen = new Map();
+    for (const m of list) { if (m?.type !== "photo") continue; let v = ""; try { v = new URL(safeURL(m.src) || "", location.origin).searchParams.get("v") || ""; } catch {} const p = /^wm\d+\.(?:(off)|(br|bl|tr|tl)\.(\d{1,3})\.(\d{2,3}))$/.exec(v); if (!p) continue; const k = p[1] ? "off" : p[2] + "." + p[3] + "." + p[4]; seen.set(k, (seen.get(k) || 0) + 1); }
+    let best = null, n = 0; for (const [k, c] of seen) if (c > n) { best = k; n = c; }
+    if (!best) return null; if (best === "off") return { off: true };
+    const [position, opacity, scale] = best.split("."); return { position, opacity: Math.min(100, Math.max(10, +opacity)), scale: Math.min(300, Math.max(30, +scale)) };
+  };
+  function videoWatermark() {
+    const eff = wmFromPhotos(active?.media || []) || wmFromPhotos(albums.flatMap((a) => a.media || [])) || { position: "br", opacity: 60, scale: 130 };
+    if (eff.off) return null;
+    const node = elem("span", "gx-vmark"), logo = elem("img"), name = elem("span", "gx-vmark-name", WM_NAME);
+    logo.src = WM_LOGO; logo.alt = ""; logo.draggable = false; logo.decoding = "async";
+    node.setAttribute("aria-hidden", "true"); node.style.opacity = String(eff.opacity / 100);
+    node.append(logo, name);
+    const layout = (W, H, bar) => {
+      if (!W || !H) return;
+      const short = Math.min(W, H); let L = Math.max(14, short * 0.06) * eff.scale / 100;
+      const est = (l) => l + l * 12 / 90 + l * 24 / 90 * WM_NAME.length * 0.94; // logo + gap + title (photo ratios)
+      L *= Math.min(1, W * 0.42 / est(L), H * 0.22 / L);
+      const m = Math.round(Math.max(8, short * 0.035)), bottom = eff.position[0] === "b";
+      Object.assign(node.style, { height: L + "px", gap: L * 12 / 90 + "px", fontSize: L * 24 / 90 + "px", top: bottom ? "auto" : m + "px", bottom: bottom ? (m + bar) + "px" : "auto", left: eff.position[1] === "l" ? m + "px" : "auto", right: eff.position[1] === "l" ? "auto" : m + "px" });
+      logo.style.width = logo.style.height = L + "px";
+    };
+    return { node, layout };
+  }
   function guardVideo(v) {
-    const mark = stage.querySelector(".gx-video-watermark");
-    if (mark) stage.append(mark); // back on the stage before an old guard goes away
     stage.querySelector(".gx-vguard")?.remove();
     vguardRO?.disconnect(); vguardRO = null;
-    if (!(protect.contextmenu || protect.longpress)) { v.controls = true; v.classList.remove("is-guarded"); return; }
-    v.controls = false; v.classList.add("is-guarded");
-    const g = elem("div", "gx-vguard"), sh = shield(); sh.classList.add("gx-vshield");
+    const locked = protect.contextmenu || protect.longpress;
+    v.controls = !locked; v.classList.toggle("is-guarded", locked);
+    /* One layer sized to the rendered video: always carries the brand watermark (same lockup as photos);
+       with protection on it also holds the shield and our own controls. */
+    const g = elem("div", "gx-vguard" + (locked ? "" : " is-open")), wm = videoWatermark();
+    if (wm) g.append(wm.node);
+    const place = () => { if (!g.isConnected) return; const s = stage.getBoundingClientRect(), r = v.getBoundingClientRect(); Object.assign(g.style, { left: (r.left - s.left) + "px", top: (r.top - s.top) + "px", width: r.width + "px", height: r.height + "px" }); wm?.layout(r.width, r.height, locked ? 52 : 44); };
+    if (!locked) { stage.append(g); if ("ResizeObserver" in window) { vguardRO = new ResizeObserver(place); vguardRO.observe(v); vguardRO.observe(stage); } v.addEventListener("loadedmetadata", place); place(); return; }
+    const sh = shield(); sh.classList.add("gx-vshield");
     const bar = elem("div", "gx-vbar"), play = vbtn("gx-vplay", tr("재생", "Play")), time = elem("span", "gx-vtime", "0:00 / 0:00");
     const seek = elem("input", "gx-vseek"); seek.type = "range"; seek.min = "0"; seek.max = "1000"; seek.step = "1"; seek.value = "0"; seek.setAttribute("aria-label", tr("재생 위치", "Seek"));
     const mute = vbtn("gx-vmute", tr("소리 켜기", "Unmute"));
     const track = v.textTracks && v.textTracks[0], cc = track ? vbtn("gx-vcc", tr("자막", "Captions")) : null;
     const full = fsEnabled ? vbtn("gx-vfull", tr("전체 화면", "Full screen")) : null;
     bar.append(play, seek, time, mute); if (cc) bar.append(cc); if (full) bar.append(full);
-    g.append(sh, bar); if (mark) g.append(mark); stage.append(g); // watermark rides on the video box, above the shield
+    g.prepend(sh); g.append(bar); stage.append(g);
     const icon = (b, d) => b.replaceChildren(svg(d));
     const sync = () => {
       const p = !v.paused && !v.ended; icon(play, p ? VICON.pause : VICON.play); play.setAttribute("aria-label", p ? tr("일시정지", "Pause") : tr("재생", "Play")); play.title = play.getAttribute("aria-label");
@@ -599,8 +628,7 @@
     if (full) { icon(full, VICON.full); full.addEventListener("click", () => { if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {}); else dialog.requestFullscreen().catch(() => {}); }); }
     ["play", "pause", "ended", "volumechange"].forEach((t) => v.addEventListener(t, sync));
     ["timeupdate", "durationchange", "loadedmetadata", "seeked"].forEach((t) => v.addEventListener(t, tick));
-    /* Keep the guard exactly over the rendered video box (letterboxed inside the stage). */
-    const place = () => { if (!g.isConnected) return; const s = stage.getBoundingClientRect(), r = v.getBoundingClientRect(); Object.assign(g.style, { left: (r.left - s.left) + "px", top: (r.top - s.top) + "px", width: r.width + "px", height: r.height + "px" }); };
+    /* Keep the layer exactly over the rendered video box (letterboxed inside the stage). */
     if ("ResizeObserver" in window) { vguardRO = new ResizeObserver(place); vguardRO.observe(v); vguardRO.observe(stage); }
     v.addEventListener("loadedmetadata", place); place(); sync(); tick();
   }
