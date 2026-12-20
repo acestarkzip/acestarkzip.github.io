@@ -70,6 +70,24 @@
     });
   }
 
+  // Make the gallery-to-archive trip use the same smooth section motion as the reverse trip.
+  if (document.body.classList.contains("gallery-page")) {
+    document.addEventListener("click", event => {
+      const link = event.target.closest?.("a[href]");
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const destination = new URL(link.href, location.href);
+      const isEnglish = document.documentElement.lang.toLowerCase().startsWith("en");
+      const targetPath = isEnglish ? "/en/" : "/";
+      const targetHash = isEnglish ? "#library" : "#blog";
+      if (destination.origin !== location.origin || destination.pathname !== targetPath || destination.hash !== targetHash) return;
+      event.preventDefault();
+      try {
+        sessionStorage.setItem("sss-gallery-archive-transition-v1", JSON.stringify({ path: targetPath, hash: targetHash, time: Date.now() }));
+      } catch (_) {}
+      location.assign(targetPath + destination.search);
+    });
+  }
+
   // Shared reading-frame scheduler: at most one pending frame per document.
   const readingTasks = new Set();
   let readingFrame = 0;
