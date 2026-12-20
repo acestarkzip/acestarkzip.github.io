@@ -303,6 +303,7 @@
     } else if (m.type === "video") {
       node = elem("video");
       node.controls = true; node.preload = "metadata"; node.playsInline = true;
+      node.autoplay = true; node.muted = true; // Browser autoplay policy permits playback only while muted.
       node.setAttribute("controlslist", "nodownload");
       if (safeURL(m.poster)) node.poster = safeURL(m.poster);
       node.src = safeURL(m.src);
@@ -319,6 +320,7 @@
     }
     stage.append(node);
     if (m.type === "photo") stage.append(shield());
+    else if (m.type === "video") node.play().catch(() => {});
     paint();
     ui.thumbs.querySelectorAll(".gx-thumb").forEach((t, i) => {
       t.setAttribute("aria-current", String(i === index));
