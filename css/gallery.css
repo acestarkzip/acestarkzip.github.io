@@ -192,3 +192,20 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 .gx-protect-shield .gx-shield{display:block}
 .gx-thumb span.gx-shield{display:none;background:transparent}.gx-protect-shield .gx-thumb span.gx-shield{display:block}
 .gx-media .gx-shield{cursor:zoom-in}.gx-media.is-zoomed .gx-shield{cursor:grab}.gx-media.is-panning .gx-shield{cursor:grabbing}
+/* Video protection (same admin setting as photos): no long-press sheet on the element, a shield over the
+   whole picture, and our own control bar instead of native controls (no download/cast/PiP/native fullscreen). */
+.gx-protect-callout video[data-gx-protect]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gx-media video.is-guarded{-webkit-user-drag:none}
+.gx-vguard{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;border-radius:6px;overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gx-media .gx-vguard .gx-vshield{display:block;cursor:pointer;z-index:1}
+.gx-vguard.is-paused .gx-vshield{background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.28) 0 34px,transparent 35px)}
+.gx-vguard.is-paused .gx-vshield::after{content:"";position:absolute;left:50%;top:50%;margin:-11px 0 0 -6px;border-left:20px solid #e9ffd0;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.gx-vbar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:6px;padding:22px 10px 8px;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0));color:#eef6e6;font:12px/1 var(--mono,ui-monospace,monospace)}
+.gx-vbtn{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gx-vbtn:hover{background:rgba(255,255,255,.12)}.gx-vbtn:focus-visible{outline:2px solid #a5e52c;outline-offset:1px}
+.gx-vbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.gx-vplay svg{fill:currentColor;stroke:none}
+.gx-vcc[aria-pressed="true"]{color:#a5e52c}
+.gx-vseek{flex:1;min-width:40px;height:20px;margin:0 4px;accent-color:#a5e52c;cursor:pointer}
+.gx-vtime{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.9}
+@media(max-width:520px){.gx-vtime{display:none}.gx-vbar{gap:2px;padding-inline:6px}}

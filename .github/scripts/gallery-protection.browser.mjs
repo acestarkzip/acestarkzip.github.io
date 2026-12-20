@@ -75,8 +75,21 @@ for (const name of wanted) {
       assert.ok(!requested.some((r) => /^\/api\/gallery\/media\/[0-9a-f-]{36}$/.test(r)), 'unversioned original-style URL never requested');
       await page.keyboard.press('ArrowRight');
       await page.locator('#gallery-media video').waitFor();
-      assert.equal(await page.locator('#gallery-media video').getAttribute('data-gx-protect'), null);
-      assert.equal(await fire('#gallery-media video', 'contextmenu'), false, 'video player keeps its native menu');
+      // Self-hosted video follows the same setting as photos: native save/cast/PiP paths off, and with protection on
+      // a shield covers the whole picture (in-app WebViews) with our own controls replacing the native ones.
+      const vid = '#gallery-media video';
+      assert.equal(await page.locator(vid).getAttribute('data-gx-protect'), '1');
+      assert.match(await page.locator(vid).getAttribute('controlslist'), /nodownload/);
+      assert.equal(await page.locator(vid).evaluate((v) => v.disablePictureInPicture === true || !('disablePictureInPicture' in v)), true);
+      assert.equal(await page.locator(vid).evaluate((v) => v.controls), !protect, 'native controls only without protection');
+      assert.equal(await fire(vid, 'contextmenu'), protect);
+      assert.equal(await page.locator(vid).evaluate((el) => el.matches('.gx-protect-callout video[data-gx-protect]')), protect);
+      assert.equal(await page.locator('#gallery-media .gx-vguard').count(), protect ? 1 : 0);
+      if (protect) {
+        assert.equal(await hit(vid), 'shield', 'video hit target');
+        assert.equal(await fire('#gallery-media .gx-vshield', 'contextmenu'), true);
+        assert.equal(await page.locator('#gallery-media .gx-vbar .gx-vplay').count(), 1);
+      } else assert.equal(await hit(vid), 'video');
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !location.search.includes('album=')); // close leaves through the viewer's history entry
       // (viewer rights note for third-party photos was asserted on open below)

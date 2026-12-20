@@ -270,7 +270,7 @@ jobs:
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/gallery/ >/dev/null && break; sleep 1; done
           PHOTO=/tmp/gallery-fixture/photo.png node .github/scripts/gallery-v2.browser.mjs http://127.0.0.1:8765
-      - name: Gallery image protection (watermarked copies only, photo-only save/drag limits, video untouched, copyright notice)
+      - name: Gallery image protection (watermarked copies only, photo and video save/drag limits, copyright notice)
         if: ${{ !cancelled() }}
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/gallery-http-protect.log 2>&1 &
