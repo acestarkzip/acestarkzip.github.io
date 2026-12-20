@@ -7,7 +7,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
   "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com",
+  "connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com",
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   "media-src 'self' blob: https:",
   "manifest-src 'self'",
@@ -146,6 +146,25 @@ async function handleVisitorCounter(request, env, url) {
   }
 }
 
+/* GitHub Pages sends max-age=600 for every file. Hash-named article images never change, so they are cached
+   for a year; versioned CSS/JS and other media for a day, revalidated in the background for a week.
+   HTML and JSON keep the origin's short caching. */
+function staticCacheControl(url, response) {
+  if (response.status !== 200 || url.pathname.startsWith("/api/")) return null;
+  const path = url.pathname;
+  if (/^\/(css|js)\/[^/]+\.(css|js)$/.test(path) && url.searchParams.has("v")) {
+    // Not "immutable": a file edited without bumping ?v= must still refresh within a day.
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
+  if (/^\/images\/articles\/.+-[0-9a-f]{12}(-\d+)?\.(webp|png|jpe?g|avif)$/.test(path)) {
+    return "public, max-age=31536000, immutable";
+  }
+  if (/^\/(images|videos)\/.+\.(webp|png|jpe?g|gif|svg|avif|mp4|webm)$/.test(path) || /^\/(favicon[^/]*|apple-touch-icon\.png)$/.test(path)) {
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
+  return null;
+}
+
 function applySecurityHeaders(response, request) {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
@@ -165,6 +184,8 @@ function applySecurityHeaders(response, request) {
   }
 
   const contentType = (headers.get("content-type") || "").toLowerCase();
+  const cacheControl = staticCacheControl(url, response);
+  if (cacheControl) headers.set("Cache-Control", cacheControl);
   if (contentType.includes("text/html")) {
     headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   }

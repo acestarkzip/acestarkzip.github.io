@@ -222,10 +222,42 @@ test('edge cache never outlives unpublish; third-party photos carry a rights fla
     const albums = await (await t.read('/api/gallery/albums')).json();
     assert.equal(albums[0].media[0].thirdParty, undefined); assert.equal(albums[0].media[1].thirdParty, true);
     const url = albums[0].media[0].src;
-    assert.equal((await t.read(url)).status, 200); assert.equal(store.size, 1);
+    assert.equal((await t.read(url)).status, 200); assert.equal([...store.keys()].filter((k) => k.includes('/api/gallery/media/')).length, 1);
     const hit = await t.read(url); assert.equal(hit.status, 200); assert.equal(hit.headers.get('cache-control'), 'private, max-age=31536000, immutable');
     assert.equal((await t.read(url, { Referer: 'https://evil.example/' })).status, 403, 'hotlink check also applies to cached copies');
     assert.equal((await t.call('albums/' + album, 'PUT', { ...body, status: 'draft', revision: 1 })).status, 200);
     assert.equal((await t.read(url)).status, 404, 'cached copy must not be served after unpublish');
+  } finally { delete globalThis.caches; }
+});
+
+test('video posters: one watermarked thumb per video, served like a photo variant; album list and video bytes are cacheable', async () => {
+  const store = new Map();
+  globalThis.caches = { default: { async match(r) { const x = store.get(r.url); return x ? x.clone() : undefined; }, async put(r, res) { store.set(r.url, res.clone()); } } };
+  try {
+    const t = setup();
+    const mp4 = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, ...Array.from({ length: 56 }, (_, i) => i)]);
+    const vid = (await (await t.call('upload', 'POST', mp4, { 'Content-Type': 'video/mp4' })).json()).assetId;
+    const r = await t.call('albums', 'POST', { title: { ko: '영상', en: 'Video' }, date: '2026-12-18', category: 'simulation', status: 'published', coverIndex: 0, media: [{ type: 'video', assetId: vid, caption: { ko: '설명', en: 'Caption' } }] });
+    assert.equal(r.status, 201);
+    const s = await state(t);
+    assert.equal(s.videos.length, 1); assert.equal(s.videos[0].assetId, vid); assert.equal(s.videos[0].have.thumb, null);
+    const fp = s.videos[0].want.thumb;
+    assert.equal((await putVariant(t, vid, 'display', fp)).status, 404, 'a video has no display variant');
+    assert.equal((await putVariant(t, vid, 'thumb', 'stale')).status, 409);
+    assert.equal((await putVariant(t, vid, 'thumb', fp)).status, 201);
+    assert.equal((await state(t)).videos[0].have.thumb.fingerprint, fp);
+    const list = await t.read('/api/gallery/albums');
+    assert.match(list.headers.get('cache-control'), /^public, max-age=60/);
+    const [album] = await list.json();
+    const m = album.media[0];
+    assert.equal(m.assetId, undefined); assert.equal(m.src, '/api/gallery/media/' + vid);
+    assert.equal(m.poster, '/api/gallery/media/' + vid + '?variant=thumb&v=' + encodeURIComponent(fp));
+    const poster = await t.read(m.poster);
+    assert.equal(poster.status, 200); assert.equal(poster.headers.get('content-type'), 'image/webp');
+    assert.equal(poster.headers.get('cache-control'), 'private, max-age=31536000, immutable');
+    const clip = await t.read(m.src, { Range: 'bytes=0-9' });
+    assert.equal(clip.status, 206); assert.equal(clip.headers.get('content-type'), 'video/mp4');
+    assert.equal(clip.headers.get('cache-control'), 'private, max-age=86400');
+    assert.ok(store.has(site + '/api/gallery/albums'), 'album list has an edge copy');
   } finally { delete globalThis.caches; }
 });

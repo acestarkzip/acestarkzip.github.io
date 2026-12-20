@@ -827,8 +827,10 @@
       grid.replaceChildren(...Array.from({ length: 6 }, () => { const s = elem("div", "gx-skeleton"); s.setAttribute("aria-hidden", "true"); s.append(elem("span"), elem("i"), elem("i")); return s; }));
     }
     status.textContent = tr("연구 앨범을 불러오는 중입니다.", "Loading research albums.");
-    fetch("/api/gallery/albums", { cache: "no-store" })
-      .then((r) => (r.status === 404 ? fetch("/data/gallery.json", { cache: "no-store" }) : r))
+    /* The Worker sends a 60 s public cache header for the album list, so revisits and back/forward navigation
+       render from cache instead of waiting on the database. */
+    fetch("/api/gallery/albums")
+      .then((r) => (r.status === 404 ? fetch("/data/gallery.json") : r))
       .then((r) => { if (!r.ok) throw Error("HTTP " + r.status); return r.json(); })
       .then((data) => {
         albums = prepare(data);

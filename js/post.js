@@ -74,9 +74,9 @@
     if (!filePath || !safeFilePath(filePath)) return false;
 
     try {
-      const response = await fetch("/TIL/blog-index.json?v=" + Date.now(), {
+      const response = await fetch("/TIL/blog-index.json", {
         headers: { Accept: "application/json" },
-        cache: "no-store"
+        cache: "no-cache"
       });
       if (!response.ok) return false;
 
