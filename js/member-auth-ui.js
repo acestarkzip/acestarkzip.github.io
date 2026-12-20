@@ -918,7 +918,7 @@
     const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;img.style.webkitTouchCallout="none";visual.append(img);if(shieldOn){const sh=make("span","sss-gallery-shield");sh.setAttribute("aria-hidden","true");sh.style.cssText="position:absolute;inset:0;z-index:1;background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none";visual.style.position="relative";visual.append(sh);a.addEventListener("contextmenu",e=>{if(e.target===sh)e.preventDefault()});}
     const body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
     tags.append(make("span","sss-design-chip",en?"Photo":"사진"),make("span","sss-design-chip",({simulation:en?"Simulation":"시뮬레이션",robotics:en?"Robotics":"로봇",research:en?"Research":"연구",events:en?"Events":"행사"})[cat]||(en?"Research":"연구")));
-    body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(album.description)||loc(m.caption)||title),tags);a.append(head,visual,body);return a;
+    body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(m.caption)||loc(album.description)||title),tags);a.append(head,visual,body);return a;
    });
    grid.replaceChildren(...cards);if(status){status.hidden=cards.length>0;status.textContent=cards.length?"":en?"No published research photos yet.":"아직 공개된 연구 사진이 없습니다.";}
   }).catch(()=>{if(status){status.hidden=false;status.textContent=en?"Research photos could not be loaded. View the gallery for details.":"연구 사진을 불러오지 못했습니다. 갤러리 전체보기에서 확인해 주세요.";}});
