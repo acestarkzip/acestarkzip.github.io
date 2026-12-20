@@ -71,13 +71,21 @@
     return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
   }
 
-  /* Build a lightweight card poster from the public video stream. The frame stays in the video album;
-     no still is added to the album's photo list. */
-  function captureVideoCover(media, image) {
-    const url = safeURL(media?.src);
-    if (!url) { image.dispatchEvent(new Event("error")); return; }
+  /* Decode only one nearby video at a time. Starting every card's video decoder on page load
+     can stall mobile browsers; the captured frame is still only a card poster, not an album photo. */
+  const videoCoverQueue = [];
+  let videoCoverActive = false;
+  function pumpVideoCoverQueue() {
+    if (videoCoverActive || !videoCoverQueue.length) return;
+    videoCoverActive = true;
+    const job = videoCoverQueue.shift();
+    const done = () => {
+      videoCoverActive = false;
+      pumpVideoCoverQueue();
+    };
+    const url = safeURL(job.media?.src);
+    if (!url) { job.image.dispatchEvent(new Event("error")); done(); return; }
     const video = doc.createElement("video");
-    video.crossOrigin = "anonymous";
     video.muted = true;
     video.preload = "metadata";
     video.playsInline = true;
@@ -89,7 +97,8 @@
       video.pause();
       video.removeAttribute("src");
       video.load();
-      if (!ok) image.dispatchEvent(new Event("error"));
+      if (!ok) job.image.dispatchEvent(new Event("error"));
+      done();
     };
     const timer = setTimeout(() => finish(false), 9000);
     video.addEventListener("loadedmetadata", () => {
@@ -102,15 +111,33 @@
         const canvas = doc.createElement("canvas");
         canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
         canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
-        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        const context = canvas.getContext("2d");
+        if (!context || !video.videoWidth || !video.videoHeight) throw new Error("Video frame unavailable");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const poster = canvas.toDataURL("image/webp", 0.82);
         finish(true);
-        image.src = poster;
+        job.image.src = poster;
       } catch { finish(false); }
     }, { once: true });
     video.addEventListener("error", () => finish(false), { once: true });
     video.src = url;
     video.load();
+  }
+  function queueVideoCover(media, image) {
+    videoCoverQueue.push({ media, image });
+    pumpVideoCoverQueue();
+  }
+  const videoCoverObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        videoCoverObserver.unobserve(entry.target);
+        queueVideoCover(entry.target._gxVideoCover, entry.target.querySelector("img"));
+      }), { rootMargin: "400px 0px" })
+    : null;
+  function observeVideoCover(box, media) {
+    box._gxVideoCover = media;
+    if (videoCoverObserver) videoCoverObserver.observe(box);
+    else queueVideoCover(media, box.querySelector("img"));
   }
 
   function fallback(mediaBox) {
@@ -139,7 +166,7 @@
       img.addEventListener("error", () => fallback(box), { once: true });
       box.append(img);
       if (cover) img.src = cover;
-      else captureVideoCover(videoCover, img);
+      else observeVideoCover(box, videoCover);
       if (img.dataset.gxProtect) box.append(shield());
     } else fallback(box);
     /* Category, date and the open icon live in the card's info area, never over the photo,
