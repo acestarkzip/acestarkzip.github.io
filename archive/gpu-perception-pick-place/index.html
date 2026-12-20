@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Isaac Sim·ROS 2의 GPU 가속 인식 흐름을 살펴보고 Grasp Editor, RT-DETR CPU/GPU 비교, cuMotion을 이용한 Pick & Place 실습을 잇는다."><title>GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/gpu-perception-pick-place/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지"><meta property="og:description" content="Isaac Sim·ROS 2의 GPU 가속 인식 흐름을 살펴보고 Grasp Editor, RT-DETR CPU/GPU 비교, cuMotion을 이용한 Pick & Place 실습을 잇는다."><meta property="og:url" content="https://www.sssrobotics.com/archive/gpu-perception-pick-place/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-11"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지","description":"Isaac Sim·ROS 2의 GPU 가속 인식 흐름을 살펴보고 Grasp Editor, RT-DETR CPU/GPU 비교, cuMotion을 이용한 Pick & Place 실습을 잇는다.","datePublished":"2026-12-11","mainEntityOfPage":"https://www.sssrobotics.com/archive/gpu-perception-pick-place/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="로봇팔이 물체를 집어 옮기는 Pick &amp; Place가 인식, 좌표 변환, 잡는 자세, 동작 계획, 실행의 연결이라는 점을 설명한다. GPU로 물체 검출을 빠르게 하는 이유, Grasp Editor로 잡는 자세를 정하는 방법, cuMotion으로 충돌 없는 팔 동작을 계획하는 흐름을 초보자 눈높이로 정리한다."><title>GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/gpu-perception-pick-place/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지"><meta property="og:description" content="로봇팔이 물체를 집어 옮기는 Pick &amp; Place가 인식, 좌표 변환, 잡는 자세, 동작 계획, 실행의 연결이라는 점을 설명한다. GPU로 물체 검출을 빠르게 하는 이유, Grasp Editor로 잡는 자세를 정하는 방법, cuMotion으로 충돌 없는 팔 동작을 계획하는 흐름을 초보자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/gpu-perception-pick-place/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-11"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지","description":"로봇팔이 물체를 집어 옮기는 Pick &amp; Place가 인식, 좌표 변환, 잡는 자세, 동작 계획, 실행의 연결이라는 점을 설명한다. GPU로 물체 검출을 빠르게 하는 이유, Grasp Editor로 잡는 자세를 정하는 방법, cuMotion으로 충돌 없는 팔 동작을 계획하는 흐름을 초보자 눈높이로 정리한다.","datePublished":"2026-12-11","mainEntityOfPage":"https://www.sssrobotics.com/archive/gpu-perception-pick-place/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -112,582 +112,1086 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지</li></ol></nav>
 </div>
 <div class="article-meta"><span class="category">RESEARCH NOTE / DAY 15</span><time datetime="2026-12-11">2026-12-11</time></div>
-<h1 class="article-title" id="article-title">GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지</h1><p class="rn-description">Isaac Sim·ROS 2의 GPU 가속 인식 흐름을 살펴보고 Grasp Editor, RT-DETR CPU/GPU 비교, cuMotion을 이용한 Pick & Place 실습을 잇는다.</p>
+<h1 class="article-title" id="article-title">GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지</h1><p class="rn-description">로봇팔이 물체를 집어 옮기는 Pick &amp; Place가 인식, 좌표 변환, 잡는 자세, 동작 계획, 실행의 연결이라는 점을 설명한다. GPU로 물체 검출을 빠르게 하는 이유, Grasp Editor로 잡는 자세를 정하는 방법, cuMotion으로 충돌 없는 팔 동작을 계획하는 흐름을 초보자 눈높이로 정리한다.</p>
 <div class="rn-meta"><span>2026.12.11</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 15</span></div><div class="rn-tags"><span>Isaac ROS</span><span>GPU</span><span>RT-DETR</span><span>cuMotion</span><span>Grasp Editor</span><span>Pick and Place</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Pick &amp; Place는 여러 문제의 연결이다</a><a href="#section-4">2. GPU 가속 ROS 2의 위치</a><a href="#section-5">3. RT-DETR와 CPU/GPU 비교</a><a href="#section-6">4. Grasp Editor로 파지 후보를 정의한다</a><a href="#section-7">5. 좌표계를 일치시킨다</a><a href="#section-8">6. cuMotion과 모션 계획</a><a href="#section-9">7. 픽앤플레이스 단계별 실행</a><a href="#section-10">8. 저사양 환경과 처리 성능</a><a href="#section-11">9. 오류 진단</a><a href="#section-12">10. 핵심 용어</a><a href="#section-13">11. 스스로 점검하기</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav></details><h2 id="section-1">요약</h2>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Pick &amp;amp;
+Place는 여러 문제를 차례로 풀어야 한다</a><a href="#section-4">2. 물체를 찾는 인식을
+GPU로 빠르게 한다</a><a href="#section-5">3. CPU와 GPU 속도는
+같은 조건에서 비교한다</a><a href="#section-6">4. 잡는 자세는 따로
+정한다: Grasp Editor</a><a href="#section-7">5. 카메라가 본 위치를
+로봇 기준으로 바꾼다</a><a href="#section-8">6. 팔이 부딪히지 않게
+움직이는 길: cuMotion</a><a href="#section-9">7. Pick &amp;amp; Place를 단계로
+나눠 실행한다</a><a href="#section-10">8. 문제가 생기면 단계를 나눠
+찾는다</a><a href="#section-11">9. 직접 따라가기: 실습 로드맵</a><a href="#section-12">10. 헷갈리기 쉬운 점</a><a href="#section-13">11. 핵심 정리</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav></details>
+<h2 id="section-1">요약</h2>
 <ul>
-<li>카메라 영상에서 물체를 검출하고, 검출 결과를 로봇팔의 잡기 후보와 연결한다.</li>
-<li>Grasp Editor는 파지 자세를 만들고 확인하는 단계이며, 물체를 검출하는 모델과 역할이 다르다.</li>
-<li>DLI 실습의 RT-DETR 비교는 CPU와 GPU 추론을 같은 입력에서 살펴보며 처리량과 지연을 구분한다.</li>
-<li>cuMotion은 계획된 로봇팔 궤적을 실행하는 GPU 기반 모션 플래닝 기능으로, 픽앤플레이스 성공에는 물체 pose·충돌·그리퍼 조건도 필요하다.</li>
-<li>실습 자료의 시연 결과와 실제 재현 결과를 구분하고, 오류·속도·파지 성공을 각기 기록한다.</li>
+<li>물체를 집어 옮기는 일(Pick &amp; Place)은 "보고 → 어디 있는지 알고 →
+어떻게 잡을지 정하고 → 부딪히지 않게 팔을 움직이고 → 잡고 옮기는" 여러
+단계의 연결이다. 한 단계라도 틀리면 전체가 실패한다.</li>
+<li>카메라 영상에서 물체를 찾는 검출 모델은 계산량이 많아 GPU로 빠르게
+처리한다. 다만 GPU를 쓴다고 작업 전체가 빨라지는 것은 아니며, 속도는
+같은 조건에서 비교해야 한다.</li>
+<li>물체를 찾는 일과 그 물체를 어떻게 잡을지 정하는 일은 다르다. 잡는
+자세는 Grasp Editor 같은 도구로 미리 정하고 확인한다.</li>
+<li>cuMotion은 GPU로 로봇팔의 충돌 없는 동작을 계산한다. 동작 계획이
+성공해도 물체를 실제로 잡았는지는 따로 확인해야 한다.</li>
 </ul>
-<p><strong>English summary:</strong> This note connects GPU-accelerated object detection with robotic grasping and motion planning. It follows the DLI labs for the Grasp Editor, RT-DETR CPU-versus-GPU inference, and a lower-spec Pick and Place workflow using cuMotion, while separating perception, grasp generation, planning, and execution.</p>
-<p><em>NVIDIA DLI Getting Started with Isaac ROS Day 15 <code>present_15-1</code>~<code>present_15-5</code>, <code>rtdetr_cpu_vs_gpu.py</code>, <code>check_grasps.py</code>, <code>sim_pick_and_place.py</code>를 기준으로 재구성했다.</em></p>
-<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 실습을 단계별로 따라가기</h2>
-<p>DLI Day 15의 구성은 Isaac for Manipulation 소개·실습 준비(<code>present_15-1</code>), Grasp Editor로 파지 자세 설정(<code>15-2</code>), RT-DETR와 CPU/GPU 비교(<code>15-3</code>), 저사양 Pick and Place 및 cuMotion(<code>15-4</code>), 측정값 정리(<code>15-5</code>)다. 단계별 산출물을 분리하면 “GPU 인식”을 로봇 조작 전체의 속도 향상으로 오해하지 않는다.</p>
-<p>먼저 ROS 2 manipulation 구성에서 카메라, 인식, 물체 pose, grasp 생성, 모션 계획, 팔/그리퍼 실행이 어떤 노드와 메시지 경로로 이어지는지 확인한다. Grasp Editor에서는 물체 기준 파지 후보를 만들고 접근 방향·그리퍼 닫힘 폭이 모델에 맞는지 본다. 이후 RT-DETR 실습에서 이미지상의 검출 상자와 3D pose를 구분한다. depth와 카메라 캘리브레이션을 사용해 검출 결과를 로봇 기준 좌표로 변환해야 팔이 목표를 사용할 수 있다.</p>
-<p>CPU/GPU 비교는 동일 이미지·모델·정밀도와 반복 횟수로 수행한다. 첫 추론의 model load와 warm-up 시간을 측정 구간에 섞지 않고, latency와 초당 처리량을 따로 기록한다. 마지막 Pick and Place에서는 cuMotion이 충돌 제약을 고려한 팔 궤적을 계획하고, 시뮬레이션 접촉과 그리퍼 조건이 물체를 실제로 붙잡았는지 확인한다. 저사양 구성은 DLI가 제공한 실습 환경의 제약을 보여 주는 비교 사례이며, 모든 GPU·모델에서 동일한 성능이 난다는 주장이 아니다.</p>
-<table>
+<p><strong>English summary:</strong> This note breaks Pick and Place
+into perception, coordinate transforms, grasp selection, motion
+planning, and execution. It explains why object detection such as
+RT-DETR is accelerated on the GPU and how to compare CPU and GPU speed
+fairly, how the Isaac Sim Grasp Editor defines grasp poses, and how
+cuMotion plans collision-free arm motions, while keeping each stage's
+success criteria separate.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한
+글이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p>13·14일차에는 이동로봇이 LiDAR로 주변을 보고 Nav2로 목표까지 가게
+했다. 15일차부터는 로봇팔로 넘어가, 카메라로 물체를 알아보고 팔로 집어
+옮기는 조작(manipulation)을 다룬다.</p>
+<p>1절에서 Pick &amp; Place 전체 흐름을 보고, 2~3절에서 GPU로 물체를
+찾는 인식과 속도 비교 방법을 살핀다. 4~5절은 잡는 자세와 좌표 변환,
+6~7절은 팔 동작 계획과 단계별 실행이다. 8절에서 문제가 생겼을 때
+어디부터 볼지 정리하고, 9절의 실습 로드맵으로 마무리한다.</p>
+<h2 id="section-3">1. Pick &amp;
+Place는 여러 문제를 차례로 풀어야 한다</h2>
+<p>사람은 컵을 보고 손을 뻗어 잡는 일을 아무 생각 없이 한다. 로봇은 이
+과정을 단계마다 따로 계산해야 한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="카메라 영상 → 물체 검출 → 물체 위치·방향 추정 → 잡는 자세 선택 → 팔 동작 계획 → 잡기·옮기기·놓기"><svg class="rn-wide-diagram"
+ viewBox="0.00 0.00 767.92 61.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn15-1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 48.96)">
+<title>G</title>
+<g id="rn15-1-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M72,-36C72,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 72,0 72,0 78,0 84,-6 84,-12 84,-12 84,-24 84,-24 84,-30 78,-36 72,-36"/>
+<text text-anchor="middle" x="42" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">카메라 영상</text>
+</g>
+<g id="rn15-1-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M174,-36C174,-36 126,-36 126,-36 120,-36 114,-30 114,-24 114,-24 114,-12 114,-12 114,-6 120,0 126,0 126,0 174,0 174,0 180,0 186,-6 186,-12 186,-12 186,-24 186,-24 186,-30 180,-36 174,-36"/>
+<text text-anchor="middle" x="150" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">물체 검출</text>
+</g>
+<g id="rn15-1-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M84.29,-18C91.61,-18 99.25,-18 106.6,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="106.84,-20.45 113.84,-18 106.84,-15.55 106.84,-20.45"/>
+</g>
+<g id="rn15-1-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M334,-36C334,-36 228,-36 228,-36 222,-36 216,-30 216,-24 216,-24 216,-12 216,-12 216,-6 222,0 228,0 228,0 334,0 334,0 340,0 346,-6 346,-12 346,-12 346,-24 346,-24 346,-30 340,-36 334,-36"/>
+<text text-anchor="middle" x="281" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">물체 위치·방향 추정</text>
+</g>
+<g id="rn15-1-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M186.25,-18C193.22,-18 200.76,-18 208.44,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="208.52,-20.45 215.52,-18 208.52,-15.55 208.52,-20.45"/>
+</g>
+<g id="rn15-1-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M463,-36C463,-36 388,-36 388,-36 382,-36 376,-30 376,-24 376,-24 376,-12 376,-12 376,-6 382,0 388,0 388,0 463,0 463,0 469,0 475,-6 475,-12 475,-12 475,-24 475,-24 475,-30 469,-36 463,-36"/>
+<text text-anchor="middle" x="425.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">잡는 자세 선택</text>
+</g>
+<g id="rn15-1-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M346.16,-18C353.59,-18 361.12,-18 368.42,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="368.64,-20.45 375.64,-18 368.64,-15.55 368.64,-20.45"/>
+</g>
+<g id="rn15-1-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M580,-36C580,-36 517,-36 517,-36 511,-36 505,-30 505,-24 505,-24 505,-12 505,-12 505,-6 511,0 517,0 517,0 580,0 580,0 586,0 592,-6 592,-12 592,-12 592,-24 592,-24 592,-30 586,-36 580,-36"/>
+<text text-anchor="middle" x="548.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">팔 동작 계획</text>
+</g>
+<g id="rn15-1-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M475.02,-18C482.41,-18 490.06,-18 497.49,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="497.83,-20.45 504.83,-18 497.83,-15.55 497.83,-20.45"/>
+</g>
+<g id="rn15-1-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M730,-36C730,-36 634,-36 634,-36 628,-36 622,-30 622,-24 622,-24 622,-12 622,-12 622,-6 628,0 634,0 634,0 730,0 730,0 736,0 742,-6 742,-12 742,-12 742,-24 742,-24 742,-30 736,-36 730,-36"/>
+<text text-anchor="middle" x="682" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">잡기·옮기기·놓기</text>
+</g>
+<g id="rn15-1-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M592.19,-18C599.43,-18 607.09,-18 614.76,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="614.79,-20.45 621.79,-18 614.79,-15.55 614.79,-20.45"/>
+</g>
+</g>
+</svg>
+</div></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>결과 항목</th>
-<th>기록할 값</th>
+<th>단계</th>
+<th>하는 일</th>
+<th>성공 기준</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>검출</td>
-<td>class, confidence, bounding box</td>
+<td>물체 검출</td>
+<td>영상에서 물체가 무엇이고 어디쯤 보이는지 찾는다.</td>
+<td>원하는 물체를 맞게 찾았는가</td>
 </tr>
 <tr class="even">
-<td>좌표변환</td>
-<td>depth, frame, timestamp, 3D pose</td>
+<td>위치·방향 추정</td>
+<td>그 물체가 3차원 공간 어디에 어떤 방향으로 있는지 계산한다.</td>
+<td>실제 위치와 오차가 작은가</td>
 </tr>
 <tr class="odd">
-<td>벤치마크</td>
-<td>장치·모델·정밀도·반복 횟수·latency·throughput</td>
+<td>잡는 자세 선택</td>
+<td>그리퍼가 물체를 어느 방향에서 어떻게 잡을지 정한다.</td>
+<td>미끄러지지 않고 잡을 수 있는가</td>
 </tr>
 <tr class="even">
-<td>계획</td>
-<td>grasp pose, planner status, trajectory, collision 결과</td>
+<td>팔 동작 계획</td>
+<td>지금 자세에서 잡는 자세까지 부딪히지 않는 경로를 계산한다.</td>
+<td>충돌 없이 도달 가능한가</td>
 </tr>
 <tr class="odd">
 <td>실행</td>
-<td>gripper command, contact, 물체 유지·놓기 여부</td>
+<td>팔을 움직이고 그리퍼를 닫아 옮긴 뒤 놓는다.</td>
+<td>물체가 목표 위치에 놓였는가</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
-<h3 id="인식에서-집기까지">인식에서 집기까지</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 1368.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M89,-36C89,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 89,0 89,0 95,0 101,-6 101,-12 101,-12 101,-24 101,-24 101,-30 95,-36 89,-36"/>
-<text text-anchor="middle" x="50.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">RGB&#45;D image</text>
-</g>
-
-<g id="node2" class="node">
-<title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M256,-36C256,-36 148,-36 148,-36 142,-36 136,-30 136,-24 136,-24 136,-12 136,-12 136,-6 142,0 148,0 148,0 256,0 256,0 262,0 268,-6 268,-12 268,-12 268,-24 268,-24 268,-30 262,-36 256,-36"/>
-<text text-anchor="middle" x="202" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">RT&#45;DETR detection</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>C&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M101.37,-18C101.37,-18 128.93,-18 128.93,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="128.93,-20.45 135.93,-18 128.93,-15.55 128.93,-20.45"/>
-</g>
-
-<g id="node3" class="node">
-<title>Z</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M452,-36C452,-36 315,-36 315,-36 309,-36 303,-30 303,-24 303,-24 303,-12 303,-12 303,-6 309,0 315,0 315,0 452,0 452,0 458,0 464,-6 464,-12 464,-12 464,-24 464,-24 464,-30 458,-36 452,-36"/>
-<text text-anchor="middle" x="383.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Depth and camera pose</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>D&#45;&gt;Z</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M268.04,-18C268.04,-18 295.98,-18 295.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="295.98,-20.45 302.98,-18 295.98,-15.55 295.98,-20.45"/>
-</g>
-
-<g id="node4" class="node">
-<title>T</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M656,-36C656,-36 511,-36 511,-36 505,-36 499,-30 499,-24 499,-24 499,-12 499,-12 499,-6 505,0 511,0 511,0 656,0 656,0 662,0 668,-6 668,-12 668,-12 668,-24 668,-24 668,-30 662,-36 656,-36"/>
-<text text-anchor="middle" x="583.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Transform to robot frame</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>Z&#45;&gt;T</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M464.27,-18C464.27,-18 491.84,-18 491.84,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="491.84,-20.45 498.84,-18 491.84,-15.55 491.84,-20.45"/>
-</g>
-
-<g id="node5" class="node">
-<title>G</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M814,-36C814,-36 715,-36 715,-36 709,-36 703,-30 703,-24 703,-24 703,-12 703,-12 703,-6 709,0 715,0 715,0 814,0 814,0 820,0 826,-6 826,-12 826,-12 826,-24 826,-24 826,-30 820,-36 814,-36"/>
-<text text-anchor="middle" x="764.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Grasp candidates</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>T&#45;&gt;G</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M668.17,-18C668.17,-18 695.83,-18 695.83,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="695.83,-20.45 702.83,-18 695.83,-15.55 695.83,-20.45"/>
-</g>
-
-<g id="node6" class="node">
-<title>M</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M957,-36C957,-36 873,-36 873,-36 867,-36 861,-30 861,-24 861,-24 861,-12 861,-12 861,-6 867,0 873,0 873,0 957,0 957,0 963,0 969,-6 969,-12 969,-12 969,-24 969,-24 969,-30 963,-36 957,-36"/>
-<text text-anchor="middle" x="915" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">cuMotion plan</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>G&#45;&gt;M</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M826.15,-18C826.15,-18 853.92,-18 853.92,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="853.92,-20.45 860.92,-18 853.92,-15.55 853.92,-20.45"/>
-</g>
-
-<g id="node7" class="node">
-<title>A</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1110,-36C1110,-36 1016,-36 1016,-36 1010,-36 1004,-30 1004,-24 1004,-24 1004,-12 1004,-12 1004,-6 1010,0 1016,0 1016,0 1110,0 1110,0 1116,0 1122,-6 1122,-12 1122,-12 1122,-24 1122,-24 1122,-30 1116,-36 1110,-36"/>
-<text text-anchor="middle" x="1063" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Arm and gripper</text>
-</g>
-
-<g id="edge6" class="edge">
-<title>M&#45;&gt;A</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M969.27,-18C969.27,-18 997,-18 997,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="997,-20.45 1004,-18 997,-15.55 997,-20.45"/>
-</g>
-
-<g id="node8" class="node">
-<title>O</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1333,-36C1333,-36 1169,-36 1169,-36 1163,-36 1157,-30 1157,-24 1157,-24 1157,-12 1157,-12 1157,-6 1163,0 1169,0 1169,0 1333,0 1333,0 1339,0 1345,-6 1345,-12 1345,-12 1345,-24 1345,-24 1345,-30 1339,-36 1333,-36"/>
-<text text-anchor="middle" x="1251" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Contact and object outcome</text>
-</g>
-
-<g id="edge7" class="edge">
-<title>A&#45;&gt;O</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M1122.23,-18C1122.23,-18 1149.99,-18 1149.99,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="1149.99,-20.45 1156.99,-18 1149.99,-15.55 1149.99,-20.45"/>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="병목과-실패-계층">병목과 실패 계층</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 233.04 485.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 473.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>I</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M171,-462C171,-462 39,-462 39,-462 33,-462 27,-456 27,-450 27,-450 27,-438 27,-438 27,-432 33,-426 39,-426 39,-426 171,-426 171,-426 177,-426 183,-432 183,-438 183,-438 183,-450 183,-450 183,-456 177,-462 171,-462"/>
-<text text-anchor="middle" x="105" y="-440.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Same model and input</text>
-</g>
-
-<g id="node2" class="node">
-<title>W</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M157.5,-391C157.5,-391 52.5,-391 52.5,-391 46.5,-391 40.5,-385 40.5,-379 40.5,-379 40.5,-367 40.5,-367 40.5,-361 46.5,-355 52.5,-355 52.5,-355 157.5,-355 157.5,-355 163.5,-355 169.5,-361 169.5,-367 169.5,-367 169.5,-379 169.5,-379 169.5,-385 163.5,-391 157.5,-391"/>
-<text text-anchor="middle" x="105" y="-369.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Warm up backend</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>I&#45;&gt;W</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-425.72C105,-425.72 105,-398.47 105,-398.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-398.47 105,-391.47 102.55,-398.47 107.45,-398.47"/>
-</g>
-
-<g id="node3" class="node">
-<title>B</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M180,-320C180,-320 30,-320 30,-320 24,-320 18,-314 18,-308 18,-308 18,-296 18,-296 18,-290 24,-284 30,-284 30,-284 180,-284 180,-284 186,-284 192,-290 192,-296 192,-296 192,-308 192,-308 192,-314 186,-320 180,-320"/>
-<text text-anchor="middle" x="105" y="-298.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Measure inference latency</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>W&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-354.72C105,-354.72 105,-327.47 105,-327.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-327.47 105,-320.47 102.55,-327.47 107.45,-327.47"/>
-</g>
-
-<g id="node4" class="node">
-<title>R</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M198,-249C198,-249 12,-249 12,-249 6,-249 0,-243 0,-237 0,-237 0,-225 0,-225 0,-219 6,-213 12,-213 12,-213 198,-213 198,-213 204,-213 210,-219 210,-225 210,-225 210,-237 210,-237 210,-243 204,-249 198,-249"/>
-<text text-anchor="middle" x="105" y="-227.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Check pose and frame transform</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>B&#45;&gt;R</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-283.72C105,-283.72 105,-256.47 105,-256.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-256.47 105,-249.47 102.55,-256.47 107.45,-256.47"/>
-</g>
-
-<g id="node5" class="node">
-<title>P</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M193,-178C193,-178 17,-178 17,-178 11,-178 5,-172 5,-166 5,-166 5,-154 5,-154 5,-148 11,-142 17,-142 17,-142 193,-142 193,-142 199,-142 205,-148 205,-154 205,-154 205,-166 205,-166 205,-172 199,-178 193,-178"/>
-<text text-anchor="middle" x="105" y="-156.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Check plan and collision scene</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>R&#45;&gt;P</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-212.72C105,-212.72 105,-185.47 105,-185.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-185.47 105,-178.47 102.55,-185.47 107.45,-185.47"/>
-</g>
-
-<g id="node6" class="node">
-<title>G</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M172.5,-107C172.5,-107 37.5,-107 37.5,-107 31.5,-107 25.5,-101 25.5,-95 25.5,-95 25.5,-83 25.5,-83 25.5,-77 31.5,-71 37.5,-71 37.5,-71 172.5,-71 172.5,-71 178.5,-71 184.5,-77 184.5,-83 184.5,-83 184.5,-95 184.5,-95 184.5,-101 178.5,-107 172.5,-107"/>
-<text text-anchor="middle" x="105" y="-85.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Verify grasp and release</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>P&#45;&gt;G</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-141.72C105,-141.72 105,-114.47 105,-114.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-114.47 105,-107.47 102.55,-114.47 107.45,-114.47"/>
-</g>
-
-<g id="node7" class="node">
-<title>E</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M198,-36C198,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 198,0 198,0 204,0 210,-6 210,-12 210,-12 210,-24 210,-24 210,-30 204,-36 198,-36"/>
-<text text-anchor="middle" x="105" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Report each outcome separately</text>
-</g>
-
-<g id="edge6" class="edge">
-<title>G&#45;&gt;E</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M105,-70.72C105,-70.72 105,-43.47 105,-43.47"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="107.45,-43.47 105,-36.47 102.55,-43.47 107.45,-43.47"/>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
-<p>RT-DETR 검출 박스와 grasp pose는 서로 다른 산출물이다. depth·카메라 캘리브레이션·timestamp·base frame을 점검하고, CPU/GPU 비교는 동일 입력 및 warm-up 이후 반복값으로 한다.</p>
-</section>
-<h2 id="section-2">이 글을 읽는 순서</h2>
-<p>DAY 13·14에서는 이동로봇의 LiDAR와 Nav2를 연결했다. DAY 15는 카메라로 물체를 알아보고 팔이 집어 옮기는 조작 작업을 다룬다. 1~4절은 영상·검출과 GPU 추론, 5~7절은 파지와 모션 계획, 8절 이후는 실험과 오류 진단 순서다.</p>
-<h2 id="section-3">1. Pick &amp; Place는 여러 문제의 연결이다</h2>
-<p>로봇이 물체를 집어 옮기려면 단순히 영상에서 물체 이름을 맞히는 것만으로 충분하지 않다. 카메라 관측을 로봇 기준 pose로 변환하고, 물체에 맞는 그립을 선택하고, 충돌 없이 팔을 움직여 그리퍼를 닫은 뒤 놓을 위치까지 이동해야 한다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 774.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>A</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M64,-36C64,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 64,0 64,0 70,0 76,-6 76,-12 76,-12 76,-24 76,-24 76,-30 70,-36 64,-36"/>
-<text text-anchor="middle" x="38" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">RGB 영상</text>
-</g>
-
-<g id="node2" class="node">
-<title>B</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M174,-36C174,-36 123,-36 123,-36 117,-36 111,-30 111,-24 111,-24 111,-12 111,-12 111,-6 117,0 123,0 123,0 174,0 174,0 180,0 186,-6 186,-12 186,-12 186,-24 186,-24 186,-30 180,-36 174,-36"/>
-<text text-anchor="middle" x="148.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">물체 검출</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>A&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M76.03,-18C76.03,-18 103.78,-18 103.78,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="103.78,-20.45 110.78,-18 103.78,-15.55 103.78,-20.45"/>
-</g>
-
-<g id="node3" class="node">
-<title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M338,-36C338,-36 233,-36 233,-36 227,-36 221,-30 221,-24 221,-24 221,-12 221,-12 221,-6 227,0 233,0 233,0 338,0 338,0 344,0 350,-6 350,-12 350,-12 350,-24 350,-24 350,-30 344,-36 338,-36"/>
-<text text-anchor="middle" x="285.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">물체 위치·자세 추정</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>B&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M186.3,-18C186.3,-18 213.74,-18 213.74,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="213.74,-20.45 220.74,-18 213.74,-15.55 213.74,-20.45"/>
-</g>
-
-<g id="node4" class="node">
-<title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M457,-36C457,-36 397,-36 397,-36 391,-36 385,-30 385,-24 385,-24 385,-12 385,-12 385,-6 391,0 397,0 397,0 457,0 457,0 463,0 469,-6 469,-12 469,-12 469,-24 469,-24 469,-30 463,-36 457,-36"/>
-<text text-anchor="middle" x="427" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Grasp 후보</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>C&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M350.04,-18C350.04,-18 377.83,-18 377.83,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="377.83,-20.45 384.83,-18 377.83,-15.55 377.83,-20.45"/>
-</g>
-
-<g id="node5" class="node">
-<title>E</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M596,-36C596,-36 516,-36 516,-36 510,-36 504,-30 504,-24 504,-24 504,-12 504,-12 504,-6 510,0 516,0 516,0 596,0 596,0 602,0 608,-6 608,-12 608,-12 608,-24 608,-24 608,-30 602,-36 596,-36"/>
-<text text-anchor="middle" x="556" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">모션 계획·실행</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>D&#45;&gt;E</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M469.24,-18C469.24,-18 496.75,-18 496.75,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="496.75,-20.45 503.75,-18 496.75,-15.55 496.75,-20.45"/>
-</g>
-
-<g id="node6" class="node">
-<title>F</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M739,-36C739,-36 655,-36 655,-36 649,-36 643,-30 643,-24 643,-24 643,-12 643,-12 643,-6 649,0 655,0 655,0 739,0 739,0 745,0 751,-6 751,-12 751,-12 751,-24 751,-24 751,-30 745,-36 739,-36"/>
-<text text-anchor="middle" x="697" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">잡기·이동·놓기</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>E&#45;&gt;F</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M608.1,-18C608.1,-18 635.75,-18 635.75,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="635.75,-20.45 642.75,-18 635.75,-15.55 635.75,-20.45"/>
-</g>
-</g>
-</svg>
-</figure>
-<p>각 블록은 서로 다른 검증 기준을 가진다. 검출 정확도, 3D pose 오차, 계획 성공률, 충돌 여부, 실제 그리퍼 접촉 성공률을 하나의 숫자로 뭉치지 않는다.</p>
-<h2 id="section-4">2. GPU 가속 ROS 2의 위치</h2>
-<p>GPU는 영상 전처리나 신경망 추론을 가속할 수 있다. ROS 2 노드가 영상과 검출 결과를 교환하고, Isaac Sim은 가상 카메라와 로봇 장면을 제공한다. GPU를 썼다는 사실만으로 전체 작업이 빨라진다고 단정할 수는 없다. 이미지 복사, 데이터 형식 변환, 네트워크 전송, 플래닝·그리퍼 동작이 전체 시간에 영향을 준다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</div>
+<p>각 단계는 성공 기준이 다르다. "Pick &amp; Place 성공률 80%"처럼
+하나의 숫자로만 기록하면, 실패했을 때 어느 단계가 문제였는지 알 수 없다.
+단계마다 결과를 따로 기록한다.</p>
+<h2 id="section-4">2. 물체를 찾는 인식을
+GPU로 빠르게 한다</h2>
+<h3 id="물체-검출이란">물체 검출이란</h3>
+<p>물체 검출(object detection)은 영상에서 물체의 종류와 위치를 찾아,
+물체를 둘러싼 네모 상자(경계 상자, bounding box)로 표시하는 일이다.
+6일차의 영상 분할이 "픽셀마다 무엇인지"를 칠했다면, 검출은 "무엇이
+어디쯤 있는지"를 상자로 알려 준다.</p>
+<h3 id="rt-detr">RT-DETR</h3>
+<p>RT-DETR(Real-Time Detection Transformer)은 실시간 처리를 목표로 만든
+검출 모델이다. Isaac ROS 문서는 RT-DETR을 검출 품질과 속도가 모두 뛰어난
+모델로 소개하고, 이를 ROS 2에서 쓰는 패키지(isaac_ros_rtdetr)를
+제공한다. NVIDIA는 Omniverse로 만든 합성 데이터로만 학습한
+SyntheticaDETR 모델도 함께 제공한다. 7일차에 본 합성 데이터 학습이 실제
+제품에 쓰인 예다.</p>
+<h3 id="gpu가-빠른-이유와-한계">GPU가 빠른 이유와 한계</h3>
+<p>신경망 계산은 같은 종류의 곱셈·덧셈을 아주 많이 반복한다. GPU는 이런
+계산을 수천 개씩 동시에 처리하도록 만들어져 있어 CPU보다 훨씬 빠르다.
+하지만 작업 전체 시간은 신경망 계산만으로 정해지지 않는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
 <th>구간</th>
-<th>대표 입력·출력</th>
-<th>확인 지표</th>
+<th>들어가는 것 → 나오는 것</th>
+<th>시간을 잡아먹는 요인</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>카메라</td>
-<td>이미지 프레임</td>
-<td>해상도·주기·timestamp</td>
+<td>장면 → 영상 프레임</td>
+<td>해상도, 렌더링</td>
 </tr>
 <tr class="even">
+<td>전처리</td>
+<td>영상 → 모델 입력 크기</td>
+<td>크기 변환, 메모리 복사</td>
+</tr>
+<tr class="odd">
 <td>추론</td>
-<td>이미지→검출</td>
-<td>지연·처리량·정확도</td>
-</tr>
-<tr class="odd">
-<td>pose</td>
-<td>검출+깊이/변환→3D pose</td>
-<td>좌표계·위치 오차</td>
+<td>입력 → 검출 결과</td>
+<td>모델 크기, GPU 성능</td>
 </tr>
 <tr class="even">
-<td>파지</td>
-<td>pose·형상→grasp 후보</td>
-<td>도달 가능·충돌 여부</td>
+<td>메시지 전송</td>
+<td>결과 → 다른 ROS 2 노드</td>
+<td>데이터 형식 변환, 통신</td>
 </tr>
 <tr class="odd">
-<td>계획</td>
-<td>시작·목표 관절 상태→궤적</td>
-<td>계획 성공·시간·충돌</td>
-</tr>
-<tr class="even">
-<td>실행</td>
-<td>trajectory·그리퍼 명령</td>
-<td>접촉·물체 이동 결과</td>
+<td>동작 계획·실행</td>
+<td>목표 → 팔 움직임</td>
+<td>계획 계산, 팔 이동 시간</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-5">3. RT-DETR와 CPU/GPU 비교</h2>
-<p>DLI 실습은 RT-DETR 물체 검출을 CPU와 GPU에서 실행해 차이를 살핀다. 비교에서는 같은 모델, 같은 이미지, 같은 입력 크기와 warm-up 조건을 사용해야 한다. 처리량 FPS와 한 프레임이 결과로 나오는 지연 시간은 다른 지표다.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> rtdetr_cpu_vs_gpu.py <span class="at">--help</span></span></code></pre></div>
-<p>실습 파일의 인자명은 압축 파일의 README와 스크립트에서 먼저 확인한다. 위 명령은 도움말을 확인하는 예시이며 스크립트의 구체적 옵션이나 실행 완료를 보장하지 않는다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>추론만 10배 빨라져도, 팔이 움직이는 데 몇 초 걸린다면 전체 작업
+시간은 크게 줄지 않는다. 어느 구간이 오래 걸리는지 먼저 재는 것이
+중요하다.</p>
+<h2 id="section-5">3. CPU와 GPU 속도는
+같은 조건에서 비교한다</h2>
+<h3 id="공정한-비교를-위한-조건">공정한 비교를 위한 조건</h3>
+<p>수업 실습은 같은 RT-DETR 모델을 CPU와 GPU에서 각각 실행해 비교한다.
+이런 비교가 의미 있으려면 조건이 같아야 한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
-<th>비교 항목</th>
-<th>질문</th>
+<th>맞춰야 할 조건</th>
+<th>이유</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Device</td>
-<td>실제로 CPU 또는 GPU provider가 선택됐는가?</td>
+<td>같은 모델 파일</td>
+<td>모델이 다르면 계산량이 다르다.</td>
 </tr>
 <tr class="even">
-<td>Warm-up</td>
-<td>초기화·커널 준비 시간을 측정에서 분리했는가?</td>
+<td>같은 이미지와 입력 크기</td>
+<td>큰 이미지는 계산이 더 많다.</td>
 </tr>
 <tr class="odd">
-<td>Latency</td>
-<td>한 장의 영상에서 결과까지 걸린 시간은?</td>
+<td>준비 시간 제외(warm-up)</td>
+<td>처음 몇 번은 초기화 때문에 느리다.</td>
 </tr>
 <tr class="even">
-<td>Throughput</td>
-<td>지속 입력에서 초당 몇 프레임을 처리하는가?</td>
+<td>같은 신뢰도 기준</td>
+<td>기준이 다르면 검출 결과 개수가 달라진다.</td>
 </tr>
 <tr class="odd">
-<td>Detection quality</td>
-<td>같은 confidence 조건에서 검출 결과가 일치하는가?</td>
-</tr>
-<tr class="even">
-<td>End-to-end</td>
-<td>ROS 메시지 변환·전송 시간을 포함했는가?</td>
+<td>실제로 쓴 장치 확인</td>
+<td>GPU를 쓰라고 했는데 CPU로 돌고 있을 수 있다.</td>
 </tr>
 </tbody>
-</table></div>
-<p>NVIDIA GPU에서 실행할 때에도 드라이버·CUDA·라이브러리·모델 provider 호환이 필요하다. CPU/GPU 비교 자료의 숫자는 해당 실습 장비와 조건에서 나온 값이므로 모든 노트북과 배포 환경에 일반화하지 않는다.</p>
-<h2 id="section-6">4. Grasp Editor로 파지 후보를 정의한다</h2>
-<p>Grasp Editor 실습에서는 장면의 물체에 대해 그리퍼가 접근할 자세를 생성·조정한다. 손잡이와 손가락 방향, 접근 방향과 충돌을 고려해 파지 후보를 확인한다. 좋은 파지는 물체 중심에 그리퍼가 정렬되고, 충돌 없이 닫힐 수 있으며, 들어 올릴 때 미끄러지지 않아야 한다.</p>
-<p>검출 모델은 이미지에서 “무엇이 어디에 보이는가”를 출력하고, Grasp Editor는 그 물체를 “어떤 방향으로 잡을까”를 정한다. 검출 bounding box는 2D 이미지 위치일 수 있으므로, 로봇이 사용할 3D 파지 자세로 바로 간주하면 안 된다.</p>
-<h2 id="section-7">5. 좌표계를 일치시킨다</h2>
-<p>카메라 기준 물체 위치를 로봇 base 또는 world 좌표계로 변환해야 팔이 올바른 곳에 도달한다. 카메라가 손목에 장착됐는지 작업대에 고정됐는지에 따라 변환 경로가 달라진다.</p>
-<pre class="text"><code>world → robot_base → arm_mount → camera_frame → object_pose</code></pre>
-<p>각 pose의 단위(미터·라디안), 프레임 이름, timestamp를 확인한다. 좌표 변환이 하나 빠지거나 두 번 적용되면 목표 점이 크게 벗어날 수 있다. 영상 detection 결과만으로 깊이 축이 정확해지는 것은 아니다.</p>
-<h2 id="section-8">6. cuMotion과 모션 계획</h2>
-<p>cuMotion은 로봇의 관절·충돌 장면을 바탕으로 시작 상태에서 목표 pose까지의 동작을 계획하는 NVIDIA 모션 플래닝 기술이다. DLI의 저사양 Pick &amp; Place 실습은 계획 단계가 GPU 환경에 따라 달라지는 점도 고려한다. 팔이 목표 pose에 도달 가능한지, 경로에서 self-collision이나 주변 물체 충돌이 있는지 확인한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<h3 id="지연-시간과-처리량은-다르다">지연 시간과 처리량은 다르다</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>계획 입력</th>
-<th>의미</th>
+<th>지표</th>
+<th>뜻</th>
+<th>중요한 상황</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>로봇 관절 상태</td>
-<td>현재 팔 자세</td>
+<td>지연 시간(latency)</td>
+<td>영상 한 장이 들어와 결과가 나오기까지 걸린 시간</td>
+<td>움직이는 물체를 바로 잡아야 할 때</td>
 </tr>
 <tr class="even">
-<td>목표 end-effector pose</td>
-<td>파지 또는 놓기 위치</td>
-</tr>
-<tr class="odd">
-<td>장애물 장면</td>
-<td>선반·테이블·물체 충돌 표현</td>
-</tr>
-<tr class="even">
-<td>관절 제한</td>
-<td>각도·속도 등 실행 가능한 범위</td>
-</tr>
-<tr class="odd">
-<td>planner 설정</td>
-<td>목표 허용오차·timeout·재시도 정책</td>
+<td>처리량(throughput)</td>
+<td>1초에 처리하는 영상 수(FPS)</td>
+<td>영상이 끊임없이 들어올 때</td>
 </tr>
 </tbody>
-</table></div>
-<p>플래너 성공은 물체가 잡혔다는 뜻이 아니다. 목표 자세의 유효성, 그리퍼 접촉과 폐쇄, 물체가 따라 움직이는지까지 별도로 확인한다.</p>
-<h2 id="section-9">7. 픽앤플레이스 단계별 실행</h2>
-<ol type="1">
-<li>시뮬레이션 장면·로봇·카메라 frame을 확인한다.</li>
-<li>인식 결과에서 목표 물체와 pose를 확인한다.</li>
-<li>제공 grasp 후보를 시각화하고 접근 경로를 점검한다.</li>
-<li>cuMotion으로 접근·파지·후퇴·이동·놓기 궤적을 계획한다.</li>
-<li>각 궤적 segment의 충돌과 관절 제한을 확인한다.</li>
-<li>그리퍼를 닫고 물체가 실제로 이동하는지 관찰한다.</li>
-<li>실패 구간, planner 결과와 물체 최종 위치를 기록한다.</li>
-</ol>
-<p>반복 실행에서 object initial pose를 고정한 경우와 변동시킨 경우를 나눠 평가한다. 단일 장면에서 한 번 집은 결과를 다양한 물체에 대한 일반화로 말할 수 없다.</p>
-<h2 id="section-10">8. 저사양 환경과 처리 성능</h2>
-<p>GPU 메모리 부족이나 낮은 처리량이 나타나면 영상 크기, 렌더링 설정, model batch, 동시 실행 프로세스를 확인한다. 낮은 해상도는 계산을 줄이지만 작은 물체나 멀리 있는 물체의 검출을 어렵게 만들 수 있다. 시스템이 허용하는 설정과 정확도 사이에서 근거를 기록한다.</p>
-<p>실험 기록 예시:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>여러 장을 한꺼번에 처리하면 처리량은 오르지만, 한 장의 결과가
+나오기까지는 더 기다려야 할 수 있다. 그래서 두 값을 따로 기록한다.</p>
+<h3 id="gpu가-오히려-느릴-때">GPU가 오히려 느릴 때</h3>
+<p>이미지가 아주 작거나 한 장만 처리하면, GPU로 데이터를 보내고 받아오는
+시간이 계산 이득보다 커서 CPU가 더 빠를 수도 있다. 또 측정 숫자는 그
+장비와 조건에서 나온 값이므로 다른 노트북이나 로봇 컴퓨터에 그대로
+적용하지 않는다.</p>
+<h2 id="section-6">4. 잡는 자세는 따로
+정한다: Grasp Editor</h2>
+<h3 id="찾는-것과-잡는-것은-다르다">찾는 것과 잡는 것은 다르다</h3>
+<p>검출 모델은 "머그컵이 이 상자 안에 있다"까지만 알려 준다. 머그컵을
+손잡이로 잡을지 몸통을 감싸 잡을지, 위에서 내려올지 옆에서 다가갈지는
+알려 주지 않는다. 이것은 물체 모양과 그리퍼 모양을 함께 보고 정해야
+한다. 이렇게 정한 그리퍼의 위치·방향·손가락 벌림을 잡는 자세(grasp)라고
+한다.</p>
+<h3 id="grasp-editor가-하는-일">Grasp Editor가 하는 일</h3>
+<p>Isaac Sim의 Grasp Editor는 특정 그리퍼와 특정 물체 한 쌍에 대해 잡는
+자세를 손으로 만들고 시뮬레이션으로 시험하는 도구다. 공식 문서에 따르면
+Tools &gt; Robotics &gt; Grasp Editor에서 열 수 있고, 결과는 isaac_grasp
+형식의 YAML 파일로 저장되어 동작 생성 알고리즘에서 불러 쓸 수 있다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="그리퍼·물체 선택 → 잡는 위치·방향 조정 → 시뮬레이션으로 잡아 보기 → 잡는 자세 파일 저장 → 동작 계획에서 사용"><svg class="rn-wide-diagram"
+ viewBox="0.00 0.00 798.92 61.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn15-2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 48.96)">
+<title>G</title>
+<g id="rn15-2-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M103,-36C103,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 103,0 103,0 109,0 115,-6 115,-12 115,-12 115,-24 115,-24 115,-30 109,-36 103,-36"/>
+<text text-anchor="middle" x="57.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">그리퍼·물체 선택</text>
+</g>
+<g id="rn15-2-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M263,-36C263,-36 157,-36 157,-36 151,-36 145,-30 145,-24 145,-24 145,-12 145,-12 145,-6 151,0 157,0 157,0 263,0 263,0 269,0 275,-6 275,-12 275,-12 275,-24 275,-24 275,-30 269,-36 263,-36"/>
+<text text-anchor="middle" x="210" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">잡는 위치·방향 조정</text>
+</g>
+<g id="rn15-2-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M115.4,-18C122.64,-18 130.12,-18 137.56,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="137.96,-20.45 144.96,-18 137.96,-15.55 137.96,-20.45"/>
+</g>
+<g id="rn15-2-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M452,-36C452,-36 317,-36 317,-36 311,-36 305,-30 305,-24 305,-24 305,-12 305,-12 305,-6 311,0 317,0 317,0 452,0 452,0 458,0 464,-6 464,-12 464,-12 464,-24 464,-24 464,-30 458,-36 452,-36"/>
+<text text-anchor="middle" x="384.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시뮬레이션으로 잡아 보기</text>
+</g>
+<g id="rn15-2-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M275.23,-18C282.64,-18 290.28,-18 297.91,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="297.91,-20.45 304.91,-18 297.91,-15.55 297.91,-20.45"/>
+</g>
+<g id="rn15-2-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M608,-36C608,-36 506,-36 506,-36 500,-36 494,-30 494,-24 494,-24 494,-12 494,-12 494,-6 500,0 506,0 506,0 608,0 608,0 614,0 620,-6 620,-12 620,-12 620,-24 620,-24 620,-30 614,-36 608,-36"/>
+<text text-anchor="middle" x="557" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">잡는 자세 파일 저장</text>
+</g>
+<g id="rn15-2-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M464.26,-18C471.72,-18 479.25,-18 486.61,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="486.91,-20.45 493.91,-18 486.91,-15.55 486.91,-20.45"/>
+</g>
+<g id="rn15-2-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M761,-36C761,-36 662,-36 662,-36 656,-36 650,-30 650,-24 650,-24 650,-12 650,-12 650,-6 656,0 662,0 662,0 761,0 761,0 767,0 773,-6 773,-12 773,-12 773,-24 773,-24 773,-30 767,-36 761,-36"/>
+<text text-anchor="middle" x="711.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">동작 계획에서 사용</text>
+</g>
+<g id="rn15-2-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M620.03,-18C627.33,-18 634.8,-18 642.18,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="642.52,-20.45 649.52,-18 642.52,-15.55 642.52,-20.45"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="좋은-잡는-자세의-조건">좋은 잡는 자세의 조건</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>기록 필드</th>
-<th>예시 내용</th>
+<th>조건</th>
+<th>확인 방법</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>하드웨어·드라이버</td>
-<td>GPU 모델, 드라이버, 메모리</td>
+<td>그리퍼가 물체에 닿기 전에 다른 곳과 부딪히지 않는다.</td>
+<td>접근 경로의 충돌 확인</td>
 </tr>
 <tr class="even">
-<td>소프트웨어 버전</td>
-<td>Isaac Sim, ROS 2, inference provider</td>
+<td>손가락이 닫혔을 때 물체를 안정적으로 감싼다.</td>
+<td>시뮬레이션으로 닫아 보기</td>
 </tr>
 <tr class="odd">
-<td>입력</td>
-<td>모델 파일, 해상도, 이미지 샘플</td>
+<td>들어 올려도 미끄러지지 않는다.</td>
+<td>들어 올린 뒤 물체가 따라오는지</td>
 </tr>
 <tr class="even">
-<td>성능</td>
-<td>warm-up 제외 latency 분포·FPS</td>
-</tr>
-<tr class="odd">
-<td>작업 결과</td>
-<td>인식·계획·접촉·운반·놓기 성공 여부</td>
+<td>로봇팔이 그 자세에 실제로 도달할 수 있다.</td>
+<td>관절 범위 안에서 계획이 되는지</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-11">9. 오류 진단</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>⚠️ 물체의 충돌 형상이 실제 모양과 다르면(4일차의 시각 메시와 충돌
+형상 차이) 시뮬레이션에서는 잡히는데 실제로는 미끄러질 수 있다. 공식
+문서도 잘못된 충돌 형상을 고치는 것은 이 도구의 범위 밖이라고
+밝힌다.</p>
+<h2 id="section-7">5. 카메라가 본 위치를
+로봇 기준으로 바꾼다</h2>
+<h3 id="좌표-변환이-필요한-이유">좌표 변환이 필요한 이유</h3>
+<p>카메라는 "내 렌즈 기준으로 앞으로 0.5m, 오른쪽으로 0.1m에 물체가
+있다"고 알려 준다. 하지만 로봇팔은 "내 받침대 기준으로 어디로 손을
+뻗어야 하나"를 알아야 한다. 카메라 기준 위치를 로봇 기준 위치로 바꾸는
+계산이 좌표 변환이다.</p>
+<pre class="text"><code>세계 기준 → 로봇 받침대 → (팔 장착부) → 카메라 → 물체</code></pre>
+<p>카메라가 작업대에 고정되어 있으면 이 사슬이 일정하지만, 손목에 달려
+있으면 팔이 움직일 때마다 바뀐다. 그래서 변환에는 시간 정보도 함께
+들어간다.</p>
+<h3 id="자주-틀리는-곳">자주 틀리는 곳</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
-<th>증상</th>
-<th>먼저 살펴볼 것</th>
+<th>실수</th>
+<th>결과</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>GPU가 선택되지 않음</td>
-<td>런타임 provider, CUDA/드라이버, device 설정</td>
+<td>변환 하나를 빠뜨림</td>
+<td>팔이 엉뚱한 방향으로 간다.</td>
 </tr>
 <tr class="even">
-<td>검출은 되지만 팔이 빗나감</td>
-<td>depth·frame 변환·timestamp·단위</td>
+<td>같은 변환을 두 번 적용함</td>
+<td>목표가 두 배로 밀린다.</td>
 </tr>
 <tr class="odd">
-<td>grasp가 물체를 관통함</td>
-<td>collider·파지 자세·그리퍼 폭</td>
+<td>단위 혼동(mm와 m)</td>
+<td>1000배 차이 나는 곳으로 간다.</td>
 </tr>
 <tr class="even">
-<td>계획에 실패</td>
-<td>목표 reachable, joint limit, 장면 충돌 표현</td>
-</tr>
-<tr class="odd">
-<td>계획은 성공했지만 집지 못함</td>
-<td>접촉 모델·접근 방향·폐쇄 타이밍</td>
-</tr>
-<tr class="even">
-<td>CPU보다 GPU가 느림</td>
-<td>작은 입력, 초기 warm-up, 데이터 복사 비용</td>
+<td>오래된 시간의 변환 사용</td>
+<td>움직이는 카메라에서 위치가 어긋난다.</td>
 </tr>
 </tbody>
-</table></div>
-<p>각 계층을 분리해 진단하면 인식 정확도를 올리는 일이 좌표변환 문제를 덮는 것을 막을 수 있다.</p>
-<h2 id="section-12">10. 핵심 용어</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>또 2D 경계 상자만으로는 물체까지의 거리(깊이)를 정확히 알 수 없다.
+깊이 카메라나 물체 자세 추정이 추가로 필요하다. 2D 상자를 3D 잡는 위치로
+바로 쓰면 안 된다.</p>
+<h2 id="section-8">6. 팔이 부딪히지 않게
+움직이는 길: cuMotion</h2>
+<h3 id="동작-계획이란">동작 계획이란</h3>
+<p>로봇팔을 지금 자세에서 잡는 자세로 옮길 때, 관절을 아무렇게나 돌리면
+팔이 작업대나 선반, 자기 몸에 부딪힐 수 있다. 동작 계획(motion
+planning)은 부딪히지 않으면서 관절 한계 안에서 목표에 도달하는 관절
+움직임의 순서(궤적, trajectory)를 계산하는 일이다.</p>
+<h3 id="cumotion">cuMotion</h3>
+<p>cuMotion은 NVIDIA의 GPU 가속 동작 계획 기술이다. Isaac ROS 문서에
+따르면 cuMotion의 계획 기능은 MoveIt 2의 플러그인으로 제공된다. MoveIt
+2는 ROS 2에서 로봇팔 동작 계획에 널리 쓰는 도구 모음이므로, 기존 MoveIt
+2 흐름은 유지하면서 계획 계산만 GPU로 바꿔 쓸 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
-<th>용어</th>
+<th>계획에 들어가는 것</th>
 <th>뜻</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>RT-DETR</td>
-<td>실시간 객체 검출 모델 계열</td>
+<td>현재 관절 상태</td>
+<td>팔이 지금 어떤 자세인지</td>
 </tr>
 <tr class="even">
-<td>Inference</td>
-<td>학습된 모델로 입력의 예측을 계산</td>
+<td>목표 손끝 자세</td>
+<td>잡는 자세 또는 놓는 위치</td>
 </tr>
 <tr class="odd">
-<td>Grasp</td>
-<td>물체를 붙잡기 위한 손·그리퍼 자세</td>
+<td>장애물 장면</td>
+<td>작업대·선반·다른 물체의 충돌 형상</td>
+</tr>
+<tr class="even">
+<td>관절 한계</td>
+<td>관절이 돌 수 있는 각도와 속도 범위</td>
+</tr>
+<tr class="odd">
+<td>계획 설정</td>
+<td>허용 오차, 제한 시간, 재시도 횟수</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="계획-성공은-잡기-성공이-아니다">계획 성공은 잡기 성공이
+아니다</h3>
+<p>동작 계획이 성공했다는 것은 "부딪히지 않는 길이 있다"는 뜻이다.
+그리퍼가 물체에 제대로 닿았는지, 닫혔을 때 물체가 손에 들렸는지, 옮기는
+동안 떨어지지 않았는지는 별개다. 계획 결과와 실제 잡기 결과를 따로
+기록한다.</p>
+<h2 id="section-9">7. Pick &amp; Place를 단계로
+나눠 실행한다</h2>
+<p>한 번에 "집어서 옮겨라"를 실행하기보다, 동작을 작은 단계로 나눠 각각
+확인한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="물체 검출·위치 확인 → 잡는 자세 위쪽으로 접근 → 천천히 내려가기 → 그리퍼 닫기 → 들어 올리기 → 놓을 위치로 이동 → 그리퍼 열기·후퇴"><svg
+ viewBox="0.00 0.00 175.92 457.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn15-3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 444.96)">
+<title>G</title>
+<g id="rn15-3-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M128,-432C128,-432 22,-432 22,-432 16,-432 10,-426 10,-420 10,-420 10,-408 10,-408 10,-402 16,-396 22,-396 22,-396 128,-396 128,-396 134,-396 140,-402 140,-408 140,-408 140,-420 140,-420 140,-426 134,-432 128,-432"/>
+<text text-anchor="middle" x="75" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">물체 검출·위치 확인</text>
+</g>
+<g id="rn15-3-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M138,-366C138,-366 12,-366 12,-366 6,-366 0,-360 0,-354 0,-354 0,-342 0,-342 0,-336 6,-330 12,-330 12,-330 138,-330 138,-330 144,-330 150,-336 150,-342 150,-342 150,-354 150,-354 150,-360 144,-366 138,-366"/>
+<text text-anchor="middle" x="75" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">잡는 자세 위쪽으로 접근</text>
+</g>
+<g id="rn15-3-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M75,-395.85C75,-388.96 75,-380.9 75,-373.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="77.45,-373.2 75,-366.2 72.55,-373.2 77.45,-373.2"/>
+</g>
+<g id="rn15-3-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M117,-300C117,-300 33,-300 33,-300 27,-300 21,-294 21,-288 21,-288 21,-276 21,-276 21,-270 27,-264 33,-264 33,-264 117,-264 117,-264 123,-264 129,-270 129,-276 129,-276 129,-288 129,-288 129,-294 123,-300 117,-300"/>
+<text text-anchor="middle" x="75" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">천천히 내려가기</text>
+</g>
+<g id="rn15-3-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M75,-329.85C75,-322.96 75,-314.9 75,-307.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="77.45,-307.2 75,-300.2 72.55,-307.2 77.45,-307.2"/>
+</g>
+<g id="rn15-3-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M105,-234C105,-234 45,-234 45,-234 39,-234 33,-228 33,-222 33,-222 33,-210 33,-210 33,-204 39,-198 45,-198 45,-198 105,-198 105,-198 111,-198 117,-204 117,-210 117,-210 117,-222 117,-222 117,-228 111,-234 105,-234"/>
+<text text-anchor="middle" x="75" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">그리퍼 닫기</text>
+</g>
+<g id="rn15-3-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M75,-263.85C75,-256.96 75,-248.9 75,-241.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="77.45,-241.2 75,-234.2 72.55,-241.2 77.45,-241.2"/>
+</g>
+<g id="rn15-3-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M105,-168C105,-168 45,-168 45,-168 39,-168 33,-162 33,-156 33,-156 33,-144 33,-144 33,-138 39,-132 45,-132 45,-132 105,-132 105,-132 111,-132 117,-138 117,-144 117,-144 117,-156 117,-156 117,-162 111,-168 105,-168"/>
+<text text-anchor="middle" x="75" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">들어 올리기</text>
+</g>
+<g id="rn15-3-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M75,-197.85C75,-190.96 75,-182.9 75,-175.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="77.45,-175.2 75,-168.2 72.55,-175.2 77.45,-175.2"/>
+</g>
+<g id="rn15-3-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M118.5,-102C118.5,-102 31.5,-102 31.5,-102 25.5,-102 19.5,-96 19.5,-90 19.5,-90 19.5,-78 19.5,-78 19.5,-72 25.5,-66 31.5,-66 31.5,-66 118.5,-66 118.5,-66 124.5,-66 130.5,-72 130.5,-78 130.5,-78 130.5,-90 130.5,-90 130.5,-96 124.5,-102 118.5,-102"/>
+<text text-anchor="middle" x="75" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">놓을 위치로 이동</text>
+</g>
+<g id="rn15-3-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M75,-131.85C75,-124.96 75,-116.9 75,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="77.45,-109.2 75,-102.2 72.55,-109.2 77.45,-109.2"/>
+</g>
+<g id="rn15-3-node7" class="node">
+<title>G</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M120.5,-36C120.5,-36 29.5,-36 29.5,-36 23.5,-36 17.5,-30 17.5,-24 17.5,-24 17.5,-12 17.5,-12 17.5,-6 23.5,0 29.5,0 29.5,0 120.5,0 120.5,0 126.5,0 132.5,-6 132.5,-12 132.5,-12 132.5,-24 132.5,-24 132.5,-30 126.5,-36 120.5,-36"/>
+<text text-anchor="middle" x="75" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">그리퍼 열기·후퇴</text>
+</g>
+<g id="rn15-3-edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#83a76b" d="M75,-65.85C75,-58.96 75,-50.9 75,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="77.45,-43.2 75,-36.2 72.55,-43.2 77.45,-43.2"/>
+</g>
+</g>
+</svg>
+</div></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>단계</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>검출·위치</td>
+<td>원하는 물체를 찾았고 로봇 기준 위치가 맞는가</td>
+</tr>
+<tr class="even">
+<td>접근</td>
+<td>잡는 자세 바로 위까지 충돌 없이 왔는가</td>
+</tr>
+<tr class="odd">
+<td>내려가기</td>
+<td>물체를 밀어내지 않고 그리퍼가 물체를 감쌌는가</td>
+</tr>
+<tr class="even">
+<td>잡기</td>
+<td>손가락이 닫혔고 물체와 접촉했는가</td>
+</tr>
+<tr class="odd">
+<td>들어 올리기</td>
+<td>물체가 그리퍼를 따라 올라오는가</td>
+</tr>
+<tr class="even">
+<td>이동·놓기</td>
+<td>물체가 목표 위치에 놓였는가</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>잡는 자세 "바로 위"에서 멈췄다가 내려가는 이유는, 옆에서 바로
+다가가면 그리퍼가 물체를 쳐서 넘어뜨릴 수 있기 때문이다. 반복 시험을 할
+때는 물체 위치를 고정한 경우와 매번 조금씩 바꾼 경우를 나눠 기록한다. 한
+위치에서 한 번 잡은 결과를 "어디서든 잡는다"로 일반화하지 않는다.</p>
+<h2 id="section-10">8. 문제가 생기면 단계를 나눠
+찾는다</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>먼저 볼 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GPU를 쓰지 않는다</td>
+<td>추론 실행 장치 설정, 드라이버·CUDA 버전</td>
+</tr>
+<tr class="even">
+<td>검출은 되는데 팔이 빗나간다</td>
+<td>좌표 변환, 깊이 정보, 단위, 시간 정보</td>
+</tr>
+<tr class="odd">
+<td>그리퍼가 물체를 뚫고 들어간다</td>
+<td>물체 충돌 형상, 잡는 자세, 그리퍼 폭</td>
+</tr>
+<tr class="even">
+<td>동작 계획이 실패한다</td>
+<td>목표 도달 가능 여부, 관절 한계, 장애물 형상</td>
+</tr>
+<tr class="odd">
+<td>계획은 됐는데 못 잡는다</td>
+<td>접근 방향, 그리퍼 닫는 시점, 접촉·마찰 설정</td>
+</tr>
+<tr class="even">
+<td>GPU가 CPU보다 느리다</td>
+<td>입력 크기, 준비 시간 포함 여부, 데이터 복사</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>단계를 나눠 찾으면 "인식 모델을 더 좋게 바꿨더니 해결된 것 같다"처럼
+진짜 원인(예: 좌표 변환 실수)을 가리는 일을 막을 수 있다.</p>
+<p>GPU 메모리가 부족하거나 느리면 영상 해상도, 렌더링 설정, 동시에
+돌아가는 프로그램을 확인한다. 해상도를 낮추면 계산은 줄지만 작거나 멀리
+있는 물체를 놓칠 수 있으므로, 어떤 설정을 왜 골랐는지 기록한다.</p>
+<h2 id="section-11">9. 직접 따라가기: 실습 로드맵</h2>
+<h3 id="전체-흐름">전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="Isaac ROS·Isaac Sim 환경 준비 → RT-DETR 검출 실행 → CPU·GPU 속도 비교 → Grasp Editor로 잡는 자세 저장 → 좌표 변환 확인 → cuMotion·MoveIt 2 동작 계획 → 단계별 Pick &amp; Place 실행·기록"><svg
+ viewBox="0.00 0.00 225.92 457.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn15-4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 444.96)">
+<title>G</title>
+<g id="rn15-4-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M188,-432C188,-432 12,-432 12,-432 6,-432 0,-426 0,-420 0,-420 0,-408 0,-408 0,-402 6,-396 12,-396 12,-396 188,-396 188,-396 194,-396 200,-402 200,-408 200,-408 200,-420 200,-420 200,-426 194,-432 188,-432"/>
+<text text-anchor="middle" x="100" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Isaac ROS·Isaac Sim 환경 준비</text>
+</g>
+<g id="rn15-4-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M151,-366C151,-366 49,-366 49,-366 43,-366 37,-360 37,-354 37,-354 37,-342 37,-342 37,-336 43,-330 49,-330 49,-330 151,-330 151,-330 157,-330 163,-336 163,-342 163,-342 163,-354 163,-354 163,-360 157,-366 151,-366"/>
+<text text-anchor="middle" x="100" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">RT&#45;DETR 검출 실행</text>
+</g>
+<g id="rn15-4-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M100,-395.85C100,-388.96 100,-380.9 100,-373.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="102.45,-373.2 100,-366.2 97.55,-373.2 102.45,-373.2"/>
+</g>
+<g id="rn15-4-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M155,-300C155,-300 45,-300 45,-300 39,-300 33,-294 33,-288 33,-288 33,-276 33,-276 33,-270 39,-264 45,-264 45,-264 155,-264 155,-264 161,-264 167,-270 167,-276 167,-276 167,-288 167,-288 167,-294 161,-300 155,-300"/>
+<text text-anchor="middle" x="100" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">CPU·GPU 속도 비교</text>
+</g>
+<g id="rn15-4-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M100,-329.85C100,-322.96 100,-314.9 100,-307.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="102.45,-307.2 100,-300.2 97.55,-307.2 102.45,-307.2"/>
+</g>
+<g id="rn15-4-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M182.5,-234C182.5,-234 17.5,-234 17.5,-234 11.5,-234 5.5,-228 5.5,-222 5.5,-222 5.5,-210 5.5,-210 5.5,-204 11.5,-198 17.5,-198 17.5,-198 182.5,-198 182.5,-198 188.5,-198 194.5,-204 194.5,-210 194.5,-210 194.5,-222 194.5,-222 194.5,-228 188.5,-234 182.5,-234"/>
+<text text-anchor="middle" x="100" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Grasp Editor로 잡는 자세 저장</text>
+</g>
+<g id="rn15-4-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M100,-263.85C100,-256.96 100,-248.9 100,-241.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="102.45,-241.2 100,-234.2 97.55,-241.2 102.45,-241.2"/>
+</g>
+<g id="rn15-4-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M137.5,-168C137.5,-168 62.5,-168 62.5,-168 56.5,-168 50.5,-162 50.5,-156 50.5,-156 50.5,-144 50.5,-144 50.5,-138 56.5,-132 62.5,-132 62.5,-132 137.5,-132 137.5,-132 143.5,-132 149.5,-138 149.5,-144 149.5,-144 149.5,-156 149.5,-156 149.5,-162 143.5,-168 137.5,-168"/>
+<text text-anchor="middle" x="100" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">좌표 변환 확인</text>
+</g>
+<g id="rn15-4-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M100,-197.85C100,-190.96 100,-182.9 100,-175.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="102.45,-175.2 100,-168.2 97.55,-175.2 102.45,-175.2"/>
+</g>
+<g id="rn15-4-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M184,-102C184,-102 16,-102 16,-102 10,-102 4,-96 4,-90 4,-90 4,-78 4,-78 4,-72 10,-66 16,-66 16,-66 184,-66 184,-66 190,-66 196,-72 196,-78 196,-78 196,-90 196,-90 196,-96 190,-102 184,-102"/>
+<text text-anchor="middle" x="100" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">cuMotion·MoveIt 2 동작 계획</text>
+</g>
+<g id="rn15-4-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M100,-131.85C100,-124.96 100,-116.9 100,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="102.45,-109.2 100,-102.2 97.55,-109.2 102.45,-109.2"/>
+</g>
+<g id="rn15-4-node7" class="node">
+<title>G</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M184,-36C184,-36 16,-36 16,-36 10,-36 4,-30 4,-24 4,-24 4,-12 4,-12 4,-6 10,0 16,0 16,0 184,0 184,0 190,0 196,-6 196,-12 196,-12 196,-24 196,-24 196,-30 190,-36 184,-36"/>
+<text text-anchor="middle" x="100" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">단계별 Pick &amp; Place 실행·기록</text>
+</g>
+<g id="rn15-4-edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#83a76b" d="M100,-65.85C100,-58.96 100,-50.9 100,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="102.45,-43.2 100,-36.2 97.55,-43.2 102.45,-43.2"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="필요-환경">필요 환경</h3>
+<ul>
+<li>OS·GPU: Ubuntu와 NVIDIA RTX GPU. 이 과정은 Ubuntu 24.04, Isaac Sim
+5.1, ROS 2 Jazzy를 기준으로 했다.</li>
+<li>소프트웨어: Isaac ROS(RT-DETR, cuMotion 패키지), MoveIt 2. Isaac ROS
+패키지는 버전마다 설치 방법이 달라지므로 공식 문서의 빠른
+시작(Quickstart)을 따른다.</li>
+<li>장면: Isaac ROS 문서의 Isaac Sim 연동 예제(RT-DETR with Isaac Sim,
+cuMotion MoveIt Plugin with Isaac Sim), Isaac Sim의 Grasp Editor
+튜토리얼 장면.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 명령·작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>검출 실행</td>
+<td><code>ros2 launch isaac_ros_rtdetr isaac_ros_rtdetr_isaac_sim.launch.py</code></td>
+<td>시뮬레이터 영상 위에 물체 상자가 그려진다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>속도 비교</td>
+<td>같은 모델·이미지로 CPU·GPU 각각 반복 추론</td>
+<td>준비 시간을 뺀 지연 시간과 FPS가 장치별로 기록된다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>잡는 자세</td>
+<td>Tools &gt; Robotics &gt; Grasp Editor</td>
+<td>잡는 자세 YAML이 저장되고 시뮬레이션에서 물체가 들린다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>좌표 확인</td>
+<td><code>ros2 run tf2_ros tf2_echo &lt;로봇 기준&gt; &lt;카메라&gt;</code></td>
+<td>물체 위치가 로봇 기준으로 맞게 나온다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>동작 계획</td>
+<td>cuMotion 플래너 + MoveIt 2 실행</td>
+<td>충돌 없이 잡는 자세 위까지 궤적이 계획된다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>전체 실행</td>
+<td>접근→내려가기→잡기→들기→이동→놓기</td>
+<td>단계별 성공·실패가 각각 기록된다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>⚠️ 실행 장치가 정말 GPU인지 먼저 확인한다. 설정 실수로 CPU에서 돌면서
+"GPU 결과"로 기록되는 일이 흔하다.</p>
+<p>⚠️ 처음에는 물체 위치를 고정하고, 잡기가 안정되면 위치를 조금씩
+바꾼다.</p>
+<h3 id="ai에게-도움받기">AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+<th>결과 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>같은 모델을 CPU·GPU에서 반복 실행해 지연 시간과 FPS를 재는
+스크립트</td>
+<td>준비 시간 제외, 실제 실행 장치 출력</td>
+<td>장치별 평균·중앙값·최댓값 지연 시간 표</td>
+</tr>
+<tr class="even">
+<td>카메라 기준 물체 위치를 로봇 기준으로 바꿔 출력하는 노드</td>
+<td>좌표 이름, 단위(m), 시간 정보</td>
+<td>로봇 기준 x·y·z가 RViz2 표시와 일치한다.</td>
+</tr>
+<tr class="odd">
+<td>Pick &amp; Place 단계별 성공·실패를 CSV로 남기는 기록 스크립트</td>
+<td>단계가 나뉘어 기록되는지</td>
+<td>회차별로 검출·계획·잡기·놓기 결과가 따로 남는다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>막히면 AI에게 "지금 단계 + OS·Isaac Sim·ROS 2·Isaac ROS 버전 + 실행한
+명령 + 에러 메시지 전문"을 함께 주고 물어본다.</p>
+<h2 id="section-12">10. 헷갈리기 쉬운 점</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>물체 검출 vs 잡는 자세</td>
+<td>검출은 "무엇이 어디쯤", 잡는 자세는 "어느 방향에서 어떻게
+잡을지"다.</td>
+</tr>
+<tr class="even">
+<td>2D 경계 상자 vs 3D 위치</td>
+<td>상자는 영상 위 위치일 뿐이고, 팔이 쓰려면 깊이까지 포함한 3D 위치가
+필요하다.</td>
+</tr>
+<tr class="odd">
+<td>지연 시간 vs 처리량</td>
+<td>한 장에 걸리는 시간과 1초에 처리하는 장 수는 다르다.</td>
+</tr>
+<tr class="even">
+<td>추론 속도 vs 작업 전체 속도</td>
+<td>추론이 빨라도 팔 이동·통신 시간이 크면 전체는 크게 줄지 않는다.</td>
+</tr>
+<tr class="odd">
+<td>동작 계획 성공 vs 잡기 성공</td>
+<td>부딪히지 않는 길이 있다는 것과 물체가 손에 들렸다는 것은
+다르다.</td>
+</tr>
+<tr class="even">
+<td>cuMotion vs MoveIt 2</td>
+<td>MoveIt 2는 팔 동작 계획 도구 모음이고, cuMotion은 그 안에서 GPU로
+계획을 계산하는 플러그인이다.</td>
+</tr>
+<tr class="odd">
+<td>시뮬레이션 잡기 vs 실물 잡기</td>
+<td>충돌 형상과 마찰이 실제와 다르면 결과가 달라진다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="section-13">11. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pick &amp; Place</td>
+<td>물체를 집어 다른 위치로 옮겨 놓는 로봇 작업이다.</td>
+</tr>
+<tr class="even">
+<td>물체 검출(object detection)</td>
+<td>영상에서 물체의 종류와 위치를 경계 상자로 찾는 일이다.</td>
+</tr>
+<tr class="odd">
+<td>경계 상자(bounding box)</td>
+<td>영상 위에서 물체를 둘러싼 네모 영역이다.</td>
+</tr>
+<tr class="even">
+<td>RT-DETR</td>
+<td>실시간 처리를 목표로 한 트랜스포머 기반 물체 검출 모델이다.</td>
+</tr>
+<tr class="odd">
+<td>추론(inference)</td>
+<td>학습된 모델로 새 입력의 결과를 계산하는 일이다.</td>
+</tr>
+<tr class="even">
+<td>지연 시간(latency)</td>
+<td>입력 하나가 들어와 결과가 나오기까지 걸린 시간이다.</td>
+</tr>
+<tr class="odd">
+<td>처리량(throughput)</td>
+<td>단위 시간에 처리한 입력 수다.</td>
+</tr>
+<tr class="even">
+<td>잡는 자세(grasp)</td>
+<td>물체를 잡기 위한 그리퍼의 위치·방향·손가락 상태다.</td>
+</tr>
+<tr class="odd">
+<td>Grasp Editor</td>
+<td>Isaac Sim에서 그리퍼·물체 쌍의 잡는 자세를 만들고 시험하는
+도구다.</td>
+</tr>
+<tr class="even">
+<td>좌표 변환</td>
+<td>한 기준(카메라)에서 잰 위치를 다른 기준(로봇)으로 바꾸는
+계산이다.</td>
+</tr>
+<tr class="odd">
+<td>동작 계획(motion planning)</td>
+<td>충돌 없이 목표 자세에 도달하는 관절 움직임을 계산하는 일이다.</td>
 </tr>
 <tr class="even">
 <td>cuMotion</td>
-<td>GPU 가속 로봇 모션 계획 기능</td>
+<td>GPU로 로봇팔 동작 계획을 계산하는 NVIDIA 기술로, MoveIt 2
+플러그인으로 쓴다.</td>
 </tr>
 <tr class="odd">
-<td>End-effector</td>
-<td>팔 끝의 도구·그리퍼 기준점</td>
-</tr>
-<tr class="even">
-<td>Pose</td>
-<td>위치와 방향을 함께 표현</td>
-</tr>
-<tr class="odd">
-<td>Latency</td>
-<td>요청 후 결과가 나올 때까지 걸린 시간</td>
-</tr>
-<tr class="even">
-<td>Throughput</td>
-<td>단위 시간에 처리한 입력 수</td>
+<td>손끝(end-effector)</td>
+<td>로봇팔 끝의 그리퍼나 도구, 또는 그 기준점이다.</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-13">11. 스스로 점검하기</h2>
-<ol type="1">
-<li>GPU 사용이 전체 Pick &amp; Place를 빠르게 한다고 보장할 수 없는 이유는?</li>
-<li>2D bounding box와 로봇이 사용할 3D 물체 pose는 어떻게 다른가?</li>
-<li>모션 플랜의 성공과 물체 파지 성공을 왜 별도로 기록해야 하는가?</li>
-<li>CPU/GPU 속도 비교에서 warm-up을 구분해야 하는 이유는?</li>
-<li>카메라 좌표가 base frame으로 변환되지 않으면 어떤 현상이 나타날 수 있는가?</li>
-</ol>
+</table>
+</div>
+<h3 id="스스로-점검하기">스스로 점검하기</h3>
+<details>
+<summary>
+Pick &amp; Place 결과를 단계별로 나눠 기록해야 하는 이유는?
+</summary>
+<p>검출, 위치 추정, 잡는 자세, 동작 계획, 실행은 성공 기준이 서로
+다르다. 하나의 숫자로만 기록하면 실패했을 때 어느 단계가 원인인지 알 수
+없다.</p>
+</details>
+<details>
+<summary>
+GPU로 추론을 빠르게 해도 작업 전체가 그만큼 빨라지지 않는 이유는?
+</summary>
+<p>전체 시간에는 영상 전처리, 데이터 복사, 메시지 전송, 동작 계획, 팔
+이동 시간도 들어간다. 추론이 차지하는 비중이 작으면 전체 시간은 크게
+줄지 않는다.</p>
+</details>
+<details>
+<summary>
+CPU·GPU 속도를 비교할 때 준비 시간(warm-up)을 빼는 이유는?
+</summary>
+<p>처음 몇 번의 실행에는 모델을 불러오고 초기화하는 시간이 들어가 실제
+반복 처리 속도보다 느리게 측정된다. 이를 빼야 공정하게 비교할 수
+있다.</p>
+</details>
+<details>
+<summary>
+2D 경계 상자를 그대로 잡는 위치로 쓰면 안 되는 이유는?
+</summary>
+<p>경계 상자는 영상 위 위치일 뿐 물체까지의 거리(깊이)와 방향을 알려
+주지 않는다. 깊이 정보와 좌표 변환으로 로봇 기준 3D 위치를 구해야
+한다.</p>
+</details>
+<details>
+<summary>
+카메라 기준 위치를 로봇 기준으로 바꾸지 않으면 어떤 일이 생기는가?
+</summary>
+<p>팔이 카메라 기준 숫자를 자기 기준으로 잘못 해석해 엉뚱한 곳으로 손을
+뻗는다.</p>
+</details>
+<details>
+<summary>
+동작 계획이 성공했는데도 물체를 못 잡을 수 있는 이유는?
+</summary>
+<p>계획 성공은 충돌 없는 길이 있다는 뜻일 뿐이다. 접근 방향, 그리퍼를
+닫는 시점, 충돌 형상과 마찰 설정이 맞지 않으면 물체가 밀리거나
+미끄러진다.</p>
+</details>
 <h2 id="section-14">12. 다음 글</h2>
-<p>4주차 DAY 16에서는 PL-2M 로봇을 Isaac Lab에 가져와 관절 제어, 구동기·중력 보상과 Reach 강화학습을 살핀다.</p>
-<p><a href="https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/">← 14일차: Nav2 다중 로봇 주행과 자동 검증</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/">16일차: PL-2M 관절 제어와 Reach 강화학습</a></p>
+<p>16일차에는 PL-2M 로봇팔을 Isaac Sim과 Isaac Lab에 가져와, 관절 구조와
+좌표를 읽고 관절을 정확히 움직이는 설정(구동 강성·감쇠, 중력 보상)을
+살핀다. 그다음 손끝을 목표 위치로 보내는 Reach 과제를 강화학습으로
+학습하고 평가한다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a
+href="/archive/autonomous-robotics-foundations/">자율로봇의
+기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a
+href="/archive/isaac-sim-first-mobile-robot/">Isaac
+Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a
+href="/archive/urdf-robot-import-sensors/">URDF
+로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a
+href="/archive/openusd-robot-asset-assembly/">OpenUSD
+로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a
+href="/archive/ros2-sil-hil-robot-control/">ROS
+2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a
+href="/archive/isaac-ros-segmentation-sil/">Isaac
+ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a
+href="/archive/hil-sdg-domain-gap/">HIL과
+합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a
+href="/archive/kit-app-streaming-container/">Omniverse
+Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a
+href="/archive/physical-ai-isaac-lab-environments/">Physical
+AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a
+href="/archive/robot-learning-gait-policies/">로봇
+강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a
+href="/archive/rotary-pendulum-reward-policy/">회전
+역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a
+href="/archive/reality-gap-system-identification-sim-to-real/">Reality
+Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a
+href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac
+Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a
+href="/archive/nav2-multi-robot-automated-validation/">Nav2
+다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li>GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지 (이
+글)</li>
+<li><a
+href="/archive/pl2m-joint-control-reach-rl/">PL-2M
+관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a
+href="/archive/openusd-workbooth-kit-extension/">OpenUSD
+작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a
+href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵
+인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a
+href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen
+창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a
+href="/archive/kit-warehouse-digital-twin/">Kit
+앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+</ol>
 <h2 id="section-15">References</h2>
 <ul>
-<li>NVIDIA DLI, <em>Getting Started with Isaac ROS</em>, Day 15 <code>present_15-1</code>~<code>present_15-5</code> (사용자 제공 ZIP)</li>
-<li><code>rtdetr_cpu_vs_gpu.py</code>, <code>check_grasps.py</code>, <code>sim_pick_and_place.py</code> (DLI 제공 코드)</li>
-<li>NVIDIA Isaac ROS, cuMotion 및 RT-DETR 공식 문서 (실습 버전 확인 권장)</li>
+<li><a
+href="https://nvidia-isaac-ros.github.io/concepts/object_detection/rtdetr/index.html">NVIDIA
+Isaac ROS — RT-DETR 개념</a></li>
+<li><a
+href="https://nvidia-isaac-ros.github.io/concepts/object_detection/rtdetr/tutorial_isaac_sim.html">NVIDIA
+Isaac ROS — Tutorial for RT-DETR with Isaac Sim</a></li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/robot_simulation/grasp_editor.html">NVIDIA
+Isaac Sim 5.1 — Grasp Editor</a></li>
+<li><a
+href="https://nvidia-isaac-ros.github.io/concepts/manipulation/index.html">NVIDIA
+Isaac ROS — Manipulation 개념(cuMotion)</a></li>
+<li><a
+href="https://nvidia-isaac-ros.github.io/concepts/manipulation/cumotion_moveit/tutorial_isaac_sim.html">NVIDIA
+Isaac ROS — Tutorial for cuMotion MoveIt Plugin with Isaac Sim</a></li>
+<li><a href="https://moveit.picknik.ai/" target="_blank" rel="noopener noreferrer">MoveIt 2 공식 문서</a></li>
 </ul>
 
-</article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 15 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Pick &amp; Place는 여러 문제의 연결이다</a><a href="#section-4">2. GPU 가속 ROS 2의 위치</a><a href="#section-5">3. RT-DETR와 CPU/GPU 비교</a><a href="#section-6">4. Grasp Editor로 파지 후보를 정의한다</a><a href="#section-7">5. 좌표계를 일치시킨다</a><a href="#section-8">6. cuMotion과 모션 계획</a><a href="#section-9">7. 픽앤플레이스 단계별 실행</a><a href="#section-10">8. 저사양 환경과 처리 성능</a><a href="#section-11">9. 오류 진단</a><a href="#section-12">10. 핵심 용어</a><a href="#section-13">11. 스스로 점검하기</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/pl2m-joint-control-reach-rl/"><span class="related-post-date">다음 연구노트 · 2026-12-14</span><span class="related-post-title">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</span><span class="related-post-summary">로봇팔 PL-2M을 Isaac Sim과 Isaac Lab에 구성하며, 관절 구조와 좌표를 읽는 법, 관절을 목표 각도로 움직이는 구동 설정(강성·감쇠)과 중력 보상의 의미를 설명한다. 손끝을 목표 위치로 보내는 Reach 과제를 강화학습 문제로 만들고, 학습과 평가를 나눠 확인하는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/nav2-multi-robot-automated-validation/"><span class="related-post-date">이전 연구노트 · 2026-12-10</span><span class="related-post-title">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</span><span class="related-post-summary">로봇이 지도 위에서 스스로 길을 찾아 목표까지 가는 자율주행 소프트웨어 Nav2의 구조를 설명한다. 창고 지도를 준비하고 두 Carter 로봇을 각자 주행시킨 뒤, 시뮬레이터를 ROS 2로 제어해 도착 여부를 자동으로 시험하는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/isaac-ros-segmentation-sil/"><span class="related-post-date">관련 연구노트 · 2026-11-30</span><span class="related-post-title">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</span><span class="related-post-summary">카메라 영상에서 픽셀 단위로 물체 영역을 찾는 영상 분할을 이해하고, Isaac ROS 추론 파이프라인을 녹화 데이터와 Isaac Sim 카메라에 차례로 연결하는 SIL 흐름을 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/isaac-sim-ros2-lidar-differential-drive/"><span class="related-post-date">관련 연구노트 · 2026-12-09</span><span class="related-post-title">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</span><span class="related-post-summary">Isaac Sim의 이동로봇이 LiDAR 데이터를 ROS 2로 보내고, ROS 2의 속도 명령을 받아 두 바퀴로 움직이는 흐름을 설명한다. 같은 장면에 로봇 두 대를 둘 때 이름공간으로 통신을 나누는 이유와 방법을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 15 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Pick &amp;amp;
+Place는 여러 문제를 차례로 풀어야 한다</a><a href="#section-4">2. 물체를 찾는 인식을
+GPU로 빠르게 한다</a><a href="#section-5">3. CPU와 GPU 속도는
+같은 조건에서 비교한다</a><a href="#section-6">4. 잡는 자세는 따로
+정한다: Grasp Editor</a><a href="#section-7">5. 카메라가 본 위치를
+로봇 기준으로 바꾼다</a><a href="#section-8">6. 팔이 부딪히지 않게
+움직이는 길: cuMotion</a><a href="#section-9">7. Pick &amp;amp; Place를 단계로
+나눠 실행한다</a><a href="#section-10">8. 문제가 생기면 단계를 나눠
+찾는다</a><a href="#section-11">9. 직접 따라가기: 실습 로드맵</a><a href="#section-12">10. 헷갈리기 쉬운 점</a><a href="#section-13">11. 핵심 정리</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="창고 지도를 바탕으로 두 Carter 로봇에 Nav2를 연결하고, ROS 2 Simulation Interfaces와 SIL 시험으로 주행 과정을 확인한다."><title>Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지"><meta property="og:description" content="창고 지도를 바탕으로 두 Carter 로봇에 Nav2를 연결하고, ROS 2 Simulation Interfaces와 SIL 시험으로 주행 과정을 확인한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-10"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지","description":"창고 지도를 바탕으로 두 Carter 로봇에 Nav2를 연결하고, ROS 2 Simulation Interfaces와 SIL 시험으로 주행 과정을 확인한다.","datePublished":"2026-12-10","mainEntityOfPage":"https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="로봇이 지도 위에서 스스로 길을 찾아 목표까지 가는 자율주행 소프트웨어 Nav2의 구조를 설명한다. 창고 지도를 준비하고 두 Carter 로봇을 각자 주행시킨 뒤, 시뮬레이터를 ROS 2로 제어해 도착 여부를 자동으로 시험하는 흐름을 초보자 눈높이로 정리한다."><title>Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지"><meta property="og:description" content="로봇이 지도 위에서 스스로 길을 찾아 목표까지 가는 자율주행 소프트웨어 Nav2의 구조를 설명한다. 창고 지도를 준비하고 두 Carter 로봇을 각자 주행시킨 뒤, 시뮬레이터를 ROS 2로 제어해 도착 여부를 자동으로 시험하는 흐름을 초보자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-10"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지","description":"로봇이 지도 위에서 스스로 길을 찾아 목표까지 가는 자율주행 소프트웨어 Nav2의 구조를 설명한다. 창고 지도를 준비하고 두 Carter 로봇을 각자 주행시킨 뒤, 시뮬레이터를 ROS 2로 제어해 도착 여부를 자동으로 시험하는 흐름을 초보자 눈높이로 정리한다.","datePublished":"2026-12-10","mainEntityOfPage":"https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -112,620 +112,1151 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</li></ol></nav>
 </div>
 <div class="article-meta"><span class="category">RESEARCH NOTE / DAY 14</span><time datetime="2026-12-10">2026-12-10</time></div>
-<h1 class="article-title" id="article-title">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</h1><p class="rn-description">창고 지도를 바탕으로 두 Carter 로봇에 Nav2를 연결하고, ROS 2 Simulation Interfaces와 SIL 시험으로 주행 과정을 확인한다.</p>
+<h1 class="article-title" id="article-title">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</h1><p class="rn-description">로봇이 지도 위에서 스스로 길을 찾아 목표까지 가는 자율주행 소프트웨어 Nav2의 구조를 설명한다. 창고 지도를 준비하고 두 Carter 로봇을 각자 주행시킨 뒤, 시뮬레이터를 ROS 2로 제어해 도착 여부를 자동으로 시험하는 흐름을 초보자 눈높이로 정리한다.</p>
 <div class="rn-meta"><span>2026.12.10</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 14</span></div><div class="rn-tags"><span>Nav2</span><span>ROS 2</span><span>다중 로봇</span><span>SIL</span><span>자동 검증</span><span>Isaac Sim</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Nav2는 무엇을 해결하는가</a><a href="#section-4">2. Occupancy Map 읽기</a><a href="#section-5">3. Nav2의 구성 블록</a><a href="#section-6">4. 단일 Carter의 목표 주행을 먼저 확인한다</a><a href="#section-7">5. 두 로봇 Nav2와 namespace</a><a href="#section-8">6. 좁은 통로와 두 로봇의 상호작용</a><a href="#section-9">7. ROS 2 Simulation Interfaces</a><a href="#section-10">8. SIL 자동 시험으로 목표 배송을 검증한다</a><a href="#section-11">9. 오류를 층별로 분리한다</a><a href="#section-12">10. 단계별 재현 순서</a><a href="#section-13">11. 용어와 핵심 정리</a><a href="#section-14">12. 스스로 점검하기</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></details><h2 id="section-1">요약</h2>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Nav2는
+&quot;어디로 갈지&quot;만 받고 &quot;어떻게 갈지&quot;는 스스로 정한다</a><a href="#section-4">2. 지도: 공간을
+칸으로 나눠 벽과 빈 곳을 표시한다</a><a href="#section-5">3. Nav2 안에는
+역할이 다른 프로그램들이 함께 돈다</a><a href="#section-6">4. 한 대로 먼저 목표 주행을
+확인한다</a><a href="#section-7">5. 두 대로 넓히기:
+이름공간을 지도·위치·목표까지</a><a href="#section-8">6. 좁은 통로에서 두 로봇이
+만나면</a><a href="#section-9">7.
+시뮬레이터를 ROS 2로 제어한다: Simulation Interfaces</a><a href="#section-10">8. 주행 시험을
+자동으로 반복한다: SIL 배송 시험</a><a href="#section-11">9. 문제가 생기면 층을 나눠
+찾는다</a><a href="#section-12">10. 직접 따라가기: 실습 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></details>
+<h2 id="section-1">요약</h2>
 <ul>
-<li>DAY 13에서 구성한 LiDAR·차동 구동·namespace 기반 위에 지도와 Nav2 경로 계획을 올린다.</li>
-<li>Occupancy Map은 주행 공간의 점유 여부를 격자로 나타내며, Nav2는 위치 추정과 경로 계획·제어를 조합한다.</li>
-<li>두 로봇이 같은 창고에서 주행하려면 토픽·TF·액션 이름뿐 아니라 지도, 시작 위치, 비용지도 설정도 로봇별로 맞춰야 한다.</li>
-<li>ROS 2 Simulation Interfaces와 SIL 시험으로 시뮬레이터 제어와 목적지 도착을 반복 확인한다.</li>
-<li>이 글은 제공된 실습을 재현하기 위한 안내다. 실제 환경의 안전 주행 인증이나 새로 실행한 성공 결과를 뜻하지 않는다.</li>
+<li>13일차까지는 사람이 속도 명령을 직접 보냈다. Nav2는 "어디로 가라"는
+목표만 받으면 길을 찾고 속도 명령을 스스로 계산하는 자율주행 소프트웨어
+묶음이다.</li>
+<li>Nav2가 길을 찾으려면 공간을 칸으로 나눠 벽과 빈 곳을 표시한
+지도(점유 격자 지도, occupancy map)와, 그 지도 위에서 로봇의 현재 위치가
+필요하다.</li>
+<li>로봇 두 대가 같은 창고를 달리려면 13일차의 이름공간 규칙을
+지도·위치·목표 명령까지 넓혀 로봇마다 따로 연결해야 한다.</li>
+<li>시뮬레이터를 ROS 2 명령으로 멈추고, 초기화하고, 다시 실행할 수
+있으면 같은 주행 시험을 사람 손 없이 반복할 수 있다. 이것이 소프트웨어
+자동 시험(SIL)의 바탕이 된다.</li>
 </ul>
-<p><strong>English summary:</strong> This note extends the two-robot ROS 2 graph with an occupancy map and Nav2 navigation. It explains the DLI sequence for map preparation, multi-robot navigation, simulation control through ROS 2 Simulation Interfaces, and software-in-the-loop (SIL) delivery tests.</p>
-<p><em>NVIDIA DLI Getting Started with Isaac ROS Day 14의 <code>present_14-1</code>~<code>present_14-5</code>, <code>multi_carter_nav2.launch.py</code>, <code>sil_delivery_test.py</code> 자료를 기준으로 재구성했다.</em></p>
-<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 실습을 단계별로 따라가기</h2>
-<p>DLI Day 14는 지도 만들기(<code>present_14-1</code>), 두 Carter의 Nav2 구성(<code>14-2</code>), Simulation Interfaces로 시뮬레이터 조종(<code>14-3</code>), 큐브 배송 SIL 시험(<code>14-4</code>), 전체 과제 정리(<code>14-5</code>) 순서다. 하나의 복잡한 테스트로 바로 뛰어들지 않고, 지도를 만들고 주행 스택을 연결한 뒤 자동 시험을 붙이는 구성이다.</p>
-<p>먼저 Occupancy Map의 해상도와 원점을 창고 Stage의 크기·위치와 비교한다. 지도상 free/occupied/unknown 셀은 구분해야 하며, 카메라에서 보이는 공간과 map 좌표의 정합도 별도로 본다. 이어 한 대만 실행해 초기 위치 추정, map→odom→base TF, scan 입력, goal action과 최종 pose가 맞는지 확인한다. 한 로봇이 목표에 도달하기 전에는 다중 로봇 문제를 섞지 않는다.</p>
-<p>두 번째 단계에서 두 Carter의 Nav2를 각각 이름공간 아래 실행하고, 노드 이름뿐 아니라 토픽, action, TF frame과 map 입력이 교차하지 않는지 점검한다. 각 로봇에 다른 goal을 보내 한쪽에만 준 명령이 다른 로봇에 전달되지 않는지 확인한다. 마지막으로 Simulation Interfaces를 사용해 초기 상태를 반복 설정하고 큐브 배송 시나리오를 SIL로 실행한다. goal success 외에 도착 오차, 제한 시간, reset 재현성, 실패 상태를 기록한다. 제공된 launch와 <code>sil_delivery_test.py</code>가 실습의 기준이며, 이 문서에서는 그 스크립트를 새 환경에서 실행했다고 주장하지 않는다.</p>
-<table>
+<p><strong>English summary:</strong> This note explains how Nav2 turns a
+goal pose into a planned path and velocity commands, using an occupancy
+map and localization. It extends the two-robot setup from Day 13 to
+multi-robot navigation in a warehouse, and shows how ROS 2 Simulation
+Interfaces let a test script reset, play, and step the simulator for
+repeatable software-in-the-loop (SIL) navigation tests.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한
+글이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p>13일차에는 시뮬레이터 로봇이 LiDAR 데이터를 ROS 2로 보내고, ROS 2의
+속도 명령으로 움직이게 했다. 로봇 두 대의 통신도 이름공간으로 나눴다.
+이번에는 사람이 속도를 정해 주는 단계를 넘어, 로봇이 지도 위의 목표까지
+스스로 가게 한다.</p>
+<p>1~3절에서 Nav2가 해결하는 문제와 지도, 내부 구성을 본다. 4~6절은 한
+대에서 두 대로 넓혀 가는 순서와 두 로봇이 부딪히지 않게 하는 문제다.
+7~8절은 시뮬레이터를 ROS 2로 제어해 주행 시험을 자동으로 반복하는
+방법이다. 9절에서 문제가 생겼을 때 어디부터 볼지 정리하고, 10절의 실습
+로드맵으로 마무리한다.</p>
+<h2 id="section-3">1. Nav2는
+"어디로 갈지"만 받고 "어떻게 갈지"는 스스로 정한다</h2>
+<h3 id="속도-명령을-직접-보내는-방식의-한계">속도 명령을 직접 보내는
+방식의 한계</h3>
+<p>13일차처럼 <code>/cmd_vel</code>에 속도를 직접 보내면, 사람이 "앞으로
+0.2m/s, 이제 왼쪽으로" 하는 식으로 매 순간 명령을 정해야 한다. 창고 끝
+선반까지 가려면 벽을 피해 몇 번 돌지, 언제 멈출지를 모두 사람이 판단해야
+한다. 로봇이 스스로 움직인다고 할 수 없다.</p>
+<h3 id="nav2가-대신-하는-일">Nav2가 대신 하는 일</h3>
+<p>Nav2(Navigation 2)는 ROS 2에서 이동로봇 자율주행에 쓰는 소프트웨어
+묶음이다. 목표 위치와 방향(목표 자세, goal pose)만 주면 다음 일을 스스로
+한다.</p>
+<ol type="1">
+<li>지도 위에서 지금 내가 어디 있는지 추정한다(위치 추정,
+localization).</li>
+<li>목표까지 벽을 피해 가는 길을 계산한다(경로 계획, planning).</li>
+<li>그 길을 따라가도록 매 순간 속도 명령을 만든다(경로 추종 제어,
+control).</li>
+<li>막히면 잠시 물러나거나 다시 계획한다(복구 동작, recovery).</li>
+</ol>
+<p>1일차에 본 자율로봇의 흐름 "인식 → 위치 추정 → 경로 계획 → 제어"를
+ROS 2 프로그램들로 실제로 구현해 둔 것이 Nav2다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="지도·목표 위치 → Nav2 경로 계획 → LiDAR·현재 위치 → 속도 명령 /cmd_vel → 차동 구동 바퀴 → 로봇이 움직임"><svg class="rn-wide-diagram"
+ viewBox="0.00 0.00 826.92 89.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn14-1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 76.96)">
+<title>G</title>
+<g id="rn14-1-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M91,-36C91,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 91,0 91,0 97,0 103,-6 103,-12 103,-12 103,-24 103,-24 103,-30 97,-36 91,-36"/>
+<text text-anchor="middle" x="51.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">지도·목표 위치</text>
+</g>
+<g id="rn14-1-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M227,-36C227,-36 145,-36 145,-36 139,-36 133,-30 133,-24 133,-24 133,-12 133,-12 133,-6 139,0 145,0 145,0 227,0 227,0 233,0 239,-6 239,-12 239,-12 239,-24 239,-24 239,-30 233,-36 227,-36"/>
+<text text-anchor="middle" x="186" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Nav2 경로 계획</text>
+</g>
+<g id="rn14-1-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M103.35,-18C110.57,-18 118.06,-18 125.43,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="125.75,-20.45 132.75,-18 125.75,-15.55 125.75,-20.45"/>
+</g>
+<g id="rn14-1-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M389,-64C389,-64 281,-64 281,-64 275,-64 269,-58 269,-52 269,-52 269,-40 269,-40 269,-34 275,-28 281,-28 281,-28 389,-28 389,-28 395,-28 401,-34 401,-40 401,-40 401,-52 401,-52 401,-58 395,-64 389,-64"/>
+<text text-anchor="middle" x="335" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">속도 명령 /cmd_vel</text>
+</g>
+<g id="rn14-1-edge3" class="edge">
+<title>B&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M239.24,-27.95C246.57,-29.35 254.21,-30.8 261.83,-32.25"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="261.47,-34.68 268.81,-33.58 262.39,-29.87 261.47,-34.68"/>
+</g>
+<g id="rn14-1-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M789,-36C789,-36 698,-36 698,-36 692,-36 686,-30 686,-24 686,-24 686,-12 686,-12 686,-6 692,0 698,0 698,0 789,0 789,0 795,0 801,-6 801,-12 801,-12 801,-24 801,-24 801,-30 795,-36 789,-36"/>
+<text text-anchor="middle" x="743.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">LiDAR·현재 위치</text>
+</g>
+<g id="rn14-1-edge2" class="edge">
+<title>C&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M685.74,-16.5C675.83,-16.29 665.61,-16.11 656,-16 484.01,-14.01 440.99,-13.9 269,-16 261.59,-16.09 253.8,-16.23 246.09,-16.39"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="246,-13.94 239.05,-16.54 246.1,-18.84 246,-13.94"/>
+</g>
+<g id="rn14-1-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M518,-64C518,-64 443,-64 443,-64 437,-64 431,-58 431,-52 431,-52 431,-40 431,-40 431,-34 437,-28 443,-28 443,-28 518,-28 518,-28 524,-28 530,-34 530,-40 530,-40 530,-52 530,-52 530,-58 524,-64 518,-64"/>
+<text text-anchor="middle" x="480.5" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">차동 구동 바퀴</text>
+</g>
+<g id="rn14-1-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M401.03,-46C408.48,-46 416.04,-46 423.36,-46"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="423.59,-48.45 430.59,-46 423.59,-43.55 423.59,-48.45"/>
+</g>
+<g id="rn14-1-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M644,-64C644,-64 572,-64 572,-64 566,-64 560,-58 560,-52 560,-52 560,-40 560,-40 560,-34 566,-28 572,-28 572,-28 644,-28 644,-28 650,-28 656,-34 656,-40 656,-40 656,-52 656,-52 656,-58 650,-64 644,-64"/>
+<text text-anchor="middle" x="608" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">로봇이 움직임</text>
+</g>
+<g id="rn14-1-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M530.02,-46C537.37,-46 544.99,-46 552.45,-46"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="552.85,-48.45 559.85,-46 552.85,-43.55 552.85,-48.45"/>
+</g>
+<g id="rn14-1-edge6" class="edge">
+<title>F&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M656.07,-36.13C663.42,-34.59 671.13,-32.97 678.78,-31.36"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="679.44,-33.73 685.79,-29.89 678.43,-28.93 679.44,-33.73"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="nav2가-잘-동작하기-위한-전제">Nav2가 잘 동작하기 위한 전제</h3>
+<p>Nav2는 결과를 보장하는 마법 상자가 아니다. 지도가 실제 장면과 맞지
+않거나, 로봇 크기(외곽선, footprint) 설정이 틀리거나, 센서 좌표가
+어긋나면 엉뚱한 길을 계획하거나 벽에 붙어 멈춘다. 그래서 13일차에 확인한
+LiDAR·좌표·속도 명령 연결이 먼저 정상이어야 한다.</p>
+<h2 id="section-4">2. 지도: 공간을
+칸으로 나눠 벽과 빈 곳을 표시한다</h2>
+<h3 id="점유-격자-지도란">점유 격자 지도란</h3>
+<p>점유 격자 지도(occupancy map)는 바닥을 바둑판처럼 작은 칸으로 나누고,
+칸마다 "막혔다 / 비었다 / 모른다"를 적어 둔 지도다. 경로 계획기는 이
+지도를 보고 빈 칸을 이어 목표까지 가는 길을 찾는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>관찰</th>
-<th>해석 및 다음 점검</th>
+<th>칸의 상태</th>
+<th>뜻</th>
+<th>주행할 때</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>goal은 accepted지만 pose가 갱신되지 않음</td>
-<td>localization, TF와 odometry 입력</td>
+<td>점유(occupied)</td>
+<td>벽이나 장애물이 있다고 판단한 칸</td>
+<td>지나갈 수 없다.</td>
 </tr>
 <tr class="even">
-<td>경로는 있으나 <code>cmd_vel</code>이 없음</td>
-<td>controller lifecycle, action namespace, costmap</td>
+<td>비점유(free)</td>
+<td>비어 있다고 확인한 칸</td>
+<td>로봇 크기만큼 여유가 있으면 지나간다.</td>
 </tr>
 <tr class="odd">
-<td>두 로봇이 같은 경로를 공유</td>
-<td>각 Nav2 인스턴스의 namespace·map·TF</td>
-</tr>
-<tr class="even">
-<td>반복 실행 결과가 다름</td>
-<td>reset 순서, 시작 pose, map revision, timeout</td>
+<td>미지(unknown)</td>
+<td>아직 관측하지 못한 칸</td>
+<td>설정에 따라 피하거나 조심해서 지나간다.</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
-<h3 id="지도에서-목표-도달까지">지도에서 목표 도달까지</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 977.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 74.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>M</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M105,-36C105,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 105,0 105,0 111,0 117,-6 117,-12 117,-12 117,-24 117,-24 117,-30 111,-36 105,-36"/>
-<text text-anchor="middle" x="58.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Occupancy map</text>
-</g>
-
-<g id="node2" class="node">
-<title>L</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M276,-36C276,-36 164,-36 164,-36 158,-36 152,-30 152,-24 152,-24 152,-12 152,-12 152,-6 158,0 164,0 164,0 276,0 276,0 282,0 288,-6 288,-12 288,-12 288,-24 288,-24 288,-30 282,-36 276,-36"/>
-<text text-anchor="middle" x="220" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Localization and TF</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>M&#45;&gt;L</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M117.26,-18C117.26,-18 144.97,-18 144.97,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="144.97,-20.45 151.97,-18 144.97,-15.55 144.97,-20.45"/>
-</g>
-
-<g id="node3" class="node">
-<title>N</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M497,-63C497,-63 335,-63 335,-63 329,-63 323,-57 323,-51 323,-51 323,-39 323,-39 323,-33 329,-27 335,-27 335,-27 497,-27 497,-27 503,-27 509,-33 509,-39 509,-39 509,-51 509,-51 509,-57 503,-63 497,-63"/>
-<text text-anchor="middle" x="416" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Nav2 planner and controller</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>L&#45;&gt;N</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M288,-31.5C288,-31.5 315.91,-31.5 315.91,-31.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="315.91,-33.95 322.91,-31.5 315.91,-29.05 315.91,-33.95"/>
-</g>
-
-<g id="node4" class="node">
-<title>V</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M611,-63C611,-63 556,-63 556,-63 550,-63 544,-57 544,-51 544,-51 544,-39 544,-39 544,-33 550,-27 556,-27 556,-27 611,-27 611,-27 617,-27 623,-33 623,-39 623,-39 623,-51 623,-51 623,-57 617,-63 611,-63"/>
-<text text-anchor="middle" x="583.5" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">/cmd_vel</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>N&#45;&gt;V</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M509.06,-45C509.06,-45 536.8,-45 536.8,-45"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="536.8,-47.45 543.8,-45 536.8,-42.55 536.8,-47.45"/>
-</g>
-
-<g id="node5" class="node">
-<title>R</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M769,-63C769,-63 670,-63 670,-63 664,-63 658,-57 658,-51 658,-51 658,-39 658,-39 658,-33 664,-27 670,-27 670,-27 769,-27 769,-27 775,-27 781,-33 781,-39 781,-39 781,-51 781,-51 781,-57 775,-63 769,-63"/>
-<text text-anchor="middle" x="719.5" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Simulated Carter</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>V&#45;&gt;R</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M623.2,-45C623.2,-45 650.99,-45 650.99,-45"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="650.99,-47.45 657.99,-45 650.99,-42.55 650.99,-47.45"/>
-</g>
-
-<g id="node6" class="node">
-<title>O</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M942,-36C942,-36 828,-36 828,-36 822,-36 816,-30 816,-24 816,-24 816,-12 816,-12 816,-6 822,0 828,0 828,0 942,0 942,0 948,0 954,-6 954,-12 954,-12 954,-24 954,-24 954,-30 948,-36 942,-36"/>
-<text text-anchor="middle" x="885" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Odometry and scan</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>R&#45;&gt;O</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M781.13,-31.5C781.13,-31.5 808.81,-31.5 808.81,-31.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="808.81,-33.95 815.81,-31.5 808.81,-29.05 808.81,-33.95"/>
-</g>
-
-<g id="edge6" class="edge">
-<title>O&#45;&gt;L</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M815.72,-13.5C815.72,-13.5 295.13,-13.5 295.13,-13.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="295.13,-11.05 288.13,-13.5 295.13,-15.95 295.13,-11.05"/>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="두-로봇과-sil-시험">두 로봇과 SIL 시험</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 449.04 468.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 456.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>G1</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M141,-445C141,-445 103,-445 103,-445 97,-445 91,-439 91,-433 91,-433 91,-421 91,-421 91,-415 97,-409 103,-409 103,-409 141,-409 141,-409 147,-409 153,-415 153,-421 153,-421 153,-433 153,-433 153,-439 147,-445 141,-445"/>
-<text text-anchor="middle" x="122" y="-423.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Goal 1</text>
-</g>
-
-<g id="node2" class="node">
-<title>N1</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M176,-372C176,-372 68,-372 68,-372 62,-372 56,-366 56,-360 56,-360 56,-348 56,-348 56,-342 62,-336 68,-336 68,-336 176,-336 176,-336 182,-336 188,-342 188,-348 188,-348 188,-360 188,-360 188,-366 182,-372 176,-372"/>
-<text text-anchor="middle" x="122" y="-350.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Nav2 namespace 1</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>G1&#45;&gt;N1</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M122,-408.96C122,-408.96 122,-379.09 122,-379.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="124.45,-379.09 122,-372.09 119.55,-379.09 124.45,-379.09"/>
-</g>
-
-<g id="node3" class="node">
-<title>C1</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M190.5,-299C190.5,-299 143.5,-299 143.5,-299 137.5,-299 131.5,-293 131.5,-287 131.5,-287 131.5,-275 131.5,-275 131.5,-269 137.5,-263 143.5,-263 143.5,-263 190.5,-263 190.5,-263 196.5,-263 202.5,-269 202.5,-275 202.5,-275 202.5,-287 202.5,-287 202.5,-293 196.5,-299 190.5,-299"/>
-<text text-anchor="middle" x="167" y="-277.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Carter 1</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>N1&#45;&gt;C1</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M159.75,-335.96C159.75,-335.96 159.75,-306.09 159.75,-306.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="162.2,-306.09 159.75,-299.09 157.3,-306.09 162.2,-306.09"/>
-</g>
-
-<g id="node7" class="node">
-<title>X</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M291.5,-226C291.5,-226 134.5,-226 134.5,-226 128.5,-226 122.5,-220 122.5,-214 122.5,-214 122.5,-202 122.5,-202 122.5,-196 128.5,-190 134.5,-190 134.5,-190 291.5,-190 291.5,-190 297.5,-190 303.5,-196 303.5,-202 303.5,-202 303.5,-214 303.5,-214 303.5,-220 297.5,-226 291.5,-226"/>
-<text text-anchor="middle" x="213" y="-204.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Action result and final pose</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>C1&#45;&gt;X</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M167,-262.96C167,-262.96 167,-233.09 167,-233.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="169.45,-233.09 167,-226.09 164.55,-233.09 169.45,-233.09"/>
-</g>
-
-<g id="node4" class="node">
-<title>G2</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M296,-445C296,-445 258,-445 258,-445 252,-445 246,-439 246,-433 246,-433 246,-421 246,-421 246,-415 252,-409 258,-409 258,-409 296,-409 296,-409 302,-409 308,-415 308,-421 308,-421 308,-433 308,-433 308,-439 302,-445 296,-445"/>
-<text text-anchor="middle" x="277" y="-423.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Goal 2</text>
-</g>
-
-<g id="node5" class="node">
-<title>N2</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M331,-372C331,-372 223,-372 223,-372 217,-372 211,-366 211,-360 211,-360 211,-348 211,-348 211,-342 217,-336 223,-336 223,-336 331,-336 331,-336 337,-336 343,-342 343,-348 343,-348 343,-360 343,-360 343,-366 337,-372 331,-372"/>
-<text text-anchor="middle" x="277" y="-350.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Nav2 namespace 2</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>G2&#45;&gt;N2</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M277,-408.96C277,-408.96 277,-379.09 277,-379.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="279.45,-379.09 277,-372.09 274.55,-379.09 279.45,-379.09"/>
-</g>
-
-<g id="node6" class="node">
-<title>C2</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M292.5,-299C292.5,-299 245.5,-299 245.5,-299 239.5,-299 233.5,-293 233.5,-287 233.5,-287 233.5,-275 233.5,-275 233.5,-269 239.5,-263 245.5,-263 245.5,-263 292.5,-263 292.5,-263 298.5,-263 304.5,-269 304.5,-275 304.5,-275 304.5,-287 304.5,-287 304.5,-293 298.5,-299 292.5,-299"/>
-<text text-anchor="middle" x="269" y="-277.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Carter 2</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>N2&#45;&gt;C2</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M269,-335.96C269,-335.96 269,-306.09 269,-306.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="271.45,-306.09 269,-299.09 266.55,-306.09 271.45,-306.09"/>
-</g>
-
-<g id="edge6" class="edge">
-<title>C2&#45;&gt;X</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M268.5,-262.96C268.5,-262.96 268.5,-233.09 268.5,-233.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="270.95,-233.09 268.5,-226.09 266.05,-233.09 270.95,-233.09"/>
-</g>
-
-<g id="node8" class="node">
-<title>Q</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M201.13,-151.27C201.13,-151.27 11.87,-123.73 11.87,-123.73 5.94,-122.86 5.94,-121.14 11.87,-120.27 11.87,-120.27 201.13,-92.73 201.13,-92.73 207.06,-91.86 218.94,-91.86 224.87,-92.73 224.87,-92.73 414.13,-120.27 414.13,-120.27 420.06,-121.14 420.06,-122.86 414.13,-123.73 414.13,-123.73 224.87,-151.27 224.87,-151.27 218.94,-152.14 207.06,-152.14 201.13,-151.27"/>
-<text text-anchor="middle" x="213" y="-118.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Within tolerance before timeout?</text>
-</g>
-
-<g id="edge7" class="edge">
-<title>X&#45;&gt;Q</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M213,-189.76C213,-189.76 213,-160.08 213,-160.08"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="215.45,-160.08 213,-153.08 210.55,-160.08 215.45,-160.08"/>
-</g>
-
-<g id="node9" class="node">
-<title>P</title>
-<path fill="#172218" stroke="#76b900" stroke-width="1.4" d="M172,-40C172,-40 102,-40 102,-40 96,-40 90,-34 90,-28 90,-28 90,-16 90,-16 90,-10 96,-4 102,-4 102,-4 172,-4 172,-4 178,-4 184,-10 184,-16 184,-16 184,-28 184,-28 184,-34 178,-40 172,-40"/>
-<path fill="none" stroke="#76b900" stroke-width="1.4" d="M176,-44C176,-44 98,-44 98,-44 92,-44 86,-38 86,-32 86,-32 86,-12 86,-12 86,-6 92,0 98,0 98,0 176,0 176,0 182,0 188,-6 188,-12 188,-12 188,-32 188,-32 188,-38 182,-44 176,-44"/>
-<text text-anchor="middle" x="137" y="-18.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Record pass</text>
-</g>
-
-<g id="edge8" class="edge">
-<title>Q&#45;&gt;P</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M137,-101.76C137,-101.76 137,-51.29 137,-51.29"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="139.45,-51.29 137,-44.29 134.55,-51.29 139.45,-51.29"/>
-<text text-anchor="middle" x="145" y="-65" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">yes</text>
-</g>
-
-<g id="node10" class="node">
-<title>F</title>
-<path fill="#172218" stroke="#76b900" stroke-width="1.4" d="M350.5,-40C350.5,-40 227.5,-40 227.5,-40 221.5,-40 215.5,-34 215.5,-28 215.5,-28 215.5,-16 215.5,-16 215.5,-10 221.5,-4 227.5,-4 227.5,-4 350.5,-4 350.5,-4 356.5,-4 362.5,-10 362.5,-16 362.5,-16 362.5,-28 362.5,-28 362.5,-34 356.5,-40 350.5,-40"/>
-<path fill="none" stroke="#76b900" stroke-width="1.4" d="M354.5,-44C354.5,-44 223.5,-44 223.5,-44 217.5,-44 211.5,-38 211.5,-32 211.5,-32 211.5,-12 211.5,-12 211.5,-6 217.5,0 223.5,0 223.5,0 354.5,0 354.5,0 360.5,0 366.5,-6 366.5,-12 366.5,-12 366.5,-32 366.5,-32 366.5,-38 360.5,-44 354.5,-44"/>
-<text text-anchor="middle" x="289" y="-18.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Record failure reason</text>
-</g>
-
-<g id="edge9" class="edge">
-<title>Q&#45;&gt;F</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M289,-101.76C289,-101.76 289,-51.29 289,-51.29"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="291.45,-51.29 289,-44.29 286.55,-51.29 291.45,-51.29"/>
-<text text-anchor="middle" x="295.5" y="-65" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">no</text>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
-<p>지도-odom-base TF, 초기 pose, scan 입력, 각 로봇의 action/topic namespace를 차례로 대조한다. 목표 성공 여부는 action 상태와 최종 위치 오차를 함께 확인한다.</p>
-</section>
-<h2 id="section-2">이 글을 읽는 순서</h2>
-<p>DAY 13은 센서 메시지를 보내고 Twist를 받아 차동 구동을 움직이는 그래프를 연결했다. 이번에는 로봇이 직접 속도를 지정하는 단계를 넘어, 지도 안의 목표 지점까지 Nav2가 주행 명령을 만들도록 한다. 지도를 만들거나 불러온 뒤 단일 로봇, 두 로봇, 시뮬레이터 제어, SIL 자동 검증 순서로 살핀다.</p>
-<h2 id="section-3">1. Nav2는 무엇을 해결하는가</h2>
-<p><code>/cmd_vel</code>에 직접 속도를 발행하면 사용자가 전진·회전 명령을 계속 정해야 한다. Nav2(Navigation 2)는 목표 pose를 받아 경로를 계획하고, 장애물과 현재 위치에 따라 속도 명령을 계산한다. 센서·TF·지도·주행 제어가 서로 맞아야 목표로 갈 수 있다.</p>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 637.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 74.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>A</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M96,-36C96,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 96,0 96,0 102,0 108,-6 108,-12 108,-12 108,-24 108,-24 108,-30 102,-36 96,-36"/>
-<text text-anchor="middle" x="54" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">지도·목표 pose</text>
-</g>
-
-<g id="node2" class="node">
-<title>B</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M237,-36C237,-36 155,-36 155,-36 149,-36 143,-30 143,-24 143,-24 143,-12 143,-12 143,-6 149,0 155,0 155,0 237,0 237,0 243,0 249,-6 249,-12 249,-12 249,-24 249,-24 249,-30 243,-36 237,-36"/>
-<text text-anchor="middle" x="196" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Nav2 경로 계획</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>A&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M108.09,-18C108.09,-18 136,-18 136,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="136,-20.45 143,-18 136,-15.55 136,-20.45"/>
-</g>
-
-<g id="node4" class="node">
-<title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M347,-63C347,-63 296,-63 296,-63 290,-63 284,-57 284,-51 284,-51 284,-39 284,-39 284,-33 290,-27 296,-27 296,-27 347,-27 347,-27 353,-27 359,-33 359,-39 359,-39 359,-51 359,-51 359,-57 353,-63 347,-63"/>
-<text text-anchor="middle" x="321.5" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">속도 명령</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>B&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M249.22,-31.5C249.22,-31.5 276.79,-31.5 276.79,-31.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="276.79,-33.95 283.79,-31.5 276.79,-29.05 276.79,-33.95"/>
-</g>
-
-<g id="node3" class="node">
-<title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M602,-36C602,-36 516,-36 516,-36 510,-36 504,-30 504,-24 504,-24 504,-12 504,-12 504,-6 510,0 516,0 516,0 602,0 602,0 608,0 614,-6 614,-12 614,-12 614,-24 614,-24 614,-30 608,-36 602,-36"/>
-<text text-anchor="middle" x="559" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">LiDAR·위치·TF</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>C&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M503.87,-13.5C503.87,-13.5 256.28,-13.5 256.28,-13.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="256.28,-11.05 249.28,-13.5 256.28,-15.95 256.28,-11.05"/>
-</g>
-
-<g id="node5" class="node">
-<title>E</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M457,-63C457,-63 406,-63 406,-63 400,-63 394,-57 394,-51 394,-51 394,-39 394,-39 394,-33 400,-27 406,-27 406,-27 457,-27 457,-27 463,-27 469,-33 469,-39 469,-39 469,-51 469,-51 469,-57 463,-63 457,-63"/>
-<text text-anchor="middle" x="431.5" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">차동 구동</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>D&#45;&gt;E</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M359.05,-45C359.05,-45 386.75,-45 386.75,-45"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="386.75,-47.45 393.75,-45 386.75,-42.55 386.75,-47.45"/>
-</g>
-
-<g id="edge5" class="edge">
-<title>E&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M469.06,-31.5C469.06,-31.5 496.75,-31.5 496.75,-31.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="496.75,-33.95 503.75,-31.5 496.75,-29.05 496.75,-33.95"/>
-</g>
-</g>
-</svg>
-</figure>
-<p>Nav2가 성공을 보장하는 마법 상자는 아니다. map frame과 odom/base frame 변환, 센서 좌표계, 로봇 footprint와 제한값이 어긋나면 계획·제어 결과가 달라진다.</p>
-<h2 id="section-4">2. Occupancy Map 읽기</h2>
-<p>Occupancy Map은 작업 공간을 셀 격자로 나누고 각 셀을 점유·비점유·미지 상태로 표현한다. 벽과 통로, 장애물 사이의 빈 공간을 지도에서 파악하면 경로 계획기가 지나갈 곳을 계산할 수 있다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</div>
+<h3 id="지도에서-꼭-확인할-값">지도에서 꼭 확인할 값</h3>
+<p>지도는 그림 파일과 설정 파일(YAML)로 이루어진다. 설정 파일에는 한
+칸이 실제로 몇 미터인지(해상도), 그림의 어느 점이 실제 좌표의
+원점인지(원점, origin)가 들어 있다. 이 값이 틀리면 지도 위의 벽과 실제
+장면의 벽이 어긋나고, 로봇은 실제로는 빈 통로를 막힌 곳으로 생각하거나
+그 반대가 된다.</p>
+<h3 id="isaac-sim에서-지도-만들기">Isaac Sim에서 지도 만들기</h3>
+<p>Isaac Sim은 장면에서 직접 점유 격자 지도를 만드는 확장 기능(Occupancy
+Map)을 제공한다. 공식 다중 로봇 튜토리얼은 Tools &gt; Robotics의
+Occupancy Map 확장으로 지도를 만들고, Carter의 LiDAR 높이에 맞춰 높이
+상한을 0.62m로 정한다. 지도를 만들 때 높이 범위를 정하는 이유는, 로봇
+센서가 보지 못하는 높이의 물체(천장, 높은 선반 윗부분)까지 장애물로
+넣으면 실제와 다른 지도가 되기 때문이다.</p>
+<p>⚠️ 지도 그림을 크게 확대해서 벽이 보인다고 정합이 확인된 것은 아니다.
+로봇의 시작 위치를 지도에 놓고, LiDAR 점이 지도 위 벽과 겹치는지
+RViz2에서 직접 본다.</p>
+<h2 id="section-5">3. Nav2 안에는
+역할이 다른 프로그램들이 함께 돈다</h2>
+<p>Nav2는 하나의 프로그램이 아니라 여러 ROS 2 서버가 역할을 나눠
+맡는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>지도 상태</th>
-<th>뜻</th>
-<th>주행에서의 고려</th>
+<th>구성 요소</th>
+<th>하는 일</th>
+<th>비유</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>점유</td>
-<td>벽·장애물로 판단된 셀</td>
-<td>일반적으로 지나갈 수 없음</td>
+<td>지도 서버(map server)</td>
+<td>점유 격자 지도를 다른 프로그램에 제공한다.</td>
+<td>지도책</td>
 </tr>
 <tr class="even">
-<td>비점유</td>
-<td>주행 가능한 것으로 관측한 셀</td>
-<td>로봇 footprint와 여유 폭 고려</td>
+<td>위치 추정(localization)</td>
+<td>지도 위에서 로봇의 현재 위치를 추정한다.</td>
+<td>"지금 여기" 표시</td>
 </tr>
 <tr class="odd">
-<td>미지</td>
-<td>관측되지 않아 확정할 수 없는 셀</td>
-<td>탐색 정책에 따라 주행 가능 여부 결정</td>
+<td>비용 지도(costmap)</td>
+<td>장애물과 로봇 크기를 반영해 "가기 쉬운 곳·어려운 곳"을 점수로
+나타낸다.</td>
+<td>위험 구역에 색칠한 지도</td>
+</tr>
+<tr class="even">
+<td>경로 계획기(planner)</td>
+<td>목표까지의 전체 길을 계산한다.</td>
+<td>내비게이션의 경로 안내</td>
+</tr>
+<tr class="odd">
+<td>제어기(controller)</td>
+<td>계산된 길을 따라가도록 매 순간 속도를 정한다.</td>
+<td>운전대와 페달</td>
+</tr>
+<tr class="even">
+<td>복구 동작(behavior)</td>
+<td>막혔을 때 회전·후진·대기 같은 행동을 한다.</td>
+<td>막히면 잠시 후진</td>
+</tr>
+<tr class="odd">
+<td>수명 관리자(lifecycle manager)</td>
+<td>위 프로그램들을 순서대로 켜고 준비 상태를 관리한다.</td>
+<td>출발 전 점검표</td>
 </tr>
 </tbody>
-</table></div>
-<p>DLI 실습의 첫 부분은 창고 지도 준비다. 지도 원점, 해상도, 크기, 좌표계와 실제 장면의 정합을 확인한다. 지도 픽셀만 확대해서 보는 것으로 위치 정합이 증명되지는 않는다. 로봇의 초기 pose와 눈에 보이는 벽·선반이 지도 위에 맞는지 확인한다.</p>
-<h2 id="section-5">3. Nav2의 구성 블록</h2>
-<p>Nav2는 여러 ROS 2 서버와 노드가 함께 동작한다. 정확한 구성이 DLI launch 파일과 Isaac Sim 버전에 따라 다를 수 있으므로 실제 launch와 parameter 파일에서 활성 노드를 확인한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
-<thead>
-<tr class="header">
-<th>기능</th>
-<th>역할</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>map server</td>
-<td>점유 격자 지도 제공</td>
-</tr>
-<tr class="even">
-<td>localization</td>
-<td>로봇 pose를 map 기준으로 추정</td>
-</tr>
-<tr class="odd">
-<td>planner</td>
-<td>목표까지의 경로 생성</td>
-</tr>
-<tr class="even">
-<td>controller</td>
-<td>경로를 따라갈 속도 명령 계산</td>
-</tr>
-<tr class="odd">
-<td>costmap</td>
-<td>장애물과 로봇 크기를 반영한 주행 비용 계산</td>
-</tr>
-<tr class="even">
-<td>behavior/recovery</td>
-<td>계획 실패·막힘에 대응하는 행동</td>
-</tr>
-<tr class="odd">
-<td>lifecycle manager</td>
-<td>구성 요소의 시작·활성 상태 관리</td>
-</tr>
-</tbody>
-</table></div>
-<p>단계별 진단 때에는 <code>ros2 node list</code>, <code>ros2 action list</code>, <code>ros2 topic list -t</code>로 현재 그래프를 확인한다. launch가 오류 없이 끝나도 lifecycle 상태가 active인지, goal action server가 있는지 확인한다.</p>
-<h2 id="section-6">4. 단일 Carter의 목표 주행을 먼저 확인한다</h2>
-<p>다중 로봇 실습 전에 한 대만 사용해 지도에서 시작 pose와 목표 pose를 지정한다. 센서 토픽과 TF가 DAY 13에서 정상인지 확인하고, Nav2가 생성한 경로가 통로를 지나 목표에 도달하는지 관찰한다.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> node list</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> action list <span class="at">-t</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo <span class="at">--once</span> /tf</span></code></pre></div>
-<p>목표는 위치와 방향을 모두 가진 pose다. 목표 좌표계를 확인하고, 목표가 벽이나 지도 밖에 있지 않은지 확인한다. 처음에는 짧고 명확한 통로 끝에 목표를 둔다. 맵 밖 또는 불가능한 목표를 주면 계획 실패 원인 구분이 어려워진다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<h3 id="비용-지도는-왜-따로-있나">비용 지도는 왜 따로 있나</h3>
+<p>지도에는 "벽이 있다/없다"만 있다. 하지만 로봇은 크기가 있으므로 벽에
+딱 붙어 지나갈 수 없다. 비용 지도는 벽 주변에 로봇 크기만큼 "들어가면 안
+되는 띠"를 두르고, 그 바깥에도 "가능하면 피할 곳"을 점수로 매긴다.
+그래서 경로가 통로 한가운데로 잡힌다. LiDAR로 새로 본 장애물(지도에 없던
+상자)도 비용 지도에 실시간으로 더해진다.</p>
+<h3 id="켜졌는지-확인하는-법">켜졌는지 확인하는 법</h3>
+<p>Nav2를 실행하는 명령(launch)이 오류 없이 끝나도, 내부 프로그램이 모두
+"준비 완료(active)" 상태라는 보장은 없다. 목표를 받는
+창구(navigate_to_pose 액션)가 있는지 확인한다.</p>
+<pre class="bash"><code>ros2 node list
+ros2 action list -t
+ros2 topic list -t</code></pre>
+<p>ROS 2의 액션(action)은 "목표를 보내고 → 진행 상황을 받고 → 결과를
+받는" 긴 작업용 통신이다. 주행처럼 몇십 초 걸리는 일에 쓴다. 13일차의
+토픽이 "계속 흘려보내는 방송"이라면, 액션은 "부탁하고 결과를 받는
+심부름"에 가깝다.</p>
+<h2 id="section-6">4. 한 대로 먼저 목표 주행을
+확인한다</h2>
+<p>두 로봇을 바로 띄우면 문제가 생겼을 때 원인을 찾기 어렵다. 한 대로
+먼저 확인한다.</p>
+<ol type="1">
+<li>로봇의 시작 위치를 지도 위에 맞춘다. 위치 추정이 시작 위치를 모르면
+엉뚱한 곳에서 출발한 것으로 생각한다.</li>
+<li>가까운 통로 끝에 목표를 하나 준다. 처음부터 먼 곳이나 지도 밖을
+목표로 주면 실패해도 원인을 알기 어렵다.</li>
+<li>RViz2에서 계획된 경로가 벽을 뚫지 않는지 본다.</li>
+<li>주행 중 LiDAR 점과 비용 지도가 함께 갱신되는지 본다.</li>
+<li>끝나면 성공·실패 결과와 실제 최종 위치를 기록한다.</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>확인 시점</th>
-<th>관찰할 내용</th>
+<th>볼 것</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>목표 제출 전</td>
-<td>map frame, 시작 pose, 목표 pose</td>
+<td>목표 보내기 전</td>
+<td>지도 좌표 기준, 시작 위치, 목표 위치·방향</td>
 </tr>
 <tr class="even">
-<td>계획 생성</td>
-<td>경로가 벽을 통과하지 않는지</td>
+<td>경로가 생긴 직후</td>
+<td>경로가 통로 가운데로 잡혔는지, 벽을 통과하지 않는지</td>
 </tr>
 <tr class="odd">
 <td>주행 중</td>
-<td>LiDAR 반응, costmap, 속도 명령</td>
+<td>LiDAR 반응, 비용 지도, 속도 명령</td>
 </tr>
 <tr class="even">
-<td>종료 후</td>
-<td>성공·취소·실패 상태, 실제 최종 pose</td>
+<td>끝난 뒤</td>
+<td>성공·취소·실패 결과, 목표와 실제 최종 위치의 차이</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-7">5. 두 로봇 Nav2와 namespace</h2>
-<p>두 Carter에 각각 Nav2 인스턴스를 실행할 때에는 DAY 13 namespace 규칙을 이어 간다. <code>/robot1/...</code>과 <code>/robot2/...</code>처럼 토픽을 구분하고 각 인스턴스가 올바른 로봇의 센서, 구동기, TF를 바라보도록 연결한다.</p>
-<p>주의할 점은 ROS 2의 절대 토픽 이름이다. 노드 namespace를 붙여도 절대 이름으로 고정한 토픽은 namespace를 따르지 않을 수 있다. <code>multi_carter_nav2.launch.py</code>와 parameter 파일에서 topic remap, frame ID, action 이름을 살펴본다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>"목표에 도착했다"는 판단은 Nav2의 결과 메시지와 실제 최종 위치를 함께
+봐야 한다. 결과는 성공인데 실제 위치가 목표에서 꽤 떨어져 있다면, 도착
+허용 오차 설정이나 위치 추정을 의심한다.</p>
+<h2 id="section-7">5. 두 대로 넓히기:
+이름공간을 지도·위치·목표까지</h2>
+<h3 id="로봇마다-nav2가-하나씩-돈다">로봇마다 Nav2가 하나씩 돈다</h3>
+<p>두 로봇은 각자 위치를 추정하고 각자 길을 계획해야 한다. 그래서 Nav2도
+로봇마다 하나씩 실행한다. 이때 13일차의 이름공간 규칙을 그대로 이어서,
+Nav2의 모든 입력과 출력이 자기 로봇 것만 보도록 연결한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="Nav2 · /robot1 → /robot1/cmd_vel → /robot1/scan → Nav2 · /robot2 → /robot2/cmd_vel → /robot2/scan"><svg
+ viewBox="0.00 0.00 300.92 193.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn14-2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 180.96)">
+<title>G</title>
+<g id="rn14-2-node1" class="node">
+<title>N1</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M107,-102C107,-102 18,-102 18,-102 12,-102 6,-96 6,-90 6,-90 6,-78 6,-78 6,-72 12,-66 18,-66 18,-66 107,-66 107,-66 113,-66 119,-72 119,-78 119,-78 119,-90 119,-90 119,-96 113,-102 107,-102"/>
+<text text-anchor="middle" x="62.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Nav2 · /robot1</text>
+</g>
+<g id="rn14-2-node2" class="node">
+<title>C1</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M113,-36C113,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 113,0 113,0 119,0 125,-6 125,-12 125,-12 125,-24 125,-24 125,-30 119,-36 113,-36"/>
+<text text-anchor="middle" x="62.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">/robot1/cmd_vel</text>
+</g>
+<g id="rn14-2-edge1" class="edge">
+<title>N1&#45;&gt;C1</title>
+<path fill="none" stroke="#83a76b" d="M62.5,-65.85C62.5,-58.96 62.5,-50.9 62.5,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="64.95,-43.2 62.5,-36.2 60.05,-43.2 64.95,-43.2"/>
+</g>
+<g id="rn14-2-node3" class="node">
+<title>S1</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M101.5,-168C101.5,-168 23.5,-168 23.5,-168 17.5,-168 11.5,-162 11.5,-156 11.5,-156 11.5,-144 11.5,-144 11.5,-138 17.5,-132 23.5,-132 23.5,-132 101.5,-132 101.5,-132 107.5,-132 113.5,-138 113.5,-144 113.5,-144 113.5,-156 113.5,-156 113.5,-162 107.5,-168 101.5,-168"/>
+<text text-anchor="middle" x="62.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">/robot1/scan</text>
+</g>
+<g id="rn14-2-edge2" class="edge">
+<title>S1&#45;&gt;N1</title>
+<path fill="none" stroke="#83a76b" d="M62.5,-131.85C62.5,-124.96 62.5,-116.9 62.5,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="64.95,-109.2 62.5,-102.2 60.05,-109.2 64.95,-109.2"/>
+</g>
+<g id="rn14-2-node4" class="node">
+<title>N2</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M257,-102C257,-102 168,-102 168,-102 162,-102 156,-96 156,-90 156,-90 156,-78 156,-78 156,-72 162,-66 168,-66 168,-66 257,-66 257,-66 263,-66 269,-72 269,-78 269,-78 269,-90 269,-90 269,-96 263,-102 257,-102"/>
+<text text-anchor="middle" x="212.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Nav2 · /robot2</text>
+</g>
+<g id="rn14-2-node5" class="node">
+<title>C2</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M263,-36C263,-36 162,-36 162,-36 156,-36 150,-30 150,-24 150,-24 150,-12 150,-12 150,-6 156,0 162,0 162,0 263,0 263,0 269,0 275,-6 275,-12 275,-12 275,-24 275,-24 275,-30 269,-36 263,-36"/>
+<text text-anchor="middle" x="212.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">/robot2/cmd_vel</text>
+</g>
+<g id="rn14-2-edge3" class="edge">
+<title>N2&#45;&gt;C2</title>
+<path fill="none" stroke="#83a76b" d="M212.5,-65.85C212.5,-58.96 212.5,-50.9 212.5,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="214.95,-43.2 212.5,-36.2 210.05,-43.2 214.95,-43.2"/>
+</g>
+<g id="rn14-2-node6" class="node">
+<title>S2</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M251.5,-168C251.5,-168 173.5,-168 173.5,-168 167.5,-168 161.5,-162 161.5,-156 161.5,-156 161.5,-144 161.5,-144 161.5,-138 167.5,-132 173.5,-132 173.5,-132 251.5,-132 251.5,-132 257.5,-132 263.5,-138 263.5,-144 263.5,-144 263.5,-156 263.5,-156 263.5,-162 257.5,-168 251.5,-168"/>
+<text text-anchor="middle" x="212.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">/robot2/scan</text>
+</g>
+<g id="rn14-2-edge4" class="edge">
+<title>S2&#45;&gt;N2</title>
+<path fill="none" stroke="#83a76b" d="M212.5,-131.85C212.5,-124.96 212.5,-116.9 212.5,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="214.95,-109.2 212.5,-102.2 210.05,-109.2 214.95,-109.2"/>
+</g>
+</g>
+</svg>
+</div></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>설정</th>
-<th>robot1</th>
-<th>robot2</th>
+<th>로봇 1</th>
+<th>로봇 2</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>namespace</td>
+<td>이름공간</td>
 <td><code>/robot1</code></td>
 <td><code>/robot2</code></td>
 </tr>
 <tr class="even">
-<td>base frame</td>
-<td>고유 prefix 포함</td>
-<td>고유 prefix 포함</td>
+<td>LiDAR 입력</td>
+<td>로봇 1의 LiDAR</td>
+<td>로봇 2의 LiDAR</td>
 </tr>
 <tr class="odd">
-<td>scan 입력</td>
-<td>robot1 LiDAR</td>
-<td>robot2 LiDAR</td>
+<td>속도 명령 출력</td>
+<td>로봇 1 구동 그래프</td>
+<td>로봇 2 구동 그래프</td>
 </tr>
 <tr class="even">
-<td>cmd_vel 출력</td>
-<td>robot1 구동 그래프</td>
-<td>robot2 구동 그래프</td>
+<td>몸체 좌표 이름</td>
+<td>로봇 1 전용</td>
+<td>로봇 2 전용</td>
 </tr>
 <tr class="odd">
-<td>Nav2 action</td>
-<td>로봇별로 접근 가능</td>
-<td>로봇별로 접근 가능</td>
+<td>목표 받는 창구</td>
+<td>로봇 1 전용 액션</td>
+<td>로봇 2 전용 액션</td>
+</tr>
+<tr class="even">
+<td>지도</td>
+<td>같은 창고 지도를 함께 써도 된다</td>
+<td>같은 창고 지도를 함께 써도 된다</td>
 </tr>
 </tbody>
-</table></div>
-<p>한 대씩 goal을 보내고 다른 로봇의 pose가 바뀌지 않는지 먼저 확인한다. 이후 두 로봇의 동시 주행을 시도한다. 둘 다 Nav2를 실행했다는 것과 서로 간섭 없이 정확히 주행했다는 것은 서로 다른 검증 항목이다.</p>
-<h2 id="section-8">6. 좁은 통로와 두 로봇의 상호작용</h2>
-<p>서로 다른 Nav2 인스턴스는 상대 로봇을 자동으로 장애물로 인식하지 않을 수 있다. costmap의 센서 입력과 동적 장애물 표현에 따라 달라진다. 같은 통로를 두 로봇이 동시에 사용하면 경로가 겹치거나 교착할 수 있으므로 한 대씩 순차 주행하고, 통로 교차 상황은 따로 설계한다.</p>
-<p>자동 주행 검증을 위해서는 시작 pose, 목표 pose, 장애물, 속도 제한과 timeout을 기록한다. ‘창고에서 움직였다’라는 한 가지 영상만으로 어떤 조건에서 주행이 성공했는지 재현하기 어렵다.</p>
-<h2 id="section-9">7. ROS 2 Simulation Interfaces</h2>
-<p>DLI 자료는 ROS 2 Simulation Interfaces를 사용해 ROS 2를 통해 시뮬레이터를 제어하는 방법을 다룬다. 시뮬레이션의 pause·reset·step 등 제어 기능을 이용하면 자동 시험에서 시작 상태를 준비하고 실행을 반복하기 쉬워진다.</p>
-<p>인터페이스 가용 여부는 Isaac Sim 및 ROS 2 확장 구성에 따라 달라질 수 있다. 제공된 실습 launch와 노드에서 사용된 service/action 타입을 확인하고, 설치 환경에서 해당 인터페이스가 실제 제공되는지 <code>ros2 service list -t</code>와 <code>ros2 action list -t</code>로 확인한다. 이름을 추정해 명령을 복사하지 않는다.</p>
-<h2 id="section-10">8. SIL 자동 시험으로 목표 배송을 검증한다</h2>
-<p>SIL(Software-in-the-Loop)은 제어 소프트웨어를 시뮬레이션 환경에 연결해 시험하는 방식이다. 제공된 <code>sil_delivery_test.py</code>는 주행 시나리오를 소프트웨어로 반복 평가하는 실습 예제다. 시작 상태를 만들고 목표를 보내고 결과를 기록하는 자동화 흐름으로 읽는다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<h3 id="공식-예제는-어떻게-하나">공식 예제는 어떻게 하나</h3>
+<p>Isaac Sim 공식 다중 로봇 튜토리얼에서는 Nova Carter마다 carter1,
+carter2, carter3처럼 다른 이름공간을 주고, 각 로봇의 그래프와 launch
+파일이 같은 이름공간을 쓴다. 실행하면 RViz2 창이 세 개 열리고, 각 창의
+지도 토픽으로 어느 로봇의 창인지 확인한다. 지도는 세 로봇이 같은 지도
+파일을 함께 쓸 수 있다.</p>
+<h3 id="이름공간이-안-붙는-함정">이름공간이 안 붙는 함정</h3>
+<p>ROS 2에서 토픽 이름을 <code>/scan</code>처럼 슬래시(<code>/</code>)로
+시작하게 쓰면 "절대 이름"이 되어, 프로그램에 이름공간을 붙여도 그대로
+<code>/scan</code>에 머문다. <code>scan</code>처럼 슬래시 없이 쓰면
+"상대 이름"이 되어 <code>/robot1/scan</code>으로 바뀐다. 두 로봇이 같은
+명령에 반응한다면 설정 파일에 절대 이름으로 적힌 토픽이 없는지 먼저
+확인한다.</p>
+<h3 id="한-대씩-그다음-동시에">한 대씩, 그다음 동시에</h3>
+<p>두 Nav2가 모두 실행되었다고 서로 간섭 없이 주행한다는 뜻은 아니다.
+로봇 1에만 목표를 보내 로봇 2가 그대로 있는지 확인하고, 반대로도
+확인한다. 그다음에 두 로봇에 동시에 목표를 준다.</p>
+<h2 id="section-8">6. 좁은 통로에서 두 로봇이
+만나면</h2>
+<p>로봇마다 Nav2가 따로 돌기 때문에, 각 Nav2는 상대 로봇의 계획을
+모른다. 상대 로봇은 LiDAR에 잡히는 "움직이는 장애물"일 뿐이다. 그래서
+좁은 통로에서 마주치면 서로 비켜 주지 못하고 둘 다 멈추거나(교착,
+deadlock) 부딪힐 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>시험 기록</th>
-<th>재현에 필요한 이유</th>
+<th>상황</th>
+<th>생길 수 있는 문제</th>
+<th>처음 해 볼 대응</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>시나리오·지도 버전</td>
-<td>시험 환경을 특정</td>
+<td>같은 통로를 동시에 지나감</td>
+<td>마주 보고 멈춤</td>
+<td>한 대씩 순서대로 보낸다.</td>
 </tr>
 <tr class="even">
-<td>로봇 namespace와 시작 pose</td>
-<td>로봇별 조건 확인</td>
+<td>상대가 LiDAR 높이 밖에 있음</td>
+<td>상대를 장애물로 못 봄</td>
+<td>센서 높이·비용 지도 입력 확인</td>
 </tr>
 <tr class="odd">
-<td>goal pose와 제한 시간</td>
-<td>요구 조건 정의</td>
-</tr>
-<tr class="even">
-<td>종료 코드·최종 pose</td>
-<td>성공/실패를 객관적으로 판단</td>
-</tr>
-<tr class="odd">
-<td>로그·rosbag</td>
-<td>실패 원인 분석 및 재현</td>
+<td>목표 지점이 서로 가까움</td>
+<td>도착 후 서로 길을 막음</td>
+<td>목표 사이 간격을 충분히 둔다.</td>
 </tr>
 </tbody>
-</table></div>
-<p>한 번 통과했다고 전체 주행 범위가 입증되는 것은 아니다. 동일 설정 반복, 시작 pose 변화, 목표 다양화, 센서·지도 오차 및 동시 로봇 주행을 따로 평가해야 한다. 문서에 기록된 실습 예제를 새 환경에서 돌리지 않았다면 PASS라고 기록하지 않는다.</p>
-<h2 id="section-11">9. 오류를 층별로 분리한다</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>여러 로봇의 길을 함께 조율하는 일은 별도의 상위 계획(다중 로봇 경로
+조율)이 필요한 연구 주제다. 이 단계에서는 시험 조건을 단순하게 두고,
+어떤 조건에서 시험했는지 기록하는 것이 중요하다. 공식 튜토리얼도 로봇이
+부딪히거나 위치를 잃으면 LiDAR 그래프의 Publish Full Scan 옵션을 켜
+보라고 안내한다.</p>
+<h2 id="section-9">7.
+시뮬레이터를 ROS 2로 제어한다: Simulation Interfaces</h2>
+<h3 id="왜-시뮬레이터를-명령으로-다뤄야-하나">왜 시뮬레이터를 명령으로
+다뤄야 하나</h3>
+<p>주행 시험을 100번 반복한다고 해 보자. 매번 사람이 Isaac Sim에서 정지
+버튼을 누르고, 로봇을 시작 위치로 옮기고, 다시 재생을 누를 수는 없다.
+시뮬레이터를 ROS 2 명령으로 "멈춰, 처음으로 되돌려, 다시 시작해"라고 할
+수 있으면 시험 스크립트가 이 과정을 자동으로 반복할 수 있다.</p>
+<h3 id="isaac-sim의-ros-2-simulation-control">Isaac Sim의 ROS 2
+Simulation Control</h3>
+<p>ROS 2 Simulation Interfaces는 여러 시뮬레이터를 같은 방식의 ROS 2
+명령으로 제어하려고 만든 공통 규격이다. Isaac Sim은 이 규격을
+isaacsim.ros2.sim_control이라는 확장 기능으로 제공하며, Isaac Sim 5.0
+이상과 simulation_interfaces 패키지가 필요하다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>하고 싶은 일</th>
+<th>쓰는 서비스</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>재생·일시정지·정지</td>
+<td><code>/set_simulation_state</code></td>
+</tr>
+<tr class="even">
+<td>처음 상태로 되돌리기</td>
+<td><code>/reset_simulation</code></td>
+</tr>
+<tr class="odd">
+<td>몇 단계만 진행하기</td>
+<td><code>/step_simulation</code></td>
+</tr>
+<tr class="even">
+<td>장면 속 물체 목록·위치 읽기</td>
+<td><code>/get_entities</code>, <code>/get_entity_state</code></td>
+</tr>
+<tr class="odd">
+<td>물체를 특정 위치에 놓기</td>
+<td><code>/set_entity_state</code></td>
+</tr>
+<tr class="even">
+<td>물체 추가·삭제</td>
+<td><code>/spawn_entity</code>, <code>/delete_entity</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<pre class="bash"><code>ros2 service list -t | grep -i simul
+ros2 service call /reset_simulation simulation_interfaces/srv/ResetSimulation
+ros2 service call /set_simulation_state simulation_interfaces/srv/SetSimulationState &quot;{state: {state: 1}}&quot;</code></pre>
+<p>마지막 명령은 공식 문서의 예시로, state 1이 재생이다. ⚠️ 단계 진행은
+일시정지 상태에서만 된다. 공식 문서에 따르면 한 단계씩 진행하려면
+시뮬레이션이 멈춰 있어야 하고, state 2가 일시정지다.</p>
+<p>서비스 이름과 형식은 설치 버전에 따라 다를 수 있으므로, 명령을
+복사하기 전에 <code>ros2 service list -t</code>로 실제로 제공되는
+서비스를 확인한다.</p>
+<h2 id="section-10">8. 주행 시험을
+자동으로 반복한다: SIL 배송 시험</h2>
+<h3 id="sil-시험의-흐름">SIL 시험의 흐름</h3>
+<p>5일차에 본 SIL(Software-in-the-Loop)은 로봇 소프트웨어를 가상 로봇과
+연결해 시험하는 방식이다. 이번에는 그 시험을 사람 손 없이 반복하는 자동
+시험으로 만든다. "창고 A 지점에서 B 지점까지 물건 배송"을 예로 들면 시험
+스크립트는 다음을 반복한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="시뮬레이터 초기화 → 로봇을 시작 위치에 → Nav2에 목표 전송 → 도착 또는 시간 초과 대기 → 결과·최종 위치 기록"><svg class="rn-wide-diagram"
+ viewBox="0.00 0.00 789.92 89.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn14-3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 76.96)">
+<title>G</title>
+<g id="rn14-3-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M108,-36C108,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 108,0 108,0 114,0 120,-6 120,-12 120,-12 120,-24 120,-24 120,-30 114,-36 108,-36"/>
+<text text-anchor="middle" x="60" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">시뮬레이터 초기화</text>
+</g>
+<g id="rn14-3-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M261,-64C261,-64 162,-64 162,-64 156,-64 150,-58 150,-52 150,-52 150,-40 150,-40 150,-34 156,-28 162,-28 162,-28 261,-28 261,-28 267,-28 273,-34 273,-40 273,-40 273,-52 273,-52 273,-58 267,-64 261,-64"/>
+<text text-anchor="middle" x="211.5" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">로봇을 시작 위치에</text>
+</g>
+<g id="rn14-3-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M120.09,-29.07C127.58,-30.47 135.3,-31.92 142.92,-33.34"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="142.55,-35.77 149.88,-34.65 143.45,-30.95 142.55,-35.77"/>
+</g>
+<g id="rn14-3-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M409,-64C409,-64 315,-64 315,-64 309,-64 303,-58 303,-52 303,-52 303,-40 303,-40 303,-34 309,-28 315,-28 315,-28 409,-28 409,-28 415,-28 421,-34 421,-40 421,-40 421,-52 421,-52 421,-58 415,-64 409,-64"/>
+<text text-anchor="middle" x="362" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Nav2에 목표 전송</text>
+</g>
+<g id="rn14-3-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M273.33,-46C280.66,-46 288.17,-46 295.56,-46"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="295.9,-48.45 302.9,-46 295.9,-43.55 295.9,-48.45"/>
+</g>
+<g id="rn14-3-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M592,-64C592,-64 463,-64 463,-64 457,-64 451,-58 451,-52 451,-52 451,-40 451,-40 451,-34 457,-28 463,-28 463,-28 592,-28 592,-28 598,-28 604,-34 604,-40 604,-40 604,-52 604,-52 604,-58 598,-64 592,-64"/>
+<text text-anchor="middle" x="527.5" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">도착 또는 시간 초과 대기</text>
+</g>
+<g id="rn14-3-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M421.1,-46C428.48,-46 436.14,-46 443.81,-46"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="443.85,-48.45 450.85,-46 443.85,-43.55 443.85,-48.45"/>
+</g>
+<g id="rn14-3-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M752,-36C752,-36 646,-36 646,-36 640,-36 634,-30 634,-24 634,-24 634,-12 634,-12 634,-6 640,0 646,0 646,0 752,0 752,0 758,0 764,-6 764,-12 764,-12 764,-24 764,-24 764,-30 758,-36 752,-36"/>
+<text text-anchor="middle" x="699" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">결과·최종 위치 기록</text>
+</g>
+<g id="rn14-3-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M604.33,-33.47C611.73,-32.25 619.23,-31.01 626.58,-29.8"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="627.38,-32.15 633.89,-28.59 626.58,-27.31 627.38,-32.15"/>
+</g>
+<g id="rn14-3-edge5" class="edge">
+<title>E&#45;&gt;A</title>
+<path fill="none" stroke="#83a76b" d="M633.79,-16.45C623.81,-16.26 613.63,-16.1 604,-16 402.23,-13.85 351.77,-13.73 150,-16 142.81,-16.08 135.3,-16.2 127.82,-16.34"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="127.31,-13.9 120.36,-16.48 127.41,-18.79 127.31,-13.9"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="성공을-무엇으로-판단하나">성공을 무엇으로 판단하나</h3>
+<p>자동 시험은 "성공"의 기준을 숫자로 미리 정해야 한다. 기준이 없으면
+결과를 기록해도 비교할 수 없다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>기록할 것</th>
+<th>왜 필요한가</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>지도와 장면 버전</td>
+<td>어떤 환경에서 시험했는지 특정한다.</td>
+</tr>
+<tr class="even">
+<td>로봇 이름공간과 시작 위치</td>
+<td>로봇별 조건을 구분한다.</td>
+</tr>
+<tr class="odd">
+<td>목표 위치와 제한 시간</td>
+<td>성공 조건을 정의한다.</td>
+</tr>
+<tr class="even">
+<td>Nav2 결과와 최종 위치 오차</td>
+<td>성공·실패를 객관적으로 판단한다.</td>
+</tr>
+<tr class="odd">
+<td>로그와 녹화 데이터(rosbag)</td>
+<td>실패 원인을 다시 보고 재현한다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="한-번-통과는-증명이-아니다">한 번 통과는 증명이 아니다</h3>
+<p>한 번 도착했다고 그 로봇이 언제나 안전하게 도착한다는 뜻은 아니다.
+같은 조건 반복, 시작 위치 바꾸기, 목표 여러 곳, 장애물 추가, 두 로봇
+동시 주행을 각각 시험해야 한다. 그리고 시뮬레이션 시험을 많이 통과해도
+실물 로봇의 안전은 실물 시험으로 따로 확인해야 한다. 12일차에 본
+현실과의 차이(reality gap)는 주행에서도 그대로 존재한다.</p>
+<h2 id="section-11">9. 문제가 생기면 층을 나눠
+찾는다</h2>
+<p>Nav2 문제는 원인이 여러 층에 걸쳐 있다. 설정 값부터 바꾸지 말고
+아래에서 위로 확인한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>증상</th>
-<th>점검 순서</th>
+<th>먼저 볼 곳</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Nav2 노드가 안 보임</td>
-<td>ROS 환경·launch·노드 종료 로그</td>
+<td>Nav2 프로그램이 안 보인다</td>
+<td>ROS 2 환경 설정, launch 로그</td>
 </tr>
 <tr class="even">
-<td>goal action이 없음</td>
-<td>Nav2 bringup·namespace·lifecycle</td>
+<td>목표 받는 액션이 없다</td>
+<td>Nav2 실행 상태, 이름공간, 준비 상태(active)</td>
 </tr>
 <tr class="odd">
-<td>로봇이 움직이지 않음</td>
-<td>controller output·cmd_vel remap·구동 graph</td>
+<td>경로는 생기는데 로봇이 안 움직인다</td>
+<td>제어기 출력, <code>cmd_vel</code> 이름공간, 13일차 구동 그래프</td>
 </tr>
 <tr class="even">
-<td>지도 위 위치가 튐</td>
-<td>map→odom→base TF, 초기 pose</td>
+<td>지도 위 로봇 위치가 튄다</td>
+<td>지도→주행거리→몸체로 이어지는 좌표 변환, 시작 위치</td>
 </tr>
 <tr class="odd">
-<td>LiDAR가 장애물을 놓침</td>
-<td>scan topic·frame·costmap 입력</td>
+<td>장애물을 못 피한다</td>
+<td>LiDAR 토픽·좌표, 비용 지도 입력</td>
 </tr>
 <tr class="even">
-<td>두 로봇이 같은 명령에 반응</td>
-<td>namespace와 absolute topic remap</td>
+<td>두 로봇이 같은 명령에 반응한다</td>
+<td>이름공간, 절대 이름으로 적힌 토픽</td>
 </tr>
 <tr class="odd">
-<td>시뮬레이터 반복 실행이 불안정</td>
-<td>reset 순서, simulation interface 응답, 시작 상태</td>
+<td>반복 시험이 불안정하다</td>
+<td>초기화 순서, 시뮬레이터 응답, 시작 상태</td>
 </tr>
 </tbody>
-</table></div>
-<p>먼저 명령 경로와 frame이 맞는지 확인한 뒤 파라미터를 조정한다. 경로가 이상하다고 즉시 planner 값을 바꾸면 근본 원인을 가릴 수 있다.</p>
-<h2 id="section-12">10. 단계별 재현 순서</h2>
-<ol type="1">
-<li>DLI 제공 Isaac Sim·ROS 2 환경과 Day 13 그래프를 실행한다.</li>
-<li>창고 occupancy map과 실제 장면의 정합을 확인한다.</li>
-<li>한 대에 짧은 Nav2 goal을 보내고 topic·TF·최종 pose를 기록한다.</li>
-<li>제공 multi-robot launch로 두 Carter에 각각 Nav2를 띄운다.</li>
-<li>robot1/robot2에 별도 goal을 보내 독립 반응을 확인한다.</li>
-<li>simulation interface로 초기화 및 반복 시험 흐름을 확인한다.</li>
-<li>제공 SIL 스크립트의 입력, 성공 조건, 출력 로그를 기록한다.</li>
-</ol>
-<p>실습 자산의 실제 설치 위치·명령·패키지 이름은 DLI 압축 파일 내부 README와 해당 환경의 안내를 우선한다. 이 순서는 개념 재현 순서이며, 사용자의 환경에서 명령을 실행했다는 보고가 아니다.</p>
-<h2 id="section-13">11. 용어와 핵심 정리</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>경로가 이상하다고 바로 경로 계획기 설정을 바꾸면, 좌표나 토픽 연결
+같은 근본 원인을 가릴 수 있다. 명령 경로와 좌표가 맞는지 먼저
+확인한다.</p>
+<h2 id="section-12">10. 직접 따라가기: 실습 로드맵</h2>
+<h3 id="전체-흐름">전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="13일차 LiDAR·구동 그래프 확인 → 창고 점유 격자 지도 생성 → 한 대 Nav2 실행·짧은 목표 → 두 대 Nav2를 이름공간으로 실행 → 한 대씩 목표·독립 반응 확인 → Simulation Control로 초기화·재생 → 자동 배송 시험 스크립트로 반복"><svg
+ viewBox="0.00 0.00 246.92 457.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn14-4-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 444.96)">
+<title>G</title>
+<g id="rn14-4-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M196.5,-432C196.5,-432 24.5,-432 24.5,-432 18.5,-432 12.5,-426 12.5,-420 12.5,-420 12.5,-408 12.5,-408 12.5,-402 18.5,-396 24.5,-396 24.5,-396 196.5,-396 196.5,-396 202.5,-396 208.5,-402 208.5,-408 208.5,-408 208.5,-420 208.5,-420 208.5,-426 202.5,-432 196.5,-432"/>
+<text text-anchor="middle" x="110.5" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">13일차 LiDAR·구동 그래프 확인</text>
+</g>
+<g id="rn14-4-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M175,-366C175,-366 46,-366 46,-366 40,-366 34,-360 34,-354 34,-354 34,-342 34,-342 34,-336 40,-330 46,-330 46,-330 175,-330 175,-330 181,-330 187,-336 187,-342 187,-342 187,-354 187,-354 187,-360 181,-366 175,-366"/>
+<text text-anchor="middle" x="110.5" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">창고 점유 격자 지도 생성</text>
+</g>
+<g id="rn14-4-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M110.5,-395.85C110.5,-388.96 110.5,-380.9 110.5,-373.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="112.95,-373.2 110.5,-366.2 108.05,-373.2 112.95,-373.2"/>
+</g>
+<g id="rn14-4-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M182.5,-300C182.5,-300 38.5,-300 38.5,-300 32.5,-300 26.5,-294 26.5,-288 26.5,-288 26.5,-276 26.5,-276 26.5,-270 32.5,-264 38.5,-264 38.5,-264 182.5,-264 182.5,-264 188.5,-264 194.5,-270 194.5,-276 194.5,-276 194.5,-288 194.5,-288 194.5,-294 188.5,-300 182.5,-300"/>
+<text text-anchor="middle" x="110.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">한 대 Nav2 실행·짧은 목표</text>
+</g>
+<g id="rn14-4-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M110.5,-329.85C110.5,-322.96 110.5,-314.9 110.5,-307.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="112.95,-307.2 110.5,-300.2 108.05,-307.2 112.95,-307.2"/>
+</g>
+<g id="rn14-4-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M196.5,-234C196.5,-234 24.5,-234 24.5,-234 18.5,-234 12.5,-228 12.5,-222 12.5,-222 12.5,-210 12.5,-210 12.5,-204 18.5,-198 24.5,-198 24.5,-198 196.5,-198 196.5,-198 202.5,-198 208.5,-204 208.5,-210 208.5,-210 208.5,-222 208.5,-222 208.5,-228 202.5,-234 196.5,-234"/>
+<text text-anchor="middle" x="110.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">두 대 Nav2를 이름공간으로 실행</text>
+</g>
+<g id="rn14-4-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M110.5,-263.85C110.5,-256.96 110.5,-248.9 110.5,-241.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="112.95,-241.2 110.5,-234.2 108.05,-241.2 112.95,-241.2"/>
+</g>
+<g id="rn14-4-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M184.5,-168C184.5,-168 36.5,-168 36.5,-168 30.5,-168 24.5,-162 24.5,-156 24.5,-156 24.5,-144 24.5,-144 24.5,-138 30.5,-132 36.5,-132 36.5,-132 184.5,-132 184.5,-132 190.5,-132 196.5,-138 196.5,-144 196.5,-144 196.5,-156 196.5,-156 196.5,-162 190.5,-168 184.5,-168"/>
+<text text-anchor="middle" x="110.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">한 대씩 목표·독립 반응 확인</text>
+</g>
+<g id="rn14-4-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M110.5,-197.85C110.5,-190.96 110.5,-182.9 110.5,-175.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="112.95,-175.2 110.5,-168.2 108.05,-175.2 112.95,-175.2"/>
+</g>
+<g id="rn14-4-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M209,-102C209,-102 12,-102 12,-102 6,-102 0,-96 0,-90 0,-90 0,-78 0,-78 0,-72 6,-66 12,-66 12,-66 209,-66 209,-66 215,-66 221,-72 221,-78 221,-78 221,-90 221,-90 221,-96 215,-102 209,-102"/>
+<text text-anchor="middle" x="110.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Simulation Control로 초기화·재생</text>
+</g>
+<g id="rn14-4-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M110.5,-131.85C110.5,-124.96 110.5,-116.9 110.5,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="112.95,-109.2 110.5,-102.2 108.05,-109.2 112.95,-109.2"/>
+</g>
+<g id="rn14-4-node7" class="node">
+<title>G</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M193,-36C193,-36 28,-36 28,-36 22,-36 16,-30 16,-24 16,-24 16,-12 16,-12 16,-6 22,0 28,0 28,0 193,0 193,0 199,0 205,-6 205,-12 205,-12 205,-24 205,-24 205,-30 199,-36 193,-36"/>
+<text text-anchor="middle" x="110.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">자동 배송 시험 스크립트로 반복</text>
+</g>
+<g id="rn14-4-edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#83a76b" d="M110.5,-65.85C110.5,-58.96 110.5,-50.9 110.5,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="112.95,-43.2 110.5,-36.2 108.05,-43.2 112.95,-43.2"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="필요-환경">필요 환경</h3>
+<ul>
+<li>OS·GPU: Isaac Sim 공식 요구사항을 만족하는 Ubuntu PC와 NVIDIA RTX
+GPU. 이 과정은 Ubuntu 24.04, Isaac Sim 5.1, ROS 2 Jazzy 기준이다.</li>
+<li>ROS 2 패키지: Nav2, RViz2, simulation_interfaces.</li>
+<li>장면과 로봇: Isaac Sim의 공식 다중 로봇 내비게이션 예제(Nova Carter
+여러 대)와 그 launch 패키지. 공식 튜토리얼에서는 Window &gt; Examples
+&gt; Robotics Examples의 ROS2 &gt; Navigation &gt; Multiple Robots에서
+병원·사무실 장면을 연다.</li>
+<li>공식 문서는 다중 로봇 내비게이션이 CPU를 많이 쓴다고 밝히므로,
+처음에는 로봇 수를 줄여 시작한다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 명령·작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>13일차 연결 확인</td>
+<td><code>ros2 topic hz /robot1/scan</code></td>
+<td>로봇별 LiDAR·속도 토픽이 따로 있다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>지도 준비</td>
+<td>Occupancy Map 확장으로 지도·YAML 저장</td>
+<td>RViz2에서 LiDAR 점이 지도 벽과 겹친다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>한 대 주행</td>
+<td>Nav2 실행, RViz2의 목표 지정</td>
+<td>경로가 통로로 잡히고 목표 근처에 도착한다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>두 대 주행</td>
+<td>이름공간별 Nav2 실행</td>
+<td>각 로봇이 자기 목표만 받아 움직인다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>시뮬레이터 제어</td>
+<td><code>/reset_simulation</code>,
+<code>/set_simulation_state</code></td>
+<td>명령만으로 초기화·재생이 된다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>자동 시험</td>
+<td>초기화→목표→결과 기록 반복 스크립트</td>
+<td>시험마다 결과와 최종 위치 오차가 기록된다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>⚠️ 지도 원점과 해상도가 틀리면 Nav2 설정을 아무리 바꿔도 해결되지
+않는다. 2단계를 건너뛰지 않는다.</p>
+<p>⚠️ Nav2를 실행하기 전에 시뮬레이션을 재생해 둔다. 공식 튜토리얼도
+ROS를 실행하기 전에 Play를 누르라고 안내한다.</p>
+<h3 id="ai에게-도움받기">AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+<th>결과 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>두 로봇의 Nav2 설정에서 절대 이름으로 적힌 토픽을 찾아 주는
+점검</td>
+<td><code>scan</code>, <code>cmd_vel</code>, 좌표 이름이 모두
+포함되는지</td>
+<td>이름공간을 따르지 않는 토픽 목록이 나온다.</td>
+</tr>
+<tr class="even">
+<td>초기화→목표 전송→결과 기록을 반복하는 자동 배송 시험 스크립트</td>
+<td>제한 시간, 성공 기준(최종 위치 오차)이 숫자로 정해졌는지</td>
+<td>시험 회차별 성공 여부·소요 시간·오차가 CSV로 남는다.</td>
+</tr>
+<tr class="odd">
+<td>내 Isaac Sim 버전에서 Simulation Control 서비스 목록을 확인하는
+명령</td>
+<td>실제 서비스 이름과 형식이 내 환경과 같은지</td>
+<td>사용 가능한 서비스 목록과 호출 예시가 나온다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>막히면 AI에게 "지금 단계 + OS·Isaac Sim·ROS 2 버전 +
+<code>ros2 node list</code>·<code>ros2 action list</code> 결과 + 에러
+메시지 전문"을 함께 주고 물어본다.</p>
+<h2 id="section-13">11. 헷갈리기 쉬운 점</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>속도 명령 vs 목표 위치</td>
+<td>속도 명령은 "지금 이 속도로", 목표 위치는 "저기로 가라"다. Nav2는
+목표를 받아 속도 명령을 만든다.</td>
+</tr>
+<tr class="even">
+<td>지도 vs 비용 지도</td>
+<td>지도는 벽이 있는지만, 비용 지도는 로봇 크기와 새 장애물까지 반영한
+"가기 어려운 정도"다.</td>
+</tr>
+<tr class="odd">
+<td>경로 계획기 vs 제어기</td>
+<td>계획기는 전체 길을 그리고, 제어기는 그 길을 따라가는 매 순간 속도를
+정한다.</td>
+</tr>
+<tr class="even">
+<td>토픽 vs 액션</td>
+<td>토픽은 계속 흘려보내는 방송, 액션은 목표를 보내고 진행·결과를 받는
+긴 작업이다.</td>
+</tr>
+<tr class="odd">
+<td>절대 이름 vs 상대 이름</td>
+<td><code>/scan</code>은 이름공간을 따르지 않고, <code>scan</code>은
+<code>/robot1/scan</code>처럼 바뀐다.</td>
+</tr>
+<tr class="even">
+<td>Nav2 결과 성공 vs 실제 도착</td>
+<td>결과 메시지와 실제 최종 위치 오차를 함께 봐야 한다.</td>
+</tr>
+<tr class="odd">
+<td>SIL 시험 통과 vs 실물 안전</td>
+<td>시뮬레이션 반복 시험은 개발을 돕지만, 실물 안전은 실물 시험으로
+확인한다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="section-14">12. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>
-<th>의미</th>
+<th>한 줄 정의</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Occupancy Map</td>
-<td>공간 셀의 점유 여부를 나타내는 지도</td>
-</tr>
-<tr class="even">
 <td>Nav2</td>
-<td>ROS 2 기반 이동 로봇 내비게이션 스택</td>
-</tr>
-<tr class="odd">
-<td>Costmap</td>
-<td>장애물과 로봇 크기를 고려해 주행 비용을 표현</td>
+<td>목표 위치를 받아 위치 추정·경로 계획·제어를 수행하는 ROS 2 자율주행
+소프트웨어 묶음이다.</td>
 </tr>
 <tr class="even">
-<td>Goal Pose</td>
-<td>목적 위치와 방향</td>
+<td>점유 격자 지도(occupancy map)</td>
+<td>공간을 칸으로 나눠 막힘·빔·모름을 표시한 지도다.</td>
 </tr>
 <tr class="odd">
-<td>Namespace</td>
-<td>로봇별 토픽·노드 경로 분리</td>
+<td>해상도·원점</td>
+<td>지도 한 칸의 실제 크기와, 지도 그림이 실제 좌표와 맞는
+기준점이다.</td>
 </tr>
 <tr class="even">
-<td>SIL</td>
-<td>제어 소프트웨어를 시뮬레이션에서 시험하는 방식</td>
+<td>위치 추정(localization)</td>
+<td>지도 위에서 로봇의 현재 위치와 방향을 추정하는 일이다.</td>
 </tr>
 <tr class="odd">
-<td>Simulation Interface</td>
-<td>ROS 2를 통한 시뮬레이터 제어 인터페이스</td>
+<td>비용 지도(costmap)</td>
+<td>장애물과 로봇 크기를 반영해 주행 난이도를 점수로 나타낸 지도다.</td>
+</tr>
+<tr class="even">
+<td>경로 계획기(planner)</td>
+<td>목표까지 지나갈 전체 경로를 계산한다.</td>
+</tr>
+<tr class="odd">
+<td>제어기(controller)</td>
+<td>경로를 따라가도록 매 순간 속도 명령을 만든다.</td>
+</tr>
+<tr class="even">
+<td>목표 자세(goal pose)</td>
+<td>도착할 위치와 그때 바라볼 방향이다.</td>
+</tr>
+<tr class="odd">
+<td>액션(action)</td>
+<td>목표를 보내고 진행 상황과 결과를 받는 ROS 2 통신 방식이다.</td>
+</tr>
+<tr class="even">
+<td>교착(deadlock)</td>
+<td>두 로봇이 서로 길을 막아 둘 다 움직이지 못하는 상태다.</td>
+</tr>
+<tr class="odd">
+<td>Simulation Interfaces</td>
+<td>시뮬레이터를 ROS 2 서비스로 재생·정지·초기화·단계 진행하는 공통
+규격이다.</td>
+</tr>
+<tr class="even">
+<td>SIL 자동 시험</td>
+<td>시뮬레이터 초기화부터 결과 기록까지를 스크립트로 반복하는 소프트웨어
+시험이다.</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-14">12. 스스로 점검하기</h2>
-<ol type="1">
-<li>점유 지도에서 미지 셀과 비점유 셀은 어떻게 다른가?</li>
-<li><code>/robot1/cmd_vel</code>과 <code>/robot2/cmd_vel</code>이 필요한 이유는 무엇인가?</li>
-<li>Nav2 goal action이 보이지만 로봇이 움직이지 않으면 어느 연결을 점검할까?</li>
-<li>같은 창고에서 두 로봇을 주행시킬 때 namespace 외에 확인할 조건은 무엇인가?</li>
-<li>한 번의 SIL 성공이 실물 로봇의 안전을 증명하지 않는 이유는 무엇인가?</li>
-</ol>
+</table>
+</div>
+<h3 id="스스로-점검하기">스스로 점검하기</h3>
+<details>
+<summary>
+속도 명령을 직접 보내는 방식과 Nav2에 목표를 주는 방식은 무엇이 다른가?
+</summary>
+<p>직접 보내면 사람이 매 순간 속도를 정해야 한다. Nav2는 목표 위치만
+받으면 위치를 추정하고 길을 계획해 속도 명령을 스스로 만든다.</p>
+</details>
+<details>
+<summary>
+점유 격자 지도에서 미지 칸과 비점유 칸은 어떻게 다른가?
+</summary>
+<p>비점유 칸은 비어 있다고 확인된 칸이고, 미지 칸은 아직 관측하지 못해
+비었는지 막혔는지 모르는 칸이다.</p>
+</details>
+<details>
+<summary>
+지도의 해상도나 원점이 틀리면 어떤 일이 생기는가?
+</summary>
+<p>지도 위 벽과 실제 장면의 벽이 어긋나, 빈 통로를 막힌 곳으로 보거나
+벽을 빈 곳으로 보게 된다. Nav2 설정을 바꿔도 해결되지 않는다.</p>
+</details>
+<details>
+<summary>
+목표를 받는 액션은 보이는데 로봇이 움직이지 않으면 어디를 볼까?
+</summary>
+<p>제어기가 속도 명령을 내보내는지, 그 명령이 자기 로봇의
+<code>cmd_vel</code>로 가는지, 13일차의 구동 그래프가 그 토픽을
+구독하는지를 차례로 본다.</p>
+</details>
+<details>
+<summary>
+두 로봇을 함께 주행시킬 때 이름공간 외에 확인할 것은?
+</summary>
+<p>LiDAR 입력과 몸체 좌표 이름이 로봇별로 나뉘었는지, 절대 이름으로 적힌
+토픽이 없는지, 시작 위치가 각각 맞는지, 좁은 통로에서 마주칠 때의 시험
+조건을 확인한다.</p>
+</details>
+<details>
+<summary>
+시뮬레이터를 ROS 2 명령으로 초기화·재생할 수 있으면 무엇이 좋은가?
+</summary>
+<p>시험 스크립트가 사람 손 없이 같은 시작 상태에서 주행 시험을 여러 번
+반복하고 결과를 기록할 수 있다.</p>
+</details>
+<details>
+<summary>
+SIL 시험을 한 번 통과하면 실물 로봇도 안전한가?
+</summary>
+<p>아니다. 조건을 바꿔 여러 번 시험해야 하고, 시뮬레이션과 현실의 차이가
+있으므로 실물 안전은 실물 시험으로 따로 확인해야 한다.</p>
+</details>
 <h2 id="section-15">13. 다음 글</h2>
-<p>DAY 15에서는 GPU 가속 ROS 2 인식, Grasp Editor, RT-DETR 검출의 CPU/GPU 비교와 cuMotion을 이용한 Pick &amp; Place를 다룬다.</p>
-<p><a href="https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/">← 13일차: Isaac Sim·ROS 2·LiDAR·차동 구동</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/gpu-perception-pick-place/">15일차: GPU 가속 인식과 Pick &amp; Place</a></p>
+<p>15일차에는 이동에서 조작으로 넘어간다. 카메라로 물체를 찾는 인식을
+GPU로 빠르게 처리하고, 로봇팔이 물체를 집을 자세를 정한 뒤 충돌 없이
+움직이는 경로를 계산해 집어 옮기는 Pick &amp; Place를 다룬다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a
+href="/archive/autonomous-robotics-foundations/">자율로봇의
+기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a
+href="/archive/isaac-sim-first-mobile-robot/">Isaac
+Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a
+href="/archive/urdf-robot-import-sensors/">URDF
+로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a
+href="/archive/openusd-robot-asset-assembly/">OpenUSD
+로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a
+href="/archive/ros2-sil-hil-robot-control/">ROS
+2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a
+href="/archive/isaac-ros-segmentation-sil/">Isaac
+ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a
+href="/archive/hil-sdg-domain-gap/">HIL과
+합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a
+href="/archive/kit-app-streaming-container/">Omniverse
+Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a
+href="/archive/physical-ai-isaac-lab-environments/">Physical
+AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a
+href="/archive/robot-learning-gait-policies/">로봇
+강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a
+href="/archive/rotary-pendulum-reward-policy/">회전
+역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a
+href="/archive/reality-gap-system-identification-sim-to-real/">Reality
+Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a
+href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac
+Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li>Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지 (이 글)</li>
+<li><a
+href="/archive/gpu-perception-pick-place/">GPU
+가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a
+href="/archive/pl2m-joint-control-reach-rl/">PL-2M
+관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a
+href="/archive/openusd-workbooth-kit-extension/">OpenUSD
+작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a
+href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵
+인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a
+href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen
+창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a
+href="/archive/kit-warehouse-digital-twin/">Kit
+앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+</ol>
 <h2 id="section-16">References</h2>
 <ul>
-<li>NVIDIA DLI, <em>Getting Started with Isaac ROS</em>, Day 14 <code>present_14-1</code>~<code>present_14-5</code> (사용자 제공 ZIP)</li>
-<li><code>multi_carter_nav2.launch.py</code>, <code>sil_delivery_test.py</code> (DLI 제공 실습 자료)</li>
-<li>ROS 2 Navigation2 공식 문서와 ROS 2 Simulation Interfaces 자료 (버전별 설치 환경에서 확인)</li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/tutorial_ros2_multi_navigation.html">NVIDIA
+Isaac Sim 5.1 — Multiple Robot ROS2 Navigation</a></li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/tutorial_ros2_navigation.html">NVIDIA
+Isaac Sim 5.1 — ROS 2 Navigation</a></li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/ros2_tutorials/tutorial_ros2_simulation_control.html">NVIDIA
+Isaac Sim 5.1 — ROS2 Simulation Control</a></li>
+<li><a href="https://docs.nav2.org/" target="_blank" rel="noopener noreferrer">Nav2 공식 문서</a></li>
+<li><a
+href="https://github.com/ros-simulation/simulation_interfaces">ROS 2
+Simulation Interfaces 저장소</a></li>
 </ul>
 
-</article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 14 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Nav2는 무엇을 해결하는가</a><a href="#section-4">2. Occupancy Map 읽기</a><a href="#section-5">3. Nav2의 구성 블록</a><a href="#section-6">4. 단일 Carter의 목표 주행을 먼저 확인한다</a><a href="#section-7">5. 두 로봇 Nav2와 namespace</a><a href="#section-8">6. 좁은 통로와 두 로봇의 상호작용</a><a href="#section-9">7. ROS 2 Simulation Interfaces</a><a href="#section-10">8. SIL 자동 시험으로 목표 배송을 검증한다</a><a href="#section-11">9. 오류를 층별로 분리한다</a><a href="#section-12">10. 단계별 재현 순서</a><a href="#section-13">11. 용어와 핵심 정리</a><a href="#section-14">12. 스스로 점검하기</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/gpu-perception-pick-place/"><span class="related-post-date">다음 연구노트 · 2026-12-11</span><span class="related-post-title">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</span><span class="related-post-summary">로봇팔이 물체를 집어 옮기는 Pick &amp; Place가 인식, 좌표 변환, 잡는 자세, 동작 계획, 실행의 연결이라는 점을 설명한다. GPU로 물체 검출을 빠르게 하는 이유, Grasp Editor로 잡는 자세를 정하는 방법, cuMotion으로 충돌 없는 팔 동작을 계획하는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/isaac-sim-ros2-lidar-differential-drive/"><span class="related-post-date">이전 연구노트 · 2026-12-09</span><span class="related-post-title">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</span><span class="related-post-summary">Isaac Sim의 이동로봇이 LiDAR 데이터를 ROS 2로 보내고, ROS 2의 속도 명령을 받아 두 바퀴로 움직이는 흐름을 설명한다. 같은 장면에 로봇 두 대를 둘 때 이름공간으로 통신을 나누는 이유와 방법을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/ros2-sil-hil-robot-control/"><span class="related-post-date">관련 연구노트 · 2026-11-27</span><span class="related-post-title">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</span><span class="related-post-summary">ROS 2의 노드·토픽·Twist 속도 명령이 Isaac Sim 로봇을 구동하는 흐름을 설명한다. SIL과 HIL의 차이, OmniGraph와 Python API의 역할, 시뮬레이션 검증에서 실제 로봇 컴퓨터로 이어지는 순서를 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/mobilitygen-warehouse-patrol-dataset/"><span class="related-post-date">관련 연구노트 · 2026-12-17</span><span class="related-post-title">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</span><span class="related-post-summary">Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 14 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Nav2는
+&quot;어디로 갈지&quot;만 받고 &quot;어떻게 갈지&quot;는 스스로 정한다</a><a href="#section-4">2. 지도: 공간을
+칸으로 나눠 벽과 빈 곳을 표시한다</a><a href="#section-5">3. Nav2 안에는
+역할이 다른 프로그램들이 함께 돈다</a><a href="#section-6">4. 한 대로 먼저 목표 주행을
+확인한다</a><a href="#section-7">5. 두 대로 넓히기:
+이름공간을 지도·위치·목표까지</a><a href="#section-8">6. 좁은 통로에서 두 로봇이
+만나면</a><a href="#section-9">7.
+시뮬레이터를 ROS 2로 제어한다: Simulation Interfaces</a><a href="#section-10">8. 주행 시험을
+자동으로 반복한다: SIL 배송 시험</a><a href="#section-11">9. 문제가 생기면 층을 나눠
+찾는다</a><a href="#section-12">10. 직접 따라가기: 실습 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>

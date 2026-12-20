@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="MobilityGen에서 창고 순찰 모션을 생성하고 주행 상태와 센서 자료를 기록·검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다."><title>MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별"><meta property="og:description" content="MobilityGen에서 창고 순찰 모션을 생성하고 주행 상태와 센서 자료를 기록·검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-17"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별","description":"MobilityGen에서 창고 순찰 모션을 생성하고 주행 상태와 센서 자료를 기록·검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다.","datePublished":"2026-12-17","mainEntityOfPage":"https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다."><title>MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별"><meta property="og:description" content="Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-17"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별","description":"Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다.","datePublished":"2026-12-17","mainEntityOfPage":"https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -112,505 +112,934 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</li></ol></nav>
 </div>
 <div class="article-meta"><span class="category">RESEARCH NOTE / DAY 19</span><time datetime="2026-12-17">2026-12-17</time></div>
-<h1 class="article-title" id="article-title">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</h1><p class="rn-description">MobilityGen에서 창고 순찰 모션을 생성하고 주행 상태와 센서 자료를 기록·검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다.</p>
+<h1 class="article-title" id="article-title">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</h1><p class="rn-description">Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다.</p>
 <div class="rn-meta"><span>2026.12.17</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 19</span></div><div class="rn-tags"><span>MobilityGen</span><span>합성 데이터</span><span>창고</span><span>주행</span><span>센서</span><span>데이터셋</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 모션 데이터란</a><a href="#section-4">2. 데이터 생성 파이프라인</a><a href="#section-5">3. 창고 장면과 occupancy map</a><a href="#section-6">4. 순찰 시나리오와 명령 분포</a><a href="#section-7">5. MobilityGen에서 기록 시작</a><a href="#section-8">6. 기록 형식과 프레임</a><a href="#section-9">7. 영상과 센서 렌더링 재생</a><a href="#section-10">8. Dataset 통계와 품질 선별</a><a href="#section-11">9. 학습으로 넘기는 handoff</a><a href="#section-12">10. 재현 가능한 실행 노트</a><a href="#section-13">11. 스스로 점검하기</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav></details><h2 id="section-1">요약</h2>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 주행 데이터는 &quot;움직임 +
+그때의 관측&quot;이다</a><a href="#section-4">2. 데이터를 만드는 순서</a><a href="#section-5">3. 창고 장면과 지도를 맞춘다</a><a href="#section-6">4. 주행 방식: 직접 조종 또는
+자동 주행</a><a href="#section-7">5. 기록을 시작한다</a><a href="#section-8">6. 기록 안에 무엇이 들었는지
+읽는다</a><a href="#section-9">7. 재생해서 눈으로 확인한다</a><a href="#section-10">8. 통계를 내고 품질로 골라낸다</a><a href="#section-11">9. 학습으로 넘기기:
+데이터 나누기를 조심한다</a><a href="#section-12">10. 직접 따라가기: 실습 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></details>
+<h2 id="section-1">요약</h2>
 <ul>
-<li>MobilityGen은 Isaac Sim에서 이동로봇의 모션과 센서 데이터를 생성해 자율주행 학습·평가 데이터를 만드는 도구다.</li>
-<li>DLI 자료는 장면과 순찰 경로를 구성하고, 로봇 상태·프레임·이미지를 기록한 뒤 통계·시각화·선별·학습 입력으로 연결한다.</li>
-<li>Occupancy map과 로봇 경로, 센서 렌더링을 함께 검사해야 기록 데이터가 의도한 창고를 표현하는지 알 수 있다.</li>
-<li>원본 기록을 보존하고 데이터 버전·메타데이터·품질 기준을 관리한다. 한 경로의 데이터만으로 일반화 성능을 주장하지 않는다.</li>
+<li>자율주행 로봇을 학습시키려면 "어떻게 움직였고 그때 무엇이
+보였는지"를 담은 주행 데이터가 많이 필요하다. 실제 창고에서 모으기는
+비싸고 느리므로, 시뮬레이터에서 만든다.</li>
+<li>MobilityGen은 Isaac Sim에서 이동로봇의 주행을 만들고, 그 주행에 맞춰
+카메라·센서 데이터를 기록하는 도구 모음이다. 사람이 직접 조종하거나,
+무작위 경로로 자동 주행시킬 수 있다.</li>
+<li>기록 파일이 생겼다고 데이터가 쓸 만한 것은 아니다. 프레임을 직접
+재생해 보고, 통계를 내고, 품질 기준으로 골라내야 한다. 원본은 지우지
+않고 그대로 둔다.</li>
+<li>연속된 영상 프레임을 무작위로 학습·평가에 나누면 거의 같은 장면이
+양쪽에 들어가 성능이 부풀려진다. 주행(에피소드) 단위로 나눈다.</li>
 </ul>
-<p><strong>English summary:</strong> This note follows the DLI MobilityGen workflow for generating warehouse patrol motion and sensor data in Isaac Sim. It covers scene and route setup, recording, dataset inspection, curation, and the handoff to vision training.</p>
-<p><em>NVIDIA DLI 6 Assembling Digital Twins for Physical AI 업데이트본의 Day 20 자료를 사용자의 4주 일정 Day 19에 대응해 정리했다. 해당 ZIP 업데이트본을 기준으로 삼았다.</em></p>
-<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 업데이트 자료를 따라가기</h2>
-<p>이 아카이브 DAY 19는 제공된 DLI 6 업데이트 자료 내부에서는 MobilityGen의 Day 20으로 표기돼 있다. 교육 일정의 20일과 과정 원본 내부 일차 번호를 구분해야 강의 파일과 노트가 정확히 연결된다. 해당 자료의 흐름은 MobilityGen 개념(<code>20-1</code>), occupancy map 생성(<code>20-2</code>), H1 조종 및 기록(<code>20-3</code>), Carter 자동 기록과 카메라 수정(<code>20-4</code>), 사용자 정의 patrol scenario(<code>20-5</code>), 재생·센서 렌더링(<code>20-6</code>), Python 기록 읽기·선별(<code>20-7</code>), 이미지 장애물 인식(<code>20-8</code>), 데이터셋 미션·풀이(<code>20-9</code>)다.</p>
-<p>창고 USD와 Occupancy Map이 같은 좌표계·원점을 사용하도록 먼저 맞춘다. MobilityGen에서 로봇 유형과 patrol scenario를 지정하고 기록을 시작한다. 코드 실습은 <code>patrol_scenario_blank.py</code>의 도착 처리 로직을 완성해 여러 순찰 지점을 이어 돈다. 제공 자료는 도착과 충돌 모두를 상위 <code>step</code>에서 종료 신호로 표현할 수 있으므로 pose와 목표 끝점의 거리를 추가로 검사해 마지막 순찰점인지, 다음 목표로 갈지 구분한다. 강의 파일에서 안내하는 Isaac Sim 종료·재실행, extension 활성화와 시나리오 선택 순서를 지킨다.</p>
-<p>생성된 파일은 이름만 보고 데이터셋으로 확정하지 않는다. <code>reader.py</code>, <code>l1_read_state.py</code>, <code>l2_dataset_stats.py</code>, <code>l3_frames.py</code> 계열 도구로 state, timestamp, 센서 frame을 읽고 실제 장면과 동기화가 맞는지 일부를 재생한다. <code>l6_curate.py</code>와 manifest에서 제외 이유·레이블·scenario를 추적하고, 학습/검증은 인접 frame이 양쪽에 섞이지 않도록 episode·route·seed 기준으로 분리한다. 생성 영상은 합성 데이터이며 실창고에서 센서 데이터를 수집한 결과가 아니다.</p>
-<table>
+<p><strong>English summary:</strong> This note uses MobilityGen in Isaac
+Sim to generate warehouse patrol data for mobile robots. It covers
+building an occupancy map, recording trajectories by teleoperation or
+automated random paths, replaying recordings to render camera and sensor
+data, inspecting and curating episodes against quality rules without
+deleting the originals, and splitting train and test data by episode to
+avoid leakage.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한
+글이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p>18일차에는 이동·도킹·집기를 하나의 미션으로 묶었다. 그 미션의 이동
+부분을 더 똑똑하게 만들려면, 예컨대 영상만 보고 장애물을 피하는 모델을
+학습하려면 데이터가 필요하다. 19일차는 그 데이터를 시뮬레이터에서 만드는
+날이다. 7일차에 Replicator로 인식용 사진을 만들었다면, 이번에는
+"움직임과 그때의 관측"을 함께 담은 주행 데이터를 만든다.</p>
+<p>1~2절에서 주행 데이터가 무엇이고 어떤 순서로 만드는지 보고, 3~5절에서
+지도·주행 방식·기록을 살핀다. 6~7절은 기록 내용을 읽고 재생해 확인하는
+법, 8~9절은 품질 선별과 학습으로 넘기는 법이다. 10절의 실습 로드맵으로
+마무리한다.</p>
+<h2 id="section-3">1. 주행 데이터는 "움직임 +
+그때의 관측"이다</h2>
+<h3 id="무엇이-들어-있나">무엇이 들어 있나</h3>
+<p>주행 데이터(motion data)는 시간에 따라 로봇이 받은 명령, 실제 위치
+변화, 그 순간 센서가 본 것을 함께 담는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
-<th>재현 메타데이터</th>
-<th>이유</th>
+<th>들어가는 것</th>
+<th>예</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>DLI 업데이트 파일·Isaac Sim/extension 버전</td>
-<td>API 및 시나리오 실행 재현</td>
+<td>시각</td>
+<td>각 기록의 타임스탬프</td>
 </tr>
 <tr class="even">
-<td>USD·map revision·원점</td>
-<td>주행 경로와 frame 정합 확인</td>
+<td>명령</td>
+<td>전진 속도, 회전 속도</td>
 </tr>
 <tr class="odd">
-<td>로봇·scenario·seed·기록 시간</td>
-<td>episode 재현과 데이터 분할</td>
+<td>상태</td>
+<td>로봇 위치·방향, 관절 상태</td>
 </tr>
 <tr class="even">
-<td>원본 기록·curation manifest</td>
-<td>데이터 제외/포함 과정 추적</td>
+<td>관측</td>
+<td>카메라 영상, 깊이, 물체 구분(segmentation)</td>
 </tr>
 <tr class="odd">
-<td>split 기준과 평가 조건</td>
-<td>인접 frame 누수 방지</td>
+<td>정보</td>
+<td>어떤 장면·시나리오·설정으로 만들었는지</td>
 </tr>
 </tbody>
 </table>
-</section>
-<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
-<h3 id="순찰에서-데이터셋까지">순찰에서 데이터셋까지</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 1544.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
+</div>
+<p>이런 데이터가 있으면 "이 장면이 보일 때 이렇게 움직였다"를 모델에게
+가르칠 수 있다. 9일차에 본 모방학습이 이런 데이터를 쓴다.</p>
+<h3 id="실제-데이터가-아니라-합성-데이터다">실제 데이터가 아니라 합성
+데이터다</h3>
+<p>MobilityGen이 만드는 데이터는 실제 창고에서 찍은 것이 아니라, 가상
+장면과 가상 센서로 만든 합성 데이터(synthetic data)다. 원하는 만큼 많이,
+위험한 상황까지 안전하게 만들 수 있다는 장점이 있지만, 가상 장면과 센서
+모델이 현실과 다른 만큼 차이(7·12일차의 현실 차이)도 함께 들어간다.</p>
+<h2 id="section-4">2. 데이터를 만드는 순서</h2>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="창고 장면·지도 → 주행 방식 정하기 → 주행 기록 → 센서 렌더링 재생 → 읽기·통계·품질 검사 → 선별한 데이터셋 → 학습·평가"><svg class="rn-wide-diagram"
+ viewBox="0.00 0.00 921.92 61.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn19-1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 48.96)">
 <title>G</title>
-
-<g id="node1" class="node">
-<title>W</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M222,-36C222,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 222,0 222,0 228,0 234,-6 234,-12 234,-12 234,-24 234,-24 234,-30 228,-36 222,-36"/>
-<text text-anchor="middle" x="117" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Warehouse USD and occupancy map</text>
-</g>
-
-<g id="node2" class="node">
-<title>S</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M426,-36C426,-36 281,-36 281,-36 275,-36 269,-30 269,-24 269,-24 269,-12 269,-12 269,-6 275,0 281,0 281,0 426,0 426,0 432,0 438,-6 438,-12 438,-12 438,-24 438,-24 438,-30 432,-36 426,-36"/>
-<text text-anchor="middle" x="353.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Patrol route and scenario</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>W&#45;&gt;S</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M234.21,-18C234.21,-18 261.98,-18 261.98,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="261.98,-20.45 268.98,-18 261.98,-15.55 261.98,-20.45"/>
-</g>
-
-<g id="node3" class="node">
-<title>R</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M659,-36C659,-36 485,-36 485,-36 479,-36 473,-30 473,-24 473,-24 473,-12 473,-12 473,-6 479,0 485,0 485,0 659,0 659,0 665,0 671,-6 671,-12 671,-12 671,-24 671,-24 671,-30 665,-36 659,-36"/>
-<text text-anchor="middle" x="572" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">MobilityGen robot and sensors</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>S&#45;&gt;R</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M438.29,-18C438.29,-18 465.7,-18 465.7,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="465.7,-20.45 472.7,-18 465.7,-15.55 465.7,-20.45"/>
-</g>
-
-<g id="node4" class="node">
-<title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M870,-36C870,-36 718,-36 718,-36 712,-36 706,-30 706,-24 706,-24 706,-12 706,-12 706,-6 712,0 718,0 718,0 870,0 870,0 876,0 882,-6 882,-12 882,-12 882,-24 882,-24 882,-30 876,-36 870,-36"/>
-<text text-anchor="middle" x="794" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Record motion and frames</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>R&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M671.31,-18C671.31,-18 698.95,-18 698.95,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="698.95,-20.45 705.95,-18 698.95,-15.55 698.95,-20.45"/>
-</g>
-
-<g id="node5" class="node">
-<title>I</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1120,-36C1120,-36 929,-36 929,-36 923,-36 917,-30 917,-24 917,-24 917,-12 917,-12 917,-6 923,0 929,0 929,0 1120,0 1120,0 1126,0 1132,-6 1132,-12 1132,-12 1132,-24 1132,-24 1132,-30 1126,-36 1120,-36"/>
-<text text-anchor="middle" x="1024.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Inspect state, timestamps, frames</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>C&#45;&gt;I</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M882.13,-18C882.13,-18 909.7,-18 909.7,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="909.7,-20.45 916.7,-18 909.7,-15.55 909.7,-20.45"/>
-</g>
-
-<g id="node6" class="node">
-<title>Q</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1298,-36C1298,-36 1179,-36 1179,-36 1173,-36 1167,-30 1167,-24 1167,-24 1167,-12 1167,-12 1167,-6 1173,0 1179,0 1179,0 1298,0 1298,0 1304,0 1310,-6 1310,-12 1310,-12 1310,-24 1310,-24 1310,-30 1304,-36 1298,-36"/>
-<text text-anchor="middle" x="1238.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Curate and annotate</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>I&#45;&gt;Q</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M1132.13,-18C1132.13,-18 1159.81,-18 1159.81,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="1159.81,-20.45 1166.81,-18 1159.81,-15.55 1159.81,-20.45"/>
-</g>
-
-<g id="node7" class="node">
-<title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1509,-36C1509,-36 1357,-36 1357,-36 1351,-36 1345,-30 1345,-24 1345,-24 1345,-12 1345,-12 1345,-6 1351,0 1357,0 1357,0 1509,0 1509,0 1515,0 1521,-6 1521,-12 1521,-12 1521,-24 1521,-24 1521,-30 1515,-36 1509,-36"/>
-<text text-anchor="middle" x="1433" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Manifest and dataset splits</text>
-</g>
-
-<g id="edge6" class="edge">
-<title>Q&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M1310.1,-18C1310.1,-18 1337.71,-18 1337.71,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="1337.71,-20.45 1344.71,-18 1337.71,-15.55 1337.71,-20.45"/>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="데이터-품질과-split">데이터 품질과 split</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 464.04 460.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 448.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>F</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M309,-437C309,-437 225,-437 225,-437 219,-437 213,-431 213,-425 213,-425 213,-413 213,-413 213,-407 219,-401 225,-401 225,-401 309,-401 309,-401 315,-401 321,-407 321,-413 321,-413 321,-425 321,-425 321,-431 315,-437 309,-437"/>
-<text text-anchor="middle" x="267" y="-415.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Raw recording</text>
-</g>
-
-<g id="node2" class="node">
-<title>V</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M337.5,-364C337.5,-364 196.5,-364 196.5,-364 190.5,-364 184.5,-358 184.5,-352 184.5,-352 184.5,-340 184.5,-340 184.5,-334 190.5,-328 196.5,-328 196.5,-328 337.5,-328 337.5,-328 343.5,-328 349.5,-334 349.5,-340 349.5,-340 349.5,-352 349.5,-352 349.5,-358 343.5,-364 337.5,-364"/>
-<text text-anchor="middle" x="267" y="-342.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Preview aligned samples</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>F&#45;&gt;V</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M267,-400.96C267,-400.96 267,-371.09 267,-371.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="269.45,-371.09 267,-364.09 264.55,-371.09 269.45,-371.09"/>
-</g>
-
-<g id="node3" class="node">
-<title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M255.19,-288.9C255.19,-288.9 104.81,-262.1 104.81,-262.1 98.91,-261.05 98.91,-258.95 104.81,-257.9 104.81,-257.9 255.19,-231.1 255.19,-231.1 261.09,-230.05 272.91,-230.05 278.81,-231.1 278.81,-231.1 429.19,-257.9 429.19,-257.9 435.09,-258.95 435.09,-261.05 429.19,-262.1 429.19,-262.1 278.81,-288.9 278.81,-288.9 272.91,-289.95 261.09,-289.95 255.19,-288.9"/>
-<text text-anchor="middle" x="267" y="-256.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Complete and consistent?</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>V&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M267,-327.76C267,-327.76 267,-298.08 267,-298.08"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="269.45,-298.08 267,-291.08 264.55,-298.08 269.45,-298.08"/>
-</g>
-
-<g id="node4" class="node">
-<title>K</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M258.5,-182C258.5,-182 91.5,-182 91.5,-182 85.5,-182 79.5,-176 79.5,-170 79.5,-170 79.5,-158 79.5,-158 79.5,-152 85.5,-146 91.5,-146 91.5,-146 258.5,-146 258.5,-146 264.5,-146 270.5,-152 270.5,-158 270.5,-158 270.5,-170 270.5,-170 270.5,-176 264.5,-182 258.5,-182"/>
-<text text-anchor="middle" x="175" y="-160.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Keep with scenario metadata</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>C&#45;&gt;K</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M181.75,-244.15C181.75,-244.15 181.75,-189.17 181.75,-189.17"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="184.2,-189.17 181.75,-182.17 179.3,-189.17 184.2,-189.17"/>
-<text text-anchor="middle" x="253" y="-203" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">yes</text>
-</g>
-
-<g id="node5" class="node">
-<title>X</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M412,-182C412,-182 306,-182 306,-182 300,-182 294,-176 294,-170 294,-170 294,-158 294,-158 294,-152 300,-146 306,-146 306,-146 412,-146 412,-146 418,-146 424,-152 424,-158 424,-158 424,-170 424,-170 424,-176 418,-182 412,-182"/>
-<text text-anchor="middle" x="359" y="-160.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Reject with reason</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>C&#45;&gt;X</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M359,-245C359,-245 359,-189.17 359,-189.17"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="361.45,-189.17 359,-182.17 356.55,-189.17 361.45,-189.17"/>
-<text text-anchor="middle" x="365.5" y="-203" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">no</text>
-</g>
-
-<g id="node6" class="node">
-<title>G</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M260.5,-109C260.5,-109 89.5,-109 89.5,-109 83.5,-109 77.5,-103 77.5,-97 77.5,-97 77.5,-85 77.5,-85 77.5,-79 83.5,-73 89.5,-73 89.5,-73 260.5,-73 260.5,-73 266.5,-73 272.5,-79 272.5,-85 272.5,-85 272.5,-97 272.5,-97 272.5,-103 266.5,-109 260.5,-109"/>
-<text text-anchor="middle" x="175" y="-87.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Group by episode, route, seed</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>K&#45;&gt;G</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M175,-145.96C175,-145.96 175,-116.09 175,-116.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="177.45,-116.09 175,-109.09 172.55,-116.09 177.45,-116.09"/>
-</g>
-
-<g id="node7" class="node">
-<title>T</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M152,-36C152,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 152,0 152,0 158,0 164,-6 164,-12 164,-12 164,-24 164,-24 164,-30 158,-36 152,-36"/>
-<text text-anchor="middle" x="82" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Train and validation sets</text>
-</g>
-
-<g id="edge6" class="edge">
-<title>G&#45;&gt;T</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M120.75,-72.96C120.75,-72.96 120.75,-43.09 120.75,-43.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="123.2,-43.09 120.75,-36.09 118.3,-43.09 123.2,-43.09"/>
-</g>
-
-<g id="node8" class="node">
-<title>H</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M339,-36C339,-36 199,-36 199,-36 193,-36 187,-30 187,-24 187,-24 187,-12 187,-12 187,-6 193,0 199,0 199,0 339,0 339,0 345,0 351,-6 351,-12 351,-12 351,-24 351,-24 351,-30 345,-36 339,-36"/>
-<text text-anchor="middle" x="269" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Held&#45;out test conditions</text>
-</g>
-
-<g id="edge7" class="edge">
-<title>G&#45;&gt;H</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M229.75,-72.96C229.75,-72.96 229.75,-43.09 229.75,-43.09"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="232.2,-43.09 229.75,-36.09 227.3,-43.09 232.2,-43.09"/>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
-<p>원시 파일을 덮어쓰지 않고 curated manifest에 map·scenario·seed·code 버전을 적는다. 인접 frame의 train/test 누수를 막도록 episode 단위로 분리한다.</p>
-</section>
-<h2 id="section-2">이 글을 읽는 순서</h2>
-<p>DAY 18은 로봇 이동과 도킹, 컵 조작을 미션으로 묶었다. 이제 창고 자율주행을 개선·평가할 학습 자료가 필요하다. MobilityGen의 역할을 이해하고, 순찰 시나리오 구성→기록→데이터 읽기→품질 점검→선별→후속 비전 학습 순서로 읽는다.</p>
-<h2 id="section-3">1. 모션 데이터란</h2>
-<p>모션 데이터는 로봇의 시간에 따른 이동 명령과 실제 상태 변화를 함께 나타낸다. 이동 명령에는 평면 선속도와 회전속도가 포함될 수 있고, 기록에는 pose, 관절·센서 정보와 이미지가 들어갈 수 있다. 어떤 필드가 저장되는지는 생성 설정과 데이터셋 포맷을 확인한다.</p>
-<p>MobilityGen은 가상 장면에서 주행을 생성하고 센서 렌더링과 연결한다. 그 결과는 실제 창고에서 찍은 데이터가 아니라 설정한 가상 장면과 센서 모델에서 만든 합성 자료다.</p>
-<h2 id="section-4">2. 데이터 생성 파이프라인</h2>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 3"><figcaption class="diagram-label">SYSTEM FLOW · 03</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 946.04 59.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
-<title>G</title>
-
-<g id="node1" class="node">
+<g id="rn19-1-node1" class="node">
 <title>A</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M119,-36C119,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 119,0 119,0 125,0 131,-6 131,-12 131,-12 131,-24 131,-24 131,-30 125,-36 119,-36"/>
-<text text-anchor="middle" x="65.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">USD 창고 장면·지도</text>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M91,-36C91,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 91,0 91,0 97,0 103,-6 103,-12 103,-12 103,-24 103,-24 103,-30 97,-36 91,-36"/>
+<text text-anchor="middle" x="51.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">창고 장면·지도</text>
 </g>
-
-<g id="node2" class="node">
+<g id="rn19-1-node2" class="node">
 <title>B</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M322,-36C322,-36 178,-36 178,-36 172,-36 166,-30 166,-24 166,-24 166,-12 166,-12 166,-6 172,0 178,0 178,0 322,0 322,0 328,0 334,-6 334,-12 334,-12 334,-24 334,-24 334,-30 328,-36 322,-36"/>
-<text text-anchor="middle" x="250" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">MobilityGen 주행 시나리오</text>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M232,-36C232,-36 145,-36 145,-36 139,-36 133,-30 133,-24 133,-24 133,-12 133,-12 133,-6 139,0 145,0 145,0 232,0 232,0 238,0 244,-6 244,-12 244,-12 244,-24 244,-24 244,-30 238,-36 232,-36"/>
+<text text-anchor="middle" x="188.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">주행 방식 정하기</text>
 </g>
-
-<g id="edge1" class="edge">
+<g id="rn19-1-edge1" class="edge">
 <title>A&#45;&gt;B</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M131.07,-18C131.07,-18 158.93,-18 158.93,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="158.93,-20.45 165.93,-18 158.93,-15.55 158.93,-20.45"/>
+<path fill="none" stroke="#83a76b" d="M103.15,-18C110.45,-18 118.02,-18 125.51,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="125.95,-20.45 132.95,-18 125.95,-15.55 125.95,-20.45"/>
 </g>
-
-<g id="node3" class="node">
+<g id="rn19-1-node3" class="node">
 <title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M498,-36C498,-36 381,-36 381,-36 375,-36 369,-30 369,-24 369,-24 369,-12 369,-12 369,-6 375,0 381,0 381,0 498,0 498,0 504,0 510,-6 510,-12 510,-12 510,-24 510,-24 510,-30 504,-36 498,-36"/>
-<text text-anchor="middle" x="439.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">로봇 상태·카메라 기록</text>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M334,-36C334,-36 286,-36 286,-36 280,-36 274,-30 274,-24 274,-24 274,-12 274,-12 274,-6 280,0 286,0 286,0 334,0 334,0 340,0 346,-6 346,-12 346,-12 346,-24 346,-24 346,-30 340,-36 334,-36"/>
+<text text-anchor="middle" x="310" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">주행 기록</text>
 </g>
-
-<g id="edge2" class="edge">
+<g id="rn19-1-edge2" class="edge">
 <title>B&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M334.22,-18C334.22,-18 361.85,-18 361.85,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="361.85,-20.45 368.85,-18 361.85,-15.55 361.85,-20.45"/>
+<path fill="none" stroke="#83a76b" d="M244,-18C251.58,-18 259.26,-18 266.57,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="266.73,-20.45 273.73,-18 266.73,-15.55 266.73,-20.45"/>
 </g>
-
-<g id="node4" class="node">
+<g id="rn19-1-node4" class="node">
 <title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M666,-36C666,-36 557,-36 557,-36 551,-36 545,-30 545,-24 545,-24 545,-12 545,-12 545,-6 551,0 557,0 557,0 666,0 666,0 672,0 678,-6 678,-12 678,-12 678,-24 678,-24 678,-30 672,-36 666,-36"/>
-<text text-anchor="middle" x="611.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">읽기·통계·품질 검사</text>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M475,-36C475,-36 388,-36 388,-36 382,-36 376,-30 376,-24 376,-24 376,-12 376,-12 376,-6 382,0 388,0 388,0 475,0 475,0 481,0 487,-6 487,-12 487,-12 487,-24 487,-24 487,-30 481,-36 475,-36"/>
+<text text-anchor="middle" x="431.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">센서 렌더링 재생</text>
 </g>
-
-<g id="edge3" class="edge">
+<g id="rn19-1-edge3" class="edge">
 <title>C&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M510.45,-18C510.45,-18 537.86,-18 537.86,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="537.86,-20.45 544.86,-18 537.86,-15.55 537.86,-20.45"/>
+<path fill="none" stroke="#83a76b" d="M346.21,-18C353.27,-18 360.89,-18 368.55,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="368.59,-20.45 375.59,-18 368.59,-15.55 368.59,-20.45"/>
 </g>
-
-<g id="node5" class="node">
+<g id="rn19-1-node5" class="node">
 <title>E</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M798,-36C798,-36 725,-36 725,-36 719,-36 713,-30 713,-24 713,-24 713,-12 713,-12 713,-6 719,0 725,0 725,0 798,0 798,0 804,0 810,-6 810,-12 810,-12 810,-24 810,-24 810,-30 804,-36 798,-36"/>
-<text text-anchor="middle" x="761.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">선별 데이터셋</text>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M640,-36C640,-36 529,-36 529,-36 523,-36 517,-30 517,-24 517,-24 517,-12 517,-12 517,-6 523,0 529,0 529,0 640,0 640,0 646,0 652,-6 652,-12 652,-12 652,-24 652,-24 652,-30 646,-36 640,-36"/>
+<text text-anchor="middle" x="584.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">읽기·통계·품질 검사</text>
 </g>
-
-<g id="edge4" class="edge">
+<g id="rn19-1-edge4" class="edge">
 <title>D&#45;&gt;E</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M678.17,-18C678.17,-18 705.59,-18 705.59,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="705.59,-20.45 712.59,-18 705.59,-15.55 705.59,-20.45"/>
+<path fill="none" stroke="#83a76b" d="M487.01,-18C494.45,-18 502.19,-18 509.89,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="509.95,-20.45 516.95,-18 509.95,-15.55 509.95,-20.45"/>
 </g>
-
-<g id="node6" class="node">
+<g id="rn19-1-node6" class="node">
 <title>F</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M911,-36C911,-36 857,-36 857,-36 851,-36 845,-30 845,-24 845,-24 845,-12 845,-12 845,-6 851,0 857,0 857,0 911,0 911,0 917,0 923,-6 923,-12 923,-12 923,-24 923,-24 923,-30 917,-36 911,-36"/>
-<text text-anchor="middle" x="884" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">학습·평가</text>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M778,-36C778,-36 694,-36 694,-36 688,-36 682,-30 682,-24 682,-24 682,-12 682,-12 682,-6 688,0 694,0 694,0 778,0 778,0 784,0 790,-6 790,-12 790,-12 790,-24 790,-24 790,-30 784,-36 778,-36"/>
+<text text-anchor="middle" x="736" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">선별한 데이터셋</text>
 </g>
-
-<g id="edge5" class="edge">
+<g id="rn19-1-edge5" class="edge">
 <title>E&#45;&gt;F</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M810.27,-18C810.27,-18 837.82,-18 837.82,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="837.82,-20.45 844.82,-18 837.82,-15.55 837.82,-20.45"/>
+<path fill="none" stroke="#83a76b" d="M652.38,-18C659.73,-18 667.18,-18 674.44,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="674.63,-20.45 681.63,-18 674.63,-15.55 674.63,-20.45"/>
+</g>
+<g id="rn19-1-node7" class="node">
+<title>G</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M884,-36C884,-36 832,-36 832,-36 826,-36 820,-30 820,-24 820,-24 820,-12 820,-12 820,-6 826,0 832,0 832,0 884,0 884,0 890,0 896,-6 896,-12 896,-12 896,-24 896,-24 896,-30 890,-36 884,-36"/>
+<text text-anchor="middle" x="858" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">학습·평가</text>
+</g>
+<g id="rn19-1-edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#83a76b" d="M790.33,-18C797.84,-18 805.5,-18 812.81,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="813,-20.45 820,-18 813,-15.55 813,-20.45"/>
 </g>
 </g>
 </svg>
-</figure>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</div></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
 <th>단계</th>
-<th>핵심 산출물</th>
+<th>결과물</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>장면·지도</td>
-<td>창고 USD와 occupancy map</td>
+<td>창고 USD 장면과 점유 격자 지도</td>
 </tr>
 <tr class="even">
-<td>주행 설정</td>
-<td>로봇 종류, 경로, 명령 분포</td>
+<td>주행 방식</td>
+<td>로봇 종류, 조종 방식, 경로·속도 범위</td>
 </tr>
 <tr class="odd">
 <td>기록</td>
-<td>episode별 motion·frame·sensor 데이터</td>
+<td>주행(에피소드)별 명령·위치 기록</td>
 </tr>
 <tr class="even">
-<td>분석</td>
-<td>시간 범위·누락·좌표·클래스 통계</td>
+<td>센서 렌더링</td>
+<td>기록한 주행을 다시 재생하며 얻은 카메라·센서 데이터</td>
 </tr>
 <tr class="odd">
-<td>선별</td>
-<td>품질 기준을 통과한 episode 인덱스</td>
+<td>검사·통계</td>
+<td>누락·이상값·분포 확인 결과</td>
 </tr>
 <tr class="even">
+<td>선별</td>
+<td>품질 기준을 통과한 에피소드 목록</td>
+</tr>
+<tr class="odd">
 <td>학습</td>
-<td>기록 데이터를 소비하는 모델과 평가 결과</td>
+<td>선별 데이터로 학습한 모델과 평가 결과</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-5">3. 창고 장면과 occupancy map</h2>
-<p>장면은 선반·통로·교차로·장애물·조명 조건을 정의한다. MobilityGen 주행 경로가 실제로 통과해야 할 영역과 지도 좌표를 정합한다. DLI update ZIP은 Occupancy Map 관련 파이썬 파일과 주행 기록 자료를 제공한다.</p>
-<p>지도 격자와 USD world 좌표의 원점·축·해상도 관계를 확인한다. 경로가 지도 밖을 지나거나 선반 collider를 통과하면 이후 데이터에 잘못된 주행이 들어갈 수 있다. 지도 시각화와 시뮬레이터 화면을 나란히 보고 시작·종료 위치 및 회전 방향을 맞춘다.</p>
-<h2 id="section-6">4. 순찰 시나리오와 명령 분포</h2>
-<p>제공 <code>patrol_scenario.py</code>와 blank starter를 비교해 시나리오에서 변경해야 하는 부분을 찾는다. 순찰 waypoint 순서, 시작 자세, 속도 제한, 대기 구간과 회전 동작이 데이터 다양성을 좌우한다.</p>
-<p>한 가지 고정 속도와 한 가지 경로만 기록하면 학습 데이터가 제한된 조건을 반복한다. 서로 다른 경로·시작 위치·회전·장애물 조건을 포함할 수 있으나, 생성하는 변동이 장면의 물리 제약을 위반하지 않게 제한한다.</p>
-<h2 id="section-7">5. MobilityGen에서 기록 시작</h2>
-<p>MobilityGen UI와 제공 스크립트 흐름으로 시뮬레이터를 설정하고 데이터 경로를 정한다. 업데이트본 코드의 기본 출력 경로는 사용자별 홈 디렉터리 아래 <code>~/nvidia_dli/work/day20/MobilityGenData</code> 형태로 구성될 수 있다. 제공 스크립트는 <code>MOBILITY_GEN_DATA</code> 환경변수로 데이터 경로를 바꿀 수 있으므로 실행 전 실제 경로를 확인한다.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$MOBILITY_GEN_DATA</span><span class="st">&quot;</span></span></code></pre></div>
-<p>경로를 바꿀 때 기존 기록을 덮어쓰지 않도록 새로운 run ID 또는 폴더를 만든다. 자료의 변수명은 제공 코드 기준이며, 설치한 실행 환경에서 같은 경로·권한이 있는지 확인한다.</p>
-<h2 id="section-8">6. 기록 형식과 프레임</h2>
-<p>데이터 reader로 episode와 frame 정보를 읽고, 어떤 필드가 저장되는지 확인한다. 상태를 읽는 <code>l1_read_state.py</code>, dataset 통계와 프레임 관련 실습이 제공된다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<h3 id="왜-기록과-센서-렌더링을-나누나">왜 기록과 센서 렌더링을
+나누나</h3>
+<p>MobilityGen은 먼저 로봇의 움직임만 가볍게 기록하고, 카메라 영상 같은
+무거운 센서 데이터는 나중에 그 기록을 다시 재생하면서 만든다. 공식
+문서도 기록한 주행을 Isaac Sim에 포함된 replay_directory.py 스크립트로
+재생해 센서 데이터를 만든다. 이렇게 나누면 주행은 빠르게 많이 만들고,
+센서 설정(해상도, 카메라 종류)은 나중에 바꿔 다시 렌더링할 수 있다.</p>
+<h2 id="section-5">3. 창고 장면과 지도를 맞춘다</h2>
+<h3 id="지도가-필요한-이유">지도가 필요한 이유</h3>
+<p>MobilityGen은 로봇이 갈 수 있는 곳과 없는 곳을 알아야 무작위 경로를
+만들 때 벽이나 선반을 뚫지 않는다. 그래서 14일차에 본 점유 격자 지도를
+먼저 만든다. 공식 튜토리얼은 창고 장면(warehouse_multiple_shelves.usd)을
+MobilityGen 창의 Stage 칸에 넣어 시나리오를 만든다.</p>
+<h3 id="지도와-장면이-맞는지-확인">지도와 장면이 맞는지 확인</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>필드 예시</th>
+<th>확인할 것</th>
+<th>어긋나면</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>지도 원점·축 방향</td>
+<td>로봇이 지도상으로는 통로인데 실제로는 선반 속을 달린다.</td>
+</tr>
+<tr class="even">
+<td>해상도</td>
+<td>좁은 통로가 지도에서 막히거나, 막힌 곳이 뚫려 보인다.</td>
+</tr>
+<tr class="odd">
+<td>높이 범위</td>
+<td>로봇 센서가 못 보는 높이의 물체가 장애물로 들어가거나 빠진다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>지도 시각화와 시뮬레이터 화면을 나란히 놓고, 시작 위치와 선반 위치가
+맞는지 직접 본다. 지도가 틀리면 그 위에서 만든 모든 주행 데이터에 틀린
+주행이 섞인다.</p>
+<h2 id="section-6">4. 주행 방식: 직접 조종 또는
+자동 주행</h2>
+<h3 id="두-가지-방식">두 가지 방식</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>방식</th>
+<th>하는 법</th>
+<th>좋은 점</th>
+<th>아쉬운 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>직접 조종(teleoperation)</td>
+<td>키보드·게임패드로 사람이 운전</td>
+<td>사람다운 자연스러운 주행</td>
+<td>많이 만들기 어렵다.</td>
+</tr>
+<tr class="even">
+<td>자동 주행</td>
+<td>무작위 가속, 무작위 경로 따라가기</td>
+<td>사람 없이 대량 생성</td>
+<td>비현실적인 움직임이 섞일 수 있다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>공식 문서는 자동 방식으로 무작위 가속(Random Accelerations)과 무작위
+경로 따라가기(Random Path Following)를 제공하고, 튜토리얼에서는 H1
+로봇을 키보드로 조종해 주행을 기록한다. 수업에서는 휴머노이드 H1 조종
+기록과 Carter의 자동 기록을 함께 다뤘다.</p>
+<h3 id="순찰-시나리오와-다양성">순찰 시나리오와 다양성</h3>
+<p>"창고 순찰"을 만들 때는 거쳐 갈 지점(waypoint) 순서, 시작 위치, 속도
+범위, 멈추는 구간, 회전 동작을 정한다. 한 가지 경로를 한 가지 속도로만
+기록하면 모델은 그 조건만 배운다. 경로·시작 위치·속도·장애물 배치를 바꿔
+여러 조건을 넣되, 로봇이 실제로 낼 수 없는 속도나 회전처럼 물리적으로
+말이 안 되는 변화는 넣지 않는다.</p>
+<h2 id="section-7">5. 기록을 시작한다</h2>
+<h3 id="기록-전-확인할-것">기록 전 확인할 것</h3>
+<ul>
+<li>MobilityGen UI 익스텐션이 켜져 있는가. 공식 문서에 따르면 Window
+&gt; Extensions에서 MobilityGen UI를 찾아 켜면 MobilityGen 창과 지도
+표시 창 두 개가 열린다.</li>
+<li>저장 폴더가 어디인가. 기존 기록 위에 덮어쓰지 않도록 시험마다 새
+폴더나 실행 번호를 쓴다.</li>
+<li>여러 GPU가 있는 PC라면 시작 옵션을 확인한다. 최신 문서는
+MobilityGen을 쓸 때 다중 GPU 렌더링을 끄고 Isaac Sim을 실행하라고
+안내한다.</li>
+</ul>
+<pre class="bash"><code>./isaac-sim.sh --/renderer/multiGpu/enabled=false</code></pre>
+<h3 id="한-번의-주행-한-에피소드">한 번의 주행 = 한 에피소드</h3>
+<p>기록은 보통 "시작해서 끝날 때까지 한 번의 주행"을 단위로 저장된다. 이
+단위를 에피소드(episode)라고 한다. 나중에 데이터를 고르고 나누는 단위도
+이 에피소드다.</p>
+<h2 id="section-8">6. 기록 안에 무엇이 들었는지
+읽는다</h2>
+<h3 id="이름을-추측하지-말고-열어-본다">이름을 추측하지 말고 열어
+본다</h3>
+<p>데이터 안의 항목 이름과 배열 모양은 MobilityGen 버전과 설정에 따라
+다르다. 추측해서 코드를 짜지 말고, 기록을 읽어 실제 항목 이름과 크기를
+출력해 본다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>항목 예</th>
 <th>확인할 점</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>timestamp</td>
-<td>단조 증가, 센서 간 동기</td>
+<td>시각</td>
+<td>계속 증가하는지, 센서끼리 시각이 맞는지</td>
 </tr>
 <tr class="even">
-<td>command / velocity</td>
-<td>단위, 좌우·전후 부호</td>
+<td>명령·속도</td>
+<td>단위, 전후·좌우 부호</td>
 </tr>
 <tr class="odd">
-<td>pose / frame</td>
-<td>world·base 좌표계와 변환</td>
+<td>위치·방향</td>
+<td>어느 좌표 기준인지</td>
 </tr>
 <tr class="even">
-<td>camera image</td>
-<td>해상도·frame 수·빈 프레임</td>
+<td>카메라 영상</td>
+<td>해상도, 프레임 수, 빈 프레임</td>
 </tr>
 <tr class="odd">
-<td>depth 또는 segmentation</td>
-<td>값 범위와 label 정의</td>
+<td>깊이·물체 구분</td>
+<td>값 범위, 구분 번호(label)의 뜻</td>
 </tr>
 <tr class="even">
-<td>episode metadata</td>
-<td>시나리오·seed·버전 식별</td>
+<td>에피소드 정보</td>
+<td>시나리오·설정·버전 식별</td>
 </tr>
 </tbody>
-</table></div>
-<p>데이터 포맷 안의 이름을 추측해 쓰지 않는다. <code>reader.py</code>와 DLI <code>l1_read_state.py</code>로 실제 key와 배열 shape를 검사한다.</p>
-<h2 id="section-9">7. 영상과 센서 렌더링 재생</h2>
-<p>기록 파일이 생성됐다고 센서 데이터가 유효하다는 뜻은 아니다. frame reader나 viewer로 실제 프레임을 재생해 카메라가 로봇에 부착된 위치, 관측 방향, 장애물 가림, 렌더링 타이밍을 확인한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>⚠️ 공식 문서에 따르면 Isaac Sim 5.x로 만든 기록은 6.0과 저장 형식이
+달라 재생 전에 변환해야 한다. 버전을 올렸다면 기록 형식부터
+확인한다.</p>
+<h2 id="section-9">7. 재생해서 눈으로 확인한다</h2>
+<h3 id="파일이-있다-데이터가-맞다">파일이 있다 ≠ 데이터가 맞다</h3>
+<p>기록 파일이 생겼다고 그 안의 센서 데이터가 쓸 만하다는 보장은 없다.
+카메라가 엉뚱한 곳을 보고 있거나, 프레임이 빠져 있거나, 로봇이
+순간이동한 기록이 섞여 있을 수 있다. 실제로 재생해서 본다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
 <th>검사</th>
-<th>발견할 수 있는 문제</th>
+<th>찾을 수 있는 문제</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>연속 frame 재생</td>
+<td>연속 프레임 재생</td>
 <td>중복·건너뜀·카메라 흔들림</td>
 </tr>
 <tr class="even">
-<td>RGB overlay</td>
-<td>경로와 시각 장면 불일치</td>
+<td>경로를 영상 위에 겹쳐 보기</td>
+<td>기록된 경로와 보이는 장면이 맞지 않음</td>
 </tr>
 <tr class="odd">
-<td>depth/semantic 확인</td>
-<td>값 범위·label 매핑 오류</td>
+<td>깊이·물체 구분 보기</td>
+<td>값 범위, 구분 번호 오류</td>
 </tr>
 <tr class="even">
-<td>로봇 pose 그래프</td>
-<td>기록 중 순간이동·주행 정지</td>
+<td>위치 그래프 그리기</td>
+<td>순간이동, 중간에 멈춘 채 기록</td>
 </tr>
 <tr class="odd">
-<td>command와 실제 이동 비교</td>
-<td>명령 부호·속도 추종 문제</td>
+<td>명령과 실제 이동 비교</td>
+<td>부호 반대, 속도 추종 문제</td>
 </tr>
 </tbody>
-</table></div>
-<p>화면에 이미지가 표시되는지만 보지 말고 센서 frame과 로봇 이동이 시간상 연결되어 있는지 본다.</p>
-<h2 id="section-10">8. Dataset 통계와 품질 선별</h2>
-<p>제공 <code>l2_dataset_stats.py</code> 및 <code>l6_curate.py</code>를 따라 frame 수·episode 수·필드 통계를 읽고 품질 조건을 정의한다. 데이터 선별은 원본을 삭제하는 작업이 아니다. 원본은 그대로 두고 사용할 episode 목록 또는 별도 curated copy를 만든다.</p>
-<p>품질 규칙 예시:</p>
+</table>
+</div>
+<p>화면에 영상이 나온다는 것만 보지 말고, 영상 속 움직임과 기록된 로봇
+이동이 시간상 맞는지 본다.</p>
+<h2 id="section-10">8. 통계를 내고 품질로 골라낸다</h2>
+<h3 id="통계로-전체를-본다">통계로 전체를 본다</h3>
+<p>에피소드 수, 프레임 수, 주행 거리, 속도 분포, 회전 비율 같은 통계를
+내면 데이터가 한쪽으로 치우쳤는지 알 수 있다. 예를 들어 직진만 90%라면
+회전 상황을 거의 배우지 못한다.</p>
+<h3 id="품질-기준-예">품질 기준 예</h3>
 <ul>
-<li>파일을 열 수 있고 필요한 센서 필드가 존재한다.</li>
-<li>timestamp와 pose가 유효 범위 안에 있다.</li>
-<li>경로가 창고 통로·목표 구역을 포함한다.</li>
-<li>센서 프레임이 일정 비율 이상 누락되지 않았다.</li>
-<li>성공/실패 또는 시나리오 메타데이터가 구분된다.</li>
+<li>파일을 열 수 있고 필요한 센서 항목이 모두 있다.</li>
+<li>시각과 위치 값이 정상 범위 안에 있다.</li>
+<li>경로가 창고 통로와 목표 구역을 지난다.</li>
+<li>센서 프레임이 정해진 비율 이상 빠지지 않았다.</li>
+<li>성공·실패나 시나리오 정보가 구분되어 있다.</li>
 </ul>
-<p>각 규칙은 태스크에 맞춰 정한다. 무조건 오래 주행한 episode가 학습에 좋은 것은 아니다. 정지, 장애물 회피, 조명·시야 변화도 필요한 학습 사례일 수 있다.</p>
-<h2 id="section-11">9. 학습으로 넘기는 handoff</h2>
-<p>DLI update 자료에는 이미지로 장애물을 인식하는 학습 스크립트(<code>l7_train_vision.py</code>)가 포함되어 있다. 학습 전에 label 생성 근거, train/validation 분리 기준, 데이터 누수 위험을 확인한다. 연속 frame을 무작위로 나누면 거의 같은 장면이 양쪽에 들어가 평가가 과대 추정될 수 있으므로 episode 또는 시나리오 단위 분리를 고려한다.</p>
-<p>학습 결과는 새로운 조명·경로·장애물 조건에서 평가한다. 데이터 생성에 사용된 USD와 센서 모델의 편향이 테스트에도 그대로 남아 있으면 현실 성능을 과장할 수 있다.</p>
-<h2 id="section-12">10. 재현 가능한 실행 노트</h2>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<p>기준은 만들려는 모델에 맞춰 정한다. 오래 달린 에피소드가 무조건 좋은
+것은 아니다. 멈추기, 장애물 피하기, 조명이 바뀌는 장면도 꼭 필요한 학습
+사례다.</p>
+<h3 id="원본은-지우지-않는다">원본은 지우지 않는다</h3>
+<p>선별은 원본을 지우는 작업이 아니다. 원본은 그대로 두고, 쓸 에피소드
+목록(또는 별도 복사본)을 만든다. 나중에 기준을 바꾸고 싶을 때 원본이
+없으면 처음부터 다시 만들어야 한다. 어떤 기준으로 무엇을 뺐는지도
+기록한다.</p>
+<h2 id="section-11">9. 학습으로 넘기기:
+데이터 나누기를 조심한다</h2>
+<h3 id="학습검증평가로-나눈다">학습·검증·평가로 나눈다</h3>
+<p>모델을 학습할 데이터와, 학습이 잘됐는지 확인할 데이터는 달라야 한다.
+같은 데이터로 확인하면 외운 것인지 배운 것인지 알 수 없다.</p>
+<h3 id="연속-프레임은-무작위로-나누면-안-된다">연속 프레임은 무작위로
+나누면 안 된다</h3>
+<p>주행 영상의 이웃 프레임은 거의 똑같다. 프레임을 무작위로 섞어
+학습용과 평가용으로 나누면, 평가용 프레임과 거의 같은 프레임이 학습용에
+들어간다. 모델은 실제로 새 장면을 못 다뤄도 평가 점수가 높게 나온다.
+이것을 데이터 누수(data leakage)라고 한다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="에피소드 1·2·3·4·5 → 학습: 에피소드 1·2·3 → 검증: 에피소드 4 → 평가: 에피소드 5"><svg
+ viewBox="0.00 0.00 435.92 127.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn19-2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 114.96)">
+<title>G</title>
+<g id="rn19-2-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M277.5,-102C277.5,-102 162.5,-102 162.5,-102 156.5,-102 150.5,-96 150.5,-90 150.5,-90 150.5,-78 150.5,-78 150.5,-72 156.5,-66 162.5,-66 162.5,-66 277.5,-66 277.5,-66 283.5,-66 289.5,-72 289.5,-78 289.5,-78 289.5,-90 289.5,-90 289.5,-96 283.5,-102 277.5,-102"/>
+<text text-anchor="middle" x="220" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">에피소드 1·2·3·4·5</text>
+</g>
+<g id="rn19-2-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M128,-36C128,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 128,0 128,0 134,0 140,-6 140,-12 140,-12 140,-24 140,-24 140,-30 134,-36 128,-36"/>
+<text text-anchor="middle" x="70" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">학습: 에피소드 1·2·3</text>
+</g>
+<g id="rn19-2-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M179.8,-65.85C160.3,-57.53 136.77,-47.49 116.5,-38.84"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="117.45,-36.58 110.05,-36.09 115.52,-41.09 117.45,-36.58"/>
+</g>
+<g id="rn19-2-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M263,-36C263,-36 177,-36 177,-36 171,-36 165,-30 165,-24 165,-24 165,-12 165,-12 165,-6 171,0 177,0 177,0 263,0 263,0 269,0 275,-6 275,-12 275,-12 275,-24 275,-24 275,-30 269,-36 263,-36"/>
+<text text-anchor="middle" x="220" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">검증: 에피소드 4</text>
+</g>
+<g id="rn19-2-edge2" class="edge">
+<title>A&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M220,-65.85C220,-58.96 220,-50.9 220,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="222.45,-43.2 220,-36.2 217.55,-43.2 222.45,-43.2"/>
+</g>
+<g id="rn19-2-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M398,-36C398,-36 312,-36 312,-36 306,-36 300,-30 300,-24 300,-24 300,-12 300,-12 300,-6 306,0 312,0 312,0 398,0 398,0 404,0 410,-6 410,-12 410,-12 410,-24 410,-24 410,-30 404,-36 398,-36"/>
+<text text-anchor="middle" x="355" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">평가: 에피소드 5</text>
+</g>
+<g id="rn19-2-edge3" class="edge">
+<title>A&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M256.18,-65.85C273.43,-57.67 294.19,-47.83 312.22,-39.28"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="313.45,-41.41 318.72,-36.2 311.35,-36.98 313.45,-41.41"/>
+</g>
+</g>
+</svg>
+</div></div>
+<p>그래서 에피소드(또는 시나리오) 단위로 나눈다. 한 에피소드의 프레임은
+모두 한쪽에만 들어간다.</p>
+<h3 id="새-조건에서-평가한다">새 조건에서 평가한다</h3>
+<p>평가는 학습에 쓰지 않은 조명, 경로, 장애물 조건에서 한다. 데이터를
+만든 가상 장면과 센서 모델의 버릇이 평가 데이터에도 그대로 있으면, 현실
+성능을 과장하게 된다. 가능하면 실제 영상으로도 확인한다.</p>
+<h3 id="다시-만들-수-있게-기록한다">다시 만들 수 있게 기록한다</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
-<th>기록 항목</th>
-<th>예시</th>
+<th>기록할 것</th>
+<th>이유</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>DLI 업데이트 파일명</td>
-<td>원본·update ZIP 구분</td>
+<td>Isaac Sim·MobilityGen 버전</td>
+<td>실행 환경을 특정한다.</td>
 </tr>
 <tr class="even">
-<td>Isaac Sim 및 Extension 버전</td>
-<td>실행 환경 식별</td>
+<td>장면·지도 버전</td>
+<td>어떤 창고였는지 남긴다.</td>
 </tr>
 <tr class="odd">
-<td>USD·map revision</td>
-<td>장면 기준</td>
+<td>주행 방식·무작위 시드</td>
+<td>같은 주행을 다시 만든다.</td>
 </tr>
 <tr class="even">
-<td>시나리오·seed</td>
-<td>주행 재현</td>
+<td>저장 폴더·파일 목록</td>
+<td>데이터를 찾는다.</td>
 </tr>
 <tr class="odd">
-<td>출력 폴더·파일 목록</td>
-<td>데이터 확인</td>
+<td>선별 기준·제외 이유</td>
+<td>같은 데이터셋을 다시 만든다.</td>
 </tr>
 <tr class="even">
-<td>선별 규칙·제외 이유</td>
-<td>curated set 재현</td>
-</tr>
-<tr class="odd">
-<td>학습 코드·평가 split</td>
-<td>모델 비교 기준</td>
+<td>데이터 나누기 기준</td>
+<td>모델끼리 공정하게 비교한다.</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="section-13">11. 스스로 점검하기</h2>
-<ol type="1">
-<li>MobilityGen 자료는 실물 창고에서 수집한 데이터인가?</li>
-<li>occupancy map과 USD world 좌표 정합을 어떻게 확인할까?</li>
-<li>기록 파일을 열어야 할 뿐 아니라 frame을 재생해야 하는 이유는?</li>
-<li>연속된 비디오 프레임을 무작위 분리하면 어떤 평가 문제가 생길 수 있는가?</li>
-<li>선별 단계에서 원본 기록을 보존해야 하는 이유는?</li>
-</ol>
-<h2 id="section-14">12. 다음 글</h2>
-<p>DAY 20은 4주 과정의 마무리로, Kit 앱에서 창고 디지털 트윈을 구성하고 scene·물리·미션 기능을 통합한다.</p>
-<p><a href="https://www.sssrobotics.com/archive/mobile-dock-cup-pick-integration/">← 18일차: 이동·도킹·컵 인식과 집기</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/kit-warehouse-digital-twin/">20일차: Kit 창고 디지털 트윈</a></p>
-<h2 id="section-15">References</h2>
+</table>
+</div>
+<h2 id="section-12">10. 직접 따라가기: 실습 로드맵</h2>
+<h3 id="전체-흐름">전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="창고 장면 열기 → 점유 격자 지도 생성 → MobilityGen UI 켜기 → 직접 조종으로 짧게 기록 → 자동 주행으로 여러 개 기록 → 재생해 센서 데이터 렌더링 → 읽기·재생 검사 → 통계·선별·에피소드 단위 분할"><svg
+ viewBox="0.00 0.00 211.92 523.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn19-3-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 510.96)">
+<title>G</title>
+<g id="rn19-3-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M130.5,-498C130.5,-498 55.5,-498 55.5,-498 49.5,-498 43.5,-492 43.5,-486 43.5,-486 43.5,-474 43.5,-474 43.5,-468 49.5,-462 55.5,-462 55.5,-462 130.5,-462 130.5,-462 136.5,-462 142.5,-468 142.5,-474 142.5,-474 142.5,-486 142.5,-486 142.5,-492 136.5,-498 130.5,-498"/>
+<text text-anchor="middle" x="93" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">창고 장면 열기</text>
+</g>
+<g id="rn19-3-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M144,-432C144,-432 42,-432 42,-432 36,-432 30,-426 30,-420 30,-420 30,-408 30,-408 30,-402 36,-396 42,-396 42,-396 144,-396 144,-396 150,-396 156,-402 156,-408 156,-408 156,-420 156,-420 156,-426 150,-432 144,-432"/>
+<text text-anchor="middle" x="93" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">점유 격자 지도 생성</text>
+</g>
+<g id="rn19-3-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M93,-461.85C93,-454.96 93,-446.9 93,-439.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-439.2 93,-432.2 90.55,-439.2 95.45,-439.2"/>
+</g>
+<g id="rn19-3-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M150,-366C150,-366 36,-366 36,-366 30,-366 24,-360 24,-354 24,-354 24,-342 24,-342 24,-336 30,-330 36,-330 36,-330 150,-330 150,-330 156,-330 162,-336 162,-342 162,-342 162,-354 162,-354 162,-360 156,-366 150,-366"/>
+<text text-anchor="middle" x="93" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">MobilityGen UI 켜기</text>
+</g>
+<g id="rn19-3-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M93,-395.85C93,-388.96 93,-380.9 93,-373.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-373.2 93,-366.2 90.55,-373.2 95.45,-373.2"/>
+</g>
+<g id="rn19-3-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M156,-300C156,-300 30,-300 30,-300 24,-300 18,-294 18,-288 18,-288 18,-276 18,-276 18,-270 24,-264 30,-264 30,-264 156,-264 156,-264 162,-264 168,-270 168,-276 168,-276 168,-288 168,-288 168,-294 162,-300 156,-300"/>
+<text text-anchor="middle" x="93" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">직접 조종으로 짧게 기록</text>
+</g>
+<g id="rn19-3-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M93,-329.85C93,-322.96 93,-314.9 93,-307.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-307.2 93,-300.2 90.55,-307.2 95.45,-307.2"/>
+</g>
+<g id="rn19-3-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M163.5,-234C163.5,-234 22.5,-234 22.5,-234 16.5,-234 10.5,-228 10.5,-222 10.5,-222 10.5,-210 10.5,-210 10.5,-204 16.5,-198 22.5,-198 22.5,-198 163.5,-198 163.5,-198 169.5,-198 175.5,-204 175.5,-210 175.5,-210 175.5,-222 175.5,-222 175.5,-228 169.5,-234 163.5,-234"/>
+<text text-anchor="middle" x="93" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">자동 주행으로 여러 개 기록</text>
+</g>
+<g id="rn19-3-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M93,-263.85C93,-256.96 93,-248.9 93,-241.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-241.2 93,-234.2 90.55,-241.2 95.45,-241.2"/>
+</g>
+<g id="rn19-3-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M162,-168C162,-168 24,-168 24,-168 18,-168 12,-162 12,-156 12,-156 12,-144 12,-144 12,-138 18,-132 24,-132 24,-132 162,-132 162,-132 168,-132 174,-138 174,-144 174,-144 174,-156 174,-156 174,-162 168,-168 162,-168"/>
+<text text-anchor="middle" x="93" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">재생해 센서 데이터 렌더링</text>
+</g>
+<g id="rn19-3-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M93,-197.85C93,-190.96 93,-182.9 93,-175.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-175.2 93,-168.2 90.55,-175.2 95.45,-175.2"/>
+</g>
+<g id="rn19-3-node7" class="node">
+<title>G</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M132.5,-102C132.5,-102 53.5,-102 53.5,-102 47.5,-102 41.5,-96 41.5,-90 41.5,-90 41.5,-78 41.5,-78 41.5,-72 47.5,-66 53.5,-66 53.5,-66 132.5,-66 132.5,-66 138.5,-66 144.5,-72 144.5,-78 144.5,-78 144.5,-90 144.5,-90 144.5,-96 138.5,-102 132.5,-102"/>
+<text text-anchor="middle" x="93" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">읽기·재생 검사</text>
+</g>
+<g id="rn19-3-edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#83a76b" d="M93,-131.85C93,-124.96 93,-116.9 93,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-109.2 93,-102.2 90.55,-109.2 95.45,-109.2"/>
+</g>
+<g id="rn19-3-node8" class="node">
+<title>H</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M174,-36C174,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 174,0 174,0 180,0 186,-6 186,-12 186,-12 186,-24 186,-24 186,-30 180,-36 174,-36"/>
+<text text-anchor="middle" x="93" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">통계·선별·에피소드 단위 분할</text>
+</g>
+<g id="rn19-3-edge7" class="edge">
+<title>G&#45;&gt;H</title>
+<path fill="none" stroke="#83a76b" d="M93,-65.85C93,-58.96 93,-50.9 93,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="95.45,-43.2 93,-36.2 90.55,-43.2 95.45,-43.2"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="필요-환경">필요 환경</h3>
 <ul>
-<li>NVIDIA DLI 6 <em>Assembling Digital Twins for Physical AI</em> 업데이트 ZIP, 원본 내부 Day 20 MobilityGen 강의·실습·풀이</li>
-<li>제공 코드: <code>patrol_scenario.py</code>, <code>reader.py</code>, <code>occupancy_map.py</code>, <code>l1_read_state.py</code>, <code>l2_dataset_stats.py</code>, <code>l3_frames.py</code>, <code>l4_export_mini.py</code>, <code>l5_gradio_viewer.py</code>, <code>l6_curate.py</code>, <code>l7_train_vision.py</code>, <code>l8_command_check.py</code></li>
+<li>OS·GPU: Ubuntu와 NVIDIA RTX GPU. 이 과정은 Ubuntu 24.04, Isaac Sim
+5.1을 기준으로 했다.</li>
+<li>장면: Isaac Sim 공식 MobilityGen 튜토리얼의 창고
+장면(warehouse_multiple_shelves.usd).</li>
+<li>로봇: 공식 튜토리얼의 로봇(H1, Carter 등). 다른 로봇을 쓰려면 공식
+문서의 로봇 추가 방법을 따른다.</li>
+<li>저장 공간: 영상 데이터는 용량이 크므로 여유 공간을 넉넉히 둔다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>지도</td>
+<td>Occupancy Map 생성 후 장면과 비교</td>
+<td>지도의 선반·통로가 장면과 겹친다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>도구 켜기</td>
+<td>Window &gt; Extensions에서 MobilityGen UI 켜기</td>
+<td>MobilityGen 창과 지도 창이 열린다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>첫 기록</td>
+<td>키보드로 짧은 주행 기록</td>
+<td>새 폴더에 에피소드 기록이 생긴다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>대량 기록</td>
+<td>자동 주행으로 조건 바꿔 여러 에피소드</td>
+<td>에피소드마다 경로·속도가 다르다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>센서 렌더링</td>
+<td><code>replay_directory.py</code>로 재생</td>
+<td>에피소드별 카메라·깊이 데이터가 생긴다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>검사·선별</td>
+<td>항목 출력, 재생 확인, 통계, 기준 적용</td>
+<td>선별 목록과 제외 이유가 기록된다.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>분할</td>
+<td>에피소드 단위로 학습·검증·평가 나누기</td>
+<td>한 에피소드가 한쪽에만 들어 있다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>⚠️ 1단계 지도가 틀리면 이후 모든 데이터가 틀린다. 지도와 장면을 꼭
+겹쳐 본다.</p>
+<p>⚠️ 원본 기록 폴더는 선별·변환 작업 중에도 수정하지 않는다.</p>
+<h3 id="ai에게-도움받기">AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+<th>결과 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>기록 폴더를 읽어 항목 이름·배열 크기·프레임 수를 출력하는
+스크립트</td>
+<td>내 MobilityGen 버전 형식인지</td>
+<td>에피소드별 항목 목록과 프레임 수 표</td>
+</tr>
+<tr class="even">
+<td>에피소드별 주행 거리·속도·회전 비율 통계와 그래프</td>
+<td>단위(m, rad)가 맞는지</td>
+<td>속도 분포 히스토그램, 회전 비율</td>
+</tr>
+<tr class="odd">
+<td>품질 기준으로 에피소드를 고르고 에피소드 단위로 나누는 스크립트</td>
+<td>원본을 건드리지 않는지, 같은 에피소드가 양쪽에 없는지</td>
+<td>학습·검증·평가 에피소드 목록 파일</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>막히면 AI에게 "지금 단계 + OS·Isaac Sim 버전 + 실행한 명령 + 에러
+메시지 전문"을 함께 주고 물어본다.</p>
+<h2 id="section-13">11. 헷갈리기 쉬운 점</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>합성 데이터 vs 실제 데이터</td>
+<td>합성 데이터는 가상 장면·센서로 만든 것이라 현실과의 차이가 함께 들어
+있다.</td>
+</tr>
+<tr class="even">
+<td>주행 기록 vs 센서 렌더링</td>
+<td>먼저 움직임을 가볍게 기록하고, 센서 데이터는 나중에 재생하며
+만든다.</td>
+</tr>
+<tr class="odd">
+<td>직접 조종 vs 자동 주행</td>
+<td>자연스러움과 대량 생성 사이의 선택이다.</td>
+</tr>
+<tr class="even">
+<td>파일 생성 vs 데이터 확인</td>
+<td>파일이 있어도 재생해 봐야 내용이 맞는지 안다.</td>
+</tr>
+<tr class="odd">
+<td>선별 vs 삭제</td>
+<td>선별은 쓸 목록을 만드는 것이고, 원본은 그대로 둔다.</td>
+</tr>
+<tr class="even">
+<td>프레임 단위 분할 vs 에피소드 단위 분할</td>
+<td>프레임 단위는 누수로 점수가 부풀고, 에피소드 단위가 공정하다.</td>
+</tr>
+<tr class="odd">
+<td>평가 점수 vs 현실 성능</td>
+<td>같은 가상 환경의 점수는 현실 성능을 과장할 수 있다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="section-14">12. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>주행 데이터(motion data)</td>
+<td>시간에 따른 명령·위치·센서 관측을 함께 담은 데이터다.</td>
+</tr>
+<tr class="even">
+<td>합성 데이터(synthetic data)</td>
+<td>가상 장면과 가상 센서로 만든 데이터다.</td>
+</tr>
+<tr class="odd">
+<td>MobilityGen</td>
+<td>Isaac Sim에서 이동로봇 주행을 만들고 센서 데이터를 기록하는 도구
+모음이다.</td>
+</tr>
+<tr class="even">
+<td>에피소드(episode)</td>
+<td>시작부터 끝까지 한 번의 주행 기록 단위다.</td>
+</tr>
+<tr class="odd">
+<td>직접 조종(teleoperation)</td>
+<td>사람이 키보드·게임패드로 로봇을 운전하는 방식이다.</td>
+</tr>
+<tr class="even">
+<td>경유 지점(waypoint)</td>
+<td>순찰 경로에서 차례로 지나갈 지점이다.</td>
+</tr>
+<tr class="odd">
+<td>센서 렌더링 재생</td>
+<td>기록한 주행을 다시 재생하며 카메라·센서 데이터를 만드는 일이다.</td>
+</tr>
+<tr class="even">
+<td>데이터 선별(curation)</td>
+<td>품질 기준으로 쓸 데이터를 고르는 일로, 원본은 보존한다.</td>
+</tr>
+<tr class="odd">
+<td>데이터 누수(data leakage)</td>
+<td>평가 데이터와 거의 같은 데이터가 학습에 들어가 점수가 부풀려지는
+문제다.</td>
+</tr>
+<tr class="even">
+<td>무작위 시드(seed)</td>
+<td>무작위 생성을 똑같이 다시 만들기 위한 시작 값이다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="스스로-점검하기">스스로 점검하기</h3>
+<details>
+<summary>
+MobilityGen 데이터는 실제 창고에서 모은 데이터인가?
+</summary>
+<p>아니다. 가상 창고 장면과 가상 센서로 만든 합성 데이터다.
+많이·안전하게 만들 수 있지만 현실과의 차이가 함께 들어 있다.</p>
+</details>
+<details>
+<summary>
+주행 기록과 센서 렌더링을 나누면 무엇이 좋은가?
+</summary>
+<p>움직임은 가볍게 빨리 많이 기록하고, 카메라 같은 무거운 센서 데이터는
+나중에 설정을 바꿔 가며 다시 렌더링할 수 있다.</p>
+</details>
+<details>
+<summary>
+지도와 창고 장면이 맞는지 왜 먼저 확인해야 하는가?
+</summary>
+<p>지도가 틀리면 자동 주행 경로가 선반을 뚫거나 통로를 피해, 그 위에서
+만든 모든 데이터에 틀린 주행이 섞인다.</p>
+</details>
+<details>
+<summary>
+기록 파일을 여는 것뿐 아니라 프레임을 재생해 봐야 하는 이유는?
+</summary>
+<p>파일이 있어도 카메라 방향, 프레임 누락, 순간이동, 명령과 이동의
+불일치 같은 문제는 재생해야 보인다.</p>
+</details>
+<details>
+<summary>
+연속 영상 프레임을 무작위로 학습·평가에 나누면 어떤 문제가 생기는가?
+</summary>
+<p>이웃 프레임이 거의 같아서 평가 장면과 비슷한 장면이 학습에 들어간다.
+새 장면을 못 다뤄도 평가 점수가 높게 나오는 데이터 누수가 생긴다.</p>
+</details>
+<details>
+<summary>
+선별할 때 원본 기록을 지우지 않는 이유는?
+</summary>
+<p>나중에 선별 기준을 바꾸거나 다른 용도로 쓰고 싶을 때 원본이 있어야
+다시 고를 수 있다. 지우면 처음부터 다시 만들어야 한다.</p>
+</details>
+<h2 id="section-15">13. 다음 글</h2>
+<p>20일차는 4주 과정의 마지막 날이다. Kit 앱 안에서 창고 디지털 트윈을
+만든다. OpenUSD 장면을 조립하고, 물리·컨베이어·로봇 미션을 연결해,
+현실의 창고를 가상에서 검토하고 시험할 수 있는 앱으로 구성한다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a
+href="/archive/autonomous-robotics-foundations/">자율로봇의
+기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a
+href="/archive/isaac-sim-first-mobile-robot/">Isaac
+Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a
+href="/archive/urdf-robot-import-sensors/">URDF
+로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a
+href="/archive/openusd-robot-asset-assembly/">OpenUSD
+로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a
+href="/archive/ros2-sil-hil-robot-control/">ROS
+2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a
+href="/archive/isaac-ros-segmentation-sil/">Isaac
+ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a
+href="/archive/hil-sdg-domain-gap/">HIL과
+합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a
+href="/archive/kit-app-streaming-container/">Omniverse
+Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a
+href="/archive/physical-ai-isaac-lab-environments/">Physical
+AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a
+href="/archive/robot-learning-gait-policies/">로봇
+강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a
+href="/archive/rotary-pendulum-reward-policy/">회전
+역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a
+href="/archive/reality-gap-system-identification-sim-to-real/">Reality
+Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a
+href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac
+Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a
+href="/archive/nav2-multi-robot-automated-validation/">Nav2
+다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a
+href="/archive/gpu-perception-pick-place/">GPU
+가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a
+href="/archive/pl2m-joint-control-reach-rl/">PL-2M
+관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a
+href="/archive/openusd-workbooth-kit-extension/">OpenUSD
+작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a
+href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵
+인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li>MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별 (이
+글)</li>
+<li><a
+href="/archive/kit-warehouse-digital-twin/">Kit
+앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+</ol>
+<h2 id="section-16">References</h2>
+<ul>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/synthetic_data_generation/tutorial_replicator_mobility_gen.html">NVIDIA
+Isaac Sim 5.1 — Data Generation with MobilityGen</a></li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/6.2.0/synthetic_data_generation/tutorial_replicator_mobility_gen.html">NVIDIA
+Isaac Sim 6.2 — Data Generation with MobilityGen (최신판)</a></li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html">NVIDIA
+Isaac Sim 5.1 공식 문서</a></li>
 </ul>
 
-</article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 19 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 모션 데이터란</a><a href="#section-4">2. 데이터 생성 파이프라인</a><a href="#section-5">3. 창고 장면과 occupancy map</a><a href="#section-6">4. 순찰 시나리오와 명령 분포</a><a href="#section-7">5. MobilityGen에서 기록 시작</a><a href="#section-8">6. 기록 형식과 프레임</a><a href="#section-9">7. 영상과 센서 렌더링 재생</a><a href="#section-10">8. Dataset 통계와 품질 선별</a><a href="#section-11">9. 학습으로 넘기는 handoff</a><a href="#section-12">10. 재현 가능한 실행 노트</a><a href="#section-13">11. 스스로 점검하기</a><a href="#section-14">12. 다음 글</a><a href="#section-15">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/kit-warehouse-digital-twin/"><span class="related-post-date">다음 연구노트 · 2026-12-18</span><span class="related-post-title">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</span><span class="related-post-summary">디지털 트윈이 단순히 비슷하게 생긴 3D 장면이 아니라 목적에 맞게 물리·센서·작업 흐름까지 대응되는 가상 모델이라는 점을 설명한다. OpenUSD로 창고 장면을 조립하고, 물리 속성과 컨베이어, 로봇 미션을 연결해 Kit 앱으로 묶는 흐름과 4주 과정 전체를 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/mobile-dock-cup-pick-integration/"><span class="related-post-date">이전 연구노트 · 2026-12-16</span><span class="related-post-title">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</span><span class="related-post-summary">이동로봇과 로봇팔이 이동, 정렬·도킹, 컵 인식, 접근·집기·놓기를 차례로 수행하는 미션을 설계한다. 단계를 상태로 나누고, 단계 사이의 넘겨주기 조건, 공통 좌표, 시간 초과·재시도·안전 정지, 결과 기록을 정하는 이유를 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/hil-sdg-domain-gap/"><span class="related-post-date">관련 연구노트 · 2026-12-01</span><span class="related-post-title">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</span><span class="related-post-summary">시뮬레이터 영상에 실제 로봇 컴퓨터를 연결하는 HIL, Replicator 합성 데이터 생성, 객체 검출 모델 검증을 한 흐름으로 설명한다. 합성 데이터 점수와 현실 성능 사이의 차이를 사례로 살펴본다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/nav2-multi-robot-automated-validation/"><span class="related-post-date">관련 연구노트 · 2026-12-10</span><span class="related-post-title">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</span><span class="related-post-summary">로봇이 지도 위에서 스스로 길을 찾아 목표까지 가는 자율주행 소프트웨어 Nav2의 구조를 설명한다. 창고 지도를 준비하고 두 Carter 로봇을 각자 주행시킨 뒤, 시뮬레이터를 ROS 2로 제어해 도착 여부를 자동으로 시험하는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 19 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 주행 데이터는 &quot;움직임 +
+그때의 관측&quot;이다</a><a href="#section-4">2. 데이터를 만드는 순서</a><a href="#section-5">3. 창고 장면과 지도를 맞춘다</a><a href="#section-6">4. 주행 방식: 직접 조종 또는
+자동 주행</a><a href="#section-7">5. 기록을 시작한다</a><a href="#section-8">6. 기록 안에 무엇이 들었는지
+읽는다</a><a href="#section-9">7. 재생해서 눈으로 확인한다</a><a href="#section-10">8. 통계를 내고 품질로 골라낸다</a><a href="#section-11">9. 학습으로 넘기기:
+데이터 나누기를 조심한다</a><a href="#section-12">10. 직접 따라가기: 실습 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>

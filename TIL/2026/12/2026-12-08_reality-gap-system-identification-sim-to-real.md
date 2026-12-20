@@ -19,11 +19,13 @@
 
 **English summary:** This note connects system identification, actuator and sensor modeling, domain randomization, and deployment validation using a rotary inverted pendulum. It compares lecture demonstration results in a nominal simulator and a second simulated target, then examines ONNX export with observation normalization and action clipping. These are simulation-to-simulation demonstrations of the reality gap, not physical hardware test results.
 
-*NVIDIA DLI 로보틱스 과정의 STEP 3 실습 자료를 바탕으로 학습 내용을 재구성한 글이다. 아래 수치는 강의 시연 기록이며 필자가 새로 실행한 실물 또는 GPU 학습 결과가 아니다.*
+*NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한 글이다.*
+
+> 본문의 수치는 강의 시연 기록이며, 필자가 새로 실행한 실물 또는 GPU 학습 결과가 아니다.
 
 ## 이 글을 읽는 순서
 
-DAY 11에서는 회전 역진자의 관찰 6개, 행동 1개와 에너지 보상을 읽었다. 이상적인 가상 환경에서 진자를 세울 수 있게 학습했지만 물리 조건이 다른 모델에서는 실패했다. 이번에는 정책 코드를 먼저 바꾸는 대신 **어떤 물리적 차이가 있는지 측정하고, 그 차이를 반영한 모델에서 정책을 다시 학습한다.**
+11일차에서는 회전 역진자의 관찰 6개, 행동 1개와 에너지 보상을 읽었다. 이상적인 가상 환경에서 진자를 세울 수 있게 학습했지만 물리 조건이 다른 모델에서는 실패했다. 이번에는 정책 코드를 먼저 바꾸는 대신 **어떤 물리적 차이가 있는지 측정하고, 그 차이를 반영한 모델에서 정책을 다시 학습한다.**
 
 자료에서 실물(real)이라고 부르는 장치는 실제 하드웨어가 아니라 실제 장치의 숨은 물리 특성을 흉내 낸 두 번째 Isaac Sim 모델이다. 이하에서는 이를 **대상 모델**이라고 부른다. 두 가상 모델의 결과로 시스템 식별과 현실 전이 방법을 배우되, 실물 로봇의 성능은 별도로 검증해야 한다.
 
@@ -60,7 +62,7 @@ Real-to-Sim이 현실 정보를 시뮬레이션에 가져오는 방향이라면 
 
 ## 2. 그래프를 겹치면 차이는 보이지만 원인이 확정되지는 않는다
 
-DAY 11의 에너지 보상 정책은 이상 환경에서 256개 시도 모두 진자를 세웠고, 대상 모델에서는 20개 시도 모두 1초 유지에 실패했다. 같은 정책 파일을 쓰고 8초 동안 진자 각도·팔 각도·정규화 행동을 기록한다.
+11일차의 에너지 보상 정책은 이상 환경에서 256개 시도 모두 진자를 세웠고, 대상 모델에서는 20개 시도 모두 1초 유지에 실패했다. 같은 정책 파일을 쓰고 8초 동안 진자 각도·팔 각도·정규화 행동을 기록한다.
 
 | 기록 | 확인하는 내용 |
 |---|---|
@@ -75,7 +77,7 @@ DAY 11의 에너지 보상 정책은 이상 환경에서 256개 시도 모두 �
 
 ## 3. 명령이 늦게 전달되는 현상을 모델링한다
 
-물리 간격은 DAY 11과 같은 1/700초이고, 정책은 물리 스텝 12회마다 갱신된다. 지연을 넣을 때에는 정책 스텝과 물리 스텝을 구별해야 한다.
+물리 간격은 11일차과 같은 1/700초이고, 정책은 물리 스텝 12회마다 갱신된다. 지연을 넣을 때에는 정책 스텝과 물리 스텝을 구별해야 한다.
 
 | 항목 | 값 | 의미 |
 |---|---:|---|
@@ -246,7 +248,7 @@ flowchart TD
 | 5. 진자 각속도 | 원형 각도 차분 (rad/s) |
 | 6. 직전 행동 | 직전 범위 제한 정책 출력 |
 
-관찰 배열의 차원, 순서는 DAY 11과 동일하다. 정보가 만들어지는 방식만 변경됐다. 차분은 잡음을 키울 수 있다. 연속 잡음이 독립적이며 각도 잡음 표준편차가 0.004 rad이라고 가정하면 차분 속도 잡음 표준편차는 √2 × 0.004 / (12/700) ≈ 0.33 rad/s, 약 19°/s다. 실제 필터를 추가할 때는 위상 지연과 정책 학습 시 입력의 차이를 함께 고려해야 한다.
+관찰 배열의 차원, 순서는 11일차과 동일하다. 정보가 만들어지는 방식만 변경됐다. 차분은 잡음을 키울 수 있다. 연속 잡음이 독립적이며 각도 잡음 표준편차가 0.004 rad이라고 가정하면 차분 속도 잡음 표준편차는 √2 × 0.004 / (12/700) ≈ 0.33 rad/s, 약 19°/s다. 실제 필터를 추가할 때는 위상 지연과 정책 학습 시 입력의 차이를 함께 고려해야 한다.
 
 학습 보상은 시뮬레이터가 아는 참값을 이용할 수 있다. 반면 실행 Actor는 지정된 관찰만 받아야 한다. 실제 장치에서 운동을 평가할 때에는 센서 또는 외부 측정으로 평가 기준을 충족하는지 확인한다.
 
@@ -328,7 +330,7 @@ ONNX는 전체 로봇 제어 프로그램이 아니다. 실제 장치에서 센�
 
 ## 11. 사족보행 로봇에 연결하면 무엇을 검증해야 할까?
 
-DAY 10의 ANYmal-C 학습 예제에서는 구동기 모델, 물리값 변화, 외란, 관찰 잡음 등을 적용한다. 구동기 네트워크가 관절 명령과 상태에 기반한 토크를 예측할 수 있고, 랜덤화는 질량·무게중심 등의 불확실성을 경험하게 한다. 학습 중 Critic에만 더 많은 정보를 주는 비대칭 Actor–Critic도 사용할 수 있다. 실행 Actor는 실제 시스템에서 얻을 수 있는 관찰을 사용해야 한다.
+10일차의 ANYmal-C 학습 예제에서는 구동기 모델, 물리값 변화, 외란, 관찰 잡음 등을 적용한다. 구동기 네트워크가 관절 명령과 상태에 기반한 토크를 예측할 수 있고, 랜덤화는 질량·무게중심 등의 불확실성을 경험하게 한다. 학습 중 Critic에만 더 많은 정보를 주는 비대칭 Actor–Critic도 사용할 수 있다. 실행 Actor는 실제 시스템에서 얻을 수 있는 관찰을 사용해야 한다.
 
 회전 진자에서 배운 방법은 사족보행에도 다음과 같이 연결된다.
 
@@ -346,7 +348,7 @@ BAEKGU 같은 사족보행 프로젝트에서 서보모터를 대체한다면 UR
 
 ## 12. 직접 따라가기: 실습 로드맵
 
-수업의 Isaac Lab 2.3.2와 Isaac Sim 5.1 환경을 기준으로 한다. 아래의 진자 전용 파일명은 제공된 STEP 3 실습 패키지에 대한 안내이며 원본 교재나 전용 모델은 공개 배포하지 않는다. 패키지가 없는 독자는 공개 Isaac Lab에서 단일 구동 관절 또는 Cartpole 예제로 원리를 적용할 수 있다. 두 예제의 구조와 수업 수치는 같지 않다.
+수업의 Isaac Lab 2.3.2와 Isaac Sim 5.1 환경을 기준으로 한다. 수업 전용 진자 모델과 실습 파일은 공개하지 않는다. 따라 할 때는 공개 Isaac Lab의 단일 구동 관절 또는 Cartpole 예제로 같은 원리를 적용할 수 있다. 두 예제의 구조와 수업 수치는 같지 않다.
 
 | 순서 | 목적 · 핵심 작업 | ✅ 성공 기준 |
 |---|---|---|
@@ -359,53 +361,22 @@ BAEKGU 같은 사족보행 프로젝트에서 서보모터를 대체한다면 UR
 | 7 | 여러 체크포인트 독립 평가 | 성공률, 종료 상태, 시간, 최대 각도 비교 |
 | 8 | 선택된 Actor 내보내기 | 동일 관찰의 원본·ONNX 출력과 추론 시간 확인 |
 
-### 12-1. 수업 패키지가 있을 때 실행 순서
+### 12-1. AI와 함께 단계별로 만들기
 
-아래 명령은 로컬에 해당 수업 패키지가 있을 때 실행하는 예다. `PACK`은 실제 설치 경로로, 체크포인트 경로는 자신의 학습 결과로 바꾼다. 먼저 수업 설정 파일의 단계별 파라미터를 적용하고, 각 학습의 설정과 모델을 별도 폴더에 보관한다.
+수업 전용 파일 대신, 아래 표처럼 필요한 도구를 AI에게 하나씩 만들어 달라고 해서 같은 순서로 진행한다. 각 학습의 설정과 모델은 별도 폴더에 보관하고, 반복 수·환경 수·시드를 함께 기록한다. 강의는 지연만 반영한 정책과 측정 기반 정책을 각각 1,000회, 센서·범위를 추가한 최종 정책을 2,000회 학습했다. 내 환경에서 반복 수를 바꿨다면 비교할 때 그 차이를 함께 적는다.
 
-```bash
-cd ~/nvidia_dli/IsaacLab
-PACK="$HOME/Downloads/seongsu_step3"
-test -f "$PACK/pendulum/train.py" || echo "실습 패키지 경로 확인"
-
-./isaaclab.sh -p "$PACK/real/measure_swing.py" --headless
-./isaaclab.sh -p "$PACK/pendulum/fit_swing.py" --headless
-./isaaclab.sh -p "$PACK/real/measure_step.py" --headless
-./isaaclab.sh -p "$PACK/pendulum/fit_step.py" --headless
-```
-
-강의는 지연만 반영한 정책과 측정 기반 정책을 각각 1,000회, 센서·범위를 추가한 최종 정책을 2,000회 학습했다. `my_gap.py`의 해당 설정을 적용한 상태에서 각 학습을 독립적으로 실행한다. 배치 수 및 반복 수는 설치 환경에 맞춰 조절하고 기록하되, 성능을 비교할 때는 조건 차이를 보고한다.
+| AI에게 만들어 달라고 할 것 | 확인할 점 | 결과 예시 |
+|---|---|---|
+| 자유진동(손을 놓았을 때 흔들림) 측정과 마찰 배율 격자 탐색 스크립트 | 각도 차이를 원형 각도로 계산하는지 | 후보별 RMS 오차 표와 최솟값 |
+| 같은 스텝 입력으로 지연·가속 배율을 찾는 스크립트 | 입력·출력 시각이 맞는지, 실제 적용 지연 | 후보별 RMS와 선택된 지연·가속 배율 |
+| 명령 지연을 넣은 환경 설정 | 리셋 때 지연 버퍼가 비워지는지 | 0·중간·최대 지연에서 동작 비교 |
+| 대상 모델에서 체크포인트를 평가하는 스크립트 | 시도 수·시간·성공 기준이 명시됐는지 | 성공 횟수, 평균 위쪽 유지 시간 |
+| 정책을 ONNX로 내보내고 원본과 출력을 비교하는 스크립트 | 관찰 정규화·행동 제한이 포함됐는지 | 같은 관찰에 대한 두 출력 차이, 추론 시간 |
 
 ```bash
-# 측정 기반 설정을 적용한 뒤
-./isaaclab.sh -p "$PACK/pendulum/train.py" \
-  --headless --max_iterations 1000 --name measured
-
-# 센서와 범위 설정 적용 뒤 별도 학습
-./isaaclab.sh -p "$PACK/pendulum/train.py" \
-  --headless --max_iterations 2000 --name final
+# 내보낸 정책을 CPU에서 확인할 때 필요한 경우
+pip install onnxruntime
 ```
-
-실제 체크포인트를 지정해 대상 모델에서 평가하고 내보낸다. `--tries`는 시도 수, `--seconds`는 한 시도의 기간이다. 여기서도 `real`은 강의가 제공한 대상 시뮬레이션이다.
-
-```bash
-# 아래 경로를 본인의 최종 체크포인트 경로로 변경
-CKPT="/path/to/final/model_1999.pt"
-
-./isaaclab.sh -p "$PACK/real/run_on_real.py" \
-  --headless --tries 20 --seconds 8 --checkpoint "$CKPT"
-./isaaclab.sh -p "$PACK/pendulum/export_onnx.py" \
-  --checkpoint "$CKPT"
-
-# 필요한 경우 해당 환경에 onnxruntime 설치
-./isaaclab.sh -p -m pip install onnxruntime
-
-./isaaclab.sh -p "$PACK/real/run_on_real.py" \
-  --headless --tries 20 --seconds 8 \
-  --onnx "$(dirname "$CKPT")/policy.onnx"
-```
-
-내보내기 스크립트가 같은 폴더의 policy.onnx를 덮어쓸 수 있으므로 체크포인트마다 파일을 구분해서 보관한다. 강의 시연 GPU 학습은 이번 글 작성 중 재실행하지 않았다.
 
 ### 12-2. GPU 없이 원리를 검산하는 Python 예제
 
@@ -558,30 +529,30 @@ print("지연 28스텝, 원형 각도 2도, B의 RMS 0.5도")
 
 **NVIDIA DLI 로보틱스 연구노트 시리즈**
 
-1. 자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어
-2. Isaac Sim에서 첫 이동로봇 만들기
-3. URDF 로봇 불러오기와 센서 구성
-4. OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립
-5. ROS 2 로봇 제어와 SIL·HIL
-6. Isaac ROS 영상 분할과 SIL 검증
-7. HIL과 합성 데이터 생성·모델 검증
-8. Omniverse Kit 앱 제작과 스트리밍
-9. Physical AI와 Isaac Lab 학습 환경
-10. 로봇 학습 과제와 보행 정책
-11. 강화학습 보상 설계와 진자 정책
-12. Reality Gap, 시스템 식별과 Sim-to-Real (이 글)
-13. Isaac Sim과 ROS 2 그래프 연결
-14. Nav2 기반 다중 로봇 주행과 자동 시험
-15. GPU 가속 인식과 로봇팔 Pick and Place
-16. PL-2M 관절 제어와 Reach 강화학습
-17. OpenUSD 작업 부스 구성과 Kit 익스텐션
-18. PL-2M 이동·도킹·컵 인식과 집기
-19. MobilityGen으로 창고 순찰 데이터 만들기
-20. Kit 앱으로 창고 디지털트윈 만들기
+1. [자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어](https://www.sssrobotics.com/archive/autonomous-robotics-foundations/)
+2. [Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2](https://www.sssrobotics.com/archive/isaac-sim-first-mobile-robot/)
+3. [URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기](https://www.sssrobotics.com/archive/urdf-robot-import-sensors/)
+4. [OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립](https://www.sssrobotics.com/archive/openusd-robot-asset-assembly/)
+5. [ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지](https://www.sssrobotics.com/archive/ros2-sil-hil-robot-control/)
+6. [Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지](https://www.sssrobotics.com/archive/isaac-ros-segmentation-sil/)
+7. [HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기](https://www.sssrobotics.com/archive/hil-sdg-domain-gap/)
+8. [Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기](https://www.sssrobotics.com/archive/kit-app-streaming-container/)
+9. [Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기](https://www.sssrobotics.com/archive/physical-ai-isaac-lab-environments/)
+10. [로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지](https://www.sssrobotics.com/archive/robot-learning-gait-policies/)
+11. [회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증](https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/)
+12. Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증 (이 글)
+13. [Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기](https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/)
+14. [Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지](https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/)
+15. [GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지](https://www.sssrobotics.com/archive/gpu-perception-pick-place/)
+16. [PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지](https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/)
+17. [OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기](https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/)
+18. [이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기](https://www.sssrobotics.com/archive/mobile-dock-cup-pick-integration/)
+19. [MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별](https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/)
+20. [Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합](https://www.sssrobotics.com/archive/kit-warehouse-digital-twin/)
 
 ## References
 
-- 제공 실습 자료 — STEP 3-1~3-9 및 번외편 코드 리뷰 3 (진자 Sim-to-Real의 측정·보정·내보내기, 2026-12-08 시연). 수치·실습 절차의 출처.
+- NVIDIA DLI 과정 강의 시연 기록 — 본문 수치와 실습 순서의 출처(비공개 교육 자료, 필자가 재실행한 결과가 아님)
 - [NVIDIA Isaac Lab 2.3.2 — 공식 문서](https://isaac-sim.github.io/IsaacLab/v2.3.2/index.html)
 - [Isaac Lab — 액추에이터 모델](https://isaac-sim.github.io/IsaacLab/v2.3.2/source/api/lab/isaaclab.actuators.html)
 - [Isaac Lab — 환경 MDP 및 이벤트](https://isaac-sim.github.io/IsaacLab/v2.3.2/source/api/lab/isaaclab.envs.mdp.html)

@@ -23,7 +23,7 @@
 
 ## 이 글을 읽는 순서
 
-DAY 10에서는 사족보행 정책의 관찰 48개와 행동 12개를 읽었다. 이번에는 관찰 6개와 행동 1개로 줄여 **보상 하나를 바꾸면 어떤 움직임이 달라지는지** 따라간다. 관절 두 개의 운동을 본 뒤 스윙업 보상을 설계하고, 따로 만든 평가 기준으로 정책을 비교한다.
+10일차에서는 사족보행 정책의 관찰 48개와 행동 12개를 읽었다. 이번에는 관찰 6개와 행동 1개로 줄여 **보상 하나를 바꾸면 어떤 움직임이 달라지는지** 따라간다. 관절 두 개의 운동을 본 뒤 스윙업 보상을 설계하고, 따로 만든 평가 기준으로 정책을 비교한다.
 
 한 번 위를 지나가는 진자, 1초 동안 선 진자, 시험 종료까지 서 있는 진자를 구분할 수 있으면 이 글의 핵심을 이해한 것이다.
 
@@ -108,7 +108,7 @@ flowchart LR
 
 PPO의 수집 길이는 에피소드 길이와 같지 않아도 된다. 4,096개 환경에서 32스텝씩 수집하면 iteration당 131,072개의 경험을 얻는다. 여러 환경에서 일정량의 경험을 모아 학습하고, 종료된 환경은 초기화한다. 학습 iteration 1회는 진자를 한 번 세우는 시도 1회가 아니다.
 
-Isaac Lab의 Direct 방식에서는 관찰, 행동, 보상, 종료, 초기화의 각 훅을 환경 코드에서 구현한다. 업데이트된 STEP 2 코드 리뷰에 나온 실행 순서를 따라가면 보상이나 종료 조건을 어느 시점의 상태로 계산하는지 알 수 있다.
+Isaac Lab의 Direct 방식에서는 관찰, 행동, 보상, 종료, 초기화의 각 훅을 환경 코드에서 구현한다. 수업 코드 리뷰에서 살펴본 실행 순서를 따라가면 보상이나 종료 조건을 어느 시점의 상태로 계산하는지 알 수 있다.
 
 | 실행 순서 | 한 번의 정책 스텝에서 일어나는 일 |
 |---|---|
@@ -272,17 +272,7 @@ flowchart TD
 | 6 | `tensorboard --logdir logs` 및 공식 play 스크립트로 정책 재생 | 성공률·시간·각도·행동 기록 |
 | 7 | 마찰과 구동 반응이 다른 두 번째 시뮬레이션 모델에서 시험 | 학습 환경과 대상 결과 구분 |
 
-공개 Cartpole은 설치와 학습 경로를 확인하는 예제다. 회전 진자 실험은 별도의 USD 모델과 DirectRLEnv 구현이 필요하다. 강의 STEP 2는 Gymnasium에 과제를 등록하지 않고 `PendulumEnv`를 직접 생성한다. 이미 제공된 `seongsu_step2` 폴더가 있다면 다음 강의용 명령을 사용한다. 경로는 실제 압축 해제 위치에 맞게 바꾼다.
-
-```bash
-cd ~/nvidia_dli/IsaacLab
-./isaaclab.sh -p ~/Downloads/seongsu_step2/pendulum/check_reward.py
-./isaaclab.sh -p ~/Downloads/seongsu_step2/pendulum/train.py --headless
-./isaaclab.sh -p ~/Downloads/seongsu_step2/pendulum/play.py --headless --num_envs 256 --seconds 8
-./isaaclab.sh -p ~/Downloads/seongsu_step2/real/run_on_real.py --headless --tries 20 --seconds 8
-```
-
-`my_reward.py`를 구현한 후 보상 검사부터 진행한다. 정책 비교 시 `--checkpoint`로 평가 파일을 명시한다. 마지막 명령은 실물 제어가 아닌 별도 시뮬레이션 평가다.
+공개 Cartpole은 설치와 학습 경로를 확인하는 예제다. 회전 진자 실험은 별도의 USD 모델과 DirectRLEnv 구현이 필요하다. 수업 전용 실습 파일은 공개하지 않으므로, 아래 AI 안내 표처럼 진자 모델·환경·보상 검사·평가기를 직접 만들어 같은 순서로 진행한다. 보상 함수를 고친 뒤에는 학습 전에 보상 검사부터 하고, 정책을 비교할 때는 평가할 체크포인트 파일을 명시한다. 두 번째 물리 모델에서의 평가는 실물 제어가 아니라 별도 시뮬레이션 평가다.
 
 ### 9-1. GPU 없이 성공 판정부터 검산하기
 
@@ -409,26 +399,26 @@ print("평가 조건 4개 확인")
 
 **NVIDIA DLI 로보틱스 연구노트 시리즈**
 
-1. 자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어
-2. Isaac Sim에서 첫 이동로봇 만들기
-3. URDF 로봇 불러오기와 센서 구성
-4. OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립
-5. ROS 2 로봇 제어와 SIL·HIL
-6. Isaac ROS 영상 분할과 SIL 검증
-7. HIL과 합성 데이터 생성·모델 검증
-8. Omniverse Kit 앱 제작과 스트리밍
-9. Physical AI와 Isaac Lab 학습 환경
-10. 로봇 학습 과제와 보행 정책
-11. 강화학습 보상 설계와 진자 정책 (이 글)
-12. Reality Gap, 시스템 식별과 Sim-to-Real
-13. Isaac Sim과 ROS 2 그래프 연결
-14. Nav2 기반 다중 로봇 주행과 자동 시험
-15. GPU 가속 인식과 로봇팔 Pick and Place
-16. PL-2M 관절 제어와 Reach 강화학습
-17. OpenUSD 작업 부스 구성과 Kit 익스텐션
-18. PL-2M 이동·도킹·컵 인식과 집기
-19. MobilityGen으로 창고 순찰 데이터 만들기
-20. Kit 앱으로 창고 디지털트윈 만들기
+1. [자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어](https://www.sssrobotics.com/archive/autonomous-robotics-foundations/)
+2. [Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2](https://www.sssrobotics.com/archive/isaac-sim-first-mobile-robot/)
+3. [URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기](https://www.sssrobotics.com/archive/urdf-robot-import-sensors/)
+4. [OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립](https://www.sssrobotics.com/archive/openusd-robot-asset-assembly/)
+5. [ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지](https://www.sssrobotics.com/archive/ros2-sil-hil-robot-control/)
+6. [Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지](https://www.sssrobotics.com/archive/isaac-ros-segmentation-sil/)
+7. [HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기](https://www.sssrobotics.com/archive/hil-sdg-domain-gap/)
+8. [Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기](https://www.sssrobotics.com/archive/kit-app-streaming-container/)
+9. [Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기](https://www.sssrobotics.com/archive/physical-ai-isaac-lab-environments/)
+10. [로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지](https://www.sssrobotics.com/archive/robot-learning-gait-policies/)
+11. 회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증 (이 글)
+12. [Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증](https://www.sssrobotics.com/archive/reality-gap-system-identification-sim-to-real/)
+13. [Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기](https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/)
+14. [Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지](https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/)
+15. [GPU 가속 인식과 Pick & Place: 물체 검출에서 로봇팔 동작까지](https://www.sssrobotics.com/archive/gpu-perception-pick-place/)
+16. [PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지](https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/)
+17. [OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기](https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/)
+18. [이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기](https://www.sssrobotics.com/archive/mobile-dock-cup-pick-integration/)
+19. [MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별](https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/)
+20. [Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합](https://www.sssrobotics.com/archive/kit-warehouse-digital-twin/)
 
 ## References
 
@@ -437,5 +427,5 @@ print("평가 조건 4개 확인")
 - [Isaac Lab — 공개 저장소와 학습 스크립트](https://github.com/isaac-sim/IsaacLab)
 - [Isaac Sim 5.1 — 공식 문서](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html)
 
-- 교재 및 시연 기록 (제공 자료) — STEP 2-1~2-8; PinkWink in PinkLAB, 번외편 코드 리뷰 (2): STEP 2 진자 학습 환경과 보상 (86개 슬라이드, 특히 22~24, 28~48, 49~57, 64~69). 관련 코드: `pendulum_env.py`, `my_reward.py`, `ppo_cfg.py`, `check_reward.py`, `train.py`, `play.py`, `real/run_on_real.py`. 시연 수치는 제공된 연구노트 기록이며 본 게시 작업에서 학습을 재실행한 수치가 아니다.
+- NVIDIA DLI 과정 강의 시연 기록 — 본문 수치의 출처(비공개 교육 자료, 필자가 재실행한 결과가 아님)
 - [Schulman 외 — Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347)

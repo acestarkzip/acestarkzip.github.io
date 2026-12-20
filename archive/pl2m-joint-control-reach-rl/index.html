@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="PL-2M을 Isaac Sim·Isaac Lab에 구성하고 TF·URDF, 관절 drive와 중력 보상, Manager-Based Reach 학습·평가를 이어 본다."><title>PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지"><meta property="og:description" content="PL-2M을 Isaac Sim·Isaac Lab에 구성하고 TF·URDF, 관절 drive와 중력 보상, Manager-Based Reach 학습·평가를 이어 본다."><meta property="og:url" content="https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-14"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지","description":"PL-2M을 Isaac Sim·Isaac Lab에 구성하고 TF·URDF, 관절 drive와 중력 보상, Manager-Based Reach 학습·평가를 이어 본다.","datePublished":"2026-12-14","mainEntityOfPage":"https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="로봇팔 PL-2M을 Isaac Sim과 Isaac Lab에 구성하며, 관절 구조와 좌표를 읽는 법, 관절을 목표 각도로 움직이는 구동 설정(강성·감쇠)과 중력 보상의 의미를 설명한다. 손끝을 목표 위치로 보내는 Reach 과제를 강화학습 문제로 만들고, 학습과 평가를 나눠 확인하는 흐름을 초보자 눈높이로 정리한다."><title>PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지"><meta property="og:description" content="로봇팔 PL-2M을 Isaac Sim과 Isaac Lab에 구성하며, 관절 구조와 좌표를 읽는 법, 관절을 목표 각도로 움직이는 구동 설정(강성·감쇠)과 중력 보상의 의미를 설명한다. 손끝을 목표 위치로 보내는 Reach 과제를 강화학습 문제로 만들고, 학습과 평가를 나눠 확인하는 흐름을 초보자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-14"><meta property="article:modified_time" content="2026-12-19"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지","description":"로봇팔 PL-2M을 Isaac Sim과 Isaac Lab에 구성하며, 관절 구조와 좌표를 읽는 법, 관절을 목표 각도로 움직이는 구동 설정(강성·감쇠)과 중력 보상의 의미를 설명한다. 손끝을 목표 위치로 보내는 Reach 과제를 강화학습 문제로 만들고, 학습과 평가를 나눠 확인하는 흐름을 초보자 눈높이로 정리한다.","datePublished":"2026-12-14","mainEntityOfPage":"https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-19"}</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://api.github.com https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -112,419 +112,967 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</li></ol></nav>
 </div>
 <div class="article-meta"><span class="category">RESEARCH NOTE / DAY 16</span><time datetime="2026-12-14">2026-12-14</time></div>
-<h1 class="article-title" id="article-title">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</h1><p class="rn-description">PL-2M을 Isaac Sim·Isaac Lab에 구성하고 TF·URDF, 관절 drive와 중력 보상, Manager-Based Reach 학습·평가를 이어 본다.</p>
+<h1 class="article-title" id="article-title">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</h1><p class="rn-description">로봇팔 PL-2M을 Isaac Sim과 Isaac Lab에 구성하며, 관절 구조와 좌표를 읽는 법, 관절을 목표 각도로 움직이는 구동 설정(강성·감쇠)과 중력 보상의 의미를 설명한다. 손끝을 목표 위치로 보내는 Reach 과제를 강화학습 문제로 만들고, 학습과 평가를 나눠 확인하는 흐름을 초보자 눈높이로 정리한다.</p>
 <div class="rn-meta"><span>2026.12.14</span><span>입문 · 개념 정리</span><span>NVIDIA DLI 시리즈 16</span></div><div class="rn-tags"><span>Isaac Lab</span><span>PL-2M</span><span>관절 제어</span><span>중력 보상</span><span>Reach</span><span>강화학습</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. PL-2M과 Reach 과제</a><a href="#section-4">2. 로봇 에셋과 좌표계를 읽는다</a><a href="#section-5">3. 관절 순서와 joint type</a><a href="#section-6">4. Drive 값: stiffness와 damping</a><a href="#section-7">5. 중력 보상은 무게를 없애지 않는다</a><a href="#section-8">6. Reach를 강화학습 문제로 표현한다</a><a href="#section-9">7. Manager-Based 환경 구성</a><a href="#section-10">8. 훈련과 평가를 분리한다</a><a href="#section-11">9. MoveIt과의 관계</a><a href="#section-12">10. 핵심 정리와 점검 질문</a><a href="#section-13">11. 다음 글</a><a href="#section-14">References</a></nav></details><h2 id="section-1">요약</h2>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Reach: 손끝을 목표
+위치로 보내는 과제</a><a href="#section-4">2. 로봇의 구조와 좌표를 먼저
+읽는다</a><a href="#section-5">3. 관절 순서와 종류를 확인한다</a><a href="#section-6">4. 관절을
+목표 각도로 움직이는 구동 설정: 강성과 감쇠</a><a href="#section-7">5. 중력 보상: 무게만큼 미리
+받쳐 준다</a><a href="#section-8">6. Reach를 강화학습 문제로
+표현한다</a><a href="#section-9">7. Manager-Based
+환경으로 과제를 구성한다</a><a href="#section-10">8. 학습과 평가를 나눠 본다</a><a href="#section-11">9. 강화학습
+정책과 동작 계획(MoveIt)은 어떻게 다른가</a><a href="#section-12">10. 직접 따라가기: 실습 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></details>
+<h2 id="section-1">요약</h2>
 <ul>
-<li>DAY 16은 사족보행에서 로봇팔 조작으로 넘어가 PL-2M 에셋의 구조와 관절 제어를 살핀다.</li>
-<li>USD·URDF·TF·관절 drive를 확인한 뒤, 중력이 있는 장면에서 목표 자세를 따라가도록 구성한다.</li>
-<li>Reach 과제는 end-effector가 목표 위치에 가까워지도록 학습하는 예제이며, 물체 파지나 충돌 회피 전체를 자동으로 해결하지 않는다.</li>
-<li>Manager-Based 환경의 관찰·행동·종료·보상을 읽고 평가 조건을 분리한다.</li>
+<li>로봇팔을 학습시키기 전에, 팔이 어떤 관절로 이어져 있고 손끝 좌표가
+어디인지부터 정확히 읽어야 한다. 정책이 내는 행동 숫자는 관절 순서에
+그대로 대응하기 때문이다.</li>
+<li>관절은 "목표 각도와 지금 각도의 차이"로 힘을 만든다. 차이에 얼마나
+세게 반응할지(강성)와 흔들림을 얼마나 눌러 줄지(감쇠)를 정해야 목표를
+안정적으로 따라간다.</li>
+<li>팔을 뻗으면 무게 때문에 처진다. 무게만큼의 힘을 미리 더해 주는 중력
+보상은 처짐을 줄이지만, 실제 모터 힘의 한계까지 해결해 주지는
+않는다.</li>
+<li>Reach는 손끝을 목표 위치에 가져다 놓는 가장 기본적인 로봇팔 학습
+과제다. 학습 곡선이 좋아도 별도 조건에서 성공률·최종 오차를 평가해야
+실력을 알 수 있다.</li>
 </ul>
-<p><strong>English summary:</strong> This note introduces the PL-2M robot arm in Isaac Sim and Isaac Lab. It connects the asset and TF structure to joint drives and gravity compensation, then frames a Manager-Based reach task as a reinforcement-learning problem with separate training and evaluation criteria.</p>
-<p><em>사용자가 제공한 NVIDIA DLI STEPS DLI3+DLI5 자료의 STEP 4-1~4-10 및 코드 리뷰 4 자료를 기반으로 재구성했다. 수업 자료의 결과를 현재 환경에서 실행했다고 주장하지 않는다.</em></p>
-<section class="dli-exercise" aria-labelledby="dli-exercise"><h2 id="dli-exercise">DLI 실습을 단계별로 따라가기</h2>
-<p>STEP 4는 PL-2M과 준비(<code>4-1</code>), TF/URDF 확인(<code>4-2</code>), Isaac Sim으로 가져오기(<code>4-3</code>), drive 값·강성·감쇠·중력(<code>4-4</code>), Manager-Based Reach task 읽기와 보상·평가(<code>4-5</code>~<code>4-8</code>), MoveIt과 비교(<code>4-9</code>), 정리(<code>4-10</code>)의 순서다. 로봇 에셋을 불러왔다는 사실만으로 강화학습 task가 올바르게 연결된 것은 아니다.</p>
-<p>PL-2M의 link와 joint 이름, 부모-자식 관계, 회전축, 제한 및 기준 frame을 URDF/USD에서 확인하고, Isaac Lab의 articulation이 같은 순서를 사용하는지 맞춘다. Drive의 stiffness와 damping은 위치 목표를 따라가는 속도와 진동 사이에 영향을 주며, effort·velocity limit은 실제로 명령 가능한 범위를 정한다. 중력 보상은 모델의 중력 토크를 보완하는 기능이지 하중을 제거하거나 모터 용량을 늘리는 장치가 아니다.</p>
-<p>Reach task는 관찰(관절 상태, end-effector와 목표 사이의 오차)에서 action(관절 목표 또는 설정된 제어 입력)을 만들어 물리 시뮬레이터에 적용한다. reward는 목표 거리와 불필요한 움직임을 어떻게 평가하는지, termination은 성공·실패·timeout을 어디에서 판정하는지 함께 읽는다. 학습 후에는 학습에 사용하지 않은 시작 관절과 목표 pose에서 평가하고 MoveIt의 계획 결과와 정책 결과를 같은 기준으로 비교한다. DLI 시연 정책은 실물 PL-2M의 성능 보증이 아니므로 별도 하드웨어 검증을 요구한다.</p>
-<table>
-<thead>
-<tr class="header">
-<th>재현 기록</th>
-<th>반드시 적을 항목</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>로봇 모델</td>
-<td>USD/URDF revision, joint order와 frame</td>
-</tr>
-<tr class="even">
-<td>제어</td>
-<td>drive gain, limit, gravity compensation 설정</td>
-</tr>
-<tr class="odd">
-<td>학습</td>
-<td>task config, seed, checkpoint, 종료 기준</td>
-</tr>
-<tr class="even">
-<td>평가</td>
-<td>미사용 목표·시작 pose, 성공률, 오차·시간</td>
-</tr>
-<tr class="odd">
-<td>안전</td>
-<td>충돌, joint/effort limit 접근, 실패 episode</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section class="day-system-flow" aria-labelledby="system-flow"><h2 id="system-flow">시스템 흐름과 실습 검증</h2>
-<h3 id="로봇-모델에서-관절-응답까지">로봇 모델에서 관절 응답까지</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 1"><figcaption class="diagram-label">SYSTEM FLOW · 01</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 1144.04 86.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 74.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>U</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M111,-36C111,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 111,0 111,0 117,0 123,-6 123,-12 123,-12 123,-24 123,-24 123,-30 117,-36 111,-36"/>
-<text text-anchor="middle" x="61.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">URDF/USD assets</text>
-</g>
-
-<g id="node2" class="node">
-<title>J</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M296,-36C296,-36 170,-36 170,-36 164,-36 158,-30 158,-24 158,-24 158,-12 158,-12 158,-6 164,0 170,0 170,0 296,0 296,0 302,0 308,-6 308,-12 308,-12 308,-24 308,-24 308,-30 302,-36 296,-36"/>
-<text text-anchor="middle" x="233" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Joint name, axis, limit</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>U&#45;&gt;J</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M123.42,-18C123.42,-18 150.72,-18 150.72,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="150.72,-20.45 157.72,-18 150.72,-15.55 150.72,-20.45"/>
-</g>
-
-<g id="node3" class="node">
-<title>A</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M484,-36C484,-36 355,-36 355,-36 349,-36 343,-30 343,-24 343,-24 343,-12 343,-12 343,-6 349,0 355,0 355,0 484,0 484,0 490,0 496,-6 496,-12 496,-12 496,-24 496,-24 496,-30 490,-36 484,-36"/>
-<text text-anchor="middle" x="419.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Articulation and drives</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>J&#45;&gt;A</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M308.05,-18C308.05,-18 335.78,-18 335.78,-18"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="335.78,-20.45 342.78,-18 335.78,-15.55 335.78,-20.45"/>
-</g>
-
-<g id="node4" class="node">
-<title>P</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M651,-63C651,-63 543,-63 543,-63 537,-63 531,-57 531,-51 531,-51 531,-39 531,-39 531,-33 537,-27 543,-27 543,-27 651,-27 651,-27 657,-27 663,-33 663,-39 663,-39 663,-51 663,-51 663,-57 657,-63 651,-63"/>
-<text text-anchor="middle" x="597" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Physics and gravity</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>A&#45;&gt;P</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M496.06,-31.5C496.06,-31.5 523.73,-31.5 523.73,-31.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="523.73,-33.95 530.73,-31.5 523.73,-29.05 523.73,-33.95"/>
-</g>
-
-<g id="node5" class="node">
-<title>O</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M915,-63C915,-63 710,-63 710,-63 704,-63 698,-57 698,-51 698,-51 698,-39 698,-39 698,-33 704,-27 710,-27 710,-27 915,-27 915,-27 921,-27 927,-33 927,-39 927,-39 927,-51 927,-51 927,-57 921,-63 915,-63"/>
-<text text-anchor="middle" x="812.5" y="-41.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Joint and end&#45;effector observations</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>P&#45;&gt;O</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M663.12,-45C663.12,-45 690.64,-45 690.64,-45"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="690.64,-47.45 697.64,-45 690.64,-42.55 690.64,-47.45"/>
-</g>
-
-<g id="node6" class="node">
-<title>C</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1109,-36C1109,-36 974,-36 974,-36 968,-36 962,-30 962,-24 962,-24 962,-12 962,-12 962,-6 968,0 974,0 974,0 1109,0 1109,0 1115,0 1121,-6 1121,-12 1121,-12 1121,-24 1121,-24 1121,-30 1115,-36 1109,-36"/>
-<text text-anchor="middle" x="1041.5" y="-14.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Position or effort action</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>O&#45;&gt;C</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M927.34,-31.5C927.34,-31.5 954.98,-31.5 954.98,-31.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="954.98,-33.95 961.98,-31.5 954.98,-29.05 954.98,-33.95"/>
-</g>
-
-<g id="edge6" class="edge">
-<title>C&#45;&gt;A</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M961.77,-13.5C961.77,-13.5 503.4,-13.5 503.4,-13.5"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="503.4,-11.05 496.4,-13.5 503.4,-15.95 503.4,-11.05"/>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="reach-학습과-평가">Reach 학습과 평가</h3>
-<figure class="diagram static-flow" role="img" aria-label="일차 시스템 흐름도 2"><figcaption class="diagram-label">SYSTEM FLOW · 02</figcaption><svg width="100%" height="auto" viewBox="0.00 0.00 1340.04 111.04" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 99.52)">
-<title>G</title>
-
-<g id="node1" class="node">
-<title>T</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M131,-49C131,-49 12,-49 12,-49 6,-49 0,-43 0,-37 0,-37 0,-25 0,-25 0,-19 6,-13 12,-13 12,-13 131,-13 131,-13 137,-13 143,-19 143,-25 143,-25 143,-37 143,-37 143,-43 137,-49 131,-49"/>
-<text text-anchor="middle" x="71.5" y="-27.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Target and arm state</text>
-</g>
-
-<g id="node2" class="node">
-<title>O</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M264,-49C264,-49 192,-49 192,-49 186,-49 180,-43 180,-37 180,-37 180,-25 180,-25 180,-19 186,-13 192,-13 192,-13 264,-13 264,-13 270,-13 276,-19 276,-25 276,-25 276,-37 276,-37 276,-43 270,-49 264,-49"/>
-<text text-anchor="middle" x="228" y="-27.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Observation</text>
-</g>
-
-<g id="edge1" class="edge">
-<title>T&#45;&gt;O</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M143.34,-31C143.34,-31 172.86,-31 172.86,-31"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="172.86,-33.45 179.86,-31 172.86,-28.55 172.86,-33.45"/>
-</g>
-
-<g id="node3" class="node">
-<title>M</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M400,-88C400,-88 325,-88 325,-88 319,-88 313,-82 313,-76 313,-76 313,-64 313,-64 313,-58 319,-52 325,-52 325,-52 400,-52 400,-52 406,-52 412,-58 412,-64 412,-64 412,-76 412,-76 412,-82 406,-88 400,-88"/>
-<text text-anchor="middle" x="362.5" y="-66.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Policy action</text>
-</g>
-
-<g id="edge2" class="edge">
-<title>O&#45;&gt;M</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M228,-49.13C228,-59.31 228,-70 228,-70 228,-70 305.8,-70 305.8,-70"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="305.8,-72.45 312.8,-70 305.8,-67.55 305.8,-72.45"/>
-</g>
-
-<g id="node4" class="node">
-<title>S</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M531,-88C531,-88 461,-88 461,-88 455,-88 449,-82 449,-76 449,-76 449,-64 449,-64 449,-58 455,-52 461,-52 461,-52 531,-52 531,-52 537,-52 543,-58 543,-64 543,-64 543,-76 543,-76 543,-82 537,-88 531,-88"/>
-<text text-anchor="middle" x="496" y="-66.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Physics step</text>
-</g>
-
-<g id="edge3" class="edge">
-<title>M&#45;&gt;S</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M412.21,-70C412.21,-70 441.9,-70 441.9,-70"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="441.9,-72.45 448.9,-70 441.9,-67.55 441.9,-72.45"/>
-</g>
-
-<g id="node5" class="node">
-<title>R</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M754,-88C754,-88 592,-88 592,-88 586,-88 580,-82 580,-76 580,-76 580,-64 580,-64 580,-58 586,-52 592,-52 592,-52 754,-52 754,-52 760,-52 766,-58 766,-64 766,-64 766,-76 766,-76 766,-82 760,-88 754,-88"/>
-<text text-anchor="middle" x="673" y="-66.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Distance and motion reward</text>
-</g>
-
-<g id="edge4" class="edge">
-<title>S&#45;&gt;R</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M543.43,-70C543.43,-70 572.98,-70 572.98,-70"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="572.98,-72.45 579.98,-70 572.98,-67.55 572.98,-72.45"/>
-</g>
-
-<g id="node6" class="node">
-<title>D</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M917.35,-59.13C917.35,-59.13 814.65,-33.87 814.65,-33.87 808.83,-32.43 808.83,-29.57 814.65,-28.13 814.65,-28.13 917.35,-2.87 917.35,-2.87 923.17,-1.43 934.83,-1.43 940.65,-2.87 940.65,-2.87 1043.35,-28.13 1043.35,-28.13 1049.17,-29.57 1049.17,-32.43 1043.35,-33.87 1043.35,-33.87 940.65,-59.13 940.65,-59.13 934.83,-60.57 923.17,-60.57 917.35,-59.13"/>
-<text text-anchor="middle" x="929" y="-27.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Done or timeout?</text>
-</g>
-
-<g id="edge5" class="edge">
-<title>R&#45;&gt;D</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M766.15,-57C766.15,-57 901.58,-57 901.58,-57"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="901.58,-59.45 908.58,-57 901.58,-54.55 901.58,-59.45"/>
-</g>
-
-<g id="edge6" class="edge">
-<title>D&#45;&gt;O</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M802.87,-31C802.87,-31 283.26,-31 283.26,-31"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="283.26,-28.55 276.26,-31 283.26,-33.45 283.26,-28.55"/>
-<text text-anchor="middle" x="496" y="-20" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">no</text>
-</g>
-
-<g id="node7" class="node">
-<title>V</title>
-<path fill="#111811" stroke="#76b900" stroke-width="1.4" d="M1305,-49C1305,-49 1119,-49 1119,-49 1113,-49 1107,-43 1107,-37 1107,-37 1107,-25 1107,-25 1107,-19 1113,-13 1119,-13 1119,-13 1305,-13 1305,-13 1311,-13 1317,-19 1317,-25 1317,-25 1317,-37 1317,-37 1317,-43 1311,-49 1305,-49"/>
-<text text-anchor="middle" x="1212" y="-27.9" font-family="Noto Sans CJK KR" font-size="12.00" fill="#e8eee7">Held&#45;out evaluation and metrics</text>
-</g>
-
-<g id="edge7" class="edge">
-<title>D&#45;&gt;V</title>
-<path fill="none" stroke="#9bdc28" stroke-width="1.2" d="M1055.19,-31C1055.19,-31 1099.8,-31 1099.8,-31"/>
-<polygon fill="#9bdc28" stroke="#9bdc28" stroke-width="1.2" points="1099.8,-33.45 1106.8,-31 1099.8,-28.55 1099.8,-33.45"/>
-<text text-anchor="middle" x="1081" y="-34" font-family="Noto Sans CJK KR" font-size="10.00" fill="#d7e8c8">yes</text>
-</g>
-</g>
-</svg>
-</figure>
-<h3 id="순서대로-검증할-항목">순서대로 검증할 항목</h3>
-<p>Reach task는 USD/URDF 관절 배열과 action 배열이 일치해야 한다. 학습 reward만 보지 말고 성공률·최종 거리·정착 시간·collision·joint limit을 분리해 기록한다.</p>
-</section>
+<p><strong>English summary:</strong> This note sets up the PL-2M robot
+arm in Isaac Sim and Isaac Lab. It explains how to read the joint tree
+and end-effector frame, what joint-drive stiffness and damping do, and
+why gravity compensation reduces sag without guaranteeing real actuator
+limits. It then frames a Manager-Based Reach task as reinforcement
+learning and separates training curves from evaluation metrics such as
+success rate and final position error.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한
+글이다.</em></p>
 <h2 id="section-2">이 글을 읽는 순서</h2>
-<p>DAY 15는 인식 결과를 팔의 파지 자세와 연결했다. DAY 16은 팔이 목표 위치까지 정확히 도달하는 제어와 학습 환경을 들여다본다. 먼저 모델의 좌표계와 조인트를 읽고, drive의 물리 의미를 살핀 뒤, 보상과 평가 기준을 정리한다.</p>
-<h2 id="section-3">1. PL-2M과 Reach 과제</h2>
-<p>Reach는 로봇팔의 end-effector가 주어진 목표 pose 또는 위치로 이동하도록 하는 과제다. grasp처럼 손가락 접촉과 물체 구속이 포함될 수도 있지만, 기본 Reach 목표는 로봇팔의 목표점 도달이다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<p>15일차에는 카메라로 물체를 찾고, 잡는 자세를 정하고, cuMotion으로 팔
+동작을 계획했다. 그때 팔은 계획된 길을 따라 움직이는 "명령을 받는
+쪽"이었다. 16일차에는 팔 자체를 자세히 본다. 관절이 어떻게 움직이는지
+이해하고, 10~12일차에 사족보행·진자로 배운 강화학습을 로봇팔에
+적용한다.</p>
+<p>1~2절에서 Reach 과제와 로봇 구조·좌표를 읽고, 3절에서 관절 순서를
+확인한다. 4~5절은 관절을 움직이는 구동 설정과 중력 보상이다. 6~8절은
+Reach를 강화학습 문제로 만들고 학습·평가하는 방법이다. 9절에서 15일차의
+동작 계획(MoveIt)과 비교하고, 10절의 실습 로드맵으로 마무리한다.</p>
+<h2 id="section-3">1. Reach: 손끝을 목표
+위치로 보내는 과제</h2>
+<h3 id="reach가-기본-과제인-이유">Reach가 기본 과제인 이유</h3>
+<p>물체를 잡거나, 문을 열거나, 버튼을 누르는 모든 로봇팔 작업은 "손끝을
+원하는 곳에 정확히 가져가는 것"에서 시작한다. Reach는 바로 이 능력만
+떼어 내서 학습하는 과제다. 물체를 잡거나 충돌을 피하는 문제는 들어 있지
+않으므로, 팔의 구조와 제어를 이해하기에 좋다.</p>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="목표 위치 정하기 → 관절 상태·목표 관찰 → 정책이 관절 행동 출력 → 관절 구동 → 손끝 위치 변화"><svg class="rn-wide-diagram"
+ viewBox="0.00 0.00 695.92 89.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn16-1-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 76.96)">
+<title>G</title>
+<g id="rn16-1-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M99,-36C99,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 99,0 99,0 105,0 111,-6 111,-12 111,-12 111,-24 111,-24 111,-30 105,-36 99,-36"/>
+<text text-anchor="middle" x="55.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">목표 위치 정하기</text>
+</g>
+<g id="rn16-1-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M259,-36C259,-36 153,-36 153,-36 147,-36 141,-30 141,-24 141,-24 141,-12 141,-12 141,-6 147,0 153,0 153,0 259,0 259,0 265,0 271,-6 271,-12 271,-12 271,-24 271,-24 271,-30 265,-36 259,-36"/>
+<text text-anchor="middle" x="206" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">관절 상태·목표 관찰</text>
+</g>
+<g id="rn16-1-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M111.37,-18C118.56,-18 126.01,-18 133.42,-18"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="133.81,-20.45 140.81,-18 133.81,-15.55 133.81,-20.45"/>
+</g>
+<g id="rn16-1-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M427,-64C427,-64 313,-64 313,-64 307,-64 301,-58 301,-52 301,-52 301,-40 301,-40 301,-34 307,-28 313,-28 313,-28 427,-28 427,-28 433,-28 439,-34 439,-40 439,-40 439,-52 439,-52 439,-58 433,-64 427,-64"/>
+<text text-anchor="middle" x="370" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">정책이 관절 행동 출력</text>
+</g>
+<g id="rn16-1-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M271.03,-29.07C278.54,-30.37 286.26,-31.7 293.91,-33.02"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="293.59,-35.45 300.91,-34.23 294.43,-30.62 293.59,-35.45"/>
+</g>
+<g id="rn16-1-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M529,-64C529,-64 481,-64 481,-64 475,-64 469,-58 469,-52 469,-52 469,-40 469,-40 469,-34 475,-28 481,-28 481,-28 529,-28 529,-28 535,-28 541,-34 541,-40 541,-40 541,-52 541,-52 541,-58 535,-64 529,-64"/>
+<text text-anchor="middle" x="505" y="-42.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">관절 구동</text>
+</g>
+<g id="rn16-1-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M439.06,-46C446.82,-46 454.56,-46 461.85,-46"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="461.96,-48.45 468.96,-46 461.96,-43.55 461.96,-48.45"/>
+</g>
+<g id="rn16-1-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M658,-36C658,-36 583,-36 583,-36 577,-36 571,-30 571,-24 571,-24 571,-12 571,-12 571,-6 577,0 583,0 583,0 658,0 658,0 664,0 670,-6 670,-12 670,-12 670,-24 670,-24 670,-30 664,-36 658,-36"/>
+<text text-anchor="middle" x="620.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">손끝 위치 변화</text>
+</g>
+<g id="rn16-1-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M541.29,-37.29C548.46,-35.52 556.18,-33.62 563.86,-31.73"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="564.68,-34.05 570.89,-29.99 563.51,-29.29 564.68,-34.05"/>
+</g>
+<g id="rn16-1-edge5" class="edge">
+<title>E&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M570.93,-16.57C561.03,-16.33 550.68,-16.12 541,-16 434.34,-14.64 407.66,-14.87 301,-16 293.63,-16.08 285.93,-16.19 278.25,-16.32"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="278.17,-13.88 271.21,-16.45 278.26,-18.77 278.17,-13.88"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="과제를-이루는-요소">과제를 이루는 요소</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>구성</th>
-<th>이 과제에서의 역할</th>
+<th>요소</th>
+<th>이 과제에서 하는 일</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>PL-2M 로봇 모델</td>
-<td>링크·관절과 관성·충돌을 정의</td>
+<td>로봇 모델(PL-2M)</td>
+<td>링크·관절·질량·충돌 형상을 정의한다.</td>
 </tr>
 <tr class="even">
-<td>joint drive</td>
-<td>관절 목표를 실제 토크/움직임으로 변환</td>
+<td>관절 구동(joint drive)</td>
+<td>관절 목표를 실제 힘과 움직임으로 바꾼다.</td>
 </tr>
 <tr class="odd">
-<td>관찰</td>
-<td>관절 상태와 목표 상대 위치 등 정책 입력</td>
+<td>관찰(observation)</td>
+<td>관절 각도·속도, 손끝과 목표의 상대 위치 등 정책이 보는 숫자다.</td>
 </tr>
 <tr class="even">
-<td>행동</td>
-<td>선택한 구동 관절의 목표 변화</td>
+<td>행동(action)</td>
+<td>정책이 정하는 각 관절의 목표 변화다.</td>
 </tr>
 <tr class="odd">
-<td>보상</td>
-<td>목표 도달, 안정성, 불필요한 움직임을 평가</td>
+<td>보상(reward)</td>
+<td>목표에 가까워질수록 점수를 주고, 거친 움직임에는 점수를 깎는다.</td>
 </tr>
 <tr class="even">
 <td>종료 조건</td>
-<td>성공 거리 또는 시간 한계로 episode 종료</td>
+<td>목표 도달 또는 시간 초과로 한 번의 시도(에피소드)를 끝낸다.</td>
 </tr>
 </tbody>
-</table></div>
-<p>상태 표현·행동 차원은 제공된 태스크 설정을 기준으로 확정한다. 로봇 모델이나 관절 선택을 바꾸면 숫자도 바뀐다.</p>
-<h2 id="section-4">2. 로봇 에셋과 좌표계를 읽는다</h2>
-<p>실습은 PL-2M을 Isaac Sim에서 불러오고 Isaac Lab 과제로 연결한다. USD는 장면·물리·시각 속성을 구성하는 형식이고, URDF는 로봇 링크와 조인트 관계 및 일부 물리 속성을 기술한다. 둘 사이를 변환하거나 reference로 연결할 때 기준 frame과 단위가 보존되는지 확인해야 한다.</p>
-<pre class="text"><code>world → base_link → arm links → tool/end-effector frame</code></pre>
-<p>TF 트리는 각 링크 사이 변환을 나타낸다. reach 목표가 어느 frame 기준인지, tool frame이 말단 링크에 올바르게 붙어 있는지 확인한다. 축 방향이나 원점이 다르면 계산상 목표와 화면상 손끝 위치가 달라진다.</p>
-<h2 id="section-5">3. 관절 순서와 joint type</h2>
-<p>정책 행동 배열의 인덱스는 특정 관절에 대응한다. articulation의 이름·순서를 출력해 제공 task 설정의 action order와 비교한다. fixed joint, revolute joint, mimic 또는 gripper 관절이 action에 들어가는지는 로봇 구성과 태스크에 달렸다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<p>10일차의 사족보행 정책에서 본 관찰·행동·보상 구조가 로봇팔에도 그대로
+쓰인다. 다른 점은 행동이 다리 관절 대신 팔 관절이고, 목표가 "지정 속도로
+걷기" 대신 "손끝을 한 점에 놓기"라는 것이다.</p>
+<h2 id="section-4">2. 로봇의 구조와 좌표를 먼저
+읽는다</h2>
+<h3 id="링크와-관절의-사슬">링크와 관절의 사슬</h3>
+<p>로봇팔은 단단한 부품(링크, link)이 관절(joint)로 줄줄이 이어진
+사슬이다. 3일차에 URDF로 본 그 구조다.</p>
+<pre class="text"><code>세계 → 받침대(base_link) → 팔 링크들 → 손끝(end-effector) 좌표</code></pre>
+<p>각 링크 사이의 위치·방향 관계를 모아 둔 것이 좌표 변환 트리(TF
+트리)다. Reach에서 가장 중요한 질문은 두 가지다.</p>
+<ul>
+<li><strong>목표 위치는 어느 기준으로 적혀 있는가?</strong> 받침대
+기준인지 세계 기준인지에 따라 같은 숫자가 다른 곳을 가리킨다.</li>
+<li><strong>손끝 좌표는 정확히 어디에 붙어 있는가?</strong> 마지막
+링크의 중심인지, 그리퍼 손가락 사이인지에 따라 "도달했다"의 의미가
+달라진다.</li>
+</ul>
+<p>축 방향이나 원점이 어긋나면 계산상으로는 목표에 도달했는데 화면에서는
+손끝이 엉뚱한 곳에 있는 일이 생긴다. 학습 전에 손끝 좌표를 시각화해 직접
+확인한다.</p>
+<h3 id="usd와-urdf">USD와 URDF</h3>
+<p>URDF는 링크·관절 관계와 일부 물리 값을 적은 로봇 설명서이고, USD는
+장면·물리·외형을 함께 담는 형식이다(3~4일차). URDF를 USD로 가져올 때
+기준 좌표와 단위(미터·라디안)가 그대로 유지되는지 확인한다.</p>
+<h2 id="section-5">3. 관절 순서와 종류를 확인한다</h2>
+<h3 id="행동-숫자는-관절-순서와-11로-대응한다">행동 숫자는 관절 순서와
+1:1로 대응한다</h3>
+<p>정책은 <code>[0.1, -0.3, 0.0, 0.2, ...]</code> 같은 숫자 배열을 낸다.
+이 배열의 0번이 어느 관절, 1번이 어느 관절인지는 과제 설정의 관절 목록
+순서로 정해진다. 순서가 어긋나면 어깨를 움직이라는 명령이 팔꿈치로 가고,
+학습이 아무리 잘돼도 팔은 엉뚱하게 움직인다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
-<th>질문</th>
-<th>점검</th>
+<th>확인할 질문</th>
+<th>어디서 보나</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>제어 대상 관절은 무엇인가?</td>
-<td>joint name과 action term</td>
+<td>어떤 관절을 제어하나</td>
+<td>관절 이름 목록과 행동 설정의 관절 목록</td>
 </tr>
 <tr class="even">
-<td>축 방향은 무엇인가?</td>
-<td>USD joint axis와 frame</td>
+<td>관절이 어느 축으로 도나</td>
+<td>USD의 관절 축과 좌표</td>
 </tr>
 <tr class="odd">
-<td>제한 범위는?</td>
-<td>position·velocity·effort limits</td>
+<td>움직일 수 있는 범위는</td>
+<td>위치·속도·힘 한계 값</td>
 </tr>
 <tr class="even">
-<td>시작 자세는 유효한가?</td>
-<td>joint state와 충돌 여부</td>
+<td>시작 자세가 안전한가</td>
+<td>시작 관절 각도에서 충돌이 없는지</td>
 </tr>
 <tr class="odd">
-<td>end-effector는 어디인가?</td>
-<td>frame transform과 시각화</td>
+<td>손끝은 어디인가</td>
+<td>손끝 좌표 시각화</td>
 </tr>
 </tbody>
-</table></div>
-<p>관절이 모두 움직이는 것을 확인했다고 해서 각 목표 관절이 올바른 순서로 제어된 것은 아니다. 관절 하나씩 작은 목표를 보내 반응 관절과 부호를 확인한다.</p>
-<h2 id="section-6">4. Drive 값: stiffness와 damping</h2>
-<p>관절 drive는 목표와 현재 관절 상태 사이 차이를 이용해 운동을 만든다. stiffness는 위치 오차에 대한 반응 크기를, damping은 속도에 대한 감쇠를 나타내는 데 쓰인다. 너무 낮은 값은 목표를 따라가지 못하고, 너무 높은 값은 진동·큰 힘·수치 불안정을 유발할 수 있다.</p>
-<pre class="text"><code>토크 근사 = stiffness × (목표 위치 - 현재 위치)
-            - damping × 현재 속도</code></pre>
-<p>이 식은 PD 계열 제어 개념을 보여 주는 단순화다. 실제 Isaac Sim drive·actuator 설정에는 단위와 solver, effort limit 등 구현별 요소가 있으므로 해당 속성 정의를 확인한다.</p>
-<h2 id="section-7">5. 중력 보상은 무게를 없애지 않는다</h2>
-<p>팔을 수평으로 뻗으면 중력 토크가 커지고 관절은 목표에서 처질 수 있다. 중력 보상은 모델의 중력 토크를 추정해 구동 명령에 보태는 방법이다. 정확한 링크 질량·관성·방향과 관절 부호에 의존한다.</p>
-<p>보상 없이 reach 동작을 확인한 뒤 보상 항을 켜서 차이를 비교한다. 목표 위치 오차만이 아니라 관절 토크·진동·정착 시간·동작 범위를 함께 본다. 가상 중력 보상은 실제 모터의 연속 토크 한계와 열 특성을 검증하지 않는다.</p>
-<h2 id="section-8">6. Reach를 강화학습 문제로 표현한다</h2>
-<p>정책은 현재 관절 상태와 목표 상대 위치를 관찰하고 관절 행동을 출력한다. 보상은 목표와의 거리 감소, 최종 도달, 움직임의 매끄러움이나 큰 행동 제한을 반영할 수 있다. 어떤 항이 있는지는 제공된 환경 구성에서 확인한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+</table>
+</div>
+<h3 id="관절의-종류">관절의 종류</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th>보상/조건</th>
+<th>종류</th>
+<th>움직임</th>
+<th>행동에 들어가나</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>회전 관절(revolute)</td>
+<td>한 축을 중심으로 돈다.</td>
+<td>보통 들어간다.</td>
+</tr>
+<tr class="even">
+<td>고정 관절(fixed)</td>
+<td>움직이지 않는다.</td>
+<td>들어가지 않는다.</td>
+</tr>
+<tr class="odd">
+<td>그리퍼 관절</td>
+<td>손가락을 열고 닫는다.</td>
+<td>Reach에서는 보통 빼거나 고정한다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="하나씩-움직여-본다">하나씩 움직여 본다</h3>
+<p>"전체 관절이 움직인다"는 확인으로는 부족하다. 관절 하나에만 작은
+목표를 주고, 그 관절이 맞는 방향으로 도는지 확인한다. 부호가 반대인
+관절이 하나만 있어도 학습은 엉뚱한 방향으로 흐른다.</p>
+<h2 id="section-6">4. 관절을
+목표 각도로 움직이는 구동 설정: 강성과 감쇠</h2>
+<h3 id="스프링과-완충기로-이해하기">스프링과 완충기로 이해하기</h3>
+<p>시뮬레이터의 관절 구동은 관절에 "보이지 않는 스프링과 완충기"를 단
+것과 비슷하다.</p>
+<ul>
+<li><strong>강성(stiffness):</strong> 목표 각도와 지금 각도의 차이가
+클수록 더 세게 당기는 스프링의 세기다.</li>
+<li><strong>감쇠(damping):</strong> 관절이 빨리 움직일수록 반대로 눌러
+흔들림을 줄이는 완충기의 세기다.</li>
+</ul>
+<pre class="text"><code>관절 힘(토크) ≈ 강성 × (목표 각도 − 현재 각도) − 감쇠 × 현재 각속도</code></pre>
+<p>이 식은 제어공학의 PD 제어(비례·미분 제어) 형태다. 1일차에 본 PID
+제어에서 적분 항을 뺀 모양이다. 실제 Isaac Sim 구동 설정에는 단위, 계산
+방식(solver), 힘 한계 같은 요소가 더 있으므로 정확한 값은 해당 속성
+정의에서 확인한다.</p>
+<h3 id="값이-너무-작거나-크면">값이 너무 작거나 크면</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>설정</th>
+<th>생기는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>강성이 너무 작음</td>
+<td>목표까지 잘 못 가고, 무게 때문에 처진다.</td>
+</tr>
+<tr class="even">
+<td>강성이 너무 큼</td>
+<td>순간적으로 큰 힘이 나고, 흔들리거나 계산이 불안정해진다.</td>
+</tr>
+<tr class="odd">
+<td>감쇠가 너무 작음</td>
+<td>목표 근처에서 계속 흔들린다(진동).</td>
+</tr>
+<tr class="even">
+<td>감쇠가 너무 큼</td>
+<td>움직임이 느려지고 목표에 늦게 도착한다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>적당한 값은 로봇마다 다르다. 하나씩 바꿔 가며 목표 각도로 갈 때
+흔들림과 도착 시간을 함께 본다.</p>
+<h2 id="section-7">5. 중력 보상: 무게만큼 미리
+받쳐 준다</h2>
+<h3 id="팔을-뻗으면-처지는-이유">팔을 뻗으면 처지는 이유</h3>
+<p>팔을 수평으로 길게 뻗으면 팔 무게가 어깨 관절을 아래로 돌리려는
+힘(중력 토크)이 커진다. 4절의 스프링은 각도 차이가 생겨야 힘을 내므로,
+무게를 버티려면 목표보다 조금 처진 자리에서 멈추게 된다. 이 남는 오차를
+줄이는 방법이 중력 보상(gravity compensation)이다.</p>
+<h3 id="중력-보상이-하는-일">중력 보상이 하는 일</h3>
+<p>중력 보상은 로봇 모델의 링크 질량·무게 중심·자세로 "지금 각 관절에
+걸리는 중력 토크"를 계산하고, 그만큼의 힘을 구동 명령에 미리 더한다.
+사람이 무거운 짐을 들 때 처음부터 그 무게만큼 힘을 주는 것과
+비슷하다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>확인할 것</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>링크 질량·무게 중심 값</td>
+<td>모델이 틀리면 계산한 중력 토크도 틀린다.</td>
+</tr>
+<tr class="even">
+<td>관절 부호</td>
+<td>부호가 반대면 처짐을 오히려 키운다.</td>
+</tr>
+<tr class="odd">
+<td>보상 전·후 비교</td>
+<td>위치 오차, 흔들림, 도착 시간이 실제로 줄었는지</td>
+</tr>
+<tr class="even">
+<td>힘 한계</td>
+<td>보상을 더한 힘이 관절 힘 한계에 닿지 않는지</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="중력-보상의-한계">중력 보상의 한계</h3>
+<p>중력 보상은 무게를 없애지 않는다. 계산한 힘만큼 모터가 더 일해야
+한다. 시뮬레이션에서 잘 버틴다고 실제 모터가 그 힘을 오래 낼 수
+있는지(연속 토크 한계, 열)는 알 수 없다. 12일차에 본 것처럼 실제 장비의
+특성은 따로 측정하고 검증해야 한다.</p>
+<h2 id="section-8">6. Reach를 강화학습 문제로
+표현한다</h2>
+<h3 id="정책이-보고-하는-것">정책이 보고, 하는 것</h3>
+<p>정책은 매 순간 관찰(관절 각도·속도, 손끝과 목표의 상대 위치, 직전
+행동)을 보고 행동(각 관절의 목표 변화)을 낸다. 시뮬레이터는 그 행동으로
+팔을 움직이고, 보상을 계산해 돌려준다.</p>
+<h3 id="보상-설계">보상 설계</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>보상·조건</th>
 <th>의도</th>
-<th>잘못 설계했을 때</th>
+<th>잘못 설계하면</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>목표 거리</td>
-<td>end-effector를 목표로 이동</td>
-<td>너무 약하면 목표를 무시</td>
+<td>목표까지 거리</td>
+<td>손끝을 목표로 가게 한다.</td>
+<td>너무 약하면 목표를 무시한다.</td>
 </tr>
 <tr class="even">
-<td>성공 보상</td>
-<td>허용 거리 안에 들어옴</td>
-<td>성공 조건이 측정 노이즈에 민감</td>
+<td>목표 도달 보너스</td>
+<td>허용 거리 안에 들어오면 추가 점수</td>
+<td>허용 거리가 너무 좁으면 성공을 거의 못 본다.</td>
 </tr>
 <tr class="odd">
-<td>행동/속도 벌점</td>
-<td>매끄러운 움직임 유도</td>
-<td>과하면 팔이 거의 움직이지 않음</td>
+<td>행동 크기·변화 벌점</td>
+<td>매끄러운 움직임을 유도한다.</td>
+<td>너무 크면 팔이 거의 안 움직인다.</td>
 </tr>
 <tr class="even">
-<td>관절 제한</td>
-<td>도달 가능한 영역 유지</td>
-<td>잘못된 제한은 과제 자체를 막음</td>
+<td>관절 한계 벌점</td>
+<td>움직일 수 있는 범위 안에 머물게 한다.</td>
+<td>한계를 잘못 넣으면 목표 자체에 못 간다.</td>
 </tr>
 <tr class="odd">
-<td>timeout</td>
-<td>무한 시행 방지</td>
-<td>너무 짧으면 학습 기회가 부족</td>
+<td>시간 초과</td>
+<td>한 시도가 끝없이 이어지지 않게 한다.</td>
+<td>너무 짧으면 도달할 시간이 없다.</td>
 </tr>
 </tbody>
-</table></div>
-<p>보상을 수정할 때는 기존 항을 한꺼번에 바꾸지 않는다. 항별 크기, 종료 사유, policy output과 trajectory를 기록해 무엇이 행동을 바꿨는지 알 수 있게 한다.</p>
-<h2 id="section-9">7. Manager-Based 환경 구성</h2>
-<p>Manager-Based는 관찰·행동·보상·이벤트·종료 조건을 관리 단위로 분리해 조합하는 방식이다. 과제 설정을 읽을 때는 이름만 보지 말고 실제 manager term과 함수 매개변수를 따라간다.</p>
+</table>
+</div>
+<p>11일차에 회전 역진자의 보상을 바꾸면 행동이 달라지는 것을 봤다.
+로봇팔도 같다. 보상을 고칠 때는 한 번에 하나만 바꾸고, 항별 점수와 끝난
+이유(도달·시간 초과)를 기록해야 무엇이 행동을 바꿨는지 알 수 있다.</p>
+<h2 id="section-9">7. Manager-Based
+환경으로 과제를 구성한다</h2>
+<h3 id="관리-단위로-나눠-조립하는-방식">관리 단위로 나눠 조립하는
+방식</h3>
+<p>Isaac Lab의 Manager-Based 방식은 관찰·행동·보상·초기화 이벤트·종료
+조건을 각각의 관리 단위(manager)로 나누고, 항목(term)을 조합해 과제를
+만든다. 10일차에 본 Direct 방식이 "한 파일에 모든 계산을 직접 쓰는"
+방식이라면, Manager-Based는 "레고처럼 항목을 끼워 맞추는" 방식이다. 보상
+항목 하나를 바꾸거나 빼기 쉽다.</p>
+<h3 id="설정을-읽는-순서">설정을 읽는 순서</h3>
 <ol type="1">
-<li>로봇 articulation과 scene entity 연결 확인</li>
-<li>관찰 term의 frame·단위·차원 확인</li>
-<li>action term의 joint 목록·scale·제한 확인</li>
-<li>reward term별 값·가중치와 계산 주기 확인</li>
-<li>reset event가 목표와 로봇을 어떻게 초기화하는지 확인</li>
-<li>termination 조건과 timeout 확인</li>
+<li>로봇과 장면 요소가 제대로 연결되었는지 본다.</li>
+<li>관찰 항목의 좌표 기준·단위·개수를 본다.</li>
+<li>행동 항목의 관절 목록·크기 배율·한계를 본다.</li>
+<li>보상 항목별 계산식·가중치를 본다.</li>
+<li>초기화 이벤트가 로봇 자세와 목표를 어떻게 정하는지 본다.</li>
+<li>종료 조건과 시간 초과를 본다.</li>
 </ol>
-<p>학습 전에 단일 환경에서 한 번 reset하고 관찰과 행동 텐서의 크기·범위를 확인한다. GPU 병렬 학습은 개별 환경의 오설정을 더 빨리 반복할 수 있으므로, 작은 단위 진단을 먼저 한다.</p>
-<h2 id="section-10">8. 훈련과 평가를 분리한다</h2>
-<p>학습 곡선이 높아져도 목표 도달의 품질이 자동으로 확인되지는 않는다. 별도 seed와 초기 joint state, 목표 위치 집합에서 정책을 평가하고 성공률, 최종 거리, 정착 시간, joint limit 접근과 충돌 여부를 기록한다.</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<h3 id="학습-전에-한-환경으로-먼저-확인">학습 전에 한 환경으로 먼저
+확인</h3>
+<p>학습 전에 환경 하나만 띄워 초기화하고, 관찰과 행동 배열의 크기와 값
+범위를 출력해 본다. GPU 병렬 학습은 수천 개 환경을 동시에 돌리므로,
+설정이 틀려 있으면 틀린 경험을 수천 배 빠르게 쌓을 뿐이다.</p>
+<p>Isaac Lab에는 공개 Reach 예제(예: Franka 로봇팔의 Reach 과제)가 있어,
+구조를 익힐 때 참고하기 좋다.</p>
+<h2 id="section-10">8. 학습과 평가를 나눠 본다</h2>
+<h3 id="학습-곡선만으로는-부족하다">학습 곡선만으로는 부족하다</h3>
+<p>학습 중 평균 보상이 올라간다는 것은 "보상 기준으로" 나아지고 있다는
+뜻이다. 실제로 손끝이 목표에 얼마나 정확히, 안정적으로 가는지는 별도로
+평가해야 한다. 10일차에서 본 것처럼 보상 숫자와 실제 동작 모습이 다를 수
+있다.</p>
+<h3 id="평가-지표">평가 지표</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
 <thead>
 <tr class="header">
 <th>지표</th>
-<th>측정 의미</th>
+<th>무엇을 재나</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>성공률</td>
-<td>성공 판정 조건을 만족한 episode 비율</td>
+<td>허용 거리 안에 들어온 시도의 비율</td>
 </tr>
 <tr class="even">
 <td>최종 위치 오차</td>
-<td>end-effector와 목표 사이 거리</td>
+<td>끝났을 때 손끝과 목표 사이 거리</td>
 </tr>
 <tr class="odd">
 <td>정착 시간</td>
-<td>허용 범위에 들어와 유지되기까지의 시간</td>
+<td>허용 범위에 들어와 머물기까지 걸린 시간</td>
 </tr>
 <tr class="even">
-<td>제한 위반</td>
-<td>joint limit/effort limit 초과 여부</td>
+<td>한계 위반</td>
+<td>관절 각도·힘 한계를 넘었는지</td>
 </tr>
 <tr class="odd">
 <td>반복성</td>
-<td>여러 시작·목표에서 결과 분산</td>
+<td>여러 시작 자세·목표에서 결과가 얼마나 고른지</td>
 </tr>
 </tbody>
-</table></div>
-<p>강의 시연값을 재현 데이터처럼 표기하지 않는다. 실제 실행 기록이 없다면 실습 구조와 평가 방법만 설명한다.</p>
-<h2 id="section-11">9. MoveIt과의 관계</h2>
-<p>DLI 자료는 Isaac Lab 학습 흐름과 MoveIt 기반 모션 계획을 비교한다. 강화학습 정책은 경험을 바탕으로 관찰에서 행동을 직접 계산할 수 있고, MoveIt은 로봇 모델과 planning scene 안에서 목표 궤적을 탐색한다. 둘 중 하나가 언제나 우월한 것이 아니라, 작업 목표·실시간 요구·데이터·검증 가능성에 따라 선택한다.</p>
-<h2 id="section-12">10. 핵심 정리와 점검 질문</h2>
-<ol type="1">
-<li>PL-2M USD/URDF의 joint·frame·축·제한이 제어와 일치하는지 먼저 읽는다.</li>
-<li>drive stiffness/damping은 목표 추종과 안정성 사이의 조정값이다.</li>
-<li>중력 보상은 모델의 중력 효과를 보완하지만 실제 구동기 용량을 보증하지 않는다.</li>
-<li>Reach 성공은 grasp 또는 물체 조작 성공과 같지 않다.</li>
-<li>학습 곡선과 별도 평가 지표, 시각적 재생을 함께 사용한다.</li>
-</ol>
-<p>스스로 점검하기: target pose의 기준 frame은 무엇인가? action 배열 0번 관절은 무엇인가? 보상이 높지만 최종 거리 오차가 크면 어떤 종료·스케일 항을 확인할까? 중력 보상 추가 뒤 토크가 제한에 닿으면 어떤 추정 또는 제한을 검토해야 할까?</p>
-<h2 id="section-13">11. 다음 글</h2>
-<p>DAY 17에서는 OpenUSD의 reference·payload·variant·layer 구조를 이용해 작업 부스를 구성하고, 이를 다루는 Kit 익스텐션을 만든다.</p>
-<p><a href="https://www.sssrobotics.com/archive/gpu-perception-pick-place/">← 15일차: GPU 인식과 Pick &amp; Place</a> · <a href="https://www.sssrobotics.com/archive/">연구노트 시리즈 전체 보기</a> · <a href="https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/">17일차: OpenUSD 작업 부스와 Kit 익스텐션</a></p>
-<h2 id="section-14">References</h2>
+</table>
+</div>
+<p>평가는 학습 때 쓰지 않은 시작 자세와 목표 위치로 한다. 학습한 목표만
+잘 맞히고 새 목표에서 틀린다면, 외운 것이지 배운 것이 아니다.</p>
+<h2 id="section-11">9. 강화학습
+정책과 동작 계획(MoveIt)은 어떻게 다른가</h2>
+<p>15일차에는 MoveIt 2와 cuMotion으로 팔 동작을 계획했다. 같은 Reach를
+두 방식으로 풀 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>강화학습 정책</th>
+<th>동작 계획(MoveIt)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>동작을 정하는 방식</td>
+<td>경험으로 학습한 정책이 관찰에서 행동을 바로 계산한다.</td>
+<td>로봇 모델과 장애물 장면에서 목표까지의 궤적을 탐색한다.</td>
+</tr>
+<tr class="even">
+<td>준비</td>
+<td>많은 시뮬레이션 학습이 필요하다.</td>
+<td>로봇 모델과 장면 설정이 필요하다.</td>
+</tr>
+<tr class="odd">
+<td>장점</td>
+<td>빠른 반응, 모델링하기 어려운 상황에 대응 가능</td>
+<td>충돌·관절 한계를 명시적으로 다루고, 결과를 설명하기 쉽다.</td>
+</tr>
+<tr class="even">
+<td>확인할 점</td>
+<td>학습하지 않은 상황에서의 동작</td>
+<td>계획 시간, 장면 모델의 정확도</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>어느 하나가 언제나 낫지 않다. 작업 목표, 실시간성, 데이터, 검증
+가능성에 따라 고르고, 실제 시스템에서는 둘을 함께 쓰기도 한다. 9일차에
+본 "고전 기술과 AI는 대체가 아니라 함께 쓰인다"는 관계가 여기서도
+그대로다.</p>
+<h2 id="section-12">10. 직접 따라가기: 실습 로드맵</h2>
+<h3 id="전체-흐름">전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">SYSTEM FLOW</div><div role="img" aria-label="로봇팔 에셋 불러오기 → 관절 목록·손끝 좌표 확인 → 관절 하나씩 움직여 부호 확인 → 강성·감쇠 조정 → 중력 보상 전·후 비교 → Reach 과제 설정 읽기 → 환경 하나로 관찰·행동 확인 → 병렬 학습 → 새 목표로 평가·재생"><svg
+ viewBox="0.00 0.00 202.92 589.92" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="rn16-2-graph0" class="graph" transform="scale(1 1) rotate(0) translate(12.96 576.96)">
+<title>G</title>
+<g id="rn16-2-node1" class="node">
+<title>A</title>
+<path fill="#26341c" stroke="#96e400" stroke-width="1.2" d="M144,-564C144,-564 33,-564 33,-564 27,-564 21,-558 21,-552 21,-552 21,-540 21,-540 21,-534 27,-528 33,-528 33,-528 144,-528 144,-528 150,-528 156,-534 156,-540 156,-540 156,-552 156,-552 156,-558 150,-564 144,-564"/>
+<text text-anchor="middle" x="88.5" y="-542.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">로봇팔 에셋 불러오기</text>
+</g>
+<g id="rn16-2-node2" class="node">
+<title>B</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M155,-498C155,-498 22,-498 22,-498 16,-498 10,-492 10,-486 10,-486 10,-474 10,-474 10,-468 16,-462 22,-462 22,-462 155,-462 155,-462 161,-462 167,-468 167,-474 167,-474 167,-486 167,-486 167,-492 161,-498 155,-498"/>
+<text text-anchor="middle" x="88.5" y="-476.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">관절 목록·손끝 좌표 확인</text>
+</g>
+<g id="rn16-2-edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-527.85C88.5,-520.96 88.5,-512.9 88.5,-505.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-505.2 88.5,-498.2 86.05,-505.2 90.95,-505.2"/>
+</g>
+<g id="rn16-2-node3" class="node">
+<title>C</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M165,-432C165,-432 12,-432 12,-432 6,-432 0,-426 0,-420 0,-420 0,-408 0,-408 0,-402 6,-396 12,-396 12,-396 165,-396 165,-396 171,-396 177,-402 177,-408 177,-408 177,-420 177,-420 177,-426 171,-432 165,-432"/>
+<text text-anchor="middle" x="88.5" y="-410.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">관절 하나씩 움직여 부호 확인</text>
+</g>
+<g id="rn16-2-edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-461.85C88.5,-454.96 88.5,-446.9 88.5,-439.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-439.2 88.5,-432.2 86.05,-439.2 90.95,-439.2"/>
+</g>
+<g id="rn16-2-node4" class="node">
+<title>D</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M128,-366C128,-366 49,-366 49,-366 43,-366 37,-360 37,-354 37,-354 37,-342 37,-342 37,-336 43,-330 49,-330 49,-330 128,-330 128,-330 134,-330 140,-336 140,-342 140,-342 140,-354 140,-354 140,-360 134,-366 128,-366"/>
+<text text-anchor="middle" x="88.5" y="-344.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">강성·감쇠 조정</text>
+</g>
+<g id="rn16-2-edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-395.85C88.5,-388.96 88.5,-380.9 88.5,-373.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-373.2 88.5,-366.2 86.05,-373.2 90.95,-373.2"/>
+</g>
+<g id="rn16-2-node5" class="node">
+<title>E</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M143,-300C143,-300 34,-300 34,-300 28,-300 22,-294 22,-288 22,-288 22,-276 22,-276 22,-270 28,-264 34,-264 34,-264 143,-264 143,-264 149,-264 155,-270 155,-276 155,-276 155,-288 155,-288 155,-294 149,-300 143,-300"/>
+<text text-anchor="middle" x="88.5" y="-278.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">중력 보상 전·후 비교</text>
+</g>
+<g id="rn16-2-edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-329.85C88.5,-322.96 88.5,-314.9 88.5,-307.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-307.2 88.5,-300.2 86.05,-307.2 90.95,-307.2"/>
+</g>
+<g id="rn16-2-node6" class="node">
+<title>F</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M146,-234C146,-234 31,-234 31,-234 25,-234 19,-228 19,-222 19,-222 19,-210 19,-210 19,-204 25,-198 31,-198 31,-198 146,-198 146,-198 152,-198 158,-204 158,-210 158,-210 158,-222 158,-222 158,-228 152,-234 146,-234"/>
+<text text-anchor="middle" x="88.5" y="-212.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">Reach 과제 설정 읽기</text>
+</g>
+<g id="rn16-2-edge5" class="edge">
+<title>E&#45;&gt;F</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-263.85C88.5,-256.96 88.5,-248.9 88.5,-241.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-241.2 88.5,-234.2 86.05,-241.2 90.95,-241.2"/>
+</g>
+<g id="rn16-2-node7" class="node">
+<title>G</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M161,-168C161,-168 16,-168 16,-168 10,-168 4,-162 4,-156 4,-156 4,-144 4,-144 4,-138 10,-132 16,-132 16,-132 161,-132 161,-132 167,-132 173,-138 173,-144 173,-144 173,-156 173,-156 173,-162 167,-168 161,-168"/>
+<text text-anchor="middle" x="88.5" y="-146.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">환경 하나로 관찰·행동 확인</text>
+</g>
+<g id="rn16-2-edge6" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-197.85C88.5,-190.96 88.5,-182.9 88.5,-175.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-175.2 88.5,-168.2 86.05,-175.2 90.95,-175.2"/>
+</g>
+<g id="rn16-2-node8" class="node">
+<title>H</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M112.5,-102C112.5,-102 64.5,-102 64.5,-102 58.5,-102 52.5,-96 52.5,-90 52.5,-90 52.5,-78 52.5,-78 52.5,-72 58.5,-66 64.5,-66 64.5,-66 112.5,-66 112.5,-66 118.5,-66 124.5,-72 124.5,-78 124.5,-78 124.5,-90 124.5,-90 124.5,-96 118.5,-102 112.5,-102"/>
+<text text-anchor="middle" x="88.5" y="-80.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">병렬 학습</text>
+</g>
+<g id="rn16-2-edge7" class="edge">
+<title>G&#45;&gt;H</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-131.85C88.5,-124.96 88.5,-116.9 88.5,-109.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-109.2 88.5,-102.2 86.05,-109.2 90.95,-109.2"/>
+</g>
+<g id="rn16-2-node9" class="node">
+<title>I</title>
+<path fill="#16251a" stroke="#557a3a" stroke-width="1.2" d="M141.5,-36C141.5,-36 35.5,-36 35.5,-36 29.5,-36 23.5,-30 23.5,-24 23.5,-24 23.5,-12 23.5,-12 23.5,-6 29.5,0 35.5,0 35.5,0 141.5,0 141.5,0 147.5,0 153.5,-6 153.5,-12 153.5,-12 153.5,-24 153.5,-24 153.5,-30 147.5,-36 141.5,-36"/>
+<text text-anchor="middle" x="88.5" y="-14.6" font-family="Noto Sans CJK KR" font-size="13.00" fill="#f1f5ef">새 목표로 평가·재생</text>
+</g>
+<g id="rn16-2-edge8" class="edge">
+<title>H&#45;&gt;I</title>
+<path fill="none" stroke="#83a76b" d="M88.5,-65.85C88.5,-58.96 88.5,-50.9 88.5,-43.42"/>
+<polygon fill="#83a76b" stroke="#83a76b" points="90.95,-43.2 88.5,-36.2 86.05,-43.2 90.95,-43.2"/>
+</g>
+</g>
+</svg>
+</div></div>
+<h3 id="필요-환경">필요 환경</h3>
 <ul>
-<li>NVIDIA DLI STEP 4 <code>present_STEP_4-1</code>~<code>4-10</code>, 사용자 제공 STEPS DLI3+DLI5 자료</li>
-<li>NVIDIA DLI 번외편 코드 리뷰 4: PL-2M, drive, 중력 보상, Reach 학습</li>
-<li>Isaac Lab·Isaac Sim 공식 문서: USD articulation 및 Manager-Based 환경 (설치 버전 기준)</li>
+<li>OS·GPU: Ubuntu와 NVIDIA RTX GPU. 이 과정은 Ubuntu 24.04, Isaac Sim
+5.1, Isaac Lab 2.3을 기준으로 했다.</li>
+<li>로봇: 수업에서는 PL-2M을 썼다. 따라 할 때는 Isaac Lab에 포함된 공개
+로봇팔(예: Franka)과 공개 Reach 과제로 같은 흐름을 익힐 수 있다.</li>
+<li>Isaac Lab은 공식 설치 문서에 따라 설치하고, 학습 스크립트 경로와
+과제 이름은 설치한 버전의 문서로 확인한다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 명령·작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>구조 확인</td>
+<td>관절 이름·순서, 손끝 좌표 출력·시각화</td>
+<td>행동 설정의 관절 순서와 실제 순서가 같다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>부호 확인</td>
+<td>관절 하나씩 작은 목표 각도 주기</td>
+<td>각 관절이 예상한 방향으로 돈다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>구동 조정</td>
+<td>강성·감쇠 값 바꿔 목표 각도 추종</td>
+<td>흔들림 없이 목표 근처에 멈춘다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>중력 보상</td>
+<td>보상 끄고·켜고 팔을 수평으로</td>
+<td>켰을 때 처짐(위치 오차)이 줄고 힘 한계 안이다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>학습</td>
+<td><code>./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Reach-Franka-v0 --headless</code></td>
+<td>평균 보상이 오르고 에피소드 길이가 안정된다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>평가·재생</td>
+<td>같은 폴더의 <code>play.py</code>로 체크포인트 재생</td>
+<td>새 목표에서도 손끝이 목표에 머문다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>⚠️ 관절 순서·부호 확인(1~2단계)을 건너뛰고 학습부터 돌리지 않는다.
+학습이 안 되는 원인 중 가장 찾기 어렵다.</p>
+<p>⚠️ 강의 시연 결과를 내 결과처럼 기록하지 않는다. 직접 돌린 결과만
+수치로 남긴다.</p>
+<h3 id="ai에게-도움받기">AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+<th>결과 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>로봇팔의 관절 이름·순서·한계를 출력하는 스크립트</td>
+<td>설치한 Isaac Lab 버전의 API인지</td>
+<td>관절 번호·이름·각도 범위 표</td>
+</tr>
+<tr class="even">
+<td>학습한 정책을 새 목표 100개로 평가해 성공률·최종 오차를 내는
+스크립트</td>
+<td>학습에 쓰지 않은 목표인지, 허용 거리가 명시됐는지</td>
+<td>성공률, 평균·최대 최종 오차, 정착 시간</td>
+</tr>
+<tr class="odd">
+<td>보상 항목별 값을 기록해 그래프로 그리는 코드</td>
+<td>항목이 모두 기록되는지</td>
+<td>학습 중 항목별 보상 변화 그래프</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>막히면 AI에게 "지금 단계 + OS·Isaac Sim·Isaac Lab 버전 + 실행한 명령
++ 에러 메시지 전문"을 함께 주고 물어본다.</p>
+<h2 id="section-13">11. 헷갈리기 쉬운 점</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reach vs 잡기(grasp)</td>
+<td>Reach는 손끝을 한 점에 놓는 것이고, 잡기는 물체와의 접촉과 들어
+올리기까지 포함한다.</td>
+</tr>
+<tr class="even">
+<td>강성 vs 감쇠</td>
+<td>강성은 각도 차이에 반응하는 세기, 감쇠는 움직이는 속도를 눌러
+흔들림을 줄이는 세기다.</td>
+</tr>
+<tr class="odd">
+<td>중력 보상 vs 무게 제거</td>
+<td>중력 보상은 무게만큼 힘을 더해 줄 뿐, 모터가 감당할 힘은
+그대로다.</td>
+</tr>
+<tr class="even">
+<td>관찰 vs 상태</td>
+<td>상태는 시뮬레이터가 아는 전체 정보, 관찰은 그중 정책에 보여 주는
+숫자다.</td>
+</tr>
+<tr class="odd">
+<td>Manager-Based vs Direct</td>
+<td>항목을 조립하는 방식과, 한곳에 계산을 직접 쓰는 방식이다.</td>
+</tr>
+<tr class="even">
+<td>학습 곡선 vs 평가 결과</td>
+<td>보상 상승은 보상 기준의 개선이고, 실제 정확도는 별도 평가로
+확인한다.</td>
+</tr>
+<tr class="odd">
+<td>강화학습 정책 vs 동작 계획</td>
+<td>학습한 반응과, 모델 기반 경로 탐색이다. 상황에 따라 고르거나 함께
+쓴다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="section-14">12. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reach 과제</td>
+<td>로봇팔 손끝을 목표 위치로 가져가는 기본 학습 과제다.</td>
+</tr>
+<tr class="even">
+<td>손끝(end-effector)</td>
+<td>로봇팔 끝의 도구·그리퍼, 또는 그 기준 좌표다.</td>
+</tr>
+<tr class="odd">
+<td>TF 트리</td>
+<td>링크 사이의 위치·방향 관계를 나무 구조로 모은 것이다.</td>
+</tr>
+<tr class="even">
+<td>회전 관절(revolute joint)</td>
+<td>한 축을 중심으로 회전하는 관절이다.</td>
+</tr>
+<tr class="odd">
+<td>관절 구동(joint drive)</td>
+<td>관절 목표와 현재 상태의 차이로 힘을 만드는 시뮬레이터 설정이다.</td>
+</tr>
+<tr class="even">
+<td>강성(stiffness)</td>
+<td>목표 각도와의 차이에 얼마나 세게 반응할지 정하는 값이다.</td>
+</tr>
+<tr class="odd">
+<td>감쇠(damping)</td>
+<td>관절 속도에 반대로 작용해 흔들림을 줄이는 값이다.</td>
+</tr>
+<tr class="even">
+<td>PD 제어</td>
+<td>오차(비례)와 오차 변화(미분)로 제어 입력을 정하는 방식이다.</td>
+</tr>
+<tr class="odd">
+<td>중력 보상</td>
+<td>계산한 중력 토크만큼 구동 힘을 미리 더해 처짐을 줄이는
+방법이다.</td>
+</tr>
+<tr class="even">
+<td>Manager-Based 환경</td>
+<td>관찰·행동·보상·이벤트·종료를 항목 단위로 조립하는 Isaac Lab 과제
+구성 방식이다.</td>
+</tr>
+<tr class="odd">
+<td>정착 시간</td>
+<td>목표 허용 범위에 들어와 머물기까지 걸린 시간이다.</td>
+</tr>
+<tr class="even">
+<td>MoveIt 2</td>
+<td>로봇 모델과 장면으로 충돌 없는 팔 궤적을 계획하는 ROS 2 도구
+모음이다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="스스로-점검하기">스스로 점검하기</h3>
+<details>
+<summary>
+학습 전에 행동 배열의 관절 순서를 확인해야 하는 이유는?
+</summary>
+<p>행동 숫자는 관절 순서와 1:1로 대응한다. 순서가 어긋나면 한 관절에
+보낸 명령이 다른 관절로 가서, 학습이 잘돼도 팔이 엉뚱하게 움직인다.</p>
+</details>
+<details>
+<summary>
+목표 위치의 기준 좌표를 확인해야 하는 이유는?
+</summary>
+<p>같은 숫자라도 받침대 기준인지 세계 기준인지에 따라 다른 위치를
+가리킨다. 기준이 다르면 계산상 도달해도 실제 손끝은 다른 곳에 있다.</p>
+</details>
+<details>
+<summary>
+강성은 높이고 감쇠는 너무 낮게 두면 어떤 일이 생기는가?
+</summary>
+<p>목표 쪽으로 세게 당기지만 움직임을 눌러 주는 힘이 약해, 목표 근처에서
+계속 흔들리는 진동이 생긴다.</p>
+</details>
+<details>
+<summary>
+중력 보상을 켜면 실제 로봇도 무게 문제가 해결되는가?
+</summary>
+<p>아니다. 중력 보상은 무게만큼 힘을 미리 더해 처짐을 줄일 뿐, 모터는 그
+힘을 실제로 내야 한다. 실제 모터의 연속 토크와 열 한계는 따로 확인해야
+한다.</p>
+</details>
+<details>
+<summary>
+보상이 높은데 최종 위치 오차가 크다면 무엇을 확인할까?
+</summary>
+<p>거리 보상이 다른 항(행동 벌점 등)보다 약한지, 도달 허용 거리와 시간
+초과 설정이 적절한지, 손끝 좌표가 맞게 붙어 있는지 확인한다.</p>
+</details>
+<details>
+<summary>
+학습에 쓰지 않은 목표로 평가해야 하는 이유는?
+</summary>
+<p>학습한 목표만 잘 맞히는 정책은 일반적인 도달 능력을 배운 것이 아니라
+특정 목표를 외운 것일 수 있다. 새 목표에서의 성공률과 오차가 실제 실력을
+보여 준다.</p>
+</details>
+<h2 id="section-15">13. 다음 글</h2>
+<p>17일차에는 로봇이 일할 작업 공간을 만든다. OpenUSD의
+참조(reference)·지연 로딩(payload)·선택지(variant)·레이어(layer)로 작업
+부스를 조립하고, Kit 익스텐션으로 장면 정보를 읽고 조작하는 도구를
+만든다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a
+href="/archive/autonomous-robotics-foundations/">자율로봇의
+기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a
+href="/archive/isaac-sim-first-mobile-robot/">Isaac
+Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a
+href="/archive/urdf-robot-import-sensors/">URDF
+로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a
+href="/archive/openusd-robot-asset-assembly/">OpenUSD
+로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a
+href="/archive/ros2-sil-hil-robot-control/">ROS
+2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a
+href="/archive/isaac-ros-segmentation-sil/">Isaac
+ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a
+href="/archive/hil-sdg-domain-gap/">HIL과
+합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a
+href="/archive/kit-app-streaming-container/">Omniverse
+Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a
+href="/archive/physical-ai-isaac-lab-environments/">Physical
+AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a
+href="/archive/robot-learning-gait-policies/">로봇
+강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a
+href="/archive/rotary-pendulum-reward-policy/">회전
+역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a
+href="/archive/reality-gap-system-identification-sim-to-real/">Reality
+Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a
+href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac
+Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a
+href="/archive/nav2-multi-robot-automated-validation/">Nav2
+다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a
+href="/archive/gpu-perception-pick-place/">GPU
+가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li>PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지 (이
+글)</li>
+<li><a
+href="/archive/openusd-workbooth-kit-extension/">OpenUSD
+작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a
+href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵
+인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a
+href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen
+창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a
+href="/archive/kit-warehouse-digital-twin/">Kit
+앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+</ol>
+<h2 id="section-16">References</h2>
+<ul>
+<li><a
+href="https://isaac-sim.github.io/IsaacLab/main/index.html">NVIDIA Isaac
+Lab 공식 문서</a></li>
+<li><a
+href="https://isaac-sim.github.io/IsaacLab/main/source/tutorials/03_envs/create_manager_rl_env.html">Isaac
+Lab — Creating a Manager-Based RL Environment</a></li>
+<li><a
+href="https://isaac-sim.github.io/IsaacLab/main/source/overview/environments.html">Isaac
+Lab — Available Environments</a></li>
+<li><a href="https://github.com/isaac-sim/IsaacLab" target="_blank" rel="noopener noreferrer">NVIDIA Isaac Lab
+공개 저장소</a></li>
+<li><a
+href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html">NVIDIA
+Isaac Sim 5.1 공식 문서</a></li>
+<li><a href="https://moveit.picknik.ai/" target="_blank" rel="noopener noreferrer">MoveIt 2 공식 문서</a></li>
 </ul>
 
-</article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 16 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. PL-2M과 Reach 과제</a><a href="#section-4">2. 로봇 에셋과 좌표계를 읽는다</a><a href="#section-5">3. 관절 순서와 joint type</a><a href="#section-6">4. Drive 값: stiffness와 damping</a><a href="#section-7">5. 중력 보상은 무게를 없애지 않는다</a><a href="#section-8">6. Reach를 강화학습 문제로 표현한다</a><a href="#section-9">7. Manager-Based 환경 구성</a><a href="#section-10">8. 훈련과 평가를 분리한다</a><a href="#section-11">9. MoveIt과의 관계</a><a href="#section-12">10. 핵심 정리와 점검 질문</a><a href="#section-13">11. 다음 글</a><a href="#section-14">References</a></nav><div class="aside-rule"></div><a class="text-link" href="/archive/">VIEW ARCHIVE <span aria-hidden="true">↗</span></a></aside></div></main>
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/openusd-workbooth-kit-extension/"><span class="related-post-date">다음 연구노트 · 2026-12-15</span><span class="related-post-title">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</span><span class="related-post-summary">로봇이 일할 작업 부스를 OpenUSD 방식으로 조립하며, 원본 파일을 고치지 않고 장면을 합치는 참조(reference)·지연 로딩(payload)·선택지(variant)·레이어(layer)의 차이를 설명한다. Kit 익스텐션으로 장면 정보를 읽고 바꾸는 작은 도구를 만드는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/gpu-perception-pick-place/"><span class="related-post-date">이전 연구노트 · 2026-12-11</span><span class="related-post-title">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</span><span class="related-post-summary">로봇팔이 물체를 집어 옮기는 Pick &amp; Place가 인식, 좌표 변환, 잡는 자세, 동작 계획, 실행의 연결이라는 점을 설명한다. GPU로 물체 검출을 빠르게 하는 이유, Grasp Editor로 잡는 자세를 정하는 방법, cuMotion으로 충돌 없는 팔 동작을 계획하는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/robot-learning-gait-policies/"><span class="related-post-date">관련 연구노트 · 2026-12-04</span><span class="related-post-title">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</span><span class="related-post-summary">사족보행 로봇 정책이 무엇을 관찰하고 어떤 관절 행동을 내는지 살펴본다. 목표 속도 추종 강화학습, 학습 곡선, Direct·Manager-Based 과제 구성, 회전 진자 예제를 초보자 관점에서 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/rotary-pendulum-reward-policy/"><span class="related-post-date">관련 연구노트 · 2026-12-07</span><span class="related-post-title">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</span><span class="related-post-summary">회전 역진자를 예제로 관찰과 행동, 물리 주기, 에너지 보상, PPO 학습 로그, 체크포인트 평가를 이해한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 16 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Reach: 손끝을 목표
+위치로 보내는 과제</a><a href="#section-4">2. 로봇의 구조와 좌표를 먼저
+읽는다</a><a href="#section-5">3. 관절 순서와 종류를 확인한다</a><a href="#section-6">4. 관절을
+목표 각도로 움직이는 구동 설정: 강성과 감쇠</a><a href="#section-7">5. 중력 보상: 무게만큼 미리
+받쳐 준다</a><a href="#section-8">6. Reach를 강화학습 문제로
+표현한다</a><a href="#section-9">7. Manager-Based
+환경으로 과제를 구성한다</a><a href="#section-10">8. 학습과 평가를 나눠 본다</a><a href="#section-11">9. 강화학습
+정책과 동작 계획(MoveIt)은 어떻게 다른가</a><a href="#section-12">10. 직접 따라가기: 실습 로드맵</a><a href="#section-13">11. 헷갈리기 쉬운 점</a><a href="#section-14">12. 핵심 정리</a><a href="#section-15">13. 다음 글</a><a href="#section-16">References</a></nav></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
