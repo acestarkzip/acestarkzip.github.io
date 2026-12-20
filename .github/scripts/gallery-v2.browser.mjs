@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const origin = process.argv[2] || 'http://127.0.0.1:8765';
 const photoBuf = readFileSync(process.env.PHOTO || '/tmp/gallery-fixture/photo.png');
+const videoBuf = readFileSync(process.env.VIDEO || '/tmp/gallery-fixture/video.mp4');
 const photoType = (process.env.PHOTO || '.png').endsWith('.webp') ? 'image/webp' : 'image/png';
 const L = (ko, en) => ({ ko, en });
 const P = (n) => ({ type: 'photo', src: '/api/gallery/media/p' + n, alt: L('사진 ' + n, 'Photo ' + n), caption: L('캡션 ' + n, 'Caption ' + n) });
@@ -38,7 +39,17 @@ for (const name of wanted) {
         if (u.origin !== origin) return route.abort();
         if (u.pathname === '/api/gallery/albums') return mode === 'fail' ? route.fulfill({ status: 503, json: { error: 'gallery_unavailable' } }) : route.fulfill({ json: mode === 'posters' ? posterAlbums : albums });
         if (/^\/api\/gallery\/media\/p\d$/.test(u.pathname)) return route.fulfill({ contentType: photoType, body: photoBuf });
-        if (/^\/api\/gallery\/media\/v\d$/.test(u.pathname)) videoRequests.push(u.pathname);
+        if (/^\/api\/gallery\/media\/v\d$/.test(u.pathname)) {
+          videoRequests.push(u.pathname);
+          const range = route.request().headers().range?.match(/^bytes=(\d+)-(\d*)$/);
+          const start = range ? Number(range[1]) : 0;
+          const end = range && range[2] ? Math.min(Number(range[2]), videoBuf.length - 1) : videoBuf.length - 1;
+          if (start >= videoBuf.length || end < start) return route.fulfill({ status: 416, headers: { 'content-range': 'bytes */' + videoBuf.length } });
+          const body = videoBuf.subarray(start, end + 1);
+          const headers = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': String(body.length) };
+          if (range) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + videoBuf.length;
+          return route.fulfill({ status: range ? 206 : 200, headers, body });
+        }
         if (u.pathname.startsWith('/api/')) return route.fulfill({ status: 404, json: {} });
         return route.continue();
       });
@@ -170,10 +181,16 @@ for (const name of wanted) {
       }
       assert.equal(await page.locator('video').count(), 0);
       assert.deepEqual(videoRequests, [], 'list must not fetch MP4');
+      const playbackRequest = page.waitForRequest(r => new URL(r.url()).pathname === '/api/gallery/media/v1');
       await posterCard.click();
+      await playbackRequest;
       const video = page.locator('#gallery-media video');
       await video.waitFor({ state: 'attached' });
-      assert.ok(await video.evaluate(v => v.paused && !v.autoplay), 'viewer starts paused');
+      assert.ok(await video.evaluate(v => v.autoplay && v.muted), 'viewer plays when opened, muted for browser compatibility');
+      if (name === 'chromium') {
+        await page.waitForFunction(() => { const v = document.querySelector('#gallery-media video'); return v && !v.paused && v.currentTime > 0.1; });
+      }
+      assert.ok(videoRequests.includes('/api/gallery/media/v1'), 'viewer requests MP4 only after click');
       assert.deepEqual(errors, []);
       console.log('PASS gallery v2 ' + name + ' ' + lang + ' ' + width + 'px: stats, sort, search, YouTube filter, empty/error states, viewer keyboard/zoom/swipe/thumbs, Shorts, focus+scroll restore, deep link');
       await context.close();

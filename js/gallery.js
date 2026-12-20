@@ -339,8 +339,8 @@
     } else if (m.type === "video") {
       node = elem("video");
       node.controls = true; node.preload = "metadata"; node.playsInline = true;
-      // Opening the viewer shows the poster; playback starts only on explicit user input.
-      node.autoplay = false;
+      // Grid cards remain static; only the opened viewer starts playback, muted for browser policy.
+      node.autoplay = true; node.muted = true;
       node.setAttribute("controlslist", "nodownload noremoteplayback");
       node.disablePictureInPicture = true; node.disableRemotePlayback = true;
       node.draggable = false; node.dataset.gxProtect = "1";
@@ -362,6 +362,7 @@
     else if (m.type === "video") {
       stage.classList.add("is-video");
       guardVideo(node);
+      node.play().catch(() => {});
     }
     paint();
     ui.thumbs.querySelectorAll(".gx-thumb").forEach((t, i) => {
