@@ -76,7 +76,7 @@
 
   function coverOf(a) {
     const photo = a.media.find((m) => m.type === "photo"), yt = a.media.find((m) => m.type === "youtube");
-    const video = a.media.find((m) => m.type === "video");
+    const video = a.media.find((m) => m.type === "video" && safeURL(m.poster || m.thumb));
     return safeURL(a.cover)
       || (photo && safeURL(photo.thumb || photo.src))
       || (yt ? ytThumb(yt.id, "hqdefault") : null)
@@ -88,7 +88,7 @@
     const hasVideo = (album?.media || []).some((m) => m.type === "video");
     const f = elem("span", "gx-card-fallback" + (hasVideo ? " is-video" : "") + (pending ? " is-pending" : ""));
     f.append(svg(hasVideo ? ICON.play : ICON.empty));
-    f.append(elem("span", "gx-card-fallback-label", hasVideo ? tr("영상 미리보기", "VIDEO PREVIEW") : "SSS / MEDIA"));
+    f.append(elem("span", "gx-card-fallback-label", hasVideo ? tr("영상 앨범", "VIDEO ALBUM") : "SSS / MEDIA"));
     if (album?.date) f.append(elem("time", "gx-card-fallback-date", fmtDate(album.date)));
     const title = localized(album?.title);
     if (title) f.append(elem("strong", "gx-card-fallback-title", title));
@@ -105,28 +105,26 @@
 
   function buildCard(a, i) {
     const hasPhotos = Number(a.photos) > 0, hasVideos = Number(a.videos) > 0;
-    const videoOnly = hasVideos && !hasPhotos && a.media.some((m) => m.type === "video");
-    const card = elem("button", "gallery-card" + (videoOnly ? " is-compact" : ""));
+    const card = elem("button", "gallery-card");
     card.type = "button";
     card.dataset.albumId = a.id;
-    if (!videoOnly) {
-      const box = elem("span", "gx-card-media");
-      const cover = coverOf(a);
-      if (cover) {
-        box.classList.add("is-loading");
-        const img = elem("img");
-        img.alt = ""; img.decoding = "async"; img.width = 800; img.height = 500;
-        if (!cover.startsWith("https://i.ytimg.com/")) { img.dataset.gxProtect = "1"; img.draggable = false; }
-        img.loading = i === 0 ? "eager" : "lazy";
-        if (i === 0) img.fetchPriority = "high";
-        img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
-        img.addEventListener("error", () => fallback(box, a), { once: true });
-        box.append(img);
-        img.src = cover;
-        if (img.dataset.gxProtect) box.append(shield());
-      } else fallback(box, a);
-      card.append(box);
-    }
+    // All albums use static, lazy-loaded covers. Never decode or play a video in the grid.
+    const box = elem("span", "gx-card-media");
+    const cover = coverOf(a);
+    if (cover) {
+      box.classList.add("is-loading");
+      const img = elem("img");
+      img.alt = ""; img.decoding = "async"; img.width = 800; img.height = 500;
+      if (!cover.startsWith("https://i.ytimg.com/")) { img.dataset.gxProtect = "1"; img.draggable = false; }
+      img.loading = i === 0 ? "eager" : "lazy";
+      if (i === 0) img.fetchPriority = "high";
+      img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
+      img.addEventListener("error", () => fallback(box, a), { once: true });
+      box.append(img);
+      img.src = cover;
+      if (img.dataset.gxProtect) box.append(shield());
+    } else fallback(box, a);
+    card.append(box);
     /* Category, date and the open icon live in the card's info area, never over the photo,
        so they cannot collide with the watermark wherever the admin places it. */
     const body = elem("span", "gx-card-body");
@@ -341,7 +339,8 @@
     } else if (m.type === "video") {
       node = elem("video");
       node.controls = true; node.preload = "metadata"; node.playsInline = true;
-      node.autoplay = true; node.muted = true; // Browser autoplay policy permits playback only while muted.
+      // Opening the viewer shows the poster; playback starts only on explicit user input.
+      node.autoplay = false;
       node.setAttribute("controlslist", "nodownload noremoteplayback");
       node.disablePictureInPicture = true; node.disableRemotePlayback = true;
       node.draggable = false; node.dataset.gxProtect = "1";
@@ -363,7 +362,6 @@
     else if (m.type === "video") {
       stage.classList.add("is-video");
       guardVideo(node);
-      node.play().catch(() => {});
     }
     paint();
     ui.thumbs.querySelectorAll(".gx-thumb").forEach((t, i) => {
