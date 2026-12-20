@@ -92,7 +92,7 @@
       video.crossOrigin = "anonymous";
       video.muted = true;
       video.preload = "metadata";
-    video.playsInline = true;
+      video.playsInline = true;
       let finished = false;
       const finish = (ok) => {
         if (finished) return;
