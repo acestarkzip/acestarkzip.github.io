@@ -84,117 +84,6 @@
       || null;
   }
 
-  /* Decode only one nearby video at a time. Starting every card's video decoder on page load
-     can stall mobile browsers; the captured frame is still only a card poster, not an album photo. */
-  const videoCoverQueue = [];
-  let videoCoverActive = false;
-  function pumpVideoCoverQueue() {
-    if (videoCoverActive || !videoCoverQueue.length) return;
-    videoCoverActive = true;
-    const job = videoCoverQueue.shift();
-    const done = () => {
-      videoCoverActive = false;
-      pumpVideoCoverQueue();
-    };
-    const url = safeURL(job.media?.src);
-    if (!url) { job.image.dispatchEvent(new Event("error")); done(); return; }
-    const video = doc.createElement("video");
-    video.muted = true; video.defaultMuted = true; video.setAttribute("muted", "");
-    video.preload = "auto";
-    video.playsInline = true; video.setAttribute("playsinline", "");
-    /* Android decoders often hand back an empty (black) frame for a detached, never-painted video, so the
-       capture video sits in the page, invisible and inert, until the poster is taken. */
-    video.setAttribute("aria-hidden", "true"); video.tabIndex = -1;
-    video.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1";
-    doc.body.append(video);
-    let finished = false;
-    const finish = (ok) => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      try { video.pause(); video.removeAttribute("src"); video.load(); } catch {}
-      video.remove();
-      if (!ok) job.image.dispatchEvent(new Event("error"));
-      done();
-    };
-    const timer = setTimeout(() => finish(false), 20000);
-    const once = (type, ms) => new Promise((resolve) => { let t = 0; const h = () => { clearTimeout(t); video.removeEventListener(type, h); resolve(true); }; video.addEventListener(type, h); t = setTimeout(() => { video.removeEventListener(type, h); resolve(false); }, ms); });
-    /* Resolve once a decoded frame is really on hand (requestVideoFrameCallback where available). */
-    const frameReady = (ms = 1500) => new Promise((resolve) => {
-      let settled = false; const go = () => { if (!settled) { settled = true; resolve(); } };
-      if (typeof video.requestVideoFrameCallback === "function") video.requestVideoFrameCallback(() => go());
-      const poll = () => { if (settled) return; if (video.readyState >= 2) requestAnimationFrame(() => requestAnimationFrame(go)); else setTimeout(poll, 60); };
-      setTimeout(poll, typeof video.requestVideoFrameCallback === "function" ? 400 : 0);
-      setTimeout(go, ms);
-    });
-    const seek = async (t) => { if (Math.abs(video.currentTime - t) < 0.01) return true; const p = once("seeked", 6000); video.currentTime = t; return p; };
-    let canvas = null, context = null;
-    const draw = () => {
-      if (!video.videoWidth || !video.videoHeight) return false;
-      const ratio = Math.min(1, 960 / video.videoWidth);
-      if (!canvas) { canvas = doc.createElement("canvas"); canvas.width = Math.max(1, Math.round(video.videoWidth * ratio)); canvas.height = Math.max(1, Math.round(video.videoHeight * ratio)); context = canvas.getContext("2d", { willReadFrequently: true }); }
-      if (!context) return false;
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      return true;
-    };
-    /* A blank capture is a near-uniform dark canvas; real frames (even dark title slides) have bright detail. */
-    const blank = () => {
-      try {
-        const w = 48, h = 27, c = doc.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true });
-        g.drawImage(canvas, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let max = 0, sum = 0;
-        for (let i = 0; i < d.length; i += 4) { const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; sum += l; if (l > max) max = l; }
-        return max < 40 && sum / (w * h) < 14;
-      } catch { return false; } // unreadable canvas: do not loop on it
-    };
-    const capture = async () => {
-      if (!(await once("loadedmetadata", 12000)) && !video.videoWidth) return finish(false);
-      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 4;
-      const tries = [Math.min(1.5, Math.max(0.1, dur * 0.12)), Math.min(dur * 0.35, dur - 0.1), Math.min(dur * 0.6, dur - 0.1)];
-      let got = false;
-      for (let i = 0; i < tries.length && !finished; i++) {
-        if (!(await seek(Math.max(0.05, tries[i])))) continue;
-        await frameReady();
-        if (finished) return;
-        got = draw() || got;
-        if (got && !blank()) break;
-        /* Still blank: let the decoder run briefly (muted, so autoplay is allowed), then grab the live frame. */
-        try { await video.play(); await frameReady(900); video.pause(); if (draw() && !blank()) { got = true; break; } } catch {}
-      }
-      if (finished) return;
-      if (!got || blank()) return finish(false); // fallback card rather than a black poster
-      /* Same watermark as the photo thumbnails, stamped into the captured poster before it is shown. */
-      const eff = wmFromPhotos(albums.flatMap((a) => a.media || []), "thumb") || { position: "br", opacity: 60, scale: 130 };
-      try {
-        const logo = eff.off ? null : await loadBrand();
-        if (finished) return;
-        if (logo) stampWatermark(context, canvas.width, canvas.height, eff, logo);
-        const poster = canvas.toDataURL("image/webp", 0.82);
-        finish(true);
-        job.image.src = poster;
-      } catch { finish(false); } // never show an unmarked poster
-    };
-    video.addEventListener("error", () => finish(false), { once: true });
-    capture().catch(() => finish(false));
-    video.src = url;
-    video.load();
-  }
-  function queueVideoCover(media, image) {
-    videoCoverQueue.push({ media, image });
-    pumpVideoCoverQueue();
-  }
-  const videoCoverObserver = "IntersectionObserver" in window
-    ? new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        videoCoverObserver.unobserve(entry.target);
-        queueVideoCover(entry.target._gxVideoCover, entry.target.querySelector("img"));
-      }), { rootMargin: "400px 0px" })
-    : null;
-  function observeVideoCover(box, media) {
-    box._gxVideoCover = media;
-    if (videoCoverObserver) videoCoverObserver.observe(box);
-    else queueVideoCover(media, box.querySelector("img"));
-  }
-
   function fallbackCard(album, pending = false) {
     const hasVideo = (album?.media || []).some((m) => m.type === "video");
     const f = elem("span", "gx-card-fallback" + (hasVideo ? " is-video" : "") + (pending ? " is-pending" : ""));
@@ -215,26 +104,29 @@
   }
 
   function buildCard(a, i) {
-    const card = elem("button", "gallery-card");
+    const hasPhotos = Number(a.photos) > 0, hasVideos = Number(a.videos) > 0;
+    const videoOnly = hasVideos && !hasPhotos && a.media.some((m) => m.type === "video");
+    const card = elem("button", "gallery-card" + (videoOnly ? " is-compact" : ""));
     card.type = "button";
     card.dataset.albumId = a.id;
-    const box = elem("span", "gx-card-media");
-    const cover = coverOf(a);
-    const videoCover = !cover ? a.media.find((m) => m.type === "video" && safeURL(m.src)) : null;
-    if (cover || videoCover) {
-      box.classList.add("is-loading");
-      const img = elem("img");
-      img.alt = ""; img.decoding = "async"; img.width = 800; img.height = 500;
-      if (videoCover || !cover.startsWith("https://i.ytimg.com/")) { img.dataset.gxProtect = "1"; img.draggable = false; }
-      img.loading = i === 0 ? "eager" : "lazy";
-      if (i === 0) img.fetchPriority = "high";
-      img.addEventListener("load", () => { box.classList.remove("is-loading", "has-video-placeholder"); box.querySelector(".gx-card-fallback.is-pending")?.remove(); box.classList.add("is-ready"); }, { once: true });
-      img.addEventListener("error", () => fallback(box, a), { once: true });
-      box.append(img);
-      if (cover) img.src = cover;
-      else { box.classList.add("has-video-placeholder"); box.append(fallbackCard(a, true)); observeVideoCover(box, videoCover); }
-      if (img.dataset.gxProtect) box.append(shield());
-    } else fallback(box, a);
+    if (!videoOnly) {
+      const box = elem("span", "gx-card-media");
+      const cover = coverOf(a);
+      if (cover) {
+        box.classList.add("is-loading");
+        const img = elem("img");
+        img.alt = ""; img.decoding = "async"; img.width = 800; img.height = 500;
+        if (!cover.startsWith("https://i.ytimg.com/")) { img.dataset.gxProtect = "1"; img.draggable = false; }
+        img.loading = i === 0 ? "eager" : "lazy";
+        if (i === 0) img.fetchPriority = "high";
+        img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
+        img.addEventListener("error", () => fallback(box, a), { once: true });
+        box.append(img);
+        img.src = cover;
+        if (img.dataset.gxProtect) box.append(shield());
+      } else fallback(box, a);
+      card.append(box);
+    }
     /* Category, date and the open icon live in the card's info area, never over the photo,
        so they cannot collide with the watermark wherever the admin places it. */
     const body = elem("span", "gx-card-body");
@@ -244,7 +136,6 @@
     const open = elem("span", "gx-card-open", "↗"); open.setAttribute("aria-hidden", "true");
     meta.append(open);
     body.append(meta);
-    const hasPhotos = Number(a.photos) > 0, hasVideos = Number(a.videos) > 0;
     const kindClass = hasPhotos && hasVideos ? "is-mixed" : hasVideos ? "is-video" : "is-photo";
     const kindText = hasPhotos && hasVideos ? tr("사진 + 영상", "PHOTO + VIDEO") : hasVideos ? tr("영상 앨범", "VIDEO ALBUM") : tr("사진 앨범", "PHOTO ALBUM");
     const kind = elem("span", "gx-card-kind " + kindClass);
@@ -259,7 +150,7 @@
     if (a.photos) counts.append(elem("span", "gx-badge is-photo", tr("사진 ", "") + a.photos + tr("", a.photos === 1 ? " photo" : " photos")));
     if (a.videos) counts.append(elem("span", "gx-badge is-video", tr("영상 ", "") + a.videos + tr("", a.videos === 1 ? " video" : " videos")));
     body.append(counts);
-    card.append(box, body);
+    card.append(body);
     card.addEventListener("click", () => openAlbum(a, card, 0, true));
     return card;
   }
