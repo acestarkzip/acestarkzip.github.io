@@ -612,7 +612,7 @@
   dialog.addEventListener("keydown", (e) => {
     const k = e.key, video = stage.querySelector("video");
     if (stage.classList.contains("is-video")) {
-      if (k === "Escape") { e.preventDefault(); dialog.close(); return; }
+      if (k === "Escape") { e.preventDefault(); if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {}); setImmersive(false); dialog.close(); return; }
       if (video) {
         if (k === " " || k === "Spacebar") {
           e.preventDefault();
