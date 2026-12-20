@@ -25,7 +25,7 @@ async function seed(t, { publish = true } = {}) {
   const up = async (b, type) => (await (await t.call('upload', 'POST', b, { 'Content-Type': type })).json()).assetId;
   const a1 = await up(jpg, 'image/jpeg'), a2 = await up(png, 'image/png');
   const body = { title: { ko: '연구', en: 'Research' }, date: '2026-12-18', category: 'simulation', status: publish ? 'published' : 'draft', coverIndex: 0,
-    media: [{ type: 'photo', assetId: a1, alt: { ko: '사진1', en: 'Photo 1' } }, { type: 'photo', assetId: a2, alt: { ko: '사진2', en: 'Photo 2' } }, { type: 'youtube', url: 'https://youtu.be/abcdefghijk' }] };
+    media: [{ type: 'photo', assetId: a1, alt: { ko: '사진1', en: 'Photo 1' }, caption: { ko: '사진 설명 1', en: 'Photo description 1' } }, { type: 'photo', assetId: a2, alt: { ko: '사진2', en: 'Photo 2' }, caption: { ko: '사진 설명 2', en: 'Photo description 2' } }, { type: 'youtube', url: 'https://youtu.be/abcdefghijk', caption: { ko: '영상 설명', en: 'Video description' } }] };
   const r = await t.call('albums', 'POST', body); assert.equal(r.status, 201);
   const { id } = await r.json();
   return { a1, a2, album: id, jpg, png, body };
@@ -189,7 +189,7 @@ test('missing migration fails closed (no originals), videos unaffected, brand lo
   const jpg = new Uint8Array([255, 216, 255, 0, 1, 2]);
   const up = await admin.fetch(new Request(origin + route + 'upload', { method: 'POST', body: jpg, headers: { Origin: origin, 'X-Gallery-Request': '1', 'Content-Type': 'image/jpeg' } }), env, owner);
   const { assetId } = await up.json();
-  const r = await admin.fetch(new Request(origin + route + 'albums', { method: 'POST', body: JSON.stringify({ title: { ko: 'a', en: 'a' }, date: '2026-12-18', category: 'events', status: 'published', media: [{ type: 'photo', assetId, alt: { ko: 'a', en: 'a' } }] }), headers: { Origin: origin, 'X-Gallery-Request': '1', 'Content-Type': 'application/json' } }), env, owner);
+  const r = await admin.fetch(new Request(origin + route + 'albums', { method: 'POST', body: JSON.stringify({ title: { ko: 'a', en: 'a' }, date: '2026-12-18', category: 'events', status: 'published', media: [{ type: 'photo', assetId, alt: { ko: 'a', en: 'a' }, caption: { ko: '설명', en: 'Description' } }] }), headers: { Origin: origin, 'X-Gallery-Request': '1', 'Content-Type': 'application/json' } }), env, owner);
   assert.equal(r.status, 201);
   assert.deepEqual((await (await pub.fetch(new Request(site + '/api/gallery/albums'), env, {})).json())[0].media, []);
   const m = await pub.fetch(new Request(site + '/api/gallery/media/' + assetId), env, {}); assert.equal(m.status, 404);
