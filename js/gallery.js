@@ -8,6 +8,12 @@
   const $ = (s) => doc.querySelector(s);
   const grid = $("#gallery-grid"), status = $("#gallery-status"), dialog = $("#gallery-dialog"), stage = $("#gallery-media");
   if (!grid || !dialog || !stage) return;
+  /* Browsers refuse Fullscreen on a <dialog> ("Dialog elements are invalid"), so the viewer's content lives in
+     an inner frame that can go full screen while the modal dialog stays open behind it. */
+  const viewerFrame = doc.createElement("div");
+  viewerFrame.className = "gx-viewer-frame";
+  viewerFrame.append(...dialog.childNodes);
+  dialog.append(viewerFrame);
 
   const ui = {
     title: $("#gallery-title"), meta: $("#gallery-meta"), albumDescription: $("#gallery-album-description"), albumDescriptionWrap: $("#gallery-album-description-wrap"), caption: $("#gallery-caption"), captionLabel: $("#gallery-caption-label"), captionWrap: $("#gallery-caption-wrap"), related: $("#gallery-related"),
@@ -456,7 +462,7 @@
   }
 
   function onClose() {
-    if (doc.fullscreenElement === dialog) doc.exitFullscreen?.().catch(() => {});
+    if (doc.fullscreenElement && dialog.contains(doc.fullscreenElement)) doc.exitFullscreen?.().catch(() => {});
     releaseMedia();
     ui.thumbs.replaceChildren();
     const id = source?.id;
@@ -569,22 +575,27 @@
   /* Full screen: the real Fullscreen API where the browser has it for elements (desktop, Android); iPhone Safari
      and some in-app browsers only offer it for a bare <video>, which would drop the protection shield and the
      watermark, so there the viewer fills the screen itself ("immersive" mode). Videos ask for landscape. */
-  const fsEnabled = !!doc.fullscreenEnabled && typeof dialog.requestFullscreen === "function";
-  const isFull = () => doc.fullscreenElement === dialog || dialog.classList.contains("gx-immersive");
+  const fsEnabled = !!doc.fullscreenEnabled && typeof viewerFrame.requestFullscreen === "function";
+  const isFull = () => doc.fullscreenElement === viewerFrame || dialog.classList.contains("gx-immersive");
   function syncFull() {
     const on = isFull(), label = on ? tr("전체 화면 종료", "Exit full screen") : tr("전체 화면", "Full screen");
     for (const b of [ui.full, stage.querySelector(".gx-vfull")]) if (b) { b.setAttribute("aria-label", label); b.title = label; b.setAttribute("aria-pressed", String(on)); }
   }
   function setImmersive(on) { dialog.classList.toggle("gx-immersive", on); syncFull(); }
   function toggleFull() {
+    if (doc.fullscreenElement) { doc.exitFullscreen().catch(() => setImmersive(false)); return; }
     if (dialog.classList.contains("gx-immersive")) return setImmersive(false);
-    if (doc.fullscreenElement) { doc.exitFullscreen().catch(() => {}); return; }
     if (!fsEnabled) return setImmersive(true);
-    dialog.requestFullscreen().then(() => {
+    /* Real full screen hides the browser and system bars; the immersive class gives it the media-only layout. */
+    viewerFrame.requestFullscreen({ navigationUI: "hide" }).then(() => {
+      setImmersive(true);
       if (stage.classList.contains("is-video")) screen.orientation?.lock?.("landscape").catch(() => {});
     }).catch(() => setImmersive(true));
   }
-  doc.addEventListener("fullscreenchange", () => { if (!doc.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} } syncFull(); });
+  doc.addEventListener("fullscreenchange", () => {
+    if (!doc.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} setImmersive(false); }
+    syncFull();
+  });
   /* Escape (and the Android back gesture, which arrives as cancel) leaves immersive mode before closing. */
   dialog.addEventListener("cancel", (e) => { if (dialog.classList.contains("gx-immersive")) { e.preventDefault(); setImmersive(false); } });
   dialog.addEventListener("close", () => setImmersive(false));

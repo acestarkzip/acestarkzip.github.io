@@ -73,7 +73,7 @@ for (const name of wanted) {
       let fs = null;
       if (await page.locator('#gallery-fullscreen').isVisible()) {
         await page.locator('#gallery-fullscreen').click(); // real user gesture
-        const on = await page.waitForFunction(() => document.fullscreenElement === document.querySelector('#gallery-dialog'), null, { timeout: 3000 }).then(() => true, () => false);
+        const on = await page.waitForFunction(() => document.fullscreenElement === document.querySelector('#gallery-dialog .gx-viewer-frame'), null, { timeout: 3000 }).then(() => true, () => false);
         if (on) { await page.waitForTimeout(300); fs = await page.evaluate(() => ({ on: true, i: document.querySelector('#gallery-media img').getBoundingClientRect().toJSON(), m: document.querySelector('#gallery-media').getBoundingClientRect().toJSON(), vh: innerHeight })); await page.evaluate(() => document.exitFullscreen().catch(() => {})); }
       }
       if (fs && fs.on) assert.ok(inside(fs.i, fs.m), 'fullscreen clipped');
