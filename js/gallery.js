@@ -160,11 +160,18 @@
     else queueVideoCover(media, box.querySelector("img"));
   }
 
-  function fallback(mediaBox) {
+  function fallback(mediaBox, album) {
     mediaBox.classList.remove("is-loading");
+    mediaBox.classList.add("is-fallback");
     mediaBox.querySelector("img")?.remove();
-    const f = elem("span", "gx-card-fallback");
-    f.append(svg(ICON.empty), elem("span", "", "SSS / MEDIA"));
+    mediaBox.querySelector(".gx-shield")?.remove();
+    const hasVideo = (album?.media || []).some((m) => m.type === "video");
+    const f = elem("span", "gx-card-fallback" + (hasVideo ? " is-video" : ""));
+    f.append(svg(hasVideo ? ICON.play : ICON.empty));
+    f.append(elem("span", "gx-card-fallback-label", hasVideo ? tr("영상 미리보기", "VIDEO PREVIEW") : "SSS / MEDIA"));
+    if (album?.date) f.append(elem("time", "gx-card-fallback-date", fmtDate(album.date)));
+    const title = localized(album?.title);
+    if (title) f.append(elem("strong", "gx-card-fallback-title", title));
     mediaBox.prepend(f);
   }
 
@@ -183,12 +190,12 @@
       img.loading = i === 0 ? "eager" : "lazy";
       if (i === 0) img.fetchPriority = "high";
       img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
-      img.addEventListener("error", () => fallback(box), { once: true });
+      img.addEventListener("error", () => fallback(box, a), { once: true });
       box.append(img);
       if (cover) img.src = cover;
       else observeVideoCover(box, videoCover);
       if (img.dataset.gxProtect) box.append(shield());
-    } else fallback(box);
+    } else fallback(box, a);
     /* Category, date and the open icon live in the card's info area, never over the photo,
        so they cannot collide with the watermark wherever the admin places it. */
     const body = elem("span", "gx-card-body");
