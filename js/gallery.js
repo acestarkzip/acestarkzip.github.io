@@ -40,7 +40,9 @@
   const ICON = {
     empty: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-    error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>'
+    error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>',
+    photo: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'
   };
   const CATEGORY = {
     simulation: tr("시뮬레이션", "Simulation"), robotics: tr("실물 로봇", "Robotics"),
@@ -68,14 +70,15 @@
 
   function coverOf(a) {
     const photo = a.media.find((m) => m.type === "photo"), yt = a.media.find((m) => m.type === "youtube");
-    return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
+    const video = a.media.find((m) => m.type === "video" && safeURL(m.poster));
+    return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null) || (video && safeURL(video.poster));
   }
 
-  function fallback(mediaBox) {
+  function fallback(mediaBox, videoOnly = false) {
     mediaBox.classList.remove("is-loading");
     mediaBox.querySelector("img")?.remove();
-    const f = elem("span", "gx-card-fallback");
-    f.append(svg(ICON.empty), elem("span", "", "SSS / MEDIA"));
+    const f = elem("span", "gx-card-fallback" + (videoOnly ? " is-video" : ""));
+    f.append(svg(videoOnly ? ICON.play : ICON.empty), elem("span", "", videoOnly ? tr("영상 · 눌러서 재생", "VIDEO · TAP TO PLAY") : "SSS / MEDIA"));
     mediaBox.prepend(f);
   }
 
@@ -93,11 +96,11 @@
       img.loading = i === 0 ? "eager" : "lazy";
       if (i === 0) img.fetchPriority = "high";
       img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
-      img.addEventListener("error", () => fallback(box), { once: true });
+      img.addEventListener("error", () => fallback(box, a.videos > 0 && !a.photos), { once: true });
       img.src = cover;
       box.append(img);
       if (img.dataset.gxProtect) box.append(shield());
-    } else fallback(box);
+    } else fallback(box, a.videos > 0 && !a.photos);
     /* Category, date and the open icon live in the card's info area, never over the photo,
        so they cannot collide with the watermark wherever the admin places it. */
     const body = elem("span", "gx-card-body");
@@ -107,6 +110,10 @@
     const open = elem("span", "gx-card-open", "↗"); open.setAttribute("aria-hidden", "true");
     meta.append(open);
     body.append(meta);
+    const kindText = a.photos && a.videos ? tr("사진 + 영상", "PHOTO + VIDEO") : a.videos ? tr("영상 앨범", "VIDEO ALBUM") : tr("사진 앨범", "PHOTO ALBUM");
+    const kind = elem("span", "gx-card-kind" + (a.videos ? " is-video" : ""));
+    kind.append(svg(a.videos ? ICON.play : ICON.photo), elem("span", "", kindText));
+    body.append(kind);
     body.append(elem("strong", "gx-card-title", localized(a.title)));
     const desc = localized(a.description);
     if (desc) body.append(elem("span", "gx-card-desc", desc));
