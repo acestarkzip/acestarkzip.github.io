@@ -12,8 +12,17 @@
     if (!nav) return;
     const home = isEnglish ? "/en/" : "/";
     const onHome = /^(?:\/en)?\/(?:index\.html)?$/.test(location.pathname);
-    const archive = nav.querySelector('a[href="/#blog"],a[href="/en/#library"],a[data-member-section="archive"],a[href="/archive/"],a[href="/en/archive/"]');
-    let gallery = nav.querySelector("[data-gallery-link]");
+    // Only top-level menu links count; the language pair also links to /archive/ on archive pages.
+    const menuLinks = () => [...nav.children].filter(a => a.matches && a.matches("a:not(.language-switch)"));
+    let archive = menuLinks().find(a => a.matches('a[href="/#blog"],a[href="/en/#library"],a[data-member-section="archive"],a[href="/archive/"],a[href="/en/archive/"]'));
+    let gallery = menuLinks().find(a => a.matches("[data-gallery-link]"));
+    // Gallery pages keep the Archive entry so every page shows the same menu.
+    if (!archive && gallery) {
+      archive = document.createElement("a");
+      archive.href = home + (isEnglish ? "#library" : "#blog");
+      archive.textContent = isEnglish ? "ARCHIVE" : "아카이브";
+      gallery.after(archive);
+    }
     if (!gallery && archive) {
       gallery = document.createElement("a");
       gallery.dataset.galleryLink = "true";
