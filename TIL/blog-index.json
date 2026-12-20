@@ -161,7 +161,7 @@
       "number": 62,
       "created_time": "2026-12-19T12:11:58.558Z",
       "title": "Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에 연결하기",
-      "memo": "Nova Carter의 RTX LiDAR와 ROS 2 그래프를 연결하고 Twist 속도 명령으로 차동 구동을 확인한 뒤, 네임스페이스로 두 로봇의 토픽을 분리한다.",
+      "memo": "Isaac Sim의 이동로봇이 LiDAR 데이터를 ROS 2로 보내고, ROS 2의 속도 명령을 받아 두 바퀴로 움직이는 흐름을 설명한다. 같은 장면에 로봇 두 대를 둘 때 이름공간으로 통신을 나누는 이유와 방법을 초보자 눈높이로 정리한다.",
       "tags": [
         {
           "name": "DLI",
