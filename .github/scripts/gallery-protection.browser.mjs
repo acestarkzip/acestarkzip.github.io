@@ -93,6 +93,12 @@ for (const name of wanted) {
         assert.equal(await hit(vid), 'shield', 'video hit target');
         assert.equal(await fire('#gallery-media .gx-vshield', 'contextmenu'), true);
         assert.equal(await page.locator('#gallery-media .gx-vbar .gx-vplay').count(), 1);
+        // Full screen keeps the shield: real Fullscreen on the viewer, or the immersive fallback (iPhone / refused API).
+        await page.locator('#gallery-media .gx-vfull').click();
+        await page.waitForFunction(() => document.fullscreenElement === document.querySelector('#gallery-dialog') || document.querySelector('#gallery-dialog').classList.contains('gx-immersive'));
+        assert.equal(await page.locator('#gallery-media .gx-vguard:not(.is-open)').count(), 1, 'shield survives full screen');
+        await page.locator('#gallery-media .gx-vfull').click();
+        await page.waitForFunction(() => !document.fullscreenElement && !document.querySelector('#gallery-dialog').classList.contains('gx-immersive'));
       } else assert.equal(await hit(vid), 'video');
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !location.search.includes('album=')); // close leaves through the viewer's history entry

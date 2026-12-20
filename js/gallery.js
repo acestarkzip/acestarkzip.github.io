@@ -561,14 +561,29 @@
     else if (k === "-" && currentImg()) { e.preventDefault(); zoomTo(view.scale / 1.5); }
     else if (k === "0" && currentImg()) { e.preventDefault(); resetZoom(); }
   });
-  const fsEnabled = doc.fullscreenEnabled && typeof dialog.requestFullscreen === "function";
-  if (fsEnabled && ui.full) {
-    ui.full.hidden = false;
-    ui.full.addEventListener("click", () => {
-      if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
-      else dialog.requestFullscreen().catch(() => {});
-    });
+  /* Full screen: the real Fullscreen API where the browser has it for elements (desktop, Android); iPhone Safari
+     and some in-app browsers only offer it for a bare <video>, which would drop the protection shield and the
+     watermark, so there the viewer fills the screen itself ("immersive" mode). Videos ask for landscape. */
+  const fsEnabled = !!doc.fullscreenEnabled && typeof dialog.requestFullscreen === "function";
+  const isFull = () => doc.fullscreenElement === dialog || dialog.classList.contains("gx-immersive");
+  function syncFull() {
+    const on = isFull(), label = on ? tr("전체 화면 종료", "Exit full screen") : tr("전체 화면", "Full screen");
+    for (const b of [ui.full, stage.querySelector(".gx-vfull")]) if (b) { b.setAttribute("aria-label", label); b.title = label; b.setAttribute("aria-pressed", String(on)); }
   }
+  function setImmersive(on) { dialog.classList.toggle("gx-immersive", on); syncFull(); }
+  function toggleFull() {
+    if (dialog.classList.contains("gx-immersive")) return setImmersive(false);
+    if (doc.fullscreenElement) { doc.exitFullscreen().catch(() => {}); return; }
+    if (!fsEnabled) return setImmersive(true);
+    dialog.requestFullscreen().then(() => {
+      if (stage.classList.contains("is-video")) screen.orientation?.lock?.("landscape").catch(() => {});
+    }).catch(() => setImmersive(true));
+  }
+  doc.addEventListener("fullscreenchange", () => { if (!doc.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} } syncFull(); });
+  /* Escape (and the Android back gesture, which arrives as cancel) leaves immersive mode before closing. */
+  dialog.addEventListener("cancel", (e) => { if (dialog.classList.contains("gx-immersive")) { e.preventDefault(); setImmersive(false); } });
+  dialog.addEventListener("close", () => setImmersive(false));
+  if (ui.full) { ui.full.hidden = false; ui.full.addEventListener("click", toggleFull); }
   window.addEventListener("resize", () => { if (view.scale > 1) { clampPan(); paint(); } }, { passive: true });
 
   /* Filters */
@@ -677,8 +692,8 @@
     const seek = elem("input", "gx-vseek"); seek.type = "range"; seek.min = "0"; seek.max = "1000"; seek.step = "1"; seek.value = "0"; seek.setAttribute("aria-label", tr("재생 위치", "Seek"));
     const mute = vbtn("gx-vmute", tr("소리 켜기", "Unmute"));
     const track = v.textTracks && v.textTracks[0], cc = track ? vbtn("gx-vcc", tr("자막", "Captions")) : null;
-    const full = fsEnabled ? vbtn("gx-vfull", tr("전체 화면", "Full screen")) : null;
-    bar.append(play, seek, time, mute); if (cc) bar.append(cc); if (full) bar.append(full);
+    const full = vbtn("gx-vfull", tr("전체 화면", "Full screen"));
+    bar.append(play, seek, time, mute); if (cc) bar.append(cc); bar.append(full);
     g.prepend(sh); g.append(bar); stage.append(g);
     const icon = (b, d) => b.replaceChildren(svg(d));
     const sync = () => {
@@ -690,13 +705,13 @@
     let seeking = false;
     const toggle = () => { if (v.paused || v.ended) v.play().catch(() => {}); else v.pause(); };
     sh.addEventListener("click", toggle);
-    sh.addEventListener("dblclick", (e) => { e.preventDefault(); full?.click(); });
+    sh.addEventListener("dblclick", (e) => { e.preventDefault(); toggleFull(); });
     play.addEventListener("click", toggle);
     mute.addEventListener("click", () => { v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = 1; });
     seek.addEventListener("input", () => { seeking = true; const d = v.duration; if (Number.isFinite(d) && d > 0) { v.currentTime = Number(seek.value) / 1000 * d; time.textContent = fmtTime(v.currentTime) + " / " + fmtTime(d); } });
     seek.addEventListener("change", () => { seeking = false; });
     if (cc) { const syncCC = () => { const on = track.mode === "showing"; cc.setAttribute("aria-pressed", String(on)); }; cc.addEventListener("click", () => { track.mode = track.mode === "showing" ? "hidden" : "showing"; syncCC(); }); syncCC(); }
-    if (full) { icon(full, VICON.full); full.addEventListener("click", () => { if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {}); else dialog.requestFullscreen().catch(() => {}); }); }
+    icon(full, VICON.full); full.addEventListener("click", toggleFull); syncFull();
     ["play", "pause", "ended", "volumechange"].forEach((t) => v.addEventListener(t, sync));
     ["timeupdate", "durationchange", "loadedmetadata", "seeked"].forEach((t) => v.addEventListener(t, tick));
     /* Keep the layer exactly over the rendered video box (letterboxed inside the stage). */
