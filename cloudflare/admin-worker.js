@@ -899,11 +899,11 @@ function renderCalendar(){
  document.querySelectorAll("[data-cal-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calMode===listFilter.calMode)));
  const selectedRange=listFilter.calDate&&listFilter.calMode==="week"?dateBounds(listFilter.calDate):null;
  $("calendarMeta").textContent=!listFilter.calDate?"날짜 전체 보기":listFilter.calMode==="day"?"일별 · "+dateLabel(listFilter.calDate):"주간 · "+dateLabel(selectedRange[0])+"–"+dateLabel(selectedRange[1]);
- const countsByDate=new Map();for(const a of albums)if(/^\\d{4}-\\d{2}-\\d{2}$/.test(a.date||""))countsByDate.set(a.date,(countsByDate.get(a.date)||0)+1);
+ const countsByDate=new Map();for(const a of albums)if(/^\d{4}-\d{2}-\d{2}$/.test(a.date||""))countsByDate.set(a.date,(countsByDate.get(a.date)||0)+1);
  const cells=Array.from({length:offset},()=>el("span","cal-empty"));
  for(let day=1;day<=daysInMonth;day++){
   const date=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),count=countsByDate.get(date)||0,inWeek=!!selectedRange&&date>=selectedRange[0]&&date<=selectedRange[1],button=el("button","cal-day"+(count?" has-items":"")+(inWeek?" in-week":""));
-  button.type="button";button.textContent=String(day);button.setAttribute("aria-pressed",String(date===listFilter.calDate));button.setAttribute("aria-label",date+" · 앨범 "+count+"개");if(count)button.title="앨범 "+count+"개";
+  button.type="button";button.append(el("span","",String(day)),el("span","cal-count",count?String(count):""));button.setAttribute("aria-pressed",String(date===listFilter.calDate));button.setAttribute("aria-label",date+" · 앨범 "+count+"개");if(count)button.title="앨범 "+count+"개";
   button.addEventListener("click",()=>{listFilter.calDate=date;renderList()});cells.push(button);
  }
  while(cells.length%7)cells.push(el("span","cal-empty"));
