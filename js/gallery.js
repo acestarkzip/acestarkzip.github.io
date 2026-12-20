@@ -560,6 +560,13 @@
         if (k === "ArrowUp" || k === "ArrowDown") {
           e.preventDefault();
           const delta = k === "ArrowUp" ? 0.05 : -0.05;
+          /* A muted element may still carry 100% internally. Start sound gently when unmuting. */
+          if (k === "ArrowUp" && video.muted) {
+            video.volume = 0.1;
+            video.muted = false;
+            showVolumeHud(video);
+            return;
+          }
           const nextVolume = clamp(video.volume + delta, 0, 1);
           if (nextVolume <= 0) {
             video.volume = 0;
