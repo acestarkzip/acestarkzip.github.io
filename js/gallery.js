@@ -559,6 +559,14 @@
         if (k === "ArrowUp" || k === "ArrowDown") {
           e.preventDefault();
           const delta = k === "ArrowUp" ? 0.05 : -0.05;
+          /* An autoplay-muted video can retain the browser's default volume of 100%.
+             Start it gently when the user explicitly turns sound on. */
+          if (k === "ArrowUp" && video.muted) {
+            video.volume = 0.1;
+            video.muted = false;
+            showVolumeHud(video);
+            return;
+          }
           const nextVolume = clamp(video.volume + delta, 0, 1);
           if (nextVolume <= 0) {
             video.volume = 0;
