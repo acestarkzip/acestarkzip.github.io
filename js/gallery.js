@@ -450,7 +450,7 @@
     } else if (m.type === "video") {
       node = elem("video");
       node.controls = true; node.preload = "metadata"; node.playsInline = true;
-      node.autoplay = true; node.muted = true; // Browser autoplay policy permits playback only while muted.
+      node.autoplay = true; node.muted = true; node.volume = 0.1; // Start muted at 10%, so the first volume-up is gentle.
       node.setAttribute("controlslist", "nodownload noremoteplayback");
       node.disablePictureInPicture = true; node.disableRemotePlayback = true;
       node.draggable = false; node.dataset.gxProtect = "1";
