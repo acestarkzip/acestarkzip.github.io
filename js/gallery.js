@@ -96,7 +96,7 @@
       img.loading = i === 0 ? "eager" : "lazy";
       if (i === 0) img.fetchPriority = "high";
       img.addEventListener("load", () => { box.classList.remove("is-loading"); box.classList.add("is-ready"); }, { once: true });
-      img.addEventListener("error", () => fallback(box), { once: true });
+      img.addEventListener("error", () => fallback(box, a.videos > 0 && !a.photos), { once: true });
       img.src = cover;
       box.append(img);
       if (img.dataset.gxProtect) box.append(shield());
