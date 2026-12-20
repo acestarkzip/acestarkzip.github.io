@@ -609,6 +609,35 @@
   ui.zoomOut.addEventListener("click", () => zoomTo(view.scale / 1.5));
   dialog.addEventListener("close", onClose);
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  let volumeHudTimer = 0;
+  function showVolumeHud(video) {
+    let hud = stage.querySelector(".gx-vvolume-hud");
+    if (!hud) {
+      hud = elem("div", "gx-vvolume-hud");
+      hud.setAttribute("role", "status");
+      hud.setAttribute("aria-live", "polite");
+      const icon = elem("span", "gx-vvolume-icon");
+      const label = elem("span", "gx-vvolume-label");
+      const track = elem("span", "gx-vvolume-track");
+      const fill = elem("span", "gx-vvolume-fill");
+      track.append(fill);
+      hud.append(icon, label, track);
+      stage.append(hud);
+    }
+    const percent = video.muted ? 0 : Math.round(video.volume * 100);
+    const label = hud.querySelector(".gx-vvolume-label");
+    label.textContent = tr("음량 ", "Volume ") + percent + "%";
+    hud.setAttribute("aria-label", label.textContent + (video.muted ? tr(" · 음소거", " · muted") : ""));
+    hud.querySelector(".gx-vvolume-icon").replaceChildren(svg(video.muted ? VICON.mute : VICON.sound));
+    hud.querySelector(".gx-vvolume-fill").style.width = percent + "%";
+    hud.classList.toggle("is-muted", video.muted);
+    hud.classList.remove("is-visible");
+    void hud.offsetWidth;
+    hud.classList.add("is-visible");
+    clearTimeout(volumeHudTimer);
+    volumeHudTimer = setTimeout(() => hud?.classList.remove("is-visible"), 1300);
+  }
+
   dialog.addEventListener("keydown", (e) => {
     const k = e.key, video = stage.querySelector("video");
     if (stage.classList.contains("is-video")) {
@@ -641,8 +670,15 @@
         if (k === "ArrowUp" || k === "ArrowDown") {
           e.preventDefault();
           const delta = k === "ArrowUp" ? 0.05 : -0.05;
-          video.volume = clamp(video.volume + delta, 0, 1);
-          if (delta > 0) video.muted = false;
+          const nextVolume = clamp(video.volume + delta, 0, 1);
+          if (nextVolume <= 0) {
+            video.volume = 0;
+            video.muted = true;
+          } else {
+            video.volume = nextVolume;
+            if (k === "ArrowUp") video.muted = false;
+          }
+          showVolumeHud(video);
           return;
         }
       }
