@@ -40,7 +40,9 @@
   const ICON = {
     empty: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
-    error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>'
+    error: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>',
+    photo: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 5-4.5 3.5 3 2.5-2 4 3.5"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>'
   };
   const CATEGORY = {
     simulation: tr("시뮬레이션", "Simulation"), robotics: tr("실물 로봇", "Robotics"),
@@ -178,11 +180,19 @@
     const open = elem("span", "gx-card-open", "↗"); open.setAttribute("aria-hidden", "true");
     meta.append(open);
     body.append(meta);
+    const hasPhotos = Number(a.photos) > 0, hasVideos = Number(a.videos) > 0;
+    const kindClass = hasPhotos && hasVideos ? "is-mixed" : hasVideos ? "is-video" : "is-photo";
+    const kindText = hasPhotos && hasVideos ? tr("사진 + 영상", "PHOTO + VIDEO") : hasVideos ? tr("영상 앨범", "VIDEO ALBUM") : tr("사진 앨범", "PHOTO ALBUM");
+    const kind = elem("span", "gx-card-kind " + kindClass);
+    if (hasPhotos && hasVideos) kind.append(svg(ICON.photo), svg(ICON.play));
+    else kind.append(svg(hasVideos ? ICON.play : ICON.photo));
+    kind.append(elem("span", "", kindText));
+    body.append(kind);
     body.append(elem("strong", "gx-card-title", localized(a.title)));
     const desc = localized(a.description);
     if (desc) body.append(elem("span", "gx-card-desc", desc));
     const counts = elem("span", "gx-card-counts");
-    if (a.photos) counts.append(elem("span", "gx-badge", tr("사진 ", "") + a.photos + tr("", a.photos === 1 ? " photo" : " photos")));
+    if (a.photos) counts.append(elem("span", "gx-badge is-photo", tr("사진 ", "") + a.photos + tr("", a.photos === 1 ? " photo" : " photos")));
     if (a.videos) counts.append(elem("span", "gx-badge is-video", tr("영상 ", "") + a.videos + tr("", a.videos === 1 ? " video" : " videos")));
     body.append(counts);
     card.append(box, body);
