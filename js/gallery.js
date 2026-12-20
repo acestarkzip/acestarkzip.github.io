@@ -340,7 +340,7 @@
       node = elem("video");
       node.controls = true; node.preload = "metadata"; node.playsInline = true;
       // Grid cards remain static; only the opened viewer starts playback, muted for browser policy.
-      node.autoplay = true; node.muted = true;
+      node.autoplay = true; node.volume = 0.1; node.muted = true;
       node.setAttribute("controlslist", "nodownload noremoteplayback");
       node.disablePictureInPicture = true; node.disableRemotePlayback = true;
       node.draggable = false; node.dataset.gxProtect = "1";
