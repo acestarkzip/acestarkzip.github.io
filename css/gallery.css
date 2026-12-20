@@ -69,6 +69,8 @@
 
 .gx-card-fallback{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;color:#8fb07a;font:11px var(--mono,monospace);letter-spacing:.14em;background:radial-gradient(circle at 50% 40%,#1d2c20,#101813 70%)}
 .gx-card-fallback svg{width:34px;height:34px;fill:none;stroke:#5f7f52;stroke-width:1.4}
+.gx-card-fallback.is-video{gap:12px;background:radial-gradient(circle at 50% 42%,#294122,#101813 72%);color:#d9ffa9}
+.gx-card-fallback.is-video svg{width:46px;height:46px;stroke:#c6f58c;stroke-width:1.3}
 .gx-card-meta{display:flex;align-items:center;gap:10px;min-width:0}
 .gx-card-meta .gx-card-open{margin-left:auto;flex:0 0 auto}
 .gx-card-cat{display:inline-flex;align-items:center;gap:7px;font:11px var(--mono,monospace);letter-spacing:.08em;color:#e0ebdd;text-transform:uppercase}
@@ -78,6 +80,9 @@
 .gx-card-date{font:11px var(--mono,monospace);letter-spacing:.06em;color:#cefa9b}
 .gx-card-title{font-size:17px;font-weight:700;line-height:1.32;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all}
 .gx-card-desc{color:var(--gx-muted);font-size:13.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.gx-card-kind{display:inline-flex;align-items:center;gap:7px;justify-self:start;min-height:26px;padding:0 10px;border:1px solid #455746;border-radius:999px;background:#1a271d;color:#d6e4d2;font:600 10px var(--mono,monospace);letter-spacing:.06em}
+.gx-card-kind svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gx-card-kind.is-video{border-color:#789f4e;background:linear-gradient(135deg,#253a20,#17271a);color:#d9ffa9}
 .gx-card-counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .gx-badge{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0 9px;font:11px var(--mono,monospace);letter-spacing:.04em;color:#cfe2c8;background:linear-gradient(180deg,#203225,#16261a);border:1px solid #3c5440;border-radius:999px}
 .gx-badge::before{content:"";width:7px;height:7px;border-radius:2px;background:#8fbf62}.gx-badge.is-video::before{border-radius:0;width:0;height:0;background:none;border-left:7px solid #8fbf62;border-top:4px solid transparent;border-bottom:4px solid transparent}
