@@ -27,7 +27,7 @@ async function checkCssScopes(page){const collisions=await page.evaluate(names=>
 async function intercept(page) {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.hostname==='raw.githubusercontent.com' && url.pathname.endsWith('/blog-index.json')) {
+    if (url.pathname.endsWith('/blog-index.json')) {
       await route.fulfill({json:indexFixture,headers:{'access-control-allow-origin':'*'}});
       return;
     }

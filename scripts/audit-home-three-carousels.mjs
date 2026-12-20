@@ -22,7 +22,7 @@ try{
     let requests=0,responses=0;
     await page.route('**/*',async route=>{
      const u=new URL(route.request().url());
-     if(u.hostname==='raw.githubusercontent.com'&&u.pathname.endsWith('/blog-index.json')){
+     if(u.pathname.endsWith('/blog-index.json')){
       requests++;await indexGate;responses++;
       return route.fulfill({json:index,headers:{'access-control-allow-origin':'*'}});
      }
