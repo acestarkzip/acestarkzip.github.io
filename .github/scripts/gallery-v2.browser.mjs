@@ -25,13 +25,20 @@ for (const name of wanted) {
       const page = await context.newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(e.message));
       let mode = 'ok';
+      const videoRequests = [];
+      const posterAlbums = [
+        { id: 'poster', title: L('정적 영상', 'Static video'), media: [{ type: 'video', src: '/api/gallery/media/v1', poster: '/api/gallery/media/p1?variant=thumb&v=wm2.tl.80.200' }] },
+        { id: 'no-poster', title: L('포스터 없음', 'No poster'), media: [{ type: 'video', src: '/api/gallery/media/v2' }] },
+        { id: 'broken-poster', title: L('깨진 포스터', 'Broken poster'), media: [{ type: 'video', src: '/api/gallery/media/v3', poster: '/api/gallery/media/missing' }] }
+      ];
       await context.route('**/*', (route) => {
         const u = new URL(route.request().url());
         if (u.hostname === 'www.youtube-nocookie.com') return route.fulfill({ contentType: 'text/html', body: '<html>fixture</html>' });
         if (u.hostname === 'i.ytimg.com') return route.fulfill({ contentType: photoType, body: photoBuf });
         if (u.origin !== origin) return route.abort();
-        if (u.pathname === '/api/gallery/albums') return mode === 'fail' ? route.fulfill({ status: 503, json: { error: 'gallery_unavailable' } }) : route.fulfill({ json: albums });
+        if (u.pathname === '/api/gallery/albums') return mode === 'fail' ? route.fulfill({ status: 503, json: { error: 'gallery_unavailable' } }) : route.fulfill({ json: mode === 'posters' ? posterAlbums : albums });
         if (/^\/api\/gallery\/media\/p\d$/.test(u.pathname)) return route.fulfill({ contentType: photoType, body: photoBuf });
+        if (/^\/api\/gallery\/media\/v\d$/.test(u.pathname)) videoRequests.push(u.pathname);
         if (u.pathname.startsWith('/api/')) return route.fulfill({ status: 404, json: {} });
         return route.continue();
       });
@@ -145,6 +152,28 @@ for (const name of wanted) {
       mode = 'ok';
       await page.locator('#gallery-state button').click();
       await page.waitForFunction(() => document.querySelectorAll('.gallery-card').length === 4);
+      // MP4-only albums must retain their static cover without creating a list video or fetching video bytes.
+      mode = 'posters';
+      await page.goto(base);
+      await page.waitForFunction(() => document.querySelectorAll('.gallery-card').length === 3);
+      const posterCard = page.locator('[data-album-id="poster"]');
+      await posterCard.scrollIntoViewIfNeeded();
+      await posterCard.locator('.gx-card-media.is-ready img').waitFor();
+      assert.equal(await posterCard.locator('img').getAttribute('src'), origin + posterAlbums[0].media[0].poster);
+      assert.equal(await posterCard.locator('img').getAttribute('data-gx-protect'), '1');
+      assert.equal(await posterCard.locator('.gx-shield').count(), 1);
+      assert.equal(await posterCard.locator('.gx-card-kind.is-video svg').count(), 1);
+      for (const id of ['no-poster', 'broken-poster']) {
+        const fallback = page.locator('[data-album-id="' + id + '"]');
+        await fallback.scrollIntoViewIfNeeded();
+        await fallback.locator('.gx-card-media.is-fallback .gx-card-fallback').waitFor();
+      }
+      assert.equal(await page.locator('video').count(), 0);
+      assert.deepEqual(videoRequests, [], 'list must not fetch MP4');
+      await posterCard.click();
+      const video = page.locator('#gallery-media video');
+      await video.waitFor({ state: 'attached' });
+      assert.ok(await video.evaluate(v => v.paused && !v.autoplay), 'viewer starts paused');
       assert.deepEqual(errors, []);
       console.log('PASS gallery v2 ' + name + ' ' + lang + ' ' + width + 'px: stats, sort, search, YouTube filter, empty/error states, viewer keyboard/zoom/swipe/thumbs, Shorts, focus+scroll restore, deep link');
       await context.close();
