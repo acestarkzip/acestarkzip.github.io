@@ -560,6 +560,26 @@ textarea{min-height:96px;resize:vertical;line-height:1.55}
 .seg button{border:0;background:transparent;color:var(--text2);min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
 .toolbar .select{width:auto;flex:0 0 auto;font-size:14px}
+/* calendar date filter */
+.cal-panel{margin:0 0 14px}
+.cal-panel>summary h2{font-size:14px}
+.cal-body{padding:0 14px 14px}
+.cal-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cal-month-nav,.cal-mode-row{display:flex;align-items:center;gap:6px}
+.cal-month-nav strong{min-width:106px;text-align:center;font-variant-numeric:tabular-nums}
+.cal-month-nav .btn{min-width:36px;padding:0 10px}
+.cal-tools .btn.clear-date{min-height:34px;padding:0 11px;font-size:12px}
+.cal-weekdays,.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-weekdays{margin-bottom:5px;text-align:center;color:var(--muted);font-size:11px}
+.cal-day,.cal-empty{min-width:0;min-height:49px}
+.cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--text);cursor:pointer;font:inherit;font-variant-numeric:tabular-nums}
+.cal-day:hover{border-color:#5e7a58;background:var(--s2)}
+.cal-day[aria-pressed=true]{border-color:var(--accent2);background:var(--accentbg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent2)}
+.cal-day.in-week{background:#152117;border-color:#4a6537}
+.cal-day.in-week[aria-pressed=true]{background:var(--accentbg)}
+.cal-day .cal-count{min-height:12px;color:var(--accent2);font:10px/1 var(--mono)}
+.cal-help{margin:9px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:640px){.cal-body{padding:0 10px 12px}.cal-tools{align-items:flex-start}.cal-tools .seg{max-width:100%}.cal-tools .seg button{padding:0 9px;font-size:12px}.cal-month-nav strong{min-width:94px}.cal-weekdays,.cal-days{gap:3px}.cal-day,.cal-empty{min-height:42px}.cal-day{font-size:13px}.cal-day .cal-count{font-size:9px}}
 /* album list */
 .albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .albums.table{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -766,6 +786,18 @@ __ADMIN_SHELL__
   <label><span class="sr">앨범 날짜 정렬</span><select class="select" id="fsort"><option value="newest">날짜 최신순</option><option value="oldest">날짜 오래된순</option></select></label>
   <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="grid" aria-pressed="true">카드</button><button type="button" data-view="table" aria-pressed="false">목록</button></div>
  </div>
+ <details class="panel cal-panel" id="calendarPanel">
+  <summary><h2>달력으로 게시 날짜 찾기</h2><span class="meta" id="calendarMeta">날짜 전체 보기</span></summary>
+  <div class="cal-body">
+   <div class="cal-tools">
+    <div class="cal-month-nav"><button class="btn sm" id="calPrev" type="button" aria-label="이전 달">←</button><strong id="calendarMonth"></strong><button class="btn sm" id="calNext" type="button" aria-label="다음 달">→</button></div>
+    <div class="cal-mode-row"><div class="seg" role="group" aria-label="날짜 필터 방식"><button type="button" data-cal-mode="day" aria-pressed="true">해당일</button><button type="button" data-cal-mode="week" aria-pressed="false">해당 주</button></div><button class="btn clear-date" id="calClear" type="button" hidden>날짜 필터 해제</button></div>
+   </div>
+   <div class="cal-weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+   <div class="cal-days" id="calDays" role="group" aria-label="게시 날짜 선택"></div>
+   <p class="cal-help">날짜 칸의 숫자는 해당 앨범 날짜에 등록된 앨범 수입니다. 날짜를 누르면 현재 상태·카테고리 필터와 함께 적용됩니다.</p>
+  </div>
+ </details>
  <p id="listStatus" class="hint" role="status" aria-live="polite"></p>
  <div id="albums" class="albums" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </section>
@@ -852,15 +884,34 @@ function toast(text,kind,action,key){const box=$("toasts");if(kind==="ok")box.qu
 function ask(title,text,ok,danger){return new Promise(resolve=>{const d=$("confirm");$("cTitle").textContent=title;$("cText").textContent=text;$("cOk").textContent=ok;$("cOk").className="btn "+(danger?"danger":"primary");d.returnValue="";d.addEventListener("close",()=>resolve(d.returnValue==="ok"),{once:true});d.showModal();$("cOk").focus()})}
 
 /* ---------- list ---------- */
-let albums=[],listFilter={q:"",st:"all",cat:"all",view:"grid",sort:"newest"},loading=false;
+let albums=[],listFilter={q:"",st:"all",cat:"all",view:"grid",sort:"newest",calMode:"day",calDate:"",calMonth:today().slice(0,7)},loading=false;
 try{listFilter.view=localStorage.getItem("sss-gallery-admin-view")==="table"?"table":"grid"}catch{}
 const missing=a=>{const out=[];if(!a.title?.ko)out.push("KO 제목");if(!a.title?.en)out.push("EN 제목");if(!!a.description?.ko!==!!a.description?.en)out.push("설명 한쪽 누락");const captions=(a.media||[]).filter(m=>!m.caption?.ko||!m.caption?.en).length;if(captions)out.push("미디어 설명 "+captions+"개");return out};
 const counts=a=>{const p=(a.media||[]).filter(m=>m.type==="photo").length;return{p,v:(a.media||[]).length-p}};
 function renderStats(){const s={total:albums.length,published:0,draft:0,photos:0,videos:0};for(const a of albums){a.status==="published"?s.published++:s.draft++;const c=counts(a);s.photos+=c.p;s.videos+=c.v}
  document.querySelectorAll("[data-k]").forEach(n=>{const k=n.dataset.k;if(k==="recent"){n.textContent=albums[0]?albums[0].title.ko||albums[0].title.en:"—";n.title=n.textContent}else if(k==="recentAt")n.textContent=albums[0]?fmtTime(albums[0].updatedAt)||albums[0].date:"";else n.textContent=String(s[k])})}
-function renderList(){const root=$("albums");root.className="albums"+(listFilter.view==="table"?" table":"");root.removeAttribute("aria-busy");
- const q=listFilter.q.trim().toLowerCase();const list=albums.filter(a=>(listFilter.st==="all"||a.status===listFilter.st)&&(listFilter.cat==="all"||a.category===listFilter.cat)&&(!q||[a.title?.ko,a.title?.en,a.description?.ko,a.description?.en].join(" ").toLowerCase().includes(q))).sort((a,b)=>listFilter.sort==="oldest"?String(a.date||"").localeCompare(String(b.date||"")):String(b.date||"").localeCompare(String(a.date||"")));
- $("listStatus").textContent=albums.length?(list.length===albums.length?"앨범 "+albums.length+"개":"앨범 "+list.length+"개 / 전체 "+albums.length+"개"):"";
+function dateBounds(date){const d=new Date(date+"T00:00:00Z"),offset=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-offset);const end=new Date(d);end.setUTCDate(end.getUTCDate()+6);return[d.toISOString().slice(0,10),end.toISOString().slice(0,10)]}
+function dateLabel(date){return String(date||"").replace(/-/g,".")}
+function renderCalendar(){
+ const [year,month]=listFilter.calMonth.split("-").map(Number),daysInMonth=new Date(Date.UTC(year,month,0)).getUTCDate(),offset=(new Date(Date.UTC(year,month-1,1)).getUTCDay()+6)%7;
+ $("calendarMonth").textContent=year+"년 "+month+"월";
+ $("calClear").hidden=!listFilter.calDate;
+ document.querySelectorAll("[data-cal-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.calMode===listFilter.calMode)));
+ const selectedRange=listFilter.calDate&&listFilter.calMode==="week"?dateBounds(listFilter.calDate):null;
+ $("calendarMeta").textContent=!listFilter.calDate?"날짜 전체 보기":listFilter.calMode==="day"?"일별 · "+dateLabel(listFilter.calDate):"주간 · "+dateLabel(selectedRange[0])+"–"+dateLabel(selectedRange[1]);
+ const countsByDate=new Map();for(const a of albums)if(/^\\d{4}-\\d{2}-\\d{2}$/.test(a.date||""))countsByDate.set(a.date,(countsByDate.get(a.date)||0)+1);
+ const cells=Array.from({length:offset},()=>el("span","cal-empty"));
+ for(let day=1;day<=daysInMonth;day++){
+  const date=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),count=countsByDate.get(date)||0,inWeek=!!selectedRange&&date>=selectedRange[0]&&date<=selectedRange[1],button=el("button","cal-day"+(count?" has-items":"")+(inWeek?" in-week":""));
+  button.type="button";button.textContent=String(day);button.setAttribute("aria-pressed",String(date===listFilter.calDate));button.setAttribute("aria-label",date+" · 앨범 "+count+"개");if(count)button.title="앨범 "+count+"개";
+  button.addEventListener("click",()=>{listFilter.calDate=date;renderList()});cells.push(button);
+ }
+ while(cells.length%7)cells.push(el("span","cal-empty"));
+ $("calDays").replaceChildren(...cells);
+}
+function renderList(){const root=$("albums");root.className="albums"+(listFilter.view==="table"?" table":"");root.removeAttribute("aria-busy");renderCalendar();
+ const q=listFilter.q.trim().toLowerCase(),range=listFilter.calDate&&listFilter.calMode==="week"?dateBounds(listFilter.calDate):null;const list=albums.filter(a=>(listFilter.st==="all"||a.status===listFilter.st)&&(listFilter.cat==="all"||a.category===listFilter.cat)&&(!listFilter.calDate||(listFilter.calMode==="day"?a.date===listFilter.calDate:String(a.date||"")>=range[0]&&String(a.date||"")<=range[1]))&&(!q||[a.title?.ko,a.title?.en,a.description?.ko,a.description?.en].join(" ").toLowerCase().includes(q))).sort((a,b)=>listFilter.sort==="oldest"?String(a.date||"").localeCompare(String(b.date||"")):String(b.date||"").localeCompare(String(a.date||"")));
+ const period=listFilter.calDate?(listFilter.calMode==="day"?dateLabel(listFilter.calDate):dateLabel(range[0])+"–"+dateLabel(range[1]))+" · ":"";$("listStatus").textContent=albums.length?(period+(list.length===albums.length?"앨범 "+albums.length+"개":"앨범 "+list.length+"개 / 전체 "+albums.length+"개")):"";
  if(!albums.length){const e=el("div","empty");e.append(el("strong","","아직 등록된 앨범이 없습니다"),el("span","","첫 연구 앨범을 만들어 공개 갤러리를 시작하세요."));const b=el("button","btn primary","+ 새 앨범 만들기");b.type="button";b.addEventListener("click",()=>openEditor(null));e.append(b);root.replaceChildren(e);return}
  if(!list.length){const e=el("div","empty");e.append(el("strong","","조건에 맞는 앨범이 없습니다"),el("span","","검색어 또는 필터를 바꿔 보세요."));root.replaceChildren(e);return}
  root.replaceChildren(...list.map(a=>{const c=el("article","acard");const cover=(a.media||[])[a.coverIndex||0]||(a.media||[])[0];const th=cover?thumb(cover):thumb({type:"none"});const st=el("span","badge "+(a.status==="published"?"pub":"draft"),a.status==="published"?"공개":"임시 저장");th.append(st);c.append(th);
@@ -1020,6 +1071,10 @@ $("pvClose").addEventListener("click",()=>$("preview").close());
 
 /* ---------- list controls ---------- */
 $("newAlbum").addEventListener("click",()=>openEditor(null));$("back").addEventListener("click",()=>closeEditor());
+$("calPrev").addEventListener("click",()=>{const [y,m]=listFilter.calMonth.split("-").map(Number),d=new Date(Date.UTC(y,m-2,1));listFilter.calMonth=d.toISOString().slice(0,7);renderCalendar()});
+$("calNext").addEventListener("click",()=>{const [y,m]=listFilter.calMonth.split("-").map(Number),d=new Date(Date.UTC(y,m,1));listFilter.calMonth=d.toISOString().slice(0,7);renderCalendar()});
+$("calClear").addEventListener("click",()=>{listFilter.calDate="";renderList()});
+document.querySelectorAll("[data-cal-mode]").forEach(b=>b.addEventListener("click",()=>{listFilter.calMode=b.dataset.calMode;renderList()}));
 let qT=0;$("q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(()=>{listFilter.q=$("q").value;renderList()},120)});
 $("fcat").addEventListener("change",()=>{listFilter.cat=$("fcat").value;renderList()});$("fsort").addEventListener("change",()=>{listFilter.sort=$("fsort").value;renderList()});
 document.querySelectorAll("[data-st]").forEach(b=>b.addEventListener("click",()=>{listFilter.st=b.dataset.st;document.querySelectorAll("[data-st]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderList()}));
