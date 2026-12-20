@@ -73,7 +73,7 @@
     return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
   }
 
-  /* Decode only one nearby video at a time. Starting every card's video decoder on page load
+  /* Decode nearby video cards with a small concurrency limit. Starting every card's decoder on page load
      can stall mobile browsers; the captured frame is still only a card poster, not an album photo. */
   const videoCoverQueue = [];
   const videoCoverLimit = matchMedia("(max-width: 700px)").matches ? 2 : 3;
