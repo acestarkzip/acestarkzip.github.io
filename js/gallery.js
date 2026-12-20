@@ -610,8 +610,31 @@
   dialog.addEventListener("close", onClose);
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener("keydown", (e) => {
+    const k = e.key, video = stage.querySelector("video");
+    if (stage.classList.contains("is-video")) {
+      if (k === "Escape") { e.preventDefault(); if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {}); setImmersive(false); dialog.close(); return; }
+      if (video) {
+        if (k === " " || k === "Spacebar") {
+          e.preventDefault();
+          if (video.paused || video.ended) video.play().catch(() => {}); else video.pause();
+          return;
+        }
+        if (k.toLowerCase() === "f") { e.preventDefault(); toggleFull(); return; }
+        if (k === "ArrowLeft" || k === "ArrowRight") {
+          e.preventDefault();
+          if (Number.isFinite(video.duration)) video.currentTime = clamp(video.currentTime + (k === "ArrowLeft" ? -5 : 5), 0, video.duration);
+          return;
+        }
+        if (k === "ArrowUp" || k === "ArrowDown") {
+          e.preventDefault();
+          const delta = k === "ArrowUp" ? 0.05 : -0.05;
+          video.volume = clamp(video.volume + delta, 0, 1);
+          if (delta > 0) video.muted = false;
+          return;
+        }
+      }
+    }
     if (e.target.closest?.("video,iframe,input,select,textarea")) return;
-    const k = e.key;
     if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); move(k === "ArrowLeft" ? -1 : 1); }
     else if (k === "Home" || k === "End") { e.preventDefault(); go(k === "Home" ? 0 : active.media.length - 1); }
     else if ((k === "+" || k === "=") && currentImg()) { e.preventDefault(); zoomTo(view.scale * 1.5); }
