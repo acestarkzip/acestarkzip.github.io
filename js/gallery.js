@@ -70,7 +70,12 @@
 
   function coverOf(a) {
     const photo = a.media.find((m) => m.type === "photo"), yt = a.media.find((m) => m.type === "youtube");
-    return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
+    const video = a.media.find((m) => m.type === "video");
+    return safeURL(a.cover)
+      || (photo && safeURL(photo.thumb || photo.src))
+      || (yt ? ytThumb(yt.id, "hqdefault") : null)
+      || (video && safeURL(video.poster || video.thumb))
+      || null;
   }
 
   /* Decode only one nearby video at a time. Starting every card's video decoder on page load
