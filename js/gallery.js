@@ -619,10 +619,23 @@
           if (video.paused || video.ended) video.play().catch(() => {}); else video.pause();
           return;
         }
-        if (k.toLowerCase() === "f") { e.preventDefault(); toggleFull(); return; }
+        /* Use the physical key code for letter shortcuts. e.key follows the active input layout,
+           so the F key arrives as a Hangul character while Korean input is selected. */
+        if (e.code === "KeyF" || k.toLowerCase() === "f") { e.preventDefault(); toggleFull(); return; }
         if (k === "ArrowLeft" || k === "ArrowRight") {
           e.preventDefault();
-          if (Number.isFinite(video.duration)) video.currentTime = clamp(video.currentTime + (k === "ArrowLeft" ? -5 : 5), 0, video.duration);
+          if (Number.isFinite(video.duration)) {
+            const wasPlaying = !video.paused && !video.ended;
+            video.currentTime = clamp(video.currentTime + (k === "ArrowLeft" ? -5 : 5), 0, video.duration);
+            /* Seeking can pause a media element in some browsers. Preserve its previous playback state. */
+            if (wasPlaying) {
+              const resume = () => {
+                if (dialog.open && stage.querySelector("video") === video && !video.ended) video.play().catch(() => {});
+              };
+              if (video.seeking) video.addEventListener("seeked", resume, { once: true });
+              else video.play().catch(() => {});
+            }
+          }
           return;
         }
         if (k === "ArrowUp" || k === "ArrowDown") {
