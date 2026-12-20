@@ -105,7 +105,7 @@
 
   function buildCard(a, i) {
     const hasPhotos = Number(a.photos) > 0, hasVideos = Number(a.videos) > 0;
-    const videoOnly = hasVideos && !hasPhotos;
+    const videoOnly = hasVideos && !hasPhotos && a.media.some((m) => m.type === "video");
     const card = elem("button", "gallery-card" + (videoOnly ? " is-compact" : ""));
     card.type = "button";
     card.dataset.albumId = a.id;
