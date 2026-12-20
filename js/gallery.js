@@ -73,57 +73,60 @@
     return safeURL(a.cover) || (photo && safeURL(photo.thumb || photo.src)) || (yt ? ytThumb(yt.id, "hqdefault") : null);
   }
 
-  /* Decode only one nearby video at a time. Starting every card's video decoder on page load
+  /* Decode nearby video cards with a small concurrency limit. Starting every card's decoder on page load
      can stall mobile browsers; the captured frame is still only a card poster, not an album photo. */
   const videoCoverQueue = [];
-  let videoCoverActive = false;
+  const videoCoverLimit = matchMedia("(max-width: 700px)").matches ? 2 : 3;
+  let videoCoverActive = 0;
   function pumpVideoCoverQueue() {
-    if (videoCoverActive || !videoCoverQueue.length) return;
-    videoCoverActive = true;
-    const job = videoCoverQueue.shift();
-    const done = () => {
-      videoCoverActive = false;
-      pumpVideoCoverQueue();
-    };
-    const url = safeURL(job.media?.src);
-    if (!url) { job.image.dispatchEvent(new Event("error")); done(); return; }
-    const video = doc.createElement("video");
-    video.muted = true;
-    video.preload = "metadata";
-    video.playsInline = true;
-    let finished = false;
-    const finish = (ok) => {
-      if (finished) return;
-      finished = true;
-      clearTimeout(timer);
-      video.pause();
-      video.removeAttribute("src");
+    while (videoCoverActive < videoCoverLimit && videoCoverQueue.length) {
+      const job = videoCoverQueue.shift();
+      videoCoverActive += 1;
+      const done = () => {
+        videoCoverActive = Math.max(0, videoCoverActive - 1);
+        pumpVideoCoverQueue();
+      };
+      const url = safeURL(job.media?.src);
+      if (!url) { job.image.dispatchEvent(new Event("error")); done(); continue; }
+      const video = doc.createElement("video");
+      video.crossOrigin = "anonymous";
+      video.muted = true;
+      video.preload = "metadata";
+      video.playsInline = true;
+      let finished = false;
+      const finish = (ok) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        if (!ok) job.image.dispatchEvent(new Event("error"));
+        done();
+      };
+      const timer = setTimeout(() => finish(false), 6000);
+      video.addEventListener("loadedmetadata", () => {
+        try { video.currentTime = Math.min(1.5, Math.max(0.1, (video.duration || 1) * 0.12)); }
+        catch { finish(false); }
+      }, { once: true });
+      video.addEventListener("seeked", () => {
+        try {
+          const ratio = Math.min(1, 960 / video.videoWidth);
+          const canvas = doc.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
+          canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
+          const context = canvas.getContext("2d");
+          if (!context || !video.videoWidth || !video.videoHeight) throw new Error("Video frame unavailable");
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const poster = canvas.toDataURL("image/webp", 0.82);
+          finish(true);
+          job.image.src = poster;
+        } catch { finish(false); }
+      }, { once: true });
+      video.addEventListener("error", () => finish(false), { once: true });
+      video.src = url;
       video.load();
-      if (!ok) job.image.dispatchEvent(new Event("error"));
-      done();
-    };
-    const timer = setTimeout(() => finish(false), 9000);
-    video.addEventListener("loadedmetadata", () => {
-      try { video.currentTime = Math.min(1.5, Math.max(0.1, (video.duration || 1) * 0.12)); }
-      catch { finish(false); }
-    }, { once: true });
-    video.addEventListener("seeked", () => {
-      try {
-        const ratio = Math.min(1, 960 / video.videoWidth);
-        const canvas = doc.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(video.videoWidth * ratio));
-        canvas.height = Math.max(1, Math.round(video.videoHeight * ratio));
-        const context = canvas.getContext("2d");
-        if (!context || !video.videoWidth || !video.videoHeight) throw new Error("Video frame unavailable");
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const poster = canvas.toDataURL("image/webp", 0.82);
-        finish(true);
-        job.image.src = poster;
-      } catch { finish(false); }
-    }, { once: true });
-    video.addEventListener("error", () => finish(false), { once: true });
-    video.src = url;
-    video.load();
+    }
   }
   function queueVideoCover(media, image) {
     videoCoverQueue.push({ media, image });
