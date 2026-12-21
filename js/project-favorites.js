@@ -84,7 +84,7 @@
     if (!document.querySelector('link[data-project-collection-style]')) {
       const style = document.createElement("link");
       style.rel = "stylesheet";
-      style.href = "/css/project-collection.css?v=20261221-project-collection-v1";
+      style.href = "/css/project-collection.css?v=20261221-project-collection-v2";
       style.dataset.projectCollectionStyle = "true";
       document.head.append(style);
     }
@@ -115,25 +115,23 @@
       if (!current) return;
       labelButton(button, has(current.id), "gallery");
     };
-    document.addEventListener("sss:gallery-media-open", (event) => {
+    document.addEventListener("sss:gallery-album-open", (event) => {
       const album = event.detail?.album;
-      const media = event.detail?.media;
-      const mediaIndex = Number(event.detail?.mediaIndex);
-      if (!album?.id || !media || !Number.isSafeInteger(mediaIndex) || mediaIndex < 0) return;
+      if (!album?.id) return;
       const title = typeof album.title === "string" ? album.title : album.title?.[en ? "en" : "ko"] || album.title?.ko || album.title?.en || "";
       const description = typeof album.description === "string" ? album.description : album.description?.[en ? "en" : "ko"] || album.description?.ko || album.description?.en || "";
-      const caption = typeof media.caption === "string" ? media.caption : media.caption?.[en ? "en" : "ko"] || media.caption?.ko || media.caption?.en || "";
-      const mediaLabel = media.type === "photo" ? tr("사진", "Photo") : media.type === "youtube" ? "YouTube" : tr("영상", "Video");
-      const ordinal = String(mediaIndex + 1).padStart(2, "0");
-      const itemTitle = caption ? `${caption} · ${ordinal}` : `${title} · ${mediaLabel} ${ordinal}`;
-      const image = media.type === "youtube" && media.id
-        ? `https://i.ytimg.com/vi/${media.id}/hqdefault.jpg`
-        : media.thumb || media.poster || media.src || "";
+      const media = Array.isArray(album.media) ? album.media : [];
+      const firstPhoto = media.find((entry) => entry?.type === "photo");
+      const firstYouTube = media.find((entry) => entry?.type === "youtube");
+      const firstVideo = media.find((entry) => entry?.type === "video");
+      const image = safeImage(album.cover) || safeImage(firstPhoto?.thumb) || safeImage(firstPhoto?.src)
+        || safeImage(firstYouTube?.id ? `https://i.ytimg.com/vi/${firstYouTube.id}/hqdefault.jpg` : "")
+        || safeImage(firstVideo?.poster) || safeImage(firstVideo?.thumb);
+      const count = Number(album.photos || 0) + Number(album.videos || 0);
       current = {
-        id: "gallery:" + String(album.id) + ":media:" + mediaIndex,
-        type: "gallery", title: itemTitle,
-        description: caption || description, date: album.date || "", image,
-        url: (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(String(album.id)) + "&media=" + mediaIndex
+        id: "gallery:" + String(album.id), type: "gallery", title,
+        description, date: album.date || "", image, count,
+        url: (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(String(album.id))
       };
       button.hidden = false;
       update();
@@ -234,7 +232,7 @@
       if (empty) empty.hidden = items.length > 0;
       if (!all.length) {
         if (emptyTitle) emptyTitle.textContent = tr("프로젝트 기록을 모아보세요", "Start collecting project records");
-        if (emptyCopy) emptyCopy.textContent = tr("백구 아카이브 게시글을 열어 ‘프로젝트에 저장’을 누르거나, 갤러리에서 사진이나 영상을 열어 ‘프로젝트에 담기’를 누르면 여기에 표시됩니다.", "Open an archive post and choose ‘Save to projects,’ or open a gallery photo or video and choose the same action. Saved items will appear here.");
+        if (emptyCopy) emptyCopy.textContent = tr("백구 아카이브 게시글을 열어 ‘프로젝트에 저장’을 누르거나, 갤러리에서 앨범을 열어 ‘프로젝트에 담기’를 누르면 앨범의 사진 전체가 여기에 연결됩니다.", "Open an archive post and choose ‘Save to projects,’ or open a gallery album and choose the same action. The saved album keeps all of its photos together.");
         if (emptyLinks) emptyLinks.hidden = false;
       } else if (!items.length) {
         if (emptyTitle) emptyTitle.textContent = tr("이 분류에는 저장한 항목이 없습니다", "No saved items in this category");

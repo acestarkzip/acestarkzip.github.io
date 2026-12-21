@@ -458,7 +458,7 @@
 (() => {
   if (!document.body?.classList.contains("post-page") || document.querySelector("script[data-project-favorites]") ) return;
   const script = document.createElement("script");
-  script.src = "/js/project-favorites.js?v=20261221-project-collection-v1";
+  script.src = "/js/project-favorites.js?v=20261221-project-collection-v2";
   script.defer = true;
   script.dataset.projectFavorites = "true";
   document.head.append(script);
