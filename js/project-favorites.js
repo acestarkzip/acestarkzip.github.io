@@ -84,7 +84,7 @@
     if (!document.querySelector('link[data-project-collection-style]')) {
       const style = document.createElement("link");
       style.rel = "stylesheet";
-      style.href = "/css/project-collection.css?v=20261221-project-collection-v2";
+      style.href = "/css/project-collection.css?v=20261221-project-collection-v3";
       style.dataset.projectCollectionStyle = "true";
       document.head.append(style);
     }
@@ -147,6 +147,80 @@
     });
     window.addEventListener("sss:project-favorites-change", update);
     window.addEventListener("storage", (event) => { if (event.key === KEY) update(); });
+  }
+
+  function renderHomePreview() {
+    const grid = document.getElementById("home-project-favorites-grid");
+    if (!grid) return;
+    const empty = document.getElementById("home-project-favorites-empty");
+    const status = document.getElementById("home-project-favorites-count");
+    const render = () => {
+      const items = list().sort((a, b) => b.savedAt - a.savedAt).slice(0, 5);
+      grid.replaceChildren();
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "pc-card pc-home-card";
+        const link = document.createElement("a");
+        link.className = "pc-card-link";
+        link.href = safePath(item.url);
+        link.setAttribute("aria-label", tr("열기: ", "Open: ") + item.title);
+        const visual = document.createElement("span");
+        visual.className = "pc-card-visual";
+        if (item.image) {
+          const image = document.createElement("img");
+          image.src = item.image;
+          image.alt = "";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.draggable = false;
+          visual.append(image);
+        } else {
+          const placeholder = document.createElement("span");
+          placeholder.className = "pc-card-placeholder";
+          placeholder.textContent = item.type === "archive" ? "RESEARCH NOTE" : "RESEARCH MEDIA";
+          visual.append(placeholder);
+        }
+        const body = document.createElement("span");
+        body.className = "pc-card-body";
+        const meta = document.createElement("span");
+        meta.className = "pc-card-meta";
+        const kind = document.createElement("span");
+        kind.className = "pc-type-chip";
+        kind.textContent = item.type === "archive" ? tr("아카이브", "ARCHIVE") : tr("갤러리 앨범", "GALLERY ALBUM");
+        meta.append(kind);
+        if (item.date) {
+          const date = document.createElement("time");
+          date.dateTime = item.date;
+          date.textContent = item.date.replaceAll("-", ".");
+          meta.append(date);
+        }
+        const title = document.createElement("strong");
+        title.className = "pc-card-title";
+        title.textContent = item.title;
+        body.append(meta, title);
+        if (item.description) {
+          const description = document.createElement("span");
+          description.className = "pc-card-description";
+          description.textContent = item.description;
+          body.append(description);
+        }
+        if (item.type === "gallery" && item.count) {
+          const count = document.createElement("span");
+          count.className = "pc-card-count";
+          count.textContent = tr(item.count + "개 미디어", item.count + " media");
+          body.append(count);
+        }
+        link.append(visual, body);
+        card.append(link);
+        grid.append(card);
+      });
+      grid.hidden = items.length === 0;
+      if (empty) empty.hidden = items.length > 0;
+      if (status) status.textContent = tr("최근 즐겨찾기 " + items.length + "개 · 최대 5개", "Showing " + items.length + " recent saves · up to 5");
+    };
+    window.addEventListener("sss:project-favorites-change", render);
+    window.addEventListener("storage", (event) => { if (event.key === KEY) render(); });
+    render();
   }
 
   function renderCollection() {
@@ -257,4 +331,5 @@
   mountArticleButton();
   initGallerySave();
   renderCollection();
+  renderHomePreview();
 })();

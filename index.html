@@ -200,6 +200,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </script>
 <link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261220-gallery-media-count-v1">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261214-layout-v1-2">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261221-project-collection-v3">
 <style id="sss-home-archive-cleanup">#blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{display:none!important}#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{border-top:0!important;margin-top:24px!important}@media(max-width:680px){#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{margin-top:6px!important}}</style>
 <style id="sss-academy-launch-style">
 .sss-academy-launch{margin:18px auto 0}
@@ -513,6 +514,12 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 </div>
 
+<div class="pc-home-collection" aria-labelledby="home-project-favorites-title">
+<div class="pc-home-heading"><div><span class="pc-home-kicker">RECENTLY SAVED / PROJECT RECORDS</span><h3 id="home-project-favorites-title">최근 즐겨찾기</h3></div><p id="home-project-favorites-count" class="pc-home-favorites-count" role="status" aria-live="polite">최근 즐겨찾기 최대 5개</p></div>
+<div id="home-project-favorites-grid" class="pc-home-grid" hidden></div>
+<div id="home-project-favorites-empty" class="pc-home-empty">아카이브 게시글이나 갤러리 앨범을 즐겨찾기하면 최근 항목 최대 5개가 여기에 표시됩니다.</div>
+</div>
+
 <div class="project-section-footer">
 
 <p>프로젝트 상태와 설명은 실제 수행 범위 및 공개 가능한 결과에 맞춰 업데이트합니다.</p>
@@ -784,6 +791,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261220-perf-v1"), 900);
 </script> 
 <script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 <script src="/js/member-auth-ui.js?v=20261220-nav-archive-v1" defer></script>
+<script src="/js/project-favorites.js?v=20261221-project-collection-v3" defer></script>
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
