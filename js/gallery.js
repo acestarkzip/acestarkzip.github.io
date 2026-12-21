@@ -815,8 +815,8 @@
     if (!albumId) return;
     const found = albums.find((a) => a.id === albumId);
     if (!found) return;
-    const n = mediaIndex !== null && /^\d+$/.test(mediaIndex) ? Number(mediaIndex) : 0;
-    if (Number.isSafeInteger(n) && n >= 0 && n < found.media.length) openAlbum(found, cards.get(found.id), n, false);
+    const n = mediaIndex !== null && /^\d+$/.test(mediaIndex) ? Number(mediaIndex) : null;
+    if (n === null || (Number.isSafeInteger(n) && n >= 0 && n < found.media.length)) openAlbum(found, cards.get(found.id), n, false);
   }
 
   function load() {

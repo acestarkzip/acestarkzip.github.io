@@ -84,7 +84,7 @@
   const localizedURL = (item) => {
     if (item.type === "gallery") {
       const id = item.id.slice("gallery:".length);
-      return (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(id);
+      return "/gallery/?album=" + encodeURIComponent(id);
     }
     let path = item.url;
     // Keep the archived article language that the administrator selected. Some archive posts
