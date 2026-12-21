@@ -87,7 +87,8 @@
       return (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(id);
     }
     let path = item.url;
-    if (en && path.startsWith("/archive/")) path = "/en" + path;
+    // Keep the archived article language that the administrator selected. Some archive posts
+    // do not have an /en/ translation, so adding that prefix can create a dead link.
     if (!en && path.startsWith("/en/archive/")) path = path.slice(3);
     return path;
   };
