@@ -117,6 +117,10 @@ for (const name of wanted) {
       assert.ok(await page.locator('#gallery-media iframe.is-portrait').count() === 1, 'Shorts portrait iframe');
       await page.locator('#gallery-thumbs .gx-thumb').first().click();
       assert.equal(await page.locator('#gallery-position').innerText(), '1 / 3');
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.locator('#gallery-position').innerText(), '3 / 3', 'left arrow wraps from first to last');
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#gallery-position').innerText(), '1 / 3', 'right arrow wraps from last to first');
       assert.equal(await page.locator('#gallery-thumbs .gx-thumb[aria-current="true"]').count(), 1);
       // Swipe (mouse-driven pointer drag works in every engine).
       await page.waitForFunction(() => document.querySelector('#gallery-media img')?.naturalWidth > 0);
