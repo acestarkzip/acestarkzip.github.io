@@ -719,7 +719,7 @@
  let old=grid.nextElementSibling;while(old?.matches(".sss-card-controls,.sss-card-hint,.sss-desktop-archive-controls")){old.classList.add("sss-unified-old");old=old.nextElementSibling;}
  grid.classList.add("sss-native-loop");grid.after(footer);
  if(section.id==="domains"){const items=Array.from(grid.querySelectorAll(":scope > article"));const rank=c=>{const t=c.querySelector("h3")?.textContent.replace(/\s/g,"").toLowerCase()||"";return ["physicalai","roboticssimulation","openusd","robotsoftware&control"].indexOf(t);};if(items.length===4&&items.every(c=>rank(c)>=0)){items.sort((a,b)=>rank(a)-rank(b));items.forEach((card,i)=>{const meta=card.querySelector(".mono-label")||card.querySelector(":scope > span");if(meta)meta.textContent=meta.textContent.replace(/^\d+/,String(i+1));grid.append(card);});}}
- const originals=()=>Array.from(grid.querySelectorAll(gallery?"a.sss-gallery-photo-card":archive?"a.post-item,a.en-article-card":":scope > article")).filter(c=>!c.hasAttribute("data-loop-copy")).slice(0,(archive||gallery)?5:100);
+ const originals=()=>Array.from(grid.querySelectorAll(gallery?"a.sss-gallery-photo-card":archive?"a.post-item,a.en-article-card":project?":scope > article, :scope > a.project-card":":scope > article")).filter(c=>!c.hasAttribute("data-loop-copy")).slice(0,(archive||gallery)?5:100);
  const archiveCoverNames=["ivory","graphite","cobalt","sage","burgundy"];
  let a=[],items=[],index=0,timer=0,building=false;
  const geometry=()=>({left:grid.scrollLeft,width:grid.clientWidth,rect:null});
