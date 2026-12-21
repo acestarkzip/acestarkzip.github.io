@@ -48,10 +48,57 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>h==="#blog"||h==="#library";let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&nav.type==="back_forward")return;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,4000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!fromGallery||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
 </script>
-<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261220-gallery-media-count-v1">
+<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261222-home-content-restored-v1">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261214-layout-v1-2">
 
 <style id="sss-home-archive-cleanup">#blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{display:none!important}#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{border-top:0!important;margin-top:24px!important}@media(max-width:680px){#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{margin-top:6px!important}}</style>
+<style id="sss-academy-launch-style">
+.sss-academy-launch{margin:18px auto 0}
+.sss-academy-launch-link{box-sizing:border-box;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 262px 184px;align-items:center;gap:20px;width:100%;min-height:150px;padding:12px 25px;border:1px solid #526a2e;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 75% 110%,#3b6415 0%,transparent 57%),linear-gradient(112deg,#0b100a 0%,#111b0c 47%,#1e310e 100%);color:#f5f7f1;text-decoration:none;transition:border-color .2s ease,box-shadow .2s ease}
+.sss-academy-launch-link::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 30px,rgba(170,226,66,.055) 31px 32px,transparent 33px 64px);mask-image:linear-gradient(90deg,transparent 18%,#000 100%)}
+.sss-academy-launch-link::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:38%;right:-10%;bottom:-110px;height:200px;border:1px solid rgba(173,237,71,.4);border-radius:50%;transform:rotate(-8deg);box-shadow:0 0 28px #8fc73326}
+.sss-academy-launch-link:hover,.sss-academy-launch-link:focus-visible{border-color:#b1e84b;box-shadow:0 0 20px #a8e34c22}
+.sss-academy-launch-link:focus-visible{outline:2px solid #a3e635;outline-offset:3px}
+.sss-academy-launch-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+.sss-academy-launch-kicker{display:flex;align-items:center;gap:9px;color:#d1e6b0;font:500 10px/1.25 "DM Mono",monospace;letter-spacing:.12em}
+.sss-academy-launch-kicker b{padding:3px 7px;border-radius:3px;background:#b8ef50;color:#10180a;letter-spacing:.06em;font-weight:700}
+.sss-academy-launch-title{display:block;color:#f4f6f1;font-size:clamp(27px,3vw,38px);font-weight:850;line-height:1.12;letter-spacing:-.052em;word-break:keep-all}
+.sss-academy-launch-title em{font-style:normal;color:#c0f45b}
+.sss-academy-launch-detail{display:block;color:#e1e8da;font-size:14px;line-height:1.4;font-weight:550;word-break:keep-all}
+.sss-academy-launch-features{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#c6d6b5;font-size:11px;line-height:1.2}
+.sss-academy-launch-features span{padding:3px 7px;border:1px solid #536b37;border-radius:4px;background:#1a2911}
+.sss-academy-launch-visual{display:flex;align-items:center;justify-content:center;gap:13px;min-width:0}
+.sss-academy-launch-badge{display:block;width:116px;height:120px;object-fit:contain;flex:none;filter:drop-shadow(0 0 16px #94d73566)}
+.sss-academy-launch-tech{display:flex;flex-direction:column;gap:5px;min-width:0;color:#c8d9b8;font:400 10px/1.3 "DM Mono",monospace;letter-spacing:.02em}
+.sss-academy-launch-tech strong{line-height:1.05;font-family:inherit;font-size:25px;font-weight:800;color:#eaf5e3;letter-spacing:-.06em;white-space:nowrap}
+.sss-academy-launch-tech small{font-weight:500;line-height:1.3;font-size:10px;color:#bcdf8a;white-space:nowrap}
+.sss-academy-launch-action{display:flex;align-items:center;align-self:center;justify-content:center;min-width:0;width:100%}
+.sss-academy-launch-cta{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:13px 32px;border:1px solid #ccf77e;border-radius:8px;background:linear-gradient(115deg,#c7f76d,#a8e33b);box-shadow:0 3px 14px #a0e33b2b;color:#10180a;font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;text-align:center;cursor:pointer}
+.sss-academy-launch-cta-label{font:inherit;position:relative;z-index:1;text-align:center;line-height:1.3}.sss-academy-launch-cta-icon{position:absolute;right:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);z-index:1;pointer-events:none}
+.sss-academy-launch-disclaimer{position:absolute;right:12px;bottom:6px;font-size:10px;line-height:1.2;color:#bbcba9;text-align:right;word-break:keep-all;z-index:1}
+.sss-academy-launch-cta{box-sizing:border-box;width:100%;min-height:48px;transition:filter .2s ease,box-shadow .22s ease,transform .18s ease}
+.sss-academy-launch-cta::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.32) 48%,transparent 75%);transform:translateX(-130%);transition:transform .65s cubic-bezier(.2,.7,.3,1)}
+.sss-academy-launch-cta-icon{transition:transform .22s ease}
+.sss-academy-launch-link:focus-visible .sss-academy-launch-cta{outline:2px solid #efffd0;outline-offset:2px;filter:brightness(1.07)}
+@media(hover:hover) and (pointer:fine){.sss-academy-launch-link:hover .sss-academy-launch-cta{filter:brightness(1.08);box-shadow:0 5px 24px #b1e84b50}.sss-academy-launch-link:hover .sss-academy-launch-cta::before{transform:translateX(130%)}.sss-academy-launch-link:hover .sss-academy-launch-cta-icon{transform:translate(2px,calc(-50% - 2px))}}
+.sss-academy-launch-link:active .sss-academy-launch-cta{transform:scale(.97);filter:brightness(.96);box-shadow:0 1px 6px #a0e33b25}
+.sss-academy-launch-link{-webkit-tap-highlight-color:rgba(177,232,75,.16)}
+.sss-academy-launch-link::after{opacity:.65;animation:sss-academy-glow 4.5s ease-in-out 1 both}
+@keyframes sss-academy-glow{0%,100%{opacity:.65}50%{opacity:1}}
+
+@media(max-width:1100px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 212px 166px;gap:15px;padding-inline:20px}.sss-academy-launch-title{font-size:clamp(24px,3vw,34px)}.sss-academy-launch-badge{width:96px;height:100px}.sss-academy-launch-tech strong{font-size:21px}.sss-academy-launch-tech{font-size:9px}.sss-academy-launch-cta{font-size:13px}}
+@media(max-width:850px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 94px 155px;gap:12px;padding:15px 16px}.sss-academy-launch-tech{display:none}.sss-academy-launch-badge{width:86px;height:90px}.sss-academy-launch-title{font-size:27px}.sss-academy-launch-detail{font-size:12px}.sss-academy-launch-cta{font-size:12px}}
+@media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1}.sss-academy-launch-cta{padding:10px 32px;min-height:44px;font-size:14px}.sss-academy-launch-disclaimer{position:static;grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:9px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){.sss-academy-launch-link,.sss-academy-launch-cta,.sss-academy-launch-cta::before,.sss-academy-launch-cta-icon{transition:none}.sss-academy-launch-cta{transform:none!important}.sss-academy-launch-cta::before{display:none}.sss-academy-launch-cta-icon{transform:translateY(-50%)!important}.sss-academy-launch-link::after{animation:none}}
+/* English copy needs a little extra breathing room at narrow widths. */
+.sss-academy-launch-title{letter-spacing:-.035em;font-size:clamp(25px,2.8vw,35px);overflow-wrap:anywhere}
+.sss-academy-launch-detail{overflow-wrap:anywhere}
+@media(min-width:621px){.sss-academy-launch-link{padding-bottom:24px}.sss-academy-launch-disclaimer{max-width:calc(100% - 24px)}}
+@media(max-width:1100px){.sss-academy-launch-title{font-size:clamp(23px,2.8vw,32px)}}
+@media(max-width:850px){.sss-academy-launch-title{font-size:25px}}
+@media(max-width:620px){.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}}
+</style>
+
 </head>
 <body class="en-page">
 <div class="site-noise" aria-hidden="true"></div>
@@ -59,16 +106,54 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home"><img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="SSS Robotics logo" width="90" height="90"><span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span></a>
 <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
 <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+    <a href="/en/#about">ABOUT</a>
     <a href="/en/#domains">DOMAINS</a>
     <a href="/en/#projects">PROJECTS</a>
     <a href="/en/#gallery" data-gallery-link="true">GALLERY</a>
     <a href="/en/#library">ARCHIVE</a>
+    <a href="/en/#contact">CONTACT</a>
+    <a href="/en/#community" data-community-link="true">COMMUNITY</a>
     <a class="language-switch" href="https://www.sssrobotics.com/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
   </nav>
 </div></header>
 <main>
+<aside class="sss-academy-launch shell" id="academy-launch-banner" aria-label="Academy app launch">
+<a class="sss-academy-launch-link" href="https://academy.sssrobotics.com/en/" aria-label="SSS Robotics Academy app launch — Start preparing for NVIDIA-Certified Associate (NCA-OFW)">
+<span class="sss-academy-launch-copy">
+<span class="sss-academy-launch-kicker"><b>NEW</b> SSS ROBOTICS ACADEMY</span>
+<strong class="sss-academy-launch-title">SSS Robotics <em>Academy App Launch</em></strong>
+<span class="sss-academy-launch-detail">NVIDIA-Certified Associate (NCA-OFW) exam prep</span>
+<span class="sss-academy-launch-features"><span>Core Concepts</span><span>Practice Questions</span><span>Mock Exams</span><span>Mistake Review</span></span>
+</span>
+<span class="sss-academy-launch-visual" aria-hidden="true">
+<img class="sss-academy-launch-badge" src="/images/optimized/academy-nca-ofw-reference.webp" alt="" width="291" height="300" decoding="async">
+<span class="sss-academy-launch-tech"><small>CERTIFICATION</small><strong>NCA-OFW</strong><span>OpenUSD<br>Foundations &amp;<br>Workflows</span></span>
+</span>
+<span class="sss-academy-launch-action"><span class="sss-academy-launch-cta"><span class="sss-academy-launch-cta-label">Start Learning</span><svg class="sss-academy-launch-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span></span>
+<small class="sss-academy-launch-disclaimer">*Independent exam prep app. Not an official NVIDIA app.</small>
+</a>
+</aside>
+<section class="hero shell" id="about" aria-labelledby="hero-title">
+<div class="hero-copy">
+<p class="eyebrow"><span class="status-light"></span> ROBOTICS RESEARCH &amp; ENGINEERING <span class="eyebrow-line"></span></p>
+<h1 id="hero-title">SIMULATE<span class="green">.</span><br>ENGINEER<span class="green">.</span><br><span class="outline-text">BUILD.</span></h1>
+<p class="hero-description">SSS Robotics explores robotics simulation and Physical AI, turning simulation-based engineering into systems designed for real-world deployment. Our academy offers independent OpenUSD exam preparation.</p>
+<div class="hero-tags" aria-label="Core technology areas"><span>ROBOTICS SIMULATION</span><span>OpenUSD</span><span>ROS 2</span><span>PHYSICAL AI</span></div>
+<div class="hero-actions"><a class="text-link hero-link" href="#projects">EXPLORE PROJECTS <span aria-hidden="true">↘</span></a><a class="text-link hero-link hero-link-secondary" href="#library">TECHNICAL ARCHIVE <span aria-hidden="true">↘</span></a><a class="text-link hero-link hero-link-secondary" href="https://academy.sssrobotics.com/en/">SSS ROBOTICS ACADEMY <span aria-hidden="true">↗</span></a></div>
+</div>
+<div class="hero-side">
 
-
+<div class="sss-promotion" data-home-promotion role="region" aria-label="Featured promotions">
+<p class="hero-social-heading"><span class="status-light"></span> FEATURED / PROMOTION</p>
+<!-- Add future advertisement slides as additional sss-promo-slide links, optionally with an image. -->
+<div class="sss-promo-stage">
+<a class="sss-promo-slide is-active" href="/en/#projects"><span class="sss-promo-label">01 / RESEARCH &amp; ENGINEERING</span><strong>FROM SIMULATION<br>TO REALITY.</strong><p>Explore our robotics simulation and Physical AI projects.</p><span class="sss-promo-action">EXPLORE PROJECTS ↗</span></a>
+<a class="sss-promo-slide" href="/en/archive/" aria-hidden="true" tabindex="-1"><span class="sss-promo-label">02 / TECHNICAL ARCHIVE</span><strong>LEARN. BUILD.<br>REPEAT.</strong><p>Explore OpenUSD, ROS 2 and robotics engineering notes.</p><span class="sss-promo-action">VIEW ARCHIVE ↗</span></a>
+<a class="sss-promo-slide" href="/en/#community" aria-hidden="true" tabindex="-1"><span class="sss-promo-label">03 / COMMUNITY</span><strong>BUILD THE FUTURE<br>TOGETHER.</strong><p>Connect with people exploring the future of robotics.</p><span class="sss-promo-action">DISCOVER COMMUNITY ↗</span></a>
+</div><div class="sss-promo-controls" hidden><div class="sss-promo-dots"></div><div class="sss-promo-buttons"><button type="button" data-promo-prev aria-label="Previous slide">←</button><button type="button" data-promo-pause aria-label="Pause slideshow">Ⅱ</button><button type="button" data-promo-next aria-label="Next slide">→</button></div></div></div>
+</div>
+<div class="hero-bottom-line" aria-hidden="true"><span>INDEPENDENT ROBOTICS RESEARCH</span><span>SEOUL, SOUTH KOREA</span><span>SCROLL TO EXPLORE ↓</span></div>
+</section>
 <section class="en-domains shell" id="domains">
 <div class="section-kicker"><span>01</span> TECHNICAL DOMAINS</div>
 <h2>ENGINEERING <span class="green">FOCUS.</span></h2>
@@ -214,10 +299,38 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </a>
 </div>
 </section>
-
-
-
-
+<section class="sss-method shell" id="approach" aria-labelledby="approach-title">
+<div class="section-kicker"><span>05</span> ENGINEERING APPROACH</div>
+<div class="sss-road-heading"><h2 id="approach-title">FROM SIMULATION TO <span class="green">REALITY.</span></h2><p>From research to design, then implementation and validation. We build knowledge applicable to real-world problems through reproducible experiments and technical documentation.</p></div>
+<div class="sss-road-toolbar"><span><span class="status-light"></span> ENGINEERING WORKFLOW</span><span>SIM-TO-REAL</span></div>
+<ol class="sss-method-grid"><li class="sss-method-step" style="--step:0"><span class="sss-step-index">STEP 01</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></span><strong>RESEARCH</strong><small>Technical research and problem definition</small></li><li class="sss-method-step" style="--step:1"><span class="sss-step-index">STEP 02</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><strong>DESIGN</strong><small>System and interface design</small></li><li class="sss-method-step" style="--step:2"><span class="sss-step-index">STEP 03</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>IMPLEMENT</strong><small>Implementation and integration</small></li><li class="sss-method-step" style="--step:3"><span class="sss-step-index">STEP 04</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><strong>VALIDATE</strong><small>Experimentation and performance validation</small></li></ol>
+</section>
+<section class="sss-roadmap shell" id="future" aria-labelledby="future-title">
+<div class="section-kicker"><span>06</span> FUTURE DIRECTIONS</div>
+<div class="sss-road-heading"><h2 id="future-title">KNOWLEDGE INTO <span class="green">SOLUTIONS.</span></h2><p>We aim to extend research and technical implementation into education, products, and solutions.</p></div>
+<div class="sss-road-toolbar"><span><span class="status-light"></span> FUTURE INITIATIVES</span><span>LONG-TERM ROADMAP</span></div>
+<div class="sss-road-grid"><article class="sss-road-card"><span class="sss-road-index">01 / EDUCATION</span><div class="sss-road-visual"><img src="/images/domain-simulation.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">EDU+</span><h3>Technical Education</h3><p>We prepare hands-on learning content and curricula for robotics simulation and Physical AI.</p><div class="sss-road-tags"><span>LEARNING</span><span>SIMULATION</span><span>TRAINING</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article><article class="sss-road-card"><span class="sss-road-index">02 / PRODUCTS &amp; SOLUTIONS</span><div class="sss-road-visual"><img src="/images/domain-robot-software.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">SYS+</span><h3>Products &amp; Solutions</h3><p>We explore robotics products and software solutions grounded in real problems and user needs.</p><div class="sss-road-tags"><span>ROBOTICS</span><span>SOFTWARE</span><span>SOLUTIONS</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article></div></section>
+<section class="sss-contact shell" id="contact" aria-labelledby="sss-contact-title">
+<div class="section-kicker"><span>07</span> CONTACT / INQUIRIES</div>
+<h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
+<p class="sss-contact-intro">Where technology meets ideas. Let's explore new possibilities together.</p>
+<div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>Research & technical collaboration</h3><p>Research and projects in robotics simulation, Physical AI and OpenUSD.</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>Business & partnerships</h3><p>Proposals for education, technical content, products and solutions.</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>General inquiries</h3><p>Website, technical content and other questions.</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
+<form class="sss-contact-form" data-sss-contact-form method="post">
+<h3>Send an inquiry</h3><p class="sss-contact-note">No account required. * Required fields</p>
+<div class="sss-contact-modes" data-contact-modes hidden role="group" aria-label="Inquiry mode"><button type="button" data-mode="feedback" aria-pressed="false">Anonymous feedback</button><button type="button" data-mode="reply" aria-pressed="true">Request a reply</button></div>
+<fieldset class="sss-contact-mode-fields" data-feedback-fields hidden disabled><label for="contact-feedback">Feedback topic *</label><select id="contact-feedback" name="feedback" required><option value="">Select a topic</option><option value="useful">The content is useful.</option><option value="more-tutorials">More tutorials are needed.</option><option value="navigation">Navigation needs improvement.</option><option value="mobile">The mobile layout needs improvement.</option><option value="bug">A website issue needs attention.</option><option value="performance">Performance needs improvement.</option></select><div data-feedback-detail hidden><label for="contact-feedback-detail">Specific area (optional)</label><select id="contact-feedback-detail" name="detail" disabled><option value="">Select an area</option></select></div><p class="sss-contact-note">Share feedback without providing contact details or free text. Individual replies are not available, and network and security processing may still occur. <a href="/en/privacy/">Privacy Policy</a></p></fieldset>
+<fieldset class="sss-contact-mode-fields" data-reply-fields>
+<label for="contact-category">Inquiry type *</label><select id="contact-category" name="category" required><option value="">Select an inquiry type</option><option value="Research & technical collaboration">Research & technical collaboration</option><option value="Business & partnerships">Business & partnerships</option><option value="Education & content">Education & content</option><option value="Website support & bug reports">Website support & bug reports</option><option value="General inquiries">General inquiries</option></select>
+<div class="sss-contact-fields"><div><label for="contact-name">Name (optional)</label><input id="contact-name" name="name" type="text" maxlength="100" autocomplete="name"></div><div><label for="contact-company">Organization (optional)</label><input id="contact-company" name="company" type="text" maxlength="100"  autocomplete="organization"></div></div>
+<label for="contact-email">Email *</label><input id="contact-email" name="email" type="email" maxlength="254" required autocomplete="email"><label for="contact-subject">Subject *</label><input id="contact-subject" name="subject" type="text" maxlength="180" required >
+<label for="contact-message">Message *</label><textarea id="contact-message" name="message" required maxlength="2000" placeholder="Tell us how we can help." aria-describedby="contact-count"></textarea><div class="sss-contact-counter" id="contact-count" data-count>0 / 2,000</div>
+<div class="sss-contact-trap" aria-hidden="true"><label for="contact-botcheck">Leave empty</label><input id="contact-botcheck" name="botcheck" tabindex="-1" autocomplete="off"></div>
+<p class="sss-contact-note">To process and respond to your inquiry, we collect your email, inquiry type, subject and message, along with any optional name and organization you provide. This information is retained for 90 days from receipt and then deleted. You may decline consent, but you will not be able to submit an inquiry. <a href="/en/privacy/">Privacy Policy</a></p>
+<label class="sss-contact-consent"><input type="checkbox" name="consent" required><span>I consent to the collection and use of personal information. (Required)</span></label>
+<label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>I have read and consent to international processing of inquiry data by Cloudflare. (Required) <a href="/en/privacy/">Details</a></span></label>
+</fieldset>
+<button type="submit" class="sss-contact-submit"><span data-submit-label>SEND MESSAGE</span> <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>JavaScript is required to submit an inquiry.</noscript></form></div></section>
+<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker"><span>07</span> COMMUNITY / CONNECT</div><div class="sss-community-heading"><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>Share knowledge, exchange ideas and grow together in robotics simulation and Physical AI.</p></div><div class="sss-community-panel"><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.7-4.5A8.2 8.2 0 0 1 3 11.5 8.7 8.7 0 0 1 12 3a8.7 8.7 0 0 1 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>Open discussions</strong><small>Connect with fellow robotics enthusiasts.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>Technical Q&A</strong><small>Share knowledge and solve problems.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h5a3 3 0 0 1 3 3V14M6.5 10v5a3 3 0 0 0 3 3H14"/></svg></span><strong>Project exchange</strong><small>Explore ideas and research together.</small></div></div><div class="sss-community-actions"><a class="sss-community-cta archive-cta" href="/community/?lang=en"><svg class="sss-community-orbit" viewBox="0 0 252 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="orbit-halo" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-beam" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-head" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/></svg><span class="archive-cta-label">ENTER COMMUNITY</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div></section>
 <section class="sss-bottom-channels shell" aria-label="External channels"><div class="sss-compact-channels"><a class="sss-channel-card" href="https://github.com/acestarkzip" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span class="sss-channel-art" aria-hidden="true"><img src="/images/community-researcher.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></span><span class="sss-channel-copy"><strong>GitHub</strong> <small>acestarkzip</small><p>Project source code · Engineering records</p></span><span class="sss-channel-arrow" aria-hidden="true">↗</span></a><a class="sss-channel-card" href="https://www.youtube.com/@sssrobotics" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="sss-channel-art" aria-hidden="true"><img src="/images/community-robot-dog.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></span><span class="sss-channel-copy"><strong>YouTube</strong> <small>@sssrobotics</small><p>Robotics simulation · Physical AI videos</p></span><span class="sss-channel-arrow" aria-hidden="true">↗</span></a></div></section>
 </main>
 <footer class="site-footer shell">
@@ -317,15 +430,15 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 })();
 </script> 
 <script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261221-home-four-sections-v2" defer></script>
+<script src="/js/member-auth-ui.js?v=20261222-home-content-restored-v1" defer></script>
 
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-
+<script src="/js/home-contact.js?v=20261206-feedback-first-v2" defer></script>
 <script src="/js/home-performance.js?v=20261214-v1-1" defer></script>
-
+<script src="/js/home-promotion.js?v=20261214-runtime-v1-5" defer></script>
 <script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>
 <script src="/js/sss-assistant.js?v=20261217-gallery-first-v1" defer></script>
 </body></html>
