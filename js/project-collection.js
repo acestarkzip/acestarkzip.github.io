@@ -145,7 +145,9 @@
     const date = String(dateValue).slice(0, 10);
     const description = document.querySelector(".rn-description, .post-description")?.textContent.trim()
       || document.querySelector('meta[name="description"]')?.content || "";
-    const image = document.querySelector('meta[property="og:image"]')?.content || "";
+    const ogImage = document.querySelector('meta[property="og:image"]')?.content || "";
+    const image = articlePath === "/archive/baekgu-c018-servo-gait-physics/"
+      ? "/images/optimized/archive-covers/ivory.webp" : ogImage;
     return { id: "archive:" + articlePath, type: "archive", title: { [en ? "en" : "ko"]: title }, url: path, date, description: { [en ? "en" : "ko"]: description }, image };
   }
   function mountArticleProjectButton() {
@@ -161,6 +163,7 @@
     }
     const button = makeProjectButton(item, "pc-include-button pc-include-article");
     button.dataset.projectIncludeArticle = "true";
+    window.addEventListener("sss:project-collection-change", () => labelButton(button, includesItem(item.id)));
     const host = document.querySelector(".rn-tags") || document.querySelector(".rn-meta") || document.querySelector(".article-meta") || document.querySelector(".post-header h1");
     host?.insertAdjacentElement("afterend", button);
   }
