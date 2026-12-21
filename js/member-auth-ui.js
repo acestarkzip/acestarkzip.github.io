@@ -37,7 +37,8 @@
   ensureGalleryLink();
   window.addEventListener("pageshow", ensureGalleryLink);
 
-  if (nav && !nav.querySelector("[data-community-link]")) {
+  const isHomepage = /^(?:\/en)?\/(?:index\.html)?$/.test(location.pathname);
+  if (nav && !isHomepage && !nav.querySelector("[data-community-link]")) {
     const community = document.createElement("a");
     community.href = isEnglish ? "/community/?lang=en" : "/community/";
     community.dataset.communityLink = "true";
