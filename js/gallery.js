@@ -84,6 +84,30 @@
       || null;
   }
 
+  function coverMediaIndex(a, media) {
+    const cover = coverOf(a);
+    if (!cover) return 0;
+    const mediaKey = (value) => {
+      const url = safeURL(value);
+      if (!url) return "";
+      try { const parsed = new URL(url); return parsed.origin + parsed.pathname; } catch { return ""; }
+    };
+    const coverKey = mediaKey(cover);
+    if (coverKey) {
+      const match = media.findIndex((m) => {
+        const sources = m.type === "photo" ? [m.src, m.thumb] : m.type === "video" ? [m.poster, m.thumb] : [];
+        return sources.some((src) => mediaKey(src) === coverKey);
+      });
+      if (match >= 0) return match;
+    }
+    const youtube = cover.match(/^https:\/\/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//);
+    if (youtube) {
+      const match = media.findIndex((m) => m.type === "youtube" && m.id === youtube[1]);
+      if (match >= 0) return match;
+    }
+    return 0;
+  }
+
   function fallbackCard(album, pending = false) {
     const hasVideo = (album?.media || []).some((m) => m.type === "video");
     const f = elem("span", "gx-card-fallback" + (hasVideo ? " is-video" : "") + (pending ? " is-pending" : ""));
@@ -149,7 +173,7 @@
     if (a.videos) counts.append(elem("span", "gx-badge is-video", tr("영상 ", "") + a.videos + tr("", a.videos === 1 ? " video" : " videos")));
     body.append(counts);
     card.append(body);
-    card.addEventListener("click", () => openAlbum(a, card, 0, true));
+    card.addEventListener("click", () => openAlbum(a, card, undefined, true));
     return card;
   }
 
@@ -320,8 +344,8 @@
     if (m.thirdParty) ui.caption.append(elem("span", "gx-rights-note", tr("외부 저작물 · 권리는 해당 저작권자에게 있습니다", "Third-party content · rights remain with the respective owner")));
     ui.captionWrap.hidden = !ui.caption.textContent && !m.thirdParty;
     ui.position.textContent = (index + 1) + " / " + total;
-    ui.prev.disabled = index === 0;
-    ui.next.disabled = index === total - 1;
+    ui.prev.disabled = total < 2;
+    ui.next.disabled = total < 2;
     ui.related.hidden = true;
     const link = localized(active.archive);
     try { const u = new URL(link, location.origin); if (link && u.origin === location.origin && /^\/(en\/)?archive\//.test(u.pathname)) { ui.related.href = u.href; ui.related.hidden = false; } } catch {}
@@ -370,7 +394,9 @@
       if (i === index && dialog.open) t.scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
     });
     /* Warm the neighbouring photos only after the current item is ready, so they never compete. */
-    const neighbours = [index + 1, index - 1].map((n) => active.media[n]).filter((p) => p?.type === "photo");
+    const neighbours = total > 1
+      ? [active.media[(index + 1) % total], active.media[(index + total - 1) % total]].filter((p) => p?.type === "photo")
+      : [];
     const opened=active,position=index;
     const warm=()=>{if(active!==opened||index!==position||!dialog.open)return;neighbours.forEach(p=>{const pre=new Image();pre.decoding="async";pre.src=safeURL(p.src)})};
     if(neighbours.length){if(m.type==="photo"&&!node.complete)node.addEventListener("load",warm,{once:true});else warmTimer=setTimeout(warm,300);}
@@ -378,12 +404,16 @@
   }
 
   function go(i) { if (active && i >= 0 && i < active.media.length && i !== index) { index = i; renderMedia(); } }
-  const move = (d) => go(index + d);
+  const move = (d) => {
+    if (!active || !active.media.length) return;
+    const total = active.media.length;
+    go((index + d + total) % total);
+  };
 
   function openAlbum(a, from, start, filtered) {
     const media = filtered ? a.media.filter(matchesType) : a.media;
     if (!media.length) return;
-    source = a; active = { ...a, media }; index = clamp(start, 0, media.length - 1);
+    source = a; active = { ...a, media }; index = clamp(start == null ? coverMediaIndex(a, media) : start, 0, media.length - 1);
     opener = from || doc.activeElement;
     const opening = !dialog.open;
     if (opening) savedScroll = window.scrollY;
