@@ -115,6 +115,10 @@ for (const name of wanted) {
       await page.keyboard.press('End');
       assert.equal(await page.locator('#gallery-position').innerText(), '3 / 3');
       assert.ok(await page.locator('#gallery-media iframe.is-portrait').count() === 1, 'Shorts portrait iframe');
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#gallery-position').innerText(), '1 / 3', 'right arrow wraps from last to first');
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.locator('#gallery-position').innerText(), '3 / 3', 'left arrow wraps from first to last');
       await page.locator('#gallery-thumbs .gx-thumb').first().click();
       assert.equal(await page.locator('#gallery-position').innerText(), '1 / 3');
       assert.equal(await page.locator('#gallery-thumbs .gx-thumb[aria-current="true"]').count(), 1);
