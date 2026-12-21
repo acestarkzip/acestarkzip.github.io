@@ -73,6 +73,10 @@ async function handleGallery(request,env,url,ctx){
  if(!env.GALLERY_DB||!env.GALLERY_MEDIA)return jsonResponse({error:"gallery_bindings_missing"},503);
  const db=env.GALLERY_DB,bucket=env.GALLERY_MEDIA;
  try{
+ if(url.pathname==="/api/gallery/projects"){
+ const {results}=await db.prepare("SELECT payload,added_at FROM project_items ORDER BY added_at DESC").all();
+ return jsonResponse(results.map(row=>({...JSON.parse(row.payload),addedAt:row.added_at}))); 
+ }
  if(url.pathname==="/api/gallery/albums"){
  /* Edge copy keyed on the path only (query strings ignored), so every visitor shares one D1 read per minute. */
  const listCache=typeof caches!=="undefined"?caches.default:null,listKey=new Request(url.origin+"/api/gallery/albums");

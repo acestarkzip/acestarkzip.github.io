@@ -1,0 +1,300 @@
+/* Administrator-curated project collection. Visitors can read the public list; only
+   the Cloudflare Access + ADMIN_EMAIL identity can add or remove records. */
+(() => {
+  "use strict";
+
+  const ADMIN_API = "/api/admin/projects/items";
+  const PUBLIC_API = "/api/gallery/projects";
+  const en = document.documentElement.lang.toLowerCase().startsWith("en");
+  const tr = (ko, english) => en ? english : ko;
+  const state = { items: [], admin: false };
+
+  const safePath = (value) => {
+    try {
+      const url = new URL(String(value || ""), location.origin);
+      return url.origin === location.origin ? url.pathname + url.search : "";
+    } catch { return ""; }
+  };
+  const safeImage = (value) => {
+    try {
+      const url = new URL(String(value || ""), location.origin);
+      return url.origin === location.origin || url.hostname === "i.ytimg.com" ? url.href : "";
+    } catch { return ""; }
+  };
+  const localized = (value) => {
+    if (typeof value === "string") return value.trim();
+    if (!value || typeof value !== "object") return "";
+    return String(value[en ? "en" : "ko"] || value.ko || value.en || "").trim();
+  };
+  const normalize = (item) => {
+    if (!item || typeof item !== "object") return null;
+    const id = String(item.id || "").slice(0, 500);
+    const type = item.type === "gallery" || item.type === "archive" ? item.type : "";
+    const title = localized(item.title).slice(0, 300);
+    const url = safePath(item.url);
+    if (!id || !type || !title || !url) return null;
+    const stamp = typeof item.addedAt === "number" ? item.addedAt : Date.parse(item.addedAt || "");
+    return {
+      id, type, title, url,
+      description: localized(item.description).slice(0, 800),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || "")) ? String(item.date) : "",
+      image: safeImage(item.image),
+      count: Number.isFinite(Number(item.count)) ? Math.max(0, Math.min(99999, Number(item.count))) : 0,
+      addedAt: Number.isFinite(stamp) ? stamp : 0
+    };
+  };
+  const normalizeList = (data) => Array.isArray(data) ? data.map(normalize).filter(Boolean) : [];
+  const includesItem = (id) => state.items.some((item) => item.id === id);
+  const changed = () => window.dispatchEvent(new CustomEvent("sss:project-collection-change", { detail: { items: state.items, admin: state.admin } }));
+  const disableAdmin = () => {
+    state.admin = false;
+    const galleryButton = document.getElementById("gallery-project-include");
+    if (galleryButton) galleryButton.hidden = true;
+    document.querySelector("[data-project-include-article]")?.remove();
+    changed();
+  };
+  const api = (path, options = {}) => fetch(path, {
+    credentials: "same-origin", cache: "no-store", ...options,
+    headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) }
+  });
+  const adminList = async () => {
+    try {
+      const response = await api(ADMIN_API);
+      if (!response.ok) { disableAdmin(); return false; }
+      state.items = normalizeList(await response.json());
+      state.admin = true;
+      changed();
+      return true;
+    } catch { disableAdmin(); return false; }
+  };
+  const publicList = async () => {
+    try {
+      const response = await api(PUBLIC_API);
+      if (!response.ok) throw new Error("project_list_unavailable");
+      const items = normalizeList(await response.json());
+      if (!state.admin) state.items = items;
+      changed();
+      return true;
+    } catch {
+      state.items = [];
+      changed();
+      return false;
+    }
+  };
+  const localizedURL = (item) => {
+    if (item.type === "gallery") {
+      const id = item.id.slice("gallery:".length);
+      return (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(id);
+    }
+    let path = item.url;
+    if (en && path.startsWith("/archive/")) path = "/en" + path;
+    if (!en && path.startsWith("/en/archive/")) path = path.slice(3);
+    return path;
+  };
+  const labelButton = (button, included) => {
+    const text = included ? tr("프로젝트에서 빼기", "Remove from projects") : tr("프로젝트에 담기", "Add to projects");
+    const label = button.querySelector("[data-project-label]");
+    if (label) label.textContent = text;
+    else button.textContent = text;
+    button.setAttribute("aria-pressed", String(included));
+    button.setAttribute("aria-label", text);
+    button.classList.toggle("is-included", included);
+  };
+
+  async function toggleProjectItem(item, button) {
+    if (!state.admin || button.disabled) return;
+    button.disabled = true;
+    const removing = includesItem(item.id);
+    try {
+      const url = removing ? ADMIN_API + "?id=" + encodeURIComponent(item.id) : ADMIN_API;
+      const response = await api(url, {
+        method: removing ? "DELETE" : "PUT",
+        headers: { "X-Gallery-Request": "1" },
+        ...(removing ? {} : { body: JSON.stringify(item) })
+      });
+      if (!response.ok) { if (response.status === 401 || response.status === 403) disableAdmin(); throw new Error("project_update_failed"); }
+      await adminList();
+    } catch {
+      button.title = tr("프로젝트 목록을 업데이트하지 못했습니다. 잠시 후 다시 시도해 주세요.", "Could not update the project list. Please try again.");
+    } finally { button.disabled = false; }
+  }
+
+  function makeProjectButton(item, className) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.dataset.projectInclude = "true";
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h6.2l2 2H20a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7Z"/><path d="M12 12v5m-2.5-2.5h5"/></svg><span data-project-label></span>';
+    labelButton(button, includesItem(item.id));
+    button.addEventListener("click", () => toggleProjectItem(item, button));
+    return button;
+  }
+
+  function articleItem() {
+    if (!document.body.classList.contains("post-page")) return null;
+    const heading = document.querySelector("#article-title, .article-title, .post-header h1");
+    if (!heading) return null;
+    const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href;
+    const path = safePath(canonical);
+    const articlePath = path.replace(/^\/en(?=\/archive\/)/, "");
+    if (!/^\/(?:en\/)?archive\/[a-z0-9][a-z0-9/_-]*\/?$/i.test(path)) return null;
+    const title = heading.textContent.trim();
+    if (!title) return null;
+    const dateValue = document.querySelector(".post-header time[datetime], main time[datetime]")?.getAttribute("datetime") || "";
+    const date = String(dateValue).slice(0, 10);
+    const description = document.querySelector(".rn-description, .post-description")?.textContent.trim()
+      || document.querySelector('meta[name="description"]')?.content || "";
+    const image = document.querySelector('meta[property="og:image"]')?.content || "";
+    return { id: "archive:" + articlePath, type: "archive", title: { [en ? "en" : "ko"]: title }, url: path, date, description: { [en ? "en" : "ko"]: description }, image };
+  }
+  function mountArticleProjectButton() {
+    if (!state.admin || document.querySelector("[data-project-include-article]")) return;
+    const item = articleItem();
+    if (!item) return;
+    if (!document.querySelector('link[data-project-collection-style]')) {
+      const style = document.createElement("link");
+      style.rel = "stylesheet";
+      style.href = "/css/project-collection.css?v=20261221-admin-project-collection-v1";
+      style.dataset.projectCollectionStyle = "true";
+      document.head.append(style);
+    }
+    const button = makeProjectButton(item, "pc-include-button pc-include-article");
+    button.dataset.projectIncludeArticle = "true";
+    const host = document.querySelector(".rn-tags") || document.querySelector(".rn-meta") || document.querySelector(".article-meta") || document.querySelector(".post-header h1");
+    host?.insertAdjacentElement("afterend", button);
+  }
+
+  function initGalleryProjectButton() {
+    const button = document.getElementById("gallery-project-include");
+    if (!button) return;
+    let current = null;
+    const update = () => {
+      button.hidden = !state.admin || !current;
+      if (state.admin && current) labelButton(button, includesItem(current.id));
+    };
+    document.addEventListener("sss:gallery-album-open", (event) => {
+      const album = event.detail?.album;
+      if (!album?.id) return;
+      const title = album.title && typeof album.title === "object" ? album.title : localized(album.title);
+      const description = album.description && typeof album.description === "object" ? album.description : localized(album.description);
+      const media = Array.isArray(album.media) ? album.media : [];
+      const firstPhoto = media.find((entry) => entry?.type === "photo");
+      const firstYouTube = media.find((entry) => entry?.type === "youtube");
+      const firstVideo = media.find((entry) => entry?.type === "video");
+      const image = safeImage(album.cover) || safeImage(firstPhoto?.thumb) || safeImage(firstPhoto?.src)
+        || safeImage(firstYouTube?.id ? "https://i.ytimg.com/vi/" + firstYouTube.id + "/hqdefault.jpg" : "")
+        || safeImage(firstVideo?.poster) || safeImage(firstVideo?.thumb);
+      current = {
+        id: "gallery:" + String(album.id), type: "gallery", title, description,
+        date: album.date || "", image, count: Number(album.photos || 0) + Number(album.videos || 0),
+        url: (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(String(album.id))
+      };
+      update();
+    });
+    button.addEventListener("click", () => { if (current) toggleProjectItem(current, button); });
+    window.addEventListener("sss:project-collection-change", update);
+  }
+
+  function renderCollection() {
+    const grid = document.getElementById("project-items-grid");
+    if (!grid) return;
+    const empty = document.getElementById("project-items-empty");
+    const status = document.getElementById("project-items-status");
+    const emptyTitle = empty?.querySelector("h2");
+    const emptyCopy = empty?.querySelector("p");
+    const emptyLinks = empty?.querySelector(".pc-empty-links");
+    const filters = Array.from(document.querySelectorAll("[data-project-filter]"));
+    let filter = "all";
+    const render = () => {
+      const all = [...state.items].sort((a, b) => b.addedAt - a.addedAt);
+      const items = filter === "all" ? all : all.filter((item) => item.type === filter);
+      grid.replaceChildren();
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "pc-card";
+        card.dataset.type = item.type;
+        const link = document.createElement("a");
+        link.className = "pc-card-link";
+        link.href = localizedURL(item);
+        link.setAttribute("aria-label", tr("열기: ", "Open: ") + item.title);
+        const visual = document.createElement("span");
+        visual.className = "pc-card-visual";
+        if (item.image) {
+          const image = document.createElement("img");
+          image.src = item.image; image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.draggable = false;
+          visual.append(image);
+        } else {
+          const placeholder = document.createElement("span");
+          placeholder.className = "pc-card-placeholder";
+          placeholder.textContent = item.type === "archive" ? "RESEARCH NOTE" : "RESEARCH MEDIA";
+          visual.append(placeholder);
+        }
+        const body = document.createElement("span");
+        body.className = "pc-card-body";
+        const meta = document.createElement("span");
+        meta.className = "pc-card-meta";
+        const kind = document.createElement("span");
+        kind.className = "pc-type-chip";
+        kind.textContent = item.type === "archive" ? tr("아카이브", "ARCHIVE") : tr("갤러리 앨범", "GALLERY ALBUM");
+        meta.append(kind);
+        if (item.date) {
+          const date = document.createElement("time");
+          date.dateTime = item.date; date.textContent = item.date.replaceAll("-", "."); meta.append(date);
+        }
+        const title = document.createElement("strong");
+        title.className = "pc-card-title"; title.textContent = item.title;
+        body.append(meta, title);
+        if (item.description) {
+          const description = document.createElement("span");
+          description.className = "pc-card-description"; description.textContent = item.description; body.append(description);
+        }
+        if (item.type === "gallery" && item.count) {
+          const count = document.createElement("span");
+          count.className = "pc-card-count"; count.textContent = tr(item.count + "개 미디어", item.count + (item.count === 1 ? " media" : " media")); body.append(count);
+        }
+        link.append(visual, body);
+        card.append(link);
+        if (state.admin) {
+          const remove = document.createElement("button");
+          remove.type = "button"; remove.className = "pc-remove-button";
+          remove.textContent = tr("프로젝트에서 빼기", "Remove from projects");
+          remove.setAttribute("aria-label", tr(item.title + " 프로젝트에서 빼기", "Remove " + item.title + " from projects"));
+          remove.addEventListener("click", () => toggleProjectItem(item, remove));
+          card.append(remove);
+        }
+        grid.append(card);
+      });
+      grid.hidden = items.length === 0;
+      if (empty) empty.hidden = items.length > 0;
+      if (!all.length) {
+        if (emptyTitle) emptyTitle.textContent = tr("아직 담긴 프로젝트 기록이 없습니다", "No project records have been added yet");
+        if (emptyCopy) emptyCopy.textContent = tr("관리자가 아카이브 게시글이나 갤러리 앨범을 프로젝트에 담으면 여기에 표시됩니다.", "Archive posts and gallery albums selected by the administrator will appear here.");
+        if (emptyLinks) emptyLinks.hidden = false;
+      } else if (!items.length) {
+        if (emptyTitle) emptyTitle.textContent = tr("이 분류에는 프로젝트 기록이 없습니다", "No project records in this category");
+        if (emptyCopy) emptyCopy.textContent = tr("다른 분류를 선택해 기록을 확인해 보세요.", "Choose another category to see records.");
+        if (emptyLinks) emptyLinks.hidden = true;
+      }
+      if (status) status.textContent = filter === "all"
+        ? tr(all.length + "개 항목", all.length + (all.length === 1 ? " item" : " items"))
+        : tr(items.length + "개 항목", items.length + (items.length === 1 ? " item" : " items"));
+      filters.forEach((button) => {
+        const active = button.dataset.projectFilter === filter;
+        button.setAttribute("aria-pressed", String(active)); button.classList.toggle("is-active", active);
+      });
+    };
+    filters.forEach((button) => button.addEventListener("click", () => { filter = button.dataset.projectFilter || "all"; render(); }));
+    window.addEventListener("sss:project-collection-change", render);
+    render();
+  }
+
+  window.SSSProjectCollection = Object.freeze({ list: () => [...state.items], includes: includesItem, admin: () => state.admin });
+  initGalleryProjectButton();
+  renderCollection();
+  publicList();
+  adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); });
+  window.addEventListener("focus", () => { adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); }); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); });
+  });
+})();

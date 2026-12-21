@@ -500,6 +500,88 @@ async function galleryProtectionAdmin(request,env,url,db,bucket){
  return null;
 }
 
+
+function projectItemText(value, limit) {
+ const clean=s=>String(s||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,limit);
+ if(typeof value==="string")return clean(value);
+ if(value&&typeof value==="object")return {ko:clean(value.ko),en:clean(value.en)};
+ return "";
+}
+function projectItemURL(value) {
+ try {
+  const u=new URL(String(value||""),"https://www.sssrobotics.com");
+  if(!["https://www.sssrobotics.com","https://sssrobotics.com"].includes(u.origin)||u.hash)return null;
+  return u;
+ } catch { return null; }
+}
+function projectItemImage(value) {
+ if(!value)return "";
+ try {
+  const u=new URL(String(value),"https://www.sssrobotics.com");
+  if(u.protocol!=="https:"||!["www.sssrobotics.com","sssrobotics.com","i.ytimg.com"].includes(u.hostname)||u.username||u.password)return "";
+  return u.href;
+ } catch { return ""; }
+}
+function normalizeProjectItem(raw) {
+ if(!raw||typeof raw!=="object")throw new Error("invalid_project_item");
+ const type=raw.type==="archive"||raw.type==="gallery"?raw.type:"";
+ const id=String(raw.id||"").trim().slice(0,500);
+ const title=projectItemText(raw.title,300);
+ const description=projectItemText(raw.description,800);
+ const url=projectItemURL(raw.url);
+ const titlePresent=typeof title==="string"?!!title:!!(title.ko||title.en);
+ if(!type||!id||!titlePresent||!url)throw new Error("invalid_project_item");
+ if(type==="archive") {
+  const articlePath=url.pathname.replace(/^\/en(?=\/archive\/)/,"");
+  if(url.search||!new RegExp("^/(?:en/)?archive/[a-z0-9][a-z0-9/_-]*/?$","i").test(url.pathname)||id!=="archive:"+articlePath)throw new Error("invalid_archive");
+ } else {
+  const albumId=id.slice("gallery:".length);
+  if(!galleryUUID(albumId)||id!=="gallery:"+albumId||!new RegExp("^/(?:en/)?gallery/?$").test(url.pathname)||url.searchParams.get("album")!==albumId||url.searchParams.getAll("album").length!==1)throw new Error("invalid_album");
+ }
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(String(raw.date||""))?String(raw.date):"";
+ const n=Number(raw.count);
+ return {id,type,title,url:url.pathname+url.search,description,date,image:projectItemImage(raw.image),count:Number.isFinite(n)?Math.max(0,Math.min(99999,Math.floor(n))):0};
+}
+function projectItemFromRow(row) {
+ return {...JSON.parse(row.payload),addedAt:row.added_at};
+}
+async function projectItemsAdmin(request,env,url) {
+ const db=env.GALLERY_DB;
+ if(!db)return json({error:"gallery_bindings_missing"},503);
+ const path="/api/admin/projects/items",method=request.method;
+ if(url.pathname!==path)return json({error:"not_found"},404);
+ if(method==="GET") {
+  try {
+   const {results}=await db.prepare("SELECT payload,added_at FROM project_items ORDER BY added_at DESC").all();
+   return json(results.map(projectItemFromRow));
+  } catch { return json({error:"project_collection_unavailable"},503); }
+ }
+ if(!["PUT","DELETE"].includes(method))return json({error:"method_not_allowed"},405);
+ if(request.headers.get("Origin")!==url.origin||request.headers.get("X-Gallery-Request")!=="1")return json({error:"origin_not_allowed"},403);
+ try {
+  if(method==="DELETE") {
+   const id=String(url.searchParams.get("id")||"");
+   if(!id||id.length>500)return json({error:"invalid_project_item"},400);
+   const result=await db.prepare("DELETE FROM project_items WHERE id=?").bind(id).run();
+   return json({removed:result.meta.changes>0});
+  }
+  const raw=JSON.parse(new TextDecoder().decode(await galleryBody(request,16000)));
+  const item=normalizeProjectItem(raw);
+  if(item.type==="gallery") {
+   const album=await db.prepare("SELECT status FROM gallery_albums WHERE id=?").bind(item.id.slice("gallery:".length)).first();
+   if(!album||album.status!=="published")return json({error:"invalid_album"},400);
+  }
+  await db.prepare("INSERT INTO project_items(id,type,payload,added_at) VALUES(?,?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(id) DO UPDATE SET type=excluded.type,payload=excluded.payload,added_at=excluded.added_at").bind(item.id,item.type,JSON.stringify(item)).run();
+  const row=await db.prepare("SELECT payload,added_at FROM project_items WHERE id=?").bind(item.id).first();
+  return json(projectItemFromRow(row),201);
+ } catch(e) {
+  if(e.message==="too_large")return json({error:"too_large"},413);
+  if(e instanceof SyntaxError)return json({error:"invalid_json"},400);
+  if(["invalid_project_item","invalid_archive","invalid_album"].includes(e.message))return json({error:e.message},400);
+  return json({error:"project_collection_unavailable"},503);
+ }
+}
+
 async function galleryAdmin(request,env,url){
  const path=url.pathname,method=request.method,db=env.GALLERY_DB,bucket=env.GALLERY_MEDIA;
  if(!db||!bucket)return json({error:"gallery_bindings_missing"},503);
@@ -1291,6 +1373,7 @@ export default {
       status:403,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}
     });
     const url = new URL(request.url);
+    if (url.pathname === "/api/admin/projects/items") return projectItemsAdmin(request,env,url);
     if (url.pathname.startsWith("/api/admin/gallery/")) return galleryAdmin(request,env,url);
     if (request.method !== "GET") return json({error:"method_not_allowed"},405);
     if (["/admin/gallery","/admin/gallery/"].includes(url.pathname)) return galleryDashboard(email);

@@ -19,7 +19,7 @@
 .pc-filter:hover,.pc-filter.is-active{border-color:#83b344;background:#1b2816;color:#e7f5d8}
 .pc-status{margin:0;color:#a8b39f;font-size:13px}
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.pc-grid[hidden],.pc-save-button[hidden]{display:none}
+.pc-grid[hidden],.pc-include-button[hidden]{display:none}
 .pc-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #303c2e;border-radius:12px;background:#111811;transition:border-color .18s ease,transform .18s ease}
 .pc-card:hover{transform:translateY(-2px);border-color:#789d48}
 .pc-card-link{display:flex;flex:1;flex-direction:column;color:inherit;text-decoration:none}
@@ -41,25 +41,12 @@
 .pc-empty-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
 .pc-empty-links[hidden]{display:none}
 .pc-empty-links a{padding:10px 14px;border:1px solid #66813f;border-radius:6px;background:#1a2714;color:#d5edbc;text-decoration:none;font-size:13px}
-.pc-save-button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid #536942;border-radius:7px;background:#131c11;color:#c9dfa9;font:inherit;font-size:13px;cursor:pointer}
-.pc-save-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
-.pc-save-button.is-saved{border-color:#8cb64f;background:#1b2a14;color:#dfffba}
-.pc-save-button.is-saved svg{fill:rgba(164,228,76,.18)}
-.post-header .pc-save-article{margin:0 0 20px}
-.pc-home-collection{margin-top:44px;padding-top:26px;border-top:1px solid #303c2e}
-.pc-home-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:17px}
-.pc-home-heading h3{margin:5px 0 0;color:#edf2e9;font-size:clamp(20px,2.2vw,27px);line-height:1.3}
-.pc-home-kicker{color:#9ae600;font:500 10px/1.4 var(--mono,monospace);letter-spacing:.15em}
-.pc-home-favorites-count{margin:0;color:#9aa694;font-size:12px;white-space:nowrap}
-.pc-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.pc-home-grid[hidden]{display:none}
-.pc-home-card{min-width:0}
-.pc-home-card .pc-card-visual{aspect-ratio:16/9}
-.pc-home-card .pc-card-body{padding:15px 16px 17px}
-.pc-home-card .pc-card-title{font-size:16px}
-.pc-home-empty{padding:24px 20px;border:1px dashed #3d4b39;border-radius:10px;background:#0d140e;color:#aeb9a7;text-align:center;font-size:14px;line-height:1.7}
-.pc-home-empty[hidden]{display:none}
+.pc-include-button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid #536942;border-radius:7px;background:#131c11;color:#c9dfa9;font:inherit;font-size:13px;cursor:pointer}
+.pc-include-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
+.pc-include-button.is-included{border-color:#8cb64f;background:#1b2a14;color:#dfffba}
+.pc-include-button.is-included svg{fill:rgba(164,228,76,.18)}
+.post-header .pc-include-article{margin:0 0 20px}
 @media(max-width:900px){.pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-hero-grid{grid-template-columns:1fr}.pc-stats{justify-self:start}}
-@media(max-width:900px){.pc-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.pc-hero-inner,.pc-shell{padding-right:20px;padding-left:20px}.pc-hero{padding-top:42px}.pc-crumb{margin-bottom:26px}.pc-hero-grid{gap:22px}.pc-hero p{font-size:14px}.pc-stats{width:100%;grid-template-columns:repeat(2,1fr)}.pc-stats div{min-width:0}.pc-toolbar{align-items:flex-start;flex-direction:column}.pc-grid,.pc-home-grid{grid-template-columns:1fr;gap:14px}.pc-card-body{padding:15px 15px 12px}.pc-remove-button{margin-left:15px}.pc-home-heading{align-items:flex-start;flex-direction:column;gap:8px}}
+
+@media(max-width:600px){.pc-hero-inner,.pc-shell{padding-right:20px;padding-left:20px}.pc-hero{padding-top:42px}.pc-crumb{margin-bottom:26px}.pc-hero-grid{gap:22px}.pc-hero p{font-size:14px}.pc-stats{width:100%;grid-template-columns:repeat(2,1fr)}.pc-stats div{min-width:0}.pc-toolbar{align-items:flex-start;flex-direction:column}.pc-grid{grid-template-columns:1fr;gap:14px}.pc-card-body{padding:15px 15px 12px}.pc-remove-button{margin-left:15px}}
 @media(prefers-reduced-motion:reduce){.pc-card{transition:none}}

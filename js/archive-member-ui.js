@@ -454,13 +454,13 @@
   });
 })();
 
-/* All published archive entries share this script; add the project save control on article pages. */
+/* All published archive entries share this script; add the project collection control on article pages. */
 (() => {
-  if (!document.body?.classList.contains("post-page") || document.querySelector("script[data-project-favorites]") ) return;
+  if (!document.body?.classList.contains("post-page") || document.querySelector("script[data-project-collection]") ) return;
   const script = document.createElement("script");
-  script.src = "/js/project-favorites.js?v=20261221-project-collection-v3";
+  script.src = "/js/project-collection.js?v=20261221-admin-project-collection-v1";
   script.defer = true;
-  script.dataset.projectFavorites = "true";
+  script.dataset.projectCollection = "true";
   document.head.append(script);
 })();
 
