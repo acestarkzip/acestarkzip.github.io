@@ -262,3 +262,5 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
  .gx-stage{padding:2px max(48px,env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)) max(48px,env(safe-area-inset-left))}
  .gx-nav{width:38px;height:38px;background:rgba(10,16,12,.66)}
 }
+
+.gx-viewer-info .gx-project-save{margin:0 0 12px}

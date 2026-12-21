@@ -365,6 +365,9 @@
       node.play().catch(() => {});
     }
     paint();
+    doc.dispatchEvent(new CustomEvent("sss:gallery-media-open", {
+      detail: { album: source, media: m, mediaIndex: source.media.indexOf(m) }
+    }));
     ui.thumbs.querySelectorAll(".gx-thumb").forEach((t, i) => {
       t.setAttribute("aria-current", String(i === index));
       if (i === index && dialog.open) t.scrollIntoView({ block: "nearest", inline: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
@@ -822,3 +825,4 @@
   syncControls();
   load();
 })();
+
