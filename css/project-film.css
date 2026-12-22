@@ -1,5 +1,5 @@
 /* BAEKGU project film: reuse the homepage promotion's stage and typography. */
-#projects .sss-project-film{margin:0 0 clamp(32px,4vw,56px);width:100%;min-width:0}
+#projects .sss-project-film{margin:clamp(26px,4vw,54px) 0 0;width:100%;min-width:0}
 .sss-project-film .sss-promo-stage{background:#101810 url('/videos/baekgu-promotion.jpg') 65% center/cover no-repeat;min-height:clamp(260px,27vw,370px)}
 .sss-project-film .sss-project-film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;object-position:65% center;opacity:0;transition:opacity .25s ease}
 .sss-project-film .sss-project-film-video.is-playing{opacity:1}
