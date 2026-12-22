@@ -1,0 +1,53 @@
+name: Sync homepage with archive
+
+# Whenever the archive list changes on main, refresh the static homepage copy that search crawlers read.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'archive/index.html'
+      - 'en/archive/index.html'
+      - 'scripts/sync-home-archive.mjs'
+      - '.github/workflows/sync-home-archive.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-home-archive
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Update and commit
+        id: sync
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            # Always work from the newest main so a push made meanwhile is never overwritten.
+            git fetch --quiet origin main && git reset --quiet --hard origin/main
+            node scripts/sync-home-archive.mjs
+            if git diff --quiet; then echo "Nothing to update"; exit 0; fi
+            git commit --quiet -am 'Sync homepage with latest archive posts'
+            if git push --quiet origin HEAD:main; then echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::Could not push after 3 attempts"; exit 1
+      - name: Publish the update
+        # Commits pushed with GITHUB_TOKEN do not start a Pages build, so request one.
+        if: steps.sync.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
