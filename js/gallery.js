@@ -105,7 +105,8 @@
       const match = media.findIndex((m) => {
         const sources = m.type === "photo" ? [m.src, m.thumb] : m.type === "video" ? [m.poster, m.thumb] : [];
         return sources.some((src) => mediaKey(src) === coverKey);
-      });      if (match >= 0) return match;
+      });
+      if (match >= 0) return match;
     }
     const youtube = cover.match(/^https:\/\/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//);
     if (youtube) {
@@ -204,6 +205,7 @@
     s.replaceChildren(...nodes);
     s.hidden = false;
   }
+
   const isFiltered = () => Object.keys(DEFAULT).some((k) => filter[k] !== DEFAULT[k]);
 
   function render() {
@@ -303,7 +305,8 @@
     if (active.media.length < 2) return;
     active.media.forEach((m, i) => {
       const b = elem("button", "gx-thumb");
-      b.type = "button";      b.setAttribute("aria-label", (i + 1) + " / " + active.media.length + " · " + TYPE_LABEL[m.type]);
+      b.type = "button";
+      b.setAttribute("aria-label", (i + 1) + " / " + active.media.length + " · " + TYPE_LABEL[m.type]);
       const src = m.type === "photo" ? safeURL(m.thumb || m.src) : m.type === "youtube" ? ytThumb(m.id, "default") : safeURL(m.poster);
       if (src) { const img = elem("img"); img.alt = ""; img.decoding = "async"; img.width = 72; img.height = 46; img.dataset.src = src; if (m.type !== "youtube") { img.dataset.gxProtect = "1"; img.draggable = false; } img.addEventListener("error", () => img.remove(), { once: true }); b.append(img); if (m.type !== "youtube") b.append(shield()); }
       if (m.type !== "photo") b.append(elem("span", "", m.type === "youtube" ? "▶ YT" : "▶"));
@@ -402,7 +405,8 @@
       node.title = localized(m.caption) || localized(active.title) || "YouTube";
       node.allowFullscreen = true;
       node.referrerPolicy = "strict-origin-when-cross-origin";
-      node.setAttribute("allow", "fullscreen; encrypted-media; picture-in-picture");    }
+      node.setAttribute("allow", "fullscreen; encrypted-media; picture-in-picture");
+    }
     stage.append(node);
     if (m.type === "photo") stage.append(shield());
     else if (m.type === "video") {
@@ -501,7 +505,8 @@
     }
     const dx = e.clientX - gesture.sx, dy = e.clientY - gesture.sy;
     if (Math.abs(dx) > 6 || Math.abs(dy) > 6) gesture.moved = true;
-    if (gesture.type === "pan") { view.x = gesture.vx + dx; view.y = gesture.vy + dy; clampPan(); paint(); }    else if (gesture.type === "swipe" && Math.abs(dx) > Math.abs(dy)) { view.x = dx * 0.35; paint(); }
+    if (gesture.type === "pan") { view.x = gesture.vx + dx; view.y = gesture.vy + dy; clampPan(); paint(); }
+    else if (gesture.type === "swipe" && Math.abs(dx) > Math.abs(dy)) { view.x = dx * 0.35; paint(); }
   });
   const endPointer = (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -600,7 +605,8 @@
             video.currentTime = clamp(video.currentTime + (k === "ArrowLeft" ? -5 : 5), 0, video.duration);
             /* Seeking can pause a media element in some browsers. Preserve its previous playback state. */
             if (wasPlaying) {
-              const resume = () => {                if (dialog.open && stage.querySelector("video") === video && !video.ended) video.play().catch(() => {});
+              const resume = () => {
+                if (dialog.open && stage.querySelector("video") === video && !video.ended) video.play().catch(() => {});
               };
               if (video.seeking) video.addEventListener("seeked", resume, { once: true });
               else video.play().catch(() => {});
@@ -699,7 +705,8 @@
   /* In-app WebViews (KakaoTalk, Naver, Instagram) offer "save video" from the element under the finger, and
      native controls/fullscreen expose the bare <video>. With protection on, a transparent shield covers the
      whole video and our own controls replace the native ones; fullscreen uses the viewer (shield stays). */
-  const fmtTime = (t) => { t = Number.isFinite(t) && t > 0 ? Math.floor(t) : 0; const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s; };  const vbtn = (cls, label) => { const b = elem("button", "gx-vbtn " + cls); b.type = "button"; b.setAttribute("aria-label", label); b.title = label; return b; };
+  const fmtTime = (t) => { t = Number.isFinite(t) && t > 0 ? Math.floor(t) : 0; const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + s : m + ":" + s; };
+  const vbtn = (cls, label) => { const b = elem("button", "gx-vbtn " + cls); b.type = "button"; b.setAttribute("aria-label", label); b.title = label; return b; };
   const VICON = { play: '<path d="m8 5.5 11 6.5-11 6.5z"/>', pause: '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/>', sound: '<path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>', mute: '<path d="M4.5 9.5h3.5l4.5-4v13l-4.5-4H4.5z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>', cc: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M10.5 10.3a2.3 2.3 0 1 0 0 3.4M17 10.3a2.3 2.3 0 1 0 0 3.4"/>', full: '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>' };
   /* Video watermark = the photo watermark's lockup (official logo + "S급로봇연구소" in the brand font), drawn
      with the photo compositor's proportions over the rendered video. Position/opacity/size follow the admin
@@ -799,6 +806,7 @@
     if ("ResizeObserver" in window) { vguardRO = new ResizeObserver(place); vguardRO.observe(v); vguardRO.observe(stage); }
     v.addEventListener("loadedmetadata", place); place(); sync(); tick();
   }
+
   /* Data */
   function prepare(data) {
     if (!Array.isArray(data)) throw Error("schema");
@@ -871,3 +879,4 @@
   syncControls();
   load();
 })();
+
