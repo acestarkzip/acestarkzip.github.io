@@ -386,6 +386,7 @@ async function galleryNormalize(db,raw){
    watermarked copies ("public variants", R2 keys under public/) that the admin centre renders once
    per image+setting and uploads here. Setting precedence: photo > album > whole gallery. */
 const WM_VERSION="wm2"; // bump when the brand asset or drawing algorithm changes (forces regeneration). wm2: dark outline for legibility on white UI screenshots
+const VIDEO_POSTER_VERSION="poster60-v1"; // video thumbnails now prefer a representative mid-clip frame
 const WM_DEFAULT=Object.freeze({enabled:true,opacity:60,scale:130,position:"br",thumb:true,viewer:true,fullscreen:true});
 const PROTECT_DEFAULT=Object.freeze({enabled:true,contextmenu:true,longpress:true,drag:true,hotlink:true});
 const WM_POSITIONS=["br","bl","tr","tl"],WM_VARIANTS=["display","thumb"],WM_VARIANT_MAX=6*1024*1024;
@@ -433,7 +434,7 @@ async function wmState(db){
   (p.media||[]).forEach((m,i)=>{
    /* Video poster: one watermarked "thumb" frame made once in this admin centre, so visitors never decode a video just to draw a card. */
    if(m.type==="video"&&clips.has(m.assetId)&&!seen.has(m.assetId)){seen.add(m.assetId);const eff=wmEffective(settings,albums[a.id],null),have=variants[m.assetId]||{};
-    videos.push({assetId:m.assetId,albumId:a.id,albumTitle:p.title||{},albumStatus:a.status,index:i,mime:clips.get(m.assetId).mime,bytes:clips.get(m.assetId).bytes,effective:eff,want:{thumb:wmFingerprint(eff,"thumb")},have:{thumb:have.thumb||null}});return}
+    videos.push({assetId:m.assetId,albumId:a.id,albumTitle:p.title||{},albumStatus:a.status,index:i,mime:clips.get(m.assetId).mime,bytes:clips.get(m.assetId).bytes,effective:eff,want:{thumb:wmFingerprint(eff,"thumb")+"."+VIDEO_POSTER_VERSION},have:{thumb:have.thumb||null}});return}
    if(m.type!=="photo"||!images.has(m.assetId)||seen.has(m.assetId))return;seen.add(m.assetId);const eff=wmEffective(settings,albums[a.id],assets[m.assetId]),have=variants[m.assetId]||{};
    photos.push({assetId:m.assetId,albumId:a.id,albumTitle:p.title||{},albumStatus:a.status,index:i,alt:m.alt||{},mime:images.get(m.assetId).mime,bytes:images.get(m.assetId).bytes,setting:assets[m.assetId]||{mode:"inherit"},effective:eff,
     want:{display:wmFingerprint(eff,"display"),thumb:wmFingerprint(eff,"thumb")},have:{display:have.display||null,thumb:have.thumb||null}})})}
@@ -1192,9 +1193,10 @@ async function frameOf(id){const r=await fetch("/api/admin/gallery/original/"+id
  const url=URL.createObjectURL(await r.blob()),v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
  const wait=(t,ms)=>new Promise(ok=>{const h=()=>{clearTimeout(x);v.removeEventListener("error",h2);ok(true)},h2=()=>{clearTimeout(x);v.removeEventListener(t,h);ok(false)};const x=setTimeout(()=>{v.removeEventListener(t,h);v.removeEventListener("error",h2);ok(false)},ms);v.addEventListener(t,h,{once:true});v.addEventListener("error",h2,{once:true})});
  const blank=()=>{const c=document.createElement("canvas");c.width=48;c.height=27;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0,48,27);const d=g.getImageData(0,0,48,27).data;let max=0,sum=0;for(let i=0;i<d.length;i+=4){const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];sum+=l;if(l>max)max=l}return max<40&&sum/1296<14};
- try{const meta=wait("loadeddata",20000);v.src=url;if(!(await meta)||!v.videoWidth)throw Error("video_unreadable");
+ try{const meta=wait("loadeddata",12000);v.src=url;if(!(await meta)||!v.videoWidth)throw Error("video_unreadable");
   const dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:4;
-  for(const t of [Math.min(1.5,Math.max(.1,dur*.12)),dur*.35,dur*.6]){const s=wait("seeked",8000);v.currentTime=Math.max(.05,Math.min(t,dur-.1));await s;if(!blank())break}
+  /* Prefer a scene from the body of the clip so title cards in the opening do not become album covers. */
+  for(const t of [dur*.6,dur*.4,dur*.8,Math.min(1.5,Math.max(.1,dur*.12))]){const s=wait("seeked",2500);v.currentTime=Math.max(.05,Math.min(t,dur-.1));await s;if(!blank())break}
   return await createImageBitmap(v)}
  finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url)}}
 async function bitmapOf(id){const r=await fetch("/api/admin/gallery/media/"+id,{credentials:"same-origin",cache:"no-store"});if(r.status===403)throw Error("forbidden");if(!r.ok)throw Error("not_found");const b=await r.blob();
