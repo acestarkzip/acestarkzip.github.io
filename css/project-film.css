@@ -1,13 +1,13 @@
 /* BAEKGU project film: reuse the homepage promotion's stage and typography. */
 #projects .sss-project-film{margin-top:clamp(26px,4vw,54px);width:100%;min-width:0}
 .sss-project-film .sss-promo-stage{background:#101810 url('/videos/baekgu-promotion.jpg') 65% center/cover no-repeat;min-height:clamp(260px,27vw,370px)}
-.sss-project-film .sss-promo-video{object-position:65% center;opacity:0;transition:opacity .25s ease}
-.sss-project-film .sss-promo-video.is-playing{opacity:1}
+.sss-project-film .sss-project-film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0;object-position:65% center;opacity:0;transition:opacity .25s ease}
+.sss-project-film .sss-project-film-video.is-playing{opacity:1}
 .sss-project-film .sss-promo-slide{background:linear-gradient(90deg,rgba(7,12,9,.92),rgba(7,12,9,.64) 42%,rgba(7,12,9,.12) 100%),linear-gradient(0deg,rgba(7,12,9,.5),transparent 70%)!important}
 .sss-project-film .sss-promo-slide p{max-width:36rem}
 .sss-project-film .sss-promo-controls{justify-content:flex-end}
 .sss-project-film .sss-promo-controls button{padding:0 14px;min-height:42px}
-@media(max-width:600px){.sss-project-film .sss-promo-stage{min-height:300px;background-position:68% center}.sss-project-film .sss-promo-video{object-position:68% center}.sss-project-film .sss-promo-slide{background:linear-gradient(0deg,rgba(7,12,9,.95),rgba(7,12,9,.58) 55%,rgba(7,12,9,.12))!important}}
-@media(prefers-reduced-motion:reduce){.sss-project-film .sss-promo-video{transition:none}}
+@media(max-width:600px){.sss-project-film .sss-promo-stage{min-height:300px;background-position:68% center}.sss-project-film .sss-project-film-video{object-position:68% center}.sss-project-film .sss-promo-slide{background:linear-gradient(0deg,rgba(7,12,9,.95),rgba(7,12,9,.58) 55%,rgba(7,12,9,.12))!important}}
+@media(prefers-reduced-motion:reduce){.sss-project-film .sss-project-film-video{transition:none}}
 
-.sss-project-film .sss-promo-video.is-playing{display:block}
+.sss-project-film .sss-project-film-video.is-playing{display:block}
