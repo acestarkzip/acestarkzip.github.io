@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생이 몸통 속도를 몰래 보던 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다."><title>백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그"><meta property="og:description" content="서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생이 몸통 속도를 몰래 보던 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다."><meta property="og:url" content="https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-22"><meta property="article:modified_time" content="2026-12-22"><meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-01-3db9a3e56089.webp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그","description":"서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생이 몸통 속도를 몰래 보던 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.","datePublished":"2026-12-22","mainEntityOfPage":"https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-22"}</script>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다."><title>백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그"><meta property="og:description" content="서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다."><meta property="og:url" content="https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-22"><meta property="article:modified_time" content="2026-12-22"><meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-01-3db9a3e56089.webp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그","description":"서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.","datePublished":"2026-12-22","mainEntityOfPage":"https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-22"}</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -112,19 +112,19 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</li></ol></nav>
 </div>
 <div class="article-meta"><span class="category">PROJECT LOG / BAEKGU</span><time datetime="2026-12-22">2026-12-22</time></div>
-<h1 class="article-title" id="article-title">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</h1><p class="rn-description">서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생이 몸통 속도를 몰래 보던 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.</p>
+<h1 class="article-title" id="article-title">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</h1><p class="rn-description">서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.</p>
 <div class="rn-meta"><span>2026.12.22</span><span>프로젝트 · 실험 기록</span><span>백구 프로젝트 개발일지</span></div><div class="rn-tags"><span>백구</span><span>사족보행</span><span>Isaac Lab</span><span>강화학습</span><span>STS3215</span><span>증류</span><span>휴대폰 조종</span><span>Sim2Real</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 함정 1: 학생이 몸통 속도를 몰래 보고 있었다</a><a href="#section-7">5. 함정 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></details>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</a><a href="#section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></details>
 <h2 id="section-1">요약</h2>
 <ul>
 <li>서보 도착 전날, 백구(BAEKGU) 1호기가 <strong>실물 센서만으로</strong> 걷도록 정책을 다시 만들었다. 시뮬레이션의 정답 정보를 보는 선생 정책을, 실물에서 얻을 수 있는 정보만 보는 학생 정책이 따라 배우게 했다(증류).</li>
 <li>서보 지연 0~40 ms, 힘 ±20%, 영점 오차 ±0.03 rad를 무작위로 넣었다. 같은 조건에서 흔들림 없이 학습한 정책은 <strong>6,728번</strong>, 흔들림을 넣어 학습한 정책은 <strong>1번</strong> 넘어졌다.</li>
 <li>정책을 로봇용 numpy 코드로 내보내고, 안전 감시기와 휴대폰 조종 페이지를 만들어 <strong>휴대폰으로 시뮬레이션 속 백구를 조종</strong>했다. 내보낸 코드와 시뮬레이터의 관절 목표는 6.3e-07 rad 차이로 일치했다.</li>
-<li>그 과정에서 함정 두 개를 찾았다. 학생이 설정 이름 하나 때문에 <strong>몸통 속도를 몰래 보고 있었고</strong>, 변수 이름 하나가 겹쳐서 <strong>오늘 학습한 정책이 모두 설계 자세가 아닌 거의 편 다리로 서 있었다.</strong> 둘 다 원인을 코드에서 확인하고 고쳤다.</li>
+<li>그 과정에서 문제 두 개를 찾았다. 설정 이름 하나 때문에 학생 정책 입력에 <strong>몸통 속도가 포함되어 있었고</strong>, 변수 이름 하나가 겹쳐서 <strong>오늘 학습한 정책이 모두 설계 자세가 아닌 거의 편 다리로 서 있었다.</strong> 둘 다 원인을 코드에서 확인하고 고쳤다.</li>
 <li><strong>모든 결과는 시뮬레이션이며 실물 서보 시험은 아직 하지 않았다.</strong></li>
 </ul>
-<p><strong>English summary:</strong> Day 2 of BAEKGU. We distilled a student policy that uses only on-robot sensors, trained it under servo delay, strength and zero-offset randomization (falls 6,728 → 1 under the same randomized test), exported it to a numpy runtime that matches the simulator (6.3e-07 rad), and teleoperated the simulated robot from a phone through a safety supervisor. Two traps: the student read base velocity because rsl-rl 3.x ignores the inherited <code>"student"</code> key, and our servo model stored its zero-offset noise in the same attribute Isaac Lab uses for the stance offset, so every policy trained after that change stood nearly straight-legged. Both are fixed; a 1-minute check now runs before every long training. Simulation only.</p>
+<p><strong>English summary:</strong> Day 2 of BAEKGU. We distilled a student policy that uses only on-robot sensors, trained it under servo delay, strength and zero-offset randomization (falls 6,728 → 1 under the same randomized test), exported it to a numpy runtime that matches the simulator (6.3e-07 rad), and teleoperated the simulated robot from a phone through a safety supervisor. Two issues: the student policy received base velocity as input because rsl-rl 3.x ignores the inherited <code>"student"</code> key, and our servo model stored its zero-offset noise in the same attribute Isaac Lab uses for the stance offset, so every policy trained after that change stood nearly straight-legged. Both are fixed; a 1-minute check now runs before every long training. Simulation only.</p>
 <p><em>모든 수치는 Isaac Sim 5.1 / Isaac Lab 2.3.2 시뮬레이션(RTX 5070 Ti 노트북, flat task, 2.3 kg 조건, 로봇 64대 × 명령 6종 × 10초) 결과다. 서보 부하는 무릎 링크 예비 모델(D2)과 C018 토크-속도 곡선으로 계산한 서보 기준 RMS를 정격 토크(0.98 N·m)로 나눈 추정치다. 실물 시험이나 검증 관문 통과는 주장하지 않는다.</em></p>
 <h2 id="section-2">오늘의 흐름</h2>
 <p><a href="/archive/baekgu-c018-servo-gait-physics/">어제 글</a>에서는 서보를 고르고 물리 설정을 고쳐 시뮬레이션에서 걷는 정책(자세 4)까지 갔다. 오늘의 목표는 그 정책을 <strong>실물에 올릴 수 있는 형태</strong>로 바꾸는 것이었다.</p>
@@ -154,8 +154,8 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 <tr class="even">
 <td>14시</td>
-<td><strong>함정 1</strong> 발견: 학생 입력 50개</td>
-<td>재증류, 진짜 학생은 넘어짐 23</td>
+<td><strong>문제 1</strong> 발견: 학생 입력 50개</td>
+<td>재증류, 수정 후 학생 정책은 넘어짐 23</td>
 </tr>
 <tr class="odd">
 <td>15~16시</td>
@@ -164,7 +164,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 <tr class="even">
 <td>17시</td>
-<td><strong>함정 2</strong> 원인 확인: 기준 자세 0</td>
+<td><strong>문제 2</strong> 원인 확인: 기준 자세 0</td>
 <td>수정, 1분 검사 OFFSET_OK, 재학습 시작</td>
 </tr>
 </tbody>
@@ -261,7 +261,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<p>흔들림 없이 배운 정책은 로봇 한 대당 약 0.6초마다 넘어졌다. 그대로 실물에 올렸다면 넘어졌을 가능성이 높다. 다만 이 비교는 뒤에서 설명할 두 함정이 있던 상태라, "오차를 넣고 학습해야 버틴다"는 <strong>선생 수준의 결론</strong>만 유효하게 남겼다.</p>
+<p>흔들림 없이 배운 정책은 로봇 한 대당 약 0.6초마다 넘어졌다. 그대로 실물에 올렸다면 넘어졌을 가능성이 높다. 다만 이 비교는 뒤에서 설명할 두 문제가 있던 상태라, "오차를 넣고 학습해야 버틴다"는 <strong>선생 수준의 결론</strong>만 유효하게 남겼다.</p>
 <h2 id="section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</h2>
 <p>서보가 도착하면 정책만 바꿔 끼우면 되도록 실물 쪽 경로를 먼저 만들었다. 노트북에서 학습한 정책이 실제 서보 명령이 되기까지의 흐름은 이렇다.</p>
 <div class="diagram"><div class="diagram-label">DEPLOY PATH</div><div role="img"><svg class="rn-wide-diagram" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="정책이 서보 명령이 되기까지의 흐름">
@@ -356,15 +356,15 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/teleop-sim.gif" alt="휴대폰으로 시뮬레이션 속 백구를 조종하는 장면 (전진, 옆걸음, 회전, 정지 버튼). 이 정책은 두 함정이 있던 상태" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="640" height="281" decoding="async" loading="eager" fetchpriority="high"></p>
-<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">휴대폰으로 시뮬레이션 속 백구를 조종하는 장면 (전진, 옆걸음, 회전, 정지 버튼). 이 정책은 두 함정이 있던 상태</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/teleop-sim.gif" alt="휴대폰으로 시뮬레이션 속 백구를 조종하는 장면 (전진, 옆걸음, 회전, 정지 버튼). 이 정책은 두 문제가 있던 상태" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="640" height="281" decoding="async" loading="eager" fetchpriority="high"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">휴대폰으로 시뮬레이션 속 백구를 조종하는 장면 (전진, 옆걸음, 회전, 정지 버튼). 이 정책은 두 문제가 있던 상태</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-02-3db83122fdaf.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-02-3db83122fdaf.webp" alt="휴대폰 조종 페이지: 조이스틱(전후·좌우), 회전 슬라이더, 정지 버튼" style="display:block;width:100%;max-width:360px;margin:0 auto;height:auto;border-radius:8px" width="880" height="1498" srcset="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-02-3db83122fdaf-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-02-3db83122fdaf-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-02-3db83122fdaf.webp 880w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 <p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">휴대폰 조종 페이지: 조이스틱(전후·좌우), 회전 슬라이더, 정지 버튼</p>
 <p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-04-8e8c62156719.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-04-8e8c62156719.webp" alt="정지 버튼: 상태가 &quot;정지됨&quot;으로 잠기고 명령이 0으로 고정된다" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1400" height="615" srcset="https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-04-8e8c62156719-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-04-8e8c62156719-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-04-8e8c62156719-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-real-robot-policy-phone-teleop/image-04-8e8c62156719.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
 <p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">정지 버튼: 상태가 &quot;정지됨&quot;으로 잠기고 명령이 0으로 고정된다</p>
-<p>휴대폰, 감시기, 정책, 시뮬레이션 속 백구까지 전체 경로가 동작하는 것은 확인했다. 다만 이 영상의 정책은 아래 두 함정이 모두 있던 상태라 <strong>경로가 동작한다는 근거로만</strong> 쓴다.</p>
-<h2 id="section-6">4. 함정 1: 학생이 몸통 속도를 몰래 보고 있었다</h2>
-<p>오전에 증류한 학생은 선생과 서보 부하가 거의 같았다(정지 86% vs 85%, 이동 108~128% vs 108~125%). 증류 오차도 0.0004로 아주 낮았다. 너무 잘 따라 해서 이상했지만 그냥 넘어갔다.</p>
+<p>휴대폰, 감시기, 정책, 시뮬레이션 속 백구까지 전체 경로가 동작하는 것은 확인했다. 다만 이 영상의 정책은 아래 두 문제가 모두 있던 상태라 <strong>경로가 동작한다는 근거로만</strong> 쓴다.</p>
+<h2 id="section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</h2>
+<p>오전에 증류한 학생은 선생과 서보 부하가 거의 같았다(정지 86% vs 85%, 이동 108~128% vs 108~125%). 증류 오차도 0.0004로 아주 낮았다. 차이가 지나치게 작았지만 이때는 원인을 확인하지 않았다.</p>
 <p>오후에 정책을 내보내자 내보내기 도구가 멈췄다.</p>
 <pre class="text"><code>ValueError: policy input 50 != observation 47</code></pre>
 <p>학생 신경망의 입력이 47개가 아니라 50개였다. 빠져야 할 몸통 속도 3개가 들어가 있었다. rsl-rl 3.1.2 소스를 확인했다.</p>
@@ -376,7 +376,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 수정</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>obs_groups <span class="op">=</span> {<span class="st">&quot;policy&quot;</span>: [<span class="st">&quot;student&quot;</span>], <span class="st">&quot;teacher&quot;</span>: [<span class="st">&quot;policy&quot;</span>]}</span></code></pre></div>
-<p>진짜 47입력 학생을 다시 증류해 평가했다. 증류 오차는 0.0071로 높아졌고, 넘어짐도 늘었다.</p>
+<p>입력을 47개로 바로잡은 학생 정책을 다시 증류해 평가했다. 증류 오차는 0.0071로 높아졌고, 넘어짐도 늘었다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr class="header">
@@ -389,28 +389,28 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </thead>
 <tbody>
 <tr class="odd">
-<td>가짜 학생 (몸통 속도 봄) / 흔들림 켬</td>
+<td>수정 전 학생 정책 (몸통 속도 포함) / 흔들림 켬</td>
 <td>1</td>
 <td style="text-align: right;">81%</td>
 <td>96~117%</td>
 <td style="text-align: right;">-0.15</td>
 </tr>
 <tr class="even">
-<td>진짜 학생 / 흔들림 켬</td>
+<td>수정 후 학생 정책 / 흔들림 켬</td>
 <td>0/12/0/3/1/7 = <strong>23</strong></td>
 <td style="text-align: right;">72%</td>
 <td>93~116%</td>
 <td style="text-align: right;">-0.12</td>
 </tr>
 <tr class="odd">
-<td>진짜 학생 / 흔들림 끔</td>
+<td>수정 후 학생 정책 / 흔들림 끔</td>
 <td>0/0/0/0/0/1 = 1</td>
 <td style="text-align: right;">82%</td>
 <td>108~127%</td>
 <td style="text-align: right;">-0.14</td>
 </tr>
 <tr class="even">
-<td>진짜 학생 / 흔들림 켬 + 어깨 133 g</td>
+<td>수정 후 학생 정책 / 흔들림 켬 + 어깨 133 g</td>
 <td>0/3/0/0/1/0 = 4</td>
 <td style="text-align: right;">73%</td>
 <td>88~109%</td>
@@ -420,7 +420,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </table></div>
 <p>실물 센서만으로 걷는 것이 그만큼 어렵다는 뜻이다. 오전의 학생 결과는 무효로 표시하고 기록은 지우지 않았다. 어깨에 서보 무게를 실은 배치에서 오히려 넘어짐이 줄어든 것은 몸통이 가벼워지고 무게중심이 낮아졌기 때문으로 보이지만 확인하지 않은 가설이다.</p>
 <p>교훈: 결과가 예상보다 좋을 때도 입력부터 확인한다. 경고 한 줄을 놓쳐서 반나절 학습을 다시 했다.</p>
-<h2 id="section-7">5. 함정 2: 모든 정책이 편 다리로 서 있었다</h2>
+<h2 id="section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</h2>
 <h3>일치 검사가 0.35 rad씩 어긋났다</h3>
 <p>내보낸 numpy 실행기에 시뮬레이터가 기록한 관찰을 넣고 관절 목표를 비교했다. 허벅지 목표가 <strong>모든 순간 정확히 0.35 rad</strong> 어긋났다. 0.35는 설계 자세의 허벅지 각도다. 내보내기 도구를 고쳐 시뮬레이터가 실제로 쓰는 기준 자세를 출력하게 했더니 결과는 이랬다.</p>
 <pre class="text"><code>OFFSETS action [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -592,7 +592,7 @@ OFFSET_OK</code></pre>
 </thead>
 <tbody>
 <tr class="odd">
-<td>학생이 실물 센서만 보는가</td>
+<td>학생 정책이 실물 센서 값만 입력받는가</td>
 <td>내보내기 도구의 입력 개수 검사</td>
 <td>처음 50개 (실패) → 수정 후 47개</td>
 </tr>
@@ -633,7 +633,7 @@ OFFSET_OK</code></pre>
 </tr>
 <tr class="even">
 <td>어떤 문제가 있었나</td>
-<td>학생이 몸통 속도를 봄, 일치 검사 0.35 rad 불일치, 무릎 보정 무효, 설정을 고쳐도 편 다리 그대로</td>
+<td>학생 정책 입력에 몸통 속도 포함, 일치 검사 0.35 rad 불일치, 무릎 보정 무효, 설정을 고쳐도 편 다리 그대로</td>
 </tr>
 <tr class="odd">
 <td>원인</td>
@@ -678,7 +678,7 @@ OFFSET_OK</code></pre>
 
 <section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/baekgu-c018-servo-gait-physics/"><span class="related-post-date">이전 개발일지 · 2026-12-21</span><span class="related-post-title">백구 1호기 개발일지: 국산 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기</span><span class="related-post-summary">국산 서보 C018을 고르고, 무릎 방향과 PhysX solver 설정을 고쳐 시뮬레이션 보행까지 도달한 첫날 기록.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/reality-gap-system-identification-sim-to-real/"><span class="related-post-date">관련 연구노트 · 2026-12-08</span><span class="related-post-title">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</span><span class="related-post-summary">회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/physical-ai-isaac-lab-environments/"><span class="related-post-date">관련 연구노트 · 2026-12-03</span><span class="related-post-title">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</span><span class="related-post-summary">Physical AI의 범위와 Sim-to-Real 문제를 입문자 눈높이로 설명하고, Isaac Sim과 Isaac Lab의 역할, 학습 환경의 구성 순서, 로봇·센서 예제를 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
 <div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 함정 1: 학생이 몸통 속도를 몰래 보고 있었다</a><a href="#section-7">5. 함정 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></aside></div></main>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</a><a href="#section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
