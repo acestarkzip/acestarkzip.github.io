@@ -5,6 +5,28 @@
   const video = root.querySelector("video");
   const stage = root.querySelector(".sss-promo-stage");
   if (!video || !stage) return;
+  // Give the film a logical parent in browser history without flashing the collection on entry.
+  // Only ordinary same-tab activation is intercepted; new tabs and modified clicks keep normal link behavior.
+  const projectPath = document.documentElement.lang.startsWith("en") ? "/en/projects/" : "/projects/";
+  const filmLink = stage.querySelector("a.sss-promo-slide");
+  const restoreProject = () => {
+    // A cached homepage document may be restored for the synthetic project entry.
+    // Reload the actual collection at that URL without adding another history entry.
+    if (location.pathname === projectPath && history.state?.sssProjectFilmParent) location.reload();
+  };
+  window.addEventListener("pageshow", restoreProject);
+  window.addEventListener("popstate", restoreProject);
+  filmLink?.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || (filmLink.target && filmLink.target !== "_self")) return;
+    const target = new URL(filmLink.href, location.origin);
+    if (target.origin !== location.origin || !/^\/(?:en\/)?gallery\/$/.test(target.pathname) || !target.searchParams.has("album")) return;
+    target.searchParams.set("entry", "project-film");
+    try { history.pushState({ sssProjectFilmParent: true }, "", projectPath); }
+    catch { return; } // Leave the native album link usable if history is unavailable.
+    event.preventDefault();
+    location.assign(target.href);
+  });
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
   let inView = false, active = true, request = null, focused = false;
