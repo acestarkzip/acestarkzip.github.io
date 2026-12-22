@@ -9,6 +9,16 @@
   const tr = (ko, english) => en ? english : ko;
   const state = { items: [], admin: false, loadState: "loading" };
   const hasGrid = Boolean(document.getElementById("project-items-grid"));
+  // The homepage film creates a logical project history entry. Some engines reuse
+  // this collection document for the preceding same-document homepage entry after reload.
+  // On traversal only, replace the displayed document with the real homepage.
+  if (hasGrid) {
+    const restoreHome = () => {
+      if (/^\/(?:en\/)?(?:index\.html)?$/.test(location.pathname)) location.reload();
+    };
+    window.addEventListener("popstate", restoreHome);
+    window.addEventListener("pageshow", restoreHome);
+  }
   // Saved gallery items only carry a total, so photo/video counts come from the public album list.
   let albumMix = new Map(), albumsPending = hasGrid;
 
