@@ -8,6 +8,8 @@ const origin = process.argv[2] || 'http://127.0.0.1:8765';
 const photoBuf = readFileSync(process.env.PHOTO || '/tmp/gallery-fixture/photo.png');
 const L = (ko, en) => ({ ko, en });
 const P = (n) => ({ type: 'photo', src: '/api/gallery/media/p' + n, alt: L('사진 ' + n, 'Photo ' + n) });
+const filmAlbumId = '878a2452-5467-4ccd-aec2-351fe67e9eaf';
+const filmAlbum = { id: filmAlbumId, title: L('백구', 'BAEKGU'), description: L('', ''), date: '2026-12-21', category: 'simulation', media: Array.from({ length: 13 }, (_, i) => P(i % 4 + 1)) };
 const albums = [
   { id: 'alpha', title: L('알파', 'Alpha'), description: L('Isaac Lab 보행', 'Isaac Lab locomotion'), date: '2026-12-17', category: 'simulation', media: [P(1), P(2), P(3)] },
   ...Array.from({ length: 9 }, (_, i) => ({ id: 'f' + i, title: L('채움 ' + i, 'Filler ' + i), description: L('', ''), date: '2025-0' + (i + 1) + '-01', category: 'robotics', media: [P(4)] }))
@@ -145,6 +147,31 @@ for (const name of wanted) {
       await page.reload();
       await page.locator('#project-items-empty').waitFor({state:'visible'});
       assert.match(await page.locator('#project-items-empty h2').innerText(), /불러오지 못했습니다|Could not load/);
+      // 5) Real homepage film activation -> album -> actual project page -> home.
+      projectMode = 'loaded';
+      albums.push(filmAlbum);
+      try {
+        await page.goto(origin + home);
+        const film = page.locator('[data-project-film] a.sss-promo-slide');
+        await film.scrollIntoViewIfNeeded();
+        await film.click();
+        await open(page);
+        assert.equal(new URL(page.url()).pathname, gal, 'film opens localized gallery');
+        assert.equal(await page.locator('#gallery-position').innerText(), '13 / 13');
+        assert.ok(!new URL(page.url()).searchParams.has('entry'), 'transient route marker removed');
+        const filmLen = await len();
+        await page.locator('#gallery-prev').click();
+        assert.equal(await len(), filmLen);
+        await page.goBack(); await page.locator('.pc-card-link').waitFor();
+        assert.equal(new URL(page.url()).pathname, projects, 'film Back loads actual collection');
+        await page.goForward(); await open(page);
+        assert.equal(await page.locator('#gallery-position').innerText(), '12 / 13');
+        await page.locator('#gallery-close').click();
+        await page.locator('.pc-card-link').waitFor();
+        assert.equal(new URL(page.url()).pathname, projects, 'film close returns to actual collection');
+        await page.goBack(); await page.locator('[data-project-film]').waitFor();
+        assert.equal(new URL(page.url()).pathname, home, 'next Back returns to the homepage');
+      } finally { albums.pop(); }
       assert.deepEqual(errors, []);
       console.log('PASS gallery history', name, lang, width);
       await context.close();
