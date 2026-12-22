@@ -1177,7 +1177,7 @@ const DEF={watermark:{enabled:true,opacity:60,scale:130,position:"br",thumb:true
 const POS={br:"우측 하단",bl:"좌측 하단",tr:"우측 상단",tl:"좌측 상단"};
 const BRAND={name:"S급로봇연구소",color:"#f1f5ef",fontRatio:24/90,gapRatio:12/90,tracking:-0.025};
 const MAX={display:2560,thumb:960},QUALITY={display:.9,thumb:.82};
-let state=null,revision=0,logo=null,sample=null,sampleBitmap=null,view="public",job=null,dirty=false;
+let state=null,revision=0,logo=null,sample=null,sampleBitmap=null,view="public",job=null,dirty=false,regenerateAfterJob=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const loc=v=>typeof v==="string"?v:(v&&(v.ko||v.en))||"";
 const fmtKB=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.round(n/1024)+"KB";
@@ -1315,7 +1315,7 @@ async function posters(all){
 }
 async function generate(ev){
  const manual=ev instanceof Event;
- if(job)return;const list=pending();if(!list.length&&!pendingVideos(manual).length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
+ if(job){if(!manual)regenerateAfterJob=true;return}const list=pending();if(!list.length&&!pendingVideos(manual).length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
  job={done:0,total:list.length,fail:0};$("wmGenerate").disabled=true;
  try{await brand();let cur=null,bmp=null,summary="";
   if(list.length){
@@ -1331,7 +1331,7 @@ async function generate(ev){
   const made=await posters(manual);
   $("wmJob").textContent=(summary||"공개 이미지는 최신 상태입니다.")+(made?" · 영상 포스터 "+made+"개 생성":"")}
  catch(e){$("wmJob").textContent="생성 중단 · "+msg(e)}
- finally{job=null;$("wmGenerate").disabled=false;await refresh(false)}
+ finally{const rerun=regenerateAfterJob;regenerateAfterJob=false;job=null;$("wmGenerate").disabled=false;await refresh(rerun)}
 }
 $("wmGenerate").addEventListener("click",generate);
 $("wmHash").addEventListener("click",async()=>{const b=$("wmHash");b.disabled=true;const out=[];
