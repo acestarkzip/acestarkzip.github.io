@@ -196,7 +196,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 (()=>{try{const root=document.documentElement,s=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(!matchMedia("(max-width:680px)").matches||!s||s.path!==location.pathname||s.search!==location.search||Date.now()-s.time>30000)return;root.classList.add("sss-language-scroll-restored");root.style.scrollBehavior="auto";root.style.visibility="hidden";const restore=()=>{const el=s.section&&document.getElementById(s.section);window.scrollTo({top:Math.max(0,el?window.scrollY+el.getBoundingClientRect().top+s.offset:s.y),behavior:"instant"});};document.addEventListener("DOMContentLoaded",()=>{restore();requestAnimationFrame(()=>{restore();root.style.visibility="";root.style.scrollBehavior="";});},{once:true});}catch(e){document.documentElement.style.visibility="";}})();
 </script>
 <script>
-(()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>h==="#blog"||h==="#library";let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&nav.type==="back_forward")return;const internal=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(en\/)?(index\.html)?$/.test(u.pathname)&&(!nav||nav.type==="navigate");}catch(_){return false;}})(),animate=fromGallery||internal;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,4000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!animate||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
+(()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>h==="#archive";if(location.hash==="#blog"||location.hash==="#library")history.replaceState(history.state,"",path+location.search+"#archive");let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&nav.type==="back_forward")return;const internal=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(en\/)?(index\.html)?$/.test(u.pathname)&&(!nav||nav.type==="navigate");}catch(_){return false;}})(),animate=fromGallery||internal;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,4000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!animate||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
 </script>
 <link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261222-project-cards-aligned-v2">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261214-layout-v1-2">
@@ -279,7 +279,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
     <a href="/#domains">연구분야</a>
     <a href="/#projects">프로젝트</a>
     <a href="/#gallery" data-gallery-link="true">갤러리</a>
-    <a href="/#blog">아카이브</a>
+    <a href="/#archive">아카이브</a>
     <a href="/#contact">문의</a>
     <a href="/#community" data-community-link="true">커뮤니티</a>
     <a class="language-switch" href="https://www.sssrobotics.com/en/" lang="en" aria-label="Switch language to English">ENGLISH</a>
@@ -334,7 +334,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <a class="text-link hero-link" href="#projects">EXPLORE PROJECTS <span aria-hidden="true">↘</span></a>
 
-<a class="text-link hero-link hero-link-secondary" href="#blog">TECHNICAL ARCHIVE <span aria-hidden="true">↘</span></a>
+<a class="text-link hero-link hero-link-secondary" href="#archive">TECHNICAL ARCHIVE <span aria-hidden="true">↘</span></a>
 
 </div>
 
@@ -504,6 +504,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <p class="blog-footnote">RESEARCH GALLERY · 시뮬레이션·로봇 실험 사진 기록을 모아봅니다.</p>
 <div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/gallery/" data-gallery-cta="true"><span class="archive-cta-label">갤러리 전체보기</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
 </section>
+<span id="archive" aria-hidden="true" style="display:block;height:0"></span>
 <section class="blog-section shell" id="blog" aria-labelledby="blog-title">
 
 <div class="section-heading">
@@ -753,7 +754,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261220-perf-v1"), 900);
 
 </script> 
 <script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
-<script src="/js/member-auth-ui.js?v=20261222-project-card-arrow-v2" defer></script>
+<script src="/js/member-auth-ui.js?v=20261222-archive-anchor-v1" defer></script>
 
 
 <!-- Cloudflare Web Analytics -->
@@ -763,7 +764,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261220-perf-v1"), 900);
 <script src="/js/home-performance.js?v=20261214-v1-1" defer></script>
 <script src="/js/home-promotion.js?v=20261214-runtime-v1-5" defer></script>
 <script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>
-<script src="/js/sss-assistant.js?v=20261217-gallery-first-v1" defer></script>
+<script src="/js/sss-assistant.js?v=20261222-archive-anchor-v1" defer></script>
 <script src="/js/project-film.js?v=20261222-project-film-return-v1" defer></script>
 </body>
 </html>

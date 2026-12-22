@@ -29,7 +29,7 @@ try{
      await page.goto(origin+path,{waitUntil:'domcontentloaded'});
      await page.locator('#domains .sss-native-loop .sss-card-focused').first().waitFor();
      const panel=page.locator('#sss-assistant-panel'),launcher=page.locator('.sss-assistant-launcher');
-     const archive=path==='/'?'blog':'library';
+     const archive='archive';
      for(const [from,to,reduced] of [['community','domains',false],['domains','community',false],['contact','domains',false],['domains','contact',false],[archive,'projects',false],['community','domains',true]]){
       await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
       await page.evaluate(id=>document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}),from);

@@ -1001,7 +1001,7 @@
             respondWithThinking(
               QUICK_ACTIONS[0],
               answer.answer,
-              (row) => appendMessageLink(row, TEXT.archiveLink, IS_EN ? "/en/archive/" : "#blog")
+              (row) => appendMessageLink(row, TEXT.archiveLink, IS_EN ? "/en/archive/" : "#archive")
             );
           }
         },
@@ -1570,7 +1570,7 @@
       const behavior = reduced ? "instant" : "smooth";
       target.scrollIntoView({ behavior, block: "start" });
     }
-    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Gallery","gallery"],["Archive","library"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","blog"],["문의하기","contact"],["커뮤니티","community"]];
+    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Gallery","gallery"],["Archive","archive"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","archive"],["문의하기","contact"],["커뮤니티","community"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
       panel.classList.add("is-menu-view");
@@ -1590,7 +1590,7 @@
     }
     for (const [label,id] of items) {
       const a = createElement("a", "sss-menu-link");
-      const symbols = {about:"⌂",domains:"◈",projects:"▦",gallery:"▧",blog:"▤",library:"▤",approach:"◎",future:"↗",community:"♧",contact:"✉"};
+      const symbols = {about:"⌂",domains:"◈",projects:"▦",gallery:"▧",archive:"▤",approach:"◎",future:"↗",community:"♧",contact:"✉"};
       const mark = createElement("span", "sss-menu-icon", symbols[id]);
       mark.setAttribute("aria-hidden","true");
       a.append(createElement("span","",label));
@@ -1634,7 +1634,7 @@
       if (/^\/community(\/|$)/.test(route)) active = "community";
       else if (/^\/gallery(\/|$)/.test(route)) active = "gallery";
       else if (/^\/(account|login|register|signup)(\/|$)/.test(route)) active = "account";
-      else if (/^\/(archive|posts|articles)(\/|$)/.test(route) || document.body.classList.contains("archive-page")) active = IS_EN ? "library" : "blog";
+      else if (/^\/(archive|posts|articles)(\/|$)/.test(route) || document.body.classList.contains("archive-page")) active = "archive";
       else if (route === "/") {
         const sections = items.map(([,id])=>({id,el:document.getElementById(id)})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
         active = sections[0]?.id || "about";

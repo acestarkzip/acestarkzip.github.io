@@ -37,7 +37,7 @@
     const notice = document.createElement("p");
     notice.textContent = message;
     const back = document.createElement("a");
-    back.href = "/#blog";
+    back.href = "/#archive";
     back.className = "text-link";
     back.textContent = "블로그 목록으로 돌아가기 ↗";
     contentElement.append(notice, back);

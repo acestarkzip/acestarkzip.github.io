@@ -14,12 +14,12 @@
     const onHome = /^(?:\/en)?\/(?:index\.html)?$/.test(location.pathname);
     // Only top-level menu links count; the language pair also links to /archive/ on archive pages.
     const menuLinks = () => [...nav.children].filter(a => a.matches && a.matches("a:not(.language-switch)"));
-    let archive = menuLinks().find(a => a.matches('a[href="/#blog"],a[href="/en/#library"],a[data-member-section="archive"],a[href="/archive/"],a[href="/en/archive/"]'));
+    let archive = menuLinks().find(a => a.matches('a[href="/#archive"],a[href="/en/#archive"],a[data-member-section="archive"],a[href="/archive/"],a[href="/en/archive/"]'));
     let gallery = menuLinks().find(a => a.matches("[data-gallery-link]"));
     // Gallery pages keep the Archive entry so every page shows the same menu.
     if (!archive && gallery) {
       archive = document.createElement("a");
-      archive.href = home + (isEnglish ? "#library" : "#blog");
+      archive.href = home + "#archive";
       archive.textContent = isEnglish ? "ARCHIVE" : "아카이브";
       gallery.after(archive);
     }
@@ -75,7 +75,7 @@
     const labels={about:["소개","ABOUT"],domains:["연구분야","DOMAINS"],projects:["프로젝트","PROJECTS"],archive:["아카이브","ARCHIVE"],contact:["문의","CONTACT"]};
     nav.querySelectorAll("[data-member-section]").forEach(a=>{
       const key=a.dataset.memberSection;
-      a.href=home+"#"+(key==="archive"?(isEnglish?"library":"blog"):key);
+      a.href=home+"#"+key;
       a.textContent=labels[key][isEnglish?1:0];
     });
     const brand=document.querySelector(".header-brand");
@@ -1143,7 +1143,7 @@
  body.archive-page .archive-actions .archive-cta{margin:8px auto 0!important;width:auto!important;min-width:0!important;max-width:100%;justify-content:center!important}
  body.archive-page .primary-nav a.active .nav-dot{display:inline-block!important;flex:0 0 5px;width:5px;height:5px;margin:0 0 0 6px;border-radius:50%;background:var(--green,#76b900);box-shadow:0 0 9px var(--green,#76b900);vertical-align:middle}
  `;document.head.append(style);
- const sync=()=>{const a=document.querySelector('.primary-nav a[href="/#blog"],.primary-nav a[href="/en/#library"]');if(!a)return;a.classList.add("active");a.setAttribute("aria-current","page");if(!a.querySelector(".nav-dot")){const dot=document.createElement("span");dot.className="nav-dot";dot.setAttribute("aria-hidden","true");a.append(dot);}};
+ const sync=()=>{const a=document.querySelector('.primary-nav a[href="/#archive"],.primary-nav a[href="/en/#archive"]');if(!a)return;a.classList.add("active");a.setAttribute("aria-current","page");if(!a.querySelector(".nav-dot")){const dot=document.createElement("span");dot.className="nav-dot";dot.setAttribute("aria-hidden","true");a.append(dot);}};
  sync();document.addEventListener("DOMContentLoaded",sync,{once:true});window.addEventListener("pageshow",sync);
 })();
 
@@ -1196,7 +1196,7 @@
     if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
     else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
     else if(/^\/gallery(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-gallery-link"));
-    else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>["#blog","#library"].includes(url(a).hash)||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
+    else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>url(a).hash==="#archive"||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
     else if(route==="/"){
      const sections=links.map(a=>({a,u:url(a)})).filter(x=>x.u.origin===location.origin&&normalize(x.u.pathname)===path&&x.u.hash).map(x=>({a:x.a,el:document.getElementById(x.u.hash.slice(1))})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);
      current=sections[0]?.a||null;
