@@ -271,10 +271,21 @@
           const description = document.createElement("span");
           description.className = "pc-card-description"; description.textContent = item.description; body.append(description);
         }
+        const tail = document.createElement("span");
+        tail.className = "pc-card-tail";
+        const action = document.createElement("span");
+        action.className = "pc-card-action";
+        action.textContent = item.type === "archive" ? tr("게시글 읽기", "Read article") : tr("앨범 보기", "View album");
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        action.append(arrow);
+        tail.append(action);
         if (item.type === "gallery" && item.count) {
           const count = document.createElement("span");
-          count.className = "pc-card-count"; count.textContent = tr(item.count + "개 미디어", item.count + (item.count === 1 ? " media" : " media")); body.append(count);
+          count.className = "pc-card-count"; count.textContent = tr(item.count + "개 미디어", item.count + " media"); tail.append(count);
         }
+        body.append(tail);
         link.append(visual, body);
         card.append(link);
         if (state.admin) {
