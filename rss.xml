@@ -6,7 +6,7 @@
     <description>NVIDIA Isaac Sim, OpenUSD, ROS 2 기반 로봇 시뮬레이션과 Physical AI 기술 문서 및 엔지니어링 사례를 소개합니다.</description>
     <language>ko-KR</language>
     <atom:link href="https://www.sssrobotics.com/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 12:00:00 GMT</lastBuildDate>
 
 
 
@@ -71,6 +71,15 @@
 
 
 
+    <item>
+      <title>백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</title>
+      <link>https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생이 몸통 속도를 몰래 보던 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.</description>
+      <category>프로젝트</category>
+      <category>실험 PoC</category>
+    </item>
     <item>
       <title>백구 1호기 개발일지: 국산 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기</title>
       <link>https://www.sssrobotics.com/archive/baekgu-c018-servo-gait-physics/</link>
