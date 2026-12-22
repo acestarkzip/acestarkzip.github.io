@@ -8,6 +8,9 @@
   const en = document.documentElement.lang.toLowerCase().startsWith("en");
   const tr = (ko, english) => en ? english : ko;
   const state = { items: [], admin: false, loadState: "loading" };
+  const hasGrid = Boolean(document.getElementById("project-items-grid"));
+  // Saved gallery items only carry a total, so photo/video counts come from the public album list.
+  let albumMix = new Map(), albumsPending = hasGrid;
 
   const safePath = (value) => {
     try {
@@ -85,6 +88,48 @@
       return false;
     }
   };
+  const loadAlbumMix = async () => {
+    try {
+      const response = await fetch("/api/gallery/albums", { signal: AbortSignal.timeout(5000) });
+      const albums = response.ok ? await response.json() : [];
+      if (Array.isArray(albums)) albumMix = new Map(albums.map((album) => {
+        const media = Array.isArray(album?.media) ? album.media : [];
+        return ["gallery:" + album?.id, {
+          photos: media.filter((entry) => entry?.type === "photo").length,
+          videos: media.filter((entry) => entry?.type === "video" || entry?.type === "youtube").length
+        }];
+      }));
+    } catch { /* Cards fall back to the generic gallery label. */ }
+    albumsPending = false;
+    changed();
+  };
+  /* archive | photo | video | mixed | gallery (gallery = media mix unknown) */
+  const kindOf = (item) => {
+    if (item.type === "archive") return "archive";
+    const mix = albumMix.get(item.id);
+    if (!mix || (!mix.photos && !mix.videos)) return "gallery";
+    return mix.photos && mix.videos ? "mixed" : mix.videos ? "video" : "photo";
+  };
+  const KIND = {
+    archive: { label: tr("아카이브", "ARCHIVE"), action: tr("게시글 읽기", "Read article") },
+    photo: { label: tr("사진 앨범", "PHOTO ALBUM"), action: tr("사진 보기", "View photos") },
+    video: { label: tr("영상 앨범", "VIDEO ALBUM"), action: tr("영상 보기", "Watch video") },
+    mixed: { label: tr("사진 + 영상", "PHOTO + VIDEO"), action: tr("앨범 보기", "View album") },
+    gallery: { label: tr("갤러리 앨범", "GALLERY ALBUM"), action: tr("앨범 보기", "View album") }
+  };
+  const countText = (item) => {
+    const mix = albumMix.get(item.id);
+    if (!mix || (!mix.photos && !mix.videos)) return item.count ? tr(item.count + "개 미디어", item.count + " media") : "";
+    const parts = [];
+    if (mix.photos) parts.push(tr("사진 " + mix.photos + "장", mix.photos + (mix.photos === 1 ? " photo" : " photos")));
+    if (mix.videos) parts.push(tr("영상 " + mix.videos + "개", mix.videos + (mix.videos === 1 ? " video" : " videos")));
+    return parts.join(" · ");
+  };
+  const matchesFilter = (item, filter) => {
+    if (filter === "all") return true;
+    const kind = kindOf(item);
+    return kind === filter || ((kind === "mixed" || kind === "gallery") && filter !== "archive");
+  };
   const localizedURL = (item) => {
     if (item.type === "gallery") {
       const id = item.id.slice("gallery:".length);
@@ -161,7 +206,7 @@
     if (!document.querySelector('link[data-project-collection-style]')) {
       const style = document.createElement("link");
       style.rel = "stylesheet";
-      style.href = "/css/project-collection.css?v=20261222-project-ux-v1";
+      style.href = "/css/project-collection.css?v=20261222-kind-colors-v1";
       style.dataset.projectCollectionStyle = "true";
       document.head.append(style);
     }
@@ -214,7 +259,7 @@
     const filters = Array.from(document.querySelectorAll("[data-project-filter]"));
     let filter = "all";
     const render = () => {
-      const pending = state.loadState === "loading";
+      const pending = state.loadState === "loading" || (state.loadState === "ready" && albumsPending);
       grid.setAttribute("aria-busy", String(pending));
       if (pending || state.loadState === "error") {
         grid.replaceChildren(); grid.hidden = true;
@@ -230,16 +275,18 @@
         return;
       }
       const all = [...state.items].sort((a, b) => b.addedAt - a.addedAt);
-      const items = filter === "all" ? all : all.filter((item) => item.type === filter);
+      const items = all.filter((item) => matchesFilter(item, filter));
       grid.replaceChildren();
       items.forEach((item) => {
         const card = document.createElement("article");
         card.className = "pc-card";
+        const kindName = kindOf(item), kindInfo = KIND[kindName];
         card.dataset.type = item.type;
+        card.dataset.kind = kindName;
         const link = document.createElement("a");
         link.className = "pc-card-link";
         link.href = localizedURL(item);
-        link.setAttribute("aria-label", tr("열기: ", "Open: ") + item.title);
+        link.setAttribute("aria-label", kindInfo.label + ": " + item.title);
         const visual = document.createElement("span");
         visual.className = "pc-card-visual";
         if (item.image) {
@@ -258,7 +305,7 @@
         meta.className = "pc-card-meta";
         const kind = document.createElement("span");
         kind.className = "pc-type-chip";
-        kind.textContent = item.type === "archive" ? tr("아카이브", "ARCHIVE") : tr("갤러리 앨범", "GALLERY ALBUM");
+        kind.textContent = kindInfo.label;
         meta.append(kind);
         if (item.date) {
           const date = document.createElement("time");
@@ -275,15 +322,16 @@
         tail.className = "pc-card-tail";
         const action = document.createElement("span");
         action.className = "pc-card-action";
-        action.textContent = item.type === "archive" ? tr("게시글 읽기", "Read article") : tr("앨범 보기", "View album");
+        action.textContent = kindInfo.action;
         const arrow = document.createElement("span");
         arrow.setAttribute("aria-hidden", "true");
         arrow.textContent = "↗";
         action.append(arrow);
         tail.append(action);
-        if (item.type === "gallery" && item.count) {
+        const mediaCount = item.type === "gallery" ? countText(item) : "";
+        if (mediaCount) {
           const count = document.createElement("span");
-          count.className = "pc-card-count"; count.textContent = tr(item.count + "개 미디어", item.count + " media"); tail.append(count);
+          count.className = "pc-card-count"; count.textContent = mediaCount; tail.append(count);
         }
         body.append(tail);
         link.append(visual, body);
@@ -325,6 +373,7 @@
   window.SSSProjectCollection = Object.freeze({ list: () => [...state.items], includes: includesItem, admin: () => state.admin });
   initGalleryProjectButton();
   renderCollection();
+  if (hasGrid) loadAlbumMix();
   publicList();
   adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); });
   window.addEventListener("focus", () => { adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); }); });

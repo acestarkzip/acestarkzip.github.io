@@ -160,6 +160,7 @@
     body.append(meta);
     const kindClass = hasPhotos && hasVideos ? "is-mixed" : hasVideos ? "is-video" : "is-photo";
     const kindText = hasPhotos && hasVideos ? tr("사진 + 영상", "PHOTO + VIDEO") : hasVideos ? tr("영상 앨범", "VIDEO ALBUM") : tr("사진 앨범", "PHOTO ALBUM");
+    card.dataset.kind = kindClass.slice(3); // photo | video | mixed: colours in project-collection.css
     const kind = elem("span", "gx-card-kind " + kindClass);
     if (hasPhotos && hasVideos) kind.append(svg(ICON.photo), svg(ICON.play));
     else kind.append(svg(hasVideos ? ICON.play : ICON.photo));
