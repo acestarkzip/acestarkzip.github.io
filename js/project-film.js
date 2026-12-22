@@ -7,11 +7,11 @@
   if (!video || !stage) return;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const connection = navigator.connection;
-  let inView = false, active = true, request = null, hover = false, focused = false;
+  let inView = false, active = true, request = null, focused = false;
   let ready = document.readyState === "complete";
   function sync() {
     const allowed = ready && active && inView && !document.hidden && !motion.matches &&
-      connection?.saveData !== true && !hover && !focused;
+      connection?.saveData !== true && !focused;
     if (!allowed) {
       request = null;
       video.pause();
@@ -27,8 +27,6 @@
   }
   video.addEventListener("playing", () => video.classList.add("is-playing"));
   video.addEventListener("error", () => video.classList.remove("is-playing"));
-  stage.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse") { hover = true; sync(); } });
-  stage.addEventListener("pointerleave", () => { hover = false; sync(); });
   root.addEventListener("focusin", () => { focused = true; sync(); });
   root.addEventListener("focusout", ev => { focused = root.contains(ev.relatedTarget); sync(); });
   document.addEventListener("visibilitychange", sync);

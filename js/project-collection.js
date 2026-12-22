@@ -7,7 +7,7 @@
   const PUBLIC_API = "/api/gallery/projects";
   const en = document.documentElement.lang.toLowerCase().startsWith("en");
   const tr = (ko, english) => en ? english : ko;
-  const state = { items: [], admin: false };
+  const state = { items: [], admin: false, loadState: "loading" };
 
   const safePath = (value) => {
     try {
@@ -63,6 +63,7 @@
       if (!response.ok) { disableAdmin(); return false; }
       state.items = normalizeList(await response.json());
       state.admin = true;
+      state.loadState = "ready";
       changed();
       return true;
     } catch { disableAdmin(); return false; }
@@ -71,12 +72,15 @@
     try {
       const response = await api(PUBLIC_API);
       if (!response.ok) throw new Error("project_list_unavailable");
-      const items = normalizeList(await response.json());
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error("invalid_project_list");
+      const items = normalizeList(data);
       if (!state.admin) state.items = items;
+      state.loadState = "ready";
       changed();
       return true;
     } catch {
-      state.items = [];
+      if (state.loadState !== "ready") state.loadState = "error";
       changed();
       return false;
     }
@@ -84,7 +88,7 @@
   const localizedURL = (item) => {
     if (item.type === "gallery") {
       const id = item.id.slice("gallery:".length);
-      return "/gallery/?album=" + encodeURIComponent(id);
+      return (en ? "/en/gallery/" : "/gallery/") + "?album=" + encodeURIComponent(id);
     }
     let path = item.url;
     // Keep the archived article language that the administrator selected. Some archive posts
@@ -157,7 +161,7 @@
     if (!document.querySelector('link[data-project-collection-style]')) {
       const style = document.createElement("link");
       style.rel = "stylesheet";
-      style.href = "/css/project-collection.css?v=20261221-admin-project-collection-v1";
+      style.href = "/css/project-collection.css?v=20261222-project-ux-v1";
       style.dataset.projectCollectionStyle = "true";
       document.head.append(style);
     }
@@ -210,6 +214,21 @@
     const filters = Array.from(document.querySelectorAll("[data-project-filter]"));
     let filter = "all";
     const render = () => {
+      const pending = state.loadState === "loading";
+      grid.setAttribute("aria-busy", String(pending));
+      if (pending || state.loadState === "error") {
+        grid.replaceChildren(); grid.hidden = true;
+        if (empty) empty.hidden = pending;
+        if (pending) {
+          if (status) status.textContent = tr("프로젝트 기록을 불러오는 중…", "Loading project records…");
+        } else {
+          if (status) status.textContent = tr("불러오기 실패", "Unable to load");
+          if (emptyTitle) emptyTitle.textContent = tr("프로젝트 기록을 불러오지 못했습니다", "Could not load project records");
+          if (emptyCopy) emptyCopy.textContent = tr("잠시 후 페이지를 새로고침해 주세요.", "Please refresh the page and try again.");
+          if (emptyLinks) emptyLinks.hidden = true;
+        }
+        return;
+      }
       const all = [...state.items].sort((a, b) => b.addedAt - a.addedAt);
       const items = filter === "all" ? all : all.filter((item) => item.type === filter);
       grid.replaceChildren();
