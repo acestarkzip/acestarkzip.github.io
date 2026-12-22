@@ -29,10 +29,10 @@
 <link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
 <link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
 <link rel="stylesheet" href="/css/gallery.css?v=20261221-project-collection-v3">
-<link rel="stylesheet" href="/css/project-collection.css?v=20261222-kind-colors-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261222-project-sync-v1">
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
-<script src="/js/member-auth-ui.js?v=20261222-archive-anchor-v1" defer></script>
-<script src="/js/project-collection.js?v=20261222-kind-colors-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261222-project-sync-v1" defer></script>
+<script src="/js/project-collection.js?v=20261222-project-sync-v1" defer></script>
 <script src="/js/gallery.js?v=20261222-video-covers-v1" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();

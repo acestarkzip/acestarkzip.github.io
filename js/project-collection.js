@@ -195,9 +195,7 @@
     const description = document.querySelector(".rn-description, .post-description")?.textContent.trim()
       || document.querySelector('meta[name="description"]')?.content || "";
     const ogImage = document.querySelector('meta[property="og:image"]')?.content || "";
-    const image = articlePath === "/archive/baekgu-c018-servo-gait-physics/"
-      ? "/images/optimized/archive-covers/ivory.webp" : ogImage;
-    return { id: "archive:" + articlePath, type: "archive", title: { [en ? "en" : "ko"]: title }, url: path, date, description: { [en ? "en" : "ko"]: description }, image };
+    return { id: "archive:" + articlePath, type: "archive", title: { [en ? "en" : "ko"]: title }, url: path, date, description: { [en ? "en" : "ko"]: description }, image: ogImage };
   }
   function mountArticleProjectButton() {
     if (!state.admin || document.querySelector("[data-project-include-article]")) return;
@@ -206,7 +204,7 @@
     if (!document.querySelector('link[data-project-collection-style]')) {
       const style = document.createElement("link");
       style.rel = "stylesheet";
-      style.href = "/css/project-collection.css?v=20261222-kind-colors-v1";
+      style.href = "/css/project-collection.css?v=20261222-project-sync-v1";
       style.dataset.projectCollectionStyle = "true";
       document.head.append(style);
     }
@@ -276,6 +274,7 @@
       }
       const all = [...state.items].sort((a, b) => b.addedAt - a.addedAt);
       const items = all.filter((item) => matchesFilter(item, filter));
+      const covers = window.SSSProjectCovers?.assign(all);
       grid.replaceChildren();
       items.forEach((item) => {
         const card = document.createElement("article");
@@ -289,9 +288,12 @@
         link.setAttribute("aria-label", kindInfo.label + ": " + item.title);
         const visual = document.createElement("span");
         visual.className = "pc-card-visual";
-        if (item.image) {
+        const cover = covers?.get(item.id);
+        if (cover || item.image) {
           const image = document.createElement("img");
-          image.src = item.image; image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.draggable = false;
+          image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.draggable = false;
+          // Archive posts always use a book cover; albums use their own photo.
+          if (cover) window.SSSProjectCovers.apply(image, cover); else image.src = item.image;
           visual.append(image);
         } else {
           const placeholder = document.createElement("span");

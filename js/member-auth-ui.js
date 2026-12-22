@@ -934,9 +934,53 @@
    grid.replaceChildren(...cards);if(status){status.hidden=cards.length>0;status.textContent=cards.length?"":en?"No published research photos yet.":"아직 공개된 연구 사진이 없습니다.";}
   }).catch(()=>{if(status){status.hidden=false;status.textContent=en?"Research photos could not be loaded. View the gallery for details.":"연구 사진을 불러오지 못했습니다. 갤러리 전체보기에서 확인해 주세요.";}});
  };
+ /* Homepage projects follow the administrator's project collection. The cards in the HTML are the
+    fallback, and are reused (with their edited copy) when the same record is still in the collection. */
+ const loadProjects=()=>{
+  const get=url=>fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error(url);return r.json();});
+  const loc=v=>typeof v==="string"?v:v?.[en?"en":"ko"]||v?.ko||v?.en||"";
+  const local=v=>{try{const u=new URL(v,location.origin);return u.origin===location.origin?u:null;}catch{return null;}};
+  const idOf=c=>{const u=local(c.getAttribute("href"));if(!u)return "";const album=u.searchParams.get("album");return album?"gallery:"+album:"archive:"+u.pathname.replace(/^\/en(?=\/archive\/)/,"");};
+  const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
+  Promise.all([get("/api/gallery/projects"),get("/api/gallery/albums").catch(()=>[]),en?{}:get("/TIL/blog-index.json").catch(()=>({}))]).then(([data,albums,archiveIndex])=>{
+   if(!Array.isArray(data))return;
+   const list=data.filter(x=>x&&typeof x.id==="string"&&(x.type==="archive"||x.type==="gallery")&&loc(x.title)&&local(x.url)).map(x=>({...x,addedAt:Date.parse(x.addedAt)||0}));
+   if(!list.length)return;
+   const covers=window.SSSProjectCovers?.assign(list);
+   const known=new Map(originals().map(c=>[idOf(c),c]));
+   const cards=list.sort((x,y)=>y.addedAt-x.addedAt).slice(0,5).map((item,i)=>{
+    const post=item.type==="archive",media=(Array.isArray(albums)?albums:[]).find(x=>"gallery:"+x?.id===item.id)?.media||[];
+    const photos=media.filter(m=>m?.type==="photo").length,videos=media.filter(m=>m?.type==="video"||m?.type==="youtube").length;
+    const label=String(i+1).padStart(2,"0")+" / "+(post?"ARCHIVE POST":photos&&videos?"PHOTO + VIDEO":videos?"VIDEO ALBUM":photos?"PHOTO ALBUM":"GALLERY ALBUM");
+    let card=known.get(item.id),image;
+    if(card){image=card.querySelector("img");const meta=card.querySelector(".sss-design-category");if(meta)meta.textContent=label;}
+    else{
+     const url=local(item.url),title=loc(item.title);
+     card=make("a","project-card");
+     card.href=post?url.pathname:(en?"/en/gallery/":"/gallery/")+"?album="+encodeURIComponent(item.id.slice(8));
+     card.setAttribute("aria-label",(post?(en?"Read post: ":"게시글 읽기: "):(en?"View album: ":"앨범 전체보기: "))+title);
+     const visual=make("div","project-card-visual project-card-visual-image");image=make("img");image.alt="";image.width=720;image.height=405;image.loading="lazy";image.decoding="async";image.draggable=false;visual.append(image);
+     const content=make("div","project-card-content"),meta=make("div","project-card-meta"),tags=make("div","project-tech-tags");
+     meta.append(make("span","",label),make("span","project-status",String(item.date||"").replaceAll("-",".")));
+     const names=post?((archiveIndex.posts||[]).find(p=>"archive:/archive/"+p.seo_slug+"/"===item.id)?.tags||[]).map(t=>t.name).slice(0,3)
+      :[photos&&(en?photos+(photos>1?" PHOTOS":" PHOTO"):"사진 "+photos+"장"),videos&&(en?videos+(videos>1?" VIDEOS":" VIDEO"):"영상 "+videos+"개")].filter(Boolean);
+     (names.length?names:[post?(en?"ARCHIVE":"아카이브"):(en?"GALLERY":"갤러리")]).forEach(name=>tags.append(make("span","",name)));
+     content.append(meta,make("h3","",title),make("p","",loc(item.description)||title),tags);card.append(visual,content);
+     if(!post){const src=local(item.image);if(src)image.src=src.href;else if(/^https:\/\/i\.ytimg\.com\//.test(item.image||""))image.src=item.image;else image.remove();}
+    }
+    if(post&&image&&covers)window.SSSProjectCovers.apply(image,covers.get(item.id));
+    return card;
+   });
+   const show=()=>{
+    if(gesture||target||settling){setTimeout(show,250);return;}
+    grid.replaceChildren(...cards);build();
+   };
+   show();
+  }).catch(()=>{});
+ };
  const build=()=>{
  if(building)return;
- const previousHref=(archive||gallery)?a[index]?.getAttribute("href"):null;
+ const previousHref=(archive||gallery||project)?a[index]?.getAttribute("href"):null;
  building=true;stopMotion();clearLoopReset();clearTimeout(timer);settling=false;grid.querySelectorAll("[data-loop-copy]").forEach(c=>c.remove());a=originals();items=[];focusAt=-1;
  index=previousHref?Math.max(0,a.findIndex(c=>c.getAttribute("href")===previousHref)):0;
  dots.replaceChildren();footer.hidden=!gallery&&!a.length;if(gallery)footer.classList.toggle("sss-gallery-no-media",!a.length);
@@ -1004,6 +1048,7 @@
  let width=grid.clientWidth;new ResizeObserver(()=>{if(grid.clientWidth!==width){width=grid.clientWidth;stopMotion();clearTimeout(timer);settling=false;normalize(a[index],true);restart();}}).observe(grid);
  if(a.length>1)grid.dispatchEvent(new Event("sss:carousel-ready"));
  if(gallery)loadGalleryPhotos();
+ if(project)loadProjects();
  });
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

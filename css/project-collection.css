@@ -50,7 +50,7 @@
 .pc-include-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round}
 .pc-include-button.is-included{border-color:#8cb64f;background:#1b2a14;color:#dfffba}
 .pc-include-button.is-included svg{fill:rgba(164,228,76,.18)}
-.post-header .pc-include-article{margin:0 0 20px}
+.pc-include-article{margin:24px 0 20px}
 
 /* Content-type colours, shared by the project collection and the research gallery:
    archive = green, photo = cyan, video = orange, photo + video = violet. Change them here only. */
