@@ -147,6 +147,33 @@ for (const name of wanted) {
       await page.reload();
       await page.locator('#project-items-empty').waitFor({state:'visible'});
       assert.match(await page.locator('#project-items-empty h2').innerText(), /불러오지 못했습니다|Could not load/);
+      // Project header Archive must reuse the same animated home transition as Gallery.
+      projectMode = 'loaded';
+      await page.addInitScript(() => {
+        const scroll = window.scrollTo.bind(window);
+        window.__projectArchiveScroll = [];
+        window.scrollTo = (...args) => {
+          if (typeof args[0] === 'object') window.__projectArchiveScroll.push(args[0].top);
+          return scroll(...args);
+        };
+      });
+      await page.goto(origin + projects);
+      const archiveHash = lang === 'ko' ? '#blog' : '#library';
+      const archiveNav = page.locator('.primary-nav > a[href="' + home + archiveHash + '"]');
+      if (!await archiveNav.isVisible()) await page.locator('.menu-toggle').click();
+      await archiveNav.click();
+      await page.waitForURL(origin + home + archiveHash);
+      await page.waitForFunction(() => new Set(window.__projectArchiveScroll.filter(y => Number.isFinite(y) && y > 0)).size > 2);
+      await page.waitForFunction(id => {
+        const section = document.getElementById(id);
+        const header = document.querySelector('.site-header');
+        const offset = matchMedia('(max-width:680px)').matches ? 0 : Math.ceil(header?.getBoundingClientRect().height || 0);
+        return section && Math.abs(section.getBoundingClientRect().top - offset) < 8;
+      }, archiveHash.slice(1));
+      await page.goBack();
+      await page.locator('.pc-card-link').waitFor();
+      assert.equal(new URL(page.url()).pathname, projects, 'Back returns to projects after Archive navigation');
+
       // 5) Real homepage film activation -> album -> actual project page -> home.
       projectMode = 'loaded';
       albums.push(filmAlbum);
