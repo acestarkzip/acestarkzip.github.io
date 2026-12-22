@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/projects/"><link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/projects/"><link rel="alternate" hreflang="x-default" href="https://www.sssrobotics.com/projects/">
 <link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
 <link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1"><link rel="stylesheet" href="/css/project-collection.css?v=20261222-kind-colors-v1">
-<script src="/js/main.js?v=20261220-perf-v1" defer></script><script src="/js/member-auth-ui.js?v=20261220-nav-archive-v1" defer></script><script src="/js/project-collection.js?v=20261222-history-repair-v1" defer></script>
+<script src="/js/main.js?v=20261220-perf-v1" defer></script><script src="/js/member-auth-ui.js?v=20261220-nav-archive-v1" defer></script><script src="/js/project-collection.js?v=20261222-kind-colors-v1" defer></script>
 </head>
 <body class="project-collection-page">
 <header class="site-header"><div class="header-inner shell">
@@ -26,4 +26,7 @@
 <div id="project-items-empty" class="pc-empty" hidden><span class="pc-empty-mark" aria-hidden="true">＋</span><h2>No project records have been added yet</h2><p>Archive posts and gallery albums selected by the administrator will appear here.</p><div class="pc-empty-links"><a href="/en/archive/">Explore the archive ↗</a><a href="/en/gallery/">Explore the gallery ↗</a></div></div>
 </section></main>
 <footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash=isEnglish?"#library":"#blog";document.addEventListener("click",event=>{const link=event.target.closest?.(".primary-nav a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){return;}event.preventDefault();location.assign(targetPath+destination.search);});})();
+</script>
 </body></html>
