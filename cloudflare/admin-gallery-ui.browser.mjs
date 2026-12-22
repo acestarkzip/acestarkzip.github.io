@@ -324,7 +324,10 @@ for (const name of wanted) {
       await page.locator('#wmSave').click();
       await page.waitForFunction(() => /저장했습니다|실패|생성/.test(document.querySelector('#wmJob').textContent));
       assert.doesNotMatch(await page.locator('#wmJob').innerText(), /실패/);
-      await page.waitForFunction(() => /공개 이미지 4 \/ 4 최신/.test(document.querySelector('#wmStat')?.textContent || '') && /좌측 상단/.test(document.querySelector('#wmMeta').textContent), null, { timeout: 30000 });
+      await page.waitForFunction(() => /공개 이미지 4 \/ 4 최신/.test(document.querySelector('#wmStat')?.textContent || '') && /좌측 상단/.test(document.querySelector('#wmMeta').textContent), null, { timeout: 30000 }).catch(async error => {
+        console.error('Watermark regeneration state:', await page.locator('#wmJob').innerText(), await page.locator('#wmStat').innerText(), await page.locator('#wmMeta').innerText());
+        throw error;
+      });
       ph = await photosOf(); assert.ok(ph.every((m) => /v=wm2\.tl\.80\.130$/.test(m.src)), JSON.stringify(ph));
       const st = await (await admin.fetch(new Request(ORIGIN + '/api/admin/gallery/protection'), env, owner)).json();
       assert.equal(st.global.protect.hotlink, false); assert.equal(st.global.watermark.opacity, 80);
