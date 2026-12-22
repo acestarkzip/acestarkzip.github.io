@@ -316,6 +316,15 @@
   const VIEWER_KEY = "sssGalleryViewer", LIST_KEY = "sssGalleryList";
   const isViewerEntry = () => !!(history.state && history.state[VIEWER_KEY]);
   let closingFromHistory = false;
+  // A same-tab project collection deep link already has its own navigation entry.
+  // Keep normal gallery-list and homepage deep-link behavior unchanged.
+  let projectEntry = false;
+  try {
+    const ref = new URL(document.referrer);
+    projectEntry = history.length > 1 && ref.origin === location.origin &&
+      /^\/(?:en\/)?projects\/(?:index\.html)?$/.test(ref.pathname) && new URLSearchParams(location.search).has("album");
+  } catch {}
+
   const urlWith = (fn) => { const u = new URL(location.href); fn(u.searchParams); return u.pathname + u.search + u.hash; };
   function syncURL(clear) {
     try {
@@ -324,6 +333,11 @@
       if (clear || !active) { history.replaceState(listState, "", listURL); return; }
       const viewerURL = urlWith((q) => { q.set("album", source.id); q.set("media", String(Math.max(0, source.media.indexOf(active.media[index])))); });
       if (isViewerEntry()) { if (viewerURL !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", viewerURL); return; }
+      if (projectEntry) {
+        projectEntry = false;
+        history.replaceState({ ...(history.state || {}), [VIEWER_KEY]: true }, "", viewerURL);
+        return;
+      }
       history.replaceState(listState, "", listURL);           // the list entry remembers filters and scroll
       history.pushState({ [VIEWER_KEY]: true }, "", viewerURL); // one entry for the open viewer
     } catch {}

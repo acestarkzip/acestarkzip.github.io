@@ -24,9 +24,19 @@ for (const name of wanted) {
       const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width, height: 800 }, serviceWorkers: 'block', hasTouch: width < 500 });
       const page = await context.newPage();
       const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-      await context.route('**/*', (route) => {
+      let releaseProjects;
+      const projectGate = new Promise(resolve => { releaseProjects = resolve; });
+      let projectMode = 'loaded';
+      await context.route('**/*', async (route) => {
         const u = new URL(route.request().url());
         if (u.origin !== origin) return route.abort();
+        if (u.pathname === '/api/gallery/projects') {
+          await projectGate;
+          if (projectMode === 'error') return route.fulfill({ status: 503, json: {} });
+          return route.fulfill({ json: projectMode === 'empty' ? [] : [
+            { id: 'gallery:alpha', type: 'gallery', title: L('알파', 'Alpha'), url: '/gallery/?album=alpha', count: 3, date: '2026-12-17', addedAt: 1 }
+          ] });
+        }
         if (u.pathname === '/api/gallery/albums') return route.fulfill({ json: albums });
         if (/^\/api\/gallery\/media\/p\d$/.test(u.pathname)) return route.fulfill({ contentType: 'image/png', body: photoBuf });
         if (u.pathname.startsWith('/api/')) return route.fulfill({ status: 404, json: {} });
@@ -104,6 +114,37 @@ for (const name of wanted) {
       assert.equal(await page.locator('#gallery-dialog').evaluate((d) => d.open), false);
       assert.equal(await len(), l0, 'invalid deep link pushes nothing');
 
+      // 4) Project-specific deep links: never fabricate a gallery list entry.
+      const projects = lang === 'ko' ? '/projects/' : '/en/projects/';
+      await page.goto(origin + projects, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.querySelector('#project-items-grid')?.getAttribute('aria-busy') === 'true');
+      assert.ok(await page.locator('#project-items-empty').isHidden(), 'empty state must stay hidden while the API is pending');
+      assert.ok(/불러오는 중|Loading/.test(await page.locator('#project-items-status').innerText()));
+      releaseProjects();
+      await page.locator('.pc-card-link').waitFor({state:'visible'});
+      assert.equal(await page.locator('.primary-nav > [data-gallery-link]').count(), 1);
+      assert.equal(await page.locator('#project-items-grid').getAttribute('aria-busy'), 'false');
+      await page.locator('.pc-card-link').click(); await open(page);
+      assert.equal(new URL(page.url()).pathname, gal);
+      assert.equal(await page.locator('#gallery-position').innerText(), '1 / 3');
+      const projectViewerLen = await len();
+      await page.locator('#gallery-next').click();
+      assert.equal(await len(), projectViewerLen);
+      await page.goBack(); await page.locator('.pc-card-link').waitFor();
+      assert.equal(new URL(page.url()).pathname, projects, 'one Back returns directly to the project collection');
+      await page.goForward(); await open(page);
+      assert.equal(await page.locator('#gallery-position').innerText(), '2 / 3');
+      await page.locator('#gallery-close').click();
+      await page.waitForURL(origin + projects);
+      await page.locator('.pc-card-link').waitFor();
+      projectMode = 'empty';
+      await page.reload();
+      await page.locator('#project-items-empty').waitFor({state:'visible'});
+      assert.match(await page.locator('#project-items-empty h2').innerText(), /없습니다|No project records/);
+      projectMode = 'error';
+      await page.reload();
+      await page.locator('#project-items-empty').waitFor({state:'visible'});
+      assert.match(await page.locator('#project-items-empty h2').innerText(), /불러오지 못했습니다|Could not load/);
       assert.deepEqual(errors, []);
       console.log('PASS gallery history', name, lang, width);
       await context.close();
