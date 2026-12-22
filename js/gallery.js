@@ -77,13 +77,20 @@
   function coverOf(a) {
     const photo = a.media.find((m) => m.type === "photo"), yt = a.media.find((m) => m.type === "youtube");
     const video = a.media.find((m) => m.type === "video" && safeURL(m.poster || m.thumb));
+    const videoOnly = a.media.length > 0 && a.media.every(isVideo);
+    /* Video-only albums should lead with a real media still. Mixed albums retain their selected photo cover. */
+    if (videoOnly) {
+      return (video && safeURL(video.poster || video.thumb))
+        || (yt ? ytThumb(yt.id, "hqdefault") : null)
+        || safeURL(a.cover)
+        || null;
+    }
     return safeURL(a.cover)
       || (photo && safeURL(photo.thumb || photo.src))
       || (yt ? ytThumb(yt.id, "hqdefault") : null)
       || (video && safeURL(video.poster || video.thumb))
       || null;
   }
-
   function coverMediaIndex(a, media) {
     const cover = coverOf(a);
     if (!cover) return 0;
