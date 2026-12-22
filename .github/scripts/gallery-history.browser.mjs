@@ -169,8 +169,14 @@ for (const name of wanted) {
         await page.locator('#gallery-close').click();
         await page.locator('.pc-card-link').waitFor();
         assert.equal(new URL(page.url()).pathname, projects, 'film close returns to actual collection');
-        await page.goBack(); await page.locator('[data-project-film]').waitFor();
+        await page.goBack();
+        await page.locator('[data-project-film]').waitFor();
         assert.equal(new URL(page.url()).pathname, home, 'next Back returns to the homepage');
+        assert.equal(await page.locator('#project-items-grid').count(), 0, 'homepage URL must display homepage document');
+        await page.goForward(); await page.locator('.pc-card-link').waitFor();
+        assert.equal(new URL(page.url()).pathname, projects, 'Forward restores the real project collection');
+        await page.goForward(); await open(page);
+        assert.equal(await page.locator('#gallery-position').innerText(), '12 / 13', 'second Forward restores the album');
       } finally { albums.pop(); }
       assert.deepEqual(errors, []);
       console.log('PASS gallery history', name, lang, width);
