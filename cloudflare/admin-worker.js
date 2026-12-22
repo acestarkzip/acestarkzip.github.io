@@ -1193,10 +1193,10 @@ async function frameOf(id){const r=await fetch("/api/admin/gallery/original/"+id
  const url=URL.createObjectURL(await r.blob()),v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
  const wait=(t,ms)=>new Promise(ok=>{const h=()=>{clearTimeout(x);v.removeEventListener("error",h2);ok(true)},h2=()=>{clearTimeout(x);v.removeEventListener(t,h);ok(false)};const x=setTimeout(()=>{v.removeEventListener(t,h);v.removeEventListener("error",h2);ok(false)},ms);v.addEventListener(t,h,{once:true});v.addEventListener("error",h2,{once:true})});
  const blank=()=>{const c=document.createElement("canvas");c.width=48;c.height=27;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0,48,27);const d=g.getImageData(0,0,48,27).data;let max=0,sum=0;for(let i=0;i<d.length;i+=4){const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];sum+=l;if(l>max)max=l}return max<40&&sum/1296<14};
- try{const meta=wait("loadeddata",20000);v.src=url;if(!(await meta)||!v.videoWidth)throw Error("video_unreadable");
+ try{const meta=wait("loadeddata",12000);v.src=url;if(!(await meta)||!v.videoWidth)throw Error("video_unreadable");
   const dur=Number.isFinite(v.duration)&&v.duration>0?v.duration:4;
   /* Prefer a scene from the body of the clip so title cards in the opening do not become album covers. */
-  for(const t of [dur*.6,dur*.4,dur*.8,Math.min(1.5,Math.max(.1,dur*.12))]){const s=wait("seeked",8000);v.currentTime=Math.max(.05,Math.min(t,dur-.1));await s;if(!blank())break}
+  for(const t of [dur*.6,dur*.4,dur*.8,Math.min(1.5,Math.max(.1,dur*.12))]){const s=wait("seeked",2500);v.currentTime=Math.max(.05,Math.min(t,dur-.1));await s;if(!blank())break}
   return await createImageBitmap(v)}
  finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url)}}
 async function bitmapOf(id){const r=await fetch("/api/admin/gallery/media/"+id,{credentials:"same-origin",cache:"no-store"});if(r.status===403)throw Error("forbidden");if(!r.ok)throw Error("not_found");const b=await r.blob();
