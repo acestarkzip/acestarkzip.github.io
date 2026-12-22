@@ -321,17 +321,20 @@
   let projectEntry = false;
   try {
     const ref = new URL(document.referrer);
+    const query = new URLSearchParams(location.search);
+    const fromProject = /^\/(?:en\/)?projects\/(?:index\.html)?$/.test(ref.pathname);
+    const fromFilm = query.get("entry") === "project-film" && /^\/(?:en\/)?(?:index\.html)?$/.test(ref.pathname);
     projectEntry = history.length > 1 && ref.origin === location.origin &&
-      /^\/(?:en\/)?projects\/(?:index\.html)?$/.test(ref.pathname) && new URLSearchParams(location.search).has("album");
+      (fromProject || fromFilm) && query.has("album");
   } catch {}
 
   const urlWith = (fn) => { const u = new URL(location.href); fn(u.searchParams); return u.pathname + u.search + u.hash; };
   function syncURL(clear) {
     try {
-      const listURL = urlWith((q) => { q.delete("album"); q.delete("media"); });
+      const listURL = urlWith((q) => { q.delete("album"); q.delete("media"); q.delete("entry"); });
       const listState = { ...(history.state || {}), [VIEWER_KEY]: false, [LIST_KEY]: { filter: { ...filter }, scroll: savedScroll } };
       if (clear || !active) { history.replaceState(listState, "", listURL); return; }
-      const viewerURL = urlWith((q) => { q.set("album", source.id); q.set("media", String(Math.max(0, source.media.indexOf(active.media[index])))); });
+      const viewerURL = urlWith((q) => { q.delete("entry"); q.set("album", source.id); q.set("media", String(Math.max(0, source.media.indexOf(active.media[index])))); });
       if (isViewerEntry()) { if (viewerURL !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", viewerURL); return; }
       if (projectEntry) {
         projectEntry = false;
