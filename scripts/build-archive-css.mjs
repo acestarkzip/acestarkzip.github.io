@@ -51,7 +51,7 @@ const source=await readFile('css/style.css','utf8');
 const result=deriveArchiveCss(source);
 const manifest=JSON.stringify({excludedClasses:result.excludedClasses,removedRules:result.removedRules},null,2)+'\n';
 const files=[['css/archive-reading.css',result.css],['scripts/archive-css-excluded-classes.json',manifest]];
-if(process.argv.includes('--check')){for(const [file,content] of files)if(await readFile(file,'utf8')!==content)throw Error('Archive stylesheet is stale: '+file);}
+if(process.argv.includes('--check')){const normalize=s=>s.replace(/\r\n/g,'\n');for(const [file,content] of files)if(normalize(await readFile(file,'utf8'))!==normalize(content))throw Error('Archive stylesheet is stale: '+file);}
 else for(const [file,content] of files)await writeFile(file,content);
 // All static article DOM class tokens must be outside the removed scopes.
 for(const root of ['archive','en/archive']){
