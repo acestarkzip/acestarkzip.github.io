@@ -1,0 +1,6 @@
+# GitHub Pages runs Jekyll on this repository, and Jekyll turns every Markdown file into a public HTML page.
+# The Markdown here is source material (TIL/, Temp/) or internal documentation, and the real articles live in /archive/.
+# Leave Markdown out of the published site so search engines do not find duplicate pages.
+# The files stay in the repository: post.html reads them from raw.githubusercontent.com, and TIL/blog-index.json is still published.
+exclude:
+  - "*.md"
