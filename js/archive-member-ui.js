@@ -458,7 +458,7 @@
 (() => {
   if (!document.body?.classList.contains("post-page") || document.querySelector("script[data-project-collection]") ) return;
   const script = document.createElement("script");
-  script.src = "/js/project-collection.js?v=20261222-project-sync-v1";
+  script.src = "/js/project-collection.js?v=20261223-admin-only-project-curation-v1";
   script.defer = true;
   script.dataset.projectCollection = "true";
   document.head.append(script);
