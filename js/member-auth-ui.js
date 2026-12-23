@@ -920,6 +920,7 @@
    if(mix)mix.textContent=en?"PHOTOS "+nf.format(photoCount)+" · VIDEOS "+nf.format(videoCount):"사진 "+nf.format(photoCount)+" · 영상 "+nf.format(videoCount);
    const cards=photos.slice(0,5).map(({album,m,i})=>{
     const a=make("a","sss-design-card sss-gallery-photo-card"),url=new URL(en?"/en/gallery/":"/gallery/",location.origin);
+    a.dataset.kind=album.media.some(item=>valid(item)&&item.type!=="photo")?"mixed":"photo";
     url.searchParams.set("album",album.id);url.searchParams.set("media",String(i));a.href=url.pathname+url.search;
     const title=loc(album.title)||(en?"Research album":"연구 앨범");
     const head=make("div","sss-design-meta"),cat=String(album.category||"research");

@@ -1121,48 +1121,48 @@ body:not(.archive-page) #gallery.sss-home-gallery .post-counter span small{
 /* Remove project-only artwork that is absent from gallery cards. */
 #projects .sss-native-loop .sss-design-card[data-loop-index] .project-visual-code{display:none!important}
 
-/* Content-kind colors for the homepage project carousel. Values match project-collection.css. */
-#projects .sss-native-loop .sss-design-card[data-kind="archive"]{
+/* Content-kind colors for homepage project and gallery cards. Values match project-collection.css. */
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind="archive"]{
  --home-kind-accent:#c4ee94;--home-kind-line:#5c7d38;--home-kind-strong:#9bc957;--home-kind-chip:#24331a;--home-kind-surface:#151f10;--home-kind-glow:rgba(155,201,87,.34);--home-kind-glow-soft:rgba(155,201,87,.17);
 }
-#projects .sss-native-loop .sss-design-card[data-kind="photo"]{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind="photo"]{
  --home-kind-accent:#a7ebf4;--home-kind-line:#2f6d78;--home-kind-strong:#71d2df;--home-kind-chip:#12383f;--home-kind-surface:#0d1f24;--home-kind-glow:rgba(113,210,223,.34);--home-kind-glow-soft:rgba(113,210,223,.17);
 }
-#projects .sss-native-loop .sss-design-card[data-kind="video"]{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind="video"]{
  --home-kind-accent:#ffcf96;--home-kind-line:#8a5729;--home-kind-strong:#f0a04b;--home-kind-chip:#432817;--home-kind-surface:#24180e;--home-kind-glow:rgba(240,160,75,.34);--home-kind-glow-soft:rgba(240,160,75,.17);
 }
-#projects .sss-native-loop .sss-design-card[data-kind="mixed"]{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind="mixed"]{
  --home-kind-accent:#dcc6fb;--home-kind-line:#66528a;--home-kind-strong:#b195de;--home-kind-chip:#352541;--home-kind-surface:#1c1626;--home-kind-glow:rgba(177,149,222,.34);--home-kind-glow-soft:rgba(177,149,222,.17);
 }
-#projects .sss-native-loop .sss-design-card[data-kind]{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind]{
  border-color:var(--home-kind-line)!important;
  background:linear-gradient(145deg,var(--home-kind-surface),#101b17 70%)!important;
 }
-#projects .sss-native-loop .sss-design-card[data-kind] .sss-design-category,
-#projects .sss-native-loop .sss-design-card[data-kind] .sss-design-status{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind] .sss-design-category,
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind] .sss-design-status{
  color:var(--home-kind-accent)!important;
 }
-#projects .sss-native-loop .sss-design-card[data-kind] .sss-design-category::before{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind] .sss-design-category::before{
  background:var(--home-kind-accent)!important;
 }
-#projects .sss-native-loop .sss-design-card[data-kind] .sss-design-chip{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind] .sss-design-chip{
  border-color:var(--home-kind-line)!important;
  background:var(--home-kind-chip)!important;
  color:var(--home-kind-accent)!important;
 }
-#projects .sss-native-loop .sss-design-card[data-kind].sss-card-focused{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind].sss-card-focused{
  border-color:var(--home-kind-accent)!important;
  box-shadow:inset 0 0 0 1px var(--home-kind-glow-soft),0 0 9px var(--home-kind-glow),0 0 25px var(--home-kind-glow-soft),0 18px 25px rgba(0,0,0,.38)!important;
 }
-#projects .sss-native-loop .sss-design-card[data-kind]::after{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind]::after{
  background:linear-gradient(90deg,transparent,var(--home-kind-accent),transparent)!important;
 }
-#projects .sss-native-loop .sss-design-card[data-kind].sss-card-focused::after{
+:is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind].sss-card-focused::after{
  box-shadow:0 0 14px var(--home-kind-glow)!important;
 }
 @media(hover:hover) and (pointer:fine){
- #projects .sss-native-loop .sss-design-card[data-kind]:hover{border-color:var(--home-kind-strong)!important}
- #projects .sss-native-loop .sss-design-card[data-kind].sss-card-focused:hover{
+ :is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind]:hover{border-color:var(--home-kind-strong)!important}
+ :is(#projects,#gallery) .sss-native-loop .sss-design-card[data-kind].sss-card-focused:hover{
   box-shadow:0 0 12px var(--home-kind-glow),0 0 30px var(--home-kind-glow-soft),0 18px 25px rgba(0,0,0,.38)!important;
  }
 }
