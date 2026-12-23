@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다."><title>백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다"><meta property="og:description" content="서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다."><meta property="og:url" content="https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/"><meta property="og:site_name" content="SSS Robotics"><meta property="article:published_time" content="2026-12-23"><meta property="article:modified_time" content="2026-12-23"><meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다","description":"서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다.","datePublished":"2026-12-23","mainEntityOfPage":"https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/","inLanguage":"ko","author":{"@type":"Organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-23"}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">PROJECT LOG / BAEKGU</span><time datetime="2026-12-23">2026-12-23</time></div>
+<h1 class="article-title" id="article-title">백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다</h1><p class="rn-description">서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다.</p>
+<div class="rn-meta"><span>2026.12.22 ~ 12.23</span><span>프로젝트 · 실험 기록</span><span>백구 프로젝트 개발일지</span></div><div class="rn-tags"><span>백구</span><span>사족보행</span><span>STS3215</span><span>서보 실측</span><span>Isaac Lab</span><span>강화학습</span><span>회전 관성</span><span>3D 프린팅</span><span>Sim2Real</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이틀의 흐름</a><a href="#section-3">1. 서보 도착과 첫 실물 측정</a><a href="#section-4">2. 실측값으로 다시 학습: 세 번 모두 실패</a><a href="#section-5">3. 원인 좁히기</a><a href="#section-6">4. 더 큰 차이: 모터의 회전 관성</a><a href="#section-7">5. 다리 부품: 첫 출력물과 강도 검사</a><a href="#section-8">6. 오늘 확인한 것과 확인 방법</a><a href="#section-9">7. 오늘의 다섯 항목 기록</a><a href="#section-10">8. 다음 단계</a><a href="#section-11">9. 스스로 점검하기</a><a href="#section-12">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>서보 12개가 도착했다. 모두 ID를 정하고 통신을 확인한 뒤, 서보 하나만
+작은 각도로 움직여 <strong>실물 응답을 처음 측정</strong>했다. 반응
+지연은 약 0.03초였고, 가속은 서보 안의 설정값(레지스터 85)이 정했다.
+공장값에서는 <strong>8.7 rad/s²</strong> 정도로 생각보다 훨씬
+느렸다.</li>
+<li>이 측정값을 시뮬레이션에 넣고 세 번 다시 학습했다(#3, #4, #5). 셋 다
+<strong>넘어지지는 않지만 거의 걷지 않았다.</strong></li>
+<li>원인을 좁혔다. 시뮬레이션 속 서보는 실물과 같은 속도로 반응했다(10°
+계단 0.110초, 실측 0.107초). 어제 잘 걷던 정책 #2도 서보 가속이 약
+<strong>45 rad/s² 아래면 무너졌다</strong>. 가속을 조이며 이어서
+학습하는 방법도 “안 넘어지는 대신 느린 걸음”으로 끝났다.</li>
+<li>마지막에 더 큰 차이를 찾았다. 지금까지 시뮬레이션에는 <strong>서보
+안 모터의 회전 관성이 0</strong>이었다. 이 값을 넣자 #2는 가속 제한이
+없어도 전진에서 <strong>400~600번</strong> 넘어졌다. #2를 실물 후보에서
+빼고, 회전 관성을 넣은 학습을 새로 시작했다.</li>
+<li>다리 부품은 첫 출력물(혼 맞춤 시험편 3개와 서보 몸체 틀)을 주문해
+받았고, 설계 쪽에서는 간섭 검사(304자세)와 강도 검사를 했다. 허벅지는 9
+mm로 통과, 크랭크는 부품이 옆으로 어긋나 있어 미달이다.</li>
+<li><strong>실물 측정은 서보 단독·무부하이고, 보행 결과는 모두
+시뮬레이션이다.</strong> 실물 보행 시험은 아직 하지 않았다.</li>
+</ul>
+<p><strong>English summary:</strong> Days 2–3 of BAEKGU. The twelve
+STS3215-C018 servos arrived; after ID setup we measured one unloaded
+servo: about 30 ms pure delay, top speed about 5 rad/s, and an
+acceleration set by register 85 (factory value ≈ 8.7 rad/s²). Retraining
+with the measured response (#3–#5) gave policies that never fall but
+barely walk. Diagnosis: the simulated servo matches the hardware step
+response (0.110 s vs 0.107 s for a 10° step), and the walking policy #2
+collapses below about 45 rad/s². A curriculum fine-tune also converged
+to a slow gait. Finally, the simulation had no rotor inertia; with
+0.018–0.028 kg·m², #2 falls 400–600 times going forward even without any
+acceleration limit, so it is no longer a real-robot candidate and a new
+training run includes it. First prints (horn-fit coupons and a
+servo-body gauge) are on the way; the leg CAD passes interference in 304
+poses, the thigh passes a simple strength screen at 9 mm, and the knee
+crank fails mainly because of a 16.5 mm out-of-plane offset. Hardware
+results are single-servo and unloaded; all walking results are
+simulation.</p>
+<p><em>보행 수치는 Isaac Sim 5.1 / Isaac Lab 2.3.2 시뮬레이션(RTX 5070
+Ti 노트북, flat task, 2.3 kg + 0.15 kg, 무릎 링크 D2, 로봇 64대 × 명령
+6종 × 10초) 결과다. “넘어짐”은 64대가 10초 동안 넘어진 횟수의 합이다.
+서보 실측은 MacBook에서 서보 한 개, 혼 없이, 무부하로 했다.</em></p>
+<h2 id="section-2">이틀의 흐름</h2>
+<p><a href="/archive/baekgu-real-robot-policy-phone-teleop/">지난
+글</a>은 서보가 오기 전, 시뮬레이션에서 걷는 정책을 실물용으로 바꾸는
+데까지였다. 그날 저녁 서보가 도착했다.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>시간(KST)</th>
+<th>한 일</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>22일 저녁</td>
+<td>서보 도착, ID 설정, 통신 확인</td>
+<td>12개 모두 응답, 12.1~12.3 V</td>
+</tr>
+<tr class="even">
+<td>22일 밤</td>
+<td>서보 하나로 첫 움직임과 응답 측정</td>
+<td>지연 약 0.03 s, 가속 8.7~19.5 rad/s² (설정값에 따라)</td>
+</tr>
+<tr class="odd">
+<td>23일 오전~오후</td>
+<td>실측값을 넣고 재학습 #3, #4, #5</td>
+<td>셋 다 실패 (안 넘어지지만 안 걸음)</td>
+</tr>
+<tr class="even">
+<td>23일 오후</td>
+<td>원인 진단</td>
+<td>실물 서보 가속이 지금 걸음에는 모자람</td>
+</tr>
+<tr class="odd">
+<td>23일 오후</td>
+<td>#2에서 가속을 조이며 이어서 학습</td>
+<td>실패 (느린 걸음으로 수렴)</td>
+</tr>
+<tr class="even">
+<td>23일 16시</td>
+<td>첫 출력물 완성, 강도 검사</td>
+<td>시험편 출력 완료, 크랭크 강도 미달</td>
+</tr>
+<tr class="odd">
+<td>23일 17시</td>
+<td>회전 관성을 넣고 #2 재평가</td>
+<td><strong>가속 제한 없이도 무너짐</strong>, 새 학습 시작</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-3">1. 서보 도착과 첫 실물 측정</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp" alt="도착한 구성품: Feetech STS3215-C018 서보 12개, 버스 서보 어댑터 2개, 12 V 5 A 어댑터 2개, 케이블, 서보마다 혼과 나사 (실물 사진)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="1050" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">도착한 구성품: Feetech STS3215-C018 서보 12개, 버스 서보 어댑터 2개, 12 V 5 A 어댑터 2개, 케이블, 서보마다 혼과 나사 (실물 사진)</p>
+<p>주문한 것은 Feetech STS3215-C018 12개다. 상자 12개에 모두
+<code>ST-3215-C018</code>, 30 kg·cm(12 V)라고 적혀 있었다. 기어비
+1:345는 상자나 라벨 어디에도 적혀 있지 않아서 주문 내역 기준으로만
+기록했다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" alt="앞다리 보드(ID 1~6)와 뒷다리 보드(ID 7~12)에 서보 12개를 연결해 모두 응답 확인 (실물, 움직임 없음)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="880" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">앞다리 보드(ID 1~6)와 뒷다리 보드(ID 7~12)에 서보 12개를 연결해 모두 응답 확인 (실물, 움직임 없음)</p>
+<p>첫날 밤에 한 일은 움직임 없이 할 수 있는 것부터였다. 12개의 ID를
+1~12로 정하고, 앞다리 보드(ID 1~6)와 뒷다리 보드(ID 7~12)에서 모두
+응답하는지 확인했다. 대부분의 서보 각도가 0°/360° 경계에 걸려 있어서,
+혼을 끼우기 전에 모두 가운데(180°)로 옮겼다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/first-motion-id2.gif" alt="첫 실물 움직임: 서보 2번 하나만, 혼 없이, 작은 각도 (실물)" style="display:block;width:100%;max-width:360px;margin:0 auto;height:auto;border-radius:8px" width="320" height="262" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">첫 실물 움직임: 서보 2번 하나만, 혼 없이, 작은 각도 (실물)</p>
+<p>그다음 서보 2번 하나만, 혼 없이, 작은 각도로 처음 움직였다. 측정한
+값은 이렇다.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>실측 (무부하, 서보 1개)</th>
+<th>시뮬레이션에 있던 값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>순수 지연</td>
+<td>약 0.03 s</td>
+<td>0~40 ms 무작위</td>
+</tr>
+<tr class="even">
+<td>최고 속도</td>
+<td>약 5.0 rad/s</td>
+<td>4.71 rad/s</td>
+</tr>
+<tr class="odd">
+<td>가속</td>
+<td>레지스터 85가 정함: 50(공장값) → 8.7, 100 → 14.9, 150 → 19.5
+rad/s²</td>
+<td><strong>제한 없음</strong></td>
+</tr>
+<tr class="even">
+<td>10° 계단 10~90% 시간</td>
+<td>0.174 / 0.127 / 0.107 s (50 / 100 / 150)</td>
+<td>약 0.045 s</td>
+</tr>
+<tr class="odd">
+<td>±90° 움직일 때 전압</td>
+<td>멈출 때 12.6 V까지 올랐다가 10.4 V까지 떨어짐</td>
+<td>없음</td>
+</tr>
+</tbody>
+</table></div>
+<p>가장 중요한 발견은 가속이었다. 이 서보는 목표 각도를 받으면 바로 최고
+속도로 가지 않고, 레지스터 85에 적힌 가속으로 천천히 속도를 올린다.
+공장값 50에서는 10°를 움직이는 데 0.17초가 걸렸다. 시뮬레이션은 같은
+움직임을 0.045초에 끝내고 있었다. <strong>시뮬레이션의 서보가 실물보다
+약 4배 빨랐던 것이다.</strong></p>
+<p>전압이 떨어지는 현상은 원인을 확인하지 못했다(어댑터가 역전류에
+반응하는 것으로 추정). 배터리와 전원 설계 때 다시 볼 항목으로
+남겼다.</p>
+<h2 id="section-4">2. 실측값으로 다시 학습: 세 번 모두 실패</h2>
+<p>서보 모델에 실측값(지연 1~2 스텝 = 20~40 ms, 가속 제한, 최고 속도 5
+rad/s)을 넣고 선생 정책부터 다시 학습한 뒤 학생 정책으로 증류했다.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>학습</th>
+<th>바꾼 것</th>
+<th>넘어짐</th>
+<th>전진 (명령 0.30 m/s)</th>
+<th>회전 (명령 0.80 rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#2 (어제)</td>
+<td>가속 제한 없음</td>
+<td>적음</td>
+<td>0.29~0.31</td>
+<td>0.72</td>
+</tr>
+<tr class="even">
+<td>#3</td>
+<td>가속 8.7 (공장값)</td>
+<td>0</td>
+<td>약 0</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>#4</td>
+<td>가속 19.5 (레지스터 150)</td>
+<td>0</td>
+<td>0.06~0.07</td>
+<td>0.14~0.17</td>
+</tr>
+<tr class="even">
+<td>#5</td>
+<td>19.5 + 느리고 낮은 기준 걸음(0.8 s, 무릎 0.30 rad)</td>
+<td>0</td>
+<td>0.05~0.06</td>
+<td>0.17~0.19</td>
+</tr>
+</tbody>
+</table></div>
+<p>세 정책 모두 넘어지지 않았다. 대신 거의 걷지 않았다. 다리를 조금씩
+움직이며 제자리에 서 있는 쪽을 택한 것이다.</p>
+<p>처음 세운 가설은 “기준 걸음이 요구하는 가속이 서보보다 크다”였다.
+기준 트롯은 0.25초 동안 무릎을 0.4 rad 들어 올리는데, 사인 곡선으로 들면
+최대 가속이 <code>L × (π/T)² = 0.4 × (π/0.25)² ≈ 63 rad/s²</code>다.
+공장값 8.7의 7배다. 그래서 #5에서는 걸음을 느리고 낮게 바꿔 필요한
+가속을 약 18.5 rad/s²로 낮췄다. 그래도 걷지 않았다. <strong>가설만으로는
+설명이 안 됐다.</strong></p>
+<h2 id="section-5">3. 원인 좁히기</h2>
+<p>재학습 없이, 이미 있는 정책을 다른 조건에 넣어 보는 방식으로 원인을
+좁혔다.</p>
+<p><strong>① 증류 문제인가?</strong> #5의 선생 정책을 직접 평가했다.
+전진 0.06. 선생부터 못 걸었다. 학습 중 속도 추종 점수도 #2 2.91, #4
+1.78, #5 1.64였다. 증류 문제가 아니다.</p>
+<p><strong>② 시뮬레이션 서보가 실물보다 느린가?</strong> 몸통을 띄우고
+중력을 끈 상태에서 허벅지에 10° 계단 목표를 주고 응답 시간을 쟀다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>가속 설정</th>
+<th>시뮬레이션 10~90%</th>
+<th>실측</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>8.7 rad/s²</td>
+<td>0.155 s</td>
+<td>0.174 s</td>
+</tr>
+<tr class="even">
+<td>19.5 rad/s²</td>
+<td>0.110 s</td>
+<td>0.107 s</td>
+</tr>
+<tr class="odd">
+<td>제한 없음 (#2 학습 조건)</td>
+<td>0.045 s</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>시뮬레이션 서보는 실물과 거의 같은 속도로 반응했다. 모델이 틀린 게
+아니라, <strong>실물 서보가 정말 느린 것</strong>이다.</p>
+<p><strong>③ 걷는 정책은 몇까지 버티나?</strong> 걷는 #2를 그대로 두고
+서보 가속만 바꿔 평가했다.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>가속 rad/s²</th>
+<th>19.5</th>
+<th>30</th>
+<th>45</th>
+<th>60</th>
+<th>90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>전진 넘어짐</td>
+<td>271</td>
+<td>158</td>
+<td>26</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>전진 속도 (0.30)</td>
+<td>-0.02</td>
+<td>0.08</td>
+<td>0.26</td>
+<td>0.29</td>
+<td>0.29</td>
+</tr>
+<tr class="odd">
+<td>10° 계단 시간 (계산)</td>
+<td>0.105 s</td>
+<td>0.080 s</td>
+<td>0.065 s</td>
+<td>0.055 s</td>
+<td>0.045 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>#2는 약 45 rad/s² 아래에서 무너졌다. 실물 기준으로 바꾸면
+“<strong>10°를 0.055초 안에</strong> 움직일 수 있어야 지금 걸음이
+된다”는 합격선이 나온다. 레지스터 85의 최댓값 254는 아직 재지 못했다.
+50/100/150의 추세로 보면 26~40 rad/s² 정도로 예상된다(외삽).</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/accel-19p5-vs-60.gif" alt="같은 정책 #2를 서보 가속 19.5 rad/s²(왼쪽)와 60 rad/s²(오른쪽)에 넣은 시뮬레이션. 왼쪽은 넘어지고 오른쪽은 걷는다. 두 화면은 같은 순간·같은 명령이 아니다 (시뮬레이션)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="800" height="219" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">같은 정책 #2를 서보 가속 19.5 rad/s²(왼쪽)와 60 rad/s²(오른쪽)에 넣은 시뮬레이션. 왼쪽은 넘어지고 오른쪽은 걷는다. 두 화면은 같은 순간·같은 명령이 아니다 (시뮬레이션)</p>
+<p>이 진단 표는 오후에 서보 가속 모델의 버그(움직이는 목표에서 제한을
+지키지 않음)를 고친 뒤 다시 쟀다. 전진 넘어짐 30에서 200, 45에서 25,
+60에서 7로, 결론은 같았다.</p>
+<p><strong>④ 가속을 조금씩 조이며 이어서 학습하면?</strong> #2에서
+시작해 가속 60 → 45 → 30으로 조이며 300회씩 더 학습했다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>정책</th>
+<th>평가 가속</th>
+<th>전진 넘어짐</th>
+<th>전진 속도</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#2 그대로</td>
+<td>60</td>
+<td>4</td>
+<td>0.29</td>
+</tr>
+<tr class="even">
+<td>이어서 학습 60 단계</td>
+<td>60</td>
+<td>0</td>
+<td>0.16</td>
+</tr>
+<tr class="odd">
+<td>#2 그대로</td>
+<td>45</td>
+<td>26</td>
+<td>0.26</td>
+</tr>
+<tr class="even">
+<td>이어서 학습 45 단계</td>
+<td>45</td>
+<td>0</td>
+<td>0.11</td>
+</tr>
+</tbody>
+</table></div>
+<p>넘어짐은 0이 됐지만 속도가 반으로 줄었다. #3~#5와 같은 곳, “안
+넘어지는 느린 걸음”으로 다시 수렴했다. 30 단계는 돌리지 않고 멈췄다.</p>
+<h2 id="section-6">4. 더 큰 차이: 모터의 회전 관성</h2>
+<p>다른 작업 중에 시뮬레이션 설정에서 빠진 값을 하나 더 찾았다. 서보
+안의 모터는 기어를 거쳐 관절을 돌린다. 기어비가 크면 모터의 작은 관성이
+관절 쪽에서는 크게 느껴진다(회전 관성, armature). Isaac Lab 설정에는 이
+값이 <strong>0</strong>이었다.</p>
+<p>C018의 값은 측정한 적이 없다. 두 가지 근거로 범위를 잡았다.</p>
+<ul>
+<li>0.018 kg·m²: 우리 서보 전류 기록으로 역산한 상한</li>
+<li>0.028 kg·m²: 공개된 SO-ARM100 시뮬레이션의 STS3215(7.4 V 모델)
+값</li>
+</ul>
+<p>이 값을 넣고 #2를 다시 평가했다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>회전 관성</th>
+<th>가속 제한</th>
+<th>전진 넘어짐</th>
+<th>전진 속도 (0.30)</th>
+<th>회전 넘어짐</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 (지금까지)</td>
+<td>60</td>
+<td>7</td>
+<td>0.29</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>0.018</td>
+<td>없음</td>
+<td>436</td>
+<td>0.14</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>0.018</td>
+<td>60</td>
+<td>408</td>
+<td>0.12</td>
+<td>47</td>
+</tr>
+<tr class="even">
+<td>0.028</td>
+<td>없음</td>
+<td>610</td>
+<td>0.15</td>
+<td>349</td>
+</tr>
+<tr class="odd">
+<td>0.028</td>
+<td>60</td>
+<td>535</td>
+<td>0.12</td>
+<td>398</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>가속 제한이 전혀 없어도</strong> 무너졌다. 지금까지 우리
+시뮬레이션의 로봇은 다리가 실제보다 훨씬 가볍게 돌아가는 세상에서 걷고
+있었던 셈이다. 오늘 세운 “가속 60이면 #2를 쓴다”는 판단도 보류했다.</p>
+<p>그래서 <strong>#2를 실물 후보에서 뺐고</strong>, 회전 관성 0.018을
+넣고 선생부터 다시 학습하기 시작했다. 다른 조건은 #2와 같게 두고 이것
+하나만 바꿨다. 실패하면 원인을 하나로 좁힐 수 있게 하기 위해서다.</p>
+<h2 id="section-7">5. 다리 부품: 첫 출력물과 강도 검사</h2>
+<p>다리 설계는 다른 AI(GPT)가 CAD를 만들고 Claude가 수치를 검토하는
+방식으로 진행하고 있다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons.webp" alt="첫 출력물: 혼 맞춤 시험편 3개(여유 0.1 / 0.2 / 0.3 mm)와 서보 몸체 틀 Gauge_0. 업체 사진, 배송 전 (Bambu A1, PLA+)" style="display:block;width:100%;max-width:560px;margin:0 auto;height:auto;border-radius:8px" width="1400" height="1050" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">첫 출력물: 혼 맞춤 시험편 3개(여유 0.1 / 0.2 / 0.3 mm)와 서보 몸체 틀 Gauge_0. 업체 사진, 배송 전 (Bambu A1, PLA+)</p>
+<p><strong>첫 출력물.</strong> 캘리퍼스 없이 맞춤을 확인하려고 시험편을
+먼저 뽑았다. 혼 자리 지름을 0.1 / 0.2 / 0.3 mm씩 다르게 한 원형 시험편
+3개와, 서보 몸체가 들어가는지 보는 사각 틀(Gauge_0)이다. 같은 업체·같은
+기계(Bambu A1, PLA+, 노즐 0.4 mm, 레이어 0.2 mm, 벽 3, 인필 15%)로
+나중에 다리 부품도 뽑을 계획이라 설정을 모두 기록했다.</p>
+<p>업체 사진에서 하나를 발견했다. 가장 큰 구멍(0.3 mm 여유) 시험편에서
+가운데 구멍과 나사 구멍 사이 벽이 갈라져 있었다. 계산해 보면 이 벽은
+<code>7.0 − 4.5 − 1.5 − 2 × 0.3 = 0.4 mm</code>로, 노즐이 딱 한 줄
+그리는 두께다. 시험편 목적(혼 바깥 지름 맞춤)에는 영향이 없지만, 다리
+부품에서는 이 벽을 1.2 mm(노즐 3줄) 이상 남기도록 설계 조건에
+넣었다.</p>
+<p><strong>간섭 검사.</strong> 보행 정책 #2가 실제로 쓰는 관절
+범위(허벅지 -0.05~+0.70 rad, 무릎 -1.20~-0.30 rad)를 304개 자세로 나눠
+부품끼리 부딪히는지 봤다. 크랭크 목을 줄이고 허벅지를 깎아 모든 자세에서
+최소 간격을 확보했다. 단, 핀·베어링·배선·몸통은 아직 빠진 대리 형상
+검사다.</p>
+<p><strong>강도 검사.</strong> 서보 최대 토크(2.94 N·m)가 걸릴 때를 단순
+보 계산으로 봤다. PLA+ 비교 강도 20 MPa에 안전율 2를 두면 목표는 10 MPa
+이하다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>부품</th>
+<th>두께</th>
+<th>계산 응력</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>허벅지</td>
+<td>9 mm</td>
+<td>8.95 MPa</td>
+<td>단순 모델에서 통과</td>
+</tr>
+<tr class="even">
+<td>크랭크 (폭 12 mm)</td>
+<td>8 mm</td>
+<td>26.69 MPa (어긋남 포함)</td>
+<td>미달</td>
+</tr>
+<tr class="odd">
+<td>크랭크, 어긋남이 없다면</td>
+<td>8 mm</td>
+<td>11.45 MPa</td>
+<td>여전히 약간 미달</td>
+</tr>
+</tbody>
+</table></div>
+<p>크랭크 응력의 절반 이상은 <strong>어긋남</strong>에서 왔다. 크랭크와
+이어지는 링크가 옆으로 16.5 mm 떨어진 면에 붙어 있어서, 힘이 크랭크를
+비틀고 있었다. 3D 프린팅 부품은 층과 층 사이가 가장 약하기 때문에
+비틀림이 특히 나쁘다. 그래서 두께를 늘리기보다 링크를 크랭크 양옆에 한
+장씩 두 장으로 나눠 힘이 가운데를 지나게 하는 구조를 다음 검토로 넘겼다.
+<strong>보강과 재검사 전까지 다리 부품 출력은 보류</strong>다.</p>
+<h2 id="section-8">6. 오늘 확인한 것과 확인 방법</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>내용</th>
+<th>종류</th>
+<th>확인 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>서보 12개 ID, 통신, 전압</td>
+<td>실물</td>
+<td>두 보드에서 상태 읽기, 전원 껐다 켜도 유지</td>
+</tr>
+<tr class="even">
+<td>지연, 최고 속도, 레지스터 85별 가속</td>
+<td>실물 (서보 1개, 무부하)</td>
+<td>목표 각도를 주고 위치를 기록</td>
+</tr>
+<tr class="odd">
+<td>시뮬레이션 서보 응답이 실물과 같음</td>
+<td>시뮬레이션 대 실물</td>
+<td>같은 10° 계단, 10~90% 시간 비교</td>
+</tr>
+<tr class="even">
+<td>#3~#5와 이어서 학습 실패</td>
+<td>시뮬레이션</td>
+<td>같은 평가 (64대 × 명령 6종 × 10초)</td>
+</tr>
+<tr class="odd">
+<td>#2의 가속 합격선 약 60 rad/s²</td>
+<td>시뮬레이션</td>
+<td>같은 정책, 가속만 바꿔 평가</td>
+</tr>
+<tr class="even">
+<td>회전 관성을 넣으면 #2 실패</td>
+<td>시뮬레이션</td>
+<td>같은 정책, 회전 관성만 바꿔 평가. C018 값은 추정</td>
+</tr>
+<tr class="odd">
+<td>다리 간섭 304자세</td>
+<td>CAD 대리 형상</td>
+<td>자세별 최소 간격 계산</td>
+</tr>
+<tr class="even">
+<td>크랭크·허벅지 강도</td>
+<td>단순 보 계산</td>
+<td>출력품 시험 아님</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-9">7. 오늘의 다섯 항목 기록</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>무엇을 개발했나</td>
+<td>서보 실측 도구와 측정, 실측 서보 모델(지연·가속), 재학습 #3~#5, 진단
+도구(계단 응답, 가속·회전 관성 덮어쓰기 평가), 이어서 학습, 첫 출력물,
+다리 간섭·강도 검사</td>
+</tr>
+<tr class="even">
+<td>어떤 문제가 생겼나</td>
+<td>실측 서보 조건으로 학습한 정책이 걷지 않음. 걷던 #2도 실물 가속과
+회전 관성을 넣으면 무너짐. 크랭크 강도 미달, 시험편 얇은 벽 갈라짐</td>
+</tr>
+<tr class="odd">
+<td>원인은 무엇인가</td>
+<td>확인: 실물 서보 가속이 시뮬레이션보다 약 4배 느림(10° 0.17 s 대
+0.045 s), 시뮬레이션에 회전 관성 0, 크랭크 링크 16.5 mm 어긋남, 시험편
+벽 0.4 mm. 가설: 가속 제한 아래 학습은 “안 넘어지는 느린 걸음”이 보상상
+유리</td>
+</tr>
+<tr class="even">
+<td>어떻게 바꿨나</td>
+<td>서보 모델에 실측 지연·가속 반영, 가속 모델 버그 수정, 평가에
+가속·회전 관성 덮어쓰기 추가, 회전 관성을 넣은 재학습 시작, 크랭크 이중
+링크 검토 요청, 벽 1.2 mm 조건 추가</td>
+</tr>
+<tr class="odd">
+<td>전후 결과</td>
+<td>10° 계단 시뮬레이션 0.045 s → 0.110 s (실측 0.107 s). #2 전진
+넘어짐: 회전 관성 0·가속 60에서 7 → 회전 관성 0.018·제한 없음에서 436.
+새 학습 결과는 미확인</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-10">8. 다음 단계</h2>
+<ol type="1">
+<li>회전 관성을 넣은 새 학습(#6) 결과 평가: 회전 관성 0.018과 0.028 둘
+다에서</li>
+<li>서보 2번의 레지스터 85를 254로 바꿔 응답 측정, 0이 “제한 없음”인지
+확인 (단계마다 승인 후)</li>
+<li>서보의 실제 회전 관성을 재는 방법 찾기 (전류와 가속 기록)</li>
+<li>시험편 도착: 혼과 서보 몸체 맞춤 확인, 그 결과로 다리 부품 공차
+결정</li>
+<li>크랭크 이중 링크 구조로 다시 간섭·강도 검사</li>
+<li>그래도 빠른 트롯이 어렵다면, 한 번에 한 발씩 드는 느린 걸음(0.1
+m/s)을 첫 실물 보행 목표로 검토 (CPU 시뮬레이션에서는 실측 가속
+19.5에서도 서 있음)</li>
+</ol>
+<h2 id="section-11">9. 스스로 점검하기</h2>
+<ol type="1">
+<li>서보의 “가속 제한”과 “최고 속도”는 무엇이 다를까? 짧은 동작에는 어느
+쪽이 더 중요할까?</li>
+<li>시뮬레이션 서보가 실물과 같은 속도로 반응하는지 확인하려면 어떤
+시험을 하면 될까?</li>
+<li>넘어지지 않는 정책이 “좋은 정책”이 아닐 수 있는 이유는?</li>
+<li>기어비가 큰 서보에서 모터의 작은 관성이 관절에서는 크게 느껴지는
+이유는?</li>
+<li>부품 두께를 늘리는 것보다 힘의 경로를 맞추는 게 더 효과적인 경우는
+언제일까?</li>
+</ol>
+<h2 id="section-12">References</h2>
+<ul>
+<li><a href="https://github.com/acestarkzip/baekgu">백구 저장소
+(GitHub)</a></li>
+<li><a
+href="https://github.com/acestarkzip/baekgu/tree/main/dev/tests/servo-arrival">서보
+도착과 실측 기록</a></li>
+<li><a
+href="https://github.com/acestarkzip/baekgu/tree/main/dev/tests/gait-c018">보행
+기록: 재학습, 진단, 회전 관성</a></li>
+<li><a
+href="https://github.com/acestarkzip/baekgu/tree/main/dev/tests/low-speed-gait">저속
+걸음 사전 검사</a></li>
+<li><a
+href="https://github.com/acestarkzip/baekgu/tree/main/dev/hardware/d2/print_I">첫
+출력물: 혼 맞춤 시험편과 Gauge_0</a></li>
+<li><a
+href="https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.ko.md">변경
+기록 (한국어)</a></li>
+<li><a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100
+(서보 치수와 시뮬레이션 값 참고)</a></li>
+<li><a href="https://github.com/Jerome-Graves/yertle">원본 로봇:
+Yertle</a></li>
+<li><a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab
+문서</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/baekgu-real-robot-policy-phone-teleop/"><span class="related-post-date">이전 개발일지 · 2026-12-22</span><span class="related-post-title">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</span><span class="related-post-summary">실물 센서만 보는 학생 정책을 증류하고, 휴대폰으로 시뮬레이션 속 백구를 조종한 날의 기록.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/baekgu-c018-servo-gait-physics/"><span class="related-post-date">첫 개발일지 · 2026-12-21</span><span class="related-post-title">백구 1호기 개발일지: 국산 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기</span><span class="related-post-summary">국산 서보 C018을 고르고, 무릎 방향과 PhysX solver 설정을 고쳐 시뮬레이션 보행까지 도달한 첫날 기록.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이틀의 흐름</a><a href="#section-3">1. 서보 도착과 첫 실물 측정</a><a href="#section-4">2. 실측값으로 다시 학습: 세 번 모두 실패</a><a href="#section-5">3. 원인 좁히기</a><a href="#section-6">4. 더 큰 차이: 모터의 회전 관성</a><a href="#section-7">5. 다리 부품: 첫 출력물과 강도 검사</a><a href="#section-8">6. 오늘 확인한 것과 확인 방법</a><a href="#section-9">7. 오늘의 다섯 항목 기록</a><a href="#section-10">8. 다음 단계</a><a href="#section-11">9. 스스로 점검하기</a><a href="#section-12">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261222-project-sync-v1" defer></script>
+<script src="/js/project-collection.js?v=20261222-project-sync-v1" defer data-project-collection="true"></script>
+</body>
+</html>

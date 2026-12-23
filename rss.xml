@@ -72,6 +72,15 @@
 
 
     <item>
+      <title>백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다</title>
+      <link>https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/</link>
+      <guid isPermaLink="true">https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다.</description>
+      <category>프로젝트</category>
+      <category>실험 PoC</category>
+    </item>
+    <item>
       <title>백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</title>
       <link>https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/</link>
       <guid isPermaLink="true">https://www.sssrobotics.com/archive/baekgu-real-robot-policy-phone-teleop/</guid>
