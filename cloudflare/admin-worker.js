@@ -589,29 +589,29 @@ function projectSourceText(value) {
  return "";
 }
 function decodeArchiveText(value) {
- return String(value||"").replace(/<br\\s*\\/?\\s*>/gi," ").replace(/<[^>]*>/g," ").replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos|nbsp);/gi,(_,entity)=>{
+ return String(value||"").replace(/<br\s*\/?\s*>/gi," ").replace(/<[^>]*>/g," ").replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(_,entity)=>{
   const named={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};
   if(entity[0]!=="#")return named[entity.toLowerCase()]||" ";
   const code=entity[1].toLowerCase()==="x"?parseInt(entity.slice(2),16):parseInt(entity.slice(1),10);
   return Number.isFinite(code)&&code>0&&code<=0x10ffff?String.fromCodePoint(code):" ";
- }).replace(/\\s+/g," ").trim();
+ }).replace(/\s+/g," ").trim();
 }
 async function archiveProjectSources() {
  const response=await fetch("https://www.sssrobotics.com/archive/",{headers:{"Accept":"text/html"},signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw new Error("archive_source_unavailable");
- const html=await response.text(),items=[],anchorRe=/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi;
+ const html=await response.text(),items=[],anchorRe=/<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
  let match;
  while((match=anchorRe.exec(html))) {
   const attrs=match[1],body=match[2];
-  if(!/(?:^|\\s)post-item(?:\\s|$)/i.test((attrs.match(/\\bclass=["']([^"']*)["']/i)||[])[1]||""))continue;
-  const href=(attrs.match(/\\bhref=["']([^"']+)["']/i)||[])[1]||"";
-  if(!/^\\/(?:en\\/)?archive\\/[a-z0-9][a-z0-9/_-]*\\/?$/i.test(href))continue;
-  const titleHtml=(body.match(/<span\\b[^>]*class=["'][^"']*\\bpost-title\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)||[])[1]||"";
-  const memoHtml=(body.match(/<span\\b[^>]*class=["'][^"']*\\bpost-memo\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)||[])[1]||"";
-  const date=(body.match(/<time\\b[^>]*datetime=["'](\\d{4}-\\d{2}-\\d{2})["']/i)||[])[1]||"";
+  if(!/(?:^|\s)post-item(?:\s|$)/i.test((attrs.match(/\bclass=["']([^"']*)["']/i)||[])[1]||""))continue;
+  const href=(attrs.match(/\bhref=["']([^"']+)["']/i)||[])[1]||"";
+  if(!/^\/(?:en\/)?archive\/[a-z0-9][a-z0-9/_-]*\/?$/i.test(href))continue;
+  const titleHtml=(body.match(/<span\b[^>]*class=["'][^"']*\bpost-title\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)||[])[1]||"";
+  const memoHtml=(body.match(/<span\b[^>]*class=["'][^"']*\bpost-memo\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)||[])[1]||"";
+  const date=(body.match(/<time\b[^>]*datetime=["'](\d{4}-\d{2}-\d{2})["']/i)||[])[1]||"";
   const title=decodeArchiveText(titleHtml),description=decodeArchiveText(memoHtml);
   if(!title)continue;
-  const path=new URL(href,"https://www.sssrobotics.com").pathname.replace(/^\\/en(?=\\/archive\\/)/,"");
+  const path=new URL(href,"https://www.sssrobotics.com").pathname.replace(/^\/en(?=\/archive\/)/,"");
   try{items.push(normalizeProjectItem({id:"archive:"+path,type:"archive",title,url:path,description,date,image:"",count:0}))}catch{}
  }
  if(!items.length)throw new Error("archive_source_empty");
@@ -1426,8 +1426,8 @@ if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:1500});els
 })();
 </script></body></html>`;
 /* Curate archive posts and public gallery albums for the project page. */
-const PROJECTS_ADMIN_HTML=String.raw\`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080b09"><title>프로젝트 구성 | S급로봇연구소 운영 관리 센터</title><style>
-\${ADMIN_SHELL_CSS}
+const PROJECTS_ADMIN_HTML=String.raw`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080b09"><title>프로젝트 구성 | S급로봇연구소 운영 관리 센터</title><style>
+${ADMIN_SHELL_CSS}
 main{padding:26px 0 64px}.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;margin:0}.lede{color:var(--muted);margin:6px 0 0}.count{color:var(--accent2);font:13px var(--mono);letter-spacing:.08em}.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:12px;margin-bottom:14px}input[type=search]{min-width:220px;flex:1;height:42px;padding:0 13px;color:var(--text);background:var(--bg);border:1px solid var(--line2);border-radius:var(--rs)}.filters{display:flex;gap:6px;flex-wrap:wrap}.filter,.action{min-height:38px;padding:0 12px;background:var(--s2);color:var(--text2);border:1px solid var(--line2);border-radius:var(--rs);cursor:pointer;font-weight:600}.filter[aria-pressed=true]{background:var(--accentbg);border-color:var(--accent);color:var(--accent2)}.items{display:grid;gap:10px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}.item:hover{border-color:var(--line2)}.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font:12px var(--mono)}.kind{padding:4px 8px;border:1px solid var(--line2);border-radius:999px;color:var(--accent2);font:600 12px var(--sans)}.title{font-size:17px;line-height:1.5;margin:7px 0;color:var(--text)}.desc{font-size:14px;color:var(--muted);margin:0;max-width:900px}.links{margin-top:9px}.links a{font-size:13px;text-decoration:none}.action{white-space:nowrap;background:var(--accentbg);border-color:#536e36;color:var(--accent2)}.action.remove{background:transparent;color:var(--text2)}.action:disabled{opacity:.55;cursor:wait}.empty,.notice{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:20px;color:var(--muted)}.notice{margin:0 0 14px}.notice[hidden]{display:none}.loading{opacity:.65}
 @media(max-width:620px){main{padding-top:18px}.item{grid-template-columns:1fr;gap:12px}.action{width:100%}.title{font-size:16px}.tools{padding:10px}input[type=search]{min-width:100%}.filters{width:100%}.filter{flex:1}}
 </style></head><body>__ADMIN_SHELL__<main class="wrap"><div class="head"><div><h1>프로젝트 구성</h1><p class="lede">공개 프로젝트 상세페이지에 보여줄 아카이브 글과 갤러리 앨범을 선택합니다.</p></div><div class="count" id="count">목록을 불러오는 중</div></div><p class="notice" id="notice" role="status" hidden></p><section class="tools" aria-label="게시물 찾기"><label class="sr" for="search">제목과 설명 검색</label><input type="search" id="search" placeholder="제목 또는 설명 검색"><div class="filters" role="group" aria-label="콘텐츠 종류"><button class="filter" data-filter="all" aria-pressed="true">전체</button><button class="filter" data-filter="archive" aria-pressed="false">아카이브</button><button class="filter" data-filter="gallery" aria-pressed="false">갤러리</button></div></section><section class="items" id="items" aria-live="polite"></section></main>
@@ -1473,7 +1473,7 @@ async function load(){
 }
 load();
 })();
-</script></body></html>\`;
+</script></body></html>`;
 function projectsDashboard(email){return new Response(PROJECTS_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"projects")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
 
 function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"gallery")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; media-src blob:; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
