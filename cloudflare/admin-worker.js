@@ -162,8 +162,8 @@ nav.tabs a.ext{margin-left:auto}
 @media(max-width:360px){.admin-brand-name{font-size:15px}.admin-logo{width:36px;height:36px}.admin-account-return{padding:0 7px;font-size:11px}}
 `;
 function adminShell(email,active){
- const tabs=[["analytics","공식 홈페이지 · 아카이브"],["academy","아카데미"],["gallery","갤러리 관리"]];
- return '<header class="top"><div class="wrap top-in"><div class="admin-identity"><img class="admin-logo" src="https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp" alt="" width="64" height="64" referrerpolicy="no-referrer"><div class="admin-brand-copy"><span class="admin-brand-name">S급로봇연구소</span><span class="admin-brand-caption"><strong>운영 관리 센터</strong> · SSS Robotics</span></div></div><div class="admin-actions"><small>'+esc(email)+'</small><a class="admin-account-return" href="https://www.sssrobotics.com/account/#adminOverview" aria-label="회원·서비스 관리자 센터로 돌아가기"><span aria-hidden="true">←</span> 관리자 센터</a></div></div></header><div class="wrap"><nav class="tabs" aria-label="서비스">'+tabs.map(([key,label])=>'<a '+(key===active?'aria-current="page" ':'')+'href="/admin/'+key+'">'+label+'</a>').join("")+(active==="gallery"?'<a class="ext" href="https://www.sssrobotics.com/gallery/" target="_blank" rel="noopener">공개 갤러리 ↗</a>':"")+'</nav></div>';
+ const tabs=[["analytics","공식 홈페이지 · 아카이브"],["academy","아카데미"],["gallery","갤러리 관리"],["projects","프로젝트 구성"]];
+ return '<header class="top"><div class="wrap top-in"><div class="admin-identity"><img class="admin-logo" src="https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp" alt="" width="64" height="64" referrerpolicy="no-referrer"><div class="admin-brand-copy"><span class="admin-brand-name">S급로봇연구소</span><span class="admin-brand-caption"><strong>운영 관리 센터</strong> · SSS Robotics</span></div></div><div class="admin-actions"><small>'+esc(email)+'</small><a class="admin-account-return" href="https://www.sssrobotics.com/account/#adminOverview" aria-label="회원·서비스 관리자 센터로 돌아가기"><span aria-hidden="true">←</span> 관리자 센터</a></div></div></header><div class="wrap"><nav class="tabs" aria-label="서비스">'+tabs.map(([key,label])=>'<a '+(key===active?'aria-current="page" ':'')+'href="/admin/'+key+'">'+label+'</a>').join("")+(active==="gallery"?'<a class="ext" href="https://www.sssrobotics.com/gallery/" target="_blank" rel="noopener">공개 갤러리 ↗</a>':active==="projects"?'<a class="ext" href="https://www.sssrobotics.com/projects/" target="_blank" rel="noopener">공개 프로젝트 ↗</a>':"")+'</nav></div>';
 }
 const ADMIN_ANALYTICS_CSS=ADMIN_SHELL_CSS+String.raw`
 header.top{padding:0;display:block;margin:0}.top-in{flex-wrap:nowrap!important}.top .brand{font:12px var(--mono);letter-spacing:.12em;color:var(--accent2)}.top small{margin:0}
@@ -581,6 +581,65 @@ async function projectItemsAdmin(request,env,url) {
   if(["invalid_project_item","invalid_archive","invalid_album"].includes(e.message))return json({error:e.message},400);
   return json({error:"project_collection_unavailable"},503);
  }
+}
+
+function projectSourceText(value) {
+ if(typeof value==="string")return value;
+ if(value&&typeof value==="object")return String(value.ko||value.en||Object.values(value).find(x=>typeof x==="string")||"");
+ return "";
+}
+function decodeArchiveText(value) {
+ return String(value||"").replace(/<br\\s*\\/?\\s*>/gi," ").replace(/<[^>]*>/g," ").replace(/&(#x[0-9a-f]+|#\\d+|amp|lt|gt|quot|apos|nbsp);/gi,(_,entity)=>{
+  const named={amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "};
+  if(entity[0]!=="#")return named[entity.toLowerCase()]||" ";
+  const code=entity[1].toLowerCase()==="x"?parseInt(entity.slice(2),16):parseInt(entity.slice(1),10);
+  return Number.isFinite(code)&&code>0&&code<=0x10ffff?String.fromCodePoint(code):" ";
+ }).replace(/\\s+/g," ").trim();
+}
+async function archiveProjectSources() {
+ const response=await fetch("https://www.sssrobotics.com/archive/",{headers:{"Accept":"text/html"},signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw new Error("archive_source_unavailable");
+ const html=await response.text(),items=[],anchorRe=/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi;
+ let match;
+ while((match=anchorRe.exec(html))) {
+  const attrs=match[1],body=match[2];
+  if(!/(?:^|\\s)post-item(?:\\s|$)/i.test((attrs.match(/\\bclass=["']([^"']*)["']/i)||[])[1]||""))continue;
+  const href=(attrs.match(/\\bhref=["']([^"']+)["']/i)||[])[1]||"";
+  if(!/^\\/(?:en\\/)?archive\\/[a-z0-9][a-z0-9/_-]*\\/?$/i.test(href))continue;
+  const titleHtml=(body.match(/<span\\b[^>]*class=["'][^"']*\\bpost-title\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)||[])[1]||"";
+  const memoHtml=(body.match(/<span\\b[^>]*class=["'][^"']*\\bpost-memo\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/span>/i)||[])[1]||"";
+  const date=(body.match(/<time\\b[^>]*datetime=["'](\\d{4}-\\d{2}-\\d{2})["']/i)||[])[1]||"";
+  const title=decodeArchiveText(titleHtml),description=decodeArchiveText(memoHtml);
+  if(!title)continue;
+  const path=new URL(href,"https://www.sssrobotics.com").pathname.replace(/^\\/en(?=\\/archive\\/)/,"");
+  try{items.push(normalizeProjectItem({id:"archive:"+path,type:"archive",title,url:path,description,date,image:"",count:0}))}catch{}
+ }
+ if(!items.length)throw new Error("archive_source_empty");
+ return items;
+}
+async function galleryProjectSources() {
+ const response=await fetch("https://www.sssrobotics.com/api/gallery/albums",{headers:{"Accept":"application/json"},signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw new Error("gallery_source_unavailable");
+ const albums=await response.json();
+ if(!Array.isArray(albums))throw new Error("gallery_source_invalid");
+ return albums.map(album=>{
+  const id=String(album&&album.id||"");
+  const media=Array.isArray(album&&album.media)?album.media:[];
+  const date=String(album&& (album.date||album.createdAt||album.updatedAt)||"").slice(0,10);
+  const image=String(album&&album.cover||media.find(x=>x&&x.type==="photo"&&x.thumb)?.thumb||media.find(x=>x&&x.type==="video"&&x.poster)?.poster||"");
+  return normalizeProjectItem({id:"gallery:"+id,type:"gallery",title:album.title,description:album.description,url:"/gallery/?album="+encodeURIComponent(id),date,image,count:media.length});
+ });
+}
+async function projectSourcesAdmin(request,env,url) {
+ if(request.method!=="GET")return json({error:"method_not_allowed"},405);
+ if(url.pathname!=="/api/admin/projects/sources")return json({error:"not_found"},404);
+ const results=await Promise.allSettled([archiveProjectSources(),galleryProjectSources()]);
+ const items=results.flatMap(result=>result.status==="fulfilled"?result.value:[]);
+ const warnings=[];
+ if(results[0].status==="rejected")warnings.push("아카이브 게시글 목록을 불러오지 못했습니다.");
+ if(results[1].status==="rejected")warnings.push("공개 갤러리 앨범 목록을 불러오지 못했습니다.");
+ if(!items.length)return json({error:"project_sources_unavailable",warnings},503);
+ return json({items,warnings});
 }
 
 async function galleryAdmin(request,env,url){
@@ -1366,6 +1425,57 @@ let started=false;const start=()=>{if(!started){started=true;refresh(true)}};
 if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:1500});else setTimeout(start,600);
 })();
 </script></body></html>`;
+/* Curate archive posts and public gallery albums for the project page. */
+const PROJECTS_ADMIN_HTML=String.raw\`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080b09"><title>프로젝트 구성 | S급로봇연구소 운영 관리 센터</title><style>
+\${ADMIN_SHELL_CSS}
+main{padding:26px 0 64px}.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;margin:0}.lede{color:var(--muted);margin:6px 0 0}.count{color:var(--accent2);font:13px var(--mono);letter-spacing:.08em}.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:12px;margin-bottom:14px}input[type=search]{min-width:220px;flex:1;height:42px;padding:0 13px;color:var(--text);background:var(--bg);border:1px solid var(--line2);border-radius:var(--rs)}.filters{display:flex;gap:6px;flex-wrap:wrap}.filter,.action{min-height:38px;padding:0 12px;background:var(--s2);color:var(--text2);border:1px solid var(--line2);border-radius:var(--rs);cursor:pointer;font-weight:600}.filter[aria-pressed=true]{background:var(--accentbg);border-color:var(--accent);color:var(--accent2)}.items{display:grid;gap:10px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}.item:hover{border-color:var(--line2)}.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font:12px var(--mono)}.kind{padding:4px 8px;border:1px solid var(--line2);border-radius:999px;color:var(--accent2);font:600 12px var(--sans)}.title{font-size:17px;line-height:1.5;margin:7px 0;color:var(--text)}.desc{font-size:14px;color:var(--muted);margin:0;max-width:900px}.links{margin-top:9px}.links a{font-size:13px;text-decoration:none}.action{white-space:nowrap;background:var(--accentbg);border-color:#536e36;color:var(--accent2)}.action.remove{background:transparent;color:var(--text2)}.action:disabled{opacity:.55;cursor:wait}.empty,.notice{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:20px;color:var(--muted)}.notice{margin:0 0 14px}.notice[hidden]{display:none}.loading{opacity:.65}
+@media(max-width:620px){main{padding-top:18px}.item{grid-template-columns:1fr;gap:12px}.action{width:100%}.title{font-size:16px}.tools{padding:10px}input[type=search]{min-width:100%}.filters{width:100%}.filter{flex:1}}
+</style></head><body>__ADMIN_SHELL__<main class="wrap"><div class="head"><div><h1>프로젝트 구성</h1><p class="lede">공개 프로젝트 상세페이지에 보여줄 아카이브 글과 갤러리 앨범을 선택합니다.</p></div><div class="count" id="count">목록을 불러오는 중</div></div><p class="notice" id="notice" role="status" hidden></p><section class="tools" aria-label="게시물 찾기"><label class="sr" for="search">제목과 설명 검색</label><input type="search" id="search" placeholder="제목 또는 설명 검색"><div class="filters" role="group" aria-label="콘텐츠 종류"><button class="filter" data-filter="all" aria-pressed="true">전체</button><button class="filter" data-filter="archive" aria-pressed="false">아카이브</button><button class="filter" data-filter="gallery" aria-pressed="false">갤러리</button></div></section><section class="items" id="items" aria-live="polite"></section></main>
+<script>
+(()=>{"use strict";
+const $=s=>document.querySelector(s),box=$("#items"),notice=$("#notice"),search=$("#search"),count=$("#count");
+const labels={archive:"아카이브 게시글",gallery:"갤러리 앨범"};
+let sources=[],selected=new Map(),filter="all",busy=new Set();
+const titleOf=x=>typeof x.title==="string"?x.title:(x.title?.ko||x.title?.en||Object.values(x.title||{}).find(v=>typeof v==="string")||"제목 없음");
+const descOf=x=>typeof x.description==="string"?x.description:(x.description?.ko||x.description?.en||Object.values(x.description||{}).find(v=>typeof v==="string")||"");
+const showNotice=(text,show=true)=>{notice.textContent=text;notice.hidden=!show};
+async function api(path,options={}){const response=await fetch(path,{credentials:"same-origin",cache:"no-store",...options});let data;try{data=await response.json()}catch{data={}}if(!response.ok)throw new Error(data.error||"request_failed");return data}
+function render(){
+ const q=search.value.trim().toLocaleLowerCase("ko"),list=sources.filter(item=>(filter==="all"||item.type===filter)&&(!q||(titleOf(item)+" "+descOf(item)).toLocaleLowerCase("ko").includes(q)));
+ count.textContent=selected.size+"개 프로젝트 항목 · "+list.length+"개 표시";
+ box.replaceChildren();
+ if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent=sources.length?"검색 조건에 맞는 게시물이 없습니다.":"불러온 게시물이 없습니다.";box.append(p);return}
+ for(const item of list){
+  const row=document.createElement("article");row.className="item";
+  const body=document.createElement("div"),meta=document.createElement("div"),kind=document.createElement("span"),date=document.createElement("span"),title=document.createElement("h2"),desc=document.createElement("p"),links=document.createElement("div"),link=document.createElement("a");
+  meta.className="meta";kind.className="kind";kind.textContent=labels[item.type]||item.type;date.textContent=item.date||"날짜 없음";meta.append(kind,date);
+  title.className="title";title.textContent=titleOf(item);desc.className="desc";desc.textContent=descOf(item)||"설명이 없습니다.";links.className="links";link.href="https://www.sssrobotics.com"+item.url;link.target="_blank";link.rel="noopener";link.textContent="원문 보기 ↗";links.append(link);body.append(meta,title,desc,links);
+  const chosen=selected.has(item.id),button=document.createElement("button");button.type="button";button.className="action"+(chosen?" remove":"");button.textContent=busy.has(item.id)?"저장 중…":chosen?"프로젝트에서 빼기":"프로젝트에 담기";button.disabled=busy.has(item.id);button.addEventListener("click",()=>toggle(item));row.append(body,button);box.append(row)
+ }
+}
+async function toggle(item){
+ if(busy.has(item.id))return;busy.add(item.id);render();
+ try{
+  if(selected.has(item.id)){await api("/api/admin/projects/items?id="+encodeURIComponent(item.id),{method:"DELETE",headers:{"X-Gallery-Request":"1"}});selected.delete(item.id)}
+  else{await api("/api/admin/projects/items",{method:"PUT",headers:{"Content-Type":"application/json","X-Gallery-Request":"1"},body:JSON.stringify(item)});selected.set(item.id,item)}
+  showNotice(titleOf(item)+(selected.has(item.id)?" · 프로젝트에 담았습니다.":" · 프로젝트에서 뺐습니다."));
+ }catch(error){showNotice("저장하지 못했습니다. 관리자 인증과 연결 상태를 확인한 뒤 다시 시도해 주세요.");}
+ finally{busy.delete(item.id);render()}
+}
+document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));render()}));
+search.addEventListener("input",render);
+async function load(){
+ try{
+  const [sourceResponse,current]=await Promise.all([api("/api/admin/projects/sources"),api("/api/admin/projects/items")]);
+  sources=sourceResponse.items||[];selected=new Map((current||[]).map(item=>[item.id,item]));
+  const warnings=sourceResponse.warnings||[];showNotice(warnings.join(" "),warnings.length>0);render();
+ }catch(error){showNotice("목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.");count.textContent="불러오기 실패";box.replaceChildren();const p=document.createElement("p");p.className="empty";p.textContent="아카이브와 공개 갤러리 목록 연결에 실패했습니다.";box.append(p)}
+}
+load();
+})();
+</script></body></html>\`;
+function projectsDashboard(email){return new Response(PROJECTS_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"projects")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
+
 function galleryDashboard(email){return new Response(GALLERY_ADMIN_HTML.replace("__ADMIN_SHELL__",()=>adminShell(email,"gallery")),{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: https://i.ytimg.com https://www.sssrobotics.com/images/optimized/sss-robotics-logo-96.webp; connect-src 'self'; media-src blob:; font-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})}
 
 export default {
@@ -1376,9 +1486,11 @@ export default {
     });
     const url = new URL(request.url);
     if (url.pathname === "/api/admin/projects/items") return projectItemsAdmin(request,env,url);
+    if (url.pathname === "/api/admin/projects/sources") return projectSourcesAdmin(request,env,url);
     if (url.pathname.startsWith("/api/admin/gallery/")) return galleryAdmin(request,env,url);
     if (request.method !== "GET") return json({error:"method_not_allowed"},405);
     if (["/admin/gallery","/admin/gallery/"].includes(url.pathname)) return galleryDashboard(email);
+    if (["/admin/projects","/admin/projects/"].includes(url.pathname)) return projectsDashboard(email);
     if (url.pathname === "/" || url.pathname === "/admin/analytics" || url.pathname === "/admin/analytics/") return dashboard(email);
     if (url.pathname === "/admin/academy" || url.pathname === "/admin/academy/") return academyDashboard(email);
     if (url.pathname === "/api/academy/analytics") {
