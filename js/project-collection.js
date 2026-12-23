@@ -96,7 +96,8 @@
         const media = Array.isArray(album?.media) ? album.media : [];
         return ["gallery:" + album?.id, {
           photos: media.filter((entry) => entry?.type === "photo").length,
-          videos: media.filter((entry) => entry?.type === "video" || entry?.type === "youtube").length
+          videos: media.filter((entry) => entry?.type === "video" || entry?.type === "youtube").length,
+          cover: safeImage(album?.cover)
         }];
       }));
     } catch { /* Cards fall back to the generic gallery label. */ }
@@ -289,11 +290,12 @@
         const visual = document.createElement("span");
         visual.className = "pc-card-visual";
         const cover = covers?.get(item.id);
-        if (cover || item.image) {
+        const imageSource = item.type === "gallery" ? albumMix.get(item.id)?.cover || item.image : item.image;
+        if (cover || imageSource) {
           const image = document.createElement("img");
           image.alt = ""; image.loading = "lazy"; image.decoding = "async"; image.draggable = false;
           // Archive posts always use a book cover; albums use their own photo.
-          if (cover) window.SSSProjectCovers.apply(image, cover); else image.src = item.image;
+          if (cover) window.SSSProjectCovers.apply(image, cover); else image.src = imageSource;
           visual.append(image);
         } else {
           const placeholder = document.createElement("span");
