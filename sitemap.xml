@@ -162,11 +162,23 @@
   </url>
   <url>
     <loc>https://www.sssrobotics.com/en/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/en/archive/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/baekgu-real-robot-policy-phone-teleop/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/</loc>

@@ -122,6 +122,21 @@
     const kind = kindOf(item);
     return kind === filter || ((kind === "mixed" || kind === "gallery") && filter !== "archive");
   };
+  // English pages: use the English edition of an article when /en/archive/ lists one.
+  let englishPosts = new Map();
+  const loadEnglishPosts = async () => {
+    try {
+      const response = await fetch("/en/archive/", { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) return;
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      englishPosts = new Map([...page.querySelectorAll('a.post-item[href^="/en/archive/"]')].map((post) => ["archive:" + post.getAttribute("href").slice(3), {
+        url: post.getAttribute("href"),
+        title: post.querySelector(".post-title")?.textContent || "",
+        description: post.querySelector(".post-memo")?.textContent || ""
+      }]));
+      window.dispatchEvent(new CustomEvent("sss:project-collection-change"));
+    } catch { /* The Korean article stays linked. */ }
+  };
   const localizedURL = (item) => {
     if (item.type === "gallery") {
       const id = item.id.slice("gallery:".length);
@@ -264,7 +279,7 @@
         }
         return;
       }
-      const all = [...state.items].sort((a, b) => b.addedAt - a.addedAt);
+      const all = state.items.map((item) => englishPosts.get(item.id)?.title ? { ...item, ...englishPosts.get(item.id) } : item).sort((a, b) => b.addedAt - a.addedAt);
       const items = all.filter((item) => matchesFilter(item, filter));
       const covers = window.SSSProjectCovers?.assign(all);
       grid.replaceChildren();
@@ -369,6 +384,7 @@
   initGalleryProjectButton();
   renderCollection();
   if (hasGrid) loadAlbumMix();
+  if (hasGrid && en) loadEnglishPosts();
   disableAdmin();
   publicList();
 })();

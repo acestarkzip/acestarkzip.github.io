@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09">
+<title>BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed | SSS Robotics</title>
+<meta name="description" content="Day log of our quadruped BAEKGU: choosing the STS3215-C018 servo and finding the PhysX solver setting that made the simulated knees collapse in Isaac Lab.">
+<link rel="canonical" href="https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/">
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/archive/baekgu-c018-servo-gait-physics/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SSS Robotics">
+<meta property="og:title" content="BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed">
+<meta property="og:description" content="Day log of our quadruped BAEKGU: choosing the STS3215-C018 servo and finding the PhysX solver setting that made the simulated knees collapse in Isaac Lab.">
+<meta property="og:url" content="https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/">
+<meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59.webp">
+<meta property="og:image:alt" content="After the physics fix, the robot straightens all four legs and trots for the first time">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-23">
+<meta property="article:modified_time" content="2026-12-23">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed">
+<meta name="twitter:description" content="Day log of our quadruped BAEKGU: choosing the STS3215-C018 servo and finding the PhysX solver setting that made the simulated knees collapse in Isaac Lab.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59.webp">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/"},"headline":"BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed","description":"Day log of our quadruped BAEKGU: choosing the STS3215-C018 servo and finding the PhysX solver setting that made the simulated knees collapse in Isaac Lab.","image":["https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59.webp"],"datePublished":"2026-12-23","dateModified":"2026-12-23","inLanguage":"en","translationOfWork":{"@id":"https://www.sssrobotics.com/archive/baekgu-c018-servo-gait-physics/"},"author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Archive","item":"https://www.sssrobotics.com/en/archive/"},{"@type":"ListItem","position":3,"name":"BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed"}]}</script>
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style>
+<style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
+</head>
+<body class="post-page research-note en-page" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header"><div class="header-inner shell">
+  <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home">
+    <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 680px) 24px, 90px" alt="SSS Robotics logo" width="90" height="90">
+    <span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span>
+  </a>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+    <a href="/en/#about">ABOUT</a>
+    <a href="/en/#domains">DOMAINS</a>
+    <a href="/en/#projects">PROJECTS</a>
+    <a href="/en/#archive" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/en/#contact">CONTACT</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/archive/baekgu-c018-servo-gait-physics/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
+  </nav>
+</div></header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li><a href="/en/archive/">Technical Archive</a></li><li aria-current="page" id="article-breadcrumb-current">BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">PROJECT LOG / BAEKGU</span><time datetime="2026-12-21">2026-12-21</time></div>
+<h1 class="article-title" id="article-title">BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed</h1><p class="rn-description">We compared servos in simulation for BAEKGU, our quadruped, and ordered the STS3215-C018. Then we fixed the knee direction, the physics solver settings and the stance in Isaac Lab one at a time, until the simulated robot trotted to command without falling. This is before any hardware test, and torque above the rated value and the knee-link ratio remain open problems.</p>
+<div class="rn-meta"><span>Translated from the <a href="/archive/baekgu-c018-servo-gait-physics/" hreflang="ko">Korean original</a></span><span>2026.12.21</span><span>Project · Experiment log</span><span>BAEKGU devlog</span></div><div class="rn-tags"><span>BAEKGU</span><span>Quadruped</span><span>Isaac Lab</span><span>Reinforcement learning</span><span>STS3215</span><span>PhysX</span><span>Sim2Real</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>Contents</summary><nav aria-label="Contents"><a href="#section-1">Summary</a><a href="#section-2">The BAEKGU project and what we did today</a><a href="#section-3">1. Choosing a servo we can buy in Korea</a><a href="#section-4">2. First cause: the knees pointed forward</a><a href="#section-5">3. The real cause: the physics could not hold the legs up</a><a href="#section-6">4. Changing the stance to cut torque</a><a href="#section-7">5. Knee-link ratio: the servo works harder than the joint</a><a href="#section-8">6. Today in five questions</a><a href="#section-9">7. Next steps</a><a href="#section-10">8. Check yourself</a><a href="#section-11">References</a></nav></details>
+<h2 id="section-1">Summary</h2>
+<ul>
+<li>BAEKGU No. 1 needs servos for 12 leg joints. We compared candidates in simulation and ordered the Feetech STS3215 <strong>C018 (12 V, 30 kg·cm)</strong>. The 7.4 V version exceeded its rated torque just standing still.</li>
+<li>We traced the odd results of Isaac Lab gait training step by step. The knee direction (forward, now backward) was one problem, but the deciding cause was the <strong>PhysX solver iteration count (4/0 → 16/2)</strong>. With the old setting the knees gave way even without a policy.</li>
+<li>After fixing the physics we changed the stance and trained again (stance 4). At 2.3 kg the robot did not fall, followed the 0.30 m/s forward and -0.20 m/s backward commands accurately, and stood on four feet when told to stop.</li>
+<li>Still open: RMS torque while moving is 125–148% of the rated value, and the original knee linkage may put even more torque on the servo (preliminary analysis). <strong>All results are from simulation. We have not run a hardware test yet.</strong></li>
+</ul>
+<p><em>All numbers come from simulation in Isaac Sim 5.1 / Isaac Lab 2.3.2 (RTX 5070 Ti laptop, flat task). Torque and current are simulator estimates. We do not claim any real servo test or passed verification gate. The original logs and scripts are in the GitHub repository.</em></p>
+<h2 id="section-2">The BAEKGU project and what we did today</h2>
+<p>BAEKGU is SSS Robotics' quadruped project, based on the open-source robot Yertle. The first goal is to build robot No. 1 and show it standing, walking forward and backward, turning and stopping while a person controls it safely from a phone. We record successes and failures alike, with the evidence for each.</p>
+<p>The day went in this order.</p>
+<ol type="1">
+<li>Choose and order a servo that is sold in Korea</li>
+<li>Fix the knee direction in the gait-training simulation</li>
+<li>Trot rewards fail; look for the cause</li>
+<li>Find the real cause: the physics solver settings</li>
+<li>Change the stance and retrain (stances 2–4)</li>
+<li>Analyze the knee-link ratio and plan the measurements for when the servos arrive</li>
+</ol>
+<h2 id="section-3">1. Choosing a servo we can buy in Korea</h2>
+<p>The original Yertle uses PWM servos (SPT5435LV). We looked instead at the STS3215, the smart servo used in the SO-ARM101 robot arm, because we can buy it in Korea right away. It reports position, current and temperature, which helps when matching the simulation to the real robot (Sim2Real).</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Voltage</th>
+<th>Stall torque</th>
+<th>Rated torque</th>
+<th>No-load speed</th>
+<th>PyBullet standing test (highest joint RMS / rated)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>C018</strong></td>
+<td>12V</td>
+<td>2.94 N·m</td>
+<td>0.98 N·m</td>
+<td>4.71 rad/s</td>
+<td>82–96% (114% at ×1.2 mass)</td>
+</tr>
+<tr class="even">
+<td>C001</td>
+<td>7.4V</td>
+<td>19.5 kg·cm</td>
+<td>5 kg·cm</td>
+<td>about 45 rpm</td>
+<td>118~166%</td>
+</tr>
+<tr class="odd">
+<td>C044</td>
+<td>7.4V</td>
+<td>16 kg·cm</td>
+<td>5.2 kg·cm</td>
+<td>86 rpm</td>
+<td>94~118%</td>
+</tr>
+<tr class="even">
+<td>C046</td>
+<td>7.4V</td>
+<td>14.4 kg·cm</td>
+<td>4.8 kg·cm</td>
+<td>106 rpm</td>
+<td>122~143%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Conclusion: stall torque is sufficient, but even the C018 runs close to its rated torque, so <strong>heat is the biggest risk</strong>. We set a design target of about 2.2 kg or less for the whole robot.</li>
+<li>The distributor does not sell single samples, so we ordered twelve C018 servos, bus servo boards, 12 V 5 A adapters and USB cables together.</li>
+<li>The seller confirmed that the board carries at most 5 A. Six servos can exceed that while walking, so <strong>the adapters and boards are for bench tests only</strong>. For walking, power will go straight to the servos: battery → fuse → switch → distribution.</li>
+</ul>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-01-ed2ca0b85d77.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-01-ed2ca0b85d77.webp" alt="Isaac Lab: a policy trained within the C018 limits. Without a height reward, the robot crawls" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1200" height="717" srcset="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-01-ed2ca0b85d77-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-01-ed2ca0b85d77-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-01-ed2ca0b85d77-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-01-ed2ca0b85d77.webp 1200w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="eager" fetchpriority="high"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Isaac Lab: a policy trained within the C018 limits. Without a height reward, the robot crawls</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-02-ef45f799f88c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-02-ef45f799f88c.webp" alt="With a height reward (base_height), the robot lifts its body and starts to walk" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1200" height="722" srcset="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-02-ef45f799f88c-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-02-ef45f799f88c-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-02-ef45f799f88c-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-02-ef45f799f88c.webp 1200w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">With a height reward (base_height), the robot lifts its body and starts to walk</p>
+<p>The flat task we inherited has no body-height reward, so at first the robot avoided falling by crawling. We also confirmed that in Isaac Lab 2.3 an implicit actuator needs <code>velocity_limit_sim</code> and <code>effort_limit_sim</code>, not <code>velocity_limit</code>, for the servo limits to take effect.</p>
+<h2 id="section-4">2. First cause: the knees pointed forward</h2>
+<p>On screen the robot seemed to walk backward even when told to go forward. In the original default pose (thigh -0.6, shin +0.9 rad) all four knees point toward the front of the body. We mirrored the joint limits so that the knees point backward. The real legs must be assembled the same way.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-03-b2e7eb034445.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-03-b2e7eb034445.webp" alt="Top: original pose (knees forward). Bottom: mirrored pose (knees backward)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="880" height="1100" srcset="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-03-b2e7eb034445-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-03-b2e7eb034445-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-03-b2e7eb034445.webp 880w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Top: original pose (knees forward). Bottom: mirrored pose (knees backward)</p>
+<p>After that we changed the reward weights five times (runs 1–5) and tried a trot reference in five steps (phase clock, diagonal contact reward, foot-lift reward). The result was always strange: the robot ended up folding one pair of legs or bracing itself.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-04-9f4b1f0c137c.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-04-9f4b1f0c137c.webp" alt="Trot step 1 fails: the robot folds its front legs and braces" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1280" height="808" srcset="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-04-9f4b1f0c137c-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-04-9f4b1f0c137c-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-04-9f4b1f0c137c-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-04-9f4b1f0c137c.webp 1280w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Trot step 1 fails: the robot folds its front legs and braces</p>
+<h2 id="section-5">3. The real cause: the physics could not hold the legs up</h2>
+<p>We stopped adjusting rewards and checked the basics one by one.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>USD joint limits and drives</td>
+<td>OK</td>
+</tr>
+<tr class="even">
+<td>12 joints tracking targets, robot hung in the air</td>
+<td>OK (error 0.001 rad)</td>
+</tr>
+<tr class="odd">
+<td>Collision shapes</td>
+<td>Match the URDF</td>
+</tr>
+<tr class="even">
+<td><strong>Standing in the default pose without a policy</strong></td>
+<td><strong>With the inherited settings (iterations 4/0, 5 ms) the knees break through their limits and collapse</strong></td>
+</tr>
+</tbody>
+</table>
+<pre class="text"><code>solver iters 4/0, dt 0.005 (inherited settings)
+t=1s  h 0.125  knee -2.7 rad, torque stuck at 2.94 N·m (stall)
+solver iters 16/2, dt 0.005
+t=5s  h 0.234  knee -0.94 rad, torque 0.4–1.1 N·m, level</code></pre>
+<ul>
+<li>Cause (confirmed): a leg link weighs 25 g and the body 1.85 kg, a ratio of about 74:1, and the inherited PhysX settings did not converge. Raising the servo force to 20 N·m made no difference; the robot collapsed the same way.</li>
+<li>What it means: runs 1–5 and trot steps 1–5 were all trained on <strong>a model whose knees could not hold it up</strong>. The odd poses were the policy bracing to avoid a fall. We marked those numbers as invalid and kept them only as a record of the attempts.</li>
+<li>Action: we set the solver iterations to 16/2 and trained again.</li>
+</ul>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59.webp" alt="After the physics fix, the robot straightens all four legs and trots for the first time" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1400" height="881" srcset="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">After the physics fix, the robot straightens all four legs and trots for the first time</p>
+<h2 id="section-6">4. Changing the stance to cut torque</h2>
+<p>With the physics fixed, the robot did not fall, followed 0.30 m/s forward and reached a trot ratio of 83%. RMS torque, however, was 154–227% of the rated value. Making the torque penalty four times larger cut it by only 7–19%. A trot carries the body on two legs, so about twice the standing load is what physics predicts.</p>
+<p>So we compared stances without any training. Placing the toes between hip and knee and straightening the knees cut standing torque sharply.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Stance (thigh, shin in rad)</th>
+<th>Height</th>
+<th>Peak torque / rated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+0.60, -0.90 (before)</td>
+<td>0.234 m</td>
+<td>102%</td>
+</tr>
+<tr class="even">
+<td>+0.45, -0.66</td>
+<td>0.247 m</td>
+<td>80%</td>
+</tr>
+<tr class="odd">
+<td><strong>+0.35, -0.52 (chosen)</strong></td>
+<td>0.254 m</td>
+<td>60%</td>
+</tr>
+<tr class="even">
+<td>+0.25, -0.37</td>
+<td>0.259 m</td>
+<td>30% (little room left for walking)</td>
+</tr>
+</tbody>
+</table>
+<p>We retrained with this stance, changing one thing at a time.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attempt</th>
+<th>Change</th>
+<th>Result (2.3 kg, 64 envs)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stance 2</td>
+<td>Straighter default knees, target height 0.24 m</td>
+<td>Partly successful. Standing current fell to 4.2 A and saturation to 8.7%, but the policy used its correction range to bend the hind legs again, and forward RMS was 230%</td>
+</tr>
+<tr class="even">
+<td>Stance 3</td>
+<td>Penalty on the policy's corrections (action_l2 -0.1)</td>
+<td>Successful. Forward RMS 130%, saturation 1–3%, trot 91–99%. It still stepped in place when told to stop</td>
+</tr>
+<tr class="odd">
+<td><strong>Stance 4</strong></td>
+<td>Share of stop commands 2% → 20%</td>
+<td><strong>Best so far.</strong> Stands on four feet when stopped (RMS 87%), follows 0.30 forward and -0.20 backward accurately, RMS 125–148% while moving</td>
+</tr>
+</tbody>
+</table>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-06-c4fc0a79f8c3.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-06-c4fc0a79f8c3.webp" alt="Walking in stance 2. BAEKGU's body is now always white" style="display:block;width:100%;max-width:100%;height:auto;border-radius:8px" width="1400" height="931" srcset="https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-06-c4fc0a79f8c3-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-06-c4fc0a79f8c3-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-06-c4fc0a79f8c3-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-c018-servo-gait-physics/image-06-c4fc0a79f8c3.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Walking in stance 2. BAEKGU's body is now always white</p>
+<p>The same day we fixed a color for each robot: BAEKGU uses a white URDF, HWANGGU yellow and HEUKGU black. The original green Yertle stays only as a baseline for comparison.</p>
+<h2 id="section-7">5. Knee-link ratio: the servo works harder than the joint</h2>
+<p>In the original Yertle the knee servo sits in the body and moves the knee through a linkage. A preliminary CAD analysis puts servo torque at about 1.2 times the joint torque with the shin at -0.9 rad and 1.5 times at -0.52 rad, rising to almost 4 times when the leg is nearly straight. Joint torque alone can therefore understate the load on the servo.</p>
+<ul>
+<li>We added the linkage table to the evaluation script, so it now also prints torque and speed at the servo.</li>
+<li>We will avoid stances that are too straight, and a redesigned crank (link) is a candidate.</li>
+<li>These ratios come from a preliminary analysis and have not been confirmed on hardware.</li>
+</ul>
+<h2 id="section-8">6. Today in five questions</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What did we develop?</td>
+<td>The case for the C018 servo, a gait-training patch (knees backward, solver 16/2, stances 2–4), evaluation at the servo, a servo arrival checklist, a read-only tool for servos on two buses (tested only with a fake SDK), and a URDF color for each robot</td>
+</tr>
+<tr class="even">
+<td>What went wrong?</td>
+<td>Crawling, apparent backward walking, one pair of legs folding, torque above the rated value</td>
+</tr>
+<tr class="odd">
+<td>What caused it?</td>
+<td>No height reward (confirmed), knees pointing forward (confirmed), PhysX solver not converging at 4/0 (confirmed), two-leg support in the trot and the linkage ratio (hypothesis, preliminary analysis)</td>
+</tr>
+<tr class="even">
+<td>What did we change?</td>
+<td>base_height reward, mirrored joints, solver 16/2, straighter knees, correction penalty, 20% stop commands</td>
+</tr>
+<tr class="odd">
+<td>Before and after</td>
+<td>Trot ratio 12% at trot step 5 → 92–100% while moving in stance 4, still no falls, forward RMS 227% → 125–148% (at the joint, simulation)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-9">7. Next steps</h2>
+<ol type="1">
+<li>When the servos arrive, connect them one at a time, set IDs, and check appearance, voltage and temperature against the checklist</li>
+<li>Replace simulation assumptions with measurements: no-load speed, step response, holding torque, continuous heating, linkage ratio</li>
+<li>Redesign the leg mount, shoulder and thigh joint for the STS3215 (45.2×24.7×35 mm), and print one leg first</li>
+<li>Match the simulation to the measurements, then bench-test one leg (after safety criteria and approval)</li>
+</ol>
+<h2 id="section-10">8. Check yourself</h2>
+<ol type="1">
+<li>If the pose stays strange however you change the rewards, what should you check before training again?</li>
+<li>Why do physics-engine settings matter when light legs carry a heavy body?</li>
+<li>How can a real servo overheat even though the simulated joint torque is within its rating?</li>
+<li>Why keep experiment numbers that turned out to be invalid instead of deleting them?</li>
+</ol>
+<h2 id="section-11">References</h2>
+<ul>
+<li><a href="https://github.com/acestarkzip/baekgu" target="_blank" rel="noopener noreferrer">BAEKGU repository (GitHub)</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/dev/tests/gait-c018" target="_blank" rel="noopener noreferrer">Gait log: dev/tests/gait-c018</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/dev/tests/servo-c018" target="_blank" rel="noopener noreferrer">Servo evaluation log: dev/tests/servo-c018</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/dev/tests/servo-arrival" target="_blank" rel="noopener noreferrer">Servo arrival checklist: dev/tests/servo-arrival</a></li>
+<li><a href="https://github.com/Jerome-Graves/yertle" target="_blank" rel="noopener noreferrer">Original robot: Yertle</a></li>
+<li><a href="https://www.waveshare.com/st3215-servo.htm?sku=22414" target="_blank" rel="noopener noreferrer">Waveshare ST3215 12 V specifications</a></li>
+<li><a href="https://www.seeedstudio.com/STS3215-30KG-Serial-Servo-p-6340.html" target="_blank" rel="noopener noreferrer">Seeed STS3215 30 kg specifications</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">Related posts</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/en/archive/baekgu-real-robot-policy-phone-teleop/"><span class="related-post-date">Devlog 2 · 2026-12-22</span><span class="related-post-title">BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug</span><span class="related-post-summary">Distilling a policy that uses only real sensors, and driving the simulated BAEKGU from a phone.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/en/archive/baekgu-servo-arrival-rotor-inertia/"><span class="related-post-date">Devlog 3 · 2026-12-23</span><span class="related-post-title">BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation</span><span class="related-post-summary">First measurements of a real servo, and why yesterday&#x27;s walking policy is no longer a candidate for the robot.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>SSS Robotics devlog · <a href="/en/archive/">View all documents</a></span><a href="#top">↑ Back to top</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="Contents"><a href="#section-1">Summary</a><a href="#section-2">The BAEKGU project and what we did today</a><a href="#section-3">1. Choosing a servo we can buy in Korea</a><a href="#section-4">2. First cause: the knees pointed forward</a><a href="#section-5">3. The real cause: the physics could not hold the legs up</a><a href="#section-6">4. Changing the stance to cut torque</a><a href="#section-7">5. Knee-link ratio: the servo works harder than the joint</a><a href="#section-8">6. Today in five questions</a><a href="#section-9">7. Next steps</a><a href="#section-10">8. Check yourself</a><a href="#section-11">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell"><div class="footer-bottom"><span>© 2026 SSS Robotics</span><span>SIMULATE. ENGINEER. BUILD.</span></div></footer>
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+<script src="/js/archive-member-ui.js?v=20261223-admin-only-project-curation-v2" defer></script>
+</body></html>
