@@ -968,6 +968,7 @@
      content.append(meta,make("h3","",title),make("p","",loc(item.description)||title),tags);card.append(visual,content);
      if(!post){const src=local(item.image);if(src)image.src=src.href;else if(/^https:\/\/i\.ytimg\.com\//.test(item.image||""))image.src=item.image;else image.remove();}
     }
+    card.dataset.kind=post?"archive":photos&&videos?"mixed":videos?"video":"photo";
     if(post&&image&&covers)window.SSSProjectCovers.apply(image,covers.get(item.id));
     return card;
    });

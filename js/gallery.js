@@ -324,16 +324,17 @@
   const VIEWER_KEY = "sssGalleryViewer", LIST_KEY = "sssGalleryList";
   const isViewerEntry = () => !!(history.state && history.state[VIEWER_KEY]);
   let closingFromHistory = false;
-  // A same-tab project collection deep link already has its own navigation entry.
-  // Keep normal gallery-list and homepage deep-link behavior unchanged.
+  // Same-tab homepage and project collection deep links already have a parent entry.
+  // Preserve gallery-list history only when the visitor entered the gallery explorer itself.
   let projectEntry = false;
   try {
     const ref = new URL(document.referrer);
     const query = new URLSearchParams(location.search);
     const fromProject = /^\/(?:en\/)?projects\/(?:index\.html)?$/.test(ref.pathname);
-    const fromFilm = query.get("entry") === "project-film" && /^\/(?:en\/)?(?:index\.html)?$/.test(ref.pathname);
+    const fromHome = /^\/(?:en\/)?(?:index\.html)?$/.test(ref.pathname);
+    const fromFilm = query.get("entry") === "project-film" && fromHome;
     projectEntry = history.length > 1 && ref.origin === location.origin &&
-      (fromProject || fromFilm) && query.has("album");
+      (fromProject || fromHome || fromFilm) && query.has("album");
   } catch {}
 
   const urlWith = (fn) => { const u = new URL(location.href); fn(u.searchParams); return u.pathname + u.search + u.hash; };
