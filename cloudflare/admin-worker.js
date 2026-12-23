@@ -550,6 +550,8 @@ async function projectItemsAdmin(request,env,url) {
  const db=env.GALLERY_DB;
  if(!db)return json({error:"gallery_bindings_missing"},503);
  const path="/api/admin/projects/items",method=request.method;
+  // This API belongs to the Access-protected admin Worker, never the public www origin.
+  if(url.hostname!=="sssrobotics-admin.acestark-zip.workers.dev")return json({error:"admin_host_required"},403);
  if(url.pathname!==path)return json({error:"not_found"},404);
  if(method==="GET") {
   try {

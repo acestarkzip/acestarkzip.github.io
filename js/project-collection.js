@@ -60,17 +60,8 @@
     credentials: "same-origin", cache: "no-store", ...options,
     headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) }
   });
-  const adminList = async () => {
-    try {
-      const response = await api(ADMIN_API);
-      if (!response.ok) { disableAdmin(); return false; }
-      state.items = normalizeList(await response.json());
-      state.admin = true;
-      state.loadState = "ready";
-      changed();
-      return true;
-    } catch { disableAdmin(); return false; }
-  };
+  // Public pages are read-only; project curation happens only in the Access-protected admin dashboard.
+  const adminList = async () => { disableAdmin(); return false; };
   const publicList = async () => {
     try {
       const response = await api(PUBLIC_API);
@@ -378,10 +369,6 @@
   initGalleryProjectButton();
   renderCollection();
   if (hasGrid) loadAlbumMix();
+  disableAdmin();
   publicList();
-  adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); });
-  window.addEventListener("focus", () => { adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); }); });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") adminList().then((isAdmin) => { if (isAdmin) mountArticleProjectButton(); });
-  });
 })();
