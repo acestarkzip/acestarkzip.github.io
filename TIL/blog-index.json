@@ -3,11 +3,32 @@
   "source_of_truth": "notion_database",
   "generated_at": "2026-12-19T12:11:58.558Z",
   "active_notion_page_count": 65,
-  "matched_markdown_count": 58,
+  "matched_markdown_count": 59,
   "missing_markdown_count": 0,
   "scanned_markdown_count": 144,
-  "total_count": 58,
+  "total_count": 59,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-23_baekgu-servo-arrival-rotor-inertia.md",
+      "date": "2026-12-23",
+      "number": 72,
+      "created_time": "2026-12-23T12:30:00.000Z",
+      "title": "백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다",
+      "memo": "서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다.",
+      "tags": [
+        {
+          "name": "프로젝트",
+          "color": "default"
+        },
+        {
+          "name": "실험 PoC",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "baekgu-servo-arrival-rotor-inertia"
+    },
     {
       "path": "TIL/2026/12/2026-12-22_baekgu-real-robot-policy-phone-teleop.md",
       "date": "2026-12-22",
