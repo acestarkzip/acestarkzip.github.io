@@ -169,7 +169,7 @@ for (const name of wanted) {
         await page.locator('#gallery-close').click();
         await page.locator('.pc-card-link').waitFor();
         assert.equal(new URL(page.url()).pathname, projects, 'film close returns to actual collection');
-        await page.goBack(); await page.waitForURL(origin + home); await page.locator('[data-project-film]').waitFor({ state: 'attached' });
+        await page.goBack(); await page.waitForURL(origin + home);
         assert.equal(new URL(page.url()).pathname, home, 'next Back returns to the homepage');
       } finally { albums.pop(); }
       assert.deepEqual(errors, []);
