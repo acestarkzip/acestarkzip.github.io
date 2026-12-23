@@ -1,0 +1,25 @@
+name: TIL cleanup check
+
+# Fails when the Notion export leaves unused notes or original images behind.
+on:
+  pull_request:
+    paths: ['TIL/**', 'archive-publication-policy.json', 'scripts/prune-til.mjs', '.github/workflows/til-clean-check.yml']
+  push:
+    branches: [main]
+    paths: ['TIL/**', 'archive-publication-policy.json']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/prune-til.mjs --check
