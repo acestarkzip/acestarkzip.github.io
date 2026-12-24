@@ -51,23 +51,17 @@
     return !segments.some((segment) => segment === ".." || segment === "." || segment === "");
   }
 
-  function normalizePageId(value) {
-    const pageId = String(value || "").replace(/-/g, "").toLowerCase();
-    return /^[0-9a-f]{32}$/.test(pageId) ? pageId : "";
-  }
-
-  async function getPageIdFromLegacyMarkdown() {
-    const encodedPath = String(filePath).replace(/\\/g, "/").split("/").map(encodeURIComponent).join("/");
-    const rawUrl = `https://raw.githubusercontent.com/${REPOSITORY.owner}/${REPOSITORY.name}/${REPOSITORY.branch}/${encodedPath}`;
-    const response = await fetch(rawUrl, {
-      headers: { Accept: "text/plain" },
-      cache: "force-cache"
+  // Links to notes that were renamed or withdrawn: old Markdown path -> current article slug.
+  // "" means the note has no public article, so the archive list is the closest page.
+  async function getLegacySlug(requestedPath, normalizePath) {
+    const response = await fetch("/TIL/legacy-paths.json", {
+      headers: { Accept: "application/json" },
+      cache: "no-cache"
     });
-    if (!response.ok) return "";
-
-    const markdown = await response.text();
-    const match = markdown.match(/<!--\s*notion-page-id:\s*([0-9a-f-]{32,36})\s*-->/i);
-    return match ? normalizePageId(match[1]) : "";
+    if (!response.ok) return null;
+    const paths = await response.json();
+    const key = Object.keys(paths || {}).find((path) => normalizePath(path) === requestedPath);
+    return key === undefined ? null : String(paths[key]);
   }
 
   async function redirectLegacyPost() {
@@ -87,20 +81,15 @@
         String(value || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
       const requestedPath = normalizePath(filePath);
       let match = data.posts.find((item) => normalizePath(item.path) === requestedPath);
-
-      // Older Notion exports may retain the original Markdown filename after the
-      // public archive has moved to a cleaner title. Recover its stable page ID
-      // from the managed Markdown metadata, then resolve the current archive entry.
-      let pageId = normalizePageId(match && match.notion_page_id);
-      if (!pageId) {
-        pageId = await getPageIdFromLegacyMarkdown();
-        if (pageId) {
-          match = data.posts.find((item) => normalizePageId(item.notion_page_id) === pageId);
-        }
+      let slug = match ? String(match.seo_slug || "") : await getLegacySlug(requestedPath, normalizePath);
+      if (slug === "" && !match) {
+        window.location.replace("/archive/");
+        return true;
       }
-      if (!pageId || !match) return false;
+      if (!match) match = data.posts.find((item) => item.seo_slug === slug);
+      if (!match || !/^[a-z0-9-]+$/.test(slug || "")) return false;
 
-      const canonicalUrl = new URL("/posts/" + pageId + "/", window.location.origin);
+      const canonicalUrl = new URL("/archive/" + slug + "/", window.location.origin);
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement("link");
