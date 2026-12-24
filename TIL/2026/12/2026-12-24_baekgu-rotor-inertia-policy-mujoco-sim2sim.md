@@ -52,6 +52,12 @@
 
 **최고 가속.** 서보 안의 최대 가속 설정(레지스터 85)을 254로 올렸는데도 처음에는 그대로 느렸다. 측정 도구가 명령마다 가속 설정(레지스터 41)에 0을 보내고 있었고, 0은 "제한 없음"이 아니었다. 41에도 254를 보내자 10°를 움직이는 시간이 약 0.11초에서 0.09초로 줄었다. 계산하면 약 30.5 rad/s²로, 어제 #2를 기준으로 세운 목표 60의 절반이다.
 
+![같은 서보의 10° 계단 측정 화면. 위는 가속 명령 0, 아래는 254. 10~90 % 시간(rise_10_90_s)이 약 0.11초에서 0.09초로 줄었다 (실물, 무부하, 2번 서보)](https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step.webp)
+
+나머지 서보에도 같은 값을 넣고 12개 모두 254로 읽히는지 확인했다. 이 값은 전원을 껐다 켜도 남았지만, 41은 켤 때마다 0으로 돌아가므로 매번 다시 보내야 한다.
+
+![서보 12개의 최대 가속 설정을 다시 읽은 화면. 모두 254이고, 41은 켤 때의 값인 0이다 (실물)](https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254.webp)
+
 **12개로 걸음 따라가기.** 한 발씩 걷는 목표를 서보 12개에 하나씩, 허벅지용과 무릎용으로 모두 24번 보냈다. 설정은 모두 같은데 결과가 둘로 갈렸다.
 
 | | 처음 측정: 빠름 | 처음 측정: 느림 | 고친 뒤 |
@@ -94,6 +100,8 @@
 
 정책이 한 시뮬레이터의 버릇에만 맞춰졌을 수 있다. 그래서 #6을 계산 방식이 다른 물리 엔진인 MuJoCo로 옮겨 보았다. 이런 확인을 sim-to-sim이라고 부른다.
 
+![MuJoCo 창에서 막대를 움직여 왼쪽 앞다리를 든 백구. 정책 없이 관절만 움직여 본 화면 (시뮬레이션)](https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift.webp)
+
 ![정책 #6을 휴대폰 조종 화면으로 움직이는 모습. MuJoCo, 우분투 노트북 녹화, 2배속 (시뮬레이션)](https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/policy6-phone-mujoco.gif)
 
 | | 넘어짐 | 전진 (0.30) | 후진 (-0.20) | 회전 (0.80) |
@@ -107,7 +115,15 @@
 
 **가만히 서 있는데 몸이 돌았다.** 창에서 직접 보다가 발견했다. #6은 멈춤 명령에도 걸음 박자로 제자리걸음을 해서 몸이 1초에 약 3°씩 돌아갔다. 명령이 없을 때는 고정된 서기 자세로 바꾸자 0°가 됐다. 대신 서 있을 때 밀리면 균형을 되찾는 반응이 없어 따로 시험해야 한다.
 
+![고치기 전: 명령이 없는데 제자리걸음을 하며 몸이 돌아감, 2배속 (시뮬레이션)](https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/idle-drift.gif)
+
 **서보 모델을 실측에 맞췄더니 새 질문이 나왔다.** 어제 밤 기록에 맞추자 각도 오차가 약 2.5°에서 0.45°로 줄었다. 맞출 때 쓰지 않은 서보 6개에서도 같았다. 그런데 무부하 기록으로는 서보의 **강성과 관성의 비율만** 알 수 있었다. 단단하고 무거운 서보와 부드럽고 가벼운 서보가 같은 기록을 남긴다. 둘 중 어느 쪽이냐에 따라 #6의 서보 부하는 정격 안쪽일 수도, 1.2~2배일 수도 있다. 다음 측정이 정해졌다. 서보에 무게를 달아 처지는 각도를 재는 것이다.
+
+**통통 튀다가 넘어졌다.** 단단한 서보로 맞춘 모델을 창에 띄우자 백구가 튀다가 넘어졌다. 움직임을 가라앉히는 값(감쇠)이 거의 0이었기 때문이다. 감쇠를 0.39에서 2로 올리자 48번 시험의 넘어짐이 120번에서 15번으로 줄었다. 무부하 기록으로는 감쇠도 정해지지 않아서, 실제 서보가 이렇게 튄다는 뜻은 아니다. 이 값도 무게를 달고 재야 한다.
+
+![감쇠가 거의 0일 때 튀다가 넘어지는 백구 (시뮬레이션)](https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/low-damping-bounce.gif)
+
+**MuJoCo에서 직접 학습도 시작했다.** 우분투 노트북에서 mjlab으로 2,000회를 약 24분에 마쳤다. 끝날 때 넘어짐은 없었지만 발을 4.3 mm만 들어 목표 30 mm에 못 미쳤다. 아직 #6을 대신할 수준인지 비교하지 않았다.
 
 ## 5. 서보가 스스로 말하게 하기
 
@@ -181,7 +197,7 @@ MuJoCo 백구에 가상의 라이다를 달고 ROS 2와 연결했다. 지도를 
 | 항목 | 내용 |
 |---|---|
 | 무엇을 개발했나 | 회전 관성을 넣은 정책 #6, 서보 시작 점검, MuJoCo 모델과 정책 옮기기, 실측 서보 모델 맞추기, 휴대폰 서보 화면과 보호 기능, ROS 2 자동 주행 시뮬레이션, 저장소 폴더 정리 |
-| 어떤 문제가 생겼나 | 서보가 빠른 것과 느린 것으로 갈림. 재학습 네 번 실패. MuJoCo에서 124번 넘어짐. 앉은 뒤 쓰러짐, 벽 뚫기, 가로 화면에서 정지 버튼이 안 보임 |
+| 어떤 문제가 생겼나 | 서보가 빠른 것과 느린 것으로 갈림. 재학습 네 번 실패. MuJoCo에서 124번 넘어짐. 서 있을 때 돌고 튐. 앉은 뒤 쓰러짐, 벽 뚫기, 가로 화면에서 정지 버튼이 안 보임 |
 | 원인은 무엇인가 | 확인: 발 모양 단순화, 모델에 멈춤쇠와 마찰 없음, 부딪힘 상자가 4 cm 짧음. 판단: 레지스터 41 쓰기 누락(다시 읽고 쓰자 사라짐). 미확인: 재학습 네 번이 실패한 이유 |
 | 어떻게 바꿨나 | 관성 0.018로 재학습, 41을 쓴 뒤 다시 읽기, 실제 발 모양, 후보 멈춤쇠와 마찰, 몸통 크기 부딪힘 상자, 가로 화면 배치 |
 | 전후 결과 | 전진 넘어짐 #2 약 400 → #6 2 (관성 0.018). 느린 서보 24번 중 16 → 12번 중 0. MuJoCo 넘어짐 124 → 7. 앉은 뒤 최대 기울기 37° → 1°. 서보 모델 오차 2.5° → 0.45° |
@@ -212,6 +228,7 @@ MuJoCo 백구에 가상의 라이다를 달고 ROS 2와 연결했다. 지도를 
 - [느린 걸음, 조종 창, 보호 기능 시험](https://github.com/acestarkzip/baekgu/tree/main/experiments/low-speed-gait)
 - [휴대폰 화면과 로봇용 코드](https://github.com/acestarkzip/baekgu/tree/main/robot/deploy)
 - [ROS 2 지도와 자동 주행 기록](https://github.com/acestarkzip/baekgu/tree/main/experiments/ros2-nav)
+- [이날의 작업 정리와 화면 모음](https://github.com/acestarkzip/baekgu/pull/134)
 - [크랭크 비교](https://github.com/acestarkzip/baekgu/tree/main/hardware/d2)
 - [변경 기록 (한국어)](https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.ko.md)
 - [원본 로봇: Yertle](https://github.com/Jerome-Graves/yertle)
