@@ -265,9 +265,9 @@ CAD 초안은 AI 도구로 만들고, 간섭과 질량을 검토해 시뮬레이
 ## References
 
 - [백구 저장소 (GitHub)](https://github.com/acestarkzip/baekgu)
-- [보행 기록: 현재 결과와 지난 정책 비교](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/gait-c018)
-- [실물 연결: 내보내기, 일치 검사, 감시기, 휴대폰 페이지](https://github.com/acestarkzip/baekgu/tree/main/dev/hardware/deploy)
-- [다리 설계 간섭 검토](https://github.com/acestarkzip/baekgu/tree/main/dev/hardware/d2/clearance_H)
+- [보행 기록: 현재 결과와 지난 정책 비교](https://github.com/acestarkzip/baekgu/tree/main/experiments/gait-c018)
+- [실물 연결: 내보내기, 일치 검사, 감시기, 휴대폰 페이지](https://github.com/acestarkzip/baekgu/tree/main/robot/deploy)
+- [다리 설계 간섭 검토](https://github.com/acestarkzip/baekgu/tree/main/hardware/d2/clearance_H)
 - [변경 기록 (한국어)](https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.ko.md)
 - [원본 로봇: Yertle](https://github.com/Jerome-Graves/yertle)
 - [Isaac Lab 문서](https://isaac-sim.github.io/IsaacLab/)

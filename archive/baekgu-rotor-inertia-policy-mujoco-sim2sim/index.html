@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다."><title>백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다"><meta property="og:description" content="모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다."><meta property="og:url" content="https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"><meta property="og:site_name" content="S급로봇연구소"><meta property="article:published_time" content="2026-12-24"><meta property="article:modified_time" content="2026-12-24"><meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco.webp"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/#blogposting","headline":"백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다","description":"모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다.","datePublished":"2026-12-24","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"},"inLanguage":"ko","author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-24","image":["https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco.webp"],"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다"}]}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">PROJECT LOG / BAEKGU</span><time datetime="2026-12-24">2026-12-24</time></div>
+<h1 class="article-title" id="article-title">백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다</h1><p class="rn-description">모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다.</p>
+<div class="rn-meta"><span>2026.12.23 ~ 12.24</span><span>프로젝트 · 실험 기록</span><span>백구 프로젝트 개발일지</span></div><div class="rn-tags"><span>백구</span><span>사족보행</span><span>STS3215</span><span>서보 실측</span><span>Isaac Lab</span><span>MuJoCo</span><span>Sim2Sim</span><span>강화학습</span><span>회전 관성</span><span>ROS 2</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">하루의 흐름</a><a href="#section-3">1. 회전 관성을 넣자 다시 걸었다</a><a href="#section-4">2. 실물 서보 12개: 빠른 서보와 느린 서보로 갈린 이유</a><a href="#section-5">3. #6을 넘으려던 네 번의 학습: 모두 실패</a><a href="#section-6">4. 다른 시뮬레이터에서도 걸을까: Isaac Lab에서 MuJoCo로</a><a href="#section-7">5. 서보가 스스로 말하게 하기</a><a href="#section-8">6. 직접 조종해 보고 찾은 문제</a><a href="#section-9">7. 지도를 만들며 스스로 걷기 (시뮬레이션)</a><a href="#section-10">8. 다리 부품과 저장소 정리</a><a href="#section-11">9. 오늘 확인한 것과 확인 방법</a><a href="#section-12">10. 오늘의 다섯 항목 기록</a><a href="#section-13">11. 다음 단계</a><a href="#section-14">12. 스스로 점검하기</a><a href="#section-15">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>어제 마지막에 찾은 <strong>모터 회전 관성</strong>을 넣고 다시 학습하자 백구가 다시 걸었다. 새 정책 #6은 실측에 가까운 서보 가속 30 rad/s²에서 전진 넘어짐 2번, 속도 0.25 m/s(명령 0.30)였다. 같은 관성에서 이전 정책 #2는 약 400번 넘어졌다.</li>
+<li>저녁에는 서보 12개를 쟀다. 처음에는 같은 설정인데 빠른 서보와 느린 서보로 갈렸고, 설정값 하나가 <strong>가끔 기록되지 않은 것</strong>이 원인으로 보인다. 쓴 뒤 다시 읽어 확인하게 고치자 12개가 모두 빨라졌고, 이어진 60번 반복에서도 같았다.</li>
+<li>밤과 오전에 #6을 넘어 보려고 네 번 더 학습했지만(#7, #8, 관성 0.005, 관성 0.028) <strong>모두 #6보다 나빴다.</strong> #6을 그대로 후보로 둔다.</li>
+<li>Isaac Lab에서 학습한 #6을 <strong>MuJoCo로 옮겨도 같은 속도로 걸었다</strong>(sim-to-sim). 처음에는 96번 시험에서 124번 넘어졌는데, 발을 6 mm 공으로 단순화한 것이 원인이었다. 실제 발 모양을 넣자 7번으로 줄었다.</li>
+<li>휴대폰 화면에 서보 12개의 온도와 힘을 띄우고, 뜨거우면 쉬고, 관절이 걸리면 멈추고, 출발 전에 스스로 점검하는 기능을 시뮬레이션에 붙였다. 직접 조종해 보면서 앉은 뒤 쓰러지는 문제와 벽을 뚫는 문제도 찾아 고쳤다.</li>
+<li><strong>실물에서 한 것은 다리 없는 서보의 무부하 측정뿐이다.</strong> 걷기, 스스로 보호하기, 지도 만들기는 모두 시뮬레이션이고 실물 보행은 아직 하지 않았다.</li>
+</ul>
+<p><strong>English summary:</strong> Day 4 of BAEKGU. Retraining with rotor inertia (0.018 kg·m²) gave policy #6, which walks in simulation at the measured servo acceleration (30 rad/s²): 2 forward falls and 0.25 m/s for a 0.30 m/s command, versus about 400 falls for the previous policy. On the bench, all twelve unloaded servos were characterised. They first split into a fast group (46–48 rad/s²) and a slow group (8–9 rad/s²); reading register 41 back after writing it removed the slow group (12/12, then 60/60 runs). Four further trainings (#7, #8 and fixed inertia 0.005 and 0.028) were all worse than #6. Moved from Isaac Lab to MuJoCo, #6 walks at the same speed; falls went from 124 to 7 in 96 trials after replacing a 6 mm spherical foot with the measured foot shape. Fitting the servo model to the recordings cut the angle error from 2.5° to 0.45°, but no-load data only fixes the ratio of stiffness to inertia, so a loaded test is next. We also added servo monitoring, self-protection, a start check and a stop replay to the phone interface. All walking and safety results are simulation; the only hardware results are unloaded servo tests.</p>
+<p><em>넘어짐 수의 기준: Isaac Lab 평가는 로봇 64대 × 명령 6종 × 10초(384번), MuJoCo 평가는 96번이며, 그동안 넘어진 횟수의 합이다. 한 대가 여러 번 넘어질 수 있다. 서보 실측은 MacBook에서 혼 없이, 무부하로 했다.</em></p>
+<h2 id="section-2">하루의 흐름</h2>
+<p><a href="/archive/baekgu-servo-arrival-rotor-inertia/">지난 글</a>은 걷던 정책 #2를 실물 후보에서 빼고, 회전 관성을 넣은 새 학습을 시작한 23일 17시에 끝났다. 이 글은 그 뒤부터 24일 15시까지의 기록이다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>시간(KST)</th>
+<th>한 일</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>23일 19시대</td>
+<td>서보 최고 가속 측정</td>
+<td>10° 계단에서 약 30.5 rad/s², 목표 60의 절반</td>
+</tr>
+<tr class="even">
+<td>23일 19시대</td>
+<td>새 학습 #6 평가</td>
+<td><strong>실측 가속에서도 걸음</strong> (시뮬레이션)</td>
+</tr>
+<tr class="odd">
+<td>23일 20시대</td>
+<td>서보 12개로 걸음 따라가기</td>
+<td>빠른 것과 느린 것으로 갈림, 고친 뒤 12개 모두 빠름</td>
+</tr>
+<tr class="even">
+<td>23일 21~22시</td>
+<td>트롯·사인 특성, 6개 동시 구동</td>
+<td>무릎 들기 97 % 도달, 6개 왕복 통신 약 2.1 ms</td>
+</tr>
+<tr class="odd">
+<td>23일 밤~24일 낮</td>
+<td>#7, #8, 관성 0.005와 0.028 학습</td>
+<td>모두 #6보다 나쁨</td>
+</tr>
+<tr class="even">
+<td>24일 오전</td>
+<td>휴대폰 조종 화면과 스스로 보호하기</td>
+<td>우분투에서 직접 조종하며 문제 세 가지를 고침</td>
+</tr>
+<tr class="odd">
+<td>24일 오전</td>
+<td>#6을 MuJoCo로 옮기기, 서보 모델 맞추기</td>
+<td>같은 속도로 걸음, 각도 오차 2.5° → 0.45°</td>
+</tr>
+<tr class="even">
+<td>24일 낮</td>
+<td>ROS 2 지도 만들기와 자동 주행</td>
+<td>목표 9번 중 9번 도착 (시뮬레이션)</td>
+</tr>
+<tr class="odd">
+<td>24일 14시대</td>
+<td>저장소 폴더 정리</td>
+<td>실물 코드, 부품, 실험, 시뮬레이션을 나눔</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-3">1. 회전 관성을 넣자 다시 걸었다</h2>
+<p>어제의 결론은 “시뮬레이션 속 다리가 실제보다 너무 가볍게 돈다”였다. 그래서 #2의 설정에 회전 관성 0.018 kg·m² <strong>하나만</strong> 더하고 선생부터 다시 학습했다. 서보 가속 제한은 학습에 넣지 않고 평가할 때만 걸었다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>정책</th>
+<th>평가 조건 (회전 관성 / 가속)</th>
+<th>전진 넘어짐</th>
+<th>전진 속도 (명령 0.30)</th>
+<th>전체 넘어짐</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#2 (어제)</td>
+<td>0.018 / 제한 없음</td>
+<td>408~436</td>
+<td>0.14</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>#6</strong></td>
+<td>0.018 / 제한 없음</td>
+<td>0</td>
+<td>0.28</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><strong>#6</strong></td>
+<td>0.018 / 30</td>
+<td>2</td>
+<td>0.25</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><strong>#6</strong></td>
+<td>0.018 / 40</td>
+<td>0</td>
+<td>0.25</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>#6</td>
+<td>0.028 / 30</td>
+<td>6</td>
+<td>0.28</td>
+<td>14</td>
+</tr>
+</tbody>
+</table></div>
+<p>어제까지는 가속 제한을 걸면 무너지거나 거의 걷지 않았다. #6은 실물 서보에서 잰 가속 범위(30~40 rad/s²)에서도 걸었다. 로봇용 코드로 내보낸 뒤 원래 정책과 같은 값을 내는지도 확인했다(750단계 최대 차이 6.8 × 10⁻⁷ rad).</p>
+<p>약점도 있다. 후진은 명령의 절반에서 4분의 3 정도로 느리고, 관성이 0.028이면 후진할 때 서보 부하가 정격의 145~163 %까지 올라간다.</p>
+<h2 id="section-4">2. 실물 서보 12개: 빠른 서보와 느린 서보로 갈린 이유</h2>
+<p><strong>최고 가속.</strong> 서보 안의 최대 가속 설정(레지스터 85)을 254로 올렸는데도 처음에는 그대로 느렸다. 측정 도구가 명령마다 가속 설정(레지스터 41)에 0을 보내고 있었고, 0은 “제한 없음”이 아니었다. 41에도 254를 보내자 10°를 움직이는 시간이 약 0.11초에서 0.09초로 줄었다. 계산하면 약 30.5 rad/s²로, 어제 #2를 기준으로 세운 목표 60의 절반이다.</p>
+<p><strong>12개로 걸음 따라가기.</strong> 한 발씩 걷는 목표를 서보 12개에 하나씩, 허벅지용과 무릎용으로 모두 24번 보냈다. 설정은 모두 같은데 결과가 둘로 갈렸다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>처음 측정: 빠름</th>
+<th>처음 측정: 느림</th>
+<th>고친 뒤</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>횟수</td>
+<td>24번 중 8번</td>
+<td>24번 중 16번</td>
+<td>12번 중 12번 빠름</td>
+</tr>
+<tr class="even">
+<td>맞춘 가속</td>
+<td>46~48 rad/s²</td>
+<td>8~9 rad/s²</td>
+<td>46~48 (1개는 40)</td>
+</tr>
+<tr class="odd">
+<td>목표보다 늦음</td>
+<td>74~76 ms</td>
+<td>230~280 ms</td>
+<td>74~76 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>느린 쪽은 공장 설정과 비슷했고, 서보 번호와는 관계가 없었다. 도구가 레지스터 41을 쓴 뒤 <strong>다시 읽어 보고 다르면 다시 쓰게</strong> 고치자 느린 쪽이 사라졌다. 그래서 원인은 쓰기 누락으로 판단했다. 이어서 12개를 5번씩 더 재서 60번 모두 같은 결과가 나왔고, 온도는 31~35 °C였다.</p>
+<p>이 일은 실제 로봇에서도 중요하다. 시뮬레이션에서 서보 하나만 공장 가속으로 느리게 두자 20번 중 5번 넘어졌다. 그래서 12개 설정을 다시 읽어 하나라도 다르면 출발하지 않는 시작 점검을 만들었다.</p>
+<p><strong>나머지 특성.</strong> 0.5초 주기 트롯을 보내면 무릎은 들기의 97 %, 허벅지는 92 %까지 따라왔다. 다만 ±15°로 크게 흔들면 초당 3번에서 움직임이 절반 정도로 줄어, 더 빠른 걸음은 이 서보로 어렵다. 보드 하나에 연결한 6개에 명령을 보내고 상태를 읽는 데 약 2.1 ms가 걸려, 20 ms마다 제어하기에 충분했다. 6개를 동시에 트롯으로 움직여도 멈추지 않았다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" alt="측정에 쓴 서보 12개와 보드 2개. 보드마다 6개씩 연결했다 (실물, 22일 촬영)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="880" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">측정에 쓴 서보 12개와 보드 2개. 보드마다 6개씩 연결했다 (실물, 22일 촬영)</p>
+<p>모두 다리가 없는 상태의 결과다. 부하와 발열 시험은 아직 하지 않았다.</p>
+<h2 id="section-5">3. #6을 넘으려던 네 번의 학습: 모두 실패</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>학습</th>
+<th>#6과 다른 점</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#7</td>
+<td>실측 가속 40을 학습에 넣음</td>
+<td>넘어짐은 0~1이지만 거의 돌지 않음 (회전 0.14~0.15, 명령 0.80)</td>
+</tr>
+<tr class="even">
+<td>#8</td>
+<td>관성을 0.003~0.035에서 무작위로, 관절 목표를 다리 설계 범위로 자름</td>
+<td>모든 관성에서 #6보다 많이 넘어짐</td>
+</tr>
+<tr class="odd">
+<td>관성 0.005 고정</td>
+<td>관성만 작게</td>
+<td>학습한 관성에서도 345번 넘어짐</td>
+</tr>
+<tr class="even">
+<td>관성 0.028 고정</td>
+<td>관성만 크게</td>
+<td>학습한 관성에서도 209번 넘어짐 (#6은 70번)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="static-flow"><div class="diagram-label">회전 관성별 넘어짐 횟수 (384번 시험, 적을수록 좋음)</div><svg viewBox="0 0 460 346" role="img" aria-label="회전 관성별 넘어짐 횟수. 관성 0: #6 32번, #8 (관성 무작위) 324번, 0.028 고정 55번; 관성 0.009: #6 5번, #8 (관성 무작위) 11번, 0.028 고정 27번; 관성 0.018: #6 12번, #8 (관성 무작위) 55번, 0.028 고정 81번; 관성 0.028: #6 70번, #8 (관성 무작위) 341번, 0.028 고정 209번" style="max-width:620px;font-family:var(--sans)"><rect x="58" y="8" width="11" height="11" rx="2" fill="#338ced"/><text x="75" y="18" font-size="13" fill="#d7e0d2">#6</text><rect x="120" y="8" width="11" height="11" rx="2" fill="#e76624"/><text x="137" y="18" font-size="13" fill="#d7e0d2">#8 (관성 무작위)</text><rect x="260" y="8" width="11" height="11" rx="2" fill="#00a888"/><text x="277" y="18" font-size="13" fill="#d7e0d2">0.028 고정</text><line x1="58.0" y1="38" x2="58.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="58.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">0</text><line x1="158.0" y1="38" x2="158.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="158.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">100</text><line x1="258.0" y1="38" x2="258.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="258.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">200</text><line x1="358.0" y1="38" x2="358.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="358.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">300</text><text x="48" y="81" font-size="13" text-anchor="end" fill="#d7e0d2">0</text><path d="M58 52h28.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-28.0z" fill="#338ced"><title>관성 0, #6: 넘어짐 32번</title></path><text x="96.0" y="63.5" font-size="12" fill="#d7e0d2">32</text><path d="M58 68h320.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-320.0z" fill="#e76624"><title>관성 0, #8 (관성 무작위): 넘어짐 324번</title></path><text x="388.0" y="79.5" font-size="12" fill="#d7e0d2">324</text><path d="M58 84h51.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-51.0z" fill="#00a888"><title>관성 0, 0.028 고정: 넘어짐 55번</title></path><text x="119.0" y="95.5" font-size="12" fill="#d7e0d2">55</text><text x="48" y="147" font-size="13" text-anchor="end" fill="#d7e0d2">0.009</text><path d="M58 118h2.5a2.5 2.5 0 0 1 2.5 2.5v9.0a2.5 2.5 0 0 1 -2.5 2.5h-2.5z" fill="#338ced"><title>관성 0.009, #6: 넘어짐 5번</title></path><text x="69.0" y="129.5" font-size="12" fill="#d7e0d2">5</text><path d="M58 134h7.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-7.0z" fill="#e76624"><title>관성 0.009, #8 (관성 무작위): 넘어짐 11번</title></path><text x="75.0" y="145.5" font-size="12" fill="#d7e0d2">11</text><path d="M58 150h23.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-23.0z" fill="#00a888"><title>관성 0.009, 0.028 고정: 넘어짐 27번</title></path><text x="91.0" y="161.5" font-size="12" fill="#d7e0d2">27</text><text x="48" y="213" font-size="13" text-anchor="end" fill="#d7e0d2">0.018</text><path d="M58 184h8.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-8.0z" fill="#338ced"><title>관성 0.018, #6: 넘어짐 12번</title></path><text x="76.0" y="195.5" font-size="12" fill="#d7e0d2">12</text><path d="M58 200h51.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-51.0z" fill="#e76624"><title>관성 0.018, #8 (관성 무작위): 넘어짐 55번</title></path><text x="119.0" y="211.5" font-size="12" fill="#d7e0d2">55</text><path d="M58 216h77.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-77.0z" fill="#00a888"><title>관성 0.018, 0.028 고정: 넘어짐 81번</title></path><text x="145.0" y="227.5" font-size="12" fill="#d7e0d2">81</text><text x="48" y="279" font-size="13" text-anchor="end" fill="#d7e0d2">0.028</text><path d="M58 250h66.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-66.0z" fill="#338ced"><title>관성 0.028, #6: 넘어짐 70번</title></path><text x="134.0" y="261.5" font-size="12" fill="#d7e0d2">70</text><path d="M58 266h337.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-337.0z" fill="#e76624"><title>관성 0.028, #8 (관성 무작위): 넘어짐 341번</title></path><text x="405.0" y="277.5" font-size="12" fill="#d7e0d2">341</text><path d="M58 282h205.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-205.0z" fill="#00a888"><title>관성 0.028, 0.028 고정: 넘어짐 209번</title></path><text x="273.0" y="293.5" font-size="12" fill="#d7e0d2">209</text><text x="233.0" y="342" font-size="12" text-anchor="middle" fill="#9fb09a">넘어짐 (번) · 세로는 평가한 회전 관성 (kg·m²)</text></svg></div>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>평가한 회전 관성 (kg·m²)</th>
+<th>#6</th>
+<th>#8 (무작위)</th>
+<th>0.028 고정</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>32</td>
+<td>324</td>
+<td>55</td>
+</tr>
+<tr class="even">
+<td>0.009</td>
+<td>5</td>
+<td>11</td>
+<td>27</td>
+</tr>
+<tr class="odd">
+<td>0.018</td>
+<td>12</td>
+<td>55</td>
+<td>81</td>
+</tr>
+<tr class="even">
+<td>0.028</td>
+<td>70</td>
+<td>341</td>
+<td>209</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>가속 40 rad/s², 지연 40~60 ms, 384번 시험의 넘어짐 합계 (시뮬레이션). #6과 #8은 같은 조건이고, 0.028 고정 정책은 관절 목표 자르기를 켜지 않아 조건이 완전히 같지는 않다.</em></p>
+<p>#6도 관성이 0.009~0.018일 때만 안정적이다. 그리고 “실물 조건을 학습에 넣으면 더 좋아질 것”이라는 생각은 여러 번 빗나갔다. 학습을 더 돌리기보다 <strong>실제 서보의 값을 재는 것이 먼저</strong>라고 판단해 관성만 바꾸는 재학습은 멈췄다.</p>
+<h2 id="section-6">4. 다른 시뮬레이터에서도 걸을까: Isaac Lab에서 MuJoCo로</h2>
+<p>정책이 한 시뮬레이터의 버릇에만 맞춰졌을 수 있다. 그래서 #6을 계산 방식이 다른 물리 엔진인 MuJoCo로 옮겨 보았다. 이런 확인을 sim-to-sim이라고 부른다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/policy6-phone-mujoco.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/policy6-phone-mujoco.gif" alt="정책 #6을 휴대폰 조종 화면으로 움직이는 모습. MuJoCo, 우분투 노트북 녹화, 2배속 (시뮬레이션)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="832" height="300" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">정책 #6을 휴대폰 조종 화면으로 움직이는 모습. MuJoCo, 우분투 노트북 녹화, 2배속 (시뮬레이션)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>넘어짐</th>
+<th>전진 (0.30)</th>
+<th>후진 (-0.20)</th>
+<th>회전 (0.80)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Isaac Lab</td>
+<td>384번에 12</td>
+<td>0.22</td>
+<td>-0.16</td>
+<td>0.62</td>
+</tr>
+<tr class="even">
+<td>MuJoCo, 같은 서보 가정</td>
+<td>96번에 7</td>
+<td>0.23</td>
+<td>-0.16</td>
+<td>0.63</td>
+</tr>
+</tbody>
+</table></div>
+<p>속도는 거의 같았다. 넘어짐은 판정 기준이 조금 달라 정확한 비교는 아니다.</p>
+<p><strong>발 모양 때문에 124번 넘어졌다.</strong> 처음 옮겼을 때는 96번 시험에 124번 넘어졌다. 마찰, 지연, 잡음, 몸의 관성을 하나씩 바꿔도 그대로였고, 발을 크게 하자 크게 줄었다. 발을 반지름 6 mm 공으로 단순화한 것이 원인이었다. 정강이 모델의 끝을 재서 반지름 13 mm, 폭 22 mm로 바꾸자 7번이 됐다. 결과에 맞춰 고른 값이 아니라 모델에서 잰 값이다.</p>
+<p><strong>가만히 서 있는데 몸이 돌았다.</strong> 창에서 직접 보다가 발견했다. #6은 멈춤 명령에도 걸음 박자로 제자리걸음을 해서 몸이 1초에 약 3°씩 돌아갔다. 명령이 없을 때는 고정된 서기 자세로 바꾸자 0°가 됐다. 대신 서 있을 때 밀리면 균형을 되찾는 반응이 없어 따로 시험해야 한다.</p>
+<p><strong>서보 모델을 실측에 맞췄더니 새 질문이 나왔다.</strong> 어제 밤 기록에 맞추자 각도 오차가 약 2.5°에서 0.45°로 줄었다. 맞출 때 쓰지 않은 서보 6개에서도 같았다. 그런데 무부하 기록으로는 서보의 <strong>강성과 관성의 비율만</strong> 알 수 있었다. 단단하고 무거운 서보와 부드럽고 가벼운 서보가 같은 기록을 남긴다. 둘 중 어느 쪽이냐에 따라 #6의 서보 부하는 정격 안쪽일 수도, 1.2~2배일 수도 있다. 다음 측정이 정해졌다. 서보에 무게를 달아 처지는 각도를 재는 것이다.</p>
+<h2 id="section-7">5. 서보가 스스로 말하게 하기</h2>
+<p>흔히 쓰는 PWM 서보는 명령만 받는다. 백구에 쓴 버스 서보는 각도, 온도, 전압, 힘을 쓰는 정도를 알려 준다. 이 장점을 휴대폰 화면에 붙였다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen.webp" alt="서보 12개의 온도와 힘을 보여 주는 휴대폰 화면. 왼쪽부터 조종 중, 따뜻해서 천천히, 뜨거워서 쉬기 (가짜 값으로 띄운 화면)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="778" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">서보 12개의 온도와 힘을 보여 주는 휴대폰 화면. 왼쪽부터 조종 중, 따뜻해서 천천히, 뜨거워서 쉬기 (가짜 값으로 띄운 화면)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>기능</th>
+<th>하는 일</th>
+<th>시뮬레이션 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>스스로 보호하기</td>
+<td>45 °C부터 천천히, 55 °C면 앉아서 쉼. 관절이 걸리면 멈춤</td>
+<td>정상 걸음 60번에서 잘못 멈춤 0. 굳은 관절을 알아챈 횟수 20번 중 1 → 14</td>
+</tr>
+<tr class="even">
+<td>출발 전 점검</td>
+<td>다리를 하나씩 들고 관절을 조금 움직여 봄</td>
+<td>정상 24번 모두 통과. 느린 서보 24번, 바뀐 연결 24번 모두 출발을 막음</td>
+</tr>
+<tr class="odd">
+<td>멈춘 이유 보기</td>
+<td>멈추기 전 30초의 각도, 힘, 온도를 그래프로 보여 줌</td>
+<td>화면 동작 확인</td>
+</tr>
+<tr class="even">
+<td>부드러운 다리</td>
+<td>힘을 40 %로 제한</td>
+<td>막힌 다리가 누르는 힘 18.4 → 9.1 N</td>
+</tr>
+</tbody>
+</table></div>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check.webp" alt="출발 전 점검에서 일부러 느리게 만든 왼쪽 앞 허벅지 서보를 찾은 화면 (시뮬레이션)" style="display:block;width:100%;max-width:640px;margin:0 auto;height:auto;border-radius:8px" width="1100" height="760" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check.webp 1100w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">출발 전 점검에서 일부러 느리게 만든 왼쪽 앞 허벅지 서보를 찾은 화면 (시뮬레이션)</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay.webp" alt="멈춘 이유 보기: 목표(주황)는 움직이는데 실제 각도(파랑)가 멈추고 힘이 100 %까지 올라 앉았다 (시뮬레이션)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="1035" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">멈춘 이유 보기: 목표(주황)는 움직이는데 실제 각도(파랑)가 멈추고 힘이 100 %까지 올라 앉았다 (시뮬레이션)</p>
+<p>한계도 분명하다. 점검은 혼이나 나사가 헐거운 것을 찾지 못한다. 부드러운 다리는 걸어가서 벽을 미는 힘을 9.5 → 7.5 N으로 조금만 줄여, 사람에게 안전하다는 근거로 쓸 수 없다. 온도와 힘 기준은 실물 시험 전에 정한 임시값이고, 실물 로봇 코드에는 아직 연결하지 않았다.</p>
+<h2 id="section-8">6. 직접 조종해 보고 찾은 문제</h2>
+<p>숫자로는 통과했지만, 우분투 노트북에서 창을 띄우고 직접 조종하니 다른 문제가 보였다.</p>
+<p><strong>① 쉬라고 했더니 쓰러졌다.</strong> 55 °C에서 앉은 뒤 서보 힘을 끄자 앞으로 고꾸라졌다. 다리가 더 접히지 않게 막는 멈춤쇠(스토퍼)와, 꺼진 서보가 버티는 마찰이 모델에 없었다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/rest-then-fall.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/rest-then-fall.gif" alt="고치기 전: 앉은 뒤 서보 힘을 끄자 앞으로 쓰러짐 (시뮬레이션)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="480" height="284" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">고치기 전: 앉은 뒤 서보 힘을 끄자 앞으로 쓰러짐 (시뮬레이션)</p>
+<p>둘을 넣자 24번 시험의 최대 기울기가 37°에서 1°로 줄었다. 다만 이것은 시뮬레이션 안의 해결이다. <strong>실물에는 아직 멈춤쇠가 없어서 지금 힘을 끄면 쓰러질 수 있다.</strong> 첫 실물 시험 전에 멈춤쇠를 만들거나 줄로 매달아야 한다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states.webp" alt="왼쪽부터 걷기, 고치기 전 쓰러짐, 고친 뒤 버팀, 휴대폰 신호가 끊겨 스스로 앉음 (시뮬레이션)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="656" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">왼쪽부터 걷기, 고치기 전 쓰러짐, 고친 뒤 버팀, 휴대폰 신호가 끊겨 스스로 앉음 (시뮬레이션)</p>
+<p><strong>② 코가 벽을 뚫었다.</strong> 벽을 세우고 걸어가자 코가 벽 밖으로 나왔다. 부딪힘을 계산하는 상자가 눈에 보이는 몸통보다 4 cm 짧았다. 몸통 크기에 맞추자 뚫고 나오지 않았다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/nose-through-wall.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/nose-through-wall.gif" alt="고치기 전: 코가 벽을 뚫고 나옴, 2배속 (시뮬레이션)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="480" height="280" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">고치기 전: 코가 벽을 뚫고 나옴, 2배속 (시뮬레이션)</p>
+<p><strong>③ 휴대폰을 눕히면 정지 버튼이 사라졌다.</strong> 가로 화면에서 정지 버튼이 화면 밖으로 밀렸다. 눕힌 화면용 배치를 따로 만들어 항상 보이게 했다. 실제 휴대폰에서는 아직 확인하지 않았다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape.webp" alt="휴대폰을 눕힌 화면. 왼쪽은 고치기 전(정지 버튼이 안 보임), 오른쪽은 고친 뒤 (크롬 화면)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="321" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">휴대폰을 눕힌 화면. 왼쪽은 고치기 전(정지 버튼이 안 보임), 오른쪽은 고친 뒤 (크롬 화면)</p>
+<h2 id="section-9">7. 지도를 만들며 스스로 걷기 (시뮬레이션)</h2>
+<p>MuJoCo 백구에 가상의 라이다를 달고 ROS 2와 연결했다. 지도를 만들면서(SLAM) 정해 준 목표까지 스스로 걷게 했다(Nav2). 정책 #6이 아니라 한 발씩 드는 느린 걸음(0.1 m/s)을 썼다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map.webp" alt="SLAM으로 만든 지도와 걸은 길. 파랑은 실제 경로, 주황은 다리 움직임만으로 계산한 경로, X는 목표 (시뮬레이션)" style="display:block;width:100%;max-width:560px;margin:0 auto;height:auto;border-radius:8px" width="686" height="595" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map.webp 686w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">SLAM으로 만든 지도와 걸은 길. 파랑은 실제 경로, 주황은 다리 움직임만으로 계산한 경로, X는 목표 (시뮬레이션)</p>
+<p>조건을 바꾼 세 번의 시험에서 목표 9개에 모두 도착했고, 위치 오차는 0.1~3.7 cm, 넘어짐은 0이었다. 그림의 주황색처럼 다리 움직임만으로 계산한 위치는 조금씩 어긋나는데, 지도를 함께 쓰면 바로잡을 수 있다. 라이다와 자세 센서는 아직 고르지 않아 가정한 값이다. 이 기능은 첫 실물 보행 뒤의 과제로 둔다.</p>
+<h2 id="section-10">8. 다리 부품과 저장소 정리</h2>
+<p><strong>무릎 크랭크.</strong> 어제 강도가 모자랐던 크랭크의 해결 방법을 비교했다. 원본 Yertle 설계를 최대한 유지하고 서보 때문에 꼭 필요한 것만 바꾼다는 기준을 세웠다. 같은 모양으로 재료만 바꾼 플라스틱은 계산 응력이 18.31 MPa로 목표 10 MPa를 넘었다. <strong>알루미늄 6061 판 3 mm</strong>는 단순 계산에서 항복 강도(248 MPa)의 약 8분의 1인 30.5 MPa여서 다음 후보로 골랐다. 반복 하중과 구멍 주변에 몰리는 힘은 계산에 없어 출력과 제작은 계속 보류한다.</p>
+<p><strong>저장소.</strong> 같은 이름의 폴더가 두 곳에 있고 MuJoCo를 찾기 어려워서 전체를 나눴다. 실물용 코드는 <code>robot/</code>, 부품은 <code>hardware/</code>, 시험 기록은 <code>experiments/</code>, MuJoCo는 <code>mujoco_sim/</code>, 원본 자료는 <code>yertle/</code>에 있다. 걸음과 안전 계산은 바꾸지 않았다. 옮긴 뒤 자동 시험은 통과했지만, Isaac Lab과 ROS 2 주행은 새 위치에서 다시 돌려 보지 않았다.</p>
+<h2 id="section-11">9. 오늘 확인한 것과 확인 방법</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>내용</th>
+<th>종류</th>
+<th>확인 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>서보 12개 가속 43~52 rad/s², 늦음 72~74 ms</td>
+<td>실물 (무부하)</td>
+<td>걸음 목표를 12개 × 5번 재생하고 위치 기록</td>
+</tr>
+<tr class="even">
+<td>6개 왕복 통신 약 2.1 ms, 6개 동시 트롯</td>
+<td>실물 (무부하)</td>
+<td>500번 반복, 두 보드 각각</td>
+</tr>
+<tr class="odd">
+<td>#6이 실측 가속에서 걸음</td>
+<td>시뮬레이션 (Isaac Lab)</td>
+<td>64대 × 명령 6종 × 10초</td>
+</tr>
+<tr class="even">
+<td>#7, #8, 관성 고정 정책이 #6보다 나쁨</td>
+<td>시뮬레이션 (Isaac Lab)</td>
+<td>관성과 가속을 바꿔 평가</td>
+</tr>
+<tr class="odd">
+<td>#6이 다른 물리 엔진에서도 걸음</td>
+<td>시뮬레이션 (MuJoCo)</td>
+<td>96번, 서보 조건을 Isaac과 맞춤</td>
+</tr>
+<tr class="even">
+<td>서보 모델 오차 0.45°</td>
+<td>실물 기록 대 모델</td>
+<td>맞출 때 쓰지 않은 서보 6개로 확인</td>
+</tr>
+<tr class="odd">
+<td>보호, 점검, 앉은 뒤 버티기</td>
+<td>시뮬레이션</td>
+<td>조건을 바꿔 24~60번 반복</td>
+</tr>
+<tr class="even">
+<td>지도와 자동 주행 9 / 9</td>
+<td>시뮬레이션 (ROS 2)</td>
+<td>세 가지 조건 × 목표 3개</td>
+</tr>
+<tr class="odd">
+<td>크랭크 응력</td>
+<td>단순 계산</td>
+<td>부품 시험 아님</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-12">10. 오늘의 다섯 항목 기록</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>무엇을 개발했나</td>
+<td>회전 관성을 넣은 정책 #6, 서보 시작 점검, MuJoCo 모델과 정책 옮기기, 실측 서보 모델 맞추기, 휴대폰 서보 화면과 보호 기능, ROS 2 자동 주행 시뮬레이션, 저장소 폴더 정리</td>
+</tr>
+<tr class="even">
+<td>어떤 문제가 생겼나</td>
+<td>서보가 빠른 것과 느린 것으로 갈림. 재학습 네 번 실패. MuJoCo에서 124번 넘어짐. 앉은 뒤 쓰러짐, 벽 뚫기, 가로 화면에서 정지 버튼이 안 보임</td>
+</tr>
+<tr class="odd">
+<td>원인은 무엇인가</td>
+<td>확인: 발 모양 단순화, 모델에 멈춤쇠와 마찰 없음, 부딪힘 상자가 4 cm 짧음. 판단: 레지스터 41 쓰기 누락(다시 읽고 쓰자 사라짐). 미확인: 재학습 네 번이 실패한 이유</td>
+</tr>
+<tr class="even">
+<td>어떻게 바꿨나</td>
+<td>관성 0.018로 재학습, 41을 쓴 뒤 다시 읽기, 실제 발 모양, 후보 멈춤쇠와 마찰, 몸통 크기 부딪힘 상자, 가로 화면 배치</td>
+</tr>
+<tr class="odd">
+<td>전후 결과</td>
+<td>전진 넘어짐 #2 약 400 → #6 2 (관성 0.018). 느린 서보 24번 중 16 → 12번 중 0. MuJoCo 넘어짐 124 → 7. 앉은 뒤 최대 기울기 37° → 1°. 서보 모델 오차 2.5° → 0.45°</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-13">11. 다음 단계</h2>
+<ol type="1">
+<li>서보에 무게를 달아 강성과 감쇠 측정 (측정 도구는 만들었고 실물 시험은 승인 후)</li>
+<li>다리 멈춤쇠 설계. 첫 실물 시험 전에는 줄로 매달 준비</li>
+<li>알루미늄 크랭크의 모양 확정, 간섭 검사, 가공 견적</li>
+<li>출력 시험편으로 혼과 서보 몸체 맞춤 확인</li>
+<li>측정한 값을 시뮬레이션에 넣고 #6을 다시 평가한 뒤, 필요할 때만 재학습</li>
+<li>실제 휴대폰에서 정지 버튼과 조종 화면 확인</li>
+</ol>
+<h2 id="section-14">12. 스스로 점검하기</h2>
+<ol type="1">
+<li>서보 설정을 쓴 뒤 다시 읽어 보는 것이 왜 필요할까?</li>
+<li>한 시뮬레이터에서 학습한 정책을 다른 시뮬레이터에서도 시험하면 무엇을 알 수 있을까? 그래도 알 수 없는 것은?</li>
+<li>무부하 기록만으로 서보의 강성과 관성을 따로 구할 수 없는 이유는?</li>
+<li>숫자로는 통과했는데 직접 조종해야 보이는 문제에는 어떤 것이 있을까?</li>
+<li>로봇이 위험할 때 서보 힘을 바로 끄는 것이 항상 안전할까?</li>
+</ol>
+<h2 id="section-15">References</h2>
+<ul>
+<li><a href="https://github.com/acestarkzip/baekgu">백구 저장소 (GitHub)</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/servo-arrival">서보 실측 기록</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/gait-c018">보행 정책 #6~#8과 관성별 평가</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/mujoco_sim">MuJoCo로 옮기기와 서보 모델 맞추기</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/low-speed-gait">느린 걸음, 조종 창, 보호 기능 시험</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/robot/deploy">휴대폰 화면과 로봇용 코드</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/ros2-nav">ROS 2 지도와 자동 주행 기록</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/hardware/d2">크랭크 비교</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.ko.md">변경 기록 (한국어)</a></li>
+<li><a href="https://github.com/Jerome-Graves/yertle">원본 로봇: Yertle</a></li>
+<li><a href="https://mujoco.readthedocs.io/">MuJoCo 문서</a></li>
+<li><a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab 문서</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/baekgu-servo-arrival-rotor-inertia/"><span class="related-post-date">이전 개발일지 · 2026-12-23</span><span class="related-post-title">백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다</span><span class="related-post-summary">실물 서보 응답을 처음 재고, 시뮬레이션에 회전 관성이 빠져 있던 것을 찾은 날의 기록.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/baekgu-real-robot-policy-phone-teleop/"><span class="related-post-date">개발일지 2 · 2026-12-22</span><span class="related-post-title">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</span><span class="related-post-summary">실물 센서만 보는 학생 정책을 증류하고, 휴대폰으로 시뮬레이션 속 백구를 조종한 날의 기록.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">하루의 흐름</a><a href="#section-3">1. 회전 관성을 넣자 다시 걸었다</a><a href="#section-4">2. 실물 서보 12개: 빠른 서보와 느린 서보로 갈린 이유</a><a href="#section-5">3. #6을 넘으려던 네 번의 학습: 모두 실패</a><a href="#section-6">4. 다른 시뮬레이터에서도 걸을까: Isaac Lab에서 MuJoCo로</a><a href="#section-7">5. 서보가 스스로 말하게 하기</a><a href="#section-8">6. 직접 조종해 보고 찾은 문제</a><a href="#section-9">7. 지도를 만들며 스스로 걷기 (시뮬레이션)</a><a href="#section-10">8. 다리 부품과 저장소 정리</a><a href="#section-11">9. 오늘 확인한 것과 확인 방법</a><a href="#section-12">10. 오늘의 다섯 항목 기록</a><a href="#section-13">11. 다음 단계</a><a href="#section-14">12. 스스로 점검하기</a><a href="#section-15">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261223-admin-only-project-curation-v2" defer></script>
+<script src="/js/project-collection.js?v=20261223-admin-only-project-curation-v2" defer data-project-collection="true"></script>
+</body>
+</html>
