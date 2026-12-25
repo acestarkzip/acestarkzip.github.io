@@ -1225,7 +1225,9 @@
   const style=document.createElement("style");
   style.textContent=`
  html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){position:relative!important;color:#96e400!important;background:#26341c!important;box-shadow:inset 0 0 0 1px #607e34!important;border-radius:8px!important}
- html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{display:block!important;position:static!important;order:-1!important;flex:0 0 6px!important;width:6px!important;height:6px!important;margin:0 7px 0 0!important;border-radius:50%!important;background:#96e400!important;box-shadow:0 0 9px #96e400!important;transform:none!important;pointer-events:none}
+ /* The light sits beside the label with no net width, so the label stays centred and never moves. */
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch){gap:0!important}
+ html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:6px;--led-gap:10px;display:block!important;position:static!important;order:-1!important;flex:0 0 var(--led)!important;width:var(--led)!important;height:var(--led)!important;margin:0 var(--led-gap) 0 calc(-1*(var(--led) + var(--led-gap)))!important;border-radius:50%!important;background:#96e400!important;box-shadow:0 0 9px #96e400!important;transform:none!important;pointer-events:none}
  html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch) .nav-dot{display:none!important}
  html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::before{content:none!important}
  @media(min-width:681px){html[lang] body .site-header .primary-nav > a.sss-mobile-current:not(.language-switch)::after{display:none!important}}
@@ -1253,6 +1255,7 @@
     if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
     else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
     else if(/^\/gallery(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-gallery-link"));
+    else if(/^\/about(\/|$)/.test(route))current=links.find(a=>url(a).hash==="#about");
     else if(/^\/projects(\/|$)/.test(route))current=links.find(a=>url(a).hash==="#projects");
     else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>url(a).hash==="#archive"||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
     else if(route==="/"){
@@ -1322,9 +1325,15 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{width:1px;height:24px;margin:0;justify-self:center;align-self:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{box-sizing:border-box;width:100px;min-width:100px;height:24px;justify-self:center;align-self:center;justify-content:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:47px;flex:0 0 47px}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .sss-current-led,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{position:static!important;transform:none!important;margin:0!important;order:-1!important;flex:0 0 5px!important;width:5px!important;height:5px!important;pointer-events:none}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:has(.sss-current-led) .nav-dot{display:none!important}
+ /* The current pill grows into the space around it instead of pushing the other items. */
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 14px!important;margin:0 -6px!important;z-index:1}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:is([data-community-link],[data-member-auth-link],[href$="#contact"]):not(.language-switch){padding:0 11px!important;margin:0 -3px!important}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:5px;--led-gap:4px}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:is([data-community-link],[data-member-auth-link],[href$="#contact"]):not(.language-switch) > .sss-current-led{--led-gap:3px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{display:none!important}
  }
+ @media(min-width:850px){html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{column-gap:8px!important}}
+ @media(min-width:1000px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{column-gap:5px!important}}
  @media(min-width:681px) and (max-width:1280px){
  html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
  html.sss-shared-header .site-header .header-brand{justify-self:center}
