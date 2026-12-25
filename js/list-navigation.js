@@ -29,7 +29,7 @@
   top.addEventListener("click", () => window.scrollTo({top:0, behavior:behavior()}));
   document.body.append(top);
 
-  let trigger = null, dialog = null, list = null, status = null, count = null, entries = [], active = -1;
+  let trigger = null, dialog = null, list = null, status = null, count = null, entries = [], viewEntries = [], total = 0, active = -1;
   if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
     trigger = button("ln-trigger", t.toc, "M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1");
     trigger.hidden = true;
@@ -72,17 +72,31 @@
   const build = () => {
     if (!trigger) return;
     const cards = [...grid.children].filter((c) => c.querySelector(TITLE));
-    entries = cards.map((card, i) => {
+    const declaredTotal = Number(grid.dataset.tocTotal);
+    const numbers = cards.map(card => Number(card.dataset.tocNumber));
+    const ranked = Number.isSafeInteger(declaredTotal) && declaredTotal >= cards.length
+      && numbers.every(n => Number.isSafeInteger(n) && n > 0 && n <= declaredTotal)
+      && new Set(numbers).size === numbers.length;
+    // Support older cached card renderers by falling back to chronological dates.
+    const dateKey = card => card.querySelector("time[datetime]")?.dateTime || "9999-12-31";
+    const ordered = [...cards].sort((a,b) => ranked
+      ? Number(a.dataset.tocNumber) - Number(b.dataset.tocNumber)
+      : dateKey(a).localeCompare(dateKey(b)));
+    total = ranked ? declaredTotal : ordered.length;
+    entries = ordered.map((card, i) => {
       const item = make("button", "ln-item"); item.type = "button";
       const date = card.querySelector("time")?.textContent.trim();
       const text = make("span", "ln-text");
       text.append(make("strong", "", card.querySelector(TITLE).textContent.trim()));
       if (date) text.append(make("small", "", date));
-      const no = make("span", "ln-no", String(i + 1).padStart(2, "0")); no.setAttribute("aria-hidden", "true");
+      const number = ranked ? Number(card.dataset.tocNumber) : i + 1;
+      const no = make("span", "ln-no", String(number).padStart(2, "0")); no.setAttribute("aria-hidden", "true");
       item.append(no, text);
       item.addEventListener("click", () => go(card));
-      return {card, item, label:card.querySelector(TITLE).textContent.trim()};
+      return {card, item, number, index:i, label:card.querySelector(TITLE).textContent.trim()};
     });
+    const byCard = new Map(entries.map(entry => [entry.card,entry]));
+    viewEntries = cards.map(card => byCard.get(card));
     list.replaceChildren(...entries.map((e) => { const li = make("li"); li.append(e.item); return li; }));
     trigger.hidden = grid.hidden || entries.length < 3;
     if (trigger.hidden && dialog.open) dialog.close();
@@ -97,21 +111,29 @@
     if (show !== shown) { shown = show; top.classList.toggle("is-visible", show); top.tabIndex = show ? 0 : -1; }
     if (!entries.length) return;
     const line = offset() + 40;
-    let next = 0;
-    entries.forEach((e, i) => { if (e.card.getBoundingClientRect().top <= line) next = i; });
-    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2) next = entries.length - 1;
+    // The actual cards still follow the user's selected visual sorting, not the TOC chronology.
+    let next = viewEntries[0].index;
+    if (window.scrollY > 0) {
+      let rowTop = -Infinity;
+      viewEntries.forEach(e => {
+        const top = e.card.getBoundingClientRect().top;
+        // A desktop row can have several cards at the same height; use its first card.
+        if (top <= line && top > rowTop + 2) { rowTop = top; next = e.index; }
+      });
+    }
+    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2) next = viewEntries[viewEntries.length - 1].index;
     if (next === active) return;
     entries[active]?.item.removeAttribute("aria-current");
     active = next;
     entries[active].item.setAttribute("aria-current", "location");
-    count.textContent = (active + 1) + "/" + entries.length;
+    count.textContent = entries[active].number + "/" + total;
     status.textContent = t.current + ": " + entries[active].label;
   };
   const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(sync); } };
   /* 검색·필터·정렬로 카드가 바뀌면 목차도 다시 만든다. */
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; build(); }); } })
-    .observe(grid, {childList:true, attributes:true, attributeFilter:["hidden"]});
+    .observe(grid, {childList:true, attributes:true, attributeFilter:["hidden","data-toc-total"]});
   window.addEventListener("scroll", schedule, {passive:true});
   window.addEventListener("resize", schedule, {passive:true});
   build(); sync();

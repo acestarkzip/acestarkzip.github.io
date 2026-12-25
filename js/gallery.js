@@ -864,7 +864,17 @@
         const byDate=(a,b)=>String(a.date||"").localeCompare(String(b.date||""));
         newest=[...albums].sort((a,b)=>-byDate(a,b)||a.order-b.order);
         oldest=[...albums].sort((a,b)=>byDate(a,b)||a.order-b.order);
-        newest.forEach((a,i)=>cards.set(a.id,buildCard(a,i)));
+        // Number the full catalogue by record date, independently of display sorting and filters.
+        const tocOrder = [...albums].sort((a,b) =>
+          String(a.date || "9999-12-31").localeCompare(String(b.date || "9999-12-31"))
+          || a.id.localeCompare(b.id));
+        const tocNumbers = new Map(tocOrder.map((a,i) => [a.id,i+1]));
+        grid.dataset.tocTotal = String(tocOrder.length);
+        newest.forEach((a,i) => {
+          const card = buildCard(a,i);
+          card.dataset.tocNumber = String(tocNumbers.get(a.id));
+          cards.set(a.id,card);
+        });
         updateStats();
         if (!new URLSearchParams(location.search).get("album")) { restoreListState(); syncControls(); }
         render();
