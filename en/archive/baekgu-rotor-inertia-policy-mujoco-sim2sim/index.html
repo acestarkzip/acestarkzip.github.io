@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09">
+<title>BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators | SSS Robotics</title>
+<meta name="description" content="Policy #6, trained with rotor inertia, walks in simulation at the acceleration we measured on real servos, and still walks after moving from Isaac Lab to MuJoCo.">
+<link rel="canonical" href="https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SSS Robotics">
+<meta property="og:title" content="BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators">
+<meta property="og:description" content="Policy #6, trained with rotor inertia, walks in simulation at the acceleration we measured on real servos, and still walks after moving from Isaac Lab to MuJoCo.">
+<meta property="og:url" content="https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">
+<meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco.webp">
+<meta property="og:image:alt" content="BAEKGU with its left front leg raised by moving sliders in the MuJoCo window. Joints moved by hand, no policy running (simulation)">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:modified_time" content="2026-12-24">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators">
+<meta name="twitter:description" content="Policy #6, trained with rotor inertia, walks in simulation at the acceleration we measured on real servos, and still walks after moving from Isaac Lab to MuJoCo.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco.webp">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"},"headline":"BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators","description":"Policy #6, trained with rotor inertia, walks in simulation at the acceleration we measured on real servos, and still walks after moving from Isaac Lab to MuJoCo.","image":["https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco.webp"],"datePublished":"2026-12-24","dateModified":"2026-12-24","inLanguage":"en","translationOfWork":{"@id":"https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"},"author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Archive","item":"https://www.sssrobotics.com/en/archive/"},{"@type":"ListItem","position":3,"name":"BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators"}]}</script>
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style>
+<style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
+</head>
+<body class="post-page research-note en-page" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header"><div class="header-inner shell">
+  <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home">
+    <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 680px) 24px, 90px" alt="SSS Robotics logo" width="90" height="90">
+    <span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span>
+  </a>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+    <a href="/en/#about">ABOUT</a>
+    <a href="/en/#domains">DOMAINS</a>
+    <a href="/en/#projects">PROJECTS</a>
+    <a href="/en/#archive" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/en/#contact">CONTACT</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
+  </nav>
+</div></header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li><a href="/en/archive/">Technical Archive</a></li><li aria-current="page" id="article-breadcrumb-current">BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">PROJECT LOG / BAEKGU</span><time datetime="2026-12-24">2026-12-24</time></div>
+<h1 class="article-title" id="article-title">BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators</h1><p class="rn-description">Policy #6, retrained with the motor's rotor inertia, walked in simulation under servo conditions close to our measurements. All 12 servos passed a no-load check, and we confirmed the policy a second time by moving it from Isaac Lab to MuJoCo. We also added functions that show the servo state on the phone and stop the robot by itself. All walking results are from simulation.</p>
+<div class="rn-meta"><span>Translated from the <a href="/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/" hreflang="ko">Korean original</a></span><span>2026.12.23 – 12.24</span><span>Project · Experiment log</span><span>BAEKGU devlog</span></div><div class="rn-tags"><span>BAEKGU</span><span>Quadruped</span><span>STS3215</span><span>Servo measurement</span><span>Isaac Lab</span><span>MuJoCo</span><span>Sim2Sim</span><span>Reinforcement learning</span><span>Rotor inertia</span><span>ROS 2</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>Contents</summary><nav aria-label="Contents"><a href="#section-1">Summary</a><a href="#section-2">How the day went</a><a href="#section-3">1. With rotor inertia added, it walked again</a><a href="#section-4">2. Twelve real servos: why they split into fast and slow</a><a href="#section-5">3. Four training runs meant to beat #6: all failed</a><a href="#section-6">4. Does it walk in another simulator? From Isaac Lab to MuJoCo</a><a href="#section-7">5. Letting the servos speak for themselves</a><a href="#section-8">6. Problems we found only by driving it ourselves</a><a href="#section-9">7. Walking on its own while building a map (simulation)</a><a href="#section-10">8. Leg parts and tidying up the repository</a><a href="#section-11">9. What we confirmed today, and how</a><a href="#section-12">10. Today in five questions</a><a href="#section-13">11. Next steps</a><a href="#section-14">12. Check yourself</a><a href="#section-15">References</a></nav></details>
+<h2 id="section-1">Summary</h2>
+<ul>
+<li>We added the <strong>motor's rotor inertia</strong>, the gap we found at the end of yesterday, trained again, and BAEKGU walked again. At a servo acceleration of 30 rad/s², close to what we measured, the new policy #6 fell twice going forward and moved at 0.25 m/s (command 0.30). With the same inertia, the previous policy #2 fell about 400 times.</li>
+<li>In the evening we measured all 12 servos. At first, servos with identical settings split into fast ones and slow ones. The likely cause is one setting that was <strong>sometimes not written</strong>. After we changed the tool to read the value back after writing, all 12 were fast, and 60 further repeats gave the same result.</li>
+<li>Overnight and in the morning we trained four more times to beat #6 (#7, #8, inertia 0.005, inertia 0.028). <strong>All four were worse than #6</strong>, so #6 remains our candidate.</li>
+<li>Policy #6, trained in Isaac Lab, <strong>walked at the same speed after we moved it to MuJoCo</strong> (sim-to-sim). At first it fell 124 times in 96 trials because the foot had been simplified to a 6 mm ball. With the real foot shape, that dropped to 7.</li>
+<li>In simulation, we added a phone screen showing the temperature and force of all 12 servos, plus functions that rest when hot, stop when a joint jams and run a self-check before starting. Driving it ourselves, we also found and fixed two problems: the robot toppled after sitting down, and it poked through walls.</li>
+<li><strong>The only hardware work was measuring unloaded servos with no legs attached.</strong> Walking, self-protection and mapping are all simulation. We have not tried walking on hardware yet.</li>
+</ul>
+<p><em>How falls are counted: Isaac Lab evaluations use 64 robots × 6 commands × 10 s (384 trials) and MuJoCo evaluations use 96 trials. The number is the total of all falls in that time, and one robot can fall more than once. Servo measurements were made from a MacBook, without horns and without load.</em></p>
+<h2 id="section-2">How the day went</h2>
+<p>The <a href="/en/archive/baekgu-servo-arrival-rotor-inertia/">previous post</a> ended at 17:00 on December 23, when we dropped the walking policy #2 as a candidate for the robot and started a new training run with rotor inertia. This post covers the time from then until 15:00 on December 24.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Time (KST)</th>
+<th>What we did</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dec 23, 19:00</td>
+<td>Measure the servo's maximum acceleration</td>
+<td>About 30.5 rad/s² on a 10° step, half the target of 60</td>
+</tr>
+<tr class="even">
+<td>Dec 23, 19:00</td>
+<td>Evaluate the new policy #6</td>
+<td><strong>Walks at the measured acceleration too</strong> (simulation)</td>
+</tr>
+<tr class="odd">
+<td>Dec 23, 20:00</td>
+<td>Follow the gait with all 12 servos</td>
+<td>Split into fast and slow; after the fix, all 12 are fast</td>
+</tr>
+<tr class="even">
+<td>Dec 23, 21:00–22:00</td>
+<td>Trot and sine response, driving 6 at once</td>
+<td>Knee lift reaches 97%; round trip for 6 servos about 2.1 ms</td>
+</tr>
+<tr class="odd">
+<td>Dec 23, night to Dec 24, midday</td>
+<td>Train #7, #8, inertia 0.005 and 0.028</td>
+<td>All worse than #6</td>
+</tr>
+<tr class="even">
+<td>Dec 24, morning</td>
+<td>Phone control screen and self-protection</td>
+<td>Drove it on Ubuntu and fixed three problems</td>
+</tr>
+<tr class="odd">
+<td>Dec 24, morning</td>
+<td>Move #6 to MuJoCo, fit the servo model</td>
+<td>Walks at the same speed; angle error 2.5° → 0.45°</td>
+</tr>
+<tr class="even">
+<td>Dec 24, midday</td>
+<td>ROS 2 mapping and autonomous driving</td>
+<td>Reached 9 of 9 goals (simulation)</td>
+</tr>
+<tr class="odd">
+<td>Dec 24, 14:00</td>
+<td>Reorganize the repository folders</td>
+<td>Separated robot code, parts, experiments and simulation</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-3">1. With rotor inertia added, it walked again</h2>
+<p>Yesterday's conclusion was that “the legs in the simulation turn far too lightly.” So we took the settings of #2, added <strong>only</strong> a rotor inertia of 0.018 kg·m², and retrained from the teacher up. The servo acceleration limit was not part of training; we applied it only during evaluation.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th>Evaluation condition (rotor inertia / acceleration)</th>
+<th>Falls, forward</th>
+<th>Forward speed (command 0.30)</th>
+<th>Falls, total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#2 (yesterday)</td>
+<td>0.018 / no limit</td>
+<td>408–436</td>
+<td>0.14</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>#6</strong></td>
+<td>0.018 / no limit</td>
+<td>0</td>
+<td>0.28</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><strong>#6</strong></td>
+<td>0.018 / 30</td>
+<td>2</td>
+<td>0.25</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td><strong>#6</strong></td>
+<td>0.018 / 40</td>
+<td>0</td>
+<td>0.25</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>#6</td>
+<td>0.028 / 30</td>
+<td>6</td>
+<td>0.28</td>
+<td>14</td>
+</tr>
+</tbody>
+</table></div>
+<p>Until yesterday, an acceleration limit made every policy break down or barely walk. #6 also walked within the range measured on the real servo (30–40 rad/s²). After exporting it to robot code, we checked that it outputs the same values as the original policy (largest difference over 750 steps: 6.8 × 10⁻⁷ rad).</p>
+<p>It has weaknesses too. Backward walking reaches only about half to three quarters of the commanded speed, and at an inertia of 0.028 the servo load while walking backward rises to 145–163% of the rated value.</p>
+<h2 id="section-4">2. Twelve real servos: why they split into fast and slow</h2>
+<p><strong>Maximum acceleration.</strong> We raised the servo's internal maximum acceleration (register 85) to 254, but at first it was as slow as before. Our measuring tool was sending 0 to the acceleration setting (register 41) with every command, and 0 did not mean “no limit.” Once we sent 254 to register 41 as well, the time to move 10° fell from about 0.11 s to 0.09 s. That works out to about 30.5 rad/s², half the target of 60 we set yesterday based on #2.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step.webp" alt="10° step measurements on the same servo. Top: acceleration command 0. Bottom: 254. The 10–90% time (rise_10_90_s) fell from about 0.11 s to 0.09 s (hardware, no load, servo 2)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="736" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-08-servo-step.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">10° step measurements on the same servo. Top: acceleration command 0. Bottom: 254. The 10–90% time (rise_10_90_s) fell from about 0.11 s to 0.09 s (hardware, no load, servo 2)</p>
+<p>We wrote the same value to the other servos and confirmed that all 12 read back 254. This value survives a power cycle, but register 41 returns to 0 every time the servo is switched on, so it has to be sent again each time.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254.webp" alt="Reading back the maximum acceleration of all 12 servos. All are 254; register 41 is at its power-on value of 0 (hardware)" style="display:block;width:100%;max-width:640px;margin:0 auto;height:auto;border-radius:8px" width="1030" height="358" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-09-servo-all254.webp 1030w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Reading back the maximum acceleration of all 12 servos. All are 254; register 41 is at its power-on value of 0 (hardware)</p>
+<p><strong>Following the gait with all 12.</strong> We sent the targets of a one-leg-at-a-time gait to each of the 12 servos, once for the thigh and once for the knee, 24 runs in total. The settings were identical, yet the results split in two.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>First measurement: fast</th>
+<th>First measurement: slow</th>
+<th>After the fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Runs</td>
+<td>8 of 24</td>
+<td>16 of 24</td>
+<td>12 of 12 fast</td>
+</tr>
+<tr class="even">
+<td>Fitted acceleration</td>
+<td>46–48 rad/s²</td>
+<td>8–9 rad/s²</td>
+<td>46–48 (one at 40)</td>
+</tr>
+<tr class="odd">
+<td>Lag behind target</td>
+<td>74–76 ms</td>
+<td>230–280 ms</td>
+<td>74–76 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The slow group behaved much like the factory setting, and it had nothing to do with the servo number. When we changed the tool to <strong>read register 41 back after writing and write again if it differs</strong>, the slow group disappeared. We therefore concluded that writes were being missed. We then measured all 12 servos five more times each; all 60 runs gave the same result, at 31–35 °C.</p>
+<p>This matters on the real robot too. In simulation, leaving just one servo at the slow factory acceleration caused 5 falls in 20 trials. So we built a start check that reads back the settings of all 12 servos and refuses to start if any one differs.</p>
+<p><strong>Other characteristics.</strong> With a trot of 0.5 s period, the knee followed 97% of the lift and the thigh 92%. With large ±15° swings, however, the motion shrinks to about half at 3 cycles per second, so a much faster gait would be hard with this servo. Sending commands to and reading the state of the 6 servos on one board took about 2.1 ms, enough for control every 20 ms. Driving all 6 at once in a trot did not stop them.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" alt="The 12 servos and 2 boards used for the measurements, 6 servos per board (hardware, photographed on December 22)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="880" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">The 12 servos and 2 boards used for the measurements, 6 servos per board (hardware, photographed on December 22)</p>
+<p>All of these results are without legs attached. Load and heat tests have not been done yet.</p>
+<h2 id="section-5">3. Four training runs meant to beat #6: all failed</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Training</th>
+<th>Difference from #6</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#7</td>
+<td>Measured acceleration of 40 included in training</td>
+<td>Only 0–1 falls, but it hardly turns (turn 0.14–0.15, command 0.80)</td>
+</tr>
+<tr class="even">
+<td>#8</td>
+<td>Inertia random between 0.003 and 0.035; joint targets clipped to the leg's design range</td>
+<td>More falls than #6 at every inertia</td>
+</tr>
+<tr class="odd">
+<td>Fixed inertia 0.005</td>
+<td>Only a smaller inertia</td>
+<td>345 falls even at the inertia it was trained with</td>
+</tr>
+<tr class="even">
+<td>Fixed inertia 0.028</td>
+<td>Only a larger inertia</td>
+<td>209 falls even at the inertia it was trained with (#6: 70)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="static-flow"><div class="diagram-label">Falls by rotor inertia (384 trials, fewer is better)</div><svg viewBox="0 0 460 346" role="img" aria-label="Falls by rotor inertia. Inertia 0: #6 32, #8 (random inertia) 324, 0.028 fixed 55; inertia 0.009: #6 5, #8 (random inertia) 11, 0.028 fixed 27; inertia 0.018: #6 12, #8 (random inertia) 55, 0.028 fixed 81; inertia 0.028: #6 70, #8 (random inertia) 341, 0.028 fixed 209" style="max-width:620px;font-family:var(--sans)"><rect x="58" y="8" width="11" height="11" rx="2" fill="#338ced"/><text x="75" y="18" font-size="13" fill="#d7e0d2">#6</text><rect x="120" y="8" width="11" height="11" rx="2" fill="#e76624"/><text x="137" y="18" font-size="13" fill="#d7e0d2">#8 (random)</text><rect x="260" y="8" width="11" height="11" rx="2" fill="#00a888"/><text x="277" y="18" font-size="13" fill="#d7e0d2">0.028 fixed</text><line x1="58.0" y1="38" x2="58.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="58.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">0</text><line x1="158.0" y1="38" x2="158.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="158.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">100</text><line x1="258.0" y1="38" x2="258.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="258.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">200</text><line x1="358.0" y1="38" x2="358.0" y2="306" stroke="#fff" stroke-opacity=".09"/><text x="358.0" y="324" font-size="12" text-anchor="middle" fill="#9fb09a">300</text><text x="48" y="81" font-size="13" text-anchor="end" fill="#d7e0d2">0</text><path d="M58 52h28.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-28.0z" fill="#338ced"><title>Inertia 0, #6: 32 falls</title></path><text x="96.0" y="63.5" font-size="12" fill="#d7e0d2">32</text><path d="M58 68h320.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-320.0z" fill="#e76624"><title>Inertia 0, #8 (random inertia): 324 falls</title></path><text x="388.0" y="79.5" font-size="12" fill="#d7e0d2">324</text><path d="M58 84h51.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-51.0z" fill="#00a888"><title>Inertia 0, 0.028 fixed: 55 falls</title></path><text x="119.0" y="95.5" font-size="12" fill="#d7e0d2">55</text><text x="48" y="147" font-size="13" text-anchor="end" fill="#d7e0d2">0.009</text><path d="M58 118h2.5a2.5 2.5 0 0 1 2.5 2.5v9.0a2.5 2.5 0 0 1 -2.5 2.5h-2.5z" fill="#338ced"><title>Inertia 0.009, #6: 5 falls</title></path><text x="69.0" y="129.5" font-size="12" fill="#d7e0d2">5</text><path d="M58 134h7.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-7.0z" fill="#e76624"><title>Inertia 0.009, #8 (random inertia): 11 falls</title></path><text x="75.0" y="145.5" font-size="12" fill="#d7e0d2">11</text><path d="M58 150h23.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-23.0z" fill="#00a888"><title>Inertia 0.009, 0.028 fixed: 27 falls</title></path><text x="91.0" y="161.5" font-size="12" fill="#d7e0d2">27</text><text x="48" y="213" font-size="13" text-anchor="end" fill="#d7e0d2">0.018</text><path d="M58 184h8.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-8.0z" fill="#338ced"><title>Inertia 0.018, #6: 12 falls</title></path><text x="76.0" y="195.5" font-size="12" fill="#d7e0d2">12</text><path d="M58 200h51.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-51.0z" fill="#e76624"><title>Inertia 0.018, #8 (random inertia): 55 falls</title></path><text x="119.0" y="211.5" font-size="12" fill="#d7e0d2">55</text><path d="M58 216h77.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-77.0z" fill="#00a888"><title>Inertia 0.018, 0.028 fixed: 81 falls</title></path><text x="145.0" y="227.5" font-size="12" fill="#d7e0d2">81</text><text x="48" y="279" font-size="13" text-anchor="end" fill="#d7e0d2">0.028</text><path d="M58 250h66.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-66.0z" fill="#338ced"><title>Inertia 0.028, #6: 70 falls</title></path><text x="134.0" y="261.5" font-size="12" fill="#d7e0d2">70</text><path d="M58 266h337.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-337.0z" fill="#e76624"><title>Inertia 0.028, #8 (random inertia): 341 falls</title></path><text x="405.0" y="277.5" font-size="12" fill="#d7e0d2">341</text><path d="M58 282h205.0a4.0 4.0 0 0 1 4.0 4.0v6.0a4.0 4.0 0 0 1 -4.0 4.0h-205.0z" fill="#00a888"><title>Inertia 0.028, 0.028 fixed: 209 falls</title></path><text x="273.0" y="293.5" font-size="12" fill="#d7e0d2">209</text><text x="233.0" y="342" font-size="12" text-anchor="middle" fill="#9fb09a">Falls · vertical axis: evaluated rotor inertia (kg·m²)</text></svg></div>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Evaluated rotor inertia (kg·m²)</th>
+<th>#6</th>
+<th>#8 (random)</th>
+<th>0.028 fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>32</td>
+<td>324</td>
+<td>55</td>
+</tr>
+<tr class="even">
+<td>0.009</td>
+<td>5</td>
+<td>11</td>
+<td>27</td>
+</tr>
+<tr class="odd">
+<td>0.018</td>
+<td>12</td>
+<td>55</td>
+<td>81</td>
+</tr>
+<tr class="even">
+<td>0.028</td>
+<td>70</td>
+<td>341</td>
+<td>209</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Acceleration 40 rad/s², delay 40–60 ms, total falls in 384 trials (simulation). #6 and #8 were run under the same conditions. The 0.028 fixed policy was run without clipping joint targets, so its conditions are not exactly the same.</em></p>
+<p>Even #6 is stable only at inertias of 0.009–0.018. And the idea that “putting real-robot conditions into training will make it better” has now missed several times. We decided that <strong>measuring the real servo comes first</strong>, before any more training, and stopped retraining that changes only the inertia.</p>
+<h2 id="section-6">4. Does it walk in another simulator? From Isaac Lab to MuJoCo</h2>
+<p>A policy may have adapted to the quirks of a single simulator. So we moved #6 to MuJoCo, a physics engine that computes things differently. This kind of check is called sim-to-sim.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift.webp" alt="BAEKGU with its left front leg raised by moving sliders in the MuJoCo window. Joints moved by hand, no policy running (simulation)" style="display:block;width:100%;max-width:640px;margin:0 auto;height:auto;border-radius:8px" width="1400" height="885" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-10-leg-lift.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">BAEKGU with its left front leg raised by moving sliders in the MuJoCo window. Joints moved by hand, no policy running (simulation)</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/policy6-phone-mujoco.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/policy6-phone-mujoco.gif" alt="Driving policy #6 from the phone control screen. MuJoCo, recorded on an Ubuntu laptop, 2× speed (simulation)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="832" height="300" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Driving policy #6 from the phone control screen. MuJoCo, recorded on an Ubuntu laptop, 2× speed (simulation)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Falls</th>
+<th>Forward (0.30)</th>
+<th>Backward (-0.20)</th>
+<th>Turn (0.80)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Isaac Lab</td>
+<td>12 in 384</td>
+<td>0.22</td>
+<td>-0.16</td>
+<td>0.62</td>
+</tr>
+<tr class="even">
+<td>MuJoCo, same servo assumptions</td>
+<td>7 in 96</td>
+<td>0.23</td>
+<td>-0.16</td>
+<td>0.63</td>
+</tr>
+</tbody>
+</table></div>
+<p>The speeds were nearly the same. The falls are judged slightly differently in each simulator, so that comparison is not exact.</p>
+<p><strong>The foot shape caused 124 falls.</strong> Right after the move, it fell 124 times in 96 trials. Changing friction, delay, noise and body inertia one at a time made no difference; making the foot larger cut the falls sharply. The cause was a foot simplified to a ball of 6 mm radius. We measured the end of the shin model and changed the foot to 13 mm radius and 22 mm width, which brought the falls down to 7. That size was measured from the model, not picked to fit the result.</p>
+<p><strong>The body turned while standing still.</strong> We noticed this by watching the window. Even with a stop command, #6 keeps stepping in place to its gait rhythm, and the body turned about 3° per second. Switching to a fixed standing pose when there is no command brought this to 0°. In exchange, the robot no longer reacts to regain balance if pushed while standing, which needs its own test.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/idle-drift.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/idle-drift.gif" alt="Before the fix: with no command, it steps in place and the body turns, 2× speed (simulation)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="480" height="290" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Before the fix: with no command, it steps in place and the body turns, 2× speed (simulation)</p>
+<p><strong>Fitting the servo model to the measurements raised a new question.</strong> Fitted to last night's recordings, the angle error fell from about 2.5° to 0.45°, and it was the same on 6 servos not used for the fit. But no-load recordings only reveal <strong>the ratio of stiffness to inertia</strong>. A stiff, heavy servo and a soft, light one leave the same recording. Depending on which one ours is, the servo load of #6 could be within the rating or 1.2–2 times it. That settles the next measurement: hang a weight on the servo and measure how far it sags.</p>
+<p><strong>It bounced and fell over.</strong> When we opened the model fitted with a stiff servo in the window, BAEKGU bounced and fell. The value that calms motion down (damping) was almost 0. Raising damping from 0.39 to 2 cut the falls in 48 trials from 120 to 15. No-load recordings do not determine damping either, so this does not mean the real servo bounces like this. This value also has to be measured with a weight attached.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/low-damping-bounce.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/low-damping-bounce.gif" alt="BAEKGU bouncing and falling when damping is almost 0 (simulation)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="480" height="284" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">BAEKGU bouncing and falling when damping is almost 0 (simulation)</p>
+<p><strong>We also started training directly in MuJoCo.</strong> With mjlab on the Ubuntu laptop, 2,000 iterations took about 24 minutes. There were no falls at the end, but the feet lifted only 4.3 mm, short of the 30 mm target. We have not yet compared whether it could replace #6.</p>
+<h2 id="section-7">5. Letting the servos speak for themselves</h2>
+<p>Common PWM servos only receive commands. The bus servos in BAEKGU report their angle, temperature, voltage and how hard they are working. We brought this advantage to the phone screen.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen.webp" alt="Phone screen showing the temperature and force of the 12 servos. From left: driving, warm so slowing down, hot so resting (shown with made-up values)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="778" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-02-body-screen.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Phone screen showing the temperature and force of the 12 servos. From left: driving, warm so slowing down, hot so resting (shown with made-up values)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>What it does</th>
+<th>Simulation result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Self-protection</td>
+<td>Slows down from 45 °C, sits and rests at 55 °C. Stops when a joint jams</td>
+<td>0 false stops in 60 normal walks. Seized joints noticed: 1 → 14 out of 20</td>
+</tr>
+<tr class="even">
+<td>Check before starting</td>
+<td>Lifts each leg in turn and moves the joints a little</td>
+<td>All 24 normal cases passed. All 24 slow-servo cases and all 24 swapped-connection cases were kept from starting</td>
+</tr>
+<tr class="odd">
+<td>Why did it stop?</td>
+<td>Plots angle, force and temperature for the 30 s before the stop</td>
+<td>Checked that the screen works</td>
+</tr>
+<tr class="even">
+<td>Soft legs</td>
+<td>Limits force to 40%</td>
+<td>Force of a blocked leg 18.4 → 9.1 N</td>
+</tr>
+</tbody>
+</table></div>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check.webp" alt="The start check finds a left front thigh servo that we made slow on purpose (simulation)" style="display:block;width:100%;max-width:640px;margin:0 auto;height:auto;border-radius:8px" width="1100" height="760" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-03-self-check.webp 1100w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">The start check finds a left front thigh servo that we made slow on purpose (simulation)</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay.webp" alt="Why did it stop? The target (orange) keeps moving while the actual angle (blue) stops and the force rises to 100%, so the robot sat down (simulation)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="1035" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-04-stop-replay.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Why did it stop? The target (orange) keeps moving while the actual angle (blue) stops and the force rises to 100%, so the robot sat down (simulation)</p>
+<p>The limits are clear too. The check does not find loose horns or screws. Soft legs only slightly reduce the force of walking into a wall, from 9.5 to 7.5 N, so they cannot be used as evidence that the robot is safe around people. The temperature and force thresholds are provisional values set before any hardware test, and none of this is connected to the real robot's code yet.</p>
+<h2 id="section-8">6. Problems we found only by driving it ourselves</h2>
+<p>The numbers passed, but opening the window on the Ubuntu laptop and driving it ourselves showed other problems.</p>
+<p><strong>① We told it to rest and it toppled.</strong> After sitting down at 55 °C, it pitched forward once servo power was cut. The model lacked the stoppers that keep the legs from folding further and the friction with which an unpowered servo holds.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/rest-then-fall.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/rest-then-fall.gif" alt="Before the fix: it topples forward when servo power is cut after sitting (simulation)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="480" height="284" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Before the fix: it topples forward when servo power is cut after sitting (simulation)</p>
+<p>With both added, the largest tilt in 24 trials fell from 37° to 1°. This is a fix inside the simulation only. <strong>The real robot has no stoppers yet, so cutting power now could make it topple.</strong> Before the first hardware test we have to build stoppers or hang the robot from a line.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states.webp" alt="From left: walking, toppling before the fix, holding after the fix, sitting down by itself after losing the phone signal (simulation)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="656" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-05-four-states.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">From left: walking, toppling before the fix, holding after the fix, sitting down by itself after losing the phone signal (simulation)</p>
+<p><strong>② The nose went through the wall.</strong> When we put up a wall and walked into it, the nose came out the other side. The box used to compute collisions was 4 cm shorter than the visible body. Matching it to the body size stopped this.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/nose-through-wall.gif" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/nose-through-wall.gif" alt="Before the fix: the nose pokes through the wall, 2× speed (simulation)" style="display:block;width:100%;max-width:480px;margin:0 auto;height:auto;border-radius:8px" width="480" height="280" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Before the fix: the nose pokes through the wall, 2× speed (simulation)</p>
+<p><strong>③ The stop button disappeared when the phone was turned sideways.</strong> In landscape, the stop button was pushed off the screen. We made a separate landscape layout so that it is always visible. We have not checked it on a real phone yet.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape.webp" alt="The phone screen in landscape. Left: before the fix (stop button not visible). Right: after the fix (Chrome window)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="321" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-06-phone-landscape.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">The phone screen in landscape. Left: before the fix (stop button not visible). Right: after the fix (Chrome window)</p>
+<h2 id="section-9">7. Walking on its own while building a map (simulation)</h2>
+<p>We put a virtual lidar on the MuJoCo BAEKGU and connected it to ROS 2. It walked by itself to given goals (Nav2) while building a map (SLAM). This used the slow gait that lifts one foot at a time (0.1 m/s), not policy #6.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map.webp" alt="The map built with SLAM and the path walked. Blue: true path. Orange: path computed from leg motion alone. X: goals (simulation)" style="display:block;width:100%;max-width:560px;margin:0 auto;height:auto;border-radius:8px" width="686" height="595" srcset="https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-07-slam-map.webp 686w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">The map built with SLAM and the path walked. Blue: true path. Orange: path computed from leg motion alone. X: goals (simulation)</p>
+<p>In three trials under different conditions it reached all 9 goals, with position errors of 0.1–3.7 cm and no falls. As the orange line shows, a position computed from leg motion alone drifts little by little; using the map corrects it. We have not chosen a lidar or an attitude sensor yet, so their values are assumptions. This function is left for after the first walk on hardware.</p>
+<h2 id="section-10">8. Leg parts and tidying up the repository</h2>
+<p><strong>Knee crank.</strong> We compared ways to fix the crank that was not strong enough yesterday. Our rule is to keep the original Yertle design as much as possible and change only what the servo makes necessary. Plastic in the same shape, with only the material changed, had a calculated stress of 18.31 MPa, above the 10 MPa target. <strong>A 3 mm plate of 6061 aluminum</strong> came to 30.5 MPa in a simple calculation, about one eighth of its yield strength (248 MPa), so we picked it as the next candidate. The calculation leaves out repeated loading and stress concentrated around the holes, so printing and machining remain on hold.</p>
+<p><strong>Repository.</strong> Folders with the same name existed in two places and MuJoCo was hard to find, so we divided everything up. Code for the real robot is in <code>robot/</code>, parts in <code>hardware/</code>, test records in <code>experiments/</code>, MuJoCo in <code>mujoco_sim/</code> and the original material in <code>yertle/</code>. The gait and safety calculations were not changed. The automated tests passed after the move, but we have not rerun Isaac Lab or the ROS 2 driving from the new locations.</p>
+<h2 id="section-11">9. What we confirmed today, and how</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Finding</th>
+<th>Type</th>
+<th>How we checked</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>12 servos: acceleration 43–52 rad/s², lag 72–74 ms</td>
+<td>Hardware (no load)</td>
+<td>Played gait targets on 12 servos × 5 and recorded positions</td>
+</tr>
+<tr class="even">
+<td>Round trip for 6 servos about 2.1 ms, 6 trotting at once</td>
+<td>Hardware (no load)</td>
+<td>500 repeats, on each of the two boards</td>
+</tr>
+<tr class="odd">
+<td>#6 walks at the measured acceleration</td>
+<td>Simulation (Isaac Lab)</td>
+<td>64 robots × 6 commands × 10 s</td>
+</tr>
+<tr class="even">
+<td>#7, #8 and the fixed-inertia policies are worse than #6</td>
+<td>Simulation (Isaac Lab)</td>
+<td>Evaluated at different inertias and accelerations</td>
+</tr>
+<tr class="odd">
+<td>#6 walks in another physics engine</td>
+<td>Simulation (MuJoCo)</td>
+<td>96 trials, servo conditions matched to Isaac</td>
+</tr>
+<tr class="even">
+<td>Servo model error 0.45°</td>
+<td>Hardware recording vs. model</td>
+<td>Checked on 6 servos not used for the fit</td>
+</tr>
+<tr class="odd">
+<td>Protection, checks, holding after sitting</td>
+<td>Simulation</td>
+<td>24–60 repeats under different conditions</td>
+</tr>
+<tr class="even">
+<td>Mapping and autonomous driving 9 / 9</td>
+<td>Simulation (ROS 2)</td>
+<td>Three conditions × 3 goals</td>
+</tr>
+<tr class="odd">
+<td>Crank stress</td>
+<td>Simple calculation</td>
+<td>Not a part test</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-12">10. Today in five questions</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What did we develop?</td>
+<td>Policy #6 with rotor inertia, a servo start check, a MuJoCo model and policy transfer, a servo model fitted to measurements, a phone servo screen with protection functions, a ROS 2 autonomous driving simulation, and a reorganized repository</td>
+</tr>
+<tr class="even">
+<td>What went wrong?</td>
+<td>Servos split into fast and slow. Four retraining runs failed. 124 falls in MuJoCo. Turning and bouncing while standing. Toppling after sitting, poking through walls, stop button hidden in landscape</td>
+</tr>
+<tr class="odd">
+<td>What was the cause?</td>
+<td>Confirmed: simplified foot shape, no stoppers or friction in the model, collision box 4 cm too short. Inferred: missed writes to register 41 (gone once we read back and rewrote). Unknown: why the four retraining runs failed</td>
+</tr>
+<tr class="even">
+<td>What did we change?</td>
+<td>Retrained with inertia 0.018, read register 41 back after writing, real foot shape, candidate stoppers and friction, body-sized collision box, landscape layout</td>
+</tr>
+<tr class="odd">
+<td>Before and after</td>
+<td>Forward falls: #2 about 400 → #6 2 (inertia 0.018). Slow servos: 16 of 24 → 0 of 12. MuJoCo falls: 124 → 7. Largest tilt after sitting: 37° → 1°. Servo model error: 2.5° → 0.45°</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-13">11. Next steps</h2>
+<ol type="1">
+<li>Hang weights on a servo to measure stiffness and damping (the tool is ready; the hardware test follows approval)</li>
+<li>Design leg stoppers. Prepare to hang the robot from a line before the first hardware test</li>
+<li>Settle the shape of the aluminum crank, check interference, get a machining quote</li>
+<li>Check horn and servo-body fit with the printed coupons</li>
+<li>Put the measured values into the simulation, re-evaluate #6, and retrain only if needed</li>
+<li>Check the stop button and control screen on a real phone</li>
+</ol>
+<h2 id="section-14">12. Check yourself</h2>
+<ol type="1">
+<li>Why is it necessary to read a servo setting back after writing it?</li>
+<li>What can you learn by testing a policy trained in one simulator in another one? What can you still not learn?</li>
+<li>Why can't no-load recordings give a servo's stiffness and inertia separately?</li>
+<li>What kinds of problems pass in the numbers and show up only when you drive the robot yourself?</li>
+<li>Is it always safe to cut servo power immediately when the robot is in danger?</li>
+</ol>
+<h2 id="section-15">References</h2>
+<ul>
+<li><a href="https://github.com/acestarkzip/baekgu">BAEKGU repository (GitHub)</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/servo-arrival">Servo measurement record</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/gait-c018">Walking policies #6–#8 and evaluation by inertia</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/mujoco_sim">Moving to MuJoCo and fitting the servo model</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/low-speed-gait">Slow gait, control window and protection tests</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/robot/deploy">Phone screen and robot code</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/ros2-nav">ROS 2 mapping and autonomous driving record</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/pull/134">Work summary and screenshots for the day</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/hardware/d2">Crank comparison</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.md">Changelog</a></li>
+<li><a href="https://github.com/Jerome-Graves/yertle">Original robot: Yertle</a></li>
+<li><a href="https://mujoco.readthedocs.io/">MuJoCo documentation</a></li>
+<li><a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab documentation</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">Related technical documents</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/en/archive/baekgu-servo-arrival-rotor-inertia/"><span class="related-post-date">Previous devlog · 2026-12-23</span><span class="related-post-title">BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation</span><span class="related-post-summary">The day we first measured a real servo and found that rotor inertia was missing from the simulation.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/en/archive/baekgu-real-robot-policy-phone-teleop/"><span class="related-post-date">Devlog 2 · 2026-12-22</span><span class="related-post-title">BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug</span><span class="related-post-summary">The day we distilled a student policy that uses only real sensors and drove the simulated BAEKGU from a phone.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>SSS Robotics research notes · <a href="/en/archive/">View all documents</a></span><a href="#top">↑ Back to top</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="Contents"><a href="#section-1">Summary</a><a href="#section-2">How the day went</a><a href="#section-3">1. With rotor inertia added, it walked again</a><a href="#section-4">2. Twelve real servos: why they split into fast and slow</a><a href="#section-5">3. Four training runs meant to beat #6: all failed</a><a href="#section-6">4. Does it walk in another simulator? From Isaac Lab to MuJoCo</a><a href="#section-7">5. Letting the servos speak for themselves</a><a href="#section-8">6. Problems we found only by driving it ourselves</a><a href="#section-9">7. Walking on its own while building a map (simulation)</a><a href="#section-10">8. Leg parts and tidying up the repository</a><a href="#section-11">9. What we confirmed today, and how</a><a href="#section-12">10. Today in five questions</a><a href="#section-13">11. Next steps</a><a href="#section-14">12. Check yourself</a><a href="#section-15">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell"><div class="footer-bottom"><span>© 2026 SSS Robotics</span><span>SIMULATE. ENGINEER. BUILD.</span></div></footer>
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+<script src="/js/archive-member-ui.js?v=20261223-admin-only-project-curation-v2" defer></script>
+</body></html>

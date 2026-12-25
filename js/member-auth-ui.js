@@ -943,7 +943,9 @@
   const local=v=>{try{const u=new URL(v,location.origin);return u.origin===location.origin?u:null;}catch{return null;}};
   const idOf=c=>{const u=local(c.getAttribute("href"));if(!u)return "";const album=u.searchParams.get("album");return album?"gallery:"+album:"archive:"+u.pathname.replace(/^\/en(?=\/archive\/)/,"");};
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
-  Promise.all([get("/api/gallery/projects"),get("/api/gallery/albums").catch(()=>[]),en?{}:get("/TIL/blog-index.json").catch(()=>({}))]).then(([data,albums,archiveIndex])=>{
+  /* English titles, summaries, topics and links come from the English archive list. */
+  const englishPosts=()=>fetch("/en/archive/",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("english archive");return r.text();}).then(html=>new Map([...new DOMParser().parseFromString(html,"text/html").querySelectorAll('a.post-item[href^="/en/archive/"]')].map(p=>["archive:"+p.getAttribute("href").slice(3),{url:p.getAttribute("href"),title:p.querySelector(".post-title")?.textContent||"",description:p.querySelector(".post-memo")?.textContent||"",topics:(p.dataset.topics||"").split("|").filter(Boolean)}])));
+  Promise.all([get("/api/gallery/projects"),get("/api/gallery/albums").catch(()=>[]),en?{}:get("/TIL/blog-index.json").catch(()=>({})),en?englishPosts().catch(()=>new Map()):new Map()]).then(([data,albums,archiveIndex,translated])=>{
    if(!Array.isArray(data))return;
    const list=data.filter(x=>x&&typeof x.id==="string"&&(x.type==="archive"||x.type==="gallery")&&loc(x.title)&&local(x.url)).map(x=>({...x,addedAt:Date.parse(x.addedAt)||0}));
    const posts=list.filter(x=>x.type==="archive").length,nf=new Intl.NumberFormat(en?"en-US":"ko-KR");
@@ -954,24 +956,27 @@
    const albumById=new Map((Array.isArray(albums)?albums:[]).map(album=>["gallery:"+album?.id,album]));
    const covers=window.SSSProjectCovers?.assign(list);
    const known=new Map(originals().map(c=>[idOf(c),c]));
-   const cards=list.sort((x,y)=>y.addedAt-x.addedAt).slice(0,5).map((item,i)=>{
+   /* The English home shows only posts that have an English edition. */
+   const shown=list.filter(x=>!en||x.type!=="archive"||known.has(x.id)||translated.has(x.id));
+   if(!shown.length)return;
+   const cards=shown.sort((x,y)=>y.addedAt-x.addedAt).slice(0,5).map((item,i)=>{
     const post=item.type==="archive",album=post?null:albumById.get(item.id),media=Array.isArray(album?.media)?album.media:[];
     const photos=media.filter(m=>m?.type==="photo").length,videos=media.filter(m=>m?.type==="video"||m?.type==="youtube").length;
     const label=String(i+1).padStart(2,"0")+" / "+(post?"ARCHIVE POST":photos&&videos?"PHOTO + VIDEO":videos?"VIDEO ALBUM":photos?"PHOTO ALBUM":"GALLERY ALBUM");
     let card=known.get(item.id),image;
     if(card){image=card.querySelector("img");const meta=card.querySelector(".sss-design-category");if(meta)meta.textContent=label;if(!post&&image){const liveCover=local(album?.cover);if(liveCover){image.removeAttribute("srcset");image.src=liveCover.href;}}}
     else{
-     const url=local(item.url),title=loc(item.title);
+     const english=translated.get(item.id),url=local(english?.url||item.url),title=english?.title||loc(item.title);
      card=make("a","project-card");
      card.href=post?url.pathname:(en?"/en/gallery/":"/gallery/")+"?album="+encodeURIComponent(item.id.slice(8));
      card.setAttribute("aria-label",(post?(en?"Read post: ":"게시글 읽기: "):(en?"View album: ":"앨범 전체보기: "))+title);
      const visual=make("div","project-card-visual project-card-visual-image");image=make("img");image.alt="";image.width=720;image.height=405;image.loading="lazy";image.decoding="async";image.draggable=false;visual.append(image);
      const content=make("div","project-card-content"),meta=make("div","project-card-meta"),tags=make("div","project-tech-tags");
      meta.append(make("span","",label),make("span","project-status",String(item.date||"").replaceAll("-",".")));
-     const names=post?((archiveIndex.posts||[]).find(p=>"archive:/archive/"+p.seo_slug+"/"===item.id)?.tags||[]).map(t=>t.name).slice(0,3)
+     const names=post?english?english.topics.slice(0,3):((archiveIndex.posts||[]).find(p=>"archive:/archive/"+p.seo_slug+"/"===item.id)?.tags||[]).map(t=>t.name).slice(0,3)
       :[photos&&(en?photos+(photos>1?" PHOTOS":" PHOTO"):"사진 "+photos+"장"),videos&&(en?videos+(videos>1?" VIDEOS":" VIDEO"):"영상 "+videos+"개")].filter(Boolean);
      (names.length?names:[post?(en?"ARCHIVE":"아카이브"):(en?"GALLERY":"갤러리")]).forEach(name=>tags.append(make("span","",name)));
-     content.append(meta,make("h3","",title),make("p","",loc(item.description)||title),tags);card.append(visual,content);
+     content.append(meta,make("h3","",title),make("p","",english?.description||loc(item.description)||title),tags);card.append(visual,content);
      if(!post){const imageValue=album?.cover||item.image,src=local(imageValue);if(src)image.src=src.href;else if(/^https:\/\/i\.ytimg\.com\//.test(imageValue||""))image.src=imageValue;else image.remove();}
     }
     card.dataset.kind=post?"archive":photos&&videos?"mixed":videos?"video":"photo";
