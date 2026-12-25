@@ -27,19 +27,19 @@ try {
         assert.equal(await top.isVisible(),false,'top hidden at beginning');
         await toc.click();await dialog.waitFor({state:'visible'});
         assert.equal(await dialog.locator('.ln-item').count(),12);
-        assert.deepEqual(await dialog.locator('.ln-no').allTextContents(),Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')));
-        assert.equal(await dialog.locator('.ln-item strong').first().textContent(),'Record 1');
-        assert.equal(await dialog.locator('.ln-item strong').last().textContent(),'Record 12');
+        assert.deepEqual(await dialog.locator('.ln-no').allTextContents(),Array.from({length:12},(_,i)=>String(12-i).padStart(2,'0')));
+        assert.equal(await dialog.locator('.ln-item strong').first().textContent(),'Record 12');
+        assert.equal(await dialog.locator('.ln-item strong').last().textContent(),'Record 1');
         assert.equal(await toc.locator('.ln-count').textContent(),'12/12','newest card is still first in grid');
         assert.equal(await toc.getAttribute('aria-expanded'),'true');
         if(width>=901){await page.setViewportSize({width:width+20,height});assert.equal(await dialog.isVisible(),true,'desktop resize keeps dialog');}
-        await dialog.locator('.ln-item').first().click();await dialog.waitFor({state:'hidden'});
+        await dialog.locator('.ln-item').last().click();await dialog.waitFor({state:'hidden'});
         await top.waitFor({state:'visible'});
         assert.ok(await page.evaluate(()=>scrollY>400),'selected record scrolled');
         const bounds=await page.evaluate(()=>({top:document.querySelector('#ln-top').getBoundingClientRect().left,toc:document.querySelector('#ln-trigger').getBoundingClientRect().right}));
         assert.ok(bounds.toc<bounds.top,'floating buttons must not overlap');
         await top.click();await page.waitForFunction(()=>scrollY===0);
-        // A new recent card appears at the top of the grid but receives the next cumulative number at the end of the TOC.
+        // A new recent card appears at the top of the grid but receives the next cumulative number at the top of the TOC.
         await page.evaluate(id=>{
           const g=document.getElementById(id),card=g.firstElementChild.cloneNode(true);
           card.dataset.tocNumber='13';card.querySelector('strong').textContent='Record 13';
@@ -49,8 +49,8 @@ try {
         await toc.click();await dialog.waitFor({state:'visible'});
         await page.waitForFunction(()=>document.querySelectorAll('#ln-dialog .ln-item').length===13);
         await page.waitForFunction(()=>document.querySelector('#ln-trigger .ln-count')?.textContent==='13/13');
-        assert.equal(await dialog.locator('.ln-item strong').first().textContent(),'Record 1');
-        assert.equal(await dialog.locator('.ln-item strong').last().textContent(),'Record 13');
+        assert.equal(await dialog.locator('.ln-item strong').first().textContent(),'Record 13');
+        assert.equal(await dialog.locator('.ln-item strong').last().textContent(),'Record 1');
         assert.equal(await toc.locator('.ln-count').textContent(),'13/13');
         // Filtering/reordering retains the catalogue-wide numbers and denominator.
         await page.evaluate(id=>{
@@ -58,7 +58,7 @@ try {
           g.replaceChildren(...all.filter(card=>['2','8','13'].includes(card.dataset.tocNumber)).reverse());
         },grid);
         await page.waitForFunction(()=>document.querySelectorAll('#ln-dialog .ln-item').length===3);
-        assert.deepEqual(await dialog.locator('.ln-no').allTextContents(),['02','08','13']);
+        assert.deepEqual(await dialog.locator('.ln-no').allTextContents(),['13','08','02']);
         assert.match(await toc.locator('.ln-count').textContent(),/\/13$/);
         // Older cached renderers still get chronological order rather than display order.
         await page.evaluate(id=>{
@@ -66,8 +66,8 @@ try {
           for(const card of g.children)delete card.dataset.tocNumber;
           g.replaceChildren(...Array.from(g.children).reverse());
         },grid);
-        await page.waitForFunction(()=>document.querySelector('#ln-dialog .ln-no')?.textContent==='01');
-        assert.deepEqual(await dialog.locator('.ln-item strong').allTextContents(),['Record 2','Record 8','Record 13']);
+        await page.waitForFunction(()=>document.querySelector('#ln-dialog .ln-no')?.textContent==='03');
+        assert.deepEqual(await dialog.locator('.ln-item strong').allTextContents(),['Record 13','Record 8','Record 2']);
         await page.evaluate(id=>document.getElementById(id).replaceChildren(...Array.from(document.getElementById(id).children).slice(0,2)),grid);
         await toc.waitFor({state:'hidden'});
         console.log('PASS',route,width+'x'+height);

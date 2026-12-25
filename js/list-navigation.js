@@ -77,11 +77,12 @@
     const ranked = Number.isSafeInteger(declaredTotal) && declaredTotal >= cards.length
       && numbers.every(n => Number.isSafeInteger(n) && n > 0 && n <= declaredTotal)
       && new Set(numbers).size === numbers.length;
-    // Support older cached card renderers by falling back to chronological dates.
+    // Show newest records first, but keep cumulative numbers assigned oldest-first.
+    // Older cached renderers fall back to date order and descending display numbers.
     const dateKey = card => card.querySelector("time[datetime]")?.dateTime || "9999-12-31";
     const ordered = [...cards].sort((a,b) => ranked
-      ? Number(a.dataset.tocNumber) - Number(b.dataset.tocNumber)
-      : dateKey(a).localeCompare(dateKey(b)));
+      ? Number(b.dataset.tocNumber) - Number(a.dataset.tocNumber)
+      : dateKey(b).localeCompare(dateKey(a)));
     total = ranked ? declaredTotal : ordered.length;
     entries = ordered.map((card, i) => {
       const item = make("button", "ln-item"); item.type = "button";
@@ -89,7 +90,7 @@
       const text = make("span", "ln-text");
       text.append(make("strong", "", card.querySelector(TITLE).textContent.trim()));
       if (date) text.append(make("small", "", date));
-      const number = ranked ? Number(card.dataset.tocNumber) : i + 1;
+      const number = ranked ? Number(card.dataset.tocNumber) : ordered.length - i;
       const no = make("span", "ln-no", String(number).padStart(2, "0")); no.setAttribute("aria-hidden", "true");
       item.append(no, text);
       item.addEventListener("click", () => go(card));
