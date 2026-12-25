@@ -245,6 +245,17 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </style>
 
 <link rel="stylesheet" href="/css/project-film.css?v=20261222-smooth-loop-v1">
+<style id="sss-home-korean-section-labels">
+main .sss-section-kicker-ko, main #about .eyebrow { flex-wrap:wrap; column-gap:10px; row-gap:4px; }
+main .sss-section-name { font-family:var(--sans); font-size:14px; font-weight:700; color:var(--text); letter-spacing:-.02em; white-space:nowrap; line-height:1.4; }
+main .sss-section-kicker-ko .sss-section-en, main #about .eyebrow .sss-section-en { color:inherit; min-width:0; }
+main .sss-section-kicker-ko .sss-section-separator, main #about .eyebrow .sss-section-separator { color:var(--muted); }
+main #community > .sss-section-kicker-ko { display:flex; margin-bottom:12px; }
+@media(max-width:680px) {
+  main .sss-section-kicker-ko, main #about .eyebrow { column-gap:7px; letter-spacing:.06em; }
+  main #about .eyebrow .eyebrow-line { display:none; }
+}
+</style>
 </head>
 <body>
 
@@ -314,7 +325,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <div class="hero-copy">
 
-<p class="eyebrow"><span class="status-light"></span> ROBOTICS RESEARCH & ENGINEERING <span class="eyebrow-line"></span></p>
+<p class="eyebrow"><span class="status-light"></span> <strong class="sss-section-name">소개</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">ROBOTICS RESEARCH &amp; ENGINEERING</span> <span class="eyebrow-line"></span></p>
 
 <h1 id="hero-title">SIMULATE<span class="green">.</span><br>ENGINEER<span class="green">.</span><br><span class="outline-text">BUILD.</span></h1>
 
@@ -367,7 +378,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <section class="focus-section shell" id="domains" aria-labelledby="domains-title">
 
-<div class="section-kicker"><span>01</span> TECHNICAL DOMAINS</div>
+<div class="section-kicker sss-section-kicker-ko"><span>01</span> <strong class="sss-section-name">연구분야</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">TECHNICAL DOMAINS</span></div>
 
 <h2 class="focus-section-title" id="domains-title">ENGINEERING <span class="green">FOCUS.</span></h2>
 
@@ -443,7 +454,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <div>
 
-<div class="section-kicker"><span>02</span> FEATURED TECHNICAL WORK</div>
+<div class="section-kicker sss-section-kicker-ko"><span>02</span> <strong class="sss-section-name">프로젝트</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">FEATURED TECHNICAL WORK</span></div>
 
 <h2 id="projects-title">ENGINEERING <span class="green">IN ACTION.</span></h2>
 
@@ -507,7 +518,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <section class="sss-method shell sss-home-gallery" id="gallery" aria-labelledby="home-gallery-title">
 <div class="section-heading">
-<div><div class="section-kicker"><span>03</span> RESEARCH GALLERY</div>
+<div><div class="section-kicker sss-section-kicker-ko"><span>03</span> <strong class="sss-section-name">갤러리</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">RESEARCH GALLERY</span></div>
 <h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p class="section-description">로봇 연구, 시뮬레이션 그리고 구현의 순간을 사진과 영상으로 만나보세요.</p></div>
 <div class="post-counter sss-gallery-counter"><strong id="home-gallery-photo-count" aria-live="polite">—</strong><span>TOTAL<br>MEDIA<small id="home-gallery-media-mix">사진 — · 영상 —</small></span></div>
 </div>
@@ -523,7 +534,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <div>
 
-<div class="section-kicker"><span>04</span> TECHNICAL ARCHIVE</div>
+<div class="section-kicker sss-section-kicker-ko"><span>04</span> <strong class="sss-section-name">아카이브</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">TECHNICAL ARCHIVE</span></div>
 
 <h2 id="blog-title">KNOWLEDGE <span class="green">&amp; DOCUMENTATION.</span></h2>
 
@@ -588,19 +599,19 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </section>
 
 <section class="sss-method shell" id="approach" aria-labelledby="approach-title">
-<div class="section-kicker"><span>05</span> ENGINEERING APPROACH</div>
+<div class="section-kicker sss-section-kicker-ko"><span>05</span> <strong class="sss-section-name">연구 방법</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">ENGINEERING APPROACH</span></div>
 <div class="sss-road-heading"><h2 id="approach-title">FROM SIMULATION TO <span class="green">REALITY.</span></h2><p>연구에서 설계로, 설계에서 구현과 검증으로 이어집니다.<br>재현 가능한 실험과 기술 문서를 통해 실제 문제에 적용할 수 있는 지식을 만듭니다.</p></div>
 <div class="sss-road-toolbar"><span><span class="status-light"></span> ENGINEERING WORKFLOW</span><span>SIM-TO-REAL</span></div>
 <ol class="sss-method-grid"><li class="sss-method-step" style="--step:0"><span class="sss-step-index">STEP 01</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></span><strong>RESEARCH</strong><small>기술 조사 및 문제 정의</small></li><li class="sss-method-step" style="--step:1"><span class="sss-step-index">STEP 02</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><strong>DESIGN</strong><small>시스템 및 인터페이스 설계</small></li><li class="sss-method-step" style="--step:2"><span class="sss-step-index">STEP 03</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>IMPLEMENT</strong><small>기술 구현 및 통합</small></li><li class="sss-method-step" style="--step:3"><span class="sss-step-index">STEP 04</span><span class="sss-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><strong>VALIDATE</strong><small>실험 및 성능 검증</small></li></ol>
 </section>
 <section class="sss-roadmap shell" id="future" aria-labelledby="future-title">
-<div class="section-kicker"><span>06</span> FUTURE DIRECTIONS</div>
+<div class="section-kicker sss-section-kicker-ko"><span>06</span> <strong class="sss-section-name">향후 방향</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">FUTURE DIRECTIONS</span></div>
 <div class="sss-road-heading"><h2 id="future-title">KNOWLEDGE INTO <span class="green">SOLUTIONS.</span></h2><p>연구와 기술 구현을 바탕으로 교육과 제품·솔루션 영역으로 확장합니다.</p></div>
 <div class="sss-road-toolbar"><span><span class="status-light"></span> FUTURE INITIATIVES</span><span>LONG-TERM ROADMAP</span></div>
 <div class="sss-road-grid"><article class="sss-road-card"><span class="sss-road-index">01 / EDUCATION</span><div class="sss-road-visual"><img src="/images/domain-simulation.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">EDU+</span><h3>Technical Education</h3><p>로봇 시뮬레이션과 Physical AI 분야의 실습 중심 교육 콘텐츠 및 커리큘럼을 준비합니다.</p><div class="sss-road-tags"><span>LEARNING</span><span>SIMULATION</span><span>TRAINING</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article><article class="sss-road-card"><span class="sss-road-index">02 / PRODUCTS &amp; SOLUTIONS</span><div class="sss-road-visual"><img src="/images/domain-robot-software.webp" alt="" width="244" height="112" loading="lazy" decoding="async"></div><span class="sss-road-badge">SYS+</span><h3>Products &amp; Solutions</h3><p>실제 문제와 사용자 요구를 바탕으로 로봇 관련 제품과 소프트웨어 솔루션의 가능성을 탐색합니다.</p><div class="sss-road-tags"><span>ROBOTICS</span><span>SOFTWARE</span><span>SOLUTIONS</span></div><span class="sss-road-status">FUTURE DIRECTION</span></article></div></section>
 
 <section class="sss-contact shell" id="contact" aria-labelledby="sss-contact-title">
-<div class="section-kicker"><span>07</span> CONTACT / INQUIRIES</div>
+<div class="section-kicker sss-section-kicker-ko"><span>07</span> <strong class="sss-section-name">문의</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">CONTACT / INQUIRIES</span></div>
 <h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
 <p class="sss-contact-intro">기술과 아이디어가 만나는 곳. 새로운 가능성을 함께 만들어갑니다.</p>
 <div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>연구 및 기술 협업</h3><p>로봇 시뮬레이션, Physical AI, OpenUSD 관련 연구 및 프로젝트 협업</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>비즈니스 및 파트너십</h3><p>교육, 기술 콘텐츠, 제품 및 솔루션 관련 제안</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>일반 문의</h3><p>서비스 이용, 기술 콘텐츠 및 기타 문의</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
@@ -619,7 +630,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>Cloudflare를 통한 문의 데이터 국외 처리 안내를 확인하고 동의합니다. (필수) <a href="/privacy/">상세 안내</a></span></label>
 </fieldset>
 <button type="submit" class="sss-contact-submit"><span data-submit-label>문의 보내기</span> <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>문의 접수에는 JavaScript가 필요합니다.</noscript></form></div></section>
-<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker"><span>07</span> COMMUNITY / CONNECT</div><div class="sss-community-heading"><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>로보틱스, 시뮬레이션, Physical AI에 대한 기술과 경험을 공유하고 함께 성장하는 공간입니다.</p></div><div class="sss-community-panel"><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.7-4.5A8.2 8.2 0 0 1 3 11.5 8.7 8.7 0 0 1 12 3a8.7 8.7 0 0 1 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>자유로운 소통</strong><small>로보틱스에 관심 있는 사람들과 소통하세요.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>기술 정보 및 Q&A</strong><small>기술 지식과 문제 해결 경험을 공유하세요.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h5a3 3 0 0 1 3 3V14M6.5 10v5a3 3 0 0 0 3 3H14"/></svg></span><strong>프로젝트 교류</strong><small>연구와 프로젝트 아이디어를 나누세요.</small></div></div><div class="sss-community-actions"><a class="sss-community-cta archive-cta" href="/community/"><svg class="sss-community-orbit" viewBox="0 0 252 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="orbit-halo" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-beam" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-head" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/></svg><span class="archive-cta-label">커뮤니티 입장하기</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div></section>
+<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker sss-section-kicker-ko"><span>08</span> <strong class="sss-section-name">커뮤니티</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">COMMUNITY / CONNECT</span></div><div class="sss-community-heading"><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>로보틱스, 시뮬레이션, Physical AI에 대한 기술과 경험을 공유하고 함께 성장하는 공간입니다.</p></div><div class="sss-community-panel"><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.7-4.5A8.2 8.2 0 0 1 3 11.5 8.7 8.7 0 0 1 12 3a8.7 8.7 0 0 1 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>자유로운 소통</strong><small>로보틱스에 관심 있는 사람들과 소통하세요.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>기술 정보 및 Q&A</strong><small>기술 지식과 문제 해결 경험을 공유하세요.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h5a3 3 0 0 1 3 3V14M6.5 10v5a3 3 0 0 0 3 3H14"/></svg></span><strong>프로젝트 교류</strong><small>연구와 프로젝트 아이디어를 나누세요.</small></div></div><div class="sss-community-actions"><a class="sss-community-cta archive-cta" href="/community/"><svg class="sss-community-orbit" viewBox="0 0 252 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="orbit-halo" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-beam" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-head" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/></svg><span class="archive-cta-label">커뮤니티 입장하기</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div></section>
 <section class="sss-bottom-channels shell" aria-label="외부 채널"><div class="sss-compact-channels"><a class="sss-channel-card" href="https://github.com/acestarkzip" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span class="sss-channel-art" aria-hidden="true"><img src="/images/community-researcher.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></span><span class="sss-channel-copy"><strong>GitHub</strong> <small>acestarkzip</small><p>프로젝트 소스 코드 · 기술 구현 기록</p></span><span class="sss-channel-arrow" aria-hidden="true">↗</span></a><a class="sss-channel-card" href="https://www.youtube.com/@sssrobotics" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="sss-channel-art" aria-hidden="true"><img src="/images/community-robot-dog.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></span><span class="sss-channel-copy"><strong>YouTube</strong> <small>@sssrobotics</small><p>로봇 시뮬레이션 · Physical AI 기술 영상</p></span><span class="sss-channel-arrow" aria-hidden="true">↗</span></a></div></section>
 </main>
 
