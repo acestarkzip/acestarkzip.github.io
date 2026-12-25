@@ -3,7 +3,7 @@
 .sss-road-heading{margin:17px 0 26px}
 .sss-road-heading h2{font-size:clamp(32px,4vw,53px);line-height:1.1;letter-spacing:-.065em;color:var(--text,#edf2eb);margin:0 0 14px}
 .sss-road-heading p{max-width:740px;margin:0;color:var(--muted,#aebbad);font-size:var(--sss-type-body, 15px);line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
-.sss-road-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line,#303d32);padding:12px 0;font:9px/1.5 var(--mono,monospace);letter-spacing:.08em;color:var(--muted-2,#a8b7a3)}
+.sss-road-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px;font:9px/1.5 var(--mono,monospace);letter-spacing:.08em;color:var(--muted-2,#a8b7a3)}
 .sss-road-toolbar > span:first-child{display:flex;align-items:center;gap:8px}
 .sss-road-toolbar .status-light{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a4e44c}
 .sss-method-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0}
@@ -19,13 +19,13 @@
 .sss-road-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .sss-road-card{display:flex;flex-direction:column;gap:14px;transition:border-color .3s,background .3s}
 .sss-road-visual{position:relative;aspect-ratio:16/9;border-radius:9px;border:1px solid #354337;overflow:hidden;background:#111b14}
-.sss-road-visual img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .65s cubic-bezier(.22,1,.36,1)}
+.sss-road-visual img{width:100%;height:100%;display:block;object-fit:cover;filter:saturate(.62) brightness(.82) contrast(.96);transition:transform .65s cubic-bezier(.22,1,.36,1)}
 .sss-road-badge{font:800 clamp(30px,4vw,48px)/1 var(--mono,monospace);letter-spacing:-.08em;color:#a4e44c}
 .sss-road-card h3{margin:0;color:#edf2eb;font-size:clamp(19px,2vw,25px);letter-spacing:-.035em;line-height:1.25}
 .sss-road-card p{margin:0;color:#aebbad;font-size:var(--sss-type-secondary, 13px);line-height:1.75;word-break:keep-all}
 .sss-road-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
 .sss-road-tags span{padding:4px 7px;border:1px solid #3b5035;background:#1b2a1b;color:#b9d5a8;border-radius:5px;font:10px/1.2 var(--sans,Arial,sans-serif)}
-.sss-road-status{display:flex;align-items:center;gap:8px;border-top:1px solid #303e32;padding-top:12px;color:#a8b7a3;font:9px/1.5 var(--mono,monospace);letter-spacing:.08em}
+.sss-road-status{display:flex;align-items:center;gap:8px;padding-top:4px;color:#a8b7a3;font:9px/1.5 var(--mono,monospace);letter-spacing:.08em}
 .sss-road-status::before{content:"";width:5px;height:5px;border-radius:50%;background:#80aa45}
 @media(hover:hover){.sss-road-card:hover{border-color:#627b47;background:#18231a}.sss-road-card:hover img{transform:scale(1.035)}}
 @media(max-width:900px){.sss-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sss-method-step:nth-child(2)::after{display:none}}
@@ -33,4 +33,4 @@
 @media(prefers-reduced-motion:reduce){.sss-method-step{animation:none}.sss-road-card,.sss-road-visual img{transition:none}.sss-road-card:hover img{transform:none}}
 
 /* Compact mobile roadmap */
-@media(max-width:680px){.sss-roadmap{padding-bottom:28px}.sss-roadmap .sss-road-heading{margin:12px 0 14px}.sss-roadmap .sss-road-heading p{line-height:1.55}.sss-roadmap .sss-road-toolbar{padding:8px 0}.sss-road-card{padding:12px;gap:8px}.sss-road-visual{aspect-ratio: 2.6/1}.sss-road-badge{font-size:26px}.sss-road-card h3{font-size:18px}.sss-road-card p{font-size:var(--sss-type-secondary, 13px);line-height:1.5}.sss-road-status{padding-top:7px}.sss-road-tags span{padding:3px 6px}}
+@media(max-width:680px){.sss-roadmap{padding-bottom:28px}.sss-roadmap .sss-road-heading{margin:12px 0 14px}.sss-roadmap .sss-road-heading p{line-height:1.55}.sss-roadmap .sss-road-toolbar{padding:2px 0 8px}.sss-road-card{padding:12px;gap:8px}.sss-road-visual{aspect-ratio: 2.6/1}.sss-road-badge{font-size:26px}.sss-road-card h3{font-size:18px}.sss-road-card p{font-size:var(--sss-type-secondary, 13px);line-height:1.5}.sss-road-status{padding-top:3px}.sss-road-tags span{padding:3px 6px}}
