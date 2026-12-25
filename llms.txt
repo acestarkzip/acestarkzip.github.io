@@ -53,6 +53,7 @@ Core topics include NVIDIA Isaac Sim, Isaac Lab, OpenUSD, ROS 2, Physical AI, ro
 ## English edition
 
 - [English homepage](https://www.sssrobotics.com/en/): SSS Robotics overview, robotics simulation, and Physical AI
+- [About the lab](https://www.sssrobotics.com/en/about/): what the lab does, the rules for its records, and what it publishes
 - [English technical archive](https://www.sssrobotics.com/en/archive/): selected English engineering articles
 - [BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators](https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/): Policy #6, trained with rotor inertia, walks in simulation at the acceleration we measured on real servos, and still walks after moving from Isaac Lab to MuJoCo.
 - [BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation](https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/): First measurements of a real STS3215-C018: about four times slower than our simulation, with rotor inertia missing. Why our walking policy is no longer usable.

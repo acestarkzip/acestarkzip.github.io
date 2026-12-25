@@ -2,7 +2,7 @@
   "use strict";
   // Static sections survive the homepage's dynamically generated card controls.
   if (!("IntersectionObserver" in window)) return;
-  const sections = Array.from(document.querySelectorAll("#approach,#community,#projects,#blog,#library"));
+  const sections = Array.from(document.querySelectorAll("#about,#approach,#community,#projects,#gallery,#blog,#library"));
   if (!sections.length) return;
   const visible = new Map(sections.map(section => [section, true]));
   const update = section => {
