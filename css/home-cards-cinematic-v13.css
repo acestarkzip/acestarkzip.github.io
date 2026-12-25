@@ -596,8 +596,6 @@ body:not(.archive-page) :is(#domains,#projects,#blog,#library,#gallery) .sss-nat
 #gallery .sss-gallery-no-media .sss-card-controls{display:none!important}
 #gallery .sss-gallery-no-media{grid-template-columns:minmax(0,1fr) auto!important}
 #gallery .sss-gallery-no-media>.sss-footer-detail{grid-column:2!important}
-#gallery .sss-unified-footer .archive-cta{animation:none!important;box-shadow:none!important}
-#gallery .sss-unified-footer .archive-cta::before,#gallery .sss-unified-footer .archive-cta::after{animation:none!important;display:none!important}
 #gallery .sss-gallery-status[hidden],#gallery #home-gallery-track:empty{display:none!important}
 #gallery .sss-unified-footer>.sss-footer-detail{min-width:0}
 @media(max-width:680px){#gallery .sss-gallery-no-media{display:flex!important}#gallery .sss-unified-footer>.sss-footer-detail{display:flex!important;align-items:center!important;width:100%!important}}
