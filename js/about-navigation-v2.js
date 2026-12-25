@@ -9,7 +9,6 @@
   const english = /^en/i.test(document.documentElement.lang);
   const text = english ? {toc:"Contents",title:"On this page",close:"Close contents",top:"Back to top",current:"Current section"} : {toc:"목차",title:"이 페이지의 목차",close:"목차 닫기",top:"맨 위로 이동",current:"현재 위치"};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const narrow = matchMedia("(max-width:1439px)");
   const links = Array.from(desktopNav.querySelectorAll('a[href^="#"]'));
   const entries = links.map(link => ({link, heading:document.getElementById(link.hash.slice(1)), label:link.textContent.trim()})).filter(e => e.heading);
   if (entries.length < 2) return;
@@ -106,7 +105,6 @@
   const refresh = () => {
     offset = Math.max(72,(header?.getBoundingClientRect().height || 88) + 22);
     root.style.setProperty("--ab-nav-offset",offset+"px");
-    if (!narrow.matches && dialog?.open) dialog.close();
     schedule();
   };
   const navigate = (event, entry) => {

@@ -64,6 +64,7 @@ try{
     const expected=path==='/en/'?'RESEARCH':'연구분야';
     assert.equal((await page.locator('#primary-nav a[href$="#domains"]').textContent()).trim(),expected,'header research label');
     assert.equal((await panel.locator('[data-menu-section="domains"]').textContent()).trim(),expected,'assistant research label');
+    assert.equal(await page.locator('#contact > .sss-contact-toolbar + .sss-contact-grid').count(),1,'contact status above grid');
     await panel.locator('.sss-assistant-close').click();await panel.waitFor({state:'hidden'});
     await goBottom();
    };
