@@ -2,6 +2,7 @@
    카드가 있는 섹션과 연구 방법은 안쪽에 약 24px이 더 있어 그만큼 적게 준다. */
 html body main > #about.hero.shell{padding-top:34px!important;padding-bottom:62px!important}
 html body main > #about .hero-bottom-line{bottom:10px!important}
+html body main #about .hero-actions .sss-community-cta.archive-cta{margin:0!important}
 html body main #about .hero-actions{margin-top:28px!important}
 html body main > :is(#domains,#gallery,#blog,#library,#approach){padding-bottom:36px!important}
 html body main > #gallery.sss-home-gallery{padding-top:24px!important}
