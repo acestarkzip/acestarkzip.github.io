@@ -368,7 +368,7 @@
     : ["소개", "운영 목적", "공식 채널"];
 
 
-  const CSS_HREF = "/css/sss-assistant.css?v=20261206-typography-v1";
+  const CSS_HREF = "/css/sss-assistant.css?v=20261226-english-thinking-v1";
 
   function addStylesheet() {
     if (document.getElementById(STYLE_ID)) return;
