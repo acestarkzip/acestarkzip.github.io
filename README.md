@@ -2,7 +2,7 @@
 
 > SIMULATE. ENGINEER. BUILD.
 
-SSS Robotics is an independent technical platform focused on robotics simulation, OpenUSD, Physical AI, and robot software and control. Our goal is to share practical implementations, reproducible experiments, and engineering insights that connect simulation with real-world robotics.
+SSS Robotics (S급로봇연구소, also known in Korean as S급 연구소 or 에스급 연구소) is an independent technical platform focused on robotics simulation, OpenUSD, Physical AI, and robot software and control. Our goal is to share practical implementations, reproducible experiments, and engineering insights that connect simulation with real-world robotics.
 
 ## Explore the platform
 
