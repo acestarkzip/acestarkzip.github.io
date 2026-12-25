@@ -1,6 +1,5 @@
 /* 은은한 발광: 문의 보내기, 아카데미 배너, 연구소 소개 페이지 버튼.
-   전체보기 버튼은 home-promotion.css의 같은 주기 발광을 쓰고,
-   강조 효과(빛이 도는 테두리)는 연구소 소개 보기·커뮤니티 입장하기에만 둔다. */
+   전체보기 버튼도 아래에서 같은 색과 발광을 쓴다. 강조 효과(빛이 도는 테두리)는 연구소 소개 보기·커뮤니티 입장하기에만 둔다. */
 @keyframes sss-soft-glow{
  0%,100%{box-shadow:0 0 0 0 rgba(164,228,76,0)}
  50%{box-shadow:0 0 0 1px rgba(164,228,76,.32),0 0 14px 1px rgba(164,228,76,.22)}
@@ -16,3 +15,18 @@ html body main :is(#about .hero-actions,#community .sss-community-actions) .sss-
 html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta{padding-inline:42px!important}
 html body main :is(#about .hero-actions,#community .sss-community-actions,#projects .sss-footer-detail,#gallery .sss-footer-detail,#blog .sss-footer-detail,#library .sss-footer-detail) .archive-cta .archive-cta-arrow{position:absolute!important;right:14px;top:50%;margin:0!important;transform:translateY(-50%)!important}
 html body main :is(#about .hero-actions,#community .sss-community-actions) .archive-cta .archive-cta-arrow{right:8px}
+/* 전체보기 버튼: 색과 글자는 문의(피드백) 보내기 버튼과 같게, 너비는 기존 값으로 고정한다. */
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta{box-sizing:border-box!important;width:189px!important;min-width:0!important;padding-inline:0!important;background:#1b291c!important;border:1px solid #52643d!important;border-radius:8px!important;color:#b9e77c!important;outline:0;animation:none;overflow:visible!important}
+html body main #gallery .sss-footer-detail .archive-cta.archive-cta{width:177px!important}
+html:lang(en) body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta{width:220px!important}
+html:lang(en) body main #projects .sss-footer-detail .archive-cta.archive-cta{width:228px!important}
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta .archive-cta-label{font-family:var(--sans,Pretendard,sans-serif)!important;font-size:15px!important;font-weight:700!important;letter-spacing:0!important;color:inherit!important;white-space:nowrap}
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta .archive-cta-arrow{color:inherit!important}
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta:hover{background:#263b20!important;border-color:#91bc55!important;color:#d6f5b1!important}
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta:focus-visible{outline:2px solid #a4e44c!important;outline-offset:3px!important}
+html:lang(en) body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta .archive-cta-label{font-size:14px!important}
+/* 기존 box-shadow:none 규칙 때문에 발광은 가상 요소로 그린다. */
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta::after{content:""!important;display:block!important;position:absolute!important;inset:-1px!important;width:auto!important;height:auto!important;border:0!important;border-radius:inherit!important;background:none!important;opacity:1!important;transform:none!important;pointer-events:none;animation:sss-soft-glow 3s ease-in-out infinite!important}
+@media(prefers-reduced-motion:reduce){html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta::after{animation:none!important}}
+/* 연구 협업 버튼 아이콘 */
+.about-page .ab-buttons a svg{flex:none;width:18px;height:18px}
