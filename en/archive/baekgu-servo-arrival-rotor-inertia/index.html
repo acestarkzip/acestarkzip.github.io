@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09">
+<title>BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation | SSS Robotics</title>
+<meta name="description" content="First measurements of a real STS3215-C018: about four times slower than our simulation, with rotor inertia missing. Why our walking policy is no longer usable.">
+<link rel="canonical" href="https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/">
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SSS Robotics">
+<meta property="og:title" content="BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation">
+<meta property="og:description" content="First measurements of a real STS3215-C018: about four times slower than our simulation, with rotor inertia missing. Why our walking policy is no longer usable.">
+<meta property="og:url" content="https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/">
+<meta property="og:image" content="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp">
+<meta property="og:image:alt" content="What arrived: 12 Feetech STS3215-C018 servos, 2 bus servo adapters, 2 12 V 5 A power adapters, cables, and a horn and screws for each servo (photo of the real parts)">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-23">
+<meta property="article:modified_time" content="2026-12-23">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation">
+<meta name="twitter:description" content="First measurements of a real STS3215-C018: about four times slower than our simulation, with rotor inertia missing. Why our walking policy is no longer usable.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/"},"headline":"BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation","description":"First measurements of a real STS3215-C018: about four times slower than our simulation, with rotor inertia missing. Why our walking policy is no longer usable.","image":["https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp"],"datePublished":"2026-12-23","dateModified":"2026-12-23","inLanguage":"en","translationOfWork":{"@id":"https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/"},"author":{"@type":"Organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/en/"},"publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"SSS Robotics","url":"https://www.sssrobotics.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"Technical Archive","item":"https://www.sssrobotics.com/en/archive/"},{"@type":"ListItem","position":3,"name":"BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation"}]}</script>
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style>
+<style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261219-hscroll-v1" defer fetchpriority="low"></script>
+</head>
+<body class="post-page research-note en-page" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header"><div class="header-inner shell">
+  <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home">
+    <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 680px) 24px, 90px" alt="SSS Robotics logo" width="90" height="90">
+    <span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span>
+  </a>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+  <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+    <a href="/en/#about">ABOUT</a>
+    <a href="/en/#domains">DOMAINS</a>
+    <a href="/en/#projects">PROJECTS</a>
+    <a href="/en/#archive" class="active" aria-current="page">ARCHIVE <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/en/#contact">CONTACT</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/archive/baekgu-servo-arrival-rotor-inertia/" lang="ko" aria-label="Switch language to Korean">KOREAN</a>
+  </nav>
+</div></header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li><a href="/en/archive/">Technical Archive</a></li><li aria-current="page" id="article-breadcrumb-current">BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">PROJECT LOG / BAEKGU</span><time datetime="2026-12-23">2026-12-23</time></div>
+<h1 class="article-title" id="article-title">BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation</h1><p class="rn-description">Twelve servos arrived and we measured a real one for the first time. We put the numbers into the simulation and trained again, but the policy would not walk. The simulated servo had been about four times faster than the real one, and the motor's rotor inertia had been set to 0, so yesterday's walking policy is no longer a candidate for the robot. We also cover the first 3D prints and a strength check of the leg. All walking results are from simulation.</p>
+<div class="rn-meta"><span>Translated from the <a href="/archive/baekgu-servo-arrival-rotor-inertia/" hreflang="ko">Korean original</a></span><span>2026.12.22 – 12.23</span><span>Project · Experiment log</span><span>BAEKGU devlog</span></div><div class="rn-tags"><span>BAEKGU</span><span>Quadruped</span><span>STS3215</span><span>Servo measurement</span><span>Isaac Lab</span><span>Reinforcement learning</span><span>Rotor inertia</span><span>3D printing</span><span>Sim2Real</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>Contents</summary><nav aria-label="Contents"><a href="#section-1">Summary</a><a href="#section-2">How the two days went</a><a href="#section-3">1. The servos arrive: first hardware measurements</a><a href="#section-4">2. Retraining with measured values: three failures</a><a href="#section-5">3. Narrowing down the cause</a><a href="#section-6">4. A bigger gap: the motor's rotor inertia</a><a href="#section-7">5. Leg parts: first prints and a strength check</a><a href="#section-8">6. What we confirmed today, and how</a><a href="#section-9">7. Today in five questions</a><a href="#section-10">8. Next steps</a><a href="#section-11">9. Check yourself</a><a href="#section-12">References</a></nav></details>
+<h2 id="section-1">Summary</h2>
+<ul>
+<li>Twelve servos arrived. We set all the IDs, confirmed communication, then moved a single servo through small angles and <strong>measured a real response for the first time</strong>. The delay was about 0.03 s, and a setting inside the servo (register 85) determined the acceleration. At the factory value it was about <strong>8.7 rad/s²</strong>, much slower than we expected.</li>
+<li>We put these measurements into the simulation and trained three more times (#3, #4, #5). All three <strong>stayed upright but barely walked.</strong></li>
+<li>We narrowed down the cause. The simulated servo responded as fast as the real one (10° step: 0.110 s simulated, 0.107 s measured). Even policy #2, which walked well yesterday, <strong>broke down once servo acceleration fell below about 45 rad/s²</strong>. Continuing training while tightening the acceleration limit also ended in a slow gait that does not fall.</li>
+<li>At the end we found a bigger gap. Until now the <strong>rotor inertia of the motor inside the servo had been 0</strong> in our simulation. With it included, #2 fell <strong>400–600 times</strong> going forward even with no acceleration limit. We dropped #2 as a candidate for the robot and started a new training run that includes rotor inertia.</li>
+<li>For the legs, we ordered the first prints (three horn-fit coupons and a servo-body gauge), and they have been printed. On the design side we ran an interference check (304 poses) and a strength check. The thigh passes at 9 mm; the crank fails because its parts sit out of line.</li>
+<li><strong>The hardware measurements are for a single unloaded servo, and all walking results are from simulation.</strong> We have not tried walking on hardware yet.</li>
+</ul>
+<p><em>Walking numbers come from simulation in Isaac Sim 5.1 / Isaac Lab 2.3.2 (RTX 5070 Ti laptop, flat task, 2.3 kg + 0.15 kg, knee link D2, 64 robots × 6 commands × 10 s). “Falls” is the total number of falls by the 64 robots in 10 seconds. Servo measurements were made from a MacBook on one servo, without a horn and without load.</em></p>
+<h2 id="section-2">How the two days went</h2>
+<p>The <a href="/en/archive/baekgu-real-robot-policy-phone-teleop/">previous post</a> ended before the servos came, with a policy that walks in simulation converted for the real robot. The servos arrived that evening.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Time (KST)</th>
+<th>What we did</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dec 22, evening</td>
+<td>Servos arrive, set IDs, check communication</td>
+<td>All 12 respond, 12.1–12.3 V</td>
+</tr>
+<tr class="even">
+<td>Dec 22, night</td>
+<td>First motion and response measurement on one servo</td>
+<td>Delay about 0.03 s, acceleration 8.7–19.5 rad/s² (depending on the setting)</td>
+</tr>
+<tr class="odd">
+<td>Dec 23, morning to afternoon</td>
+<td>Retrain with measured values: #3, #4, #5</td>
+<td>All three fail (no falls, but no walking)</td>
+</tr>
+<tr class="even">
+<td>Dec 23, afternoon</td>
+<td>Diagnose the cause</td>
+<td>The real servo's acceleration is too low for the current gait</td>
+</tr>
+<tr class="odd">
+<td>Dec 23, afternoon</td>
+<td>Continue training from #2 while tightening the acceleration limit</td>
+<td>Failed (converged to a slow gait)</td>
+</tr>
+<tr class="even">
+<td>Dec 23, 16:00</td>
+<td>First prints finished, strength check</td>
+<td>Coupons printed; crank not strong enough</td>
+</tr>
+<tr class="odd">
+<td>Dec 23, 17:00</td>
+<td>Re-evaluate #2 with rotor inertia</td>
+<td><strong>Breaks down even without an acceleration limit</strong>; new training started</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-3">1. The servos arrive: first hardware measurements</h2>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp" alt="What arrived: 12 Feetech STS3215-C018 servos, 2 bus servo adapters, 2 12 V 5 A power adapters, cables, and a horn and screws for each servo (photo of the real parts)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="1050" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">What arrived: 12 Feetech STS3215-C018 servos, 2 bus servo adapters, 2 12 V 5 A power adapters, cables, and a horn and screws for each servo (photo of the real parts)</p>
+<p>We ordered twelve Feetech STS3215-C018 servos. All 12 boxes were marked <code>ST-3215-C018</code> and 30 kg·cm (12 V). Neither the boxes nor the labels state the 1:345 gear ratio, so we recorded it from the order details only.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp" alt="All 12 servos respond on the front-leg board (IDs 1–6) and the rear-leg board (IDs 7–12) (hardware, no motion)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="880" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">All 12 servos respond on the front-leg board (IDs 1–6) and the rear-leg board (IDs 7–12) (hardware, no motion)</p>
+<p>On the first night we began with what could be done without motion. We set the IDs from 1 to 12 and confirmed that every servo responds on the front-leg board (IDs 1–6) and the rear-leg board (IDs 7–12). Most servos sat near the 0°/360° boundary, so we moved them all to the center (180°) before fitting the horns.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/first-motion-id2.gif" alt="First hardware motion: servo 2 only, no horn, small angles (hardware)" style="display:block;width:100%;max-width:360px;margin:0 auto;height:auto;border-radius:8px" width="320" height="262" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">First hardware motion: servo 2 only, no horn, small angles (hardware)</p>
+<p>Then we moved servo 2 alone for the first time, without a horn and through small angles. These are the measurements.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Measured (no load, one servo)</th>
+<th>Value used in simulation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pure delay</td>
+<td>about 0.03 s</td>
+<td>0–40 ms, random</td>
+</tr>
+<tr class="even">
+<td>Top speed</td>
+<td>about 5.0 rad/s</td>
+<td>4.71 rad/s</td>
+</tr>
+<tr class="odd">
+<td>Acceleration</td>
+<td>Set by register 85: 50 (factory) → 8.7, 100 → 14.9, 150 → 19.5 rad/s²</td>
+<td><strong>No limit</strong></td>
+</tr>
+<tr class="even">
+<td>10–90% time for a 10° step</td>
+<td>0.174 / 0.127 / 0.107 s (50 / 100 / 150)</td>
+<td>about 0.045 s</td>
+</tr>
+<tr class="odd">
+<td>Voltage during ±90° moves</td>
+<td>Rose to 12.6 V when stopping, then dropped to 10.4 V</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>The most important finding was the acceleration. When this servo receives a target angle it does not jump to top speed; it speeds up gradually at the rate stored in register 85. At the factory value of 50, a 10° move took 0.17 s. The simulation finished the same move in 0.045 s. <strong>The simulated servo was about four times faster than the real one.</strong></p>
+<p>We have not confirmed why the voltage drops (we suspect the power adapter reacts to reverse current). We will look at it again when we design the battery and power system.</p>
+<h2 id="section-4">2. Retraining with measured values: three failures</h2>
+<p>We put the measured values into the servo model (delay of 1–2 steps = 20–40 ms, acceleration limit, top speed 5 rad/s), retrained from the teacher policy up, and distilled a student.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Training</th>
+<th>What changed</th>
+<th>Falls</th>
+<th>Forward (command 0.30 m/s)</th>
+<th>Turn (command 0.80 rad/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#2 (yesterday)</td>
+<td>No acceleration limit</td>
+<td>Few</td>
+<td>0.29~0.31</td>
+<td>0.72</td>
+</tr>
+<tr class="even">
+<td>#3</td>
+<td>Acceleration 8.7 (factory)</td>
+<td>0</td>
+<td>about 0</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>#4</td>
+<td>Acceleration 19.5 (register 150)</td>
+<td>0</td>
+<td>0.06~0.07</td>
+<td>0.14~0.17</td>
+</tr>
+<tr class="even">
+<td>#5</td>
+<td>19.5 + slower, lower reference gait (0.8 s, knee 0.30 rad)</td>
+<td>0</td>
+<td>0.05~0.06</td>
+<td>0.17~0.19</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of the three policies fell. Instead, they barely walked. They chose to stand in place and shuffle their legs.</p>
+<p>Our first hypothesis was that the reference gait demands more acceleration than the servo can give. The reference trot lifts the knee by 0.4 rad in 0.25 s. On a sine curve the peak acceleration is <code>L × (π/T)² = 0.4 × (π/0.25)² ≈ 63 rad/s²</code>, seven times the factory value of 8.7. So for #5 we made the gait slower and lower, which cut the required acceleration to about 18.5 rad/s². It still did not walk. <strong>The hypothesis alone did not explain the result.</strong></p>
+<h2 id="section-5">3. Narrowing down the cause</h2>
+<p>We narrowed down the cause without retraining, by running existing policies under different conditions.</p>
+<p><strong>① Is it distillation?</strong> We evaluated the teacher of #5 directly: 0.06 forward. The teacher itself could not walk. Speed-tracking scores during training were 2.91 for #2, 1.78 for #4 and 1.64 for #5. Distillation is not the problem.</p>
+<p><strong>② Is the simulated servo slower than the real one?</strong> With the body held in the air and gravity off, we gave the thigh a 10° step and timed the response.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Acceleration setting</th>
+<th>Simulation, 10–90%</th>
+<th>Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>8.7 rad/s²</td>
+<td>0.155 s</td>
+<td>0.174 s</td>
+</tr>
+<tr class="even">
+<td>19.5 rad/s²</td>
+<td>0.110 s</td>
+<td>0.107 s</td>
+</tr>
+<tr class="odd">
+<td>No limit (training condition of #2)</td>
+<td>0.045 s</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>The simulated servo responded almost exactly as fast as the real one. The model is not wrong; <strong>the real servo really is slow</strong>.</p>
+<p><strong>③ How low can acceleration go before a walking policy fails?</strong> We kept #2 as it was and changed only the servo acceleration.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Acceleration rad/s²</th>
+<th>19.5</th>
+<th>30</th>
+<th>45</th>
+<th>60</th>
+<th>90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Falls, forward</td>
+<td>271</td>
+<td>158</td>
+<td>26</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>Forward speed (0.30)</td>
+<td>-0.02</td>
+<td>0.08</td>
+<td>0.26</td>
+<td>0.29</td>
+<td>0.29</td>
+</tr>
+<tr class="odd">
+<td>10° step time (calculated)</td>
+<td>0.105 s</td>
+<td>0.080 s</td>
+<td>0.065 s</td>
+<td>0.055 s</td>
+<td>0.045 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>#2 broke down below about 45 rad/s². In hardware terms this gives a pass mark: <strong>the servo must move 10° within 0.055 s</strong> for the current gait to work. We have not measured register 85 at its maximum of 254 yet. Extrapolating from 50, 100 and 150, we expect about 26–40 rad/s².</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/accel-19p5-vs-60.gif" alt="The same policy #2 in simulation with servo acceleration of 19.5 rad/s² (left) and 60 rad/s² (right). The left robot falls and the right one walks. The two views do not show the same moment or the same command (simulation)" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="800" height="219" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">The same policy #2 in simulation with servo acceleration of 19.5 rad/s² (left) and 60 rad/s² (right). The left robot falls and the right one walks. The two views do not show the same moment or the same command (simulation)</p>
+<p>We remeasured this table in the afternoon after fixing a bug in the servo acceleration model, which had not respected the limit for a moving target. Forward falls were 200 at 30, 25 at 45 and 7 at 60. The conclusion did not change.</p>
+<p><strong>④ What if we tighten acceleration gradually while training continues?</strong> Starting from #2, we lowered the limit 60 → 45 → 30, training 300 more iterations at each stage.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th>Acceleration in evaluation</th>
+<th>Falls, forward</th>
+<th>Forward speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>#2 unchanged</td>
+<td>60</td>
+<td>4</td>
+<td>0.29</td>
+</tr>
+<tr class="even">
+<td>Continued, stage 60</td>
+<td>60</td>
+<td>0</td>
+<td>0.16</td>
+</tr>
+<tr class="odd">
+<td>#2 unchanged</td>
+<td>45</td>
+<td>26</td>
+<td>0.26</td>
+</tr>
+<tr class="even">
+<td>Continued, stage 45</td>
+<td>45</td>
+<td>0</td>
+<td>0.11</td>
+</tr>
+</tbody>
+</table></div>
+<p>Falls dropped to 0, but speed halved. The policy converged to the same place as #3–#5: a slow gait that does not fall. We stopped without running stage 30.</p>
+<h2 id="section-6">4. A bigger gap: the motor's rotor inertia</h2>
+<p>While working on something else, we found one more value missing from the simulation settings. The motor inside a servo turns the joint through gears. With a large gear ratio, the motor's small inertia feels much larger at the joint (rotor inertia, or armature). In our Isaac Lab settings this value was <strong>0</strong>.</p>
+<p>We have never measured it for the C018, so we set a range from two sources.</p>
+<ul>
+<li>0.018 kg·m²: upper bound worked out from our servo current logs</li>
+<li>0.028 kg·m²: value for the STS3215 (7.4 V model) in the public SO-ARM100 simulation</li>
+</ul>
+<p>We evaluated #2 again with these values.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Rotor inertia</th>
+<th>Acceleration limit</th>
+<th>Falls, forward</th>
+<th>Forward speed (0.30)</th>
+<th>Falls, turning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 (until now)</td>
+<td>60</td>
+<td>7</td>
+<td>0.29</td>
+<td>8</td>
+</tr>
+<tr class="even">
+<td>0.018</td>
+<td>None</td>
+<td>436</td>
+<td>0.14</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>0.018</td>
+<td>60</td>
+<td>408</td>
+<td>0.12</td>
+<td>47</td>
+</tr>
+<tr class="even">
+<td>0.028</td>
+<td>None</td>
+<td>610</td>
+<td>0.15</td>
+<td>349</td>
+</tr>
+<tr class="odd">
+<td>0.028</td>
+<td>60</td>
+<td>535</td>
+<td>0.12</td>
+<td>398</td>
+</tr>
+</tbody>
+</table></div>
+<p>It broke down <strong>even with no acceleration limit at all</strong>. In effect, our simulated robot had been walking in a world where its legs turn far more easily than they really do. We also put on hold today's conclusion that #2 is usable at an acceleration of 60.</p>
+<p>So we <strong>dropped #2 as a candidate for the robot</strong> and started training again from the teacher with a rotor inertia of 0.018. Everything else matches #2; we changed only this one thing. If it fails, we will know why.</p>
+<h2 id="section-7">5. Leg parts: first prints and a strength check</h2>
+<p>For the leg design, one AI (GPT) produces the CAD and another (Claude) checks the numbers.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><a href="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons.webp" rel="noopener noreferrer"><img src="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons.webp" alt="First prints: three horn-fit coupons (clearance 0.1 / 0.2 / 0.3 mm) and the servo-body gauge Gauge_0. Photo from the print shop, before delivery (Bambu A1, PLA+)" style="display:block;width:100%;max-width:560px;margin:0 auto;height:auto;border-radius:8px" width="1400" height="1050" srcset="https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons-480.webp 480w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons-768.webp 768w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons-960.webp 960w, https://www.sssrobotics.com/images/articles/baekgu-servo-arrival-rotor-inertia/image-05-coupons.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></a></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">First prints: three horn-fit coupons (clearance 0.1 / 0.2 / 0.3 mm) and the servo-body gauge Gauge_0. Photo from the print shop, before delivery (Bambu A1, PLA+)</p>
+<p><strong>First prints.</strong> We printed test pieces first so that we could check the fit without calipers: three round coupons whose horn seats differ in clearance (0.1 / 0.2 / 0.3 mm), and a rectangular frame (Gauge_0) that shows whether the servo body fits. We plan to print the leg parts at the same shop on the same machine (Bambu A1, PLA+, 0.4 mm nozzle, 0.2 mm layers, 3 walls, 15% infill), so we recorded every setting.</p>
+<p>The shop's photo showed one thing. In the coupon with the largest hole (0.3 mm clearance), the wall between the center hole and a screw hole had cracked. The calculated wall is <code>7.0 − 4.5 − 1.5 − 2 × 0.3 = 0.4 mm</code>, exactly one nozzle line. This does not affect the coupon's purpose (fitting the horn's outer diameter), but for the leg parts we added a design rule that this wall must be at least 1.2 mm (three nozzle lines).</p>
+<p><strong>Interference check.</strong> We divided the joint range that policy #2 actually uses (thigh -0.05 to +0.70 rad, knee -1.20 to -0.30 rad) into 304 poses and looked for parts that touch. By shortening the crank neck and trimming the thigh we kept a minimum gap in every pose. This check uses simplified shapes that still leave out pins, bearings, wiring and the body.</p>
+<p><strong>Strength check.</strong> We used a simple beam calculation at the servo's maximum torque (2.94 N·m). With a reference strength of 20 MPa for PLA+ and a safety factor of 2, the target is 10 MPa or less.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Thickness</th>
+<th>Calculated stress</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Thigh</td>
+<td>9 mm</td>
+<td>8.95 MPa</td>
+<td>Passes in the simple model</td>
+</tr>
+<tr class="even">
+<td>Crank (12 mm wide)</td>
+<td>8 mm</td>
+<td>26.69 MPa (including the offset)</td>
+<td>Fails</td>
+</tr>
+<tr class="odd">
+<td>Crank, if there were no offset</td>
+<td>8 mm</td>
+<td>11.45 MPa</td>
+<td>Still fails slightly</td>
+</tr>
+</tbody>
+</table></div>
+<p>More than half of the crank stress came from the <strong>offset</strong>. The link attaches in a plane 16.5 mm to the side of the crank, so the force twists the crank. Twisting is especially bad for 3D-printed parts, which are weakest between layers. Instead of making the crank thicker, we will next look at splitting the link into two plates, one on each side of the crank, so that the force passes through the middle. <strong>We will not print leg parts until the crank is reinforced and checked again.</strong></p>
+<h2 id="section-8">6. What we confirmed today, and how</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Type</th>
+<th>How we checked</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IDs, communication and voltage of 12 servos</td>
+<td>Hardware</td>
+<td>Status read on both boards; kept after a power cycle</td>
+</tr>
+<tr class="even">
+<td>Delay, top speed, acceleration for each register 85 value</td>
+<td>Hardware (one servo, no load)</td>
+<td>Send a target angle and record the position</td>
+</tr>
+<tr class="odd">
+<td>Simulated servo response matches the real one</td>
+<td>Simulation vs hardware</td>
+<td>Compare 10–90% time for the same 10° step</td>
+</tr>
+<tr class="even">
+<td>#3–#5 and continued training fail</td>
+<td>Simulation</td>
+<td>Same evaluation (64 robots × 6 commands × 10 s)</td>
+</tr>
+<tr class="odd">
+<td>#2 needs an acceleration of about 60 rad/s²</td>
+<td>Simulation</td>
+<td>Same policy, only acceleration changed</td>
+</tr>
+<tr class="even">
+<td>#2 fails with rotor inertia</td>
+<td>Simulation</td>
+<td>Same policy, only rotor inertia changed. The C018 value is an estimate</td>
+</tr>
+<tr class="odd">
+<td>Leg interference in 304 poses</td>
+<td>Simplified CAD shapes</td>
+<td>Minimum gap calculated for each pose</td>
+</tr>
+<tr class="even">
+<td>Crank and thigh strength</td>
+<td>Simple beam calculation</td>
+<td>Not a test of printed parts</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-9">7. Today in five questions</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Item</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What did we develop?</td>
+<td>Servo measurement tool and data, a servo model from measurements (delay, acceleration), retraining runs #3–#5, diagnostic tools (step response, evaluation with overridden acceleration and rotor inertia), continued training, first prints, leg interference and strength checks</td>
+</tr>
+<tr class="even">
+<td>What went wrong?</td>
+<td>Policies trained with the measured servo do not walk. The walking policy #2 also breaks down with the real acceleration and rotor inertia. Crank not strong enough, thin coupon wall cracked</td>
+</tr>
+<tr class="odd">
+<td>What caused it?</td>
+<td>Confirmed: the real servo responds about four times more slowly than the simulation did (10° in 0.17 s vs 0.045 s), rotor inertia of 0 in the simulation, crank link offset by 16.5 mm, coupon wall of 0.4 mm. Hypothesis: under an acceleration limit, the rewards favor a slow gait that does not fall</td>
+</tr>
+<tr class="even">
+<td>What did we change?</td>
+<td>Measured delay and acceleration in the servo model, a bug fix in the acceleration model, evaluation with overridden acceleration and rotor inertia, retraining with rotor inertia, a review request for a double crank link, a 1.2 mm wall rule</td>
+</tr>
+<tr class="odd">
+<td>Before and after</td>
+<td>10° step in simulation 0.045 s → 0.110 s (measured 0.107 s). Forward falls of #2: 7 with rotor inertia 0 and acceleration 60 → 436 with rotor inertia 0.018 and no limit. Results of the new training run are not in yet</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-10">8. Next steps</h2>
+<ol type="1">
+<li>Evaluate the new training run with rotor inertia (#6) at both 0.018 and 0.028</li>
+<li>Set register 85 of servo 2 to 254 and measure the response; check whether 0 means “no limit” (each step after approval)</li>
+<li>Find a way to measure the servo's real rotor inertia (from current and acceleration logs)</li>
+<li>When the coupons arrive, check the fit of the horn and servo body, then set the tolerances for the leg parts</li>
+<li>Repeat the interference and strength checks with a double crank link</li>
+<li>If a fast trot is still too hard, consider a slow gait that lifts one foot at a time (0.1 m/s) as the first hardware goal (in a CPU simulation it stays up even at the measured acceleration of 19.5)</li>
+</ol>
+<h2 id="section-11">9. Check yourself</h2>
+<ol type="1">
+<li>How do a servo's acceleration limit and top speed differ? Which matters more for short moves?</li>
+<li>What test would show whether a simulated servo responds as fast as the real one?</li>
+<li>Why might a policy that never falls still not be a good policy?</li>
+<li>In a servo with a large gear ratio, why does the motor's small inertia feel large at the joint?</li>
+<li>When does lining up the force path work better than making a part thicker?</li>
+</ol>
+<h2 id="section-12">References</h2>
+<ul>
+<li><a href="https://github.com/acestarkzip/baekgu">BAEKGU repository (GitHub)</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/servo-arrival">Servo arrival and measurement log</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/gait-c018">Gait log: retraining, diagnosis, rotor inertia</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/experiments/low-speed-gait">Preliminary check of a slow gait</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/tree/main/hardware/d2/print_I">First prints: horn-fit coupons and Gauge_0</a></li>
+<li><a href="https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.ko.md">Changelog (Korean)</a></li>
+<li><a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 (reference for servo dimensions and simulation values)</a></li>
+<li><a href="https://github.com/Jerome-Graves/yertle">Original robot: Yertle</a></li>
+<li><a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab documentation</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">Related posts</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/en/archive/baekgu-real-robot-policy-phone-teleop/"><span class="related-post-date">Devlog 2 · 2026-12-22</span><span class="related-post-title">BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug</span><span class="related-post-summary">Distilling a policy that uses only real sensors, and driving the simulated BAEKGU from a phone.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/en/archive/baekgu-c018-servo-gait-physics/"><span class="related-post-date">Devlog 1 · 2026-12-21</span><span class="related-post-title">BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed</span><span class="related-post-summary">Choosing the C018 servo, then fixing the knee direction and PhysX solver settings until the simulated robot could walk.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>SSS Robotics devlog · <a href="/en/archive/">View all documents</a></span><a href="#top">↑ Back to top</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="Contents"><a href="#section-1">Summary</a><a href="#section-2">How the two days went</a><a href="#section-3">1. The servos arrive: first hardware measurements</a><a href="#section-4">2. Retraining with measured values: three failures</a><a href="#section-5">3. Narrowing down the cause</a><a href="#section-6">4. A bigger gap: the motor's rotor inertia</a><a href="#section-7">5. Leg parts: first prints and a strength check</a><a href="#section-8">6. What we confirmed today, and how</a><a href="#section-9">7. Today in five questions</a><a href="#section-10">8. Next steps</a><a href="#section-11">9. Check yourself</a><a href="#section-12">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell"><div class="footer-bottom"><span>© 2026 SSS Robotics</span><span>SIMULATE. ENGINEER. BUILD.</span></div></footer>
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  const addScript = (src, onload) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    if (typeof onload === "function") script.addEventListener("load", onload, { once: true });
+    script.addEventListener("error", () => {
+      console.error("SSS Robotics assistant script failed to load:", src);
+    }, { once: true });
+    document.body.appendChild(script);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+<script src="/js/archive-member-ui.js?v=20261223-admin-only-project-curation-v2" defer></script>
+</body></html>

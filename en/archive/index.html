@@ -35,9 +35,9 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="../../css/style.css?v=20261206-typography-v1" as="style">
 <link rel="stylesheet" href="../../css/style.css?v=20261206-typography-v1">
-<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/main.js?v=20261223-english-topics-v1" defer></script>
 <!-- SSS_ROBOTICS_ARCHIVE_JSONLD -->
-<script type="application/ld+json" id="sss-robotics-archive-schema">{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://www.sssrobotics.com/en/archive/#collection","url":"https://www.sssrobotics.com/en/archive/","name":"Technical Archive | SSS Robotics","description":"Technical documentation and implementation case studies on Isaac Sim, OpenUSD, ROS 2, and Physical AI robotics.","inLanguage":"en","mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/#article","headline":"OpenUSD #01 | Why OpenUSD Matters for Physical AI and the Omniverse Ecosystem","url":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/"}},{"@type":"ListItem","position":2,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/#article","headline":"OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy","url":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/"}}]}}</script>
+<script type="application/ld+json" id="sss-robotics-archive-schema">{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://www.sssrobotics.com/en/archive/#collection","url":"https://www.sssrobotics.com/en/archive/","name":"Technical Archive | SSS Robotics","description":"Technical documentation and implementation case studies on Isaac Sim, OpenUSD, ROS 2, and Physical AI robotics.","inLanguage":"en","mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":6,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/#article","headline":"BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators","url":"https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"}},{"@type":"ListItem","position":2,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/#article","headline":"BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation","url":"https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/"}},{"@type":"ListItem","position":3,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-real-robot-policy-phone-teleop/#article","headline":"BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug","url":"https://www.sssrobotics.com/en/archive/baekgu-real-robot-policy-phone-teleop/"}},{"@type":"ListItem","position":4,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/#article","headline":"BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed","url":"https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/"}},{"@type":"ListItem","position":5,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/#article","headline":"OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy","url":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/"}},{"@type":"ListItem","position":6,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/#article","headline":"OpenUSD #01 | Why OpenUSD Matters for Physical AI and the Omniverse Ecosystem","url":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/"}}]}}</script>
 <script>
 try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null");if(saved&&saved.path===location.pathname&&saved.search===location.search&&Date.now()-saved.time<30000&&matchMedia("(max-width:680px)").matches)document.documentElement.classList.add("sss-language-menu-restore");}catch(e){}
 </script>
@@ -74,9 +74,9 @@ body.archive-page .archive-compact-footer{padding-block:20px;border-top:1px soli
     <div>
       <nav class="section-kicker" aria-label="Breadcrumb"><a href="/en/" style="color:inherit;text-decoration:none">HOME</a><span aria-hidden="true"> / </span><span aria-current="page">ARCHIVE</span></nav>
       <h1 id="archive-title">ALL <span class="green">DOCUMENTS.</span></h1>
-      <p class="section-description">Technical documentation and engineering records covering robotics simulation, OpenUSD, ROS 2, and Physical AI.</p>
+      <p class="section-description">Technical documentation and engineering records covering robotics simulation, OpenUSD, ROS 2, and Physical AI, including the BAEKGU quadruped devlog.</p>
     </div>
-    <div class="post-counter"><strong id="post-count">02</strong><span>DOCUMENTS<br>ARCHIVED</span></div>
+    <div class="post-counter"><strong id="post-count">06</strong><span>DOCUMENTS<br>ARCHIVED</span></div>
   </div>
 
   <div class="blog-discovery" aria-label="Document search and topic filters">
@@ -105,6 +105,38 @@ body.archive-page .archive-compact-footer{padding-block:20px;border-top:1px soli
 
   <div class="post-list" id="post-list" aria-live="polite" aria-busy="false">
     <!-- SSS_ENGLISH_STATIC_ARCHIVE_START -->
+    <a class="post-item" href="/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/" data-date="2026-12-24" data-topics="BAEKGU|Reinforcement Learning|Sim-to-Real" aria-label="BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators, December 24, 2026">
+      <span class="post-number">6</span>
+      <time class="post-date" datetime="2026-12-24">2026.12.24</time>
+      <span class="post-main"><span class="post-category">PROJECT LOG / BAEKGU</span><span class="post-title">BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators</span></span>
+      <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#3f7f5a">BAEKGU</span><span class="post-tag-chip" style="--tag-color:#8a4f6d">Reinforcement Learning</span><span class="post-tag-chip" style="--tag-color:#416e9d">Sim-to-Real</span></span>
+      <span class="post-memo">Policy #6, trained with rotor inertia, walks in simulation at the acceleration we measured on real servos, and still walks after moving from Isaac Lab to MuJoCo.</span>
+      <span class="post-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="post-item" href="/en/archive/baekgu-servo-arrival-rotor-inertia/" data-date="2026-12-23" data-topics="BAEKGU|Sim-to-Real|Hardware" aria-label="BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation, December 23, 2026">
+      <span class="post-number">5</span>
+      <time class="post-date" datetime="2026-12-23">2026.12.23</time>
+      <span class="post-main"><span class="post-category">PROJECT LOG / BAEKGU</span><span class="post-title">BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation</span></span>
+      <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#3f7f5a">BAEKGU</span><span class="post-tag-chip" style="--tag-color:#416e9d">Sim-to-Real</span><span class="post-tag-chip" style="--tag-color:#a96732">Hardware</span></span>
+      <span class="post-memo">First measurements of a real STS3215-C018: about four times slower than our simulation, with rotor inertia missing. Why our walking policy is no longer usable.</span>
+      <span class="post-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="post-item" href="/en/archive/baekgu-real-robot-policy-phone-teleop/" data-date="2026-12-22" data-topics="BAEKGU|Reinforcement Learning|Sim-to-Real" aria-label="BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug, December 22, 2026">
+      <span class="post-number">4</span>
+      <time class="post-date" datetime="2026-12-22">2026.12.22</time>
+      <span class="post-main"><span class="post-category">PROJECT LOG / BAEKGU</span><span class="post-title">BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug</span></span>
+      <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#3f7f5a">BAEKGU</span><span class="post-tag-chip" style="--tag-color:#8a4f6d">Reinforcement Learning</span><span class="post-tag-chip" style="--tag-color:#416e9d">Sim-to-Real</span></span>
+      <span class="post-memo">Distilling a walking policy that uses only real sensors, driving the simulated BAEKGU from a phone, and tracking down the bug that kept its legs straight.</span>
+      <span class="post-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="post-item" href="/en/archive/baekgu-c018-servo-gait-physics/" data-date="2026-12-21" data-topics="BAEKGU|Reinforcement Learning|Isaac Sim" aria-label="BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed, December 21, 2026">
+      <span class="post-number">3</span>
+      <time class="post-date" datetime="2026-12-21">2026.12.21</time>
+      <span class="post-main"><span class="post-category">PROJECT LOG / BAEKGU</span><span class="post-title">BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed</span></span>
+      <span class="post-tags"><span class="post-tag-chip" style="--tag-color:#3f7f5a">BAEKGU</span><span class="post-tag-chip" style="--tag-color:#8a4f6d">Reinforcement Learning</span><span class="post-tag-chip" style="--tag-color:#76b900">Isaac Sim</span></span>
+      <span class="post-memo">Day log of our quadruped BAEKGU: choosing the STS3215-C018 servo and finding the PhysX solver setting that made the simulated knees collapse in Isaac Lab.</span>
+      <span class="post-arrow" aria-hidden="true">↗</span>
+    </a>
     <a class="post-item" href="/en/archive/openusd-02-stage-scene-graph/" data-date="2026-11-22" data-topics="OpenUSD|Scene Composition" aria-label="OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy, November 22, 2026">
       <span class="post-number">2</span>
       <time class="post-date" datetime="2026-11-22">2026.11.22</time>

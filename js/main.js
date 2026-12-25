@@ -465,11 +465,15 @@
       "Physical AI": "#76518f",
       "URDF": "#a96732",
       "Inverse Kinematics": "#9a812d",
-      "Scene Composition": "#686868"
+      "Scene Composition": "#686868",
+      "BAEKGU": "#3f7f5a",
+      "Reinforcement Learning": "#8a4f6d",
+      "Sim-to-Real": "#416e9d",
+      "Hardware": "#a96732"
     };
     const topicOrder = [
       "Isaac Sim", "OpenUSD", "ROS 2", "Physical AI",
-      "URDF", "Inverse Kinematics", "Scene Composition"
+      "URDF", "Inverse Kinematics", "Scene Composition", "BAEKGU", "Reinforcement Learning", "Sim-to-Real", "Hardware"
     ];
     const englishTopics = topicOrder.filter((topic) =>
       englishItems.some((item) => (item.dataset.topics || "").split("|").includes(topic))
