@@ -1326,14 +1326,15 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{box-sizing:border-box;width:100px;min-width:100px;height:24px;justify-self:center;align-self:center;justify-content:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:47px;flex:0 0 47px}
  /* The current pill grows into the space around it instead of pushing the other items. */
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 14px!important;margin:0 -6px!important;z-index:1}
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:is([data-community-link],[data-member-auth-link],[href$="#contact"]):not(.language-switch){padding:0 11px!important;margin:0 -3px!important}
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:5px;--led-gap:4px}
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:is([data-community-link],[data-member-auth-link],[href$="#contact"]):not(.language-switch) > .sss-current-led{--led-gap:3px}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 11px!important;margin:0 -3px!important;z-index:1}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:5px;--led-gap:3px}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{display:none!important}
  }
- @media(min-width:850px){html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{column-gap:8px!important}}
- @media(min-width:1000px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{column-gap:5px!important}}
+ @media(min-width:850px){
+ html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{column-gap:8px!important}
+ html[lang^="ko"].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch):not([data-community-link],[data-member-auth-link],[href$="#contact"]){padding:0 14px!important;margin:0 -6px!important}
+ html[lang^="ko"].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch):not([data-community-link],[data-member-auth-link],[href$="#contact"]) > .sss-current-led{--led-gap:4px}
+ }
  @media(min-width:681px) and (max-width:1280px){
  html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
  html.sss-shared-header .site-header .header-brand{justify-self:center}
