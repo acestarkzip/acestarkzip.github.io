@@ -1253,6 +1253,7 @@
     if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
     else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
     else if(/^\/gallery(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-gallery-link"));
+    else if(/^\/projects(\/|$)/.test(route))current=links.find(a=>url(a).hash==="#projects");
     else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>url(a).hash==="#archive"||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
     else if(route==="/"){
      const sections=links.map(a=>({a,u:url(a)})).filter(x=>x.u.origin===location.origin&&normalize(x.u.pathname)===path&&x.u.hash).map(x=>({a:x.a,el:document.getElementById(x.u.hash.slice(1))})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);

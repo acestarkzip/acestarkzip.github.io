@@ -117,6 +117,20 @@
     if (mix.videos) parts.push(tr("영상 " + mix.videos + "개", mix.videos + (mix.videos === 1 ? " video" : " videos")));
     return parts.join(" · ");
   };
+  // Page header totals: always the whole collection, never the filtered list.
+  const renderTotals = (all) => {
+    const ready = state.loadState === "ready", mixed = ready && !albumsPending && albumMix.size > 0;
+    const sum = (key) => all.reduce((total, item) => total + (albumMix.get(item.id)?.[key] || 0), 0);
+    const totals = {
+      logs: ready ? all.filter((item) => item.type === "archive").length : null,
+      photos: mixed ? sum("photos") : null,
+      videos: mixed ? sum("videos") : null
+    };
+    document.querySelectorAll("[data-project-stat]").forEach((node) => {
+      const value = totals[node.dataset.projectStat];
+      node.textContent = Number.isFinite(value) ? value.toLocaleString(en ? "en-US" : "ko-KR") : "—";
+    });
+  };
   const matchesFilter = (item, filter) => {
     if (filter === "all") return true;
     const kind = kindOf(item);
@@ -370,6 +384,7 @@
       if (status) status.textContent = filter === "all"
         ? tr(all.length + "개 항목", all.length + (all.length === 1 ? " item" : " items"))
         : tr(items.length + "개 항목", items.length + (items.length === 1 ? " item" : " items"));
+      renderTotals(all);
       filters.forEach((button) => {
         const active = button.dataset.projectFilter === filter;
         button.setAttribute("aria-pressed", String(active)); button.classList.toggle("is-active", active);

@@ -23,8 +23,17 @@ const posts=(html,prefix)=>{
 };
 const COUNT=/(id="post-count">)\d+(<\/strong>)/;
 
+// Archive header figures that follow the list: distinct topics and BAEKGU devlogs.
+const totals=(html,list,what)=>{
+  const topics=new Set(list.flatMap(p=>[...p.html.matchAll(/class="post-tag-chip"[^>]*>([^<]+)</g)].map(m=>m[1].trim().toLowerCase())));
+  const logs=list.filter(p=>p.href.includes('/archive/baekgu-')).length;
+  html=once(html,/(id="topic-count">)\d+(<\/dd>)/,(_,a,b)=>a+topics.size+b,what+' topic count');
+  html=once(html,/(id="devlog-count">)\d+(<\/dd>)/,(_,a,b)=>a+logs+b,what+' devlog count');
+  return once(html,/(id="archive-result-count"[^>]*>)\d+/,(_,a)=>a+list.length,what+' result count');
+};
+
 const ko=await read('archive/index.html'),koPosts=posts(ko,'/archive/');
-await save('archive/index.html',ko,once(ko,COUNT,(_,a,b)=>a+koPosts.length+b,'archive post count'));
+await save('archive/index.html',ko,totals(once(ko,COUNT,(_,a,b)=>a+koPosts.length+b,'archive post count'),koPosts,'archive'));
 
 const home=await read('index.html');
 let next=once(home,COUNT,(_,a,b)=>a+koPosts.length+b,'homepage post count');
@@ -33,7 +42,7 @@ next=once(next,/(<!-- SSS_ROBOTICS_LATEST_POSTS_START -->)[\s\S]*?(<!-- SSS_ROBO
 await save('index.html',home,next);
 
 const en=await read('en/archive/index.html'),enPosts=posts(en,'/en/archive/'),enHome=await read('en/index.html');
-await save('en/archive/index.html',en,once(en,COUNT,(_,a,b)=>a+String(enPosts.length).padStart(2,'0')+b,'English archive post count'));
+await save('en/archive/index.html',en,totals(once(en,COUNT,(_,a,b)=>a+enPosts.length+b,'English archive post count'),enPosts,'English archive'));
 const card=p=>`<a class="en-article-card" href="${p.href}"><span class="en-card-meta">${field(p.html,/class="post-category">([^<]+)</,'category')} · ${p.date}</span><h3>${field(p.html,/class="post-title">([^<]+)</,'title')}</h3><p>${field(p.html,/class="post-memo">([^<]+)</,'summary')}</p><span class="en-card-link">READ ARTICLE ↗</span></a>`;
 await save('en/index.html',enHome,once(enHome,/(<!-- SSS_ENGLISH_HOME_LIBRARY_START -->)[\s\S]*?(<!-- SSS_ENGLISH_HOME_LIBRARY_END -->)/,(_,a,b)=>
   `${a}\n${enPosts.slice(0,LATEST).map(card).join('\n')}\n${b}`,'English homepage cards'));

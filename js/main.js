@@ -15,6 +15,14 @@
 
   const list = document.getElementById("post-list");
   const count = document.getElementById("post-count");
+  // Archive page: the header keeps the full total; the toolbar shows how many documents match.
+  const resultCount = document.getElementById("archive-result-count");
+  const showResultCount = (value) => {
+    if (!resultCount) return;
+    resultCount.textContent = document.documentElement.lang.toLowerCase().startsWith("en")
+      ? `${value} ${value === 1 ? "document" : "documents"}`
+      : `${value}개 문서`;
+  };
   const year = document.getElementById("current-year");
   const progress = document.querySelector(".top-progress");
   const menuButton = document.querySelector(".menu-toggle");
@@ -509,7 +517,7 @@
       }
 
       list.setAttribute("aria-busy", "false");
-      if (count) count.textContent = String(filtered.length);
+      showResultCount(filtered.length);
       if (tagReset) tagReset.disabled = selectedEnglishTopics.size === 0 && !normalizedQuery;
     }
 
@@ -752,7 +760,8 @@
       }));
       if (!allowed) return;
     }
-    if (count) count.textContent = String(totalCount);
+    if (count) count.textContent = String(IS_ARCHIVE_PAGE ? loadedPosts.length || totalCount : totalCount);
+    if (IS_ARCHIVE_PAGE) showResultCount(totalCount);
 
     // The default archive order is already present in crawlable HTML. Reusing it
     // avoids rebuilding 46 rows during the initial mobile render and LCP window.

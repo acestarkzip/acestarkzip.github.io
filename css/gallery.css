@@ -12,21 +12,8 @@
 .gallery-page :focus-visible{outline:2px solid var(--gx-accent-bright);outline-offset:3px}
 .gallery-main{min-height:70vh}
 
-/* Hero */
-.gx-hero{border-bottom:1px solid var(--gx-line);background:radial-gradient(ellipse 60% 120% at 85% 0,rgba(118,185,0,.10),transparent 60%),linear-gradient(180deg,#0b120d,var(--gx-bg))}
-.gx-hero-inner{padding-block:clamp(18px,3vw,30px) clamp(24px,3.6vw,40px)}
-.gx-crumb{margin:0 0 clamp(14px,2.4vw,24px);font-size:12px;color:var(--gx-muted)}
-.gx-crumb a{color:var(--gx-muted)}.gx-crumb [aria-current]{color:var(--gx-accent-bright)}
-.gx-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:clamp(20px,4vw,56px)}
-.gallery-kicker{font:12px/1.4 var(--mono,monospace);letter-spacing:.12em;color:var(--gx-accent-bright)}
-.gx-hero h1{font-size:clamp(34px,5.4vw,64px);line-height:1.02;letter-spacing:-.045em;margin:10px 0 12px;text-wrap:balance}
-.gx-hero-copy p{max-width:58ch;margin:0 0 14px;color:var(--gx-text-2);font-size:clamp(14px,1.5vw,16px);line-height:1.65;word-break:keep-all}
 .gx-archive-link,.gallery-footer a,.gx-related{color:var(--gx-accent-bright);font:12px var(--mono,monospace);letter-spacing:.1em;text-decoration:none;border-bottom:1px solid rgba(176,239,88,.4);padding-bottom:2px}
 .gx-archive-link:hover,.gx-related:hover{border-bottom-color:var(--gx-accent-bright)}
-.gx-stats{display:grid;grid-template-columns:repeat(3,minmax(86px,auto));margin:0;border:1px solid var(--gx-line);border-radius:14px;background:rgba(14,22,17,.7);overflow:hidden}
-.gx-stats div{padding:14px 18px;border-left:1px solid var(--gx-line)}.gx-stats div:first-child{border-left:0}
-.gx-stats dt{font:11px var(--mono,monospace);letter-spacing:.1em;color:var(--gx-muted);text-transform:uppercase}
-.gx-stats dd{margin:4px 0 0;font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--gx-text)}
 
 /* Toolbar */
 .gx-body{padding-block:clamp(16px,2.4vw,24px) clamp(48px,6vw,84px)}
@@ -173,8 +160,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 
 /* Mobile-first adjustments */
 @media(max-width:760px){
- .gx-hero-grid{grid-template-columns:1fr;align-items:start;gap:16px}
- .gx-stats{grid-template-columns:repeat(3,1fr)}.gx-stats div{padding:10px 12px}
  .gx-toolbar-filters{flex-direction:column;align-items:stretch;gap:8px}
  .gx-segment{align-self:flex-start;max-width:100%;overflow-x:auto;scrollbar-width:none}
  .gx-chips{margin-right:-20px;padding-right:20px;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
@@ -194,7 +179,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 }
 
 /* Localized labels use the sans stack; mono is kept for dates, counts and the kicker. */
-.gx-card-cat,.gx-badge,.gx-archive-link,.gx-related,#gallery-status,.gx-viewer-meta,.gx-hint,.gx-stats dt{font-family:var(--sans,inherit);letter-spacing:.02em;font-weight:600}
+.gx-card-cat,.gx-badge,.gx-archive-link,.gx-related,#gallery-status,.gx-viewer-meta,.gx-hint{font-family:var(--sans,inherit);letter-spacing:.02em;font-weight:600}
 .gx-badge{font-variant-numeric:tabular-nums}
 /* Image protection (photos only): suppress the iOS/Android long-press save sheet when enabled in the admin centre. */
 .gx-protect-callout img[data-gx-protect]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
