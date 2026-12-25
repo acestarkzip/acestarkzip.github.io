@@ -82,7 +82,13 @@
     pending = false;
     let next = 0;
     for (let i = 0; i < entries.length; i++) if (entries[i].heading.getBoundingClientRect().top <= offset + 24) next = i;
-    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2) next = entries.length - 1;
+    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2) {
+      // Short final sections may share the last scroll position. Honor an
+      // explicitly chosen, still-visible section rather than always jumping to 6/6.
+      const requested = entries.findIndex(entry => "#" + entry.heading.id === location.hash);
+      const rect = requested >= 0 ? entries[requested].heading.getBoundingClientRect() : null;
+      next = rect && rect.top >= offset - 32 && rect.top < window.innerHeight - 44 ? requested : entries.length - 1;
+    }
     if (active !== next) {
       active = next;
       entries.forEach((entry,i) => {select(entry.link,i === active);select(panelLinks[i],i === active);});
