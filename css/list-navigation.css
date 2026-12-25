@@ -1,17 +1,15 @@
-/* 프로젝트·갤러리 전체보기의 모바일 목차와 맨 위로 버튼. 연구소 소개 페이지 목차와 같은 모양. */
-.ln-button,#ln-dialog:not([open]){display:none}
-@media(max-width:900px){
- .ln-button{position:fixed;z-index:20;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:48px;padding:0 15px;border:1px solid #52673c;border-radius:14px;background:#141b14;color:#b4ed48;font:600 14px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;box-shadow:0 6px 20px #0005;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
- .ln-button[hidden]{display:none}
- .ln-button svg{width:20px;height:20px;flex:none}
- .ln-button:active{transform:scale(.96)}
- .ln-count{color:#b5c3ae;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
- #ln-top{right:calc(24px + env(safe-area-inset-right,0px));width:48px;padding:0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
- #ln-top.is-visible{opacity:1;visibility:visible;transform:none}
- #ln-trigger{right:calc(24px + env(safe-area-inset-right,0px));transition:right .18s ease}
- #ln-top.is-visible~#ln-trigger{right:calc(84px + env(safe-area-inset-right,0px))}
- body:is(.gallery-page,.project-collection-page){padding-bottom:64px}
-}
+/* 프로젝트·갤러리 전체보기의 반응형 목차와 맨 위로 버튼. 연구소 소개 페이지 목차와 같은 모양. */
+#ln-dialog:not([open]){display:none}
+.ln-button{position:fixed;z-index:20;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:48px;padding:0 15px;border:1px solid #52673c;border-radius:14px;background:#141b14;color:#b4ed48;font:600 14px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;box-shadow:0 6px 20px #0005;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ln-button[hidden]{display:none}
+.ln-button svg{width:20px;height:20px;flex:none}
+.ln-button:active{transform:scale(.96)}
+.ln-count{color:#b5c3ae;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+#ln-top{right:calc(24px + env(safe-area-inset-right,0px));width:48px;padding:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+#ln-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+#ln-trigger{right:calc(24px + env(safe-area-inset-right,0px));transition:right .18s ease}
+#ln-top.is-visible~#ln-trigger{right:calc(84px + env(safe-area-inset-right,0px))}
+body:is(.gallery-page,.project-collection-page){padding-bottom:64px}
 @media(max-width:680px){
  .ln-button{bottom:calc(14px + env(safe-area-inset-bottom,0px));height:44px;border-radius:12px}
  #ln-top{right:calc(14px + env(safe-area-inset-right,0px));width:44px}

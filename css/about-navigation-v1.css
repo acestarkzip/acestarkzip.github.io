@@ -37,9 +37,8 @@ html.ab-toc-modal-open{overflow:hidden}
   .about-page .ab-footer{--ab-layout:min(1440px,calc(100% - 48px));width:min(1160px,calc(var(--ab-layout) - 260px - clamp(24px,2.5vw,40px)));margin-inline:calc((100% - var(--ab-layout))/2) auto}
   .about-page .ab-toc-aside{position:sticky;top:var(--ab-nav-offset,112px);align-self:start;width:100%;margin:clamp(30px,4vw,56px) 0 32px;min-width:0}
   .about-page .ab-toc-panel{max-height:calc(100vh - var(--ab-nav-offset,112px) - 88px);max-height:calc(100dvh - var(--ab-nav-offset,112px) - 88px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#52673c transparent}
-  /* Desktop keeps the sidebar and uses the same sliding floating controls as mobile. */
-  .about-page #ab-back-to-top,.about-page #ab-toc-trigger{right:max(24px,calc((100vw - 1440px)/2))}
-  .about-page #ab-back-to-top.is-visible~#ab-toc-trigger{right:calc(max(24px,calc((100vw - 1440px)/2)) + 60px)}
+  .about-page #ab-toc-trigger{display:none}
+  .about-page #ab-back-to-top{right:max(24px,calc((100vw - 1440px)/2))}
 }
 @media(max-width:1439px){
   .about-page.ab-navigation-enhanced .ab-toc-aside{display:none}
