@@ -1,18 +1,24 @@
 /* 프로젝트·갤러리 전체보기의 모바일 목차와 맨 위로 버튼. 연구소 소개 페이지 목차와 같은 모양. */
 .ln-button,#ln-dialog:not([open]){display:none}
 @media(max-width:900px){
- .ln-button{position:fixed;z-index:20;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:46px;padding:0 15px;border:1px solid #52673c;border-radius:12px;background:#141b14;color:#b4ed48;font:600 14px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;box-shadow:0 6px 20px #0006;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .ln-button{position:fixed;z-index:20;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:48px;padding:0 15px;border:1px solid #52673c;border-radius:14px;background:#141b14;color:#b4ed48;font:600 14px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;box-shadow:0 6px 20px #0005;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .ln-button[hidden]{display:none}
  .ln-button svg{width:20px;height:20px;flex:none}
  .ln-button:active{transform:scale(.96)}
  .ln-count{color:#b5c3ae;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
- #ln-top{right:calc(14px + env(safe-area-inset-right,0px));width:46px;padding:0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+ #ln-top{right:calc(24px + env(safe-area-inset-right,0px));width:48px;padding:0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
  #ln-top.is-visible{opacity:1;visibility:visible;transform:none}
- #ln-trigger{right:calc(14px + env(safe-area-inset-right,0px));transition:right .18s ease}
- #ln-top.is-visible~#ln-trigger{right:calc(68px + env(safe-area-inset-right,0px))}
+ #ln-trigger{right:calc(24px + env(safe-area-inset-right,0px));transition:right .18s ease}
+ #ln-top.is-visible~#ln-trigger{right:calc(84px + env(safe-area-inset-right,0px))}
  body:is(.gallery-page,.project-collection-page){padding-bottom:64px}
 }
-#ln-dialog{position:fixed;inset:auto 0 0;width:min(720px,100%);max-width:100%;max-height:min(78vh,760px);max-height:min(78dvh,760px);margin:0 auto;padding:0;box-sizing:border-box;border:1px solid #52673c;border-bottom:0;border-radius:20px 20px 0 0;background:#131b14;color:#e0e8db;overflow:hidden;font-family:var(--sans,system-ui,sans-serif)}
+@media(max-width:680px){
+ .ln-button{bottom:calc(14px + env(safe-area-inset-bottom,0px));height:44px;border-radius:12px}
+ #ln-top{right:calc(14px + env(safe-area-inset-right,0px));width:44px}
+ #ln-trigger{right:calc(14px + env(safe-area-inset-right,0px))}
+ #ln-top.is-visible~#ln-trigger{right:calc(66px + env(safe-area-inset-right,0px))}
+}
+#ln-dialog{position:fixed;inset:auto 0 0;width:min(720px,100%);max-width:100%;max-height:min(78vh,760px);max-height:min(78dvh,760px);margin:0 auto;padding:0;box-sizing:border-box;border:1px solid #52673c;border-bottom:0;border-radius:22px 22px 0 0;background:#131b14;color:#e0e8db;overflow:hidden;font-family:var(--sans,system-ui,sans-serif)}
 #ln-dialog[open]{display:flex;flex-direction:column;animation:ln-in .24s ease-out both}
 #ln-dialog::backdrop{background:#030704b3}
 @keyframes ln-in{from{transform:translateY(100%)}to{transform:none}}
