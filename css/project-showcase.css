@@ -11,8 +11,10 @@
 .pc-showcase-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(20px,3vw,34px);gap:10px}
 .pc-showcase-status{display:inline-flex;align-items:center;gap:7px;margin:0;color:#c3e89c;font-size:12px;font-weight:650;line-height:1.35}
 .pc-showcase-status>span{width:7px;height:7px;border-radius:50%;background:#a4e44c;box-shadow:0 0 9px #a4e44c55}
-.pc-showcase-brand{display:flex;align-items:center;flex-wrap:wrap;gap:10px;max-width:100%;margin:0;font-size:clamp(21px,2.4vw,29px);line-height:1.2;font-weight:800;color:#a4e44c}
-.pc-showcase-brand img{display:block;width:clamp(168px,22vw,255px);height:auto;max-width:100%}
+.pc-showcase-brand{display:flex;align-items:flex-end;flex-wrap:nowrap;gap:10px;max-width:100%;margin:0;font-size:clamp(21px,2.4vw,29px);line-height:1.2;font-weight:800;color:#a4e44c}
+.pc-showcase-brand img{display:block;width:clamp(168px,22vw,255px);height:auto;max-width:100%;min-width:0;flex:0 1 auto}
+/* The wordmark descender-free baseline sits 53/492 above the SVG bottom. */
+.pc-showcase-brand>span{flex:none;white-space:nowrap;line-height:1;margin-bottom:clamp(3px,.35vw,5px)}
 .pc-showcase-subtitle{margin:0;color:#eef4e9;font-size:clamp(17px,1.8vw,21px);font-weight:750;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .pc-showcase-description{margin:0;color:#b6c1b1;font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 .pc-showcase-tech{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0;padding:0;list-style:none}
@@ -24,7 +26,6 @@
 .pc-showcase-github{background:#192417;color:#dbeacb}
 .pc-showcase-github:hover{background:#26351e;border-color:#a4e44c}
 .pc-showcase-actions a:focus-visible{outline:2px solid #d1ffa3;outline-offset:3px}
-.pc-showcase-note{margin:0;color:#9eaf98;font-size:12px;line-height:1.4}
 .pc-research-records{padding-top:clamp(28px,4vw,42px)}
 #project-collection-title{scroll-margin-top:12px}
 @media(max-width:800px){.pc-showcase{grid-template-columns:minmax(0,1fr)}.pc-showcase-visual{aspect-ratio:16/8.5}.pc-showcase-copy{padding:22px}.pc-showcase-brand img{width:220px}}
