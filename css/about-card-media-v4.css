@@ -105,3 +105,7 @@
 .about-page .ab-places a:is(.ab-media-card,:has(> .ab-card-media)) strong{font-size:18px}
 .about-page .ab-places .ab-card-copy .ab-place-description,.about-page .ab-work .ab-card-copy p{font-size:14px;line-height:1.6}
 }
+
+/* 자격증 배지는 사진이 아니므로 자르지 않고 여백을 두어 작게 보여 준다. */
+.about-page .ab-card-media.ab-card-badge{background:radial-gradient(circle at 50% 42%,#2c4a18,#16240f 58%,#101a10)}
+.about-page .ab-card-media.ab-card-badge img{inset:0;margin:auto;width:60%;height:66%;object-fit:contain;filter:none}
