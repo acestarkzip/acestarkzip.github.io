@@ -659,6 +659,9 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:0!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active,.sss-account-current){color:#a4e44c!important;background:#26341c!important;border-color:#607e34!important;box-shadow:inset 0 0 0 1px #607e34!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:is(.sss-mobile-current,.sss-section-current,.active) .sss-current-led{display:block!important}
+ /* Same header font on every page. Pages also preload it in <head>, so the menu does not change width while loading. */
+ @font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}
+ .site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
  /* Content-sized navigation prevents longer English labels and active LEDs from overlapping. */
  @media(min-width:681px){
  html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:16px}
@@ -692,9 +695,12 @@
  @media(min-width:850px) and (max-width:999px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:9px;--nav-edge:6px;--nav-led-gap:3px}}
  /* Longer English labels: fold the tagline to two lines so the menu keeps its breathing room. */
  @media(min-width:1281px){
- html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:16px;--nav-edge:10px;--nav-led-gap:5px}
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:14px;--nav-edge:9px;--nav-led-gap:5px}
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator-start{margin-left:-4px!important}
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator-end{margin:0 -4px!important}
  html[lang^="en"].sss-shared-header .site-header .header-brand{width:250px;max-width:250px}
- html[lang^="en"].sss-shared-header .site-header .header-brand .brand-tagline{display:block;width:148px;white-space:normal;line-height:1.3}
+ html[lang^="en"].sss-shared-header .site-header .header-brand .brand-tagline{display:block;width:134px;white-space:normal;line-height:1.3}
+ html[lang^="en"].sss-shared-header .site-header .header-brand .brand-name{font-size:22px!important}
  }
  @media(min-width:1000px) and (max-width:1280px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-edge:12px;--nav-led-gap:7px}}
  @media(min-width:681px) and (max-width:1280px){

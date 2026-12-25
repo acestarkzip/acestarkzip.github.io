@@ -990,6 +990,10 @@
   font-size: .92em;
   letter-spacing: -.02em;
 }
+.sss-assistant-root:lang(en) .sss-assistant-thinking-indicator::before {
+  content: "Preparing an answer";
+  letter-spacing: 0;
+}
 .sss-assistant-thinking-indicator i {
   width: 5px;
   height: 5px;
