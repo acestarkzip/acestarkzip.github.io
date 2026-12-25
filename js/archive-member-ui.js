@@ -112,7 +112,9 @@
     nav.classList.add("sss-unified-nav");
     const desktop = matchMedia("(min-width: 681px)");
     const layout = () => {
-      const end=nav.querySelector(".sss-header-separator-end") || languageSwitch || null;
+      // On mobile the end separator sits at the top of the menu, so use it only when it is beside the language switch.
+      const separator=nav.querySelector(".sss-header-separator-end");
+      const end=separator&&(!languageSwitch||separator.nextElementSibling===languageSwitch)?separator:languageSwitch||null;
       if (community) nav.insertBefore(community, end);
       nav.insertBefore(accountLink, end);
       const start=nav.querySelector(".sss-header-separator-start");
@@ -669,16 +671,26 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{width:1px;height:24px;margin:0;justify-self:center;align-self:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{box-sizing:border-box;width:100px;min-width:100px;height:24px;justify-self:center;align-self:center;justify-content:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:47px;flex:0 0 47px}
- /* The current pill grows into the space around it instead of pushing the other items. */
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 11px!important;margin:0 -3px!important;z-index:1}
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:5px;--led-gap:3px}
+ /* --nav-pad: normal item padding, --nav-pill: distance from the label to the edge of the current pill.
+    The pill grows into the space between items, so labels never move from page to page. */
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:4px;--nav-gap:14px;--nav-pill:18px;--nav-led-gap:6px;column-gap:var(--nav-gap)!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){padding:0 var(--nav-pad)!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{padding:0 8px!important;margin-left:4px!important}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 var(--nav-pill)!important;margin:0 calc(var(--nav-pad) - var(--nav-pill))!important;z-index:1}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)[data-member-auth-link]{margin:0 calc(8px - var(--nav-pill)) 0 calc(12px - var(--nav-pill))!important}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:5px;--led-gap:var(--nav-led-gap)}
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12.5px!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{display:none!important}
  }
- @media(min-width:850px){
- html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{column-gap:8px!important}
- html[lang^="ko"].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch):not([data-community-link],[data-member-auth-link],[href$="#contact"]){padding:0 14px!important;margin:0 -6px!important}
- html[lang^="ko"].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch):not([data-community-link],[data-member-auth-link],[href$="#contact"]) > .sss-current-led{--led-gap:4px}
+ @media(min-width:850px){html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-pill:22px;--nav-led-gap:8px}}
+ @media(min-width:850px) and (max-width:999px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:9px;--nav-pill:14px;--nav-led-gap:4px}}
+ /* Longer English labels: fold the tagline to two lines so the menu keeps its breathing room. */
+ @media(min-width:1281px){
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:16px;--nav-pill:20px;--nav-led-gap:7px}
+ html[lang^="en"].sss-shared-header .site-header .header-brand{width:250px;max-width:250px}
+ html[lang^="en"].sss-shared-header .site-header .header-brand .brand-tagline{display:block;width:148px;white-space:normal;line-height:1.3}
  }
+ @media(min-width:1000px) and (max-width:1280px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-pill:22px;--nav-led-gap:8px}}
  @media(min-width:681px) and (max-width:1280px){
  html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
  html.sss-shared-header .site-header .header-brand{justify-self:center}
@@ -694,7 +706,7 @@
  html.sss-shared-header .site-header .header-brand .brand-tagline{font-size:10px;white-space:normal}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{height:1px;min-height:1px;flex:0 0 1px;width:100%;margin:8px 0;align-self:center}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]{box-shadow:none;min-height:46px}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-height:46px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{min-height:46px;border-radius:8px!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{margin:4px auto!important}
  }
  `;document.head.append(style);
