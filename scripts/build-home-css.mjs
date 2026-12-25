@@ -1,6 +1,6 @@
 // Preserve the exact CSS source order. All inputs and output are in css/.
 import {readFile,writeFile} from 'node:fs/promises';
-const inputs=["css/home-contact.css","css/home-promotion.css","css/home-cards.css","css/home-cards-cinematic-v13.css","css/home-community-cinematic-v2.css","css/home-roadmap.css"];
+const inputs=["css/home-contact.css","css/home-promotion.css","css/home-cards.css","css/home-cards-cinematic-v13.css","css/home-community-cinematic-v2.css","css/home-roadmap.css","css/home-spacing.css"];
 const output='css/home-ui.bundle.css';
 const parts=await Promise.all(inputs.map(async path=>{
  const css=await readFile(path,'utf8');
