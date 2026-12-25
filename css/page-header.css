@@ -7,7 +7,7 @@
 .ph-crumb [aria-current]{color:#b4ed48}
 .ph-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px 48px}
 .ph-kicker{display:block;margin:0;color:#b4ed48;font:500 12px/1.4 var(--mono,monospace);letter-spacing:.12em}
-.ph h1{margin:12px 0 14px;color:#f1f5ef;font-size:clamp(34px,5vw,60px);font-weight:760;line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+.ph h1{margin:12px 0 14px;color:#f1f5ef;font-size:clamp(34px,4.6vw,60px);font-weight:760;line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
 .ph h1 .green{color:#a4e44c}
 .ph-lead{max-width:720px;margin:0;color:#c0cbbd;font-size:16px;line-height:1.7;word-break:keep-all;text-wrap:pretty}
 /* 숫자가 먼저 읽히도록 크게, 이름은 바로 아래에 작게 */
