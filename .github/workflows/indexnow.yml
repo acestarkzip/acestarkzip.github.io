@@ -1,0 +1,60 @@
+name: Announce page changes (IndexNow)
+
+# When sitemap.xml changes on main, tell Bing, Naver and other IndexNow search engines which pages changed.
+# Run by hand with "all" to announce every page in the sitemap once.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sitemap.xml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/indexnow.mjs'
+      - 'scripts/test-indexnow.mjs'
+      - '.github/workflows/indexnow.yml'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Announce every page in the sitemap'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /sitemap.xml
+            /5b73b22c926213fac95006576fa575af.txt
+            /scripts/indexnow.mjs
+            /scripts/test-indexnow.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline checks
+        run: node --test scripts/test-indexnow.mjs
+      - name: Announce changed pages
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          # After a forced push the earlier commit can be gone. Skip then instead of announcing every page.
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/sitemap.xml?ref=$BEFORE" -H 'Accept: application/vnd.github.raw' > "$RUNNER_TEMP/before.xml"; then
+            echo "::warning::No earlier sitemap found, so nothing was announced"
+            exit 0
+          fi
+          node scripts/indexnow.mjs --before "$RUNNER_TEMP/before.xml"
+      - name: Announce every page
+        if: github.event_name == 'workflow_dispatch' && inputs.all
+        run: node scripts/indexnow.mjs --all

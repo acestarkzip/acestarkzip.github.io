@@ -200,10 +200,10 @@ C018의 값은 측정한 적이 없다. 두 가지 근거로 범위를 잡았다
 ## References
 
 - [백구 저장소 (GitHub)](https://github.com/acestarkzip/baekgu)
-- [서보 도착과 실측 기록](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/servo-arrival)
-- [보행 기록: 재학습, 진단, 회전 관성](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/gait-c018)
-- [저속 걸음 사전 검사](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/low-speed-gait)
-- [첫 출력물: 혼 맞춤 시험편과 Gauge_0](https://github.com/acestarkzip/baekgu/tree/main/dev/hardware/d2/print_I)
+- [서보 도착과 실측 기록](https://github.com/acestarkzip/baekgu/tree/main/experiments/servo-arrival)
+- [보행 기록: 재학습, 진단, 회전 관성](https://github.com/acestarkzip/baekgu/tree/main/experiments/gait-c018)
+- [저속 걸음 사전 검사](https://github.com/acestarkzip/baekgu/tree/main/experiments/low-speed-gait)
+- [첫 출력물: 혼 맞춤 시험편과 Gauge_0](https://github.com/acestarkzip/baekgu/tree/main/hardware/d2/print_I)
 - [변경 기록 (한국어)](https://github.com/acestarkzip/baekgu/blob/main/CHANGELOG.ko.md)
 - [SO-ARM100 (서보 치수와 시뮬레이션 값 참고)](https://github.com/TheRobotStudio/SO-ARM100)
 - [원본 로봇: Yertle](https://github.com/Jerome-Graves/yertle)

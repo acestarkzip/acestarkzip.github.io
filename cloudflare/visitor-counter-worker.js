@@ -192,6 +192,11 @@ export default {
       }
 
       if (url.pathname === "/track" && request.method === "POST") {
+        // Optional binding (visitor-counter-wrangler.toml): stops one address from inflating the statistics. The IP is not stored.
+        if (env.TRACK_LIMIT) {
+          const { success } = await env.TRACK_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
+          if (!success) return json({ error: "rate_limited" }, 429, headers);
+        }
         const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
         if (!contentType.includes("application/json")) return json({ error: "content_type_must_be_json" }, 415, headers);
         const length = Number(request.headers.get("Content-Length") || 0);

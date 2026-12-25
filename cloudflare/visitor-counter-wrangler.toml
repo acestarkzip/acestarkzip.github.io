@@ -11,3 +11,9 @@ database_id = "e6a4b1f4-e31d-4ff9-bdd8-1816d24de3ca"
 
 [triggers]
 crons = ["15 18 * * *"]
+
+# Page views accepted per address and minute. Needs Wrangler 4.36 or later.
+[[ratelimits]]
+name = "TRACK_LIMIT"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }

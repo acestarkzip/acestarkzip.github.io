@@ -147,3 +147,12 @@ Deploy after merging:
 - **Admin log:** role changes, approvals, suspensions and removals are recorded in `admin_audit` (`/api/members/admin-audit`).
 
 New tables (`member_upgrade_requests`, `member_sanctions`, `admin_audit`) are created automatically on the first API request. Deploy the Worker before publishing the matching site files.
+
+## Contact form limits and admin mail
+
+- Each visitor can send 5 feedbacks and 5 inquiries an hour. All feedback together is limited to 200 an hour.
+- Feedback sends no mail when it arrives. The daily cron sends administrators one summary, only on days with something to report.
+- An inquiry notifies administrators at once, up to 20 times a day (UTC). The summary covers the rest.
+- Sign-in links share the same Resend quota, so keep these caps below the plan's daily limit.
+
+Test with `node --test cloudflare/member-auth/support.test.mjs` from the repository root.

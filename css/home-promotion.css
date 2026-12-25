@@ -57,7 +57,7 @@
 @media(prefers-reduced-motion:reduce){.sss-promo-dots button{transition:none}.sss-promo-dots button[aria-current=true]::after{transform:none}}
 
 /* Refined editorial community bento and shared detail CTA. */
-@media(min-width:681px){#domains .post-counter,#projects .post-counter{display:none!important}}
+@media(min-width:681px){#domains .post-counter{display:none!important}}
 
 /* Community follows the same section anchor and footer action as Projects and Archive. */
 body:has(main > #domains) main > #community{scroll-margin-top:0!important;padding-top:24px!important;padding-bottom:clamp(42px,5vw,72px);border-top:1px solid var(--line,#28332a)}

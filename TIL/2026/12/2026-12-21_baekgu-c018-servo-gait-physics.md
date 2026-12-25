@@ -130,9 +130,9 @@ t=5s  h 0.234  무릎 -0.94 rad, 토크 0.4~1.1 N·m, 수평
 ## References
 
 - [백구 저장소 (GitHub)](https://github.com/acestarkzip/baekgu)
-- [보행 수정 기록: dev/tests/gait-c018](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/gait-c018)
-- [서보 평가 기록: dev/tests/servo-c018](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/servo-c018)
-- [서보 도착 점검표: dev/tests/servo-arrival](https://github.com/acestarkzip/baekgu/tree/main/dev/tests/servo-arrival)
+- [보행 수정 기록: dev/tests/gait-c018](https://github.com/acestarkzip/baekgu/tree/main/experiments/gait-c018)
+- [서보 평가 기록: dev/tests/servo-c018](https://github.com/acestarkzip/baekgu/tree/main/experiments/servo-c018)
+- [서보 도착 점검표: dev/tests/servo-arrival](https://github.com/acestarkzip/baekgu/tree/main/experiments/servo-arrival)
 - [원본 로봇: Yertle](https://github.com/Jerome-Graves/yertle)
 - [Waveshare ST3215 12V 사양](https://www.waveshare.com/st3215-servo.htm?sku=22414)
 - [Seeed STS3215 30kg 사양](https://www.seeedstudio.com/STS3215-30KG-Serial-Servo-p-6340.html)
