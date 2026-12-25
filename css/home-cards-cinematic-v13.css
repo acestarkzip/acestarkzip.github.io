@@ -504,7 +504,7 @@
  body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) :is(#post-list,.en-library-grid,#home-gallery-track).sss-native-loop{margin-top:6px!important;padding-top:6px!important}
  body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .sss-unified-footer > .sss-footer-detail{display:flex!important;flex-direction:column!important;align-items:center!important;gap:14px!important;margin-top:8px!important}
  body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .sss-unified-footer .sss-footer-detail .sss-footer-note{order:0!important;display:block!important;margin:0!important;padding:0 8px!important;max-width:100%!important;box-sizing:border-box;text-align:center!important;line-height:1.6!important}
- body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .sss-unified-footer .sss-footer-detail .sss-btn{order:1!important;margin:0 auto!important;min-height:44px!important}
+ body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .sss-unified-footer .sss-footer-detail .archive-cta{order:1!important;margin:0 auto!important;min-height:44px!important}
 }
 
 
@@ -512,7 +512,7 @@
 body:not(.archive-page) :is(#projects,#blog,#library,#gallery) .sss-unified-footer > .sss-footer-detail{
  display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;
 }
-body:not(.archive-page) :is(#projects,#blog,#library,#gallery) .sss-unified-footer .sss-footer-detail > .sss-btn{
+body:not(.archive-page) :is(#projects,#blog,#library,#gallery) .sss-unified-footer .sss-footer-detail > .archive-cta{
  order:1!important;margin:0 auto!important;min-height:44px!important;align-self:center!important;
 }
 body:not(.archive-page) :is(#projects,#blog,#library,#gallery) .sss-unified-footer .sss-footer-detail > .sss-footer-note{

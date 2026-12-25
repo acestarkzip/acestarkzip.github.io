@@ -48,9 +48,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>h==="#archive";if(location.hash==="#blog"||location.hash==="#library")history.replaceState(history.state,"",path+location.search+"#archive");let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&nav.type==="back_forward")return;const internal=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(en\/)?(index\.html)?$/.test(u.pathname)&&(!nav||nav.type==="navigate");}catch(_){return false;}})(),animate=fromGallery||internal;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,4000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!animate||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
 </script>
-<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261225-button-v1">
-<link rel="stylesheet" href="/css/home-performance.css?v=20261225-button-v1">
-<link rel="stylesheet" href="/css/sss-button.css?v=20261225-v1">
+<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261225-spacing-v1">
+<link rel="stylesheet" href="/css/home-performance.css?v=20261225-unified-cta-v1">
 
 <style id="sss-home-archive-cleanup">#blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{display:none!important}#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{border-top:0!important;margin-top:24px!important}@media(max-width:680px){#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{margin-top:6px!important}}</style>
 <style id="sss-academy-launch-style">
@@ -74,15 +73,23 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 .sss-academy-launch-tech strong{line-height:1.05;font-family:inherit;font-size:25px;font-weight:800;color:#eaf5e3;letter-spacing:-.06em;white-space:nowrap}
 .sss-academy-launch-tech small{font-weight:500;line-height:1.3;font-size:10px;color:#bcdf8a;white-space:nowrap}
 .sss-academy-launch-action{display:flex;align-items:center;align-self:center;justify-content:center;min-width:0;width:100%}
+.sss-academy-launch-cta{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:13px 32px;border:1px solid #ccf77e;border-radius:8px;background:linear-gradient(115deg,#c7f76d,#a8e33b);box-shadow:0 3px 14px #a0e33b2b;color:#10180a;font-size:15px;font-weight:800;line-height:1.3;white-space:nowrap;text-align:center;cursor:pointer}
+.sss-academy-launch-cta-label{font:inherit;position:relative;z-index:1;text-align:center;line-height:1.3}.sss-academy-launch-cta-icon{position:absolute;right:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);z-index:1;pointer-events:none}
 .sss-academy-launch-disclaimer{position:absolute;right:12px;bottom:6px;font-size:10px;line-height:1.2;color:#bbcba9;text-align:right;word-break:keep-all;z-index:1}
+.sss-academy-launch-cta{box-sizing:border-box;width:100%;min-height:48px;transition:filter .2s ease,box-shadow .22s ease,transform .18s ease}
+.sss-academy-launch-cta::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.32) 48%,transparent 75%);transform:translateX(-130%);transition:transform .65s cubic-bezier(.2,.7,.3,1)}
+.sss-academy-launch-cta-icon{transition:transform .22s ease}
+.sss-academy-launch-link:focus-visible .sss-academy-launch-cta{outline:2px solid #efffd0;outline-offset:2px;filter:brightness(1.07)}
+@media(hover:hover) and (pointer:fine){.sss-academy-launch-link:hover .sss-academy-launch-cta{filter:brightness(1.08);box-shadow:0 5px 24px #b1e84b50}.sss-academy-launch-link:hover .sss-academy-launch-cta::before{transform:translateX(130%)}.sss-academy-launch-link:hover .sss-academy-launch-cta-icon{transform:translate(2px,calc(-50% - 2px))}}
+.sss-academy-launch-link:active .sss-academy-launch-cta{transform:scale(.97);filter:brightness(.96);box-shadow:0 1px 6px #a0e33b25}
 .sss-academy-launch-link{-webkit-tap-highlight-color:rgba(177,232,75,.16)}
 .sss-academy-launch-link::after{opacity:.65;animation:sss-academy-glow 4.5s ease-in-out 1 both}
 @keyframes sss-academy-glow{0%,100%{opacity:.65}50%{opacity:1}}
 
-@media(max-width:1100px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 212px 166px;gap:15px;padding-inline:20px}.sss-academy-launch-title{font-size:clamp(24px,3vw,34px)}.sss-academy-launch-badge{width:96px;height:100px}.sss-academy-launch-tech strong{font-size:21px}.sss-academy-launch-tech{font-size:9px}}
-@media(max-width:850px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 94px 155px;gap:12px;padding:15px 16px}.sss-academy-launch-tech{display:none}.sss-academy-launch-badge{width:86px;height:90px}.sss-academy-launch-title{font-size:27px}.sss-academy-launch-detail{font-size:12px}}
-@media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1}.sss-academy-launch-disclaimer{position:static;grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:9px;line-height:1.35}}
-@media(prefers-reduced-motion:reduce){.sss-academy-launch-link{transition:none}.sss-academy-launch-link::after{animation:none}}
+@media(max-width:1100px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 212px 166px;gap:15px;padding-inline:20px}.sss-academy-launch-title{font-size:clamp(24px,3vw,34px)}.sss-academy-launch-badge{width:96px;height:100px}.sss-academy-launch-tech strong{font-size:21px}.sss-academy-launch-tech{font-size:9px}.sss-academy-launch-cta{font-size:13px}}
+@media(max-width:850px){.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 94px 155px;gap:12px;padding:15px 16px}.sss-academy-launch-tech{display:none}.sss-academy-launch-badge{width:86px;height:90px}.sss-academy-launch-title{font-size:27px}.sss-academy-launch-detail{font-size:12px}.sss-academy-launch-cta{font-size:12px}}
+@media(max-width:620px){.sss-academy-launch{margin-top:12px}.sss-academy-launch-link{grid-template-columns:minmax(0,1fr) 84px;gap:13px;min-height:0;padding:14px;border-radius:10px}.sss-academy-launch-copy{gap:6px}.sss-academy-launch-kicker{font-size:9px;letter-spacing:.04em}.sss-academy-launch-title{font-size:clamp(20px,5.5vw,28px)}.sss-academy-launch-title em{display:block}.sss-academy-launch-detail{font-size:11px;overflow-wrap:anywhere}.sss-academy-launch-features{font-size:10px;gap:4px}.sss-academy-launch-features span{padding:3px 5px}.sss-academy-launch-visual{grid-column:2;grid-row:1;align-self:center}.sss-academy-launch-badge{width:82px;height:85px}.sss-academy-launch-action{grid-column:1/-1}.sss-academy-launch-cta{padding:10px 32px;min-height:44px;font-size:14px}.sss-academy-launch-disclaimer{position:static;grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:9px;line-height:1.35}}
+@media(prefers-reduced-motion:reduce){.sss-academy-launch-link,.sss-academy-launch-cta,.sss-academy-launch-cta::before,.sss-academy-launch-cta-icon{transition:none}.sss-academy-launch-cta{transform:none!important}.sss-academy-launch-cta::before{display:none}.sss-academy-launch-cta-icon{transform:translateY(-50%)!important}.sss-academy-launch-link::after{animation:none}}
 /* English copy needs a little extra breathing room at narrow widths. */
 .sss-academy-launch-title{letter-spacing:-.035em;font-size:clamp(25px,2.8vw,35px);overflow-wrap:anywhere}
 .sss-academy-launch-detail{overflow-wrap:anywhere}
@@ -123,7 +130,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <img class="sss-academy-launch-badge" src="/images/optimized/academy-nca-ofw-reference.webp" alt="" width="291" height="300" decoding="async">
 <span class="sss-academy-launch-tech"><small>CERTIFICATION</small><strong>NCA-OFW</strong><span>OpenUSD<br>Foundations &amp;<br>Workflows</span></span>
 </span>
-<span class="sss-academy-launch-action"><span class="sss-btn sss-btn--block"><span>Start Learning</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18 18 6M8.5 6H18v9.5"/></svg></span></span>
+<span class="sss-academy-launch-action"><span class="sss-academy-launch-cta"><span class="sss-academy-launch-cta-label">Start Learning</span><svg class="sss-academy-launch-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span></span>
 <small class="sss-academy-launch-disclaimer">*Independent exam prep app. Not an official NVIDIA app.</small>
 </a>
 </aside>
@@ -132,7 +139,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <p class="eyebrow"><span class="status-light"></span> ROBOTICS RESEARCH &amp; ENGINEERING <span class="eyebrow-line"></span></p>
 <h1 id="hero-title">SIMULATE<span class="green">.</span><br>ENGINEER<span class="green">.</span><br><span class="outline-text">BUILD.</span></h1>
 <p class="hero-description">SSS Robotics explores robotics simulation and Physical AI, turning simulation-based engineering into systems designed for real-world deployment. Our academy offers independent OpenUSD exam preparation.</p>
-<div class="hero-actions"><a class="sss-btn" href="/en/about/"><span>About the lab</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+<div class="hero-actions"><a class="sss-community-cta archive-cta" href="/en/about/"><svg class="sss-community-orbit" viewBox="0 0 252 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="orbit-halo" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-beam" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-head" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/></svg><span class="archive-cta-label">ABOUT THE LAB</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
 </div>
 <div class="hero-side">
 
@@ -235,7 +242,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <p>FEATURED WORK · From our published records.</p>
 
-<a class="sss-btn sss-btn--line" data-view-all href="/en/projects/"><span>View all projects</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+<a class="text-link" href="/en/projects/">VIEW ALL PROJECTS <span aria-hidden="true">↗</span></a>
 
 </div>
 
@@ -256,7 +263,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <p class="sss-gallery-note sss-gallery-status" role="status">Loading research photos…</p>
 <div id="home-gallery-track" aria-label="Recent research albums"></div>
 <p class="blog-footnote">RESEARCH GALLERY · Visual records of robotics research and simulation.</p>
-<div class="blog-actions archive-cta-wrap"><a class="sss-btn sss-btn--line" data-view-all href="/en/gallery/" data-gallery-cta="true"><span>View all gallery</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+<div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/en/gallery/" data-gallery-cta="true"><span class="archive-cta-label">VIEW ALL GALLERY</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
 </section>
 <span id="archive" aria-hidden="true" style="display:block;height:0"></span>
 <section class="en-library-preview shell" id="library">
@@ -273,7 +280,10 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </div>
 <p class="blog-footnote">TECHNICAL ARCHIVE · Automatically synchronized technical documents and experimental records.</p>
 <div class="blog-actions archive-cta-wrap">
-<a class="sss-btn sss-btn--line" data-view-all href="/en/archive/" aria-label="View all archive"><span>View all archive</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+<a class="archive-cta" href="/en/archive/" aria-label="View all archive">
+<span class="archive-cta-label">VIEW ALL ARCHIVE</span>
+<span class="archive-cta-arrow" aria-hidden="true">↗</span>
+</a>
 </div>
 </section>
 <section class="sss-method shell" id="approach" aria-labelledby="approach-title">
@@ -306,8 +316,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <label class="sss-contact-consent"><input type="checkbox" name="consent" required><span>I consent to the collection and use of personal information. (Required)</span></label>
 <label class="sss-contact-consent"><input type="checkbox" name="overseasConsent" required><span>I have read and consent to international processing of inquiry data by Cloudflare. (Required) <a href="/en/privacy/">Details</a></span></label>
 </fieldset>
-<button type="submit" class="sss-btn sss-btn--block"><span data-submit-label>Send message</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>JavaScript is required to submit an inquiry.</noscript></form></div></section>
-<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker" style="display:flex;margin-bottom:12px"><span>08</span> COMMUNITY / CONNECT</div><div class="sss-community-heading"><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>Share knowledge, exchange ideas and grow together in robotics simulation and Physical AI.</p></div><div class="sss-community-panel"><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.7-4.5A8.2 8.2 0 0 1 3 11.5 8.7 8.7 0 0 1 12 3a8.7 8.7 0 0 1 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>Open discussions</strong><small>Connect with fellow robotics enthusiasts.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>Technical Q&A</strong><small>Share knowledge and solve problems.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h5a3 3 0 0 1 3 3V14M6.5 10v5a3 3 0 0 0 3 3H14"/></svg></span><strong>Project exchange</strong><small>Explore ideas and research together.</small></div></div><div class="sss-community-actions"><a class="sss-btn" href="/community/?lang=en"><span>Enter community</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div></section>
+<button type="submit" class="sss-contact-submit"><span data-submit-label>SEND MESSAGE</span> <span aria-hidden="true">↗</span></button><div class="sss-contact-status" data-status role="status" aria-live="polite"></div><noscript>JavaScript is required to submit an inquiry.</noscript></form></div></section>
+<section class="sss-home-community shell" id="community" aria-labelledby="home-community-title"><div class="section-kicker" style="display:flex;margin-bottom:12px"><span>08</span> COMMUNITY / CONNECT</div><div class="sss-community-heading"><h2 id="home-community-title">BUILD THE FUTURE <span class="green">TOGETHER.</span></h2><p>Share knowledge, exchange ideas and grow together in robotics simulation and Physical AI.</p></div><div class="sss-community-panel"><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.7-4.5A8.2 8.2 0 0 1 3 11.5 8.7 8.7 0 0 1 12 3a8.7 8.7 0 0 1 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><strong>Open discussions</strong><small>Connect with fellow robotics enthusiasts.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span><strong>Technical Q&A</strong><small>Share knowledge and solve problems.</small></div><div class="sss-community-feature"><span class="sss-community-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h5a3 3 0 0 1 3 3V14M6.5 10v5a3 3 0 0 0 3 3H14"/></svg></span><strong>Project exchange</strong><small>Explore ideas and research together.</small></div></div><div class="sss-community-actions"><a class="sss-community-cta archive-cta" href="/community/?lang=en"><svg class="sss-community-orbit" viewBox="0 0 252 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="orbit-halo" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-beam" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-head" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/></svg><span class="archive-cta-label">ENTER COMMUNITY</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div></section>
 <section class="sss-bottom-channels shell" aria-label="External channels"><div class="sss-compact-channels"><a class="sss-channel-card" href="https://github.com/acestarkzip" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><span class="sss-channel-art" aria-hidden="true"><img src="/images/community-researcher.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></span><span class="sss-channel-copy"><strong>GitHub</strong> <small>acestarkzip</small><p>Project source code · Engineering records</p></span><span class="sss-channel-arrow" aria-hidden="true">↗</span></a><a class="sss-channel-card" href="https://www.youtube.com/@sssrobotics" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><span class="sss-channel-art" aria-hidden="true"><img src="/images/community-robot-dog.webp" alt="" width="768" height="768" loading="lazy" decoding="async"></span><span class="sss-channel-copy"><strong>YouTube</strong> <small>@sssrobotics</small><p>Robotics simulation · Physical AI videos</p></span><span class="sss-channel-arrow" aria-hidden="true">↗</span></a></div></section>
 </main>
 <footer class="site-footer shell">
@@ -408,13 +418,13 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 </script> 
 <script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 <script src="/js/project-covers.js?v=20261222-project-sync-v1" defer></script>
-<script src="/js/member-auth-ui.js?v=20261225-button-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261225-english-cards-v1" defer></script>
 
 
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
 <!-- End Cloudflare Web Analytics -->
-<script src="/js/home-contact.js?v=20261225-button-v1" defer></script>
+<script src="/js/home-contact.js?v=20261206-feedback-first-v2" defer></script>
 <script src="/js/home-performance.js?v=20261225-unified-cta-v1" defer></script>
 <script src="/js/home-promotion.js?v=20261214-runtime-v1-5" defer></script>
 <script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>

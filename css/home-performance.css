@@ -1,5 +1,9 @@
 /* Homepage only: keep the approved visuals, suspend offscreen paint work. */
-#approach[data-sss-perf-paused] .sss-method-step {
+#approach[data-sss-perf-paused] .sss-method-step,
+:is(#community,#about)[data-sss-perf-paused] .sss-community-cta.archive-cta::before,
+:is(#community,#about)[data-sss-perf-paused] .sss-community-orbit path,
+:is(#projects,#gallery,#blog,#library,#community)[data-sss-perf-paused] .archive-cta,
+#projects[data-sss-perf-paused] .project-section-footer .text-link {
   animation-play-state: paused !important;
 }
 
