@@ -23,12 +23,10 @@ const posts=(html,prefix)=>{
 };
 const COUNT=/(id="post-count">)\d+(<\/strong>)/;
 
-// Archive header figures that follow the list: distinct topics and BAEKGU devlogs.
+// Archive header figures that follow the list: documents and distinct topics.
+const topicCount=list=>new Set(list.flatMap(p=>[...p.html.matchAll(/class="post-tag-chip"[^>]*>([^<]+)</g)].map(m=>m[1].trim().toLowerCase()))).size;
 const totals=(html,list,what)=>{
-  const topics=new Set(list.flatMap(p=>[...p.html.matchAll(/class="post-tag-chip"[^>]*>([^<]+)</g)].map(m=>m[1].trim().toLowerCase())));
-  const logs=list.filter(p=>p.href.includes('/archive/baekgu-')).length;
-  html=once(html,/(id="topic-count">)\d+(<\/dd>)/,(_,a,b)=>a+topics.size+b,what+' topic count');
-  html=once(html,/(id="devlog-count">)\d+(<\/dd>)/,(_,a,b)=>a+logs+b,what+' devlog count');
+  html=once(html,/(id="topic-count">)\d+(<\/dd>)/,(_,a,b)=>a+topicCount(list)+b,what+' topic count');
   return once(html,/(id="archive-result-count"[^>]*>)\d+/,(_,a)=>a+list.length,what+' result count');
 };
 
@@ -37,6 +35,7 @@ await save('archive/index.html',ko,totals(once(ko,COUNT,(_,a,b)=>a+koPosts.lengt
 
 const home=await read('index.html');
 let next=once(home,COUNT,(_,a,b)=>a+koPosts.length+b,'homepage post count');
+next=once(next,/(id="home-archive-mix">)[^<]*(<\/small>)/,(_,a,b)=>`${a}문서 ${koPosts.length} · 분야 ${topicCount(koPosts)}${b}`,'homepage archive split');
 next=once(next,/(<!-- SSS_ROBOTICS_LATEST_POSTS_START -->)[\s\S]*?(<!-- SSS_ROBOTICS_LATEST_POSTS_END -->)/,(_,a,b)=>
   `${a}\n        <div class="home-static-fallback">\n        ${koPosts.slice(0,LATEST).map(p=>p.html).join('\n        ')}\n        </div>\n        ${b}`,'homepage latest posts');
 await save('index.html',home,next);
