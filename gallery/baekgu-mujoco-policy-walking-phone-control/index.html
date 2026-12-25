@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종 | S급로봇연구소</title>
+<meta name="description" content="2026년 12월 24일 MuJoCo 시뮬레이션 기록입니다. 휴대폰 조이스틱으로 정책 #6을 조종하는 장면, 12개 서보 상태, 반복 보행 자세, 장애물 접근과 접촉 뒤 정지 동작을 6개 핵심 구간으로…">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종 | S급로봇연구소">
+<meta property="og:description" content="2026년 12월 24일 MuJoCo 시뮬레이션 기록입니다. 휴대폰 조이스틱으로 정책 #6을 조종하는 장면, 12개 서보 상태, 반복 보행 자세, 장애물 접근과 접촉 뒤 정지 동작을 6개 핵심 구간으로…">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종 | S급로봇연구소">
+<meta name="twitter:description" content="2026년 12월 24일 MuJoCo 시뮬레이션 기록입니다. 휴대폰 조이스틱으로 정책 #6을 조종하는 장면, 12개 서보 상태, 반복 보행 자세, 장애물 접근과 접촉 뒤 정지 동작을 6개 핵심 구간으로…">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/#album","url":"https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/","name":"백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종","description":"2026년 12월 24일 MuJoCo 시뮬레이션 기록입니다. 휴대폰 조이스틱으로 정책 #6을 조종하는 장면, 12개 서보 상태, 반복 보행 자세, 장애물 접근과 접촉 뒤 정지 동작을 6개 핵심 구간으로…","inLanguage":"ko-KR","datePublished":"2026-12-24","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?v=wm2.tl.80.200","caption":"휴대폰 조이스틱과 MuJoCo 시뮬레이션 화면을 함께 담은 대표 이미지입니다."}]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종","item":"https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/baekgu-mujoco-policy-walking-phone-control/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/baekgu-mujoco-policy-walking-phone-control/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-12-24">2026.12.24</time> · 시뮬레이션</span><h1>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</h1><p class="ph-lead">2026년 12월 24일 MuJoCo 시뮬레이션 기록입니다. 휴대폰 조이스틱으로 정책 #6을 조종하는 장면, 12개 서보 상태, 반복 보행 자세, 장애물 접근과 접촉 뒤 정지 동작을 6개 핵심 구간으로 편집했습니다. 모든 영상은 시뮬레이션이며 실물 로봇 보행 장면이 아닙니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>1</dd></div><div><dt>영상</dt><dd>6</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=0" rel="nofollow">뷰어로 크게 보기</a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=0" rel="nofollow" aria-label="크게 보기: 휴대폰 조이스틱으로 백구 시뮬레이션을 조종하는 화면"><img src="/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 조이스틱으로 백구 시뮬레이션을 조종하는 화면" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 조이스틱과 MuJoCo 시뮬레이션 화면을 함께 담은 대표 이미지입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=1" rel="nofollow" aria-label="영상 재생: 휴대폰 조이스틱 입력에 따른 MuJoCo 정책 #6 보행을 확인하도록 원본에서 핵심 구간을 편집했습니다."><img src="/api/gallery/media/1d6c5050-7a4b-463c-a65c-ed249332c4c7?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="휴대폰 조이스틱 입력에 따른 MuJoCo 정책 #6 보행을 확인하도록 원본에서 핵심 구간을 편집했습니다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 조이스틱 입력에 따른 MuJoCo 정책 #6 보행을 확인하도록 원본에서 핵심 구간을 편집했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=2" rel="nofollow" aria-label="영상 재생: MuJoCo 보행 화면과 12개 서보 설정 상태를 함께 볼 수 있는 구간을 추려 편집했습니다."><img src="/api/gallery/media/a9cbaa47-c282-475b-8989-f95b949323ea?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="MuJoCo 보행 화면과 12개 서보 설정 상태를 함께 볼 수 있는 구간을 추려 편집했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>MuJoCo 보행 화면과 12개 서보 설정 상태를 함께 볼 수 있는 구간을 추려 편집했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=3" rel="nofollow" aria-label="영상 재생: MuJoCo 보행 중 접촉 뒤 정지 상태로 전환되는 구간을 추려 편집했습니다."><img src="/api/gallery/media/a8a05139-51b9-4c89-a28a-a64da4c31a59?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="MuJoCo 보행 중 접촉 뒤 정지 상태로 전환되는 구간을 추려 편집했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>MuJoCo 보행 중 접촉 뒤 정지 상태로 전환되는 구간을 추려 편집했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=4" rel="nofollow" aria-label="영상 재생: 반복 보행 구간을 추려 자세 변화가 빠르게 보이도록 편집했습니다."><img src="/api/gallery/media/0e878762-3961-49bd-843a-0f2a2e54a87a?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="반복 보행 구간을 추려 자세 변화가 빠르게 보이도록 편집했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>반복 보행 구간을 추려 자세 변화가 빠르게 보이도록 편집했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=5" rel="nofollow" aria-label="영상 재생: MuJoCo 장면에서 장애물에 접근하는 보행 시험을 중심으로 편집했습니다."><img src="/api/gallery/media/1d2c11d5-40be-4de8-8e2d-2afd48f47db7?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="MuJoCo 장면에서 장애물에 접근하는 보행 시험을 중심으로 편집했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>MuJoCo 장면에서 장애물에 접근하는 보행 시험을 중심으로 편집했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=6" rel="nofollow" aria-label="영상 재생: 근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간입니다."><img src="/api/gallery/media/d53160b1-e8d3-422d-9df7-d39746ff6a3d?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간입니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">다른 백구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-servo-response-gait-checks/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · 서보 응답과 보행 시뮬레이션 점검</span></a></li>
+<li><a href="/gallery/baekgu-servo-arrival-rotor-inertia/"><time datetime="2026-12-23">2026.12.23</time><span>백구 1호기 개발일지 3 · 서보 도착과 회전 관성</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+<li><a href="/gallery/baekgu-gait-simulation-troubleshooting/"><time datetime="2026-12-21">2026.12.21</time><span>백구 1호기 보행 시뮬레이션과 원인 추적</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer></body></html>
+

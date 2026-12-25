@@ -19,7 +19,8 @@
   filmLink?.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
         event.shiftKey || event.altKey || (filmLink.target && filmLink.target !== "_self")) return;
-    const target = new URL(filmLink.href, location.origin);
+    // href is the album page (for search engines and new tabs); a normal click opens the viewer.
+    const target = new URL(filmLink.dataset.viewer || filmLink.href, location.origin);
     if (target.origin !== location.origin || !/^\/(?:en\/)?gallery\/$/.test(target.pathname) || !target.searchParams.has("album")) return;
     target.searchParams.set("entry", "project-film");
     try { history.pushState({ sssProjectFilmParent: true }, "", projectPath); }

@@ -1,0 +1,180 @@
+// Keep the static HTML that crawlers read in step with the published gallery albums.
+// Source of truth: GET /api/gallery/albums (published albums only, watermarked copies only).
+// Updates: totals and album cards in gallery/ and en/gallery/, one page per album listed in
+// data/gallery-pages.json, and sitemap.xml. js/gallery.js replaces the static cards with live data.
+// Usage: node scripts/sync-gallery.mjs [--check] [--from albums.json] [--allow-shrink]
+import {readFile,writeFile,mkdir,rm,access} from 'node:fs/promises';
+const args=process.argv.slice(2),check=args.includes('--check'),from=args.includes('--from')?args[args.indexOf('--from')+1]:null;
+const SITE='https://www.sssrobotics.com',changed=[];
+const read=f=>readFile(f,'utf8'),exists=f=>access(f).then(()=>true,()=>false);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const once=(s,re,to,what)=>{
+  const n=[...s.matchAll(new RegExp(re.source,re.flags.replace('g','')+'g'))].length;
+  if(n!==1)throw Error(`${what}: expected exactly one match, found ${n}`);
+  return s.replace(re,(...m)=>typeof to==='function'?to(...m):to);
+};
+const save=async(f,before,after)=>{
+  if(before===after)return false;
+  changed.push(f);
+  if(!check){await mkdir(f.replace(/[^/]*$/,'')||'.',{recursive:true});await writeFile(f,after);}
+  return true;
+};
+
+const LANG={
+  ko:{prefix:'',home:'홈',gallery:'갤러리',brand:'S급로봇연구소',locale:'ko-KR',
+    cat:{simulation:'시뮬레이션',robotics:'실물 로봇',research:'연구 활동',events:'현장·행사'},other:'연구',
+    kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',date:'기록일',
+    photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,featured:'백구 연구 앨범',
+    viewer:'뷰어로 크게 보기',archive:'관련 기술 글 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'다른 백구 앨범'},
+  en:{prefix:'/en',home:'HOME',gallery:'GALLERY',brand:'SSS Robotics',locale:'en-US',
+    cat:{simulation:'Simulation',robotics:'Robotics',research:'Research',events:'Events'},other:'Research',
+    kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',date:'Recorded',
+    photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,featured:'BAEKGU research albums',
+    viewer:'Open in the viewer',archive:'Read related research note',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'More BAEKGU albums'}
+};
+// Korean text left in an English field is never published as English.
+const text=(v,lang)=>{
+  const s=String((typeof v==='string'?v:v?.[lang])||'').trim();
+  return lang==='en'&&/[가-힣]/.test(s)?'':s;
+};
+const mediaURL=v=>typeof v==='string'&&/^(\/api\/gallery\/media\/[a-f0-9-]{36}(\?[\w=&.%-]*)?|https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/\w+\.jpg)$/.test(v)?v:'';
+const thumbOf=m=>m.type==='photo'?mediaURL(m.thumb||m.src):m.type==='youtube'?mediaURL(`https://i.ytimg.com/vi/${m.id}/hqdefault.jpg`):mediaURL(m.poster);
+// Same rule as coverOf() in js/gallery.js.
+const coverOf=a=>{
+  const first=t=>a.media.filter(m=>m.type===t).map(thumbOf).find(Boolean)||'';
+  if(!a.photos)return first('video')||first('youtube')||mediaURL(a.cover);
+  return mediaURL(a.cover)||first('photo')||first('youtube')||first('video');
+};
+const dot=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d.replaceAll('-','.'):'';
+const abs=u=>u.startsWith('/')?SITE+u:u;
+
+async function loadAlbums(){
+  if(from)return JSON.parse(await read(from));
+  const r=await fetch(SITE+'/api/gallery/albums',{headers:{'User-Agent':'sssrobotics-gallery-sync'},signal:AbortSignal.timeout(20000)});
+  if(!r.ok)throw Error('Album list: HTTP '+r.status);
+  return r.json();
+}
+const valid=m=>m&&((['photo','video'].includes(m.type)&&mediaURL(m.src))||(m.type==='youtube'&&/^[\w-]{11}$/.test(m.id||'')));
+const data=await loadAlbums();
+if(!Array.isArray(data))throw Error('Album list is not an array');
+const albums=data.filter(a=>a&&/^[\w-]+$/.test(a.id||'')&&text(a.title,'ko')&&Array.isArray(a.media)).map((a,order)=>{
+  // index = position in the album's full media list, which is what the viewer's ?media= expects.
+  const media=a.media.map((m,index)=>({...m,index})).filter(valid),photos=media.filter(m=>m.type==='photo').length;
+  return {...a,media,order,photos,videos:media.length-photos};
+}).filter(a=>a.media.length).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||a.order-b.order);
+
+const galleryKo=await read('gallery/index.html');
+const before=Number(galleryKo.match(/data-stat="albums">(\d+)</)?.[1]||0);
+if(!albums.length||(albums.length<before/2&&!args.includes('--allow-shrink')))throw Error(`Refusing to go from ${before} to ${albums.length} albums (use --allow-shrink if this is intended)`);
+
+const listed=JSON.parse(await read('data/gallery-pages.json'));
+if(new Set(listed.flatMap(p=>[p.id,p.slug])).size!==listed.length*2||listed.some(p=>!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)))throw Error('data/gallery-pages.json: ids and slugs must be unique, slugs lowercase with hyphens');
+const slugs=new Map(listed.map(p=>[p.id,p.slug]));
+const pages=albums.filter(a=>slugs.has(a.id));
+const pagePath=(a,lang)=>`${LANG[lang].prefix}/gallery/${slugs.get(a.id)}/`;
+const titleOf=(a,lang)=>text(a.title,lang)||(lang==='en'?'BAEKGU research album':'');
+
+/* ---------- gallery list pages ---------- */
+const kindOf=a=>a.photos&&a.videos?'mixed':a.videos?'video':'photo';
+function card(a,lang,i){
+  const t=LANG[lang],kind=kindOf(a),cover=coverOf(a),desc=text(a.description,lang),page=slugs.has(a.id);
+  const tag=page?'a':'div',local=cover.startsWith('/');
+  return `<${tag} class="gx-static-card" data-kind="${kind}"${page?` href="${pagePath(a,lang)}"`:''}>`+
+    `<span class="gx-card-media is-ready">${cover?`<img src="${esc(cover)}" alt="" width="800" height="500" loading="${i?'lazy':'eager'}" decoding="async"${local?' draggable="false" data-gx-protect="1"':''}>${local?'<span class="gx-shield" aria-hidden="true"></span>':''}`:''}</span>`+
+    `<span class="gx-card-body"><span class="gx-card-meta"><span class="gx-card-cat">${t.cat[a.category]||t.other}</span>${dot(a.date)?`<time class="gx-card-date" datetime="${a.date}">${dot(a.date)}</time>`:''}</span>`+
+    `<span class="gx-card-kind is-${kind}"><span>${t.kind[kind]}</span></span>`+
+    `<strong class="gx-card-title">${esc(titleOf(a,lang)||text(a.title,'ko'))}</strong>${desc?`<span class="gx-card-desc">${esc(desc)}</span>`:''}`+
+    `<span class="gx-card-counts">${a.photos?`<span class="gx-badge is-photo">${t.photos(a.photos)}</span>`:''}${a.videos?`<span class="gx-badge is-video">${t.videos(a.videos)}</span>`:''}</span></span></${tag}>`;
+}
+const links=(lang,skip)=>pages.filter(a=>a!==skip).map(a=>`<li><a href="${pagePath(a,lang)}"><time datetime="${a.date}">${dot(a.date)}</time><span>${esc(titleOf(a,lang))}</span></a></li>`).join('\n');
+const totals={albums:albums.length,photos:albums.reduce((n,a)=>n+a.photos,0),videos:albums.reduce((n,a)=>n+a.videos,0)};
+function listPage(html,lang){
+  const t=LANG[lang];
+  for(const [k,n] of Object.entries(totals))html=once(html,new RegExp(`(data-stat="${k}">)[^<]*(</dd>)`),(_,a,b)=>a+n.toLocaleString(t.locale)+b,`${lang} ${k} total`);
+  html=once(html,/(<p id="gallery-status" role="status">)[^<]*(<\/p>)/,(_,a,b)=>a+t.albums(albums.length)+b,lang+' status');
+  html=once(html,/(<!-- GALLERY_ALBUMS_START -->)[\s\S]*?(<!-- GALLERY_ALBUMS_END -->)/,(_,a,b)=>`${a}\n${albums.map((x,i)=>card(x,lang,i)).join('\n')}\n${b}`,lang+' album cards');
+  return once(html,/(<!-- GALLERY_PAGES_START -->)[\s\S]*?(<!-- GALLERY_PAGES_END -->)/,(_,a,b)=>
+    `${a}\n${pages.length?`<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">${t.featured}</h2><ul>\n${links(lang)}\n</ul></nav>\n`:''}${b}`,lang+' album page links');
+}
+
+/* ---------- one page per listed album ---------- */
+const clip=(s,n)=>{if(s.length<=n)return s;const cut=s.slice(0,n),stop=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('다. ')+1);return stop>n*.4?cut.slice(0,stop+1).trim():cut.slice(0,cut.lastIndexOf(' ')).replace(/[,;·]$/,'')+'…';};
+async function albumPage(shell,a,lang){
+  const t=LANG[lang],title=titleOf(a,lang),path=pagePath(a,lang),url=SITE+path,other=lang==='ko'?'en':'ko';
+  const captions=a.media.map(m=>text(m.caption,lang)||text(m.alt,lang)),lead=text(a.description,lang);
+  const desc=clip((lead||captions.filter(Boolean).slice(0,3).map(c=>c.replace(/[.\s]+$/,'')+'.').join(' ')||title).replace(/\s+/g,' '),lang==='ko'?120:155),full=`${title} | ${t.brand}`;
+  const cover=abs(coverOf(a)||'/images/optimized/og-image-1200.jpg'),home=`${SITE}${t.prefix}/`,list=`${SITE}${t.prefix}/gallery/`;
+  const viewer=n=>`${t.prefix}/gallery/?album=${a.id}&amp;media=${n}`;
+  const graph={'@context':'https://schema.org','@graph':[
+    {'@type':'ImageGallery','@id':url+'#album',url,name:title,description:desc,inLanguage:t.locale,datePublished:a.date,primaryImageOfPage:cover,
+      publisher:{'@type':'Organization','@id':SITE+'/#organization',name:t.brand,url:SITE+'/'},
+      isPartOf:{'@type':'CollectionPage','@id':list+'#collection',url:list},breadcrumb:{'@id':url+'#breadcrumb'},
+      image:a.media.map((m,i)=>m.type==='photo'&&!m.thirdParty?{'@type':'ImageObject',contentUrl:abs(m.src),...(captions[i]?{caption:captions[i]}:{})}:null).filter(Boolean)},
+    {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[[lang==='ko'?'홈':'Home',home],[lang==='ko'?'갤러리':'Gallery',list],[title,url]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}]};
+  const meta=(html,attr,name,value)=>once(html,new RegExp(`(<meta ${attr}="${name}" content=")[^"]*(">)`),(_,x,y)=>x+esc(value)+y,`${lang} ${name}`);
+  let h=shell;
+  h=once(h,/<title>[^<]*<\/title>/,()=>`<title>${esc(full)}</title>`,'title');
+  h=meta(h,'name','description',desc);
+  h=once(h,/(<link rel="canonical" href=")[^"]*/,(_,x)=>x+url,'canonical');
+  for(const [k,v] of [['og:title',full],['og:description',desc],['og:url',url],['og:image',cover],['og:image:secure_url',cover],['og:image:alt',title]])h=meta(h,'property',k,v);
+  h=h.replace(/<meta property="og:image:(type|width|height)"[^>]*>\n?/g,'');
+  for(const [k,v] of [['twitter:title',full],['twitter:description',desc],['twitter:image',cover]])h=meta(h,'name',k,v);
+  h=once(h,/<script type="application\/ld\+json">[\s\S]*?<\/script>/,()=>`<script type="application/ld+json">${JSON.stringify(graph).replace(/</g,'\\u003c')}</script>`,'structured data');
+  for(const l of ['ko','en'])h=once(h,new RegExp(`(<link rel="alternate" hreflang="${l}" href=")[^"]*`),(_,x)=>x+SITE+pagePath(a,l),'hreflang '+l);
+  h=once(h,/(<a class="language-switch" href=")[^"]*/,(_,x)=>x+SITE+pagePath(a,other),'language switch');
+  h=h.replace(/<!-- GALLERY_QUERY_START -->[\s\S]*?<!-- GALLERY_QUERY_END -->\n?/,'')
+    .replace(/<link rel="stylesheet" href="\/css\/list-navigation\.css[^>]*>\n?/,'')
+    .replace(/<script src="\/js\/(project-collection|list-navigation)\.js[^>]*><\/script>\n?/g,'');
+  h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261226-v1" defer></script>','gallery script');
+  h=once(h,/(<body class="[^"]*\bgallery-page\b[^"]*)"/,(_,x)=>x+' gallery-album-page"','body');
+  const archive=[text(a.archive,lang),lang==='en'&&typeof a.archive?.ko==='string'?'/en'+a.archive.ko:''].find(p=>/^\/(en\/)?archive\/[a-z0-9-]+\/$/.test(p));
+  const related=archive&&await exists(archive.slice(1)+'index.html')?`<a class="gx-btn" href="${archive}">${t.archive} <span aria-hidden="true">↗</span></a>`:'';
+  const figures=a.media.map((m,i)=>{
+    const src=thumbOf(m),still=m.type==='photo',alt=text(m.alt,lang)||captions[i]||title,label=`${still?t.enlarge:t.play}: ${alt}`;
+    return `<figure class="gx-figure"><a class="gx-card-media is-ready${src?'':' is-fallback'}${still?'':' is-play'}" href="${viewer(m.index)}" rel="nofollow" aria-label="${esc(label)}">`+
+      `${src?`<img src="${esc(src)}" alt="${esc(alt)}" width="800" height="500" loading="${i<2?'eager':'lazy'}" decoding="async"${src.startsWith('/')?' draggable="false" data-gx-protect="1"':''}><span class="gx-shield" aria-hidden="true"></span>`:''}</a>`+
+      `${captions[i]?`<figcaption>${esc(captions[i])}${m.thirdParty?`<span class="gx-rights-note">${lang==='ko'?'외부 저작물 · 권리는 해당 저작권자에게 있습니다':'Third-party content · rights remain with the respective owner'}</span>`:''}</figcaption>`:''}</figure>`;
+  }).join('\n');
+  const stats=[[t.photo,a.photos],[t.video,a.videos]].filter(x=>x[1]).map(([k,n])=>`<div><dt>${k}</dt><dd>${n}</dd></div>`).join('');
+  const more=links(lang,a);
+  const main=`<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="${lang==='ko'?'현재 위치':'Breadcrumb'}"><a href="${t.prefix}/">${t.home}</a><span aria-hidden="true">/</span><a href="${t.prefix}/gallery/">${t.gallery}</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="${a.date}">${dot(a.date)}</time> · ${t.cat[a.category]||t.other}</span><h1>${esc(title)}</h1>${lead?`<p class="ph-lead">${esc(lead)}</p>`:''}</div>
+<dl class="ph-stats" aria-label="${t.media}">${stats}</dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="${viewer(0)}" rel="nofollow">${t.viewer}</a>${related}</div>
+<section class="gx-figures" aria-label="${t.media}">
+${figures}
+</section>
+${more?`<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">${t.more}</h2><ul>\n${more}\n</ul></nav>\n`:''}<p class="gx-album-back"><a class="gx-related" href="${t.prefix}/gallery/">${t.all}</a></p>
+</div>
+</main>`;
+  return once(h,/<main class="gallery-main">[\s\S]*<\/main>/,()=>main,'main');
+}
+
+const touched=new Set();
+for(const lang of ['ko','en']){
+  const dir=LANG[lang].prefix.slice(1)+(lang==='en'?'/':'')+'gallery/',file=dir+'index.html',html=lang==='ko'?galleryKo:await read(file);
+  const next=listPage(html,lang);
+  if(await save(file,html,next))touched.add(`${LANG[lang].prefix}/gallery/`);
+  for(const a of pages){
+    const f=dir+slugs.get(a.id)+'/index.html',old=await exists(f)?await read(f):'';
+    if(await save(f,old,await albumPage(next,a,lang)))touched.add(pagePath(a,lang));
+  }
+  // An album that is no longer published loses its page.
+  for(const p of listed)if(!pages.some(a=>a.id===p.id)&&await exists(dir+p.slug+'/index.html')){changed.push(dir+p.slug+'/ (removed)');if(!check)await rm(dir+p.slug,{recursive:true});}
+}
+
+const sitemap=await read('sitemap.xml'),today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const dates=new Map([...sitemap.matchAll(/<loc>https:\/\/www\.sssrobotics\.com([^<]*)<\/loc>\s*<lastmod>([^<]+)/g)].map(m=>[m[1],m[2]]));
+const dateOf=p=>touched.has(p)||!dates.has(p)?today:dates.get(p);
+let map=sitemap.replace(/ *<url><loc>https:\/\/www\.sssrobotics\.com(?:\/en)?\/gallery\/[a-z0-9-]+\/<\/loc>.*?<\/url>\n/g,'');
+for(const p of ['/gallery/','/en/gallery/'])map=once(map,new RegExp(`(<loc>${SITE.replace(/\./g,'\\.')}${p}</loc>\\s*<lastmod>)[^<]+`),(_,x)=>x+dateOf(p),'sitemap '+p);
+map=once(map,/( *<url><loc>https:\/\/www\.sssrobotics\.com\/en\/gallery\/<\/loc>.*?<\/url>\n)/,(_,x)=>x+pages.flatMap(a=>['ko','en'].map(l=>`  <url><loc>${SITE}${pagePath(a,l)}</loc><lastmod>${dateOf(pagePath(a,l))}</lastmod></url>\n`)).join(''),'sitemap album pages');
+await save('sitemap.xml',sitemap,map);
+
+if(check&&changed.length){console.error('Out of date: '+changed.join(', ')+'\nRun node scripts/sync-gallery.mjs');process.exit(1);}
+console.log(changed.length?'Updated: '+changed.join(', '):'Already up to date',`(${totals.albums} albums, ${totals.photos} photos, ${totals.videos} videos, ${pages.length} album pages)`);

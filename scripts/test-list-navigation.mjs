@@ -11,7 +11,7 @@ try {
     assert.ok(html.includes('list-navigation.css?v=20261225-desktop-v3'),route+' CSS cache version');
     assert.ok(html.includes('list-navigation.js?v=20261225-chronology-v4'),route+' JS cache version');
     const en=route.startsWith('en/'),gallery=route.includes('gallery/');
-    assert.ok(html.includes(gallery?'gallery.js?v=20261225-toc-chronology-v2':'project-collection.js?v=20261225-toc-chronology-v2'),route+' renderer cache version');
+    assert.ok(html.includes(gallery?'gallery.js?v=20261226-static-v1':'project-collection.js?v=20261225-toc-chronology-v2'),route+' renderer cache version');
     const grid=gallery?'gallery-grid':'project-items-grid',title=gallery?'gx-card-title':'pc-card-title';
     assert.ok(html.includes('id="'+grid+'"'),route+' grid');
     for(const [width,height] of [[1600,900],[1280,800],[390,844]]){

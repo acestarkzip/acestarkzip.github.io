@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션 | S급로봇연구소</title>
+<meta name="description" content="백구 1호기에서 실물 센서만 쓰는 학생 정책 증류, 서보 오차를 반영한 재학습, numpy 실행기와 안전 감시기, 휴대폰 조종 시뮬레이션을 기록했습니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션 | S급로봇연구소">
+<meta property="og:description" content="백구 1호기에서 실물 센서만 쓰는 학생 정책 증류, 서보 오차를 반영한 재학습, numpy 실행기와 안전 감시기, 휴대폰 조종 시뮬레이션을 기록했습니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션 | S급로봇연구소">
+<meta name="twitter:description" content="백구 1호기에서 실물 센서만 쓰는 학생 정책 증류, 서보 오차를 반영한 재학습, numpy 실행기와 안전 감시기, 휴대폰 조종 시뮬레이션을 기록했습니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/#album","url":"https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/","name":"BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션","description":"백구 1호기에서 실물 센서만 쓰는 학생 정책 증류, 서보 오차를 반영한 재학습, numpy 실행기와 안전 감시기, 휴대폰 조종 시뮬레이션을 기록했습니다.","inLanguage":"ko-KR","datePublished":"2026-12-22","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/64da1f8d-2d99-4987-8033-7914d0b3062a?v=wm2.tl.80.200","caption":"학생 정책 평가 화면에 기록된 초기 수치입니다(2.3 kg 조건, 넘어짐 0회 등). 이 결과는 학생이 몸통 속도를 입력으로 사용하고 기준 자세도 잘못 설정된 사실이 확인되기 전 자료이므로, 실물용 학생 정책의 유효 성능으로 해석하지 않습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/549cd61e-ffe8-4669-8ffa-49de5cc0c6a2?v=wm2.tl.80.200","caption":"실물 오차를 반영해 지연 0~40 ms, 서보 힘 ±20%, 영점 오차 ±0.03 rad 조건으로 재학습을 시작한 설정 화면입니다. 함께 기록된 초기 학생 정책 결과는 후속 점검에서 오류가 확인되어 유효 성능으로 보지 않습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/b6b0bae4-c2ef-41d8-b85c-f62255366ae9?v=wm2.tl.80.200","caption":"실물 센서 입력만 사용하는 학생 정책의 초기 증류 시작 화면입니다. 이후 학생 입력 설정 오류와 기준 자세 덮어쓰기 버그가 발견되어, 이 초기 학습 결과는 최종 정책 성능으로 사용할 수 없습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/54c744f5-5692-48fd-8f1b-63e9eae9362a?v=wm2.tl.80.200","caption":"초기 학생 정책 증류 300회 완료와 행동 손실 0.0004를 기록한 화면입니다. 이 정책은 입력 및 기준 자세 설정 오류가 있었던 상태에서 학습되어, 최종 실물용 정책 결과를 나타내지 않습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/434b4e46-5c95-4c8e-b04f-00de04ee93ab?v=wm2.tl.80.200","caption":"휴대폰 조종 페이지의 오프라인 화면입니다. 전후·좌우 조이스틱과 회전 조절, 손을 떼면 0으로 복귀하는 명령, 래치 방식 정지 버튼을 보여줍니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?v=wm2.tl.80.200","caption":"휴대폰 조이스틱을 위로 밀어 시뮬레이션 속 백구에 전진 0.29 m/s 명령을 보내는 화면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/031888f8-7f70-4156-a795-d55927aa249e?v=wm2.tl.80.200","caption":"휴대폰 조이스틱을 왼쪽으로 밀어 시뮬레이션 속 백구에 옆걸음 0.15 m/s 명령을 보내는 화면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/00163033-c01c-4dae-96d7-a47a994bf284?v=wm2.tl.80.200","caption":"휴대폰 회전 슬라이더로 시뮬레이션 속 백구에 제자리 회전 0.80 rad/s 명령을 보내는 화면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/90177f51-ac7a-488b-ade8-6c76788b12a0?v=wm2.tl.80.200","caption":"휴대폰 정지 버튼을 눌러 명령을 0으로 고정하고, 버튼을 다시 누를 때까지 정지 상태를 유지하는 화면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/ffe319b8-4009-40d5-807d-7deb0cdff2a3?v=wm2.tl.80.200","caption":"초기 흔들림 조건 비교표로, 오전 학생 6,728회와 새 학생 1회의 넘어짐 수를 기록합니다. 학생 입력·기준 자세 오류가 포함된 비교이므로 학생 정책의 최종 성능으로 해석하지 않습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/387c936e-bef6-4c13-b663-ac7b1692e152?v=wm2.tl.80.200","caption":"학생 입력 오류를 수정한 뒤 진행한 재증류 화면입니다(161/300회, 행동 오차 0.0088). 몸통 속도 없이 학습한 새 학생이므로 초기 결과보다 어려운 조건이며, 당시 재학습은 진행 중이었습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/ff9cc9eb-f2f3-48b1-87b2-8a8daff9ef6b?v=wm2.tl.80.200","caption":"시뮬레이션 기준 자세 버그 비교입니다. 설계 자세는 허벅지 +20.1°·무릎 -29.8°, 오류가 있던 정책의 정지 자세는 +7.4°·-18.5°, 수정 후 1분 검사에서는 +20.5°·-31.4°였습니다. 수정된 자세로 정책을 다시 학습 중이며 실물 시험 결과는 아닙니다."}]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션","item":"https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/baekgu-sim-to-real-policy-phone-teleop/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/baekgu-sim-to-real-policy-phone-teleop/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-12-22">2026.12.22</time> · 시뮬레이션</span><h1>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</h1><p class="ph-lead">백구 1호기에서 실물 센서만 쓰는 학생 정책 증류, 서보 오차를 반영한 재학습, numpy 실행기와 안전 감시기, 휴대폰 조종 시뮬레이션을 기록했습니다. 점검 중 학생 관측값과 기준 자세 설정 오류를 찾아 수정했고, 설계 자세 정책은 다시 학습 중입니다. 모든 장면은 시뮬레이션이며 실물 서보 주행은 아직 검증되지 않았습니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>12</dd></div><div><dt>영상</dt><dd>1</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=0" rel="nofollow">뷰어로 크게 보기</a><a class="gx-btn" href="/archive/baekgu-real-robot-policy-phone-teleop/">관련 기술 글 읽기 <span aria-hidden="true">↗</span></a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=0" rel="nofollow" aria-label="크게 보기: 학생 정책 평가 화면에 기록된 초기 수치입니다(2.3 kg 조건, 넘어짐 0회 등). 이 결과는 학생이 몸통 속도를 입력으로 사용하고 기준 자세도 잘못 설정된 사실이 확인되기 전 자료이므로, 실물용 학생 정책의 유효 성능으로 해석하지 않습니다."><img src="/api/gallery/media/64da1f8d-2d99-4987-8033-7914d0b3062a?variant=thumb&amp;v=wm2.tl.80.200" alt="학생 정책 평가 화면에 기록된 초기 수치입니다(2.3 kg 조건, 넘어짐 0회 등). 이 결과는 학생이 몸통 속도를 입력으로 사용하고 기준 자세도 잘못 설정된 사실이 확인되기 전 자료이므로, 실물용 학생 정책의 유효 성능으로 해석하지 않습니다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>학생 정책 평가 화면에 기록된 초기 수치입니다(2.3 kg 조건, 넘어짐 0회 등). 이 결과는 학생이 몸통 속도를 입력으로 사용하고 기준 자세도 잘못 설정된 사실이 확인되기 전 자료이므로, 실물용 학생 정책의 유효 성능으로 해석하지 않습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=1" rel="nofollow" aria-label="크게 보기: 실물 오차를 반영해 지연 0~40 ms, 서보 힘 ±20%, 영점 오차 ±0.03 rad 조건으로 재학습을 시작한 설정 화면입니다. 함께 기록된 초기 학생 정책 결과는 후속 점검에서 오류가 확인되어 유효 성능으로 보지 않습니다."><img src="/api/gallery/media/549cd61e-ffe8-4669-8ffa-49de5cc0c6a2?variant=thumb&amp;v=wm2.tl.80.200" alt="실물 오차를 반영해 지연 0~40 ms, 서보 힘 ±20%, 영점 오차 ±0.03 rad 조건으로 재학습을 시작한 설정 화면입니다. 함께 기록된 초기 학생 정책 결과는 후속 점검에서 오류가 확인되어 유효 성능으로 보지 않습니다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>실물 오차를 반영해 지연 0~40 ms, 서보 힘 ±20%, 영점 오차 ±0.03 rad 조건으로 재학습을 시작한 설정 화면입니다. 함께 기록된 초기 학생 정책 결과는 후속 점검에서 오류가 확인되어 유효 성능으로 보지 않습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=2" rel="nofollow" aria-label="크게 보기: 실물 센서 입력만 사용하는 학생 정책의 초기 증류 시작 화면입니다. 이후 학생 입력 설정 오류와 기준 자세 덮어쓰기 버그가 발견되어, 이 초기 학습 결과는 최종 정책 성능으로 사용할 수 없습니다."><img src="/api/gallery/media/b6b0bae4-c2ef-41d8-b85c-f62255366ae9?variant=thumb&amp;v=wm2.tl.80.200" alt="실물 센서 입력만 사용하는 학생 정책의 초기 증류 시작 화면입니다. 이후 학생 입력 설정 오류와 기준 자세 덮어쓰기 버그가 발견되어, 이 초기 학습 결과는 최종 정책 성능으로 사용할 수 없습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>실물 센서 입력만 사용하는 학생 정책의 초기 증류 시작 화면입니다. 이후 학생 입력 설정 오류와 기준 자세 덮어쓰기 버그가 발견되어, 이 초기 학습 결과는 최종 정책 성능으로 사용할 수 없습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=3" rel="nofollow" aria-label="크게 보기: 초기 학생 정책 증류 300회 완료와 행동 손실 0.0004를 기록한 화면입니다. 이 정책은 입력 및 기준 자세 설정 오류가 있었던 상태에서 학습되어, 최종 실물용 정책 결과를 나타내지 않습니다."><img src="/api/gallery/media/54c744f5-5692-48fd-8f1b-63e9eae9362a?variant=thumb&amp;v=wm2.tl.80.200" alt="초기 학생 정책 증류 300회 완료와 행동 손실 0.0004를 기록한 화면입니다. 이 정책은 입력 및 기준 자세 설정 오류가 있었던 상태에서 학습되어, 최종 실물용 정책 결과를 나타내지 않습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>초기 학생 정책 증류 300회 완료와 행동 손실 0.0004를 기록한 화면입니다. 이 정책은 입력 및 기준 자세 설정 오류가 있었던 상태에서 학습되어, 최종 실물용 정책 결과를 나타내지 않습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=4" rel="nofollow" aria-label="크게 보기: 휴대폰 조종 페이지의 오프라인 화면입니다. 전후·좌우 조이스틱과 회전 조절, 손을 떼면 0으로 복귀하는 명령, 래치 방식 정지 버튼을 보여줍니다."><img src="/api/gallery/media/434b4e46-5c95-4c8e-b04f-00de04ee93ab?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 조종 페이지의 오프라인 화면입니다. 전후·좌우 조이스틱과 회전 조절, 손을 떼면 0으로 복귀하는 명령, 래치 방식 정지 버튼을 보여줍니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 조종 페이지의 오프라인 화면입니다. 전후·좌우 조이스틱과 회전 조절, 손을 떼면 0으로 복귀하는 명령, 래치 방식 정지 버튼을 보여줍니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=5" rel="nofollow" aria-label="영상 재생: 56초 하이라이트: 휴대폰 조종 페이지에서 Isaac Sim 속 백구에 전진·옆걸음·회전·정지 명령을 보내는 장면입니다. 당시 정책에는 학생 입력과 기준 자세 오류가 있었으므로, 이 영상은 휴대폰→안전 감시기→정책→시뮬레이터 명령 경로가 동작한 기록입니다. 정상 보행이나 실물 로봇 성능을 입증하지 않습니다."><img src="/api/gallery/media/45729d9b-cfe9-41f6-b796-cc79039eeaf1?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="56초 하이라이트: 휴대폰 조종 페이지에서 Isaac Sim 속 백구에 전진·옆걸음·회전·정지 명령을 보내는 장면입니다. 당시 정책에는 학생 입력과 기준 자세 오류가 있었으므로, 이 영상은 휴대폰→안전 감시기→정책→시뮬레이터 명령 경로가 동작한 기록입니다. 정상 보행이나 실물 로봇 성능을 입증하지 않습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>56초 하이라이트: 휴대폰 조종 페이지에서 Isaac Sim 속 백구에 전진·옆걸음·회전·정지 명령을 보내는 장면입니다. 당시 정책에는 학생 입력과 기준 자세 오류가 있었으므로, 이 영상은 휴대폰→안전 감시기→정책→시뮬레이터 명령 경로가 동작한 기록입니다. 정상 보행이나 실물 로봇 성능을 입증하지 않습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=6" rel="nofollow" aria-label="크게 보기: 휴대폰 조이스틱을 위로 밀어 시뮬레이션 속 백구에 전진 0.29 m/s 명령을 보내는 화면입니다."><img src="/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 조이스틱을 위로 밀어 시뮬레이션 속 백구에 전진 0.29 m/s 명령을 보내는 화면입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 조이스틱을 위로 밀어 시뮬레이션 속 백구에 전진 0.29 m/s 명령을 보내는 화면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=7" rel="nofollow" aria-label="크게 보기: 휴대폰 조이스틱을 왼쪽으로 밀어 시뮬레이션 속 백구에 옆걸음 0.15 m/s 명령을 보내는 화면입니다."><img src="/api/gallery/media/031888f8-7f70-4156-a795-d55927aa249e?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 조이스틱을 왼쪽으로 밀어 시뮬레이션 속 백구에 옆걸음 0.15 m/s 명령을 보내는 화면입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 조이스틱을 왼쪽으로 밀어 시뮬레이션 속 백구에 옆걸음 0.15 m/s 명령을 보내는 화면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=8" rel="nofollow" aria-label="크게 보기: 휴대폰 회전 슬라이더로 시뮬레이션 속 백구에 제자리 회전 0.80 rad/s 명령을 보내는 화면입니다."><img src="/api/gallery/media/00163033-c01c-4dae-96d7-a47a994bf284?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 회전 슬라이더로 시뮬레이션 속 백구에 제자리 회전 0.80 rad/s 명령을 보내는 화면입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 회전 슬라이더로 시뮬레이션 속 백구에 제자리 회전 0.80 rad/s 명령을 보내는 화면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=9" rel="nofollow" aria-label="크게 보기: 휴대폰 정지 버튼을 눌러 명령을 0으로 고정하고, 버튼을 다시 누를 때까지 정지 상태를 유지하는 화면입니다."><img src="/api/gallery/media/90177f51-ac7a-488b-ade8-6c76788b12a0?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 정지 버튼을 눌러 명령을 0으로 고정하고, 버튼을 다시 누를 때까지 정지 상태를 유지하는 화면입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>휴대폰 정지 버튼을 눌러 명령을 0으로 고정하고, 버튼을 다시 누를 때까지 정지 상태를 유지하는 화면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=10" rel="nofollow" aria-label="크게 보기: 초기 흔들림 조건 비교표로, 오전 학생 6,728회와 새 학생 1회의 넘어짐 수를 기록합니다. 학생 입력·기준 자세 오류가 포함된 비교이므로 학생 정책의 최종 성능으로 해석하지 않습니다."><img src="/api/gallery/media/ffe319b8-4009-40d5-807d-7deb0cdff2a3?variant=thumb&amp;v=wm2.tl.80.200" alt="초기 흔들림 조건 비교표로, 오전 학생 6,728회와 새 학생 1회의 넘어짐 수를 기록합니다. 학생 입력·기준 자세 오류가 포함된 비교이므로 학생 정책의 최종 성능으로 해석하지 않습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>초기 흔들림 조건 비교표로, 오전 학생 6,728회와 새 학생 1회의 넘어짐 수를 기록합니다. 학생 입력·기준 자세 오류가 포함된 비교이므로 학생 정책의 최종 성능으로 해석하지 않습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=11" rel="nofollow" aria-label="크게 보기: 학생 입력 오류를 수정한 뒤 진행한 재증류 화면입니다(161/300회, 행동 오차 0.0088). 몸통 속도 없이 학습한 새 학생이므로 초기 결과보다 어려운 조건이며, 당시 재학습은 진행 중이었습니다."><img src="/api/gallery/media/387c936e-bef6-4c13-b663-ac7b1692e152?variant=thumb&amp;v=wm2.tl.80.200" alt="학생 입력 오류를 수정한 뒤 진행한 재증류 화면입니다(161/300회, 행동 오차 0.0088). 몸통 속도 없이 학습한 새 학생이므로 초기 결과보다 어려운 조건이며, 당시 재학습은 진행 중이었습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>학생 입력 오류를 수정한 뒤 진행한 재증류 화면입니다(161/300회, 행동 오차 0.0088). 몸통 속도 없이 학습한 새 학생이므로 초기 결과보다 어려운 조건이며, 당시 재학습은 진행 중이었습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=12" rel="nofollow" aria-label="크게 보기: 설계 자세, 오류 정책, 수정 후 1분 검사에서 허벅지와 무릎 각도를 비교한 막대그래프."><img src="/api/gallery/media/ff9cc9eb-f2f3-48b1-87b2-8a8daff9ef6b?variant=thumb&amp;v=wm2.tl.80.200" alt="설계 자세, 오류 정책, 수정 후 1분 검사에서 허벅지와 무릎 각도를 비교한 막대그래프." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>시뮬레이션 기준 자세 버그 비교입니다. 설계 자세는 허벅지 +20.1°·무릎 -29.8°, 오류가 있던 정책의 정지 자세는 +7.4°·-18.5°, 수정 후 1분 검사에서는 +20.5°·-31.4°였습니다. 수정된 자세로 정책을 다시 학습 중이며 실물 시험 결과는 아닙니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">다른 백구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-servo-response-gait-checks/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · 서보 응답과 보행 시뮬레이션 점검</span></a></li>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/baekgu-servo-arrival-rotor-inertia/"><time datetime="2026-12-23">2026.12.23</time><span>백구 1호기 개발일지 3 · 서보 도착과 회전 관성</span></a></li>
+<li><a href="/gallery/baekgu-gait-simulation-troubleshooting/"><time datetime="2026-12-21">2026.12.21</time><span>백구 1호기 보행 시뮬레이션과 원인 추적</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer></body></html>
+

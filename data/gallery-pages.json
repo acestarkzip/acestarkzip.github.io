@@ -1,0 +1,7 @@
+[
+  { "id": "25f9eaa9-dded-4cef-9119-22e6611a69fa", "slug": "baekgu-servo-response-gait-checks" },
+  { "id": "e5cc8414-1817-4a01-980b-bd3568ac1def", "slug": "baekgu-mujoco-policy-walking-phone-control" },
+  { "id": "e644dbfd-db22-4c84-baef-5b4954cae256", "slug": "baekgu-servo-arrival-rotor-inertia" },
+  { "id": "5059277f-b483-4c74-9549-22f6b952ed54", "slug": "baekgu-sim-to-real-policy-phone-teleop" },
+  { "id": "878a2452-5467-4ccd-aec2-351fe67e9eaf", "slug": "baekgu-gait-simulation-troubleshooting" }
+]

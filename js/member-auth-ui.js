@@ -943,7 +943,7 @@
   const get=url=>fetch(url,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error(url);return r.json();});
   const loc=v=>typeof v==="string"?v:v?.[en?"en":"ko"]||v?.ko||v?.en||"";
   const local=v=>{try{const u=new URL(v,location.origin);return u.origin===location.origin?u:null;}catch{return null;}};
-  const idOf=c=>{const u=local(c.getAttribute("href"));if(!u)return "";const album=u.searchParams.get("album");return album?"gallery:"+album:"archive:"+u.pathname.replace(/^\/en(?=\/archive\/)/,"");};
+  const idOf=c=>{const u=local(c.getAttribute("href"));if(!u)return "";const album=c.dataset.albumId||u.searchParams.get("album");return album?"gallery:"+album:"archive:"+u.pathname.replace(/^\/en(?=\/archive\/)/,"");};
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
   /* English titles, summaries, topics and links come from the English archive list. */
   const englishPosts=()=>fetch("/en/archive/",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("english archive");return r.text();}).then(html=>new Map([...new DOMParser().parseFromString(html,"text/html").querySelectorAll('a.post-item[href^="/en/archive/"]')].map(p=>["archive:"+p.getAttribute("href").slice(3),{url:p.getAttribute("href"),title:p.querySelector(".post-title")?.textContent||"",description:p.querySelector(".post-memo")?.textContent||"",topics:(p.dataset.topics||"").split("|").filter(Boolean)}])));

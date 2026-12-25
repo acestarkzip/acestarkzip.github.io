@@ -46,8 +46,8 @@
 /* Album grid & card (homepage cinematic card language, flat on a grid) */
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(14px,1.8vw,20px)}
 .gallery-grid[hidden]{display:none}
-.gallery-card{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr;width:100%;min-width:0;padding:0;margin:0;text-align:left;font:inherit;color:var(--gx-text);background:#0f1914;border:1px solid var(--gx-line-strong);border-radius:var(--gx-radius);overflow:hidden;cursor:pointer;transition:transform .28s var(--gx-ease),border-color .2s ease,box-shadow .28s ease;contain:layout paint}
-.gallery-card::after{content:"";position:absolute;inset:auto 10% 0;height:2px;background:linear-gradient(90deg,transparent,var(--gx-accent-bright),transparent);opacity:0;transition:opacity .25s ease;pointer-events:none}
+:is(.gallery-card,.gx-static-card){position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr;width:100%;min-width:0;padding:0;margin:0;text-align:left;font:inherit;color:var(--gx-text);background:#0f1914;border:1px solid var(--gx-line-strong);border-radius:var(--gx-radius);overflow:hidden;cursor:pointer;transition:transform .28s var(--gx-ease),border-color .2s ease,box-shadow .28s ease;contain:layout paint}
+:is(.gallery-card,.gx-static-card)::after{content:"";position:absolute;inset:auto 10% 0;height:2px;background:linear-gradient(90deg,transparent,var(--gx-accent-bright),transparent);opacity:0;transition:opacity .25s ease;pointer-events:none}
 .gx-card-media{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#070b08}
 .gx-card-media img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s ease}
 .gx-card-media.is-ready img{opacity:1}
@@ -83,11 +83,11 @@
 .gx-badge.is-video{border-color:#c17b3d;background:linear-gradient(135deg,#432817,#2d2116);color:#ffe0b5}
 .gx-badge.is-video::before{border-radius:0;width:0;height:0;background:none;border-left:8px solid #ffb65c;border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 0 3px rgba(255,182,92,.65))}
 @media(hover:hover){
- .gallery-card:hover{transform:translateY(-3px);border-color:#7fae4c;box-shadow:0 14px 28px rgba(0,0,0,.45)}
- .gallery-card:hover::after{opacity:.9}
- .gallery-card:hover .gx-card-open{background:var(--gx-accent-bg);border-color:var(--gx-accent-bright);transform:rotate(45deg)}
+ :is(.gallery-card,.gx-static-card):hover{transform:translateY(-3px);border-color:#7fae4c;box-shadow:0 14px 28px rgba(0,0,0,.45)}
+ :is(.gallery-card,.gx-static-card):hover::after{opacity:.9}
+ :is(.gallery-card,.gx-static-card):hover .gx-card-open{background:var(--gx-accent-bg);border-color:var(--gx-accent-bright);transform:rotate(45deg)}
 }
-.gallery-card:focus-visible{outline-offset:4px;border-color:var(--gx-accent-bright)}
+:is(.gallery-card,.gx-static-card):focus-visible{outline-offset:4px;border-color:var(--gx-accent-bright)}
 .gx-skeleton{display:grid;gap:10px;padding-bottom:18px;border:1px solid var(--gx-line);border-radius:var(--gx-radius);overflow:hidden;background:var(--gx-surface)}
 .gx-skeleton span{display:block;aspect-ratio:16/10}
 .gx-skeleton i{display:block;height:12px;margin:4px 18px 0;border-radius:6px}.gx-skeleton i+i{width:55%;height:10px}
@@ -175,7 +175,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 @media(min-width:761px) and (max-width:1100px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){
  .gallery-page *,.gallery-page *::before,.gallery-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
- .gallery-card:hover,.gallery-card:hover .gx-card-media img{transform:none}
+ :is(.gallery-card,.gx-static-card):hover,:is(.gallery-card,.gx-static-card):hover .gx-card-media img{transform:none}
 }
 
 /* Localized labels use the sans stack; mono is kept for dates, counts and the kicker. */
@@ -249,3 +249,21 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 }
 
 .gx-viewer-info .gx-project-save{margin:0 0 12px}
+
+/* Static album cards (HTML before the live list arrives) and album pages. */
+.gx-static-card{text-decoration:none}div.gx-static-card{cursor:default}
+.gx-album-links{margin-top:clamp(32px,4vw,52px);padding-top:24px;border-top:1px solid var(--gx-line)}
+.gx-album-links h2{margin:0 0 12px;font-size:20px;letter-spacing:-.02em;color:var(--gx-text)}
+.gx-album-links ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.gx-album-links a{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;min-height:44px;padding:11px 16px;box-sizing:border-box;border:1px solid var(--gx-line);border-radius:var(--gx-radius-sm);background:var(--gx-surface);color:var(--gx-text);text-decoration:none;line-height:1.45;word-break:keep-all;transition:border-color .15s}
+.gx-album-links a:hover{border-color:var(--gx-accent-bright)}
+.gx-album-links time{color:var(--gx-accent-ink);font:12px var(--mono,monospace)}
+.gallery-album-page .ph h1{font-size:clamp(26px,3.6vw,46px);line-height:1.18;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+.gx-album-actions{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 22px}.gx-album-actions .gx-btn{text-decoration:none}
+.gx-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.2vw,28px)}
+.gx-figure{margin:0;border:1px solid var(--gx-line-strong);border-radius:var(--gx-radius);overflow:hidden;background:#0f1914}
+.gx-figure figcaption{padding:13px 18px 16px;color:var(--gx-text-2);font-size:14.5px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.gx-figure .gx-card-media:focus-visible{outline-offset:-4px}
+.gx-card-media.is-play::after{content:"";position:absolute;z-index:3;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(8,14,10,.74) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23e9ffd0%22%3E%3Cpath d=%22m9 6.5 9 5.5-9 5.5z%22/%3E%3C/svg%3E") center/32px no-repeat;pointer-events:none}
+.gx-album-back{margin:26px 0 0}
+@media(max-width:760px){.gx-figures{grid-template-columns:minmax(0,1fr)}}
