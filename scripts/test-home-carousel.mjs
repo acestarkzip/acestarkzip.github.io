@@ -87,7 +87,7 @@ async function verifyProjectCounter(page,path){
  for(const width of [1366,390]){
   await page.setViewportSize({width,height:900});await ready(page,path);
   await page.waitForFunction(()=>document.querySelector('#home-project-count')?.textContent==='7');
-  assert.equal(await page.locator('#home-project-mix').textContent(),ko?'글 3 · 앨범 4':'POSTS 3 · ALBUMS 4');
+  assert.equal(await page.locator('#home-project-mix').textContent(),ko?'문서 3 · 앨범 4':'DOCS 3 · ALBUMS 4');
   assert.equal(await page.locator('#projects .post-counter').count(),1);
   assert.ok(await page.locator('#projects .post-counter').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal page overflow');

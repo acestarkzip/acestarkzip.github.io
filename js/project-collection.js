@@ -119,13 +119,9 @@
   };
   // Page header totals: always the whole collection, never the filtered list.
   const renderTotals = (all) => {
-    const ready = state.loadState === "ready", mixed = ready && !albumsPending && albumMix.size > 0;
-    const sum = (key) => all.reduce((total, item) => total + (albumMix.get(item.id)?.[key] || 0), 0);
-    const totals = {
-      logs: ready ? all.filter((item) => item.type === "archive").length : null,
-      photos: mixed ? sum("photos") : null,
-      videos: mixed ? sum("videos") : null
-    };
+    const ready = state.loadState === "ready";
+    const docs = all.filter((item) => item.type === "archive").length;
+    const totals = { docs: ready ? docs : null, albums: ready ? all.length - docs : null };
     document.querySelectorAll("[data-project-stat]").forEach((node) => {
       const value = totals[node.dataset.projectStat];
       node.textContent = Number.isFinite(value) ? value.toLocaleString(en ? "en-US" : "ko-KR") : "—";

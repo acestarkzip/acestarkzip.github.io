@@ -45,9 +45,6 @@
  #projects .sss-native-loop .sss-design-card .sss-design-title{min-height:0!important;max-height:none!important;-webkit-line-clamp:3}
  #projects .sss-native-loop .sss-design-card .sss-design-description{min-height:0!important;max-height:none!important;-webkit-line-clamp:3}
 }
-#blog .post-counter{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:12px!important;justify-content:flex-start!important;width:auto!important}
-#blog .post-counter strong{font-size:clamp(30px,5vw,44px)!important;line-height:1.1}
-#blog .post-counter span{font-size:var(--sss-type-caption, 12px)!important;letter-spacing:.1em}
 
 /* Design C: research-report cover, only for archives without a source thumbnail. */
 :is(#blog,#library,#gallery) .sss-design-card .sss-design-document{display:block!important;background:#142018!important;padding:0!important}

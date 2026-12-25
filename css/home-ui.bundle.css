@@ -297,9 +297,6 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
  #projects .sss-native-loop .sss-design-card .sss-design-title{min-height:0!important;max-height:none!important;-webkit-line-clamp:3}
  #projects .sss-native-loop .sss-design-card .sss-design-description{min-height:0!important;max-height:none!important;-webkit-line-clamp:3}
 }
-#blog .post-counter{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:12px!important;justify-content:flex-start!important;width:auto!important}
-#blog .post-counter strong{font-size:clamp(30px,5vw,44px)!important;line-height:1.1}
-#blog .post-counter span{font-size:var(--sss-type-caption, 12px)!important;letter-spacing:.1em}
 
 /* Design C: research-report cover, only for archives without a source thumbnail. */
 :is(#blog,#library,#gallery) .sss-design-card .sss-design-document{display:block!important;background:#142018!important;padding:0!important}
@@ -1115,8 +1112,8 @@ body:not(.archive-page) :is(#domains,#projects,#blog,#library,#gallery) .sss-nat
 #gallery .sss-unified-footer>.sss-footer-detail{min-width:0}
 @media(max-width:680px){#gallery .sss-gallery-no-media{display:flex!important}#gallery .sss-unified-footer>.sss-footer-detail{display:flex!important;align-items:center!important;width:100%!important}}
 
-/* Home project and gallery counters: total large, content split as a quiet line under the label. */
-body:not(.archive-page) :is(#projects.project-section,#gallery.sss-home-gallery) .post-counter span small{
+/* Home project, gallery and archive counters: total large, content split as a quiet line under the label. */
+body:not(.archive-page) :is(#projects.project-section,#gallery.sss-home-gallery,#blog.blog-section,#library.en-library-preview) .post-counter span small{
  display:block;margin-top:6px;font-size:11px;line-height:1.4;letter-spacing:.06em;
  color:var(--green-bright,#a4e44c);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums;
 }
