@@ -79,6 +79,23 @@ async function verifyRepeatedCards(page,path){
  console.log('HOME_REPEAT_CARDS '+JSON.stringify({path,cycles:200,interactions:400,result:'pass'}));
 }
 
+// The project counter shows every published record, not only the five cards in the carousel.
+async function verifyProjectCounter(page,path){
+ const api='**/api/gallery/projects',ko=path==='/';
+ const records=Array.from({length:7},(_,i)=>({id:i<3?'archive:/archive/fixture-'+i+'/':'gallery:fixture-'+i,type:i<3?'archive':'gallery',title:{ko:'기록 '+i,en:'Record '+i},url:i<3?'/archive/fixture-'+i+'/':'/gallery/?album=fixture-'+i,date:'2026-12-24',addedAt:'2026-12-24T00:00:0'+i+'Z'}));
+ await page.route(api,route=>route.fulfill({json:records}));
+ for(const width of [1366,390]){
+  await page.setViewportSize({width,height:900});await ready(page,path);
+  await page.waitForFunction(()=>document.querySelector('#home-project-count')?.textContent==='7');
+  assert.equal(await page.locator('#home-project-mix').textContent(),ko?'글 3 · 앨범 4':'POSTS 3 · ALBUMS 4');
+  assert.equal(await page.locator('#projects .post-counter').count(),1);
+  assert.ok(await page.locator('#projects .post-counter').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal page overflow');
+ }
+ await page.unroute(api);await page.setViewportSize({width:1366,height:900});
+ console.log('HOME_PROJECT_COUNTER '+JSON.stringify({path,result:'pass'}));
+}
+
 for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
  const browser=await engine.launch({headless:true});
  try{
@@ -104,6 +121,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile overflow');
    await page.setViewportSize({width:1366,height:900});
    await verifyAssistant(page,path);
+   await verifyProjectCounter(page,path);
    console.log('HOME_REDUCED '+JSON.stringify({engine:name,path,result:'pass'}));
   }
   assert.deepEqual(errors,[],'uncaught errors in homepages');

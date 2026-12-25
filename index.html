@@ -74,7 +74,7 @@
 
 "name": "S급로봇연구소",
 
-"alternateName": ["SSS Robotics", "S급 로봇 연구소", "SSSRobotics", "sssrobotics", "SSS 로보틱스"],
+"alternateName": ["SSS Robotics", "S급 로봇 연구소", "S급 연구소", "SSSRobotics", "sssrobotics", "SSS 로보틱스"],
 
 "description": "Independent robotics research and engineering based in Seoul, South Korea, focused on robotics simulation, OpenUSD, ROS 2, and Physical AI.",
 
@@ -140,6 +140,8 @@
 
 "S급 로봇 연구소",
 
+"S급 연구소",
+
 "SSS Robotics",
 
 "SSSRobotics",
@@ -198,7 +200,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>h==="#archive";if(location.hash==="#blog"||location.hash==="#library")history.replaceState(history.state,"",path+location.search+"#archive");let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&nav.type==="back_forward")return;const internal=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(en\/)?(index\.html)?$/.test(u.pathname)&&(!nav||nav.type==="navigate");}catch(_){return false;}})(),animate=fromGallery||internal;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,4000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!animate||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
 </script>
-<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261223-home-gallery-card-colors-v1">
+<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261225-project-counter-v1">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261214-layout-v1-2">
 
 <style id="sss-home-archive-cleanup">#blog.blog-section .blog-toolbar,#library.en-library-preview .blog-toolbar{display:none!important}#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{border-top:0!important;margin-top:24px!important}@media(max-width:680px){#blog.blog-section #post-list,#library.en-library-preview .en-library-grid{margin-top:6px!important}}</style>
@@ -449,7 +451,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 </div>
 
-<span class="project-heading-note">RESEARCH → IMPLEMENTATION → VALIDATION</span>
+<div class="post-counter sss-project-counter"><strong id="home-project-count" aria-live="polite">—</strong><span>TOTAL<br>RECORDS<small id="home-project-mix">글 — · 앨범 —</small></span></div>
 
 </div>
 
@@ -488,7 +490,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <div class="project-section-footer">
 
-<p>프로젝트 상태와 설명은 실제 수행 범위 및 공개 가능한 결과에 맞춰 업데이트합니다.</p>
+<p>FEATURED WORK · 직접 수행하고 공개한 기록입니다.</p>
 
 <a class="text-link" href="/projects/">프로젝트 전체보기 <span aria-hidden="true">↗</span></a>
 
@@ -529,7 +531,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 </div>
 
-<div class="post-counter"><strong id="post-count">59</strong><span>TOTAL<br>ARCHIVES</span></div>
+<div class="post-counter"><strong id="post-count">60</strong><span>TOTAL<br>ARCHIVES</span></div>
 
 </div>
 
@@ -559,11 +561,11 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 
 <!-- SSS_ROBOTICS_LATEST_POSTS_START -->
         <div class="home-static-fallback">
+        <a class="post-item" href="/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/" aria-label="백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다, 2026-12-24, 모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다. 게시글 읽기"><span class="post-number">60</span><time class="post-date" datetime="2026-12-24">2026.12.24</time><span class="post-main"><span class="post-category">TECHNICAL NOTE</span><span class="post-title">백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다</span></span><span class="post-tags"><span class="post-tag-chip">프로젝트</span><span class="post-tag-chip">실험 PoC</span></span><span class="post-memo">모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다.</span><span class="post-arrow" aria-hidden="true">↗</span></a>
         <a class="post-item" href="/archive/baekgu-servo-arrival-rotor-inertia/" aria-label="백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다, 2026-12-23, 서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다. 게시글 읽기"><span class="post-number">59</span><time class="post-date" datetime="2026-12-23">2026.12.23</time><span class="post-main"><span class="post-category">TECHNICAL NOTE</span><span class="post-title">백구 1호기 개발일지 3: 서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다</span></span><span class="post-tags"><span class="post-tag-chip">프로젝트</span><span class="post-tag-chip">실험 PoC</span></span><span class="post-memo">서보 12개가 도착해 실물 응답을 처음 재고, 그 값을 넣어 다시 학습했지만 정책이 걷지 않았다. 시뮬레이션 서보가 실물보다 약 4배 빨랐고, 모터 회전 관성이 0이었다는 것을 찾아 어제 걷던 정책을 실물 후보에서 뺐다. 첫 출력물과 다리 강도 검사도 함께 기록한다. 보행 결과는 시뮬레이션이다.</span><span class="post-arrow" aria-hidden="true">↗</span></a>
         <a class="post-item" href="/archive/baekgu-real-robot-policy-phone-teleop/" aria-label="백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그, 2026-12-22, 서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다. 게시글 읽기"><span class="post-number">58</span><time class="post-date" datetime="2026-12-22">2026.12.22</time><span class="post-main"><span class="post-category">TECHNICAL NOTE</span><span class="post-title">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</span></span><span class="post-tags"><span class="post-tag-chip">프로젝트</span><span class="post-tag-chip">실험 PoC</span></span><span class="post-memo">서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.</span><span class="post-arrow" aria-hidden="true">↗</span></a>
         <a class="post-item" href="/archive/baekgu-c018-servo-gait-physics/" aria-label="백구 1호기 개발일지: 국산 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기, 2026-12-21, 사족보행 로봇 백구(BAEKGU) 1호기에 쓸 국내 조달 서보 STS3215-C018을 시뮬레이션으로 비교해 주문하고, Isaac Lab 보행 학습에서 무릎 방향·물리 solver 설정·자세를 차례로 고쳐 넘어짐 0, 명령 추종 트롯 보행까지 도달한 하루를 기록한다. 실물 시험 전 단계이며 정격 초과 토크와 무릎 링크 전달비 같은 남은 문제도 함께 정리한다. 게시글 읽기"><span class="post-number">57</span><time class="post-date" datetime="2026-12-21">2026.12.21</time><span class="post-main"><span class="post-category">TECHNICAL NOTE</span><span class="post-title">백구 1호기 개발일지: 국산 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기</span></span><span class="post-tags"><span class="post-tag-chip">프로젝트</span><span class="post-tag-chip">실험 PoC</span></span><span class="post-memo">사족보행 로봇 백구(BAEKGU) 1호기에 쓸 국내 조달 서보 STS3215-C018을 시뮬레이션으로 비교해 주문하고, Isaac Lab 보행 학습에서 무릎 방향·물리 solver 설정·자세를 차례로 고쳐 넘어짐 0, 명령 추종 트롯 보행까지 도달한 하루를 기록한다. 실물 시험 전 단계이며 정격 초과 토크와 무릎 링크 전달비 같은 남은 문제도 함께 정리한다.</span><span class="post-arrow" aria-hidden="true">↗</span></a>
         <a class="post-item" href="/archive/kit-warehouse-digital-twin/" aria-label="Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합, 2026-12-18, 디지털 트윈이 단순히 비슷하게 생긴 3D 장면이 아니라 목적에 맞게 물리·센서·작업 흐름까지 대응되는 가상 모델이라는 점을 설명한다. OpenUSD로 창고 장면을 조립하고, 물리 속성과 컨베이어, 로봇 미션을 연결해 Kit 앱으로 묶는 흐름과 4주 과정 전체를 초보자 눈높이로 정리한다. 게시글 읽기"><span class="post-number">56</span><time class="post-date" datetime="2026-12-18">2026.12.18</time><span class="post-main"><span class="post-category">TECHNICAL NOTE</span><span class="post-title">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</span></span><span class="post-tags"><span class="post-tag-chip">DLI</span><span class="post-tag-chip">핵심 정리</span></span><span class="post-memo">디지털 트윈이 단순히 비슷하게 생긴 3D 장면이 아니라 목적에 맞게 물리·센서·작업 흐름까지 대응되는 가상 모델이라는 점을 설명한다. OpenUSD로 창고 장면을 조립하고, 물리 속성과 컨베이어, 로봇 미션을 연결해 Kit 앱으로 묶는 흐름과 4주 과정 전체를 초보자 눈높이로 정리한다.</span><span class="post-arrow" aria-hidden="true">↗</span></a>
-        <a class="post-item" href="/archive/mobilitygen-warehouse-patrol-dataset/" aria-label="MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별, 2026-12-17, Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다. 게시글 읽기"><span class="post-number">55</span><time class="post-date" datetime="2026-12-17">2026.12.17</time><span class="post-main"><span class="post-category">TECHNICAL NOTE</span><span class="post-title">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</span></span><span class="post-tags"><span class="post-tag-chip">DLI</span><span class="post-tag-chip">핵심 정리</span></span><span class="post-memo">Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다.</span><span class="post-arrow" aria-hidden="true">↗</span></a>
         </div>
         <!-- SSS_ROBOTICS_LATEST_POSTS_END -->
 
@@ -763,7 +765,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261220-perf-v1"), 900);
 </script> 
 <script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 <script src="/js/project-covers.js?v=20261222-project-sync-v1" defer></script>
-<script src="/js/member-auth-ui.js?v=20261223-live-gallery-cover-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261225-project-counter-v1" defer></script>
 
 
 <!-- Cloudflare Web Analytics -->

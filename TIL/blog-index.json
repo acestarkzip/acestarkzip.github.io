@@ -3,11 +3,32 @@
   "source_of_truth": "notion_database",
   "generated_at": "2026-12-19T12:11:58.558Z",
   "active_notion_page_count": 65,
-  "matched_markdown_count": 59,
+  "matched_markdown_count": 60,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 144,
-  "total_count": 59,
+  "scanned_markdown_count": 145,
+  "total_count": 60,
   "posts": [
+    {
+      "path": "TIL/2026/12/2026-12-24_baekgu-rotor-inertia-policy-mujoco-sim2sim.md",
+      "date": "2026-12-24",
+      "number": 73,
+      "created_time": "2026-12-24T06:00:00.000Z",
+      "title": "백구 1호기 개발일지 4: 회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다",
+      "memo": "모터의 회전 관성을 넣어 다시 학습한 정책 #6이 실측 서보 조건의 시뮬레이션에서 걸었다. 서보 12개는 무부하 점검을 마쳤고, Isaac Lab에서 학습한 정책을 MuJoCo로 옮겨 한 번 더 확인했다. 휴대폰에서 서보 상태를 보고 스스로 멈추는 기능도 붙였다. 보행 결과는 모두 시뮬레이션이다.",
+      "tags": [
+        {
+          "name": "프로젝트",
+          "color": "default"
+        },
+        {
+          "name": "실험 PoC",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "baekgu-rotor-inertia-policy-mujoco-sim2sim"
+    },
     {
       "path": "TIL/2026/12/2026-12-23_baekgu-servo-arrival-rotor-inertia.md",
       "date": "2026-12-23",
