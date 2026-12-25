@@ -290,6 +290,12 @@
         return;
       }
       const all = state.items.map((item) => englishPosts.get(item.id)?.title ? { ...item, ...englishPosts.get(item.id) } : item).sort((a, b) => b.addedAt - a.addedAt);
+      // Stable chronology for the complete project collection; keep the visible grid newest-first.
+      const tocOrder = [...all].sort((a,b) =>
+        String(a.date || "9999-12-31").localeCompare(String(b.date || "9999-12-31"))
+        || a.addedAt - b.addedAt || a.id.localeCompare(b.id));
+      const tocNumbers = new Map(tocOrder.map((item,i) => [item.id,i+1]));
+      grid.dataset.tocTotal = String(tocOrder.length);
       const items = all.filter((item) => matchesFilter(item, filter));
       const covers = window.SSSProjectCovers?.assign(all);
       grid.replaceChildren();
@@ -297,6 +303,7 @@
         const card = document.createElement("article");
         card.className = "pc-card";
         const kindName = kindOf(item), kindInfo = KIND[kindName];
+        card.dataset.tocNumber = String(tocNumbers.get(item.id));
         card.dataset.type = item.type;
         card.dataset.kind = kindName;
         const link = document.createElement("a");

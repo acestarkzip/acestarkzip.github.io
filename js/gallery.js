@@ -864,7 +864,14 @@
         const byDate=(a,b)=>String(a.date||"").localeCompare(String(b.date||""));
         newest=[...albums].sort((a,b)=>-byDate(a,b)||a.order-b.order);
         oldest=[...albums].sort((a,b)=>byDate(a,b)||a.order-b.order);
-        newest.forEach((a,i)=>cards.set(a.id,buildCard(a,i)));
+        // Contents numbers: oldest record is 01, newest has the highest number, regardless of sorting and filters.
+        // Counting back from the newest-first list keeps same-day albums in the order the cards are shown.
+        grid.dataset.tocTotal = String(newest.length);
+        newest.forEach((a,i) => {
+          const card = buildCard(a,i);
+          card.dataset.tocNumber = String(newest.length - i);
+          cards.set(a.id,card);
+        });
         updateStats();
         if (!new URLSearchParams(location.search).get("album")) { restoreListState(); syncControls(); }
         render();
