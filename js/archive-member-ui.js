@@ -669,28 +669,34 @@
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]:hover{color:#a4e44c!important;background:rgba(154,230,0,.08)!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{width:auto;min-width:max-content}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-header-separator{width:1px;height:24px;margin:0;justify-self:center;align-self:center}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{box-sizing:border-box;width:100px;min-width:100px;height:24px;justify-self:center;align-self:center;justify-content:center}
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:47px;flex:0 0 47px}
- /* --nav-pad: normal item padding, --nav-pill: distance from the label to the edge of the current pill.
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair{--ko:48px;--en:64px;box-sizing:border-box;width:auto;min-width:max-content;height:26px;justify-self:center;align-self:center;justify-content:center}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a{width:var(--ko);flex:0 0 var(--ko);min-height:20px}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair a:last-child{width:var(--en);flex-basis:var(--en)}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair::before{width:var(--ko);transform:none;transition:transform 220ms cubic-bezier(.22,.8,.24,1),width 220ms cubic-bezier(.22,.8,.24,1)}
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair:not([data-slide="ko"])::before,html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair[data-slide="en"]::before{width:var(--en);transform:translateX(var(--ko))}
+ @media(prefers-reduced-motion:reduce){html.sss-shared-header .site-header .primary-nav.sss-unified-nav > .sss-language-pair::before{transition:none}}
+ /* --nav-pad: normal item padding, --nav-edge: equal space inside both ends of the current pill (light + label sit in the middle).
     The pill grows into the space between items, so labels never move from page to page. */
- html.sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:4px;--nav-gap:14px;--nav-pill:18px;--nav-led-gap:6px;column-gap:var(--nav-gap)!important}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:4px;--nav-gap:14px;--nav-edge:8px;--nav-led-gap:5px;--nav-left:calc(var(--nav-edge) + 5px + var(--nav-led-gap));column-gap:var(--nav-gap)!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){padding:0 var(--nav-pad)!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-member-auth-link]{padding:0 8px!important;margin-left:4px!important}
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 var(--nav-pill)!important;margin:0 calc(var(--nav-pad) - var(--nav-pill))!important;z-index:1}
- html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)[data-member-auth-link]{margin:0 calc(8px - var(--nav-pill)) 0 calc(12px - var(--nav-pill))!important}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch){padding:0 var(--nav-edge) 0 var(--nav-left)!important;margin:0 calc(var(--nav-pad) - var(--nav-edge)) 0 calc(var(--nav-pad) - var(--nav-left))!important;z-index:1}
+ html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a[data-community-link]{margin-left:4px!important}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)[data-community-link]{margin-left:calc(4px + var(--nav-pad) - var(--nav-left))!important}
+ html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch)[data-member-auth-link]{margin:0 calc(8px - var(--nav-edge)) 0 calc(12px - var(--nav-left))!important}
  html[lang].sss-shared-header body .site-header .primary-nav.sss-unified-nav > a.sss-mobile-current:not(.language-switch) > .sss-current-led{--led:5px;--led-gap:var(--nav-led-gap)}
  html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav > a:not(.language-switch){font-size:12.5px!important}
  html.sss-shared-header .site-header .primary-nav.sss-unified-nav > a .nav-dot{display:none!important}
  }
- @media(min-width:850px){html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-pill:22px;--nav-led-gap:8px}}
- @media(min-width:850px) and (max-width:999px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:9px;--nav-pill:14px;--nav-led-gap:4px}}
+ @media(min-width:850px){html[lang^="ko"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-edge:12px;--nav-led-gap:7px}}
+ @media(min-width:850px) and (max-width:999px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:9px;--nav-edge:6px;--nav-led-gap:3px}}
  /* Longer English labels: fold the tagline to two lines so the menu keeps its breathing room. */
  @media(min-width:1281px){
- html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:16px;--nav-pill:20px;--nav-led-gap:7px}
+ html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-gap:16px;--nav-edge:10px;--nav-led-gap:5px}
  html[lang^="en"].sss-shared-header .site-header .header-brand{width:250px;max-width:250px}
  html[lang^="en"].sss-shared-header .site-header .header-brand .brand-tagline{display:block;width:148px;white-space:normal;line-height:1.3}
  }
- @media(min-width:1000px) and (max-width:1280px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-pill:22px;--nav-led-gap:8px}}
+ @media(min-width:1000px) and (max-width:1280px){html[lang^="en"].sss-shared-header .site-header .primary-nav.sss-unified-nav{--nav-pad:8px;--nav-gap:18px;--nav-edge:12px;--nav-led-gap:7px}}
  @media(min-width:681px) and (max-width:1280px){
  html.sss-shared-header .site-header .header-inner.shell{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
  html.sss-shared-header .site-header .header-brand{justify-self:center}
