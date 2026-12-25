@@ -48,7 +48,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>h==="#archive";if(location.hash==="#blog"||location.hash==="#library")history.replaceState(history.state,"",path+location.search+"#archive");let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&nav.type==="back_forward")return;const internal=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(en\/)?(index\.html)?$/.test(u.pathname)&&(!nav||nav.type==="navigate");}catch(_){return false;}})(),animate=fromGallery||internal;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,4000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!animate||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
 </script>
-<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261225-restore-v1">
+<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261225-contact-toolbar-v1">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261225-restore-v1">
 <link rel="stylesheet" href="/css/button-glow.css?v=20261225-v5">
 
@@ -109,7 +109,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
 <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
     <a href="/en/#about">ABOUT</a>
-    <a href="/en/#domains">DOMAINS</a>
+    <a href="/en/#domains">RESEARCH</a>
     <a href="/en/#projects">PROJECTS</a>
     <a href="/en/#gallery" data-gallery-link="true">GALLERY</a>
     <a href="/en/#archive">ARCHIVE</a>
@@ -156,7 +156,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <div class="hero-bottom-line" aria-hidden="true"><span>INDEPENDENT ROBOTICS RESEARCH</span><span>SEOUL, SOUTH KOREA</span><span>SCROLL TO EXPLORE ↓</span></div>
 </section>
 <section class="en-domains shell" id="domains">
-<div class="section-kicker"><span>01</span> TECHNICAL DOMAINS</div>
+<div class="section-kicker"><span>01</span> RESEARCH AREAS</div>
 <h2>ENGINEERING <span class="green">FOCUS.</span></h2>
 <p class="en-section-intro">A practical focus on simulation environments, interoperable 3D data, robot software, and Physical AI workflows.</p>
 <div class="en-domain-grid">
@@ -302,7 +302,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <div class="section-kicker"><span>07</span> CONTACT / INQUIRIES</div>
 <h2 id="sss-contact-title">LET'S BUILD <span class="green">THE FUTURE.</span></h2>
 <p class="sss-contact-intro">Where technology meets ideas. Let's explore new possibilities together.</p>
-<div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>Research & technical collaboration</h3><p>Research and projects in robotics simulation, Physical AI and OpenUSD.</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>Business & partnerships</h3><p>Proposals for education, technical content, products and solutions.</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>General inquiries</h3><p>Website, technical content and other questions.</p></article><span class="sss-contact-index">● OPEN FOR INQUIRIES</span></div>
+<div class="sss-road-toolbar sss-contact-toolbar"><span><span class="status-light" aria-hidden="true"></span> OPEN FOR INQUIRIES</span></div>
+<div class="sss-contact-grid"><div class="sss-contact-info"><article><span class="sss-contact-index">01 / COLLABORATION</span><h3>Research & technical collaboration</h3><p>Research and projects in robotics simulation, Physical AI and OpenUSD.</p></article><article><span class="sss-contact-index">02 / BUSINESS</span><h3>Business & partnerships</h3><p>Proposals for education, technical content, products and solutions.</p></article><article><span class="sss-contact-index">03 / GENERAL</span><h3>General inquiries</h3><p>Website, technical content and other questions.</p></article></div>
 <form class="sss-contact-form" data-sss-contact-form method="post">
 <h3>Send an inquiry</h3><p class="sss-contact-note">No account required. * Required fields</p>
 <div class="sss-contact-modes" data-contact-modes hidden role="group" aria-label="Inquiry mode"><button type="button" data-mode="feedback" aria-pressed="false">Anonymous feedback</button><button type="button" data-mode="reply" aria-pressed="true">Request a reply</button></div>
@@ -429,6 +430,6 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 <script src="/js/home-performance.js?v=20261225-unified-cta-v1" defer></script>
 <script src="/js/home-promotion.js?v=20261214-runtime-v1-5" defer></script>
 <script src="/js/sss-assistant-config.js?v=20261204-bilingual-v1" defer></script>
-<script src="/js/sss-assistant.js?v=20261222-archive-anchor-v1" defer></script>
+<script src="/js/sss-assistant.js?v=20261225-nav-contact-v3" defer></script>
 <script src="/js/project-film.js?v=20261222-project-film-return-v1" defer></script>
 </body></html>

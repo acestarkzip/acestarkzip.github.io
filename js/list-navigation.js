@@ -1,4 +1,4 @@
-/* 프로젝트·갤러리 전체보기 (모바일·태블릿): 카드 제목으로 만든 목차와 맨 위로 버튼. */
+/* 프로젝트·갤러리 전체보기 (데스크톱·모바일·태블릿): 카드 제목으로 만든 목차와 맨 위로 버튼. */
 (() => {
   "use strict";
   const grid = document.getElementById("gallery-grid") || document.getElementById("project-items-grid");
@@ -9,7 +9,7 @@
     ? {toc:"Contents",title:"Jump to a record",close:"Close contents",top:"Back to top",current:"Now viewing"}
     : {toc:"목차",title:"기록 바로가기",close:"목차 닫기",top:"맨 위로 이동",current:"현재 위치"};
   const root = document.documentElement, header = document.querySelector(".site-header");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width:901px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const make = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -34,6 +34,8 @@
     trigger = button("ln-trigger", t.toc, "M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1");
     trigger.hidden = true;
     trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-controls", "ln-dialog");
+    trigger.setAttribute("aria-expanded", "false");
     count = make("span", "ln-count"); count.setAttribute("aria-hidden", "true");
     trigger.append(make("span", "", t.toc), count);
     dialog = make("dialog"); dialog.id = "ln-dialog"; dialog.setAttribute("aria-labelledby", "ln-title");
@@ -46,15 +48,15 @@
     document.body.append(trigger, dialog);
     close.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-    dialog.addEventListener("close", () => root.classList.remove("ln-open"));
+    dialog.addEventListener("close", () => { root.classList.remove("ln-open"); trigger.setAttribute("aria-expanded", "false"); });
     trigger.addEventListener("click", () => {
       if (dialog.open) return;
       root.classList.add("ln-open");
       dialog.showModal();
+      trigger.setAttribute("aria-expanded", "true");
       const now = entries[active]?.item;
       if (now) { now.scrollIntoView({block:"center"}); now.focus({preventScroll:true}); }
     });
-    wide.addEventListener?.("change", () => { if (wide.matches && dialog.open) dialog.close(); });
   }
 
   const pinned = () => header && /sticky|fixed/.test(getComputedStyle(header).position);

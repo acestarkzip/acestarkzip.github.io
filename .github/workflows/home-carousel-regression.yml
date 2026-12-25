@@ -3,6 +3,13 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'gallery/index.html'
+      - 'en/gallery/index.html'
+      - 'projects/index.html'
+      - 'en/projects/index.html'
+      - 'css/list-navigation.css'
+      - 'js/list-navigation.js'
+      - 'scripts/test-list-navigation.mjs'
       - 'index.html'
       - 'en/index.html'
       - 'js/home-*.js'
@@ -52,6 +59,8 @@ jobs:
         run: node scripts/test-home-carousel.mjs
       - name: Check homepage runtime and assistant panel
         run: node scripts/test-home-runtime.mjs
+      - name: Check desktop and mobile list navigation
+        run: node scripts/test-list-navigation.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -73,3 +73,8 @@
 
 .sss-contact-form .sss-contact-note:has(a[href$="/privacy/"]){font-size:var(--sss-type-secondary,13px)}
 .sss-contact-form label:not(.sss-contact-consent){font-size:14px}
+
+/* Match the status strip above the other homepage section content at every viewport. */
+.sss-contact > .sss-contact-toolbar{margin-top:24px;padding-bottom:12px}
+.sss-contact > .sss-contact-toolbar + .sss-contact-grid{margin-top:0}
+@media(max-width:720px){.sss-contact > .sss-contact-toolbar{margin-top:16px;padding-bottom:8px}}

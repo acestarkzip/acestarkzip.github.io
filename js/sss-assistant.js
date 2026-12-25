@@ -251,7 +251,7 @@
   const FAQ_EN = [
     {
       id: "about",
-      label: "About SSS Robotics",
+      label: "ABOUT",
       keywords: ["sss robotics", "sssrobotics", "about", "who are you", "what is this lab", "robotics research lab"],
       answer: "SSS Robotics is an independent robotics research and engineering initiative focused on robotics simulation and Physical AI. We document implementation, testing, and reproducible workflows.\n\nCore research areas\n• Robotics simulation with NVIDIA Isaac Sim and Isaac Lab\n• OpenUSD and interoperable 3D data pipelines\n• ROS 2, robot software and control, and Sim-to-Real workflows\n\nWe publish practical technical notes and project records grounded in hands-on experimentation."
     },
@@ -308,7 +308,7 @@
   const FAQ_KO = [
     {
       id: "about",
-      label: "연구소 소개",
+      label: "소개",
       keywords: ["연구소", "소개", "sss robotics", "sssrobotics", "무엇", "누구", "어떤 곳"],
       answer: "S급로봇연구소는 로봇 시뮬레이션과 Physical AI 기술을 연구하고, 실제 구현과 검증 과정을 축적하는 기술 아카이브입니다.\n\n주요 연구 분야\n• NVIDIA Isaac Sim · Isaac Lab 기반 시뮬레이션\n• OpenUSD 및 3D 데이터 파이프라인\n• ROS 2, 로봇 제어 및 Sim-to-Real 구현\n\n현장 중심의 기술 노트와 프로젝트 결과물을 꾸준히 공개합니다."
     },
@@ -364,8 +364,8 @@
 
   const FAQ = IS_EN ? FAQ_EN : FAQ_KO;
   const QUICK_ACTIONS = IS_EN
-    ? ["About SSS Robotics", "Research direction", "Official channels"]
-    : ["연구소 소개", "운영 목적", "공식 채널"];
+    ? ["ABOUT", "Research direction", "Official channels"]
+    : ["소개", "운영 목적", "공식 채널"];
 
 
   const CSS_HREF = "/css/sss-assistant.css?v=20261206-typography-v1";
@@ -1570,7 +1570,7 @@
       const behavior = reduced ? "instant" : "smooth";
       target.scrollIntoView({ behavior, block: "start" });
     }
-    const items = IS_EN ? [["Home","about"],["Research areas","domains"],["Projects","projects"],["Gallery","gallery"],["Archive","archive"],["Contact","contact"],["Community","community"]] : [["홈","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","archive"],["문의하기","contact"],["커뮤니티","community"]];
+    const items = IS_EN ? [["ABOUT","about"],["RESEARCH","domains"],["PROJECTS","projects"],["GALLERY","gallery"],["ARCHIVE","archive"],["CONTACT","contact"],["COMMUNITY","community"]] : [["소개","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","archive"],["문의","contact"],["커뮤니티","community"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
       panel.classList.add("is-menu-view");
