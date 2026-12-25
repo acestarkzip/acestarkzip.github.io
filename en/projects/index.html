@@ -27,6 +27,7 @@
 <link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/projects/"><link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/projects/"><link rel="alternate" hreflang="x-default" href="https://www.sssrobotics.com/projects/">
 <link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
 <link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1"><link rel="stylesheet" href="/css/project-collection.css?v=20261222-project-sync-v1">
+<link rel="stylesheet" href="/css/project-showcase.css?v=20261225-baekgu-v1">
 <script src="/js/main.js?v=20261220-perf-v1" defer></script><script src="/js/member-auth-ui.js?v=20261222-project-sync-v1" defer></script><script src="/js/project-covers.js?v=20261222-project-sync-v1" defer></script>
 <script src="/js/project-collection.js?v=20261224-english-posts-v1" defer></script>
 </head>
@@ -37,11 +38,33 @@
 <nav class="primary-nav" id="primary-nav" aria-label="Main navigation"><a href="/en/#about">ABOUT</a><a href="/en/#domains">DOMAINS</a><a class="active" href="/en/#projects" aria-current="page">PROJECTS</a><a href="/en/#gallery" data-gallery-link="true">GALLERY</a><a href="/en/#archive">ARCHIVE</a><a href="/en/#contact">CONTACT</a><a href="/en/#community" data-community-link="true">COMMUNITY</a><a class="language-switch" href="https://www.sssrobotics.com/projects/" lang="ko" aria-label="한국어로 전환">한국어</a></nav>
 </div></header>
 <main class="project-collection-main">
-<header class="pc-hero"><div class="pc-hero-inner"><nav class="section-kicker pc-crumb" aria-label="Breadcrumb"><a href="/en/">HOME</a> / <span aria-current="page">PROJECTS</span></nav><div class="pc-hero-grid"><div><span class="pc-kicker">SSS ROBOTICS / PROJECT COLLECTION</span><h1>PROJECTS IN <span class="green">FOCUS.</span></h1><p>Browse archive posts and gallery albums selected by the administrator.</p></div></div></div></header>
-<section class="pc-shell" aria-labelledby="project-collection-title"><h2 id="project-collection-title" class="sr-only">Project records</h2>
+<header class="pc-hero"><div class="pc-hero-inner"><nav class="section-kicker pc-crumb" aria-label="Breadcrumb"><a href="/en/">HOME</a> / <span aria-current="page">PROJECTS</span></nav><div class="pc-hero-grid"><div><span class="pc-kicker">SSS ROBOTICS / PROJECT COLLECTION</span><h1>PROJECTS IN <span class="green">FOCUS.</span></h1><p>Explore SSS Robotics' research projects, engineering processes and experimental results.</p></div></div></div></header>
+<section class="pc-shell pc-featured" aria-labelledby="pc-featured-title">
+  <div class="pc-section-heading"><h2 id="pc-featured-title">Featured project</h2></div>
+  <article class="pc-showcase" id="baekgu" aria-labelledby="pc-baekgu-title">
+    <figure class="pc-showcase-visual">
+      <img src="/videos/baekgu-promotion.jpg?v=20261222-smooth-loop-v1" alt="White BAEKGU quadrupeds in an Isaac Lab walking simulation" width="1080" height="518" decoding="async">
+      <figcaption><span>ISAAC LAB</span>Walking simulation · not the physical robot</figcaption>
+    </figure>
+    <div class="pc-showcase-copy">
+      <p class="pc-showcase-status"><span aria-hidden="true"></span>In development</p>
+      <h3 id="pc-baekgu-title" class="pc-showcase-brand"><img src="/images/projects/baekgu-logo-dark.svg" alt="BAEKGU" width="1876" height="492"></h3>
+      <p class="pc-showcase-subtitle">Quadruped robotics and swarm control research</p>
+      <p class="pc-showcase-description">Based on open-source Yertle, BAEKGU trains locomotion in Isaac Lab and re-tests it in MuJoCo. The project is preparing its first physical robot and aims to extend Sim-to-Real research toward multi-robot cooperation and swarm control.</p>
+      <ul class="pc-showcase-tech" aria-label="Research technologies"><li>Isaac Lab</li><li>MuJoCo</li><li>ROS 2</li><li>Reinforcement learning</li><li>Sim-to-Real</li></ul>
+      <div class="pc-showcase-actions">
+        <!-- Replace the record anchor with the dedicated BAEKGU detail URL when that page is published. -->
+        <a class="pc-showcase-primary" href="#project-collection-title">View development records <span aria-hidden="true">↓</span></a>
+        <a class="pc-showcase-github" href="https://github.com/acestarkzip/baekgu">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="pc-showcase-note">Dedicated BAEKGU project page in development</p>
+    </div>
+  </article>
+</section>
+<section class="pc-shell pc-research-records" aria-labelledby="project-collection-title"><div class="pc-section-heading"><h2 id="project-collection-title">Project development records</h2></div>
 <div class="pc-toolbar"><div class="pc-filters" role="group" aria-label="Project record type"><button type="button" class="pc-filter is-active" data-project-filter="all" aria-pressed="true">All</button><button type="button" class="pc-filter" data-project-filter="archive" aria-pressed="false">Archive</button><button type="button" class="pc-filter" data-project-filter="photo" aria-pressed="false">Photos</button><button type="button" class="pc-filter" data-project-filter="video" aria-pressed="false">Videos</button></div><p id="project-items-status" class="pc-status" role="status" aria-live="polite">Loading</p></div>
 <div id="project-items-grid" class="pc-grid" aria-live="polite" aria-busy="true"></div>
-<div id="project-items-empty" class="pc-empty" hidden><span class="pc-empty-mark" aria-hidden="true">＋</span><h2>No project records have been added yet</h2><p>Archive posts and gallery albums selected by the administrator will appear here.</p><div class="pc-empty-links"><a href="/en/archive/">Explore the archive ↗</a><a href="/en/gallery/">Explore the gallery ↗</a></div></div>
+<div id="project-items-empty" class="pc-empty" hidden><span class="pc-empty-mark" aria-hidden="true">＋</span><h2>No project records have been added yet</h2><p>Published development logs, research photos and videos will appear here.</p><div class="pc-empty-links"><a href="/en/archive/">Explore the archive ↗</a><a href="/en/gallery/">Explore the gallery ↗</a></div></div>
 </section></main>
 <footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer>
 </body></html>
