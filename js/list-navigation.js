@@ -1,0 +1,116 @@
+/* 프로젝트·갤러리 전체보기 (모바일·태블릿): 카드 제목으로 만든 목차와 맨 위로 버튼. */
+(() => {
+  "use strict";
+  const grid = document.getElementById("gallery-grid") || document.getElementById("project-items-grid");
+  if (!grid || document.getElementById("ln-top")) return;
+  const TITLE = ".gx-card-title,.pc-card-title";
+  const en = /^en/i.test(document.documentElement.lang);
+  const t = en
+    ? {toc:"Contents",title:"Jump to a record",close:"Close contents",top:"Back to top",current:"Now viewing"}
+    : {toc:"목차",title:"기록 바로가기",close:"목차 닫기",top:"맨 위로 이동",current:"현재 위치"};
+  const root = document.documentElement, header = document.querySelector(".site-header");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)"), wide = matchMedia("(min-width:901px)");
+  const make = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  const button = (id, label, icon) => {
+    const b = make("button", "ln-button");
+    b.type = "button"; b.id = id; b.setAttribute("aria-label", label);
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + icon + '"/></svg>';
+    return b;
+  };
+  const behavior = () => reduced.matches ? "instant" : "smooth";
+
+  const top = button("ln-top", t.top, "M12 19V5m-6 6 6-6 6 6");
+  top.tabIndex = -1;
+  top.addEventListener("click", () => window.scrollTo({top:0, behavior:behavior()}));
+  document.body.append(top);
+
+  let trigger = null, dialog = null, list = null, status = null, count = null, entries = [], active = -1;
+  if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
+    trigger = button("ln-trigger", t.toc, "M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1");
+    trigger.hidden = true;
+    trigger.setAttribute("aria-haspopup", "dialog");
+    count = make("span", "ln-count"); count.setAttribute("aria-hidden", "true");
+    trigger.append(make("span", "", t.toc), count);
+    dialog = make("dialog"); dialog.id = "ln-dialog"; dialog.setAttribute("aria-labelledby", "ln-title");
+    const head = make("div", "ln-head"), info = make("div"), title = make("h2", "", t.title);
+    title.id = "ln-title"; status = make("p", "ln-status"); info.append(title, status);
+    const close = make("button", "ln-close", "×"); close.type = "button"; close.setAttribute("aria-label", t.close);
+    head.append(info, close);
+    list = make("ol", "ln-list");
+    dialog.append(head, list);
+    document.body.append(trigger, dialog);
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => root.classList.remove("ln-open"));
+    trigger.addEventListener("click", () => {
+      if (dialog.open) return;
+      root.classList.add("ln-open");
+      dialog.showModal();
+      const now = entries[active]?.item;
+      if (now) { now.scrollIntoView({block:"center"}); now.focus({preventScroll:true}); }
+    });
+    wide.addEventListener?.("change", () => { if (wide.matches && dialog.open) dialog.close(); });
+  }
+
+  const pinned = () => header && /sticky|fixed/.test(getComputedStyle(header).position);
+  const offset = () => (pinned() ? header.getBoundingClientRect().height : 0) + 14;
+  const go = (card) => {
+    dialog.close();
+    root.classList.remove("ln-open");
+    window.scrollTo({top:Math.max(0, card.getBoundingClientRect().top + window.scrollY - offset()), behavior:behavior()});
+    const target = card.matches("button,a") ? card : card.querySelector("a,button");
+    target?.focus({preventScroll:true});
+  };
+
+  const build = () => {
+    if (!trigger) return;
+    const cards = [...grid.children].filter((c) => c.querySelector(TITLE));
+    entries = cards.map((card, i) => {
+      const item = make("button", "ln-item"); item.type = "button";
+      const date = card.querySelector("time")?.textContent.trim();
+      const text = make("span", "ln-text");
+      text.append(make("strong", "", card.querySelector(TITLE).textContent.trim()));
+      if (date) text.append(make("small", "", date));
+      const no = make("span", "ln-no", String(i + 1).padStart(2, "0")); no.setAttribute("aria-hidden", "true");
+      item.append(no, text);
+      item.addEventListener("click", () => go(card));
+      return {card, item, label:card.querySelector(TITLE).textContent.trim()};
+    });
+    list.replaceChildren(...entries.map((e) => { const li = make("li"); li.append(e.item); return li; }));
+    trigger.hidden = grid.hidden || entries.length < 3;
+    if (trigger.hidden && dialog.open) dialog.close();
+    active = -1;
+    sync();
+  };
+
+  let pending = false, shown = false;
+  const sync = () => {
+    pending = false;
+    const show = window.scrollY > Math.min(400, window.innerHeight * .65);
+    if (show !== shown) { shown = show; top.classList.toggle("is-visible", show); top.tabIndex = show ? 0 : -1; }
+    if (!entries.length) return;
+    const line = offset() + 40;
+    let next = 0;
+    entries.forEach((e, i) => { if (e.card.getBoundingClientRect().top <= line) next = i; });
+    if (window.scrollY > 0 && Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 2) next = entries.length - 1;
+    if (next === active) return;
+    entries[active]?.item.removeAttribute("aria-current");
+    active = next;
+    entries[active].item.setAttribute("aria-current", "location");
+    count.textContent = (active + 1) + "/" + entries.length;
+    status.textContent = t.current + ": " + entries[active].label;
+  };
+  const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(sync); } };
+  /* 검색·필터·정렬로 카드가 바뀌면 목차도 다시 만든다. */
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; build(); }); } })
+    .observe(grid, {childList:true, attributes:true, attributeFilter:["hidden"]});
+  window.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("resize", schedule, {passive:true});
+  build(); sync();
+})();

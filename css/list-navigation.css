@@ -1,0 +1,35 @@
+/* 프로젝트·갤러리 전체보기의 모바일 목차와 맨 위로 버튼. 연구소 소개 페이지 목차와 같은 모양. */
+.ln-button,#ln-dialog:not([open]){display:none}
+@media(max-width:900px){
+ .ln-button{position:fixed;z-index:20;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;height:46px;padding:0 15px;border:1px solid #52673c;border-radius:12px;background:#141b14;color:#b4ed48;font:600 14px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;box-shadow:0 6px 20px #0006;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .ln-button[hidden]{display:none}
+ .ln-button svg{width:20px;height:20px;flex:none}
+ .ln-button:active{transform:scale(.96)}
+ .ln-count{color:#b5c3ae;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+ #ln-top{right:calc(14px + env(safe-area-inset-right,0px));width:46px;padding:0;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+ #ln-top.is-visible{opacity:1;visibility:visible;transform:none}
+ #ln-trigger{right:calc(14px + env(safe-area-inset-right,0px));transition:right .18s ease}
+ #ln-top.is-visible~#ln-trigger{right:calc(68px + env(safe-area-inset-right,0px))}
+ body:is(.gallery-page,.project-collection-page){padding-bottom:64px}
+}
+#ln-dialog{position:fixed;inset:auto 0 0;width:min(720px,100%);max-width:100%;max-height:min(78vh,760px);max-height:min(78dvh,760px);margin:0 auto;padding:0;box-sizing:border-box;border:1px solid #52673c;border-bottom:0;border-radius:20px 20px 0 0;background:#131b14;color:#e0e8db;overflow:hidden;font-family:var(--sans,system-ui,sans-serif)}
+#ln-dialog[open]{display:flex;flex-direction:column;animation:ln-in .24s ease-out both}
+#ln-dialog::backdrop{background:#030704b3}
+@keyframes ln-in{from{transform:translateY(100%)}to{transform:none}}
+.ln-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 14px;border-bottom:1px solid #34452e}
+.ln-head>div{min-width:0}
+.ln-head h2{margin:0;color:#eef2ec;font-size:19px;line-height:1.3;letter-spacing:-.02em}
+.ln-status{margin:5px 0 0;color:#a3e635;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-close{flex:none;width:44px;height:44px;border:1px solid #40543a;border-radius:10px;background:#1b2518;color:#cbd9c5;font-size:24px;cursor:pointer}
+.ln-list{margin:0;padding:8px 8px calc(18px + env(safe-area-inset-bottom,0px));list-style:none;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.ln-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:#d5dfd1;text-align:left;font:inherit;cursor:pointer}
+.ln-no{padding-top:2px;color:#8fa184;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+.ln-text{display:grid;gap:3px;min-width:0}
+.ln-text strong{font-size:15px;font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.ln-text small{color:#9aa895;font-size:12px}
+.ln-item:hover,.ln-item[aria-current]{background:#26391a}
+.ln-item[aria-current] strong,.ln-item[aria-current] .ln-no{color:#b4ed48}
+:is(.ln-button,.ln-close,.ln-item):focus-visible{outline:2px solid #a3e635;outline-offset:-2px}
+html.ln-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){#ln-dialog[open]{animation:none}#ln-top,#ln-trigger{transition:none}}
+@media print{.ln-button{display:none!important}}
