@@ -109,3 +109,11 @@
 /* 자격증 배지는 사진이 아니므로 자르지 않고 여백을 두어 작게 보여 준다. */
 .about-page .ab-card-media.ab-card-badge{background:radial-gradient(circle at 50% 42%,#2c4a18,#16240f 58%,#101a10)}
 .about-page .ab-card-media.ab-card-badge img{inset:0;margin:auto;width:60%;height:66%;object-fit:contain;filter:none}
+
+/* Visible, font-independent link affordances: only actual links get an arrow. */
+.about-page .ab-counts a{position:relative;padding-right:39px}
+.about-page .ab-count-arrow,.about-page .ab-place-arrow{display:block;width:20px;height:20px;color:#a4e44c;pointer-events:none}
+.about-page .ab-count-arrow{position:absolute;top:18px;right:15px}
+.about-page .ab-button-arrow{display:block;width:18px;height:18px;flex:none;color:inherit;pointer-events:none}
+@media(max-width:800px){.about-page .ab-counts a{padding-right:12px;padding-top:30px}.about-page .ab-count-arrow{width:16px;height:16px;top:9px;right:9px}}
+@media(max-width:540px){.about-page .ab-counts a{padding-right:8px;padding-top:29px}.about-page .ab-place-arrow{width:18px;height:18px}}
