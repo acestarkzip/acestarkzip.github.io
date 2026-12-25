@@ -1570,7 +1570,7 @@
       const behavior = reduced ? "instant" : "smooth";
       target.scrollIntoView({ behavior, block: "start" });
     }
-    const items = IS_EN ? [["ABOUT","about"],["DOMAINS","domains"],["PROJECTS","projects"],["GALLERY","gallery"],["ARCHIVE","archive"],["CONTACT","contact"],["COMMUNITY","community"]] : [["소개","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","archive"],["문의","contact"],["커뮤니티","community"]];
+    const items = IS_EN ? [["ABOUT","about"],["RESEARCH","domains"],["PROJECTS","projects"],["GALLERY","gallery"],["ARCHIVE","archive"],["CONTACT","contact"],["COMMUNITY","community"]] : [["소개","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","archive"],["문의","contact"],["커뮤니티","community"]];
     function showMenu() {
       if (panel.contains(document.activeElement) && isEditableField(document.activeElement)) document.activeElement.blur();
       panel.classList.add("is-menu-view");

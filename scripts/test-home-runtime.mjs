@@ -60,7 +60,11 @@ try{
      await page.evaluate(section=>{const bs=document.querySelectorAll(section+' .sss-unified-footer .sss-card-controls > button');for(let k=0;k<20;k++){bs[bs.length-1].click();bs[0].click();}},section);
     }
     const launcher=page.locator('.sss-assistant-launcher'),panel=page.locator('#sss-assistant-panel');
-    await launcher.click();await panel.waitFor({state:'visible'});await panel.locator('.sss-assistant-close').click();await panel.waitFor({state:'hidden'});
+    await launcher.click();await panel.waitFor({state:'visible'});
+    const expected=path==='/en/'?'RESEARCH':'연구분야';
+    assert.equal((await page.locator('#primary-nav a[href$="#domains"]').textContent()).trim(),expected,'header research label');
+    assert.equal((await panel.locator('[data-menu-section="domains"]').textContent()).trim(),expected,'assistant research label');
+    await panel.locator('.sss-assistant-close').click();await panel.waitFor({state:'hidden'});
     await goBottom();
    };
    await cycle();await page.waitForTimeout(1500);const baseline=await sample('warm');
