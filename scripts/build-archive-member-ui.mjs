@@ -4,6 +4,9 @@ const original=derive(await readFile('js/member-auth-ui.js','utf8'));
 const listener="  window.addEventListener(\"scroll\",schedule,{passive:true});window.addEventListener(\"hashchange\",schedule);window.addEventListener(\"pageshow\",schedule);window.addEventListener(\"resize\",schedule);mobile.addEventListener(\"change\",schedule);";
 const routeStaticListener="  // Article routes resolve the active menu from the URL, never scroll position.\n  const archiveArticle = /^\\/(?:en\\/)?archive\\/(?!index\\.html(?:\\/|$))[^/]+(?:\\/index\\.html|\\/)?$/.test(location.pathname);\n  if (!archiveArticle) window.addEventListener(\"scroll\",schedule,{passive:true});\n  window.addEventListener(\"hashchange\",schedule);window.addEventListener(\"pageshow\",schedule);window.addEventListener(\"resize\",schedule);mobile.addEventListener(\"change\",schedule);";
 if(original.split(listener).length!==2)throw Error('Archive route listener marker changed');
-const result=original.replace(listener,routeStaticListener);
+// Article pages load the shared project collection script.
+const projectLoader="/* All published archive entries share this script; add the project collection control on article pages. */\n(() => {\n  if (!document.body?.classList.contains(\"post-page\") || document.querySelector(\"script[data-project-collection]\") ) return;\n  const script = document.createElement(\"script\");\n  script.src = \"/js/project-collection.js?v=20261223-admin-only-project-curation-v1\";\n  script.defer = true;\n  script.dataset.projectCollection = \"true\";\n  document.head.append(script);\n})();\n\n";
+const desktopMarker="/* Desktop-only archive preview and account-aligned language control. */";
+const result=original.replace(listener,routeStaticListener).replace(desktopMarker,()=>projectLoader+desktopMarker)+"\n";
 if(process.argv.includes('--check')){if(await readFile('js/archive-member-ui.js','utf8')!==result)throw Error('Run node scripts/build-archive-member-ui.mjs');}else await writeFile('js/archive-member-ui.js',result);
 console.log('Archive member UI:',result.length,'characters');

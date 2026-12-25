@@ -1374,9 +1374,11 @@ async function posters(all){
   finally{bmp&&bmp.close&&bmp.close()}}
  return made;
 }
+/* A save during a run changes what the public copies should look like, so run once more when it ends. */
+let rerun=false;
 async function generate(ev){
  const manual=ev instanceof Event;
- if(job)return;const list=pending();if(!list.length&&!pendingVideos(manual).length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
+ if(job){rerun=true;return}const list=pending();if(!list.length&&!pendingVideos(manual).length){$("wmJob").textContent="모든 공개 이미지가 최신 상태입니다.";return}
  job={done:0,total:list.length,fail:0};$("wmGenerate").disabled=true;
  try{await brand();let cur=null,bmp=null,summary="";
   if(list.length){
@@ -1392,7 +1394,7 @@ async function generate(ev){
   const made=await posters(manual);
   $("wmJob").textContent=(summary||"공개 이미지는 최신 상태입니다.")+(made?" · 영상 포스터 "+made+"개 생성":"")}
  catch(e){$("wmJob").textContent="생성 중단 · "+msg(e)}
- finally{job=null;$("wmGenerate").disabled=false;await refresh(false)}
+ finally{const again=rerun;rerun=false;job=null;$("wmGenerate").disabled=false;await refresh(again)}
 }
 $("wmGenerate").addEventListener("click",generate);
 $("wmHash").addEventListener("click",async()=>{const b=$("wmHash");b.disabled=true;const out=[];
