@@ -1,0 +1,48 @@
+/* 공통 버튼 (홈·연구소 소개, 국문·영문 공통).
+   로고의 사선을 가져온 화살표 칸이 마우스를 올리면 버튼 전체로 채워진다.
+   기본은 흰 버튼, 보조 동작은 .sss-btn--line. */
+.sss-btn{
+ --btn-fill:#f1f5ef;--btn-ink:#0b0f0b;--btn-cell:#9ae600;--btn-cell-ink:#0b0f0b;--btn-w:46px;--btn-cut:12px;
+ position:relative;isolation:isolate;box-sizing:border-box;overflow:hidden;
+ display:inline-flex;align-items:center;justify-content:space-between;
+ min-height:50px;max-width:100%;margin:0;padding:0;border:0;border-radius:4px;
+ background:var(--btn-fill);color:var(--btn-ink);
+ font-family:var(--sans,"Pretendard Variable",Pretendard,sans-serif);font-size:15px;font-weight:650;line-height:1.35;letter-spacing:-.015em;
+ text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+ transition:color .25s ease;
+}
+.sss-btn::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:var(--btn-cell);
+ clip-path:polygon(calc(100% - var(--btn-w)) 0,100% 0,100% 100%,calc(100% - var(--btn-w) - var(--btn-cut)) 100%);
+ transition:clip-path .38s cubic-bezier(.2,.75,.25,1),background-color .25s ease;
+}
+.sss-btn>span{flex:1 1 auto;min-width:0;padding:10px 26px 10px 20px}
+.sss-btn>svg{
+ flex:none;box-sizing:content-box;width:18px;height:18px;padding:0 calc((var(--btn-w) - 18px)/2);
+ fill:none;stroke:var(--btn-cell-ink);stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;
+ transition:transform .25s ease,stroke .25s ease;
+}
+.sss-btn--line{
+ --btn-fill:transparent;--btn-ink:#dfe7dc;--btn-cell:#1c261b;--btn-cell-ink:#a9e04b;
+ min-height:46px;font-size:14px;
+}
+.sss-btn--line::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #3a4838;pointer-events:none}
+.sss-btn--block{display:flex;width:100%}
+.sss-btn:focus-visible,a:focus-visible>* .sss-btn{outline:2px solid #d1ffa3;outline-offset:3px}
+.sss-btn:active{transform:translateY(1px)}
+.sss-btn:disabled{opacity:.55;cursor:wait}
+@media(hover:hover) and (pointer:fine){
+ .sss-btn:not(:disabled):hover,a:hover>* .sss-btn{color:#0b0f0b}
+ .sss-btn:not(:disabled):hover::before,a:hover>* .sss-btn::before{
+  background:#9ae600;clip-path:polygon(0 0,100% 0,100% 100%,calc(0px - var(--btn-cut)) 100%);
+ }
+ .sss-btn:not(:disabled):hover>svg,a:hover>* .sss-btn>svg{stroke:#0b0f0b;transform:translateX(3px)}
+ .sss-btn--line:hover::after{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){.sss-btn,.sss-btn::before,.sss-btn>svg{transition:none}.sss-btn:active,.sss-btn:hover>svg{transform:none!important}}
+
+main #community .sss-community-actions .sss-btn{margin-left:auto}
+.sss-academy-launch .sss-btn>span{white-space:nowrap;padding-inline:18px 14px}
+@media(min-width:621px) and (max-width:1100px){.sss-academy-launch .sss-btn{--btn-w:36px;--btn-cut:10px;font-size:13px}.sss-academy-launch .sss-btn>span{padding-inline:12px 10px}}
+.ab-buttons .sss-btn{min-height:48px;font-size:14px}
+@media(max-width:680px){.ab-contact .ab-buttons{width:100%}.ab-contact .ab-buttons .sss-btn{flex:1 1 40%}.ab-contact .ab-buttons .sss-btn:first-child{flex-basis:100%}}
