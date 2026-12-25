@@ -30,3 +30,11 @@ html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archiv
 @media(prefers-reduced-motion:reduce){html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta::after{animation:none!important}}
 /* 연구 협업 버튼 아이콘 */
 .about-page .ab-buttons a svg{flex:none;width:18px;height:18px}
+/* 연구소 소개 보기: 다른 섹션 버튼처럼 오른쪽에 둔다.
+   2단 화면에서는 홍보 슬라이드 아래에 자리를 비워 그 오른쪽 끝에 맞춘다. */
+html body main #about .hero-actions{justify-content:flex-end!important}
+@media(min-width:901px){
+ html body main > #about.hero.shell .hero-copy{position:static!important}
+ html body main > #about.hero.shell .hero-side{padding-bottom:80px!important}
+ html body main > #about.hero.shell .hero-actions{position:absolute!important;z-index:3;right:0;bottom:62px;width:auto!important;margin:0!important}
+}
