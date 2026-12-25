@@ -85,23 +85,23 @@
 }
 @media(prefers-reduced-motion:reduce){.about-page a{transition:none!important}}
 
-/* About card photography: 30% media, 70% reading area. */
-.about-page .ab-work article,.about-page .ab-places a{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);align-items:stretch;gap:0;padding:0;min-height:154px;overflow:hidden}
+/* Media grid is opt-in: older cached text-only HTML keeps the original card layout. */
+.about-page .ab-work article:is(.ab-media-card,:has(> .ab-card-media)),.about-page .ab-places a:is(.ab-media-card,:has(> .ab-card-media)){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);align-items:stretch;gap:0;padding:0;min-height:154px;overflow:hidden}
 .about-page .ab-card-media{display:block;position:relative;min-width:0;overflow:hidden;background:#121b15}
 .about-page .ab-card-media img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.86) saturate(.82)}
 .about-page .ab-card-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:18px 20px;gap:7px}
 .about-page .ab-work .ab-card-copy p{margin:0}
 .about-page .ab-places .ab-card-copy{padding-right:40px}
-.about-page .ab-place-arrow{top:18px;right:16px}
+.about-page .ab-places a:is(.ab-media-card,:has(> .ab-card-media)) .ab-place-arrow{top:18px;right:16px}
 .about-page .ab-places a:focus-visible{outline-offset:3px}
 @media(max-width:760px){
 .about-page .ab-work,.about-page .ab-places{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:540px){
-.about-page .ab-work article,.about-page .ab-places a{min-height:146px}
+.about-page .ab-work article:is(.ab-media-card,:has(> .ab-card-media)),.about-page .ab-places a:is(.ab-media-card,:has(> .ab-card-media)){min-height:146px}
 .about-page .ab-card-copy{padding:14px 13px;gap:6px}
 .about-page .ab-places .ab-card-copy{padding-right:30px}
-.about-page .ab-place-arrow{top:12px;right:10px;font-size:16px}
-.about-page .ab-places strong{font-size:18px}
-.about-page .ab-place-description,.about-page .ab-work .ab-card-copy p{font-size:14px;line-height:1.6}
+.about-page .ab-places a:is(.ab-media-card,:has(> .ab-card-media)) .ab-place-arrow{top:12px;right:10px;font-size:16px}
+.about-page .ab-places a:is(.ab-media-card,:has(> .ab-card-media)) strong{font-size:18px}
+.about-page .ab-places .ab-card-copy .ab-place-description,.about-page .ab-work .ab-card-copy p{font-size:14px;line-height:1.6}
 }
