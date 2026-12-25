@@ -31,6 +31,8 @@ html.ab-toc-modal-open{overflow:hidden}
   .about-page main.ab-reading-layout{width:min(1440px,calc(100% - 48px));margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,260px);gap:clamp(24px,2.5vw,40px);align-items:start;overflow:visible}
   .about-page .ab-reading-content{min-width:0}
   .about-page .ab-reading-content>.ab-shell{width:100%;max-width:1160px}
+  /* 하단 구분선과 글을 목차 왼쪽 본문 칸에 맞춘다. 위 그리드의 폭 계산과 같은 값이다. */
+  .about-page .ab-footer{--ab-layout:min(1440px,calc(100% - 48px));width:min(1160px,calc(var(--ab-layout) - 260px - clamp(24px,2.5vw,40px)));margin-inline:calc((100% - var(--ab-layout))/2) auto}
   .about-page .ab-toc-aside{position:sticky;top:var(--ab-nav-offset,112px);align-self:start;width:100%;margin:clamp(30px,4vw,56px) 0 32px;min-width:0}
   .about-page .ab-toc-panel{max-height:calc(100vh - var(--ab-nav-offset,112px) - 88px);max-height:calc(100dvh - var(--ab-nav-offset,112px) - 88px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#52673c transparent}
   .about-page #ab-toc-trigger{display:none}
