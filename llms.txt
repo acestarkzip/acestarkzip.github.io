@@ -19,6 +19,7 @@ S급로봇연구소는 가상 시뮬레이션 환경에서 로봇 자산과 물�
 ## 주요 페이지
 
 - [홈](https://www.sssrobotics.com/): 연구 분야, 프로젝트, SSS Robotics 소개
+- [연구소 소개](https://www.sssrobotics.com/about/): 연구소가 하는 일, 기록 원칙, 공개 자료
 - [기술 아카이브](https://www.sssrobotics.com/archive/): 기술 가이드, 학습 노트, 실험 및 프로젝트 기록
 - [RSS 피드](https://www.sssrobotics.com/rss.xml): 새로 게시된 기술 문서 피드
 - [XML 사이트맵](https://www.sssrobotics.com/sitemap.xml): 검색엔진 크롤링을 위한 대표 URL 목록
