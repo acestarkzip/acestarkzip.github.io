@@ -10,3 +10,9 @@
 @media(prefers-reduced-motion:reduce){.sss-contact-submit,.sss-academy-launch .sss-academy-launch-cta,.about-page .ab-buttons a{animation:none}}
 /* 커뮤니티 버튼의 바탕 발광이 예전 규칙에 가려져 있어, 연구소 소개 보기와 같게 되살린다. */
 main #community.sss-home-community .sss-community-actions .sss-community-cta.archive-cta::before{display:block!important}
+/* 버튼 글자는 가운데, 화살표는 오른쪽 끝에 고정한다. */
+html body main :is(#about .hero-actions,#community .sss-community-actions,#projects .sss-footer-detail,#gallery .sss-footer-detail,#blog .sss-footer-detail,#library .sss-footer-detail) .archive-cta{position:relative!important;justify-content:center!important;text-align:center!important}
+html body main :is(#about .hero-actions,#community .sss-community-actions) .sss-community-cta.archive-cta.archive-cta{justify-content:center!important;padding-inline:36px!important;width:248px!important}
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta{padding-inline:42px!important}
+html body main :is(#about .hero-actions,#community .sss-community-actions,#projects .sss-footer-detail,#gallery .sss-footer-detail,#blog .sss-footer-detail,#library .sss-footer-detail) .archive-cta .archive-cta-arrow{position:absolute!important;right:14px;top:50%;margin:0!important;transform:translateY(-50%)!important}
+html body main :is(#about .hero-actions,#community .sss-community-actions) .archive-cta .archive-cta-arrow{right:8px}
