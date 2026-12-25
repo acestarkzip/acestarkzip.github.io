@@ -864,15 +864,12 @@
         const byDate=(a,b)=>String(a.date||"").localeCompare(String(b.date||""));
         newest=[...albums].sort((a,b)=>-byDate(a,b)||a.order-b.order);
         oldest=[...albums].sort((a,b)=>byDate(a,b)||a.order-b.order);
-        // Number the full catalogue by record date, independently of display sorting and filters.
-        const tocOrder = [...albums].sort((a,b) =>
-          String(a.date || "9999-12-31").localeCompare(String(b.date || "9999-12-31"))
-          || a.id.localeCompare(b.id));
-        const tocNumbers = new Map(tocOrder.map((a,i) => [a.id,i+1]));
-        grid.dataset.tocTotal = String(tocOrder.length);
+        // Contents numbers: oldest record is 01, newest has the highest number, regardless of sorting and filters.
+        // Counting back from the newest-first list keeps same-day albums in the order the cards are shown.
+        grid.dataset.tocTotal = String(newest.length);
         newest.forEach((a,i) => {
           const card = buildCard(a,i);
-          card.dataset.tocNumber = String(tocNumbers.get(a.id));
+          card.dataset.tocNumber = String(newest.length - i);
           cards.set(a.id,card);
         });
         updateStats();

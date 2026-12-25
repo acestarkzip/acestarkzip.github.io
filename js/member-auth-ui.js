@@ -703,8 +703,8 @@
  if(archive&&en&&section.id==="library"){
  const heading=section.querySelector(":scope > h2");if(heading&&!section.querySelector(".sss-en-archive-heading")){
  const wrap=document.createElement("div");wrap.className="sss-en-archive-heading";heading.before(wrap);const copy=document.createElement("div");wrap.append(copy);copy.append(heading);heading.innerHTML="KNOWLEDGE <span class=\"green\">&amp; DOCUMENTATION.</span>";const intro=document.createElement("p");intro.className="sss-en-archive-intro";intro.textContent="Technical documents, implementation guides, experimental results, and engineering records.";copy.append(intro);const toolbar=document.createElement("div");toolbar.className="sss-section-toolbar sss-en-archive-toolbar";const left=document.createElement("span"),light=document.createElement("i"),right=document.createElement("span");light.className="status-light";left.append(light,"RECENT TECHNICAL RECORDS");right.textContent="ENGLISH TECHNICAL ARCHIVE";toolbar.append(left,right);grid.before(toolbar);
- const total=document.createElement("div");total.className="post-counter";const number=document.createElement("strong"),label=document.createElement("span");number.textContent="—";label.append("DOCUMENTS",document.createElement("br"),"ARCHIVED");total.append(number,label);wrap.append(total);
- fetch("/en/archive/",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("archive");return r.text();}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const cards=doc.querySelectorAll("a.post-item");if(cards.length)number.textContent=String(cards.length);}).catch(()=>{});
+ const total=document.createElement("div");total.className="post-counter";const number=document.createElement("strong"),label=document.createElement("span");number.textContent="—";const archiveMix=document.createElement("small");archiveMix.id="home-archive-mix";archiveMix.textContent="DOCS — · TOPICS —";label.append("TOTAL",document.createElement("br"),"ARCHIVES",archiveMix);total.append(number,label);wrap.append(total);
+ fetch("/en/archive/",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("archive");return r.text();}).then(html=>{const doc=new DOMParser().parseFromString(html,"text/html");const cards=doc.querySelectorAll("a.post-item");if(cards.length){number.textContent=String(cards.length);const topics=new Set(Array.from(doc.querySelectorAll("a.post-item .post-tag-chip"),chip=>chip.textContent.trim().toLowerCase()));archiveMix.textContent="DOCS "+cards.length+" · TOPICS "+topics.size;}}).catch(()=>{});
  }
  }
  const original=(archive||gallery)?section.querySelector(".archive-cta"):project?section.querySelector(".project-section-footer .text-link"):null;
@@ -951,7 +951,7 @@
    const posts=list.filter(x=>x.type==="archive").length,nf=new Intl.NumberFormat(en?"en-US":"ko-KR");
    const count=section.querySelector("#home-project-count"),mix=section.querySelector("#home-project-mix");
    if(count)count.textContent=nf.format(list.length);
-   if(mix)mix.textContent=en?"POSTS "+nf.format(posts)+" · ALBUMS "+nf.format(list.length-posts):"글 "+nf.format(posts)+" · 앨범 "+nf.format(list.length-posts);
+   if(mix)mix.textContent=en?"DOCS "+nf.format(posts)+" · ALBUMS "+nf.format(list.length-posts):"문서 "+nf.format(posts)+" · 앨범 "+nf.format(list.length-posts);
    if(!list.length)return;
    const albumById=new Map((Array.isArray(albums)?albums:[]).map(album=>["gallery:"+album?.id,album]));
    const covers=window.SSSProjectCovers?.assign(list);
@@ -1253,6 +1253,7 @@
     if(/^\/(account|login|register|signup)(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-member-auth-link"));
     else if(/^\/community(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-community-link"));
     else if(/^\/gallery(\/|$)/.test(route))current=links.find(a=>a.hasAttribute("data-gallery-link"));
+    else if(/^\/projects(\/|$)/.test(route))current=links.find(a=>url(a).hash==="#projects");
     else if(/^\/(archive|posts|articles)(\/|$)/.test(route)||document.body.classList.contains("archive-page"))current=links.find(a=>url(a).hash==="#archive"||/^\/(en\/)?archive\/?$/.test(url(a).pathname));
     else if(route==="/"){
      const sections=links.map(a=>({a,u:url(a)})).filter(x=>x.u.origin===location.origin&&normalize(x.u.pathname)===path&&x.u.hash).map(x=>({a:x.a,el:document.getElementById(x.u.hash.slice(1))})).filter(x=>x.el).sort((a,b)=>a.el.getBoundingClientRect().top-b.el.getBoundingClientRect().top);

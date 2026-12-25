@@ -35,7 +35,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <link rel="preload" href="../../css/style.css?v=20261206-typography-v1" as="style">
 <link rel="stylesheet" href="../../css/style.css?v=20261206-typography-v1">
-<script src="/js/main.js?v=20261223-english-topics-v1" defer></script>
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<script src="/js/main.js?v=20261225-header-v1" defer></script>
 <!-- SSS_ROBOTICS_ARCHIVE_JSONLD -->
 <script type="application/ld+json" id="sss-robotics-archive-schema">{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://www.sssrobotics.com/en/archive/#collection","url":"https://www.sssrobotics.com/en/archive/","name":"Technical Archive | SSS Robotics","description":"Technical documentation and implementation case studies on Isaac Sim, OpenUSD, ROS 2, and Physical AI robotics.","inLanguage":"en","mainEntity":{"@type":"ItemList","itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":6,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/#article","headline":"BAEKGU Devlog 4: Rotor Inertia Got It Walking Again, in Two Simulators","url":"https://www.sssrobotics.com/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/"}},{"@type":"ListItem","position":2,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/#article","headline":"BAEKGU Devlog 3: The Servos Arrived, Slower and Heavier Than in Simulation","url":"https://www.sssrobotics.com/en/archive/baekgu-servo-arrival-rotor-inertia/"}},{"@type":"ListItem","position":3,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-real-robot-policy-phone-teleop/#article","headline":"BAEKGU Devlog 2: A Policy for the Real Robot, Phone Control and the Straight-Leg Bug","url":"https://www.sssrobotics.com/en/archive/baekgu-real-robot-policy-phone-teleop/"}},{"@type":"ListItem","position":4,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/#article","headline":"BAEKGU Devlog 1: Choosing a Servo and Finding Why the Simulated Gait Collapsed","url":"https://www.sssrobotics.com/en/archive/baekgu-c018-servo-gait-physics/"}},{"@type":"ListItem","position":5,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/#article","headline":"OpenUSD #02 | Understanding Stage and the Scene Graph Hierarchy","url":"https://www.sssrobotics.com/en/archive/openusd-02-stage-scene-graph/"}},{"@type":"ListItem","position":6,"item":{"@type":"Article","@id":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/#article","headline":"OpenUSD #01 | Why OpenUSD Matters for Physical AI and the Omniverse Ecosystem","url":"https://www.sssrobotics.com/en/archive/openusd-01-physical-ai-omniverse/"}}]}}</script>
 <script>
@@ -44,9 +45,10 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <style>@media(max-width:680px){html.sss-language-menu-restore .site-header .primary-nav{display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important;transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span{transition:none!important}html.sss-language-menu-restore .site-header .menu-toggle span:first-child{transform:translateY(3px) rotate(45deg)}html.sss-language-menu-restore .site-header .menu-toggle span:last-child{transform:translateY(-3px) rotate(-45deg)}}</style>
 <script src="/js/member-auth-ui.js?v=20261222-project-sync-v1" defer></script>
 <style>
+body.archive-page main>.archive-blog-section{padding-top:24px;margin-top:0;border-top:0}#archive-result-count{color:#a8b39f;font:13px/1.5 var(--sans,sans-serif);letter-spacing:0}body.archive-page .archive-blog-section .blog-discovery{margin-top:0;padding-top:0;border-top:0}
 #archive-pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px 0}#archive-pagination[hidden]{display:none}#archive-pagination button{min-width:36px;min-height:36px;border:1px solid #394831;background:#141b13;color:#b5c4ad;border-radius:5px;cursor:pointer}#archive-pagination button[aria-current=page]{border-color:#76b900;color:#a4e44c;background:#263819}#archive-pagination button:disabled{opacity:.35}
 body.archive-page .archive-compact-footer{padding-block:20px;border-top:1px solid #2a3a2d;color:var(--text,#f1f5ef)}body.archive-page .archive-compact-footer p{margin:0;font-size:12px;line-height:1.6}
-@media(max-width:680px){body.archive-page main>.archive-blog-section{padding-top:16px!important;margin-top:0!important}body.archive-page .archive-blog-section>.section-heading{padding-top:0!important;margin-top:0!important;gap:12px!important}body.archive-page .archive-blog-section .section-heading h1,body.archive-page .archive-blog-section .section-heading h2{margin-top:12px!important;margin-bottom:8px!important}body.archive-page .archive-blog-section .blog-toolbar{margin-top:20px!important}body.archive-page #post-list{scroll-margin-top:100px}}
+@media(max-width:680px){body.archive-page main>.archive-blog-section{padding-top:20px}body.archive-page .archive-blog-section .blog-toolbar{margin-top:20px!important}body.archive-page #post-list{scroll-margin-top:100px}}
 </style>
 </head>
 <body class="en-page archive-page">
@@ -69,15 +71,12 @@ body.archive-page .archive-compact-footer{padding-block:20px;border-top:1px soli
   </nav>
 </div></header>
 <main>
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="Breadcrumb"><a href="/en/">HOME</a><span aria-hidden="true">/</span><span aria-current="page">ARCHIVE</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker" lang="en">SSS ROBOTICS / TECHNICAL ARCHIVE</span><h1 id="archive-title">ALL <span class="green">DOCUMENTS.</span></h1><p class="ph-lead">Technical documentation and engineering records covering robotics simulation, OpenUSD, ROS 2, and Physical AI, including the BAEKGU quadruped devlog.</p></div>
+<dl class="ph-stats" aria-label="Archive totals"><div><dt>Docs</dt><dd><strong id="post-count">6</strong></dd></div><div><dt>Topics</dt><dd id="topic-count">8</dd></div></dl></div>
+</div></header>
  <section class="blog-section shell archive-blog-section en-archive-section" id="blog" aria-labelledby="archive-title">
-  <div class="section-heading">
-    <div>
-      <nav class="section-kicker" aria-label="Breadcrumb"><a href="/en/" style="color:inherit;text-decoration:none">HOME</a><span aria-hidden="true"> / </span><span aria-current="page">ARCHIVE</span></nav>
-      <h1 id="archive-title">ALL <span class="green">DOCUMENTS.</span></h1>
-      <p class="section-description">Technical documentation and engineering records covering robotics simulation, OpenUSD, ROS 2, and Physical AI, including the BAEKGU quadruped devlog.</p>
-    </div>
-    <div class="post-counter"><strong id="post-count">06</strong><span>DOCUMENTS<br>ARCHIVED</span></div>
-  </div>
 
   <div class="blog-discovery" aria-label="Document search and topic filters">
     <label class="blog-search" for="post-search">
@@ -100,7 +99,7 @@ body.archive-page .archive-compact-footer{padding-block:20px;border-top:1px soli
       <button class="sort-button is-active" type="button" data-sort="newest" aria-pressed="true">NEWEST</button>
       <button class="sort-button" type="button" data-sort="oldest" aria-pressed="false">OLDEST</button>
     </div>
-    <span class="toolbar-note">TECHNICAL KNOWLEDGE BASE</span>
+    <span class="toolbar-note" id="archive-result-count" role="status">6 documents</span>
   </div>
 
   <div class="post-list" id="post-list" aria-live="polite" aria-busy="false">
