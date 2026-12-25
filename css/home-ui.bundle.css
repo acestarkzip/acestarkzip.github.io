@@ -137,7 +137,7 @@
 @media(prefers-reduced-motion:reduce){.sss-promo-dots button{transition:none}.sss-promo-dots button[aria-current=true]::after{transform:none}}
 
 /* Refined editorial community bento and shared detail CTA. */
-@media(min-width:681px){#domains .post-counter,#projects .post-counter{display:none!important}}
+@media(min-width:681px){#domains .post-counter{display:none!important}}
 
 /* Community follows the same section anchor and footer action as Projects and Archive. */
 body:has(main > #domains) main > #community{scroll-margin-top:0!important;padding-top:24px!important;padding-bottom:clamp(42px,5vw,72px);border-top:1px solid var(--line,#28332a)}
@@ -1064,16 +1064,16 @@ body:not(.archive-page) :is(#blog,#library,#gallery) .sss-native-loop .sss-desig
  body:not(.archive-page) :is(#domains,#projects,#blog,#library,#gallery) .sss-section-toolbar + .sss-native-loop{
   margin-top:24px!important;
  }
- body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .post-counter{
+ body:not(.archive-page) :is(#projects.project-section,#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .post-counter{
   display:flex!important;align-items:center!important;gap:14px!important;flex:0 0 auto;
   padding:0 0 4px!important;border:0!important;background:transparent!important;
  }
- body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .post-counter strong{
+ body:not(.archive-page) :is(#projects.project-section,#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .post-counter strong{
   font-size:clamp(58px,6vw,84px)!important;font-weight:600!important;
   line-height:.95!important;letter-spacing:-.06em!important;color:var(--green-bright,#a4e44c)!important;
   font-variant-numeric:tabular-nums;
  }
- body:not(.archive-page) :is(#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .post-counter span{
+ body:not(.archive-page) :is(#projects.project-section,#blog.blog-section,#library.en-library-preview,#gallery.sss-home-gallery) .post-counter span{
   font-size:11px!important;line-height:1.6!important;letter-spacing:.09em!important;
  }
 }
@@ -1112,8 +1112,8 @@ body:not(.archive-page) :is(#domains,#projects,#blog,#library,#gallery) .sss-nat
 #gallery .sss-unified-footer>.sss-footer-detail{min-width:0}
 @media(max-width:680px){#gallery .sss-gallery-no-media{display:flex!important}#gallery .sss-unified-footer>.sss-footer-detail{display:flex!important;align-items:center!important;width:100%!important}}
 
-/* Home gallery counter: total media large, photo/video split as a quiet line under the label. */
-body:not(.archive-page) #gallery.sss-home-gallery .post-counter span small{
+/* Home project and gallery counters: total large, content split as a quiet line under the label. */
+body:not(.archive-page) :is(#projects.project-section,#gallery.sss-home-gallery) .post-counter span small{
  display:block;margin-top:6px;font-size:11px;line-height:1.4;letter-spacing:.06em;
  color:var(--green-bright,#a4e44c);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums;
 }
