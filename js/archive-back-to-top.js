@@ -18,7 +18,7 @@
           z-index:100; width:48px; height:48px; box-sizing:border-box;
           display:grid; place-items:center; padding:0;
           border:1px solid #52673c; border-radius:14px;
-          background:#141b14; color:#a3e635;
+          background:#141b14; color:#b4ed48;
           box-shadow:0 6px 20px rgba(0,0,0,.28); cursor:pointer;
           opacity:0; visibility:hidden; pointer-events:none;
           transform:translateY(8px); transition:opacity .18s ease,transform .18s ease,visibility .18s,background .18s,border-color .18s;
@@ -45,8 +45,15 @@
         @media(max-width:680px) {
           #sss-archive-back-to-top {right:calc(14px + env(safe-area-inset-right, 0px));bottom:calc(14px + env(safe-area-inset-bottom, 0px));width:44px;height:44px;border-radius:12px}
         }
+        /* 처음에는 목차만 오른쪽 끝에 있다가, 맨 위로 버튼이 나타나면 옆으로 비켜난다. */
+        body #sss-toc-trigger {right:calc(24px + env(safe-area-inset-right, 0px));transition:right .18s ease,background .18s,border-color .18s}
+        body.sss-top-visible #sss-toc-trigger {right:calc(84px + env(safe-area-inset-right, 0px))}
+        @media(max-width:680px) {
+          body #sss-toc-trigger {right:calc(14px + env(safe-area-inset-right, 0px))}
+          body.sss-top-visible #sss-toc-trigger {right:calc(66px + env(safe-area-inset-right, 0px))}
+        }
         @media(prefers-reduced-motion:reduce) {
-          #sss-archive-back-to-top {transition:none}
+          #sss-archive-back-to-top, body #sss-toc-trigger {transition:none}
         }
       `;
       const button = document.createElement("button");
@@ -93,6 +100,7 @@
         if (visible === lastVisible) return;
         lastVisible = visible;
         button.classList.toggle("is-visible", visible);
+        document.body.classList.toggle("sss-top-visible", visible);
         button.tabIndex = visible ? 0 : -1;
       };
       const schedule = () => {
