@@ -46,7 +46,7 @@ function png(w, h, rgb) {
 const MP4 = Buffer.from([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 0, 0, 0, 0, 105, 115, 111, 109, 109, 112, 52, 49]);
 
 /* Local HTTP server wrapping the real admin Worker: real request bodies in every engine (no interception). */
-let currentEnv = null, failList = false, delayWrite = 0;
+let currentEnv = null, failList = false, delayWrite = 0, delayVariant = 0;
 const server = createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
@@ -57,6 +57,7 @@ const server = createServer(async (req, res) => {
   if (delayWrite && ['POST','PUT'].includes(req.method) && /^\/api\/admin\/gallery\/albums(?:\/|$)/.test(req.url)) {
     const ms=delayWrite;delayWrite=0;await new Promise(r=>setTimeout(r,ms));
   }
+  if (delayVariant && req.method === 'PUT' && req.url.startsWith('/api/admin/gallery/variants/')) await new Promise(r=>setTimeout(r,delayVariant));
   const out = await admin.fetch(new Request(ORIGIN + req.url, { method: req.method, headers, body }), currentEnv, owner);
   res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
 });
@@ -328,6 +329,16 @@ for (const name of wanted) {
       ph = await photosOf(); assert.ok(ph.every((m) => /v=wm2\.tl\.80\.130$/.test(m.src)), JSON.stringify(ph));
       const st = await (await admin.fetch(new Request(ORIGIN + '/api/admin/gallery/protection'), env, owner)).json();
       assert.equal(st.global.protect.hotlink, false); assert.equal(st.global.watermark.opacity, 80);
+      // Saving again while public copies are still being generated must queue another run, not drop it.
+      delayVariant = 400;
+      await page.locator('#wmPosition').selectOption('tr'); await page.locator('#wmSave').click();
+      await page.waitForFunction(() => /생성 중/.test(document.querySelector('#wmJob').textContent) && !document.querySelector('#wmSave').disabled);
+      await page.locator('#wmPosition').selectOption('bl'); await page.locator('#wmSave').click();
+      await page.waitForFunction(() => /좌측 하단/.test(document.querySelector('#wmMeta').textContent));
+      assert.ok(await page.locator('#wmGenerate').isDisabled(), 'second save must land while generation is running');
+      delayVariant = 0;
+      await page.waitForFunction(() => /공개 이미지 4 \/ 4 최신/.test(document.querySelector('#wmStat').textContent) && /좌측 하단/.test(document.querySelector('#wmMeta').textContent), null, { timeout: 30000 });
+      ph = await photosOf(); assert.ok(ph.length === 2 && ph.every((m) => /v=wm2\.bl\.80\.130$/.test(m.src)), JSON.stringify(ph));
       // Photo-level exclusion (e.g. NVIDIA DLI material) beats the gallery setting.
       await page.locator('#wmPhotos .wm-photo select').first().selectOption('exclude');
       await page.waitForFunction(() => /사진 설정을 저장|생성|실패/.test(document.querySelector('#wmJob').textContent));
