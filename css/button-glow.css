@@ -1,0 +1,12 @@
+/* 은은한 발광: 문의 보내기, 아카데미 배너, 연구소 소개 페이지 버튼.
+   전체보기 버튼은 home-promotion.css의 같은 주기 발광을 쓰고,
+   강조 효과(빛이 도는 테두리)는 연구소 소개 보기·커뮤니티 입장하기에만 둔다. */
+@keyframes sss-soft-glow{
+ 0%,100%{box-shadow:0 0 0 0 rgba(164,228,76,0)}
+ 50%{box-shadow:0 0 0 1px rgba(164,228,76,.32),0 0 14px 1px rgba(164,228,76,.22)}
+}
+.sss-contact-submit,.sss-academy-launch .sss-academy-launch-cta,.about-page .ab-buttons a{animation:sss-soft-glow 3s ease-in-out infinite}
+.sss-contact-submit:disabled{animation:none}
+@media(prefers-reduced-motion:reduce){.sss-contact-submit,.sss-academy-launch .sss-academy-launch-cta,.about-page .ab-buttons a{animation:none}}
+/* 커뮤니티 버튼의 바탕 발광이 예전 규칙에 가려져 있어, 연구소 소개 보기와 같게 되살린다. */
+main #community.sss-home-community .sss-community-actions .sss-community-cta.archive-cta::before{display:block!important}
