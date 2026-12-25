@@ -1128,8 +1128,22 @@ async function purgeInquiries(env){
   await inquiryTables(env);
   await env.DB.batch([env.DB.prepare("DELETE FROM support_inquiries WHERE created_at <= datetime('now','-90 days')"),env.DB.prepare("DELETE FROM support_rate WHERE expires_at <= ?").bind(Date.now())]);
 }
+const FEEDBACK_PER_VISITOR_HOUR=5,FEEDBACK_TOTAL_HOUR=200,INQUIRY_PER_VISITOR_HOUR=5;
+// Sign-in links and admin notices share one Resend quota (100 emails a day on the free plan), so notices are capped.
+const INQUIRY_NOTICES_PER_DAY=20;
+async function countHit(env,bucket,expiresAt){
+  const row=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind(bucket,expiresAt).first();
+  return Number(row.hits);
+}
+// Counts one visitor's submissions in the current hour. Only a keyed hash of the hour and IP is stored; it expires with the hour.
+async function countVisitorHit(env,request,scope){
+  const hour=Math.floor(Date.now()/3600000),ip=request.headers.get("CF-Connecting-IP")||"unknown";
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.BETTER_AUTH_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(scope+":"+hour+":"+ip));
+  return countHit(env,scope+":"+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join(""),(hour+1)*3600000);
+}
 // Send a minimal notification only; inquiry contents remain in the authenticated inbox.
-async function notifyInquiryAdmin(env,kind="inquiry"){
+async function notifyAdmins(env,subject,summary){
   if(!env.RESEND_API_KEY||!env.RESEND_FROM_EMAIL){
     console.warn("Support notification email is not configured");
     return;
@@ -1139,10 +1153,21 @@ async function notifyInquiryAdmin(env,kind="inquiry"){
   if(!recipients.length){console.warn("No verified administrator email recipients");return;}
   for(const to of recipients){
     try{
-      await sendEmail(env,to,kind==="feedback"?"[SSS ROBOTICS] 새로운 익명 피드백이 접수되었습니다":"[SSS ROBOTICS] 새로운 문의가 접수되었습니다",
-        (kind==="feedback"?'<p>새로운 익명 피드백이 접수되었습니다.</p>':'<p>새로운 문의가 접수되었습니다.</p>')+'<p>접수 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/#adminOverview">관리자 센터 열기</a></p>');
+      await sendEmail(env,to,"[SSS ROBOTICS] "+subject,"<p>"+summary+'</p><p>접수 내용은 관리자 센터에서 확인해 주세요.</p><p><a href="https://www.sssrobotics.com/account/#adminOverview">관리자 센터 열기</a></p>');
     }catch{console.error("Support notification email failed for an administrator");}
   }
+}
+async function notifyInquiry(env){
+  const day=Math.floor(Date.now()/86400000);
+  if(await countHit(env,"inquiry-notice:"+day,(day+1)*86400000)>INQUIRY_NOTICES_PER_DAY)return; // The daily summary still reports it.
+  await notifyAdmins(env,"새로운 문의가 접수되었습니다","새로운 문의가 접수되었습니다.");
+}
+// Daily cron: one summary replaces a mail per feedback, so a flood of submissions cannot use up the email quota.
+async function sendSupportSummary(env){
+  const row=await env.DB.prepare("SELECT SUM(CASE WHEN consent_version LIKE 'structured-feedback%' THEN 1 ELSE 0 END) feedback,SUM(CASE WHEN consent_version NOT LIKE 'structured-feedback%' THEN 1 ELSE 0 END) inquiries FROM support_inquiries WHERE created_at > datetime('now','-1 day')").first();
+  const feedback=Number(row?.feedback||0),inquiries=Number(row?.inquiries||0);
+  if(!feedback&&inquiries<=INQUIRY_NOTICES_PER_DAY)return;
+  await notifyAdmins(env,"하루 접수 요약: 피드백 "+feedback+"건, 문의 "+inquiries+"건","지난 24시간 동안 익명 피드백 "+feedback+"건, 문의 "+inquiries+"건이 접수되었습니다.");
 }
 async function supportInquiry(request,env,auth,url){
   const admin=url.pathname==="/api/members/admin-inquiries";
@@ -1163,25 +1188,19 @@ async function supportInquiry(request,env,auth,url){
       const detail=data.detail??"";
       if(typeof detail!=="string"||(detail&&!Object.hasOwn(details[data.feedback],detail)))return json({error:"invalid_feedback_detail"},400);
       await purgeInquiries(env);
+      if(await countVisitorHit(env,request,"feedback")>FEEDBACK_PER_VISITOR_HOUR)return json({error:"rate_limited"},429);
       const hour=Math.floor(Date.now()/3600000);
-      const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind("feedback-global:"+hour,(hour+1)*3600000).first();
-      if(Number(rate.hits)>200)return json({error:"rate_limited"},429);
+      if(await countHit(env,"feedback-global:"+hour,(hour+1)*3600000)>FEEDBACK_TOTAL_HOUR)return json({error:"rate_limited"},429);
       await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),"","","Feedback",choices[data.feedback]+(detail?"\n"+details[data.feedback][detail]:""),"structured-feedback-v2").run();
-      waitUntil(notifyInquiryAdmin(env,"feedback").catch(()=>console.error("Support notification email failed")));
       return json({success:true},201);
     }
     const name=cleanText(data.name,100)||"",email=cleanText(data.email,254)||"",category=cleanText(data.category,80)||"",message=typeof data.message==="string"?data.message.trim():"";
     if(!category||!message||message.length>4000||(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))return json({error:"invalid_fields"},400);
     if(data.consent!==true||data.overseasConsent!==true)return json({error:"consent_required"},400);
     await purgeInquiries(env);
-    const hour=Math.floor(Date.now()/3600000),ip=request.headers.get("CF-Connecting-IP")||"unknown";
-    const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.BETTER_AUTH_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-    const digest=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(hour+":"+ip));
-    const bucket=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-    const rate=await env.DB.prepare("INSERT INTO support_rate(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits").bind(bucket,(hour+1)*3600000).first();
-    if(Number(rate.hits)>5)return json({error:"rate_limited"},429);
+    if(await countVisitorHit(env,request,"inquiry")>INQUIRY_PER_VISITOR_HOUR)return json({error:"rate_limited"},429);
     await env.DB.prepare("INSERT INTO support_inquiries(id,name,email,category,message,consent_version) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),name,email,category,message,"2026-12-05-v1").run();
-    waitUntil(notifyInquiryAdmin(env).catch(()=>console.error("Support notification email failed")));
+    waitUntil(notifyInquiry(env).catch(()=>console.error("Support notification email failed")));
     return json({success:true},201);
   }
   const session=await sessionFor(auth,request);
@@ -1209,7 +1228,7 @@ async function supportInquiry(request,env,auth,url){
 }
 
 export default {
-  async scheduled(controller,env,ctx){ctx.waitUntil(purgeInquiries(env));},
+  async scheduled(controller,env,ctx){ctx.waitUntil(purgeInquiries(env).then(()=>sendSupportSummary(env)));},
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
