@@ -156,3 +156,20 @@ New tables (`member_upgrade_requests`, `member_sanctions`, `admin_audit`) are cr
 - Sign-in links share the same Resend quota, so keep these caps below the plan's daily limit.
 
 Test with `node --test cloudflare/member-auth/support.test.mjs` from the repository root.
+
+
+### External news and resources
+
+`News` (뉴스·동향) and `Resources` (기술자료) accept a required `source_url` (absolute HTTP/S URL, no credentials, max 2048 characters) and `source_name` (publisher, max 120 characters) alongside the existing post fields. List and detail responses include the source metadata; search includes source name and URL. All other categories keep their existing behavior. No external page is fetched by the Worker.
+
+`community_sources` is created idempotently with the existing community schema. Its foreign key cascades on deletion; explicit post and admin account removal also clean it up. Source metadata is written together with the post using a D1 batch. No existing posts need migration.
+
+Deploy the member-auth Worker **before** the matching site files (preserve all existing routes, bindings, variables and secrets). Verify guest list/detail, signed-in creation/editing, invalid URL rejection and private bookmarks after deployment. Do not seed public posts automatically.
+
+Example for a signed-in author (based on the supplied article screenshot; article image and body are not imported):
+
+- Category: News
+- Title: 2026 로보월드: 레인보우로보틱스 RBQ의 1m 단상 등반 시연
+- Source: 로봇신문 · 김준배 기자 · 2026-11-06
+- Original URL: https://www.irobotnews.com/news/articleView.html?idxno=49418
+- Body: 레인보우로보틱스가 2026 로보월드에서 사족보행 로봇 RBQ의 높이 1m 단상 등반을 시연했다. 백구 프로젝트에서 장애물 극복과 고급 보행 행동을 연구할 때 참고할 만한 사례다.
