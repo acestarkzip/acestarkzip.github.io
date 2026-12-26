@@ -339,6 +339,83 @@
     return likeButton;
   }
 
+  // Editorial media is attached to a specific published post, never to arbitrary user HTML.
+  const editorialMedia = Object.freeze({
+    "529afca6-a9c5-47fc-ac01-78d4236e4154": {
+      sourceUrl: "https://www.digitec.ch/en/page/jumper-the-crab-robot-from-kingkong-technology-is-now-open-source-44021",
+      image: "/images/community/jumper-kingkong-technology.webp",
+      imageCredit: "KingKong Technology",
+      imageAlt: "Three red Jumper crab robots on a paved walkway",
+      imageAltKo: "보도 위에서 움직이는 빨간색 Jumper 게 로봇 세 대",
+      videoId: "9V_IjaDfesg",
+      start: 2,
+      videoTitle: "Tiny crab robots dance alongside WALL-E in Zhejiang, China",
+      videoCredit: "VBear media"
+    }
+  });
+
+  function renderEditorialMedia(post) {
+    const media = Object.hasOwn(editorialMedia, post.id) && editorialMedia[post.id];
+    if (!media || categoryOf(post.topic) !== "News" || post.source_url !== media.sourceUrl) return null;
+    const figure = node("figure", "community-media");
+    const player = node("div", "community-media-player");
+    const play = node("button", "community-media-play");
+    play.type = "button";
+    play.setAttribute("aria-label", (isEnglish ? "Play YouTube video: " : "YouTube 영상 재생: ") + media.videoTitle);
+    const image = node("img", "community-media-image");
+    image.src = media.image;
+    image.alt = isEnglish ? media.imageAlt : media.imageAltKo;
+    image.width = 1037;
+    image.height = 515;
+    image.loading = "lazy";
+    image.decoding = "async";
+    const heading = node("span", "community-media-heading");
+    heading.append(node("strong", "", media.videoTitle), node("small", "", media.videoCredit));
+    const symbol = node("span", "community-media-symbol", "▶");
+    symbol.setAttribute("aria-hidden", "true");
+    const ready = node("span", "community-media-ready", isEnglish ? "YouTube video ready to play" : "YouTube 동영상 재생 준비");
+    play.append(image, heading, symbol, ready);
+    player.append(play);
+
+    const watchUrl = new URL("https://www.youtube.com/watch");
+    watchUrl.searchParams.set("v", media.videoId);
+    watchUrl.searchParams.set("t", media.start + "s");
+    const openLink = (label, href) => {
+      const link = node("a", "community-media-link", label);
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      return link;
+    };
+    play.addEventListener("click", () => {
+      const frame = node("iframe", "community-media-frame");
+      const embedUrl = new URL("https://www.youtube-nocookie.com/embed/" + media.videoId);
+      embedUrl.searchParams.set("autoplay", "1");
+      embedUrl.searchParams.set("start", String(media.start));
+      frame.src = embedUrl.href;
+      frame.title = media.videoTitle;
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      player.replaceChildren(frame);
+      frame.focus();
+    }, { once: true });
+    const caption = node("figcaption", "community-media-caption");
+    const credits = node("div", "community-media-credits");
+    credits.append(
+      node("span", "", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit),
+      node("span", "", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube · " + media.videoCredit)
+    );
+    const links = node("div", "community-media-links");
+    links.append(
+      openLink(isEnglish ? "View photo ↗" : "사진 보기 ↗", media.image),
+      openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href)
+    );
+    caption.append(credits, links);
+    figure.append(player, caption);
+    return figure;
+  }
+
   function renderPost(post, options) {
     const detail = Boolean(options && options.detail);
     const card = node("article", "community-post-card" + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
@@ -370,6 +447,8 @@
 
     const body = node("p", "community-post-body" + (detail ? " is-full" : ""), (post.body || "") + (!detail && post.truncated ? "…" : ""));
     card.append(body);
+    const media = renderEditorialMedia(post);
+    if (media) card.append(media);
     const sourceUrl = isSourceTopic(categoryOf(post.topic)) && safeSourceUrl(post.source_url);
     if (sourceUrl && post.source_name) {
       const source = node("div", "community-source-card");
