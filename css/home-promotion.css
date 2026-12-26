@@ -162,13 +162,3 @@ body:has(main > #domains) main > #community{scroll-margin-top:0!important;paddin
 .sss-promo-stage.has-promo-video .sss-promo-slide{position:relative;background:linear-gradient(90deg,rgba(7,12,9,.78),rgba(7,12,9,.34)),linear-gradient(0deg,rgba(7,12,9,.65),transparent 90%)}
 .sss-promo-stage.has-promo-video .sss-promo-slide.is-active{z-index:1}
 @media(prefers-reduced-motion:reduce){.sss-promo-video{display:none}}
-/* Community is the last menu section. Leave enough page below its heading for it to reach
-   the top of tall screens: viewport - sticky header - (channel cards + footer). */
-@media(min-width:681px){
- body:has(main > #domains) main > #community{min-height:calc(100vh - 137px - 350px)}
- html:lang(en) body:has(main > #domains) main > #community{min-height:calc(100vh - 137px - 288px)}
-}
-@media(min-width:1201px){
- body:has(main > #domains) main > #community{min-height:calc(100vh - 91px - 350px)}
- html:lang(en) body:has(main > #domains) main > #community{min-height:calc(100vh - 91px - 288px)}
-}
