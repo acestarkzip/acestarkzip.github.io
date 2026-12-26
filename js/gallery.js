@@ -652,12 +652,14 @@
      watermark, so there the viewer fills the screen itself ("immersive" mode). Wide photos and videos also turn the
      phone's screen sideways; upright ones stay upright, where they are larger. */
   const fsEnabled = !!doc.fullscreenEnabled && typeof viewerFrame.requestFullscreen === "function";
-  const isFull = () => doc.fullscreenElement === viewerFrame || dialog.classList.contains("gx-immersive");
+  let rotated = false; // full screen entered by turning the phone, so turning it back leaves it
+  /* Turned sideways but the browser's bars are still there: it has not allowed real full screen yet. */
+  const barsLeft = () => fsEnabled && rotated && !doc.fullscreenElement;
+  const isFull = () => doc.fullscreenElement === viewerFrame || (dialog.classList.contains("gx-immersive") && !barsLeft());
   function syncFull() {
     const on = isFull(), label = on ? tr("전체 화면 종료", "Exit full screen") : tr("전체 화면", "Full screen");
     for (const b of [ui.full, stage.querySelector(".gx-vfull")]) if (b) { b.setAttribute("aria-label", label); b.title = label; b.setAttribute("aria-pressed", String(on)); }
   }
-  let rotated = false; // full screen entered by turning the phone, so turning it back leaves it
   function setImmersive(on) { if (!on) rotated = false; dialog.classList.toggle("gx-immersive", on); syncFull(); }
   function isWideMedia() {
     const m = stage.querySelector("img,video,iframe");
@@ -665,6 +667,7 @@
   }
   function toggleFull() {
     if (doc.fullscreenElement) { doc.exitFullscreen().catch(() => setImmersive(false)); return; }
+    if (barsLeft()) return hideBars();
     if (dialog.classList.contains("gx-immersive")) return setImmersive(false);
     if (!fsEnabled) return setImmersive(true);
     /* Real full screen hides the browser and system bars; the immersive class gives it the media-only layout. */
@@ -676,26 +679,34 @@
   /* A phone turned sideways fills the screen with the media (same as the archive photo viewer); upright restores
      the normal view. Android also hides the address bar; browsers that refuse get the immersive layout. */
   const phone = matchMedia("(pointer:coarse)"), wide = matchMedia("(orientation:landscape) and (max-height:600px)");
-  function followRotation(sideways) {
+  function hideBars() {
+    viewerFrame.requestFullscreen({ navigationUI: "hide" }).then(() => {
+      if (!dialog.open || !dialog.classList.contains("gx-immersive")) doc.exitFullscreen().catch(() => {});
+    }).catch(() => {});
+  }
+  function followRotation(sideways, turning) {
     if (!dialog.open || !phone.matches || Math.min(screen.width, screen.height) > 600) return;
     if (!sideways) {
       if (!rotated) return;
       resetZoom();
       if (doc.fullscreenElement === viewerFrame) doc.exitFullscreen().catch(() => {});
       setImmersive(false);
-    } else if (!isFull()) {
+    } else if (!dialog.classList.contains("gx-immersive")) {
       resetZoom();
-      setImmersive(true);
       rotated = true;
-      if (fsEnabled) viewerFrame.requestFullscreen({ navigationUI: "hide" }).then(() => {
-        if (!dialog.open || !dialog.classList.contains("gx-immersive")) doc.exitFullscreen().catch(() => {});
-      }).catch(() => {});
-    }
+      setImmersive(true);
+      if (fsEnabled) hideBars();
+    } else if (turning && barsLeft()) hideBars();
   }
-  /* The address bar may only be hidden during the orientation event itself, when the viewport has not resized yet. */
-  screen.orientation?.addEventListener?.("change", () => followRotation(/^landscape/.test(screen.orientation.type)));
+  /* Without a recent touch (an album opened straight from the homepage) the address bar may only be hidden during
+     the orientation event itself, and the viewport may resize before it: ask again here even if already sideways. */
+  screen.orientation?.addEventListener?.("change", () => followRotation(/^landscape/.test(screen.orientation.type), true));
   wide.addEventListener("change", () => followRotation(wide.matches));
   doc.addEventListener("sss:gallery-album-open", () => queueMicrotask(() => followRotation(wide.matches)));
+  /* Page opened with the phone already sideways: there is no turn, so the first touch hides the bars. */
+  dialog.addEventListener("pointerup", (e) => {
+    if (barsLeft() && dialog.open && phone.matches && wide.matches && !e.target.closest?.("#gallery-close,#gallery-fullscreen,.gx-vfull")) hideBars();
+  }, true);
   doc.addEventListener("fullscreenchange", () => {
     if (!doc.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} setImmersive(false); }
     syncFull();
