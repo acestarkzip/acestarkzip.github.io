@@ -180,6 +180,18 @@ function createAuth(env) {
   });
 }
 
+// Better Auth reads the whole database schema when an instance starts, so one ready
+// instance is reused per isolate. It is stored only after initialization finishes: a
+// Worker request must not wait on work that another request started.
+let readyAuth = null;
+async function authFor(env) {
+  if (readyAuth && readyAuth.db === env.DB) return readyAuth.auth;
+  const auth = createAuth(env);
+  await auth.$context;
+  readyAuth = { db: env.DB, auth };
+  return auth;
+}
+
 async function sessionFor(auth, request) {
   return auth.api.getSession({ headers: request.headers });
 }
@@ -208,6 +220,7 @@ async function setupDatabase(request, env, auth) {
   try {
     const migrations = await getMigrations(auth.options);
     await migrations.runMigrations();
+    readyAuth = null; // The next request reads the updated schema.
 
     const sql = [
       "CREATE TABLE IF NOT EXISTS member_bookmarks (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, target_path TEXT NOT NULL, title TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(user_id,target_path), FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)",
@@ -1398,7 +1411,7 @@ export default {
     }
 
     let auth;
-    try { auth = createAuth(env); }
+    try { auth = await authFor(env); }
     catch (error) {
       console.error("Member auth initialization failed:", error);
       return json({ error: "member_auth_not_configured" }, 503);

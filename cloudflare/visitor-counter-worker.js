@@ -82,7 +82,26 @@ function corsHeaders(origin) {
 }
 
 // Cache aggregate results only; never cache authenticated responses or sessions.
+// The totals count a year of rows, so one snapshot in D1 is shared by every isolate
+// (the Cache API does not work on workers.dev). The snapshot holds totals only.
+const STATS_TTL = 10 * 60 * 1000;
 const aggregateCache = new WeakMap();
+async function readSnapshot(db, today, now) {
+  try {
+    const row = await db.prepare("SELECT payload, expires_at FROM stats_snapshot WHERE id = 1").first();
+    if (!row || !(row.expires_at > now)) return null;
+    const value = JSON.parse(row.payload);
+    return value.date === today ? { value, expires: row.expires_at } : null;
+  } catch { return null; } // The table does not exist until the first snapshot is saved.
+}
+async function saveSnapshot(db, value, expires) {
+  try {
+    await db.batch([
+      db.prepare("CREATE TABLE IF NOT EXISTS stats_snapshot (id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL, expires_at INTEGER NOT NULL)"),
+      db.prepare("INSERT INTO stats_snapshot (id, payload, expires_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, expires_at = excluded.expires_at").bind(JSON.stringify(value), expires)
+    ]);
+  } catch (error) { console.error("Visitor statistics snapshot was not saved:", error); }
+}
 async function readPublicStats(db, today) {
   let entries = aggregateCache.get(db);
   if (!entries) { entries = new Map(); aggregateCache.set(db, entries); }
@@ -91,8 +110,12 @@ async function readPublicStats(db, today) {
   const existing = entries.get(key);
   if (existing && existing.expires > now) return existing.value;
   for (const [k, entry] of entries) if (entry.expires <= now) entries.delete(k);
+  const snapshot = await readSnapshot(db, today, now);
+  if (snapshot) { entries.set(key, snapshot); return snapshot.value; }
   const value = await readPublicStatsUncached(db, today);
-  entries.set(key, { expires: Date.now() + 60 * 1000, value });
+  const expires = Date.now() + STATS_TTL;
+  entries.set(key, { expires, value });
+  await saveSnapshot(db, value, expires);
   return value;
 }
 
