@@ -548,21 +548,18 @@
     if (media) card.append(media);
     const sourceUrl = isSourceTopic(categoryOf(post.topic)) && safeSourceUrl(post.source_url);
     if (sourceUrl && post.source_name) {
-      const source = node("div", "community-source-card");
+      const source = node("a", "community-source-card");
+      source.href = sourceUrl.href;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer nofollow ugc";
+      source.setAttribute("aria-label", (isEnglish ? "Open original article: " : "원문 기사 열기: ") + post.source_name);
       const info = node("div", "community-source-info");
       info.append(node("strong", "", (isEnglish ? "Source: " : "출처: ") + post.source_name), node("small", "", sourceUrl.hostname));
-      const external = node("a", "community-source-link", isEnglish ? "Original article ↗" : "원문 보기 ↗");
-      external.href = sourceUrl.href;
-      external.target = "_blank";
-      external.rel = "noopener noreferrer nofollow ugc";
+      const external = node("span", "community-source-link", isEnglish ? "Original article ↗" : "원문 보기 ↗");
       const sourceMedia = getEditorialMedia(post);
       if (sourceMedia?.image) {
         source.classList.add("has-preview");
-        const thumbnail = node("a", "community-source-thumbnail");
-        thumbnail.href = sourceUrl.href;
-        thumbnail.target = "_blank";
-        thumbnail.rel = "noopener noreferrer nofollow ugc";
-        thumbnail.setAttribute("aria-label", isEnglish ? "Open original article" : "원문 기사 열기");
+        const thumbnail = node("div", "community-source-thumbnail");
         const preview = node("img", "community-source-preview");
         preview.src = sourceMedia.image;
         preview.alt = isEnglish ? sourceMedia.imageAlt : sourceMedia.imageAltKo;
@@ -1143,6 +1140,7 @@
   }
   const sessionReady = initialize();
 })();
+
 
 
 
