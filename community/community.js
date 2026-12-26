@@ -127,10 +127,13 @@
   $("postTitle").placeholder = t.titlePlaceholder;
   $("postBody").placeholder = t.bodyPlaceholder;
   $("postGuideline").textContent = t.guideline;
-  $("sourceUrlLabel").textContent = isEnglish ? "Original URL" : "원문 URL";
-  $("sourceNameLabel").textContent = isEnglish ? "Source" : "출처";
+  $("sourceUrlLabel").textContent = isEnglish ? "Article URL" : "기사 주소";
+  $("sourceNameLabel").textContent = isEnglish ? "Publisher · author · date" : "언론사 · 기자 · 날짜";
   $("sourceName").placeholder = isEnglish ? "Publisher, company or research group" : "언론사, 기업 또는 연구기관";
-  $("sourceGuideline").textContent = isEnglish ? "Summarize in your own words. Only upload photos you own or have permission to republish." : "기사 전문을 복제하지 말고 자신의 문장으로 요약하세요. 사진은 직접 촬영했거나 재게시 권한이 있는 것만 등록하세요.";
+  $("sourceLegend").textContent = isEnglish ? "Original article" : "기사 (원문)";
+  $("quoteButton").textContent = isEnglish ? "Mark as quote" : "인용 표시";
+  $("bodyHint").textContent = isEnglish ? 'Paste notes such as "Video: URL" and "Article: URL" and each address goes to its own field.' : '"영상자료 : 주소", "기사 : 주소"처럼 적은 메모를 붙여넣으면 주소가 해당 칸으로 들어갑니다.';
+  $("sourceGuideline").textContent = isEnglish ? "Summarize in your own words and quote no more than a sentence or two. Only upload photos you own or have permission to republish." : "기사는 자신의 문장으로 요약하고, 그대로 옮길 때는 한두 문장만 인용 표시로 넣으세요. 사진은 직접 촬영했거나 재게시 권한이 있는 것만 등록하세요.";
   $("publishButton").textContent = t.publish;
   $("feedTitle").textContent = t.recent;
   $("refreshButton").textContent = t.refresh + " ↻";
@@ -437,6 +440,9 @@
     return media && categoryOf(post.topic) === "News" && post.source_url === media.sourceUrl ? media : null;
   }
 
+  // A post with a video but no photo shows the picture YouTube provides for that video.
+  function videoThumbnail(media) { return "https://i.ytimg.com/vi/" + media.videoId + "/hqdefault.jpg"; }
+
   function renderEditorialMedia(post) {
     const media = getEditorialMedia(post);
     if (!media) return null;
@@ -458,13 +464,14 @@
     play.type = "button";
     play.setAttribute("aria-label", (isEnglish ? "Play YouTube video: " : "YouTube 영상 재생: ") + media.videoTitle);
     const image = node("img", "community-media-image");
-    if (media.image) image.src = media.image;
+    image.src = media.image || videoThumbnail(media);
     image.alt = isEnglish ? media.imageAlt : media.imageAltKo;
     image.loading = "lazy";
     image.decoding = "async";
     const symbol = node("span", "community-media-symbol");
     symbol.append(icon("M8 5.5v13l11-6.5Z", 30));
-    if (media.image) play.append(image);
+    if (!media.image) { image.alt = ""; image.referrerPolicy = "no-referrer"; image.addEventListener("error", () => image.remove()); }
+    play.append(image);
     play.append(symbol);
     player.append(play);
 
@@ -513,13 +520,14 @@
     link.tabIndex = -1; // the title is the same link
     link.setAttribute("aria-hidden", "true");
     link.addEventListener("click", open);
-    if (media.image) {
+    if (media.image || media.videoId) {
       const image = node("img", "");
-      image.src = media.image;
+      if (!media.image) { image.referrerPolicy = "no-referrer"; image.addEventListener("error", () => image.remove()); }
+      image.src = media.image || videoThumbnail(media);
       image.alt = "";
       image.loading = "lazy";
       image.decoding = "async";
-      const editorial = Object.values(editorialMedia).find((item) => item.image === media.image);
+      const editorial = Object.values(editorialMedia).find((item) => media.image && item.image === media.image);
       if (editorial?.focus) image.style.objectPosition = editorial.focus;
       link.append(image);
     }
@@ -532,6 +540,12 @@
     const lines = text.split("\n");
     const bullet = /^\s*[•·\-*]\s/;
     lines.forEach((line, i) => {
+      if (/^> ?\S/.test(line)) {
+        const quote = line.replace(/^> ?/, "");
+        if (/^> ?\S/.test(lines[i - 1] || "")) body.lastElementChild.append("\n" + quote);
+        else body.append(node("span", "community-body-quote", quote));
+        return;
+      }
       const heading = line.trim() && line.length <= 40 && !bullet.test(line) && bullet.test(lines[i + 1] || "") && !(lines[i - 1] || "").trim();
       const newline = i < lines.length - 1 ? "\n" : "";
       if (heading) body.append(node("strong", "community-body-heading", line), newline);
@@ -588,7 +602,7 @@
         card.append(source);
       }
     } else {
-      const text = (post.body || "").replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");
+      const text = (post.body || "").replace(/^> ?/gm, "").replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");
       card.append(meta, heading, node("p", "community-post-body", text));
       const thumbnail = renderThumbnail(post, open);
       if (thumbnail) { card.classList.add("has-thumb"); card.append(thumbnail); }
@@ -766,8 +780,8 @@
   }
 
   // ---------- attachment composer ----------
-  const mediaLabels = { mediaLegend: "Photo and video (optional)", mediaPhotoLabel: "Cover photo",
-    mediaPhotoHint: "JPG, PNG, WebP · up to 10 MB · automatically optimized", mediaPhotoRemove: "Remove photo",
+  const mediaLabels = { mediaLegend: "Photo (optional)", videoLegend: "Video (optional)", mediaPhotoLabel: "Cover photo",
+    mediaPhotoHint: "Choose a file, drop one here, or paste a copied image. JPG, PNG, WebP · up to 10 MB", mediaPhotoRemove: "Remove photo",
     mediaPhotoCreditLabel: "Photo credit", mediaPhotoAltLabel: "Photo description (optional)",
     mediaPermissionLabel: "I took this photo or have permission to republish it.",
     mediaVideoLabel: "YouTube video URL", mediaVideoTitleLabel: "Video title (optional)",
@@ -796,6 +810,7 @@
     $("mediaVideoCredit").value = m?.videoCredit || "";
     $("mediaStatus").textContent = "";
     syncPhoto();
+    syncVideoStatus();
   }
   async function optimizePhoto(file) {
     if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 10*1024*1024) throw new Error("invalid");
@@ -822,8 +837,7 @@
       throw new Error("invalid");
     } finally { URL.revokeObjectURL(url); }
   }
-  $("mediaPhotoFile").addEventListener("change", async () => {
-    const file = $("mediaPhotoFile").files[0];
+  async function usePhoto(file) {
     if (!file) return;
     const version = ++photoVersion; photoPending = true;
     $("mediaStatus").textContent = isEnglish ? "Optimizing photo…" : "사진 최적화 중…";
@@ -840,6 +854,29 @@
       $("mediaPhotoFile").value = "";
       $("mediaStatus").textContent = isEnglish ? "Choose a valid JPG, PNG or WebP up to 10 MB." : "10MB 이하의 올바른 JPG, PNG, WebP 사진을 선택해 주세요.";
     } finally { if (version === photoVersion) photoPending = false; }
+  }
+  $("mediaPhotoFile").addEventListener("change", () => usePhoto($("mediaPhotoFile").files[0]));
+  // A copied or dropped image goes to the photo field, wherever it is pasted in the form.
+  const imageFile = (data) => Array.from(data?.files || []).find((file) => file.type.startsWith("image/"));
+  $("composer").addEventListener("paste", (event) => {
+    const file = imageFile(event.clipboardData);
+    if (!file || event.clipboardData.getData("text/plain")) return;
+    event.preventDefault();
+    $("photoZone").scrollIntoView({ block: "nearest" });
+    usePhoto(file);
+  });
+  const photoZone = $("photoZone");
+  photoZone.addEventListener("dragover", (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    photoZone.classList.add("is-dropping");
+  });
+  photoZone.addEventListener("dragleave", (event) => { if (!photoZone.contains(event.relatedTarget)) photoZone.classList.remove("is-dropping"); });
+  photoZone.addEventListener("drop", (event) => {
+    photoZone.classList.remove("is-dropping");
+    if (!event.dataTransfer?.files.length) return;
+    event.preventDefault();
+    usePhoto(event.dataTransfer.files[0]);
   });
   $("mediaPhotoRemove").addEventListener("click", () => {
     photoVersion++; photoPending = false; photoDraft = { mode: "remove" };
@@ -853,6 +890,86 @@
       video_url: $("mediaVideoUrl").value.trim(), video_title: $("mediaVideoTitle").value.trim(),
       video_credit: $("mediaVideoCredit").value.trim() };
   }
+  // ---------- links and pasted notes ----------
+  function youtubeId(value) {
+    const url = safeSourceUrl(value.trim());
+    if (!url || url.protocol !== "https:") return null;
+    let id = "";
+    if (url.hostname === "youtu.be") id = url.pathname.slice(1);
+    else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)) {
+      id = url.pathname === "/watch" ? url.searchParams.get("v") || "" : /^\/(?:shorts|live|embed)\/([^/]+)$/.exec(url.pathname)?.[1] || "";
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  }
+  function syncVideoStatus() {
+    const value = $("mediaVideoUrl").value.trim();
+    const ok = !value || Boolean(youtubeId(value));
+    $("videoStatus").classList.toggle("is-error", !ok);
+    $("videoStatus").textContent = !value ? "" : ok ? (isEnglish ? "The video will play inside the post." : "게시글 안에서 영상이 재생됩니다.")
+      : (isEnglish ? "Enter the address of a YouTube video." : "YouTube 영상 주소를 확인해 주세요.");
+  }
+  $("mediaVideoUrl").addEventListener("input", syncVideoStatus);
+  const publishers = { "irobotnews.com": "로봇신문", "aitimes.com": "AI타임스", "etnews.com": "전자신문", "zdnet.co.kr": "ZDNet Korea",
+    "yna.co.kr": "연합뉴스", "spectrum.ieee.org": "IEEE Spectrum", "therobotreport.com": "The Robot Report", "techcrunch.com": "TechCrunch" };
+  function suggestPublisher() {
+    const url = safeSourceUrl($("sourceUrl").value.trim());
+    if (!url || $("sourceName").value.trim()) return;
+    const host = url.hostname.replace(/^(www|m)\./, "");
+    if (Object.hasOwn(publishers, host)) $("sourceName").value = publishers[host];
+  }
+  $("sourceUrl").addEventListener("change", suggestPublisher);
+  // Splits notes like "* 영상자료 : https://…" into the matching empty fields; the rest stays in the body.
+  function splitNotes(text) {
+    const found = {};
+    const rest = [];
+    for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
+      const match = /^\s*(?:[*•·-]\s*)?(영상자료|영상|유튜브|YouTube|Video|기사|원문|출처|Article|Source)\s*[:：]\s*(https?:\/\/\S+)\s*$/i.exec(line);
+      const isVideo = match && /^(영상|유튜브|youtube|video)/i.test(match[1]);
+      if (match && isVideo && !found.video && !$("mediaVideoUrl").value.trim() && youtubeId(match[2])) found.video = match[2];
+      else if (match && !isVideo && !found.article && !$("sourceUrl").value.trim() && safeSourceUrl(match[2])) found.article = match[2];
+      else rest.push(line);
+    }
+    if (!found.video && !found.article) return null;
+    // Labels with nothing useful after them are only the outline of the notes.
+    found.body = rest.filter((line) => !/^\s*(?:[*•·-]\s*)?(?:(?:사진자료|사진)\s*[:：]\s*(?:사진\s*첨부)?|내용\s*[:：]\s*(?:기사\s*발췌)?)\s*$/.test(line))
+      .map((line) => line.replace(/^\s*(?:[*•·-]\s*)?내용\s*[:：]\s*/, "")).join("\n").trim();
+    return found;
+  }
+  function insertBody(text) {
+    const field = $("postBody");
+    field.focus();
+    field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  $("postBody").addEventListener("paste", (event) => {
+    const notes = splitNotes(event.clipboardData?.getData("text/plain") || "");
+    if (!notes) return;
+    event.preventDefault();
+    if (notes.video) { $("mediaVideoUrl").value = notes.video; syncVideoStatus(); }
+    if (notes.article) {
+      if (!isSourceTopic($("postTopic").value)) { $("postTopic").value = "News"; syncSourceFields(); }
+      $("sourceUrl").value = notes.article;
+      suggestPublisher();
+    }
+    insertBody(notes.body);
+    const moved = [notes.video && (isEnglish ? "video" : "영상"), notes.article && (isEnglish ? "article" : "기사")].filter(Boolean);
+    $("bodyHint").textContent = isEnglish ? "Moved to their fields: " + moved.join(", ") : moved.join("·") + " 주소를 해당 칸에 넣었습니다.";
+    $("bodyHint").classList.add("is-done");
+  });
+  // Marks the selected lines (or the current line) as a quotation, or removes the mark.
+  $("quoteButton").addEventListener("click", () => {
+    const field = $("postBody");
+    if (field.disabled) return;
+    const start = field.value.lastIndexOf("\n", field.selectionStart - 1) + 1;
+    let end = field.value.indexOf("\n", field.selectionEnd);
+    if (end < 0) end = field.value.length;
+    const lines = field.value.slice(start, end).split("\n");
+    const quoted = lines.every((line) => !line.trim() || line.startsWith(">")) && lines.some((line) => line.startsWith(">"));
+    const next = lines.map((line) => quoted ? line.replace(/^> ?/, "") : line.trim() || lines.length === 1 ? "> " + line : line).join("\n");
+    field.focus();
+    field.setRangeText(next, start, end, "end");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   fillMedia(null);
 
   // ---------- composer ----------
@@ -940,6 +1057,7 @@
       syncPhoto();
       $("mediaPhotoPermission").checked = draft.photo.permission === true;
     }
+    syncVideoStatus();
     showDraftStatus(t.draftRestored + " · " + draftTime(draft.time), { startOver: true });
   }
   function deleteDrafts() {
