@@ -289,13 +289,14 @@
   // ---------- views ----------
   function setView(view) {
     state.view = view;
+    document.body.classList.toggle("community-detail-view", view === "detail");
     const list = view === "list";
     document.querySelector(".community-searchbar").hidden = !list;
     document.querySelector(".community-toolbar").hidden = view === "detail";
     $("refreshButton").hidden = view === "detail";
     moreButton.hidden = !list || !state.hasMore;
     moderationButton.classList.toggle("active", view === "moderation");
-    $("feedTitle").textContent = view === "moderation" ? t.moderationTitle : t.recent;
+    $("feedTitle").textContent = view === "moderation" ? t.moderationTitle : view === "detail" ? (isEnglish ? "Post" : "게시글") : t.recent;
   }
 
   function hideComposer() {
@@ -476,20 +477,7 @@
     if (post.author_admin) author.append(badge(t.adminBadge, "is-admin"));
     meta.append(author, node("span", "", "· " + formatDate(post.created_at)));
     if (post.updated_at && post.created_at && post.updated_at !== post.created_at) meta.append(node("span", "community-edited", "(" + t.edited + ")"));
-    if (detail) {
-      card.append(meta);
-    } else {
-      const topRow = node("div", "community-post-top");
-      const detailLink = node("a", "community-detail-link", isEnglish ? "View post details →" : "페이지 상세보기 →");
-      detailLink.href = postUrl(post.id);
-      detailLink.addEventListener("click", (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-        event.preventDefault();
-        openPost(post.id, true);
-      });
-      topRow.append(meta, detailLink);
-      card.append(topRow);
-    }
+    card.append(meta);
 
     const heading = node(detail ? "h1" : "h3", "community-post-title");
     if (detail) heading.textContent = post.title || "";
@@ -790,7 +778,7 @@
     $("postBody").value = "";
     fillSource(null);
     hideComposer();
-    if (id && state.view === "detail") $("feedTitle").scrollIntoView({ block: "start" });
+    if (id && state.view === "detail") $("postList").scrollIntoView({ block: "start" });
   });
 
   $("postForm").addEventListener("submit", async (event) => {
@@ -954,21 +942,20 @@
         $("feedTitle").scrollIntoView({ block: "start" });
       }
     };
-    const back = button(t.back, "community-back", returnToList);
+    const bottomNav = node("nav", "community-detail-bottom-nav");
+    bottomNav.setAttribute("aria-label", isEnglish ? "Post navigation" : "게시글 탐색");
+    bottomNav.append(button(t.back, "community-back community-back-bottom", returnToList));
     try {
       const result = await api("/api/community/posts/" + encodeURIComponent(id), { method: "GET" });
-      const bottomNav = node("nav", "community-detail-bottom-nav");
-      bottomNav.setAttribute("aria-label", isEnglish ? "Post navigation" : "게시글 탐색");
-      bottomNav.append(button(t.back, "community-back community-back-bottom", returnToList));
-      list.append(back, renderPost(result.post, { detail: true }), bottomNav);
+      list.append(renderPost(result.post, { detail: true }), bottomNav);
       document.title = (result.post.title || "") + " | " + t.title;
       showStatus("");
     } catch (error) {
-      list.append(back, node("div", "community-empty", error.status === 404 ? t.postNotFound : (error.message || t.loadFailed)));
+      list.append(node("div", "community-empty", error.status === 404 ? t.postNotFound : (error.message || t.loadFailed)), bottomNav);
       showStatus("");
     }
     const commentSection = options?.comments && list.querySelector(".community-comments");
-    (commentSection || $("feedTitle")).scrollIntoView({ block: "start" });
+    (commentSection || list).scrollIntoView({ block: "start" });
   }
 
   window.addEventListener("popstate", () => {
@@ -1140,6 +1127,7 @@
   }
   const sessionReady = initialize();
 })();
+
 
 
 
