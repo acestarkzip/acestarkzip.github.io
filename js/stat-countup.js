@@ -18,6 +18,22 @@
     const n = Number(value.replace(/,/g, ""));
     return Number.isSafeInteger(n) ? n : null;
   };
+  /* Single digits keep their original 0.9s curve. Larger totals get twice as long,
+     slow down over the last few numbers, then hold on "target - 1" before the glow.
+     A single digit beside a larger total takes the longer pace so the row glows together. */
+  const HOLD = 567; // How long a "4" rests on 3 in the single-digit curve.
+  const SHORT = 900, LONG = 1800;
+  function durationFor(node, target) {
+    if (target >= 10) return LONG;
+    const row = node.closest(".ph-stats, .ab-counts");
+    const peers = row ? Array.from(row.querySelectorAll("dd, i[data-count]")) : [];
+    return peers.some(peer => read(peer) >= 10) ? LONG : SHORT;
+  }
+  function valueAt(target, elapsed, duration) {
+    if (duration === SHORT) return Math.floor(target * (1 - Math.pow(1 - elapsed / duration, 3)));
+    const run = Math.max(0, (duration - elapsed - HOLD) / (duration - HOLD));
+    return Math.max(0, target - Math.ceil(Math.pow(target, run) - 1e-6));
+  }
   const observer = new IntersectionObserver(records => {
     for (const record of records) {
       const state = entries.get(record.target);
@@ -53,13 +69,14 @@
     if (target === 0) return finish(state, false);
     state.running = true;
     state.target = target;
+    state.duration = durationFor(state.node, target);
     state.node.setAttribute(attr, format.format(0));
     const beginning = performance.now();
     const tick = now => {
-      const progress = Math.min(1, Math.max(0, (now - beginning) / 900));
-      if (progress >= 1 || document.hidden) return finish(state, progress >= 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = format.format(Math.floor(state.target * eased));
+      const elapsed = Math.max(0, now - beginning);
+      const done = elapsed >= state.duration;
+      if (done || document.hidden) return finish(state, done);
+      const current = format.format(valueAt(state.target, elapsed, state.duration));
       if (state.node.getAttribute(attr) !== current) state.node.setAttribute(attr, current);
       state.frame = requestAnimationFrame(tick);
     };
@@ -75,12 +92,15 @@
   const nodes = new Set(Array.from(document.querySelectorAll(selector), node =>
     node.matches('.ph-stats dd') ? (node.querySelector('strong') || node) : node));
   for (const node of nodes) {
-    const state = { node, visible: false, running: false, frame: 0, target: 0 };
+    const state = { node, visible: false, running: false, frame: 0, target: 0, duration: SHORT };
     state.changes = new MutationObserver(() => {
       if (state.running) {
         const target = read(node);
         if (target === null || target === 0) finish(state, false);
-        else state.target = target;
+        else {
+          state.target = target;
+          state.duration = Math.max(state.duration, durationFor(node, target));
+        }
       } else start(state);
     });
     state.changes.observe(node, { childList: true, characterData: true, subtree: true });
