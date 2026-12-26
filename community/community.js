@@ -4,7 +4,7 @@
   const params = new URLSearchParams(location.search);
   const isEnglish = params.get("lang") === "en";
   const UUID = /^[0-9a-f-]{36}$/i;
-  const topics = ["Announcements", "Discussion", "Projects", "Collaboration"];
+  const topics = ["Announcements", "News", "Resources", "Discussion", "Projects", "Collaboration"];
 
   const state = {
     user: null,          // { id, name, role } when signed in
@@ -51,7 +51,7 @@
     reportDone: "Thank you. An administrator will review it.", reportDuplicate: "You have already reported this.",
     reasons: { spam: "Spam / advertising", abuse: "Abuse / harassment", privacy: "Personal data exposure", illegal: "Illegal content", other: "Other" },
     targetPost: "Post", targetComment: "Comment", reportsCount: "reports", postsUnit: " posts",
-    topics: ["Announcements", "Discussion", "Projects", "Collaboration"]
+    topics: ["Announcements", "News", "Resources", "Discussion", "Projects", "Collaboration"]
   } : {
     title: "커뮤니티 | SSS ROBOTICS",
     home: "홈", account: "내 계정", signin: "로그인", join: "가입하기",
@@ -81,7 +81,7 @@
     reportDone: "신고가 접수되었습니다. 관리자가 확인합니다.", reportDuplicate: "이미 신고한 항목입니다.",
     reasons: { spam: "스팸 / 광고", abuse: "욕설 / 괴롭힘", privacy: "개인정보 노출", illegal: "불법 콘텐츠", other: "기타" },
     targetPost: "게시글", targetComment: "댓글", reportsCount: "건", postsUnit: "개 게시글",
-    topics: ["공지사항", "자유토론", "프로젝트 공유", "협업 및 모집"]
+    topics: ["공지사항", "뉴스·동향", "기술자료", "자유토론", "프로젝트 공유", "협업 및 모집"]
   };
 
   const errorMessages = isEnglish ? {
@@ -91,6 +91,7 @@
     comment_rate_limited: "You can add up to 20 comments per hour. Please try again later.",
     report_rate_limited: "Too many reports. Please try again later.", cannot_report_own: "You cannot report your own content.",
     post_not_found: t.postNotFound, comment_not_found: "The comment no longer exists.",
+    invalid_source: "Enter a valid HTTP(S) source URL and publisher.",
     invalid_post: "Please enter a title, content and category.", request_too_large: "The content is too long.",
     origin_not_allowed: "Please use the official site address."
   } : {
@@ -100,6 +101,7 @@
     comment_rate_limited: "댓글은 1시간에 20개까지 작성할 수 있습니다. 잠시 후 다시 시도해 주세요.",
     report_rate_limited: "신고가 너무 많습니다. 잠시 후 다시 시도해 주세요.", cannot_report_own: "본인 글은 신고할 수 없습니다.",
     post_not_found: t.postNotFound, comment_not_found: "이미 삭제된 댓글입니다.",
+    invalid_source: "올바른 원문 URL(http/https)과 출처를 입력해 주세요.",
     invalid_post: "제목, 내용, 카테고리를 모두 입력해 주세요.", request_too_large: "내용이 너무 깁니다.",
     origin_not_allowed: "공식 사이트 주소에서 이용해 주세요."
   };
@@ -126,6 +128,10 @@
   $("postTitle").placeholder = t.titlePlaceholder;
   $("postBody").placeholder = t.bodyPlaceholder;
   $("postGuideline").textContent = t.guideline;
+  $("sourceUrlLabel").textContent = isEnglish ? "Original URL" : "원문 URL";
+  $("sourceNameLabel").textContent = isEnglish ? "Source" : "출처";
+  $("sourceName").placeholder = isEnglish ? "Publisher, company or research group" : "언론사, 기업 또는 연구기관";
+  $("sourceGuideline").textContent = isEnglish ? "Share your own summary or commentary rather than copying the article or its images." : "기사의 전문·사진을 복제하지 말고, 자신의 문장으로 요약하거나 의견을 작성해 주세요.";
   $("publishButton").textContent = t.publish;
   $("feedTitle").textContent = t.recent;
   $("refreshButton").textContent = t.refresh + " ↻";
@@ -170,6 +176,8 @@
   }
   function categoryOf(topic) {
     if (["Announcements", "Notice", "공지", "공지사항"].includes(topic)) return "Announcements";
+    if (["News", "뉴스·동향"].includes(topic)) return "News";
+    if (["Resources", "기술자료"].includes(topic)) return "Resources";
     if (["Projects", "Showcase", "프로젝트 공유"].includes(topic)) return "Projects";
     if (["Collaboration", "협업 및 모집"].includes(topic)) return "Collaboration";
     return "Discussion";
@@ -178,6 +186,28 @@
   const isAdmin = () => state.role === "ADMIN";
   const canWrite = () => Boolean(state.user) && ["USER", "MEMBER", "ADMIN"].includes(state.role);
 
+  function isSourceTopic(topic) { return ["News", "Resources"].includes(topic); }
+  function safeSourceUrl(value) {
+    if (typeof value !== "string" || value.length > 2048) return null;
+    try {
+      const url = new URL(value);
+      return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password ? url : null;
+    } catch (_) { return null; }
+  }
+  function syncSourceFields() {
+    const enabled = isSourceTopic($("postTopic").value);
+    $("sourceFields").hidden = !enabled;
+    for (const id of ["sourceUrl", "sourceName"]) {
+      $(id).disabled = !enabled;
+      $(id).required = enabled;
+    }
+  }
+  function fillSource(post) {
+    $("sourceUrl").value = post?.source_url || "";
+    $("sourceName").value = post?.source_name || "";
+    syncSourceFields();
+  }
+  $("postTopic").addEventListener("change", syncSourceFields);
   function syncPostTopics(selected) {
     const allowed = isAdmin() ? topics : topics.slice(1);
     $("postTopic").replaceChildren(...allowed.map((topic) => {
@@ -187,6 +217,7 @@
       return option;
     }));
     $("postTopic").value = allowed.includes(selected) ? selected : "Discussion";
+    syncSourceFields();
   }
   function showStatus(text, isError) {
     $("feedStatus").textContent = text || "";
@@ -339,6 +370,18 @@
 
     const body = node("p", "community-post-body" + (detail ? " is-full" : ""), (post.body || "") + (!detail && post.truncated ? "…" : ""));
     card.append(body);
+    const sourceUrl = isSourceTopic(categoryOf(post.topic)) && safeSourceUrl(post.source_url);
+    if (sourceUrl && post.source_name) {
+      const source = node("div", "community-source-card");
+      const info = node("div", "community-source-info");
+      info.append(node("strong", "", (isEnglish ? "Source: " : "출처: ") + post.source_name), node("small", "", sourceUrl.hostname));
+      const external = node("a", "community-source-link", isEnglish ? "Original article ↗" : "원문 보기 ↗");
+      external.href = sourceUrl.href;
+      external.target = "_blank";
+      external.rel = "noopener noreferrer nofollow ugc";
+      source.append(info, external);
+      card.append(source);
+    }
     if (!detail && post.truncated) {
       card.append(button(t.readMore, "community-read-more", () => openPost(post.id, true)));
     }
@@ -516,6 +559,7 @@
     $("publishButton").textContent = t.publish;
     cancelEditButton.hidden = true;
     syncPostTopics(state.topic && state.topic !== "Announcements" ? state.topic : "Discussion");
+    fillSource(null);
     showComposer("#composer");
   }
   function startEdit(post) {
@@ -524,8 +568,9 @@
     $("publishButton").textContent = t.saveEdit;
     cancelEditButton.hidden = false;
     syncPostTopics(categoryOf(post.topic));
+    fillSource(post);
     $("postTitle").value = post.title || "";
-    const fill = (full) => { $("postBody").value = full; };
+    const fill = (full) => { if (state.editingId === post.id) $("postBody").value = full; };
     if (post.truncated) {
       api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" }).then((r) => fill(r.post.body || "")).catch((e) => showStatus(e.message, true));
       fill(post.body || "");
@@ -543,6 +588,7 @@
     state.editingId = null;
     $("postTitle").value = "";
     $("postBody").value = "";
+    fillSource(null);
     hideComposer();
     if (id && state.view === "detail") $("feedTitle").scrollIntoView({ block: "start" });
   });
@@ -556,12 +602,22 @@
     const editingId = state.editingId;
     $("publishButton").disabled = true;
     try {
-      const payload = JSON.stringify({ title: title, body: body, topic: $("postTopic").value });
+      const topic = $("postTopic").value;
+      const fields = { title, body, topic };
+      if (isSourceTopic(topic)) {
+        const url = safeSourceUrl($("sourceUrl").value.trim());
+        const sourceName = $("sourceName").value.trim();
+        if (!url || !sourceName) { alertComposer(errorMessages.invalid_source); return; }
+        fields.source_url = url.href;
+        fields.source_name = sourceName;
+      }
+      const payload = JSON.stringify(fields);
       let id = editingId;
       if (editingId) await api("/api/community/posts/" + encodeURIComponent(editingId), { method: "PATCH", body: payload });
       else id = (await api("/api/community/posts", { method: "POST", body: payload })).id;
       $("postTitle").value = "";
       $("postBody").value = "";
+      fillSource(null);
       state.editingId = null;
       hideComposer();
       if (id) await openPost(id, !editingId || state.view !== "detail");

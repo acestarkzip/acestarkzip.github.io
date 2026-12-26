@@ -532,15 +532,18 @@ function cleanMultiline(value, max) {
 
 const COMMUNITY_PAGE_SIZE = 20;
 const COMMUNITY_PREVIEW_CHARS = 320;
-const COMMUNITY_TOPICS = new Set(["Announcements", "Discussion", "Projects", "Collaboration"]);
+const COMMUNITY_TOPICS = new Set(["Announcements", "News", "Resources", "Discussion", "Projects", "Collaboration"]);
 const COMMUNITY_CATEGORY_ALIASES = {
   Announcements: ["Announcements", "Notice", "공지", "공지사항"],
+  News: ["News", "뉴스·동향"],
+  Resources: ["Resources", "기술자료"],
   Discussion: ["Discussion", "Physical AI", "Simulation", "ROS 2", "OpenUSD", "Humanoid", "Q&A", "자유토론"],
   Projects: ["Projects", "Showcase", "프로젝트 공유"],
   Collaboration: ["Collaboration", "협업 및 모집"]
 };
 const REPORT_REASONS = new Set(["spam", "abuse", "privacy", "illegal", "other"]);
 const COMMUNITY_SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS community_sources (post_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, source_name TEXT NOT NULL, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE)",
   "CREATE TABLE IF NOT EXISTS community_pins (post_id TEXT PRIMARY KEY, pinned_by TEXT NOT NULL, pinned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE)",
   "CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY, reporter_id TEXT NOT NULL, target_type TEXT NOT NULL CHECK(target_type IN ('post','comment')), target_id TEXT NOT NULL, post_id TEXT NOT NULL, reason TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','resolved')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_by TEXT, resolved_at TEXT, UNIQUE(reporter_id,target_type,target_id))",
   "CREATE INDEX IF NOT EXISTS idx_community_reports_status ON community_reports(status,created_at DESC)"
@@ -583,7 +586,27 @@ async function writeViewer(env, auth, request) {
   return { viewer };
 }
 
+function communitySource(topic, body) {
+  if (!["News", "Resources"].includes(topic)) return null;
+  if (typeof body.source_url !== "string" || body.source_url.length > 2048 || typeof body.source_name !== "string" || body.source_name.length > 120) return false;
+  const name = cleanText(body.source_name, 120);
+  if (!name) return false;
+  try {
+    const url = new URL(body.source_url.trim());
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.href.length > 2048) return false;
+    return { url: url.href, name };
+  } catch (_) { return false; }
+}
+
+function sourceWrite(db, id, source) {
+  return source
+    ? db.prepare("INSERT INTO community_sources (post_id,source_url,source_name) VALUES (?,?,?) ON CONFLICT(post_id) DO UPDATE SET source_url=excluded.source_url,source_name=excluded.source_name").bind(id,source.url,source.name)
+    : db.prepare("DELETE FROM community_sources WHERE post_id=?").bind(id);
+}
+
 const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image," +
+  "(SELECT source_url FROM community_sources WHERE post_id=p.id) AS source_url," +
+  "(SELECT source_name FROM community_sources WHERE post_id=p.id) AS source_name," +
   "(lower(u.role) IN ('admin','administrator')) AS author_admin," +
   "(p.author_id=?1) AS mine," +
   "EXISTS(SELECT 1 FROM community_pins pin WHERE pin.post_id=p.id) AS pinned," +
@@ -620,8 +643,8 @@ async function listCommunityPosts(env, viewer, url) {
     binds.push(...values);
   }
   if (q) {
-    where.push("(instr(lower(p.title),?)>0 OR instr(lower(p.body),?)>0 OR instr(lower(u.name),?)>0)");
-    binds.push(q, q, q);
+    where.push("(instr(lower(p.title),?)>0 OR instr(lower(p.body),?)>0 OR instr(lower(u.name),?)>0 OR EXISTS(SELECT 1 FROM community_sources src WHERE src.post_id=p.id AND (instr(lower(src.source_name),?)>0 OR instr(lower(src.source_url),?)>0)))");
+    binds.push(q, q, q, q, q);
   }
   // Pinned posts are shown in their own block on the unfiltered first page.
   const showPinned = !q && (!topic || topic === "Announcements");
@@ -658,11 +681,16 @@ async function createCommunityPost(env, auth, request) {
   const content = cleanMultiline(parsed.body.body, 12000);
   const topic = cleanText(parsed.body.topic, 60);
   if (!title || !content || !COMMUNITY_TOPICS.has(topic)) return json({ error: "invalid_post" }, 400);
+  const source = communitySource(topic, parsed.body);
+  if (source === false) return json({ error: "invalid_source" }, 400);
   if (topic === "Announcements" && viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
   const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_posts WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(viewer.id).first();
   if (viewer.role !== "ADMIN" && Number(recent && recent.count || 0) >= 5) return json({ error: "posting_rate_limited" }, 429);
   const id = crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, viewer.id, title, content, topic).run();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, viewer.id, title, content, topic),
+    sourceWrite(env.DB, id, source)
+  ]);
   return json({ success: true, id }, 201);
 }
 
@@ -693,9 +721,13 @@ async function updateCommunityPost(env, auth, request, id) {
   const content = cleanMultiline(parsed.body.body, 12000);
   const topic = cleanText(parsed.body.topic, 60);
   if (!title || !content || !COMMUNITY_TOPICS.has(topic)) return json({ error: "invalid_post" }, 400);
+  const source = communitySource(topic, parsed.body);
+  if (source === false) return json({ error: "invalid_source" }, 400);
   if (topic === "Announcements" && viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
-  await env.DB.prepare("UPDATE community_posts SET title=?,body=?,topic=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND author_id=?")
-    .bind(title, content, topic, id, viewer.id).run();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE community_posts SET title=?,body=?,topic=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND author_id=?").bind(title, content, topic, id, viewer.id),
+    sourceWrite(env.DB, id, source)
+  ]);
   return json({ success: true });
 }
 
@@ -713,6 +745,7 @@ async function deleteCommunityPost(env, auth, request, id) {
     env.DB.prepare("DELETE FROM community_reactions WHERE post_id=?").bind(id),
     env.DB.prepare("DELETE FROM community_comments WHERE post_id=?").bind(id),
     env.DB.prepare("DELETE FROM member_bookmarks WHERE target_path=?").bind("/community/?post=" + id),
+    env.DB.prepare("DELETE FROM community_sources WHERE post_id=?").bind(id),
     env.DB.prepare("DELETE FROM community_posts WHERE id=?").bind(id)
   ]);
   return json({ success: true });
@@ -1016,6 +1049,7 @@ async function adminRemoveMember(request, env, auth) {
     env.DB.prepare("DELETE FROM community_pins WHERE post_id IN (" + posts + ")").bind(id),
     env.DB.prepare("DELETE FROM community_reactions WHERE user_id=? OR post_id IN (" + posts + ")").bind(id, id),
     env.DB.prepare("DELETE FROM community_comments WHERE author_id=? OR post_id IN (" + posts + ")").bind(id, id),
+    env.DB.prepare("DELETE FROM community_sources WHERE post_id IN (" + posts + ")").bind(id),
     env.DB.prepare("DELETE FROM community_posts WHERE author_id=?").bind(id),
     env.DB.prepare("DELETE FROM member_bookmarks WHERE user_id=?").bind(id),
     env.DB.prepare("DELETE FROM member_upgrade_requests WHERE user_id=?").bind(id),
