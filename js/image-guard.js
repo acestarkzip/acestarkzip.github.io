@@ -1,0 +1,131 @@
+/* SSS Robotics — every page: no image saving by right-click, long press or drag.
+   Archive articles: photos open in a viewer that closes with the button, Esc, an outside click or Back.
+   This only removes the browser's own save menus; the real protection is the watermark in the photo file. */
+(() => {
+  "use strict";
+  if (window.__sssImageGuard) return;
+  window.__sssImageGuard = true;
+  const doc = document;
+  const MEDIA = "img,picture,video,canvas";
+  const GALLERY = ".gx-media,.gx-card-media,.gx-thumb"; // the gallery follows its own switch in the admin centre
+  const FIELD = "input,textarea,select,[contenteditable]:not([contenteditable=false])";
+  const CONTROL = "a[href],button";
+  const elementOf = (event) => (event.target instanceof Element ? event.target : null);
+
+  const style = doc.createElement("style");
+  style.textContent = [
+    ":is(img,video,canvas):not(:is(" + GALLERY + ") *){-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}",
+    ".sss-photo{display:block;position:relative;cursor:zoom-in;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.sss-photo>img{pointer-events:none}.sss-photo:focus-visible{outline:2px solid #a3e635;outline-offset:3px}",
+    "#sss-photo-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(5,8,6,.96);color:#eef2ec;overflow:hidden}",
+    "#sss-photo-viewer[open]{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#sss-photo-viewer::backdrop{background:rgba(3,6,4,.8)}",
+    "#sss-photo-viewer .sss-pv-stage{display:grid;min-width:0;min-height:0;padding:72px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}",
+    "#sss-photo-viewer .sss-pv-frame{margin:auto;cursor:zoom-in}#sss-photo-viewer .sss-pv-frame.is-fixed{cursor:default}#sss-photo-viewer .sss-pv-frame img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:6px;pointer-events:none}",
+    "#sss-photo-viewer.is-zoomed .sss-pv-stage{overflow:auto;overscroll-behavior:contain}#sss-photo-viewer.is-zoomed .sss-pv-frame{cursor:zoom-out}",
+    "#sss-photo-viewer .sss-pv-close{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #52673c;border-radius:50%;background:rgba(20,30,22,.92);color:#eef2ec;cursor:pointer}#sss-photo-viewer .sss-pv-close:hover{background:#26391a;border-color:#a3e635}#sss-photo-viewer .sss-pv-close:focus-visible{outline:2px solid #a3e635;outline-offset:2px}",
+    "#sss-photo-viewer .sss-pv-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
+    "#sss-photo-viewer .sss-pv-caption{margin:0;max-height:24vh;overflow:auto;padding:12px 20px max(16px,env(safe-area-inset-bottom));color:#c3d0be;font-size:14px;line-height:1.6;text-align:center;word-break:keep-all;overflow-wrap:anywhere}#sss-photo-viewer .sss-pv-caption:empty{display:none}",
+    "html.sss-photo-open{overflow:hidden}"
+  ].join("\n");
+  doc.head.append(style);
+
+  /* ---------- saving ---------- */
+  const mediaAt = (event) => {
+    const target = elementOf(event);
+    if (!target || target.closest(GALLERY) || target.closest(FIELD)) return false;
+    if (target.closest(MEDIA) || target.closest(".sss-photo,#sss-photo-viewer .sss-pv-stage")) return true;
+    // An image can sit under a transparent layer. Links and buttons drawn on top of one keep their own menu.
+    const control = target.closest(CONTROL);
+    return doc.elementsFromPoint(event.clientX, event.clientY).some((el) => el.matches(MEDIA) && (!control || control.contains(el)));
+  };
+  doc.addEventListener("contextmenu", (event) => { if (mediaAt(event)) event.preventDefault(); }, true);
+  doc.addEventListener("dragstart", (event) => {
+    const target = elementOf(event);
+    if (!target || target.closest(GALLERY) || target.closest("[draggable=true]")) return;
+    if (target.closest(MEDIA) || target.querySelector(MEDIA)) event.preventDefault();
+  }, true);
+
+  /* ---------- archive photo viewer ---------- */
+  const article = doc.body.classList.contains("post-page") && doc.querySelector(".markdown-body");
+  if (!article || typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
+  const english = /^en/i.test(doc.documentElement.lang);
+  const t = english ? { open: "Enlarge photo", close: "Close", view: "Photo viewer" } : { open: "사진 크게 보기", close: "닫기", view: "사진 뷰어" };
+  const make = (tag, className) => { const el = doc.createElement(tag); if (className) el.className = className; return el; };
+  const IMAGE_FILE = /\.(?:webp|png|jpe?g|gif|avif)$/i;
+
+  const dialog = make("dialog"), stage = make("div", "sss-pv-stage"), frame = make("div", "sss-pv-frame"), close = make("button", "sss-pv-close"), caption = make("p", "sss-pv-caption");
+  dialog.id = "sss-photo-viewer";
+  dialog.setAttribute("aria-label", t.view);
+  close.type = "button"; close.title = t.close; close.setAttribute("aria-label", t.close);
+  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+  stage.append(frame); dialog.append(close, stage, caption); doc.body.append(dialog);
+
+  let opener = null, photo = null, ownsEntry = false, fitted = 0, full = 0;
+  const layout = () => {
+    if (!photo) return;
+    const css = getComputedStyle(stage), W = photo.naturalWidth || Number(photo.dataset.w) || 1, H = photo.naturalHeight || Number(photo.dataset.h) || 1;
+    const room = { w: stage.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), h: stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) };
+    fitted = Math.max(1, Math.min(room.w, room.h * W / H, W * 2)); // small clips may grow, but only to twice their size
+    full = Math.max(W, fitted);
+    const zoomable = full > fitted * 1.05, width = dialog.classList.contains("is-zoomed") && zoomable ? full : fitted;
+    frame.classList.toggle("is-fixed", !zoomable);
+    if (!zoomable) dialog.classList.remove("is-zoomed");
+    frame.style.width = width + "px"; frame.style.height = width * H / W + "px";
+  };
+  const show = (img, from) => {
+    if (dialog.open) return;
+    opener = from;
+    photo = make("img"); photo.alt = img.alt; photo.draggable = false; photo.decoding = "async";
+    photo.dataset.w = img.getAttribute("width") || img.naturalWidth; photo.dataset.h = img.getAttribute("height") || img.naturalHeight;
+    photo.addEventListener("load", layout);
+    photo.src = img.src;
+    frame.replaceChildren(photo);
+    const note = from.closest("figure")?.querySelector("figcaption") || from.closest(".notion-image")?.nextElementSibling;
+    caption.textContent = note && note.matches("figcaption,.image-caption") ? note.textContent.trim() : img.alt;
+    dialog.classList.remove("is-zoomed");
+    history.pushState({ ...history.state, sssPhoto: true }, "", location.href); // so Back closes the photo, not the article
+    ownsEntry = true;
+    dialog.showModal();
+    doc.documentElement.classList.add("sss-photo-open");
+    layout();
+    close.focus({ preventScroll: true });
+  };
+  dialog.addEventListener("close", () => {
+    doc.documentElement.classList.remove("sss-photo-open");
+    frame.replaceChildren(); photo = null;
+    if (ownsEntry) { ownsEntry = false; if (history.state?.sssPhoto) history.back(); }
+    opener?.focus({ preventScroll: true });
+  });
+  window.addEventListener("popstate", () => { if (dialog.open) { ownsEntry = false; dialog.close(); } });
+  window.addEventListener("resize", layout, { passive: true });
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dialog.close(); } });
+  stage.addEventListener("click", (event) => {
+    if (!frame.contains(event.target)) { dialog.close(); return; }
+    if (frame.classList.contains("is-fixed")) return;
+    const box = frame.getBoundingClientRect(), x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
+    dialog.classList.toggle("is-zoomed");
+    layout();
+    stage.scrollTo(frame.offsetLeft + x * frame.offsetWidth - stage.clientWidth / 2, frame.offsetTop + y * frame.offsetHeight - stage.clientHeight / 2);
+  });
+
+  article.querySelectorAll("img").forEach((img) => {
+    const link = img.closest("a[href]");
+    if (link) {
+      if (!IMAGE_FILE.test(new URL(link.href, location.href).pathname)) return; // a real link to another page
+      link.replaceWith(...link.childNodes); // the bare image file has no way to close it
+    }
+    const open = make("span", "sss-photo"), css = getComputedStyle(img);
+    if (css.display === "inline") open.style.display = "inline-block";
+    // The clickable area takes over the photo's own box, so the layout does not move.
+    open.style.maxWidth = css.maxWidth;
+    open.style.margin = img.style.margin || (css.marginTop + " auto " + css.marginBottom);
+    open.tabIndex = 0;
+    open.setAttribute("role", "button");
+    open.setAttribute("aria-label", t.open + (img.alt ? ": " + img.alt : ""));
+    img.replaceWith(open);
+    img.style.margin = "0"; img.style.maxWidth = "100%";
+    open.append(img);
+    open.addEventListener("click", () => show(img, open));
+    open.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); show(img, open); } });
+  });
+})();
