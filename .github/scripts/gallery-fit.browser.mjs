@@ -119,7 +119,7 @@ for (const name of wanted) {
         const before = await look();
         await turn(true);
         const wide = await look();
-        assert.ok(wide.immersive && !wide.title && wide.close && wide.top >= 0, JSON.stringify(wide));
+        assert.ok(wide.immersive && !wide.full && !wide.title && wide.close && wide.top >= 0, JSON.stringify(wide)); // no browser full screen, so no Chrome notice
         assert.ok(wide.h >= 359 || wide.w >= 799, 'media ' + k + ' does not fill the sideways screen: ' + JSON.stringify(wide));
         console.log('ROTATE gallery', k, JSON.stringify(wide));
         await turn(false);

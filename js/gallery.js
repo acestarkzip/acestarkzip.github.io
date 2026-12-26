@@ -653,14 +653,14 @@
   const fsEnabled = !!doc.fullscreenEnabled && typeof viewerFrame.requestFullscreen === "function";
   const isFull = () => doc.fullscreenElement === viewerFrame || dialog.classList.contains("gx-immersive");
   function syncFull() {
-    const on = isFull(), label = on ? tr("전체 화면 종료", "Exit full screen") : tr("전체 화면", "Full screen");
+    const on = doc.fullscreenElement === viewerFrame || (dialog.classList.contains("gx-immersive") && !(rotated && fsEnabled)), label = on ? tr("전체 화면 종료", "Exit full screen") : tr("전체 화면", "Full screen");
     for (const b of [ui.full, stage.querySelector(".gx-vfull")]) if (b) { b.setAttribute("aria-label", label); b.title = label; b.setAttribute("aria-pressed", String(on)); }
   }
   let rotated = false; // full screen entered by turning the phone, so turning it back leaves it
   function setImmersive(on) { if (!on) rotated = false; dialog.classList.toggle("gx-immersive", on); syncFull(); }
   function toggleFull() {
     if (doc.fullscreenElement) { doc.exitFullscreen().catch(() => setImmersive(false)); return; }
-    if (dialog.classList.contains("gx-immersive")) return setImmersive(false);
+    if (dialog.classList.contains("gx-immersive") && !(rotated && fsEnabled)) return setImmersive(false);
     if (!fsEnabled) return setImmersive(true);
     /* Real full screen hides the browser and system bars; the immersive class gives it the media-only layout. */
     viewerFrame.requestFullscreen({ navigationUI: "hide" }).then(() => {
@@ -669,7 +669,8 @@
     }).catch(() => setImmersive(true));
   }
   /* A phone turned sideways fills the screen with the media (same as the archive photo viewer); upright restores
-     the normal view. Android also hides the address bar; browsers that refuse get the immersive layout. */
+     the normal view. This never asks for real full screen: Android Chrome shows its "exit full screen" notice every
+     time, and pages cannot turn that off. The full screen button still hides the address bar for those who want it. */
   const phone = matchMedia("(pointer:coarse)"), wide = matchMedia("(orientation:landscape) and (max-height:600px)");
   function followRotation(sideways) {
     if (!dialog.open || !phone.matches || Math.min(screen.width, screen.height) > 600) return;
@@ -680,19 +681,15 @@
       setImmersive(false);
     } else if (!isFull()) {
       resetZoom();
-      setImmersive(true);
       rotated = true;
-      if (fsEnabled) viewerFrame.requestFullscreen({ navigationUI: "hide" }).then(() => {
-        if (!dialog.open || !dialog.classList.contains("gx-immersive")) doc.exitFullscreen().catch(() => {});
-      }).catch(() => {});
+      setImmersive(true);
     }
   }
-  /* The address bar may only be hidden during the orientation event itself, when the viewport has not resized yet. */
   screen.orientation?.addEventListener?.("change", () => followRotation(/^landscape/.test(screen.orientation.type)));
   wide.addEventListener("change", () => followRotation(wide.matches));
   doc.addEventListener("sss:gallery-album-open", () => queueMicrotask(() => followRotation(wide.matches)));
   doc.addEventListener("fullscreenchange", () => {
-    if (!doc.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} setImmersive(false); }
+    if (!doc.fullscreenElement) { try { screen.orientation?.unlock?.(); } catch {} if (!(rotated && wide.matches)) setImmersive(false); }
     syncFull();
   });
   /* Escape (and the Android back gesture, which arrives as cancel) leaves immersive mode before closing. */

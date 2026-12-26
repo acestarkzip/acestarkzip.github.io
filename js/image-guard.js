@@ -74,15 +74,11 @@
     if (!zoomable) dialog.classList.remove("is-zoomed");
     frame.style.width = width + "px"; frame.style.height = width * H / W + "px";
   };
-  // Browsers that allow it also hide the address bar while the phone is sideways (iPhone Safari does not).
-  const inFull = () => doc.fullscreenElement === body;
-  const leaveFull = () => { if (inFull()) doc.exitFullscreen().catch(() => {}); };
+  // Turning the phone only refits the photo. Real full screen would make Android Chrome show its notice every time.
   const followRotation = () => {
     if (!dialog.open || !touch.matches) return;
     dialog.classList.remove("is-zoomed");
     layout();
-    if (!/^landscape/.test(screen.orientation?.type || "")) leaveFull();
-    else if (!inFull() && body.requestFullscreen) body.requestFullscreen({ navigationUI: "hide" }).then(() => { if (!dialog.open) leaveFull(); }).catch(() => {});
   };
   screen.orientation?.addEventListener?.("change", followRotation);
   const show = (img, from) => {
@@ -105,7 +101,6 @@
     close.focus({ preventScroll: true });
   };
   dialog.addEventListener("close", () => {
-    leaveFull();
     doc.documentElement.classList.remove("sss-photo-open");
     frame.replaceChildren(); photo = null;
     if (ownsEntry) { ownsEntry = false; if (history.state?.sssPhoto) history.back(); }
