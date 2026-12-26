@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -237,11 +237,6 @@ OmniGraph는 5일차에 본 것처럼 작은 기능 블록(노드)을 선으로 
 </svg>
 </div></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>방향</th>
@@ -277,11 +272,6 @@ OmniGraph는 5일차에 본 것처럼 작은 기능 블록(노드)을 선으로 
 <p>연결이 안 될 때 가장 흔한 원인은 그래프가 아니라 준비 상태다. 시작
 전에 다음 네 가지를 확인한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>확인 항목</th>
@@ -335,11 +325,6 @@ ros2 topic list -t</code></pre>
 <p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">왼쪽은 RViz2에 나타난 LiDAR 점, 오른쪽은 같은 순간의 Isaac Sim 장면이다.</p>
 <p>LiDAR 데이터는 쓰임에 따라 두 가지 모양으로 보낸다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>메시지</th>
@@ -716,10 +701,6 @@ ros2 topic info /robot2/cmd_vel --verbose</code></pre>
 비교한다.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>이상한 결과</th>
@@ -757,11 +738,6 @@ ros2 topic info /robot2/cmd_vel --verbose</code></pre>
 <p>지금까지의 그래프는 화면에서 노드를 끌어다 선으로 이어 만들 수 있다.
 같은 구성을 Python 코드로 만들 수도 있다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>방법</th>
@@ -910,12 +886,6 @@ Jazzy를 기준으로 했다.</li>
 기준으로 한다.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -973,11 +943,6 @@ Controller</td>
 Sim이 멈출 수 있으니 먼저 일시정지하라고 경고한다.</p>
 <h3 id="ai에게-도움받기">AI에게 도움받기</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>AI에게 만들어 달라고 할 것</th>
@@ -1012,10 +977,6 @@ Sim이 멈출 수 있으니 먼저 일시정지하라고 경고한다.</p>
 물어본다.</p>
 <h2 id="section-11">9. 헷갈리기 쉬운 점</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구분</th>
@@ -1064,10 +1025,6 @@ Sim이 멈출 수 있으니 먼저 일시정지하라고 경고한다.</p>
 </div>
 <h2 id="section-12">10. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>

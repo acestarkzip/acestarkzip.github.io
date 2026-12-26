@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -164,11 +164,6 @@ Prim</h2>
 Stage, 그 안의 각 요소(로봇, 바닥, 조명, 카메라)를 Prim이라고 한다.
 Prim은 <code>/World/Booth/Robot</code>처럼 경로로 부른다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>개념</th>
@@ -230,11 +225,6 @@ OpenUSD는 원본 파일을 가리키는 "링크"를 장면에 두고, 장면을
 않는 구역의 무거운 설비까지 다 불러오면 느려진다. 그런 부분을 payload로
 두면 필요할 때만 불러온다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>특징</th>
@@ -289,10 +279,6 @@ VariantSets, References, Payloads, Specializes)로 외운다.</p>
 <h3 id="수정이-안-보일-때">수정이 안 보일 때</h3>
 <p>"분명히 바꿨는데 안 바뀐다"는 대부분 아래 넷 중 하나다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>확인할 것</th>
@@ -321,10 +307,6 @@ VariantSets, References, Payloads, Specializes)로 외운다.</p>
 </div>
 <h3 id="안전한-편집-순서">안전한 편집 순서</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>단계</th>
@@ -545,10 +527,6 @@ Sim의 많은 메뉴도 사실 익스텐션이다. 반복 작업(예: 부스의 
 만든다.</p>
 <h3 id="구성-요소">구성 요소</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구성</th>
@@ -749,12 +727,6 @@ for prim in stage.Traverse():                  # 모든 Prim 둘러보기
 있다.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -807,11 +779,6 @@ for prim in stage.Traverse():                  # 모든 Prim 둘러보기
 3단계에서 편집 대상을 꼭 먼저 확인한다.</p>
 <h3 id="ai에게-도움받기">AI에게 도움받기</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>AI에게 만들어 달라고 할 것</th>
@@ -844,10 +811,6 @@ for prim in stage.Traverse():                  # 모든 Prim 둘러보기
 에러 메시지 전문"을 함께 주고 물어본다.</p>
 <h2 id="section-12">10. 헷갈리기 쉬운 점</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구분</th>
@@ -893,10 +856,6 @@ for prim in stage.Traverse():                  # 모든 Prim 둘러보기
 </div>
 <h2 id="section-13">11. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>

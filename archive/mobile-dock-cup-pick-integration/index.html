@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -165,12 +165,6 @@ and per-stage logging so failures can be traced to a specific step.</p>
 컵이 목표에서 10cm 떨어져 놓였다면 성공인가? 3분 걸렸다면? 시험을 다시
 해도 같은 판정이 나오려면 단계마다 숫자로 된 기준이 필요하다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>미션 단계</th>
@@ -470,10 +464,6 @@ and per-stage logging so failures can be traced to a specific step.</p>
 <p>이동로봇에 팔이 달려 있으면(모바일 매니퓰레이터), 두 시스템이 서로
 영향을 준다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>위험</th>
@@ -514,10 +504,6 @@ and per-stage logging so failures can be traced to a specific step.</p>
 참여한다. 이들의 기록을 시간 순으로 이어 보려면 모두 같은
 시계(시뮬레이션 시간 또는 시스템 시간)를 써야 한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>기록 항목</th>
@@ -565,10 +551,6 @@ and per-stage logging so failures can be traced to a specific step.</p>
 <h3 id="무엇을-멈추고-어디로-돌아갈까">무엇을 멈추고 어디로
 돌아갈까</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>상황</th>
@@ -738,12 +720,6 @@ Sim의 공개 이동로봇과 공개 로봇팔로 같은 흐름을 만들 수 �
 트리(Behavior Tree)·상태 기계 라이브러리를 쓴다.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -796,11 +772,6 @@ Sim의 공개 이동로봇과 공개 로봇팔로 같은 흐름을 만들 수 �
 먼저 돌리고, 한 단계씩 진짜 기능으로 바꾼다.</p>
 <h3 id="ai에게-도움받기">AI에게 도움받기</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>AI에게 만들어 달라고 할 것</th>
@@ -831,10 +802,6 @@ Sim의 공개 이동로봇과 공개 로봇팔로 같은 흐름을 만들 수 �
 에러 메시지 전문"을 함께 주고 물어본다.</p>
 <h2 id="section-13">11. 헷갈리기 쉬운 점</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구분</th>
@@ -872,10 +839,6 @@ Sim의 공개 이동로봇과 공개 로봇팔로 같은 흐름을 만들 수 �
 </div>
 <h2 id="section-14">12. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>

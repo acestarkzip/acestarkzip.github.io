@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -164,10 +164,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 <h3>앱에 물리 기능을 넣는다</h3>
 <p>USD Explorer 틀은 구경하고 검토하는 앱이라 물리 계산이 빠져 있다. 앱 설정 파일(<code>.kit</code>)에서 세 곳을 고치고 다시 빌드한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>고칠 것</th>
@@ -205,11 +201,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 <h2 id="section-8">6. 컨베이어: 20은 20 m가 아니라 20 cm다</h2>
 <p>벨트가 물건을 실제로 미는 원리는 20일차에 다뤘다. 여기서는 숫자를 넣다가 만난 함정 두 가지만 적는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>함정</th>
@@ -234,11 +225,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 <h2 id="section-9">7. 실험을 배치 규칙으로 바꾼다</h2>
 <p>수업의 마지막 과제는 적재 더미 세 개를 놓되 통로 1.8 m를 지키는 것이다. 좋은 배치안은 그림이 아니라 <strong>확인할 수 있는 문장</strong>으로 끝난다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>규칙</th>
@@ -275,12 +261,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 <li>장면: Isaac Sim 공개 에셋의 창고(<code>warehouse_multiple_shelves.usd</code>)와 상자·팔레트.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -331,10 +311,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 <p>⚠️ 재생을 멈추면 물체는 처음 위치로 돌아간다. 떨어진 뒤의 위치가 필요하면 멈추기 전에 적어 둔다.</p>
 <h3>AI에게 도움받기</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>AI에게 만들어 달라고 할 것</th>
@@ -358,10 +334,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 </table></div>
 <h2 id="section-11">9. 막혔을 때</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>증상</th>
@@ -393,10 +365,6 @@ SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></p
 </table></div>
 <h2 id="section-12">10. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>

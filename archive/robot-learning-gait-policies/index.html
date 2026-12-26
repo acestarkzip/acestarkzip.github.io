@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -238,11 +238,6 @@ for studying policy learning and sim-to-real transfer.</p>
 사용한 ANYmal-C 평지 과제는 다음과 같이 48개의 숫자로 정책 입력을
 구성했다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 30%" />
-<col style="width: 40%" />
-<col style="width: 30%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>관찰 항목</th>
@@ -429,11 +424,6 @@ for studying policy learning and sim-to-real transfer.</p>
 관절 사용 부담에 대한 벌점이 포함된다. 아래 표는 여러 항의 물리적인
 목적을 묶어 이해한 것이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>보상 항의 종류</th>
@@ -592,11 +582,6 @@ Isaac Lab의 공개 ANYmal-C 과제와 RSL-RL 라이브러리의 PPO 계열 설�
 점수 하나만 보면 모델이 실제로 어떤 행동을 배우고 있는지 알기 어렵다.
 전체 추세와 영상, 여러 지표를 함께 읽는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>지표</th>
@@ -687,10 +672,6 @@ Runner와 정책 업데이트 흐름이 있다. 과제 이름(Task ID)은 해당
 체크포인트의 걸음을 비교하면 평균 보상 그래프의 변화가 로봇 동작으로
 어떻게 표현되는지 이해할 수 있다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>학습(Train)</th>
@@ -790,11 +771,6 @@ Direct와 Manager-Based는 과제 코드를 구성하는 두 방식이다</h2>
 </svg>
 </div></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>비교 항목</th>
@@ -1060,11 +1036,6 @@ RSL-RL 학습과 TensorBoard 환경을 기준으로 한다. 다른 버전에서�
 이용한다. 공개 예제는 해당 수업 진자와 동일한 장치가 아닐 수 있다.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -1125,11 +1096,6 @@ RSL-RL 학습과 TensorBoard 환경을 기준으로 한다. 다른 버전에서�
 실제 위치와 명령 형식은 설치 릴리스의 공식 예제에서 확인한다.</p>
 <p><strong>실습 점검 항목 / 확인할 점 / 결과 예시</strong></p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>실습 점검 항목</th>
@@ -1172,10 +1138,6 @@ RSL-RL 학습과 TensorBoard 환경을 기준으로 한다. 다른 버전에서�
 오류 전문을 기록하고 원인을 확인한다.</p>
 <h2 id="section-15">13. 헷갈리기 쉬운 점</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구분</th>
@@ -1221,10 +1183,6 @@ RSL-RL 학습과 TensorBoard 환경을 기준으로 한다. 다른 버전에서�
 </div>
 <h2 id="section-16">14. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>
