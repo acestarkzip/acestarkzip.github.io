@@ -82,6 +82,10 @@ ros2 topic list -t
 
 라이다(LiDAR)는 레이저를 쏘고 되돌아오는 시간으로 물체까지의 거리를 재는 센서다. 회전하면서 여러 방향을 재면 로봇 주변의 장애물 모양을 점들로 그릴 수 있다. Isaac Sim의 RTX LiDAR는 GPU 렌더링 기술로 이 레이저 측정을 흉내 내는 가상 센서다.
 
+![왼쪽은 RViz2에 나타난 LiDAR 점, 오른쪽은 같은 순간의 Isaac Sim 장면이다.](https://www.sssrobotics.com/images/articles/isaac-sim-ros2-lidar-differential-drive/image-01-rviz.webp)
+
+*왼쪽은 RViz2에 나타난 LiDAR 점, 오른쪽은 같은 순간의 Isaac Sim 장면이다.*
+
 LiDAR 데이터는 쓰임에 따라 두 가지 모양으로 보낸다.
 
 | 메시지 | 모양 | 주로 쓰는 곳 |
@@ -106,6 +110,10 @@ flowchart LR
 ### 프레임 ID: 이 점들이 로봇의 어디에서 본 것인가
 
 LiDAR 메시지에는 "이 측정이 어느 좌표 기준에서 나왔는가"를 적는 칸(프레임 ID, `frame_id`)이 있다. 이 값이 LiDAR가 실제로 달린 위치와 맞지 않으면, RViz2에서 장애물 점들이 엉뚱한 곳에 그려지거나 아예 보이지 않는다. 공식 튜토리얼도 Helper 노드의 frameId를 센서가 붙은 링크 이름으로 맞추고, RViz2의 기준 프레임(Fixed Frame)도 같은 이름으로 설정한다.
+
+![측정한 거리는 같아도 기준 좌표를 잘못 적으면 점이 실제 벽에서 벗어난다.](https://www.sssrobotics.com/images/articles/isaac-sim-ros2-lidar-differential-drive/diagram-frame.svg)
+
+*측정한 거리는 같아도 기준 좌표를 잘못 적으면 점이 실제 벽에서 벗어난다.*
 
 ### "보인다"와 "정확하다"는 다르다
 
@@ -174,6 +182,10 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
 
 창고에 Carter 로봇 두 대를 두고 둘 다 `/cmd_vel`을 듣게 하면, 한 번의 전진 명령에 두 로봇이 함께 움직인다. LiDAR도 둘 다 `/scan`으로 보내면 어떤 점이 어느 로봇의 것인지 구분할 수 없다. 학교에 "철수"가 두 명이면 "1반 철수", "2반 철수"로 부르는 것처럼, 로봇마다 이름 앞에 구분자를 붙여야 한다. 이것이 ROS 2 이름공간(namespace)이다.
 
+![토픽 이름을 로봇마다 나누면 한 대에만 명령을 보낼 수 있다.](https://www.sssrobotics.com/images/articles/isaac-sim-ros2-lidar-differential-drive/diagram-namespace.svg)
+
+*토픽 이름을 로봇마다 나누면 한 대에만 명령을 보낼 수 있다.*
+
 ```txt
 /robot1/cmd_vel     /robot2/cmd_vel
 /robot1/scan        /robot2/scan
@@ -186,6 +198,10 @@ flowchart TB
     L1["로봇 1 LiDAR"] --> S1["/robot1/scan"]
     L2["로봇 2 LiDAR"] --> S2["/robot2/scan"]
 ```
+
+![창고 장면에 지게차와 이동로봇들을 함께 둔 모습.](https://www.sssrobotics.com/images/articles/isaac-sim-ros2-lidar-differential-drive/image-02-ware.webp)
+
+*창고 장면에 지게차와 이동로봇들을 함께 둔 모습.*
 
 ### Isaac Sim에서 이름공간을 주는 방법
 

@@ -71,6 +71,10 @@ payload가 항상 더 좋은 것은 아니다. 늘 쓰는 작은 부품을 paylo
 
 레이어(layer)는 투명 필름 여러 장을 겹쳐 그림을 보는 것과 비슷하다. 맨 아래에 원본 에셋이 있고, 그 위에 "로봇 위치를 옮긴다", "조명을 밝게 한다" 같은 수정 내용을 적은 필름을 올린다. 위 필름을 빼면 원본 그대로 돌아온다. 원본 파일을 직접 고치지 않으므로 이를 비파괴 편집(non-destructive editing)이라고 한다.
 
+![위 레이어를 올리면 로봇의 위치가 바뀌고, 빼면 아래 값으로 돌아온다.](https://www.sssrobotics.com/images/articles/openusd-workbooth-kit-extension/diagram-layers.svg)
+
+*위 레이어를 올리면 로봇의 위치가 바뀌고, 빼면 아래 값으로 돌아온다.*
+
 ### 같은 값이 여러 곳에 있으면 누가 이기나
 
 같은 속성(예: 로봇의 x 위치)에 여러 레이어가 서로 다른 값을 적어 두면, 더 강한 쪽 값이 최종 장면에 보인다. 레이어 목록에서 위에 있는 레이어가 아래 레이어보다 강하다. 합성 규칙끼리도 우선순위가 있어, 보통 내 장면에 직접 적은 값(local)이 선택지·참조·지연 로딩으로 들어온 값보다 강하다. 이 순서는 영어 앞 글자를 따서 흔히 LIVRPS(Local, Inherits, VariantSets, References, Payloads, Specializes)로 외운다.
@@ -101,6 +105,10 @@ payload가 항상 더 좋은 것은 아니다. 늘 쓰는 작은 부품을 paylo
 
 선택지 묶음(variant set)은 한 Prim 안에 여러 대안을 넣어 두고, 그중 하나를 골라 쓰게 하는 규칙이다. 예를 들어 작업대에 "높은 형 / 낮은 형", 부스에 "배치안 A / B" 같은 선택지를 둘 수 있다. 4일차에는 로봇팔에 그리퍼 종류를 선택지로 넣었다.
 
+![벽과 로봇은 그대로 두고 작업대와 의자의 배치만 선택지로 바꾼다.](https://www.sssrobotics.com/images/articles/openusd-workbooth-kit-extension/diagram-variant.svg)
+
+*벽과 로봇은 그대로 두고 작업대와 의자의 배치만 선택지로 바꾼다.*
+
 ```mermaid
 flowchart LR
     A["작업대 Prim"] --> B["선택지 묶음: 크기"]
@@ -122,6 +130,10 @@ flowchart LR
 ### 부스 장면의 구조
 
 수업 실습은 바닥·부스·설비·로봇 에셋을 하나의 장면으로 조합한다. 따라 할 때는 아래처럼 역할별로 나눠 두면 관리하기 쉽다(경로는 설명용 예시다).
+
+![벽, 작업대, 사람 모형, 이동형 로봇을 조립한 부스 장면.](https://www.sssrobotics.com/images/articles/openusd-workbooth-kit-extension/image-01-booth.webp)
+
+*벽, 작업대, 사람 모형, 이동형 로봇을 조립한 부스 장면.*
 
 ```text
 /World

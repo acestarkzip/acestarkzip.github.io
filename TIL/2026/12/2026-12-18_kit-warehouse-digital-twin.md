@@ -52,6 +52,10 @@
 
 Kit은 USD 장면을 열고 편집하며 여러 익스텐션을 실행하는 앱 플랫폼이다(8·17일차). 창고 장면을 처음 열면 계층과 참조 관계부터 본다(경로는 설명용 예시).
 
+![Kit 앱에서 연 창고 디지털 트윈. 선반과 팔레트, 상자가 각각 하나의 에셋이다.](https://www.sssrobotics.com/images/articles/kit-warehouse-digital-twin/image-01-whole.webp)
+
+*Kit 앱에서 연 창고 디지털 트윈. 선반과 팔레트, 상자가 각각 하나의 에셋이다.*
+
 ```text
 /World
   /Warehouse
@@ -114,6 +118,10 @@ Isaac Sim은 창고 장면을 빠르게 만드는 도구(Warehouse Creator)와 �
 
 4일차에 본 것처럼 시각 메시(visual mesh)는 보기 좋게 만든 세밀한 모양이고, 충돌 형상(collider)은 물리 계산에 쓰는 단순한 모양이다. 세밀한 모양을 그대로 물리 계산에 쓰면 느리고 불안정해질 수 있어, 상자·원기둥 같은 단순한 모양을 따로 둔다.
 
+![팔레트를 상자 하나로 감싸면 눈에 보이는 구멍에 지게차 포크가 들어가지 못한다.](https://www.sssrobotics.com/images/articles/kit-warehouse-digital-twin/diagram-collider.svg)
+
+*팔레트를 상자 하나로 감싸면 눈에 보이는 구멍에 지게차 포크가 들어가지 못한다.*
+
 | 속성 | 확인할 질문 |
 |---|---|
 | 충돌 형상 | 로봇·물체·바닥이 실제로 닿는 모양이 있는가 |
@@ -130,9 +138,17 @@ Isaac Sim은 창고 장면을 빠르게 만드는 도구(Warehouse Creator)와 �
 
 컨베이어는 물건을 한 방향으로 옮기는 장비다. Isaac Sim의 컨베이어 도구는 공식 문서에 따르면 강체(rigid body)를 컨베이어로 바꿔 주며, Create > Isaac Sim > Warehouse Items > Conveyor로 컨베이어 속도와 애니메이션을 다루는 OmniGraph 노드를 만든다. 여러 구간으로 된 컨베이어 시스템은 Tools > Conveyor Track Builder로 조립할 수 있다.
 
+![창고 장면에 놓은 파란 컨베이어와 그 위에 올린 상자들.](https://www.sssrobotics.com/images/articles/kit-warehouse-digital-twin/image-02-belt.webp)
+
+*창고 장면에 놓은 파란 컨베이어와 그 위에 올린 상자들.*
+
 ### 애니메이션과 운반은 다르다
 
 벨트 표면 무늬가 흘러가는 애니메이션은 "움직이는 것처럼 보이게" 할 뿐이다. 공식 문서도 벨트 움직임을 눈으로 흉내 내려면 타일 텍스처를 컨베이어와 같은 방향·속도로 흘려보내라고 설명하는데, 이것은 겉모습이다. 물건을 실제로 옮기려면 벨트 표면이 물리적으로 물체를 밀어야 하고, 물체와 벨트 사이에 충돌 형상과 마찰이 있어야 한다.
+
+![벨트 무늬는 똑같이 흐르지만, 물리적으로 미는 벨트에서만 상자가 이동한다.](https://www.sssrobotics.com/images/articles/kit-warehouse-digital-twin/diagram-belt.svg)
+
+*벨트 무늬는 똑같이 흐르지만, 물리적으로 미는 벨트에서만 상자가 이동한다.*
 
 | 시험 | 확인할 것 |
 |---|---|

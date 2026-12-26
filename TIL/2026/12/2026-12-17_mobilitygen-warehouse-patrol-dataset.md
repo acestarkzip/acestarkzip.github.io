@@ -73,6 +73,10 @@ flowchart LR
 
 MobilityGen은 먼저 로봇의 움직임만 가볍게 기록하고, 카메라 영상 같은 무거운 센서 데이터는 나중에 그 기록을 다시 재생하면서 만든다. 공식 문서도 기록한 주행을 Isaac Sim에 포함된 replay_directory.py 스크립트로 재생해 센서 데이터를 만든다. 이렇게 나누면 주행은 빠르게 많이 만들고, 센서 설정(해상도, 카메라 종류)은 나중에 바꿔 다시 렌더링할 수 있다.
 
+![먼저 위치만 기록하고, 다시 재생하면서 지점마다 카메라 이미지를 만든다.](https://www.sssrobotics.com/images/articles/mobilitygen-warehouse-patrol-dataset/diagram-replay.svg)
+
+*먼저 위치만 기록하고, 다시 재생하면서 지점마다 카메라 이미지를 만든다.*
+
 ## 3. 창고 장면과 지도를 맞춘다
 
 ### 지도가 필요한 이유
@@ -89,6 +93,10 @@ MobilityGen은 로봇이 갈 수 있는 곳과 없는 곳을 알아야 무작위
 
 지도 시각화와 시뮬레이터 화면을 나란히 놓고, 시작 위치와 선반 위치가 맞는지 직접 본다. 지도가 틀리면 그 위에서 만든 모든 주행 데이터에 틀린 주행이 섞인다.
 
+![지도의 원점이 밀리면 지도에서는 통로인 길이 실제로는 선반과 겹친다.](https://www.sssrobotics.com/images/articles/mobilitygen-warehouse-patrol-dataset/diagram-map.svg)
+
+*지도의 원점이 밀리면 지도에서는 통로인 길이 실제로는 선반과 겹친다.*
+
 ## 4. 주행 방식: 직접 조종 또는 자동 주행
 
 ### 두 가지 방식
@@ -100,9 +108,17 @@ MobilityGen은 로봇이 갈 수 있는 곳과 없는 곳을 알아야 무작위
 
 공식 문서는 자동 방식으로 무작위 가속(Random Accelerations)과 무작위 경로 따라가기(Random Path Following)를 제공하고, 튜토리얼에서는 H1 로봇을 키보드로 조종해 주행을 기록한다. 수업에서는 휴머노이드 H1 조종 기록과 Carter의 자동 기록을 함께 다뤘다.
 
+![MobilityGen으로 창고를 달리는 Carter. 오른쪽 아래 지도에 지나갈 경로가 초록 선으로 보인다.](https://www.sssrobotics.com/images/articles/mobilitygen-warehouse-patrol-dataset/image-01-carter.webp)
+
+*MobilityGen으로 창고를 달리는 Carter. 오른쪽 아래 지도에 지나갈 경로가 초록 선으로 보인다.*
+
 ### 순찰 시나리오와 다양성
 
 "창고 순찰"을 만들 때는 거쳐 갈 지점(waypoint) 순서, 시작 위치, 속도 범위, 멈추는 구간, 회전 동작을 정한다. 한 가지 경로를 한 가지 속도로만 기록하면 모델은 그 조건만 배운다. 경로·시작 위치·속도·장애물 배치를 바꿔 여러 조건을 넣되, 로봇이 실제로 낼 수 없는 속도나 회전처럼 물리적으로 말이 안 되는 변화는 넣지 않는다.
+
+![같은 창고를 네 발 로봇 Spot으로 바꿔 조명이 어두운 조건에서 주행한 장면.](https://www.sssrobotics.com/images/articles/mobilitygen-warehouse-patrol-dataset/image-02-spot.webp)
+
+*같은 창고를 네 발 로봇 Spot으로 바꿔 조명이 어두운 조건에서 주행한 장면.*
 
 ## 5. 기록을 시작한다
 
