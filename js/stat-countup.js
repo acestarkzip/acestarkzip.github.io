@@ -55,9 +55,9 @@
       // One bright flash: near-white digits and a wide halo, fading back to the resting color.
       // The fill is animated because the home page sets its counter color with !important.
       state.node.animate([
-        { webkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)" },
-        { webkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)", offset: .14 },
-        { webkitTextFillColor: getComputedStyle(state.node).color, textShadow: "0 0 0 rgba(240,255,214,0), 0 0 0 rgba(164,228,76,0), 0 0 0 rgba(164,228,76,0)" }
+        { WebkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)" },
+        { WebkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)", offset: .14 },
+        { WebkitTextFillColor: getComputedStyle(state.node).color, textShadow: "0 0 0 rgba(240,255,214,0), 0 0 0 rgba(164,228,76,0), 0 0 0 rgba(164,228,76,0)" }
       ], { duration: 1000, easing: "ease-out" });
     }
   }
