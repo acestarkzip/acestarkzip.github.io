@@ -1,7 +1,7 @@
 /* Animate only the visual presentation; leave the live totals and their producers intact. */
 (() => {
   "use strict";
-  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .ab-counts i[data-count], .ph-stats dd";
+  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .ab-counts i[data-count], .sss-home-counts strong, .ph-stats dd";
   if (!("IntersectionObserver" in window) || !("MutationObserver" in window) ||
       !window.matchMedia || !CSS.supports("content", 'attr(data-sss-count-frame) / ""') ||
       !CSS.supports("-webkit-text-fill-color", "transparent")) return;

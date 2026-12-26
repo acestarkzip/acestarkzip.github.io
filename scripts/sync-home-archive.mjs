@@ -22,6 +22,7 @@ const posts=(html,prefix)=>{
   return list;
 };
 const COUNT=/(id="post-count">)\d+(<\/strong>)/;
+const HERO_POSTS=/(<strong data-count="posts">)\d+(<\/strong>)/,ABOUT_POSTS=/(<i data-count="posts">)\d+(<\/i>)/;
 
 // Archive header figures that follow the list: documents and distinct topics.
 const topicCount=list=>new Set(list.flatMap(p=>[...p.html.matchAll(/class="post-tag-chip"[^>]*>([^<]+)</g)].map(m=>m[1].trim().toLowerCase()))).size;
@@ -38,12 +39,18 @@ let next=once(home,COUNT,(_,a,b)=>a+koPosts.length+b,'homepage post count');
 next=once(next,/(id="home-archive-mix">)[^<]*(<\/small>)/,(_,a,b)=>`${a}문서 ${koPosts.length} · 분야 ${topicCount(koPosts)}${b}`,'homepage archive split');
 next=once(next,/(<!-- SSS_ROBOTICS_LATEST_POSTS_START -->)[\s\S]*?(<!-- SSS_ROBOTICS_LATEST_POSTS_END -->)/,(_,a,b)=>
   `${a}\n        <div class="home-static-fallback">\n        ${koPosts.slice(0,LATEST).map(p=>p.html).join('\n        ')}\n        </div>\n        ${b}`,'homepage latest posts');
+next=once(next,HERO_POSTS,(_,a,b)=>a+koPosts.length+b,'homepage hero post count');
 await save('index.html',home,next);
+// About pages (both languages) and the English hero show the full Korean archive total.
+for(const f of ['about/index.html','en/about/index.html']){
+  const page=await read(f);
+  await save(f,page,once(once(page,ABOUT_POSTS,(_,a,b)=>a+koPosts.length+b,f+' post count'),/(<span data-count="topics">)\d+(<\/span>)/,(_,a,b)=>a+topicCount(koPosts)+b,f+' topic count'));
+}
 
 const en=await read('en/archive/index.html'),enPosts=posts(en,'/en/archive/'),enHome=await read('en/index.html');
 await save('en/archive/index.html',en,totals(once(en,COUNT,(_,a,b)=>a+enPosts.length+b,'English archive post count'),enPosts,'English archive'));
 const card=p=>`<a class="en-article-card" href="${p.href}"><span class="en-card-meta">${field(p.html,/class="post-category">([^<]+)</,'category')} · ${p.date}</span><h3>${field(p.html,/class="post-title">([^<]+)</,'title')}</h3><p>${field(p.html,/class="post-memo">([^<]+)</,'summary')}</p><span class="en-card-link">READ ARTICLE ↗</span></a>`;
-await save('en/index.html',enHome,once(enHome,/(<!-- SSS_ENGLISH_HOME_LIBRARY_START -->)[\s\S]*?(<!-- SSS_ENGLISH_HOME_LIBRARY_END -->)/,(_,a,b)=>
+await save('en/index.html',enHome,once(once(enHome,HERO_POSTS,(_,a,b)=>a+koPosts.length+b,'English homepage hero post count'),/(<!-- SSS_ENGLISH_HOME_LIBRARY_START -->)[\s\S]*?(<!-- SSS_ENGLISH_HOME_LIBRARY_END -->)/,(_,a,b)=>
   `${a}\n${enPosts.slice(0,LATEST).map(card).join('\n')}\n${b}`,'English homepage cards'));
 
 const sitemap=await read('sitemap.xml');

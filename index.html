@@ -255,8 +255,9 @@ main #community > .sss-section-kicker-ko { display:flex; margin-bottom:12px; }
   main #about .eyebrow .eyebrow-line { display:none; }
 }
 </style>
+<link rel="stylesheet" href="/css/research-counts.css?v=20261226-v1">
 <link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v1">
-<script src="/js/stat-countup.js?v=20261226-v2" defer></script>
+<script src="/js/stat-countup.js?v=20261226-v3" defer></script>
 </head>
 <body>
 
@@ -339,6 +340,18 @@ main #community > .sss-section-kicker-ko { display:flex; margin-bottom:12px; }
 
 </div>
 
+<nav class="sss-home-counts" aria-label="연구 기록">
+<a href="/gallery/"><strong data-count="media">290</strong><span>사진·영상</span></a>
+<a href="/archive/"><strong data-count="posts">65</strong><span>연구 문서</span></a>
+<a href="/projects/"><strong data-count="projects">9</strong><span>프로젝트</span></a>
+</nav>
+<script>
+/* Reuse the totals the sections below already load; no extra API requests. */
+document.addEventListener("DOMContentLoaded",()=>{for(const [from,key] of [["home-gallery-photo-count","media"],["home-project-count","projects"]]){
+const source=document.getElementById(from),target=document.querySelector('.sss-home-counts [data-count="'+key+'"]');if(!source||!target)continue;
+const copy=()=>{const v=source.textContent.trim();if(/^[1-9][\d,]*$/.test(v)&&v!==target.textContent)target.textContent=v;};
+copy();new MutationObserver(copy).observe(source,{childList:true,characterData:true,subtree:true});}});
+</script>
 <div class="hero-side">
 
 <div class="sss-promotion" data-home-promotion role="region" aria-label="주요 홍보 콘텐츠">
