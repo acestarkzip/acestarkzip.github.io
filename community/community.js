@@ -40,7 +40,7 @@
     suspended: "Your account is suspended, so posting, commenting and liking are unavailable.", adminBadge: "ADMIN",
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
-    member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "← Back to list",
+    member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "Back to list",
     copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", cancelWrite: "Cancel", saveDraft: "Save draft", newPost: "Start over", draftSaved: "Draft saved", draftAuto: "Saved automatically", draftRestored: "Draft restored", draftEmpty: "There is nothing to save yet.", draftFailed: "Could not save the draft in this browser.", draftNoPhoto: "Draft saved without the photo (browser storage is full)", confirmCancel: "Stop writing? What you wrote will be deleted.", confirmCancelSaved: "Stop writing? Changes since your last saved draft will be deleted.", confirmStartOver: "Delete the saved draft and start over?", editAction: "Edit", deleteAction: "Delete", report: "Report",
     pin: "Pin", unpin: "Unpin", hide: "Hide", unhide: "Unhide", pinned: "PINNED", hiddenBadge: "HIDDEN", edited: "edited",
     confirmDeletePost: "Delete this post? Comments and likes will also be removed.",
@@ -70,7 +70,7 @@
     suspended: "활동이 정지된 계정이라 글쓰기, 댓글, 좋아요를 할 수 없습니다.", adminBadge: "관리자",
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
-    member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "← 목록으로",
+    member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "목록으로",
     copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", cancelWrite: "취소하기", saveDraft: "임시저장", newPost: "새로 쓰기", draftSaved: "임시저장됨", draftAuto: "자동 저장됨", draftRestored: "임시저장한 글을 불러왔습니다", draftEmpty: "저장할 내용이 없습니다.", draftFailed: "이 브라우저에 임시저장하지 못했습니다.", draftNoPhoto: "사진을 뺀 내용만 임시저장됨 (브라우저 저장 공간 부족)", confirmCancel: "작성을 취소할까요? 작성 중인 내용이 삭제됩니다.", confirmCancelSaved: "작성을 취소할까요? 마지막 임시저장 이후 바뀐 내용이 삭제됩니다.", confirmStartOver: "임시저장한 글을 지우고 새로 쓸까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
     pin: "상단 고정", unpin: "고정 해제", hide: "숨기기", unhide: "숨김 해제", pinned: "고정", hiddenBadge: "숨김", edited: "수정됨",
     confirmDeletePost: "이 게시글을 삭제할까요? 댓글과 좋아요도 함께 삭제됩니다.",
@@ -112,12 +112,8 @@
   // ---------- static labels ----------
   document.documentElement.lang = isEnglish ? "en" : "ko";
   document.title = t.title;
-  $("communityBreadcrumb").setAttribute("aria-label", isEnglish ? "Breadcrumb" : "현재 위치");
-  $("breadcrumbHome").href = isEnglish ? "/en/" : "/";
-  $("breadcrumbHome").textContent = isEnglish ? "HOME" : "홈";
-  $("breadcrumbCommunity").textContent = isEnglish ? "COMMUNITY" : "커뮤니티";
   $("communityTitle").textContent = isEnglish ? "Community" : "커뮤니티";
-  $("communityDescription").textContent = isEnglish ? "Connect, share robotics projects, and build together." : "로보틱스 기술과 경험을 공유하고 함께 연구합니다.";
+  $("communityDescription").textContent = isEnglish ? "A place to share robotics research and experience." : "로보틱스 연구와 경험을 나누는 공간";
   $("homeLink").href = isEnglish ? "/en/" : "/";
   $("accountLink").textContent = t.signin;
   $("accountLink").href = isEnglish ? "/account/?lang=en" : "/account/";
@@ -251,6 +247,30 @@
     return new Intl.DateTimeFormat(isEnglish ? "en-US" : "ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }).format(date);
   }
 
+  // Short time for the feed; the full date stays in the title attribute and in the post itself.
+  function formatShortDate(value) {
+    const date = parseDate(value);
+    if (!date) return "";
+    const locale = isEnglish ? "en-US" : "ko-KR";
+    const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+    if (minutes < 1) return isEnglish ? "just now" : "방금 전";
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: "always" });
+    if (minutes < 60) return relative.format(-minutes, "minute");
+    if (minutes < 1440) return relative.format(-Math.floor(minutes / 60), "hour");
+    if (minutes < 10080) return relative.format(-Math.floor(minutes / 1440), "day");
+    const year = (d) => new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "Asia/Seoul" }).format(d);
+    const format = { month: isEnglish ? "short" : "long", day: "numeric", timeZone: "Asia/Seoul" };
+    if (year(date) !== year(new Date())) format.year = "numeric";
+    return new Intl.DateTimeFormat(locale, format).format(date);
+  }
+  function timeNode(value, short) {
+    const time = node("time", "", short ? formatShortDate(value) : formatDate(value));
+    const date = parseDate(value);
+    if (date) time.dateTime = date.toISOString();
+    if (short) time.title = formatDate(value);
+    return time;
+  }
+
   function postUrl(id) {
     const query = new URLSearchParams();
     if (id) query.set("post", id);
@@ -306,7 +326,8 @@
     const list = view === "list";
     document.querySelector(".community-searchbar").hidden = !list;
     document.querySelector(".community-toolbar").hidden = view === "detail";
-    $("refreshButton").hidden = view === "detail";
+    $("refreshButton").hidden = view !== "moderation";
+    document.body.classList.toggle("community-moderation-view", view === "moderation");
     moreButton.hidden = !list || !state.hasMore;
     moderationButton.classList.toggle("active", view === "moderation");
     $("feedTitle").textContent = view === "moderation" ? t.moderationTitle : view === "detail" ? (isEnglish ? "Post" : "게시글") : t.recent;
@@ -320,22 +341,24 @@
   // ---------- post rendering ----------
   function badge(text, className) { return node("span", "community-badge " + (className || ""), text); }
 
-  function renderLikeButton(post) {
+  function icon(path, size) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    for (const [name, value] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": "1.7", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(name, value);
+    const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    shape.setAttribute("d", path);
+    svg.append(shape);
+    return svg;
+  }
+
+  function renderLikeButton(post, compact) {
     const likeButton = button("", "community-like");
     const update = () => {
       likeButton.replaceChildren();
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("width", "17");
-      svg.setAttribute("height", "17");
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("fill", post.liked ? "currentColor" : "none");
-      svg.setAttribute("stroke", "currentColor");
-      svg.setAttribute("stroke-width", "1.7");
-      const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      shape.setAttribute("d", "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z");
-      svg.append(shape);
-      likeButton.append(svg, document.createTextNode(t.like + " · " + Number(post.like_count || 0)));
+      const heart = icon("M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z", 18);
+      if (post.liked) heart.setAttribute("fill", "currentColor");
+      const count = Number(post.like_count || 0);
+      likeButton.append(heart, document.createTextNode(compact ? String(count) : t.like + " " + count));
+      if (compact) likeButton.setAttribute("aria-label", t.like + " " + count);
       likeButton.setAttribute("aria-pressed", String(Boolean(post.liked)));
     };
     update();
@@ -359,6 +382,7 @@
       sourceUrl: "https://www.digitec.ch/en/page/jumper-the-crab-robot-from-kingkong-technology-is-now-open-source-44021",
       image: "/images/community/jumper-kingkong-technology.webp",
       imageCredit: "KingKong Technology",
+      focus: "80% 50%",
       imageAlt: "Three red Jumper crab robots on a paved walkway",
       imageAltKo: "보도 위에서 움직이는 빨간색 Jumper 게 로봇 세 대",
       videoId: "9V_IjaDfesg",
@@ -438,13 +462,10 @@
     image.alt = isEnglish ? media.imageAlt : media.imageAltKo;
     image.loading = "lazy";
     image.decoding = "async";
-    const heading = node("span", "community-media-heading");
-    heading.append(node("strong", "", media.videoTitle), node("small", "", media.videoCredit));
-    const symbol = node("span", "community-media-symbol", "▶");
-    symbol.setAttribute("aria-hidden", "true");
-    const ready = node("span", "community-media-ready", isEnglish ? "YouTube video ready to play" : "YouTube 동영상 재생 준비");
+    const symbol = node("span", "community-media-symbol");
+    symbol.append(icon("M8 5.5v13l11-6.5Z", 30));
     if (media.image) play.append(image);
-    play.append(heading, symbol, ready);
+    play.append(symbol);
     player.append(play);
 
     const watchUrl = new URL("https://www.youtube.com/watch");
@@ -476,133 +497,117 @@
     credits.append(node("span", "community-video-credit", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube" + (media.videoCredit ? " · " + media.videoCredit : "")));
     const links = node("div", "community-media-links");
     if (photoViewer) links.append(photoViewer.trigger);
-    links.append(openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href));
+    links.append(openLink(isEnglish ? "Watch on YouTube" : "YouTube에서 보기", watchUrl.href));
     caption.append(credits, links);
     figure.append(player, caption);
     if (photoViewer) figure.append(photoViewer.dialog);
     return figure;
   }
 
-  function updateExpandVisibility(expand) {
-    if (!expand.isConnected || expand.getAttribute("aria-expanded") === "true") return;
-    const body = expand.previousElementSibling;
-    if (body) expand.hidden = expand.dataset.truncated !== "true" && body.scrollHeight <= body.clientHeight + 1;
+  // The feed shows a small preview; the player opens in the post itself.
+  function renderThumbnail(post, open) {
+    const media = getEditorialMedia(post);
+    if (!media) return null;
+    const link = node("a", "community-post-thumb");
+    link.href = postUrl(post.id);
+    link.tabIndex = -1; // the title is the same link
+    link.setAttribute("aria-hidden", "true");
+    link.addEventListener("click", open);
+    if (media.image) {
+      const image = node("img", "");
+      image.src = media.image;
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      const editorial = Object.values(editorialMedia).find((item) => item.image === media.image);
+      if (editorial?.focus) image.style.objectPosition = editorial.focus;
+      link.append(image);
+    }
+    if (media.videoId) link.append(node("span", "community-thumb-label", isEnglish ? "Video" : "영상"));
+    return link;
   }
-  window.addEventListener("resize", () => {
-    document.querySelectorAll(".community-expand-post").forEach(updateExpandVisibility);
-  }, { passive: true });
+
+  // A short line directly above a bullet list reads as a subheading.
+  function fillBody(body, text) {
+    const lines = text.split("\n");
+    const bullet = /^\s*[•·\-*]\s/;
+    lines.forEach((line, i) => {
+      const heading = line.trim() && line.length <= 40 && !bullet.test(line) && bullet.test(lines[i + 1] || "") && !(lines[i - 1] || "").trim();
+      const newline = i < lines.length - 1 ? "\n" : "";
+      if (heading) body.append(node("strong", "community-body-heading", line), newline);
+      else body.append(line + newline);
+    });
+  }
 
   function renderPost(post, options) {
     const detail = Boolean(options && options.detail);
-    const card = node("article", "community-post-card" + (detail ? "" : " is-summary") + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
+    const card = node("article", "community-post-card" + (detail ? " is-detail" : " is-summary") + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
     card.dataset.postId = post.id;
+    const open = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      openPost(post.id, true);
+    };
 
     const meta = node("div", "community-post-meta");
+    const topic = node("span", "community-post-topic", categoryLabel(post.topic));
     if (post.pinned) meta.append(badge(t.pinned, "is-pin"));
     if (post.status === "hidden") meta.append(badge(t.hiddenBadge, "is-hidden"));
-    meta.append(node("span", "community-post-topic", categoryLabel(post.topic)));
+    if (!detail) meta.append(topic);
     const author = node("span", "community-author", post.author_name || "Member");
     if (post.author_admin) author.append(badge(t.adminBadge, "is-admin"));
-    meta.append(author, node("span", "", "· " + formatDate(post.created_at)));
+    meta.append(author, timeNode(post.created_at, !detail));
     if (post.updated_at && post.created_at && post.updated_at !== post.created_at) meta.append(node("span", "community-edited", "(" + t.edited + ")"));
-    card.append(meta);
 
     const heading = node(detail ? "h1" : "h3", "community-post-title");
     if (detail) heading.textContent = post.title || "";
     else {
       const link = node("a", "community-post-link", post.title || "");
       link.href = postUrl(post.id);
-      link.addEventListener("click", (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-        event.preventDefault();
-        openPost(post.id, true);
-      });
+      link.addEventListener("click", open);
       heading.append(link);
     }
-    card.append(heading);
-
-    const previewText = (post.body || "") + (!detail && post.truncated ? "…" : "");
-    const body = node("p", "community-post-body" + (detail ? " is-full" : ""), previewText);
-    card.append(body);
-    if (!detail && previewText) {
-      let fullText = post.truncated ? null : (post.body || "");
-      const expandLabel = isEnglish ? "Expand post" : "펼쳐보기";
-      const collapseLabel = isEnglish ? "Collapse post" : "접기";
-      const expand = button(expandLabel + " ▾", "community-read-more community-expand-post");
-      body.id = "community-preview-" + post.id;
-      expand.setAttribute("aria-controls", body.id);
-      expand.setAttribute("aria-expanded", "false");
-      expand.dataset.truncated = String(Boolean(post.truncated));
-      expand.hidden = !post.truncated;
-      expand.addEventListener("click", async () => {
-        if (expand.getAttribute("aria-expanded") === "true") {
-          body.textContent = previewText;
-          body.classList.remove("is-full");
-          expand.textContent = expandLabel + " ▾";
-          expand.setAttribute("aria-expanded", "false");
-          expand.scrollIntoView({ block: "nearest" });
-          return;
-        }
-        expand.disabled = true;
-        try {
-          if (fullText === null) {
-            const result = await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" });
-            fullText = result.post.body || "";
-          }
-          body.textContent = fullText;
-          body.classList.add("is-full");
-          expand.textContent = collapseLabel + " ▴";
-          expand.setAttribute("aria-expanded", "true");
-        } catch (error) {
-          showStatus(error.message || t.loadFailed, true);
-        } finally { expand.disabled = false; }
-      });
-      card.append(expand);
-      requestAnimationFrame(() => updateExpandVisibility(expand));
-    }
-    const media = renderEditorialMedia(post);
-    if (media) card.append(media);
     const sourceUrl = isSourceTopic(categoryOf(post.topic)) && safeSourceUrl(post.source_url);
-    if (sourceUrl && post.source_name) {
-      const source = node("a", "community-source-card");
-      source.href = sourceUrl.href;
-      source.target = "_blank";
-      source.rel = "noopener noreferrer nofollow ugc";
-      source.setAttribute("aria-label", (isEnglish ? "Open original article: " : "원문 기사 열기: ") + post.source_name);
-      const info = node("div", "community-source-info");
-      info.append(node("strong", "", (isEnglish ? "Source: " : "출처: ") + post.source_name), node("small", "", sourceUrl.hostname));
-      const external = node("span", "community-source-link", isEnglish ? "Original article ↗" : "원문 보기 ↗");
-      const sourceMedia = getEditorialMedia(post);
-      if (sourceMedia?.image) {
-        source.classList.add("has-preview");
-        const thumbnail = node("div", "community-source-thumbnail");
-        const preview = node("img", "community-source-preview");
-        preview.src = sourceMedia.image;
-        preview.alt = isEnglish ? sourceMedia.imageAlt : sourceMedia.imageAltKo;
-        preview.width = 1037;
-        preview.height = 515;
-        preview.loading = "lazy";
-        preview.decoding = "async";
-        thumbnail.append(preview);
-        const content = node("div", "community-source-content");
-        content.append(info, external);
-        source.append(thumbnail, content);
-      } else {
-        source.append(info, external);
+    const hasSource = Boolean(sourceUrl && post.source_name);
+
+    if (detail) {
+      card.append(topic, heading, meta);
+      const media = renderEditorialMedia(post);
+      if (media) card.append(media);
+      const body = node("p", "community-post-body is-full");
+      fillBody(body, post.body || "");
+      card.append(body);
+      if (hasSource) {
+        const source = node("a", "community-source-card");
+        source.href = sourceUrl.href;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer nofollow ugc";
+        const info = node("div", "community-source-info");
+        info.append(node("strong", "", isEnglish ? "Read the original article" : "원문 기사 읽기"), node("small", "", post.source_name));
+        source.append(info, icon("M7 17 17 7M8 7h9v9", 20));
+        card.append(source);
       }
-      card.append(source);
+    } else {
+      const text = (post.body || "").replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");
+      card.append(meta, heading, node("p", "community-post-body", text));
+      const thumbnail = renderThumbnail(post, open);
+      if (thumbnail) { card.classList.add("has-thumb"); card.append(thumbnail); }
     }
     const actions = node("div", "community-post-actions");
-    const commentsPanel = node("section", "community-comments");
-    commentsPanel.hidden = true;
-    const commentsButton = button(t.comments + " · " + Number(post.comment_count || 0), "", () => {
-      if (detail) toggleComments(post, commentsPanel, commentsButton);
-      else openPost(post.id, true, { comments: true });
-    });
-    const saved = () => bookmarks.has(bookmarkPath(post.id));
-    const bookmarkButton = button(saved() ? t.saved : t.bookmark, "", () => toggleBookmark(post, bookmarkButton));
-    const shareButton = button(t.copyLink, "", () => copyLink(post.id));
-    actions.append(renderLikeButton(post), commentsButton, bookmarkButton, shareButton);
+    const commentTotal = Number(post.comment_count || 0);
+    if (detail) {
+      const saved = () => bookmarks.has(bookmarkPath(post.id));
+      const bookmarkButton = button(saved() ? t.saved : t.bookmark, "", () => toggleBookmark(post, bookmarkButton));
+      const tools = node("div", "community-post-tools");
+      tools.append(bookmarkButton, button(t.copyLink, "", () => copyLink(post.id)));
+      actions.append(renderLikeButton(post), tools);
+    } else {
+      const commentsButton = button("", "community-comment-count", () => openPost(post.id, true, { comments: true }));
+      commentsButton.setAttribute("aria-label", t.comments + " " + commentTotal);
+      commentsButton.append(icon("M4 4.5h16v12h-8L7 20.5v-4H4Z", 18), String(commentTotal));
+      actions.append(renderLikeButton(post, true), commentsButton);
+      if (hasSource) actions.append(node("span", "community-post-source", (isEnglish ? "Source: " : "출처 ") + post.source_name.split(" · ")[0]));
+    }
 
     const manage = node("div", "community-post-manage");
     // One order for every post: pin, hide, edit (own) or report (others), delete.
@@ -617,8 +622,12 @@
 
     card.append(actions);
     if (detail) {
-      card.append(commentsPanel);
-      toggleComments(post, commentsPanel, commentsButton);
+      const section = node("section", "community-comments");
+      const commentsHeading = node("h2", "community-comments-title", t.comments + " " + commentTotal);
+      const commentsPanel = node("div", "community-comments-panel");
+      section.append(commentsHeading, commentsPanel);
+      card.append(section);
+      loadComments(post, commentsPanel, commentsHeading);
     }
     return card;
   }
@@ -647,16 +656,9 @@
     return item;
   }
 
-  async function toggleComments(post, panel, countButton) {
-    if (!panel.hidden && state.view !== "detail") { panel.hidden = true; return; }
-    panel.hidden = false;
-    countButton.disabled = true;
+  async function loadComments(post, panel, heading) {
     panel.replaceChildren(node("p", "community-feed-status", t.loading));
-    const refresh = async () => {
-      panel.hidden = true;
-      await toggleComments(post, panel, countButton);
-      panel.hidden = false;
-    };
+    const refresh = () => loadComments(post, panel, heading);
     try {
       const result = await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" });
       const comments = result.comments || [];
@@ -664,7 +666,7 @@
       for (const cached of [...state.posts, ...state.pinned]) {
         if (cached.id === post.id) cached.comment_count = comments.length;
       }
-      countButton.textContent = t.comments + " · " + comments.length;
+      heading.textContent = t.comments + " " + comments.length;
       panel.replaceChildren();
       const list = node("div");
       if (!comments.length) list.append(node("p", "community-feed-status", t.noComments));
@@ -676,7 +678,8 @@
         const textarea = node("textarea");
         textarea.required = true;
         textarea.maxLength = 3000;
-        textarea.rows = 2;
+        textarea.rows = 3;
+        textarea.setAttribute("aria-label", t.commentPlaceholder);
         textarea.placeholder = t.commentPlaceholder;
         const submit = node("button", "", t.sendComment);
         submit.type = "submit";
@@ -703,8 +706,6 @@
       }
     } catch (error) {
       panel.replaceChildren(node("p", "community-feed-status", error.message || t.loadFailed));
-    } finally {
-      countButton.disabled = false;
     }
   }
 
@@ -1194,7 +1195,7 @@
       state.hasMore = Boolean(result.has_more);
       renderList();
       const count = state.pinned.length + state.posts.length;
-      showStatus(count + t.postsUnit + (state.hasMore ? "+" : ""));
+      showStatus(state.q ? count + (state.hasMore ? "+" : "") + t.postsUnit : "");
     } catch (error) {
       if (version === state.loadVersion) showStatus(error.message || t.loadFailed, true);
     } finally {
@@ -1231,9 +1232,15 @@
         $("feedTitle").scrollIntoView({ block: "start" });
       }
     };
+    const backButton = (className) => {
+      const back = button("", "community-back " + className, returnToList);
+      back.append(icon("M15 5l-7 7 7 7", 18), t.back);
+      return back;
+    };
+    list.append(backButton("community-back-top"));
     const bottomNav = node("nav", "community-detail-bottom-nav");
     bottomNav.setAttribute("aria-label", isEnglish ? "Post navigation" : "게시글 탐색");
-    bottomNav.append(button(t.back, "community-back community-back-bottom", returnToList));
+    bottomNav.append(backButton("community-back-bottom"));
     try {
       const result = await api("/api/community/posts/" + encodeURIComponent(id), { method: "GET" });
       list.append(renderPost(result.post, { detail: true }), bottomNav);
@@ -1332,13 +1339,14 @@
   // ---------- filters, search, navigation ----------
   function setTopic(topic) {
     state.topic = topic;
-    $("topicFilters").querySelectorAll("button[data-topic]").forEach((b) => b.classList.toggle("active", b.dataset.topic === topic));
+    $("topicFilters").querySelectorAll("button[data-topic]").forEach((b) => { b.classList.toggle("active", b.dataset.topic === topic); b.setAttribute("aria-pressed", String(b.dataset.topic === topic)); });
     selectNav(Object.keys(navTopics).find((h) => navTopics[h] === topic) || "#feedTitle");
   }
   $("topicFilters").addEventListener("click", (event) => {
     const target = event.target.closest("button[data-topic]");
     if (!target) return;
     setTopic(target.dataset.topic || "");
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (new URLSearchParams(location.search).get("post")) history.pushState(null, "", postUrl());
     showList();
   });
@@ -1383,13 +1391,25 @@
     }
   });
 
-  const floatingWrite = $("floatingWrite");
-  floatingWrite.querySelector("span").textContent = isEnglish ? "Write" : "글쓰기";
-  floatingWrite.setAttribute("aria-label", isEnglish ? "Write a new post" : "새 게시글 작성");
-  floatingWrite.addEventListener("click", async () => {
-    floatingWrite.disabled = true;
-    try { await sessionReady; openComposer(); }
-    finally { floatingWrite.disabled = false; }
+  const writeButtons = [$("floatingWrite"), $("headerWrite")];
+  writeButtons.forEach((write) => {
+    write.querySelector("span").textContent = isEnglish ? "Write" : "글쓰기";
+    write.setAttribute("aria-label", isEnglish ? "Write a new post" : "새 게시글 글쓰기");
+    write.addEventListener("click", async () => {
+      writeButtons.forEach((b) => { b.disabled = true; });
+      try { await sessionReady; openComposer(); }
+      finally { writeButtons.forEach((b) => { b.disabled = false; }); }
+    });
+  });
+
+  const searchToggle = $("searchToggle");
+  searchToggle.setAttribute("aria-label", isEnglish ? "Search posts" : "게시글 검색");
+  searchToggle.addEventListener("click", () => {
+    const open = document.body.classList.toggle("community-search-open");
+    searchToggle.setAttribute("aria-expanded", String(open));
+    const input = $("communitySearch");
+    if (open) input.focus();
+    else if (input.value) { input.value = ""; input.dispatchEvent(new Event("input")); }
   });
   $("postTitle").addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); $("postBody").focus(); } });
   $("postTitle").addEventListener("input", (event) => {
@@ -1436,10 +1456,3 @@
   }
   const sessionReady = initialize();
 })();
-
-
-
-
-
-
-
