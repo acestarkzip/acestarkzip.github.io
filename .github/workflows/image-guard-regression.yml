@@ -1,0 +1,31 @@
+name: Image guard regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'js/image-guard.js'
+      - 'archive/**'
+      - 'en/archive/**'
+      - 'images/articles/**'
+      - 'data/archive-watermark.json'
+      - 'scripts/watermark-archive.mjs'
+      - 'scripts/apply-image-guard.mjs'
+      - 'scripts/test-image-guard.mjs'
+      - '.github/workflows/image-guard-regression.yml'
+permissions:
+  contents: read
+jobs:
+  image-guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - run: node scripts/test-image-guard.mjs
