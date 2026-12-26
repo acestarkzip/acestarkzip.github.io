@@ -569,6 +569,26 @@
     });
   }
 
+  // Adds the article's own preview picture (3:7 with the text). Without one the card stays as it is.
+  async function addSourceImage(card, id) {
+    try {
+      const { image: address } = await api("/api/community/posts/" + encodeURIComponent(id) + "/source-image", { method: "GET" });
+      if (!address || !safeSourceUrl(address)) return;
+      const image = node("img", "");
+      image.alt = "";
+      image.decoding = "async";
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("load", () => {
+        if (image.naturalWidth < 80 || image.naturalHeight < 60) return; // an icon or a tracking pixel
+        const frame = node("span", "community-source-image");
+        frame.append(image);
+        card.prepend(frame);
+        card.classList.add("has-image");
+      });
+      image.src = address;
+    } catch (_) { /* the link works without a picture */ }
+  }
+
   function renderPost(post, options) {
     const detail = Boolean(options && options.detail);
     const card = node("article", "community-post-card" + (detail ? " is-detail" : " is-summary") + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
@@ -616,6 +636,7 @@
         info.append(node("strong", "", isEnglish ? "Read the original article" : "원문 기사 읽기"), node("small", "", post.source_name));
         source.append(info, icon("M7 17 17 7M8 7h9v9", 20));
         card.append(source);
+        addSourceImage(source, post.id);
       }
     } else {
       const text = plainText(post.body, post.truncated).replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");

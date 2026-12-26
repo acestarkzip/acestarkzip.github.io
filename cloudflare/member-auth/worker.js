@@ -726,6 +726,60 @@ async function getCommunityPostImage(env, viewer, id) {
   return new Response(Uint8Array.from(atob(row.image_data), ch => ch.charCodeAt(0)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
+// The picture an article page offers for link previews (og:image). Only its address is returned; nothing is copied.
+function publicPage(value, base) {
+  try {
+    const url = new URL(value, base);
+    const host = url.hostname.toLowerCase();
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.port || value.length > 2048) return null;
+    if (!host.includes(".") || /^[\d.]+$/.test(host) || host.startsWith("[") || /(^|\.)sssrobotics\.com$|\.(local|internal|localhost)$/.test(host)) return null;
+    return url;
+  } catch (_) { return null; }
+}
+function previewImage(html, base) {
+  for (const name of ["og:image:secure_url", "og:image", "twitter:image"]) {
+    for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const key = /\b(?:property|name)\s*=\s*["']?([^"'\s>]+)/i.exec(tag);
+      const content = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+      if (key?.[1].toLowerCase() !== name || !content) continue;
+      const url = publicPage((content[1] ?? content[2]).trim().replace(/&amp;/g, "&"), base);
+      if (url && (content[1] ?? content[2]).trim()) { url.protocol = "https:"; return url.href; }
+    }
+  }
+  return null;
+}
+async function readPreviewImage(source) {
+  const page = publicPage(source);
+  if (!page) return null;
+  try {
+    const response = await fetch(page.href, { headers: { "Accept": "text/html", "User-Agent": "Mozilla/5.0 (compatible; SSSRoboticsLinkPreview/1.0; +https://www.sssrobotics.com/)" }, signal: AbortSignal.timeout(6000) });
+    if (!response.ok || !/^text\/html|^application\/xhtml/i.test(response.headers.get("Content-Type") || "")) { await response.body?.cancel(); return null; }
+    const reader = response.body.getReader(), decoder = new TextDecoder();
+    let html = "", size = 0;
+    while (size < 512 * 1024) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      html += decoder.decode(value, { stream: true });
+      if (/<\/head>/i.test(html)) break;
+    }
+    await reader.cancel().catch(() => {});
+    return previewImage(html, response.url || page.href);
+  } catch (_) { return null; }
+}
+async function getCommunitySourceImage(env, id) {
+  const row = await env.DB.prepare("SELECT s.source_url FROM community_sources s JOIN community_posts p ON p.id=s.post_id WHERE s.post_id=? AND p.status='published'").bind(id).first();
+  if (!row?.source_url) return json({ image: null });
+  // One visit to the article per day at most, kept in the edge cache.
+  const cache = globalThis.caches?.default;
+  const key = new Request("https://www.sssrobotics.com/api/community/source-image-cache?u=" + encodeURIComponent(row.source_url));
+  const hit = await cache?.match(key);
+  if (hit) return json(await hit.json());
+  const image = await readPreviewImage(row.source_url);
+  await cache?.put(key, new Response(JSON.stringify({ image }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + (image ? 86400 : 3600) } }));
+  return json({ image });
+}
+
 const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image," +
   "(SELECT source_url FROM community_sources WHERE post_id=p.id) AS source_url," +
   "(SELECT source_name FROM community_sources WHERE post_id=p.id) AS source_name," +
@@ -1013,6 +1067,9 @@ async function communityPosts(request, env, auth, url) {
   }
 
   const ID = "([0-9a-f-]{36})";
+  const sourceImage = path.match(new RegExp("^/api/community/posts/" + ID + "/source-image$", "i"));
+  if (sourceImage) return method === "GET" ? getCommunitySourceImage(env, sourceImage[1]) : json({ error: "method_not_allowed" }, 405);
+
   let match = path.match(new RegExp("^/api/community/posts/" + ID + "$", "i"));
   if (match) {
     if (method === "GET") return getCommunityPost(env, await communityViewer(env, auth, request), match[1]);

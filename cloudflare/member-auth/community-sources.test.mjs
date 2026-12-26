@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 
 const source = (await readFile(new URL("./worker.js", import.meta.url), "utf8")).replace(/^import .*;$/gm, "");
-const api = await import("data:text/javascript;base64," + Buffer.from(source + "\nexport { communitySource, ensureCommunitySchema, createCommunityPost, updateCommunityPost, deleteCommunityPost, listCommunityPosts, getCommunityPost, getCommunityPostImage, youtubeMedia, validatedJpeg };").toString("base64"));
+const api = await import("data:text/javascript;base64," + Buffer.from(source + "\nexport { communitySource, ensureCommunitySchema, createCommunityPost, updateCommunityPost, deleteCommunityPost, listCommunityPosts, getCommunityPost, getCommunityPostImage, youtubeMedia, validatedJpeg, previewImage, getCommunitySourceImage };").toString("base64"));
 
 test("source validation accepts only absolute HTTP(S) URLs without credentials", () => {
   const valid = { source_url: "https://www.irobotnews.com/news/articleView.html?idxno=49418", source_name: "로봇신문" };
@@ -93,3 +93,23 @@ test("create, filter, search, detail, edit and delete source links preserve old 
   assert.equal((await list("?topic=Discussion"))[0].id, "legacy");
 });
 
+
+test("the article card uses only the preview picture of the post's own source page", async () => {
+  const image = api.previewImage;
+  assert.equal(image('<meta property="og:image" content="https://cdn.example.com/a.jpg?w=1&amp;h=2">', "https://example.com/n"), "https://cdn.example.com/a.jpg?w=1&h=2");
+  assert.equal(image("<meta content='/photo/b.jpg' property='og:image'/>", "http://news.example.com/n/1"), "https://news.example.com/photo/b.jpg");
+  for (const value of ["", "javascript:alert(1)", "data:image/png;base64,AA", "http://127.0.0.1/a.jpg", "http://localhost/a.jpg", "https://u:p@example.com/a.jpg"]) {
+    assert.equal(image(`<meta property="og:image" content="${value}">`, "https://example.com/n"), null);
+  }
+  const visited = [], original = globalThis.fetch;
+  globalThis.fetch = async (url) => { visited.push(url); return new Response('<head><meta property="og:image" content="https://cdn.example.com/a.jpg"></head>', { headers: { "Content-Type": "text/html; charset=utf-8" } }); };
+  const env = (source_url) => ({ DB: { prepare: () => ({ bind: () => ({ first: async () => source_url ? { source_url } : null }) }) } });
+  try {
+    const get = async (value) => (await (await api.getCommunitySourceImage(env(value), "id")).json()).image;
+    assert.equal(await get("https://example.com/n"), "https://cdn.example.com/a.jpg");
+    assert.equal(await get(null), null);
+    assert.equal(await get("https://www.sssrobotics.com/api/x"), null);
+    assert.equal(await get("http://169.254.169.254/latest"), null);
+    assert.deepEqual(visited, ["https://example.com/n"]);
+  } finally { globalThis.fetch = original; }
+});
