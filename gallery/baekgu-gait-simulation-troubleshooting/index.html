@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>백구 1호기 보행 시뮬레이션과 원인 추적 | S급로봇연구소</title>
+<meta name="description" content="Isaac Sim 5.1·Isaac Lab 2.3.2에서 백구 1호기의 STS3215-C018 적용을 검토하며 기록한 12월 21일 시뮬레이션 실험입니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="백구 1호기 보행 시뮬레이션과 원인 추적 | S급로봇연구소">
+<meta property="og:description" content="Isaac Sim 5.1·Isaac Lab 2.3.2에서 백구 1호기의 STS3215-C018 적용을 검토하며 기록한 12월 21일 시뮬레이션 실험입니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="백구 1호기 보행 시뮬레이션과 원인 추적">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="백구 1호기 보행 시뮬레이션과 원인 추적 | S급로봇연구소">
+<meta name="twitter:description" content="Isaac Sim 5.1·Isaac Lab 2.3.2에서 백구 1호기의 STS3215-C018 적용을 검토하며 기록한 12월 21일 시뮬레이션 실험입니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/#album","url":"https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/","name":"백구 1호기 보행 시뮬레이션과 원인 추적","description":"Isaac Sim 5.1·Isaac Lab 2.3.2에서 백구 1호기의 STS3215-C018 적용을 검토하며 기록한 12월 21일 시뮬레이션 실험입니다.","inLanguage":"ko-KR","datePublished":"2026-12-21","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/dfae4371-f1ac-4b97-8b4e-4e58ac021c31?v=wm2.tl.80.200","caption":"원본 자세의 무릎 앞 방향과 관절 한계를 미러링한 무릎 뒤 방향을 비교했습니다. 백구 실물 조립 방향은 뒤쪽 무릎으로 정했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/f7bc065b-b6ca-45da-a0ee-06d64dbf0721?v=wm2.tl.80.200","caption":"C018·C001·C044·C046 네 가지 서보 모델을 반영한 Isaac Lab 기립 시험입니다. 네 모델 모두 시뮬레이션에서 섰지만 실물 모터나 장시간 발열 시험은 아닙니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/e0ecdad6-7f84-4a2a-b9f5-be7d91dfa173?v=wm2.tl.80.200","caption":"1차 무릎 뒤 방향 학습 결과, 백구가 서 있는 모습입니다. 이후 낮은 PhysX 반복 설정에서 다리 물리가 수렴하지 않는 점을 확인해 성능 결과로 인정하지 않고 시도 기록으로 남겼습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/6a1b1cd2-d521-404f-97d8-c1d7b3433818?v=wm2.tl.80.200","caption":"2차 보행 학습에서 걷지 않고 서 있기만 한 결과입니다. 후속 점검에서 이전 물리 설정의 문제를 확인해 이 시도는 실패 기록으로 남겼습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/6c8a6874-4165-4227-95bd-66c96196e420?v=wm2.tl.80.200","caption":"3차 학습에서도 걷지 않고 서 있기만 했습니다. 보행으로 이어지지 않아 실패로 분류했으며, 이는 PhysX solver 설정 수정 전의 기록입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/e3cee17e-43f0-428e-977d-521276130730?v=wm2.tl.80.200","caption":"STS3215-C018 한계를 반영한 학습에서 몸통 높이 보상 없이 기어 다니는 정책이 나왔습니다. 보행 형태를 얻지 못해 실패로 기록하고 높이 보상 추가를 시험했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/290d5f04-8d27-4fc7-b79e-d1291e9ec1f7?v=wm2.tl.80.200","caption":"몸통 높이 보상(base_height)을 추가한 뒤 몸을 세우고 전진하기 시작한 학습 결과입니다. 걷기 동작이 생겼지만 안정 보행으로 확정하기 전의 부분 성공 단계입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/89c37ec0-55b6-4d9e-b8e6-98fe97a8e077?v=wm2.tl.80.200","caption":"트롯 1단계 실패: 앞다리 한 쌍을 접은 채 버텼습니다. 후속 점검에서 solver 설정이 원인으로 확인되어 이 단계의 학습 수치는 무효 처리했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/e58b162d-026e-4d02-a443-394a5151c0a5?v=wm2.tl.80.200","caption":"트롯 2단계에서 앞다리로 몸을 버티는 자세가 나타났습니다. PhysX solver 수정 전 결과이며 성공 보행으로 해석하지 않습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/d448c9ac-a7ba-4128-af7f-94aa1e1e2fe9?v=wm2.tl.80.200","caption":"트롯 3단계에서도 앞다리가 접히는 패턴이 반복됐습니다. 보상 조정보다 기본 물리 설정을 먼저 점검해 solver 원인을 찾기 시작했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/1f37eb67-a681-42b3-a0fa-a86f2dcfef25?v=wm2.tl.80.200","caption":"PhysX solver 반복 횟수를 4/0에서 16/2로 바꾼 뒤 처음으로 네 다리를 펴며 트롯 보행한 장면입니다. 시뮬레이션에서 확인한 결과이며 관절 토크는 서보 정격을 넘습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/e7f749a2-b39a-4013-ab25-014ea744a257?v=wm2.tl.80.200","caption":"PhysX solver 16/2를 적용한 트롯 보행을 옆에서 본 장면입니다. 전진 명령을 따른 시뮬레이션 결과지만 관절 토크가 정격을 초과해 실물 검증은 남아 있습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?v=wm2.tl.80.200","caption":"자세 2의 보행 학습 시뮬레이션입니다. 무릎을 편 기본 자세로 시작했지만 정책이 뒷다리를 다시 굽혀 전진 토크 RMS가 정격의 약 230%로 남았습니다. 부분 성공으로 기록했습니다. 실제 서보 시험은 아닙니다."}]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"백구 1호기 보행 시뮬레이션과 원인 추적","item":"https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/baekgu-gait-simulation-troubleshooting/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/baekgu-gait-simulation-troubleshooting/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-12-21">2026.12.21</time> · 시뮬레이션</span><h1>백구 1호기 보행 시뮬레이션과 원인 추적</h1><p class="ph-lead">Isaac Sim 5.1·Isaac Lab 2.3.2에서 백구 1호기의 STS3215-C018 적용을 검토하며 기록한 12월 21일 시뮬레이션 실험입니다. 무릎 방향 수정, PhysX solver 반복 횟수 4/0→16/2 변경, 자세별 학습 결과를 순서대로 담았습니다. 사진은 모두 시뮬레이션 화면이며 실물 서보·보행 시험은 아직 진행 전입니다. 마지막 보행은 시뮬레이션 기준 성공이지만 관절 토크가 정격을 넘어 실물 검증이 남아 있습니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>13</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=0" rel="nofollow">뷰어로 크게 보기</a><a class="gx-btn" href="/archive/baekgu-c018-servo-gait-physics/">관련 기술 글 읽기 <span aria-hidden="true">↗</span></a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=0" rel="nofollow" aria-label="크게 보기: 백구 다리 자세 두 가지 비교: 왼쪽은 무릎이 앞을 향하고 오른쪽은 뒤를 향한다."><img src="/api/gallery/media/dfae4371-f1ac-4b97-8b4e-4e58ac021c31?variant=thumb&amp;v=wm2.tl.80.200" alt="백구 다리 자세 두 가지 비교: 왼쪽은 무릎이 앞을 향하고 오른쪽은 뒤를 향한다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>원본 자세의 무릎 앞 방향과 관절 한계를 미러링한 무릎 뒤 방향을 비교했습니다. 백구 실물 조립 방향은 뒤쪽 무릎으로 정했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=1" rel="nofollow" aria-label="크게 보기: Isaac Lab에서 백구 모델의 네 다리 기립 자세를 시험한다."><img src="/api/gallery/media/f7bc065b-b6ca-45da-a0ee-06d64dbf0721?variant=thumb&amp;v=wm2.tl.80.200" alt="Isaac Lab에서 백구 모델의 네 다리 기립 자세를 시험한다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>C018·C001·C044·C046 네 가지 서보 모델을 반영한 Isaac Lab 기립 시험입니다. 네 모델 모두 시뮬레이션에서 섰지만 실물 모터나 장시간 발열 시험은 아닙니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=2" rel="nofollow" aria-label="크게 보기: 무릎이 뒤를 향한 흰색 백구 시뮬레이션 모델이 서 있다."><img src="/api/gallery/media/e0ecdad6-7f84-4a2a-b9f5-be7d91dfa173?variant=thumb&amp;v=wm2.tl.80.200" alt="무릎이 뒤를 향한 흰색 백구 시뮬레이션 모델이 서 있다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>1차 무릎 뒤 방향 학습 결과, 백구가 서 있는 모습입니다. 이후 낮은 PhysX 반복 설정에서 다리 물리가 수렴하지 않는 점을 확인해 성능 결과로 인정하지 않고 시도 기록으로 남겼습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=3" rel="nofollow" aria-label="크게 보기: 흰색 백구 모델이 네 다리로 서 있다."><img src="/api/gallery/media/6a1b1cd2-d521-404f-97d8-c1d7b3433818?variant=thumb&amp;v=wm2.tl.80.200" alt="흰색 백구 모델이 네 다리로 서 있다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>2차 보행 학습에서 걷지 않고 서 있기만 한 결과입니다. 후속 점검에서 이전 물리 설정의 문제를 확인해 이 시도는 실패 기록으로 남겼습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=4" rel="nofollow" aria-label="크게 보기: 백구 모델이 서 있지만 보행 동작은 보이지 않는다."><img src="/api/gallery/media/6c8a6874-4165-4227-95bd-66c96196e420?variant=thumb&amp;v=wm2.tl.80.200" alt="백구 모델이 서 있지만 보행 동작은 보이지 않는다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>3차 학습에서도 걷지 않고 서 있기만 했습니다. 보행으로 이어지지 않아 실패로 분류했으며, 이는 PhysX solver 설정 수정 전의 기록입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=5" rel="nofollow" aria-label="크게 보기: 백구 시뮬레이션 모델이 몸통을 낮추고 기어가는 자세다."><img src="/api/gallery/media/e3cee17e-43f0-428e-977d-521276130730?variant=thumb&amp;v=wm2.tl.80.200" alt="백구 시뮬레이션 모델이 몸통을 낮추고 기어가는 자세다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>STS3215-C018 한계를 반영한 학습에서 몸통 높이 보상 없이 기어 다니는 정책이 나왔습니다. 보행 형태를 얻지 못해 실패로 기록하고 높이 보상 추가를 시험했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=6" rel="nofollow" aria-label="크게 보기: 백구 시뮬레이션 모델이 몸통을 세우고 한 걸음을 내딛는다."><img src="/api/gallery/media/290d5f04-8d27-4fc7-b79e-d1291e9ec1f7?variant=thumb&amp;v=wm2.tl.80.200" alt="백구 시뮬레이션 모델이 몸통을 세우고 한 걸음을 내딛는다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>몸통 높이 보상(base_height)을 추가한 뒤 몸을 세우고 전진하기 시작한 학습 결과입니다. 걷기 동작이 생겼지만 안정 보행으로 확정하기 전의 부분 성공 단계입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=7" rel="nofollow" aria-label="크게 보기: 트롯 1단계에서 앞다리 한 쌍이 접힌 백구 모델."><img src="/api/gallery/media/89c37ec0-55b6-4d9e-b8e6-98fe97a8e077?variant=thumb&amp;v=wm2.tl.80.200" alt="트롯 1단계에서 앞다리 한 쌍이 접힌 백구 모델." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>트롯 1단계 실패: 앞다리 한 쌍을 접은 채 버텼습니다. 후속 점검에서 solver 설정이 원인으로 확인되어 이 단계의 학습 수치는 무효 처리했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=8" rel="nofollow" aria-label="크게 보기: 트롯 2단계에서 앞다리로 몸을 받치는 백구 모델."><img src="/api/gallery/media/e58b162d-026e-4d02-a443-394a5151c0a5?variant=thumb&amp;v=wm2.tl.80.200" alt="트롯 2단계에서 앞다리로 몸을 받치는 백구 모델." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>트롯 2단계에서 앞다리로 몸을 버티는 자세가 나타났습니다. PhysX solver 수정 전 결과이며 성공 보행으로 해석하지 않습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=9" rel="nofollow" aria-label="크게 보기: 트롯 3단계에서 앞다리가 접힌 백구 모델."><img src="/api/gallery/media/d448c9ac-a7ba-4128-af7f-94aa1e1e2fe9?variant=thumb&amp;v=wm2.tl.80.200" alt="트롯 3단계에서 앞다리가 접힌 백구 모델." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>트롯 3단계에서도 앞다리가 접히는 패턴이 반복됐습니다. 보상 조정보다 기본 물리 설정을 먼저 점검해 solver 원인을 찾기 시작했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=10" rel="nofollow" aria-label="크게 보기: PhysX 설정 수정 뒤 네 다리를 펴고 트롯하는 백구 시뮬레이션 모델."><img src="/api/gallery/media/1f37eb67-a681-42b3-a0fa-a86f2dcfef25?variant=thumb&amp;v=wm2.tl.80.200" alt="PhysX 설정 수정 뒤 네 다리를 펴고 트롯하는 백구 시뮬레이션 모델." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>PhysX solver 반복 횟수를 4/0에서 16/2로 바꾼 뒤 처음으로 네 다리를 펴며 트롯 보행한 장면입니다. 시뮬레이션에서 확인한 결과이며 관절 토크는 서보 정격을 넘습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=11" rel="nofollow" aria-label="크게 보기: 네 다리를 펴고 트롯하는 백구 모델의 옆모습."><img src="/api/gallery/media/e7f749a2-b39a-4013-ab25-014ea744a257?variant=thumb&amp;v=wm2.tl.80.200" alt="네 다리를 펴고 트롯하는 백구 모델의 옆모습." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>PhysX solver 16/2를 적용한 트롯 보행을 옆에서 본 장면입니다. 전진 명령을 따른 시뮬레이션 결과지만 관절 토크가 정격을 초과해 실물 검증은 남아 있습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=878a2452-5467-4ccd-aec2-351fe67e9eaf&amp;media=12" rel="nofollow" aria-label="크게 보기: 흰색 백구 시뮬레이션 모델이 네 다리로 몸을 지탱하며 이동한다."><img src="/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?variant=thumb&amp;v=wm2.tl.80.200" alt="흰색 백구 시뮬레이션 모델이 네 다리로 몸을 지탱하며 이동한다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>자세 2의 보행 학습 시뮬레이션입니다. 무릎을 편 기본 자세로 시작했지만 정책이 뒷다리를 다시 굽혀 전진 토크 RMS가 정격의 약 230%로 남았습니다. 부분 성공으로 기록했습니다. 실제 서보 시험은 아닙니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">다른 백구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-servo-response-gait-checks/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · 서보 응답과 보행 시뮬레이션 점검</span></a></li>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/baekgu-servo-arrival-rotor-inertia/"><time datetime="2026-12-23">2026.12.23</time><span>백구 1호기 개발일지 3 · 서보 도착과 회전 관성</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer></body></html>
+

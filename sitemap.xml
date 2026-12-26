@@ -240,8 +240,18 @@
     <loc>https://www.sssrobotics.com/archive/robot-learning-gait-policies/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
-  <url><loc>https://www.sssrobotics.com/gallery/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://www.sssrobotics.com/en/gallery/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/gallery/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/en/gallery/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/gallery/baekgu-servo-response-gait-checks/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/en/gallery/baekgu-servo-response-gait-checks/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/gallery/baekgu-mujoco-policy-walking-phone-control/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/en/gallery/baekgu-mujoco-policy-walking-phone-control/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/en/gallery/baekgu-servo-arrival-rotor-inertia/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/gallery/baekgu-sim-to-real-policy-phone-teleop/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/en/gallery/baekgu-sim-to-real-policy-phone-teleop/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/gallery/baekgu-gait-simulation-troubleshooting/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://www.sssrobotics.com/en/gallery/baekgu-gait-simulation-troubleshooting/</loc><lastmod>2026-12-26</lastmod></url>
   <url>
     <loc>https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/</loc>
     <lastmod>2026-12-19</lastmod>

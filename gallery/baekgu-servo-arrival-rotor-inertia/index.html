@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>백구 1호기 개발일지 3 · 서보 도착과 회전 관성 | S급로봇연구소</title>
+<meta name="description" content="서보 12개 도착부터 무부하 실측, 회전 관성 반영 전후의 보행 시뮬레이션 비교, 첫 출력물 확인까지 기록했습니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="백구 1호기 개발일지 3 · 서보 도착과 회전 관성 | S급로봇연구소">
+<meta property="og:description" content="서보 12개 도착부터 무부하 실측, 회전 관성 반영 전후의 보행 시뮬레이션 비교, 첫 출력물 확인까지 기록했습니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="백구 1호기 개발일지 3 · 서보 도착과 회전 관성">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="백구 1호기 개발일지 3 · 서보 도착과 회전 관성 | S급로봇연구소">
+<meta name="twitter:description" content="서보 12개 도착부터 무부하 실측, 회전 관성 반영 전후의 보행 시뮬레이션 비교, 첫 출력물 확인까지 기록했습니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/#album","url":"https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/","name":"백구 1호기 개발일지 3 · 서보 도착과 회전 관성","description":"서보 12개 도착부터 무부하 실측, 회전 관성 반영 전후의 보행 시뮬레이션 비교, 첫 출력물 확인까지 기록했습니다.","inLanguage":"ko-KR","datePublished":"2026-12-23","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?v=wm2.tl.80.200","caption":"도착한 STS3215-C018 서보 12개와 버스 어댑터, 12V 5A 전원 어댑터, 케이블, 혼·나사를 한데 펼쳐 확인했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/55fd4872-6def-4a2f-a591-35332b7c1c44?v=wm2.tl.80.200","caption":"서보 라벨을 확인해 STS3215-12V 제품 12개를 식별했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/9dc901e1-cbc5-4555-a9d6-c783709bbc90?v=wm2.tl.80.200","caption":"서보 12개를 연결해 제어하는 Waveshare 버스 서보 어댑터 2개입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/5adb4d5e-2f9a-4d41-9642-37372a08f6a1?v=wm2.tl.80.200","caption":"서보 전원용 12V 5A DC 어댑터 2개입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/15c023d4-9bf9-4bf5-84b7-b69c3b0f3ae7?v=wm2.tl.80.200","caption":"서보 혼과 체결 나사 구성품을 펼쳐 확인했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/12865b3e-b9f1-43f3-b8ff-9b9b6dbb085e?v=wm2.tl.80.200","caption":"동봉된 서보 혼과 나사를 각도와 부품별로 정리한 모습입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/4e015014-c64a-4ff0-b0db-065f6e27c926?v=wm2.tl.80.200","caption":"상자 라벨에 표시된 ST-3215-C018 및 12V 사양을 확인했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/d9196b21-2b36-40ec-89b4-3881ff1f5ddd?v=wm2.tl.80.200","caption":"앞·뒤 보드에 서보 12개를 연결해 모두 응답하는지 확인했습니다. 이 장면에서는 서보를 움직이지 않았습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/ab1ef6c4-2141-4a89-8fb3-c7d4bf97238f?v=wm2.tl.80.200","caption":"가속 제한 19.5 rad/s²와 60 rad/s²의 시뮬레이션 장면을 나란히 비교한 정지 화면입니다. 회전 관성을 0으로 둔 조건입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/09ea4389-de0d-4f2d-958c-88981e347c20?v=wm2.tl.80.200","caption":"서보 혼 맞춤 간극을 0.1·0.2·0.3 mm로 달리한 시험편과 서보 몸체 게이지를 출력했습니다. PLA+ 출력물이며 아직 서보에 끼워 맞추지 않았습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/ac233bf2-19ce-4e17-822c-a22b13292cf3?v=wm2.tl.80.200","caption":"혼 맞춤 시험편과 서보 몸체 게이지의 상면입니다. 0.3 mm 시험편 중앙과 나사 구멍 사이의 브리지가 갈라진 것을 확인했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/6270f062-e5f0-4374-bd1d-35d48ca485a8?v=wm2.tl.80.200","caption":"혼 맞춤 시험편과 서보 몸체 게이지를 측면에서 촬영했습니다. 실제 서보와의 최종 맞춤은 아직 진행 전입니다."}]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"백구 1호기 개발일지 3 · 서보 도착과 회전 관성","item":"https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/baekgu-servo-arrival-rotor-inertia/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/baekgu-servo-arrival-rotor-inertia/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/baekgu-servo-arrival-rotor-inertia/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-12-23">2026.12.23</time> · 연구 활동</span><h1>백구 1호기 개발일지 3 · 서보 도착과 회전 관성</h1><p class="ph-lead">서보 12개 도착부터 무부하 실측, 회전 관성 반영 전후의 보행 시뮬레이션 비교, 첫 출력물 확인까지 기록했습니다. 실제 하드웨어에서는 서보 2번 하나만 혼 없이 작은 각도로 움직였으며, 보행 장면은 모두 시뮬레이션입니다. 회전 관성을 0으로 둔 비교 영상의 결과를 실물 보행 성능으로 해석하지 않도록 주의해 주세요.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>12</dd></div><div><dt>영상</dt><dd>3</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=0" rel="nofollow">뷰어로 크게 보기</a><a class="gx-btn" href="/archive/baekgu-servo-arrival-rotor-inertia/">관련 기술 글 읽기 <span aria-hidden="true">↗</span></a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=0" rel="nofollow" aria-label="크게 보기: 도착한 STS3215-C018 서보 12개와 버스 어댑터, 12V 5A 전원 어댑터, 케이블, 혼·나사를 한데 펼쳐 확인했습니다."><img src="/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&amp;v=wm2.tl.80.200" alt="도착한 STS3215-C018 서보 12개와 버스 어댑터, 12V 5A 전원 어댑터, 케이블, 혼·나사를 한데 펼쳐 확인했습니다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>도착한 STS3215-C018 서보 12개와 버스 어댑터, 12V 5A 전원 어댑터, 케이블, 혼·나사를 한데 펼쳐 확인했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=1" rel="nofollow" aria-label="크게 보기: 서보 라벨을 확인해 STS3215-12V 제품 12개를 식별했습니다."><img src="/api/gallery/media/55fd4872-6def-4a2f-a591-35332b7c1c44?variant=thumb&amp;v=wm2.tl.80.200" alt="서보 라벨을 확인해 STS3215-12V 제품 12개를 식별했습니다." width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>서보 라벨을 확인해 STS3215-12V 제품 12개를 식별했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=2" rel="nofollow" aria-label="크게 보기: 서보 12개를 연결해 제어하는 Waveshare 버스 서보 어댑터 2개입니다."><img src="/api/gallery/media/9dc901e1-cbc5-4555-a9d6-c783709bbc90?variant=thumb&amp;v=wm2.tl.80.200" alt="서보 12개를 연결해 제어하는 Waveshare 버스 서보 어댑터 2개입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>서보 12개를 연결해 제어하는 Waveshare 버스 서보 어댑터 2개입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=3" rel="nofollow" aria-label="크게 보기: 서보 전원용 12V 5A DC 어댑터 2개입니다."><img src="/api/gallery/media/5adb4d5e-2f9a-4d41-9642-37372a08f6a1?variant=thumb&amp;v=wm2.tl.80.200" alt="서보 전원용 12V 5A DC 어댑터 2개입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>서보 전원용 12V 5A DC 어댑터 2개입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=4" rel="nofollow" aria-label="크게 보기: 서보 혼과 체결 나사 구성품을 펼쳐 확인했습니다."><img src="/api/gallery/media/15c023d4-9bf9-4bf5-84b7-b69c3b0f3ae7?variant=thumb&amp;v=wm2.tl.80.200" alt="서보 혼과 체결 나사 구성품을 펼쳐 확인했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>서보 혼과 체결 나사 구성품을 펼쳐 확인했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=5" rel="nofollow" aria-label="크게 보기: 동봉된 서보 혼과 나사를 각도와 부품별로 정리한 모습입니다."><img src="/api/gallery/media/12865b3e-b9f1-43f3-b8ff-9b9b6dbb085e?variant=thumb&amp;v=wm2.tl.80.200" alt="동봉된 서보 혼과 나사를 각도와 부품별로 정리한 모습입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>동봉된 서보 혼과 나사를 각도와 부품별로 정리한 모습입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=6" rel="nofollow" aria-label="크게 보기: 상자 라벨에 표시된 ST-3215-C018 및 12V 사양을 확인했습니다."><img src="/api/gallery/media/4e015014-c64a-4ff0-b0db-065f6e27c926?variant=thumb&amp;v=wm2.tl.80.200" alt="상자 라벨에 표시된 ST-3215-C018 및 12V 사양을 확인했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>상자 라벨에 표시된 ST-3215-C018 및 12V 사양을 확인했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=7" rel="nofollow" aria-label="크게 보기: 앞·뒤 보드에 서보 12개를 연결해 모두 응답하는지 확인했습니다. 이 장면에서는 서보를 움직이지 않았습니다."><img src="/api/gallery/media/d9196b21-2b36-40ec-89b4-3881ff1f5ddd?variant=thumb&amp;v=wm2.tl.80.200" alt="앞·뒤 보드에 서보 12개를 연결해 모두 응답하는지 확인했습니다. 이 장면에서는 서보를 움직이지 않았습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>앞·뒤 보드에 서보 12개를 연결해 모두 응답하는지 확인했습니다. 이 장면에서는 서보를 움직이지 않았습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=8" rel="nofollow" aria-label="영상 재생: 실물 첫 동작: 서보 ID 2 하나만 혼 없이 작은 각도로 움직였습니다. 무부하 단독 시험이며 보행 시험이 아닙니다."><img src="/api/gallery/media/85e76d64-d8ca-45ef-adac-6bac4fd5fb08?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="실물 첫 동작: 서보 ID 2 하나만 혼 없이 작은 각도로 움직였습니다. 무부하 단독 시험이며 보행 시험이 아닙니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>실물 첫 동작: 서보 ID 2 하나만 혼 없이 작은 각도로 움직였습니다. 무부하 단독 시험이며 보행 시험이 아닙니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=9" rel="nofollow" aria-label="영상 재생: Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션입니다. 19.5 rad/s²에서는 넘어지고 60 rad/s²에서는 비교적 안정적으로 움직였지만, 이 평가는 회전 관성을 0으로 둔 조건이며 실물 보행 결과가 아닙니다."><img src="/api/gallery/media/c4be8bfd-8026-428a-b0fe-f1200f78cbea?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션입니다. 19.5 rad/s²에서는 넘어지고 60 rad/s²에서는 비교적 안정적으로 움직였지만, 이 평가는 회전 관성을 0으로 둔 조건이며 실물 보행 결과가 아닙니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션입니다. 19.5 rad/s²에서는 넘어지고 60 rad/s²에서는 비교적 안정적으로 움직였지만, 이 평가는 회전 관성을 0으로 둔 조건이며 실물 보행 결과가 아닙니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready is-play" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=10" rel="nofollow" aria-label="영상 재생: 가속 19.5 rad/s²와 60 rad/s² 조건을 나란히 보여주는 시뮬레이션 비교입니다. 양쪽은 같은 시점의 서로 다른 명령 장면이며, 회전 관성은 0으로 설정했습니다."><img src="/api/gallery/media/487d4d1c-a00b-4fcd-b9c8-26cc281ce986?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="가속 19.5 rad/s²와 60 rad/s² 조건을 나란히 보여주는 시뮬레이션 비교입니다. 양쪽은 같은 시점의 서로 다른 명령 장면이며, 회전 관성은 0으로 설정했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>가속 19.5 rad/s²와 60 rad/s² 조건을 나란히 보여주는 시뮬레이션 비교입니다. 양쪽은 같은 시점의 서로 다른 명령 장면이며, 회전 관성은 0으로 설정했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=11" rel="nofollow" aria-label="크게 보기: 가속 제한 19.5 rad/s²와 60 rad/s²의 시뮬레이션 장면을 나란히 비교한 정지 화면입니다. 회전 관성을 0으로 둔 조건입니다."><img src="/api/gallery/media/ab1ef6c4-2141-4a89-8fb3-c7d4bf97238f?variant=thumb&amp;v=wm2.tl.80.200" alt="가속 제한 19.5 rad/s²와 60 rad/s²의 시뮬레이션 장면을 나란히 비교한 정지 화면입니다. 회전 관성을 0으로 둔 조건입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>가속 제한 19.5 rad/s²와 60 rad/s²의 시뮬레이션 장면을 나란히 비교한 정지 화면입니다. 회전 관성을 0으로 둔 조건입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=12" rel="nofollow" aria-label="크게 보기: 서보 혼 맞춤 간극을 0.1·0.2·0.3 mm로 달리한 시험편과 서보 몸체 게이지를 출력했습니다. PLA+ 출력물이며 아직 서보에 끼워 맞추지 않았습니다."><img src="/api/gallery/media/09ea4389-de0d-4f2d-958c-88981e347c20?variant=thumb&amp;v=wm2.tl.80.200" alt="서보 혼 맞춤 간극을 0.1·0.2·0.3 mm로 달리한 시험편과 서보 몸체 게이지를 출력했습니다. PLA+ 출력물이며 아직 서보에 끼워 맞추지 않았습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>서보 혼 맞춤 간극을 0.1·0.2·0.3 mm로 달리한 시험편과 서보 몸체 게이지를 출력했습니다. PLA+ 출력물이며 아직 서보에 끼워 맞추지 않았습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=13" rel="nofollow" aria-label="크게 보기: 혼 맞춤 시험편과 서보 몸체 게이지의 상면입니다. 0.3 mm 시험편 중앙과 나사 구멍 사이의 브리지가 갈라진 것을 확인했습니다."><img src="/api/gallery/media/ac233bf2-19ce-4e17-822c-a22b13292cf3?variant=thumb&amp;v=wm2.tl.80.200" alt="혼 맞춤 시험편과 서보 몸체 게이지의 상면입니다. 0.3 mm 시험편 중앙과 나사 구멍 사이의 브리지가 갈라진 것을 확인했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>혼 맞춤 시험편과 서보 몸체 게이지의 상면입니다. 0.3 mm 시험편 중앙과 나사 구멍 사이의 브리지가 갈라진 것을 확인했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=14" rel="nofollow" aria-label="크게 보기: 혼 맞춤 시험편과 서보 몸체 게이지를 측면에서 촬영했습니다. 실제 서보와의 최종 맞춤은 아직 진행 전입니다."><img src="/api/gallery/media/6270f062-e5f0-4374-bd1d-35d48ca485a8?variant=thumb&amp;v=wm2.tl.80.200" alt="혼 맞춤 시험편과 서보 몸체 게이지를 측면에서 촬영했습니다. 실제 서보와의 최종 맞춤은 아직 진행 전입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>혼 맞춤 시험편과 서보 몸체 게이지를 측면에서 촬영했습니다. 실제 서보와의 최종 맞춤은 아직 진행 전입니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">다른 백구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-servo-response-gait-checks/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · 서보 응답과 보행 시뮬레이션 점검</span></a></li>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+<li><a href="/gallery/baekgu-gait-simulation-troubleshooting/"><time datetime="2026-12-21">2026.12.21</time><span>백구 1호기 보행 시뮬레이션과 원인 추적</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer></body></html>
+

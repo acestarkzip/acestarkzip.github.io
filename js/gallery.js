@@ -153,6 +153,8 @@
       img.addEventListener("error", () => fallback(box, a), { once: true });
       box.append(img);
       img.src = cover;
+      /* The static card already loaded this cover: show it at once instead of fading in again. */
+      if (img.complete && img.naturalWidth) { box.classList.remove("is-loading"); box.classList.add("is-ready"); }
       if (img.dataset.gxProtect) box.append(shield());
     } else fallback(box, a);
     card.append(box);
@@ -211,7 +213,7 @@
     const list = visibleAlbums();
     /* Minimal DOM diff: reuse built cards, only move/remove what changed (no image reloads). */
     const wanted = list.map((a) => cards.get(a.id)), keep = new Set(wanted);
-    if (!grid.firstElementChild || grid.firstElementChild.classList.contains("gx-skeleton")) {
+    if (!grid.firstElementChild || grid.querySelector(".gx-skeleton,.gx-static-card")) {
       grid.replaceChildren(...wanted);
     } else {
       for (const child of [...grid.children]) if (!keep.has(child)) child.remove();
@@ -332,9 +334,10 @@
     const query = new URLSearchParams(location.search);
     const fromProject = /^\/(?:en\/)?projects\/(?:index\.html)?$/.test(ref.pathname);
     const fromHome = /^\/(?:en\/)?(?:index\.html)?$/.test(ref.pathname);
+    const fromAlbumPage = /^\/(?:en\/)?gallery\/[a-z0-9-]+\/$/.test(ref.pathname);
     const fromFilm = query.get("entry") === "project-film" && fromHome;
     projectEntry = history.length > 1 && ref.origin === location.origin &&
-      (fromProject || fromHome || fromFilm) && query.has("album");
+      (fromProject || fromHome || fromFilm || fromAlbumPage) && query.has("album");
   } catch {}
 
   const urlWith = (fn) => { const u = new URL(location.href); fn(u.searchParams); return u.pathname + u.search + u.hash; };
@@ -849,7 +852,7 @@
     stateBlock(null);
     grid.hidden = false;
     grid.setAttribute("aria-busy", "true");
-    if (!grid.querySelector(".gx-skeleton") && !grid.querySelector(".gallery-card")) {
+    if (!grid.querySelector(".gx-skeleton,.gx-static-card,.gallery-card")) {
       grid.replaceChildren(...Array.from({ length: 6 }, () => { const s = elem("div", "gx-skeleton"); s.setAttribute("aria-hidden", "true"); s.append(elem("span"), elem("i"), elem("i")); return s; }));
     }
     status.textContent = tr("연구 앨범을 불러오는 중입니다.", "Loading research albums.");
