@@ -71,5 +71,27 @@ try {
     console.log('VIEWER', path, width, await photos.count(), Object.keys(ways).join(' '));
     await context.close();
   }
+  // Turning a phone sideways fills the height with the photo, and turning it back restores the upright view.
+  for (const last of [false, true]) {
+    const {context, page} = await open('/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/', 390, true);
+    const photo = last ? page.locator('.sss-photo').last() : page.locator('.sss-photo').first();
+    await photo.scrollIntoViewIfNeeded(); await photo.tap();
+    const look = () => page.evaluate(() => {
+      const f = document.querySelector('.sss-pv-frame').getBoundingClientRect(), c = document.querySelector('.sss-pv-caption'), b = document.querySelector('.sss-pv-close').getBoundingClientRect();
+      return {w: Math.round(f.width), h: Math.round(f.height), top: Math.round(f.top), left: Math.round(f.left), caption: c.offsetHeight > 0, close: b.right <= innerWidth && b.top >= 0};
+    });
+    await page.waitForTimeout(300);
+    const upright = await look();
+    await page.setViewportSize({width: 860, height: 390}); await page.waitForTimeout(300);
+    const wide = await look();
+    assert.ok(wide.h === 390 || wide.w === 860, 'sideways photo does not fill the screen: ' + JSON.stringify(wide));
+    assert.ok(!wide.caption && wide.close && wide.top >= 0 && wide.left >= 0);
+    await page.setViewportSize({width: 390, height: 860}); await page.waitForTimeout(300);
+    assert.deepEqual(await look(), upright);
+    await page.locator('.sss-pv-close').tap();
+    await page.locator('#sss-photo-viewer').waitFor({state: 'hidden'});
+    console.log('ROTATE', JSON.stringify({upright, wide}));
+    await context.close();
+  }
 } finally { await browser.close(); }
 console.log('image guard: pass');
