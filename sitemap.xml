@@ -202,43 +202,43 @@
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/autonomous-robotics-foundations/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/isaac-sim-first-mobile-robot/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/urdf-robot-import-sensors/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/openusd-robot-asset-assembly/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/ros2-sil-hil-robot-control/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/isaac-ros-segmentation-sil/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/hil-sdg-domain-gap/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/kit-app-streaming-container/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/physical-ai-isaac-lab-environments/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/robot-learning-gait-policies/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url><loc>https://www.sssrobotics.com/gallery/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://www.sssrobotics.com/en/gallery/</loc><lastmod>2026-12-26</lastmod></url>
@@ -254,11 +254,11 @@
   <url><loc>https://www.sssrobotics.com/en/gallery/baekgu-gait-simulation-troubleshooting/</loc><lastmod>2026-12-26</lastmod></url>
   <url>
     <loc>https://www.sssrobotics.com/archive/rotary-pendulum-reward-policy/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/reality-gap-system-identification-sim-to-real/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
 
   <url>
@@ -303,31 +303,31 @@
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/mobile-dock-cup-pick-integration/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/openusd-workbooth-kit-extension/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/pl2m-joint-control-reach-rl/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/gpu-perception-pick-place/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/nav2-multi-robot-automated-validation/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://www.sssrobotics.com/archive/isaac-sim-ros2-lidar-differential-drive/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
 
 

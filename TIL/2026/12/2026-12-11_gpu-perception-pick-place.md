@@ -56,6 +56,10 @@ flowchart LR
 
 물체 검출(object detection)은 영상에서 물체의 종류와 위치를 찾아, 물체를 둘러싼 네모 상자(경계 상자, bounding box)로 표시하는 일이다. 6일차의 영상 분할이 "픽셀마다 무엇인지"를 칠했다면, 검출은 "무엇이 어디쯤 있는지"를 상자로 알려 준다.
 
+![카메라로 본 작업대. 로봇팔이 집을 물건들과 담을 바구니가 보인다.](https://www.sssrobotics.com/images/articles/gpu-perception-pick-place/image-01-table.webp)
+
+*카메라로 본 작업대. 로봇팔이 집을 물건들과 담을 바구니가 보인다.*
+
 ### RT-DETR
 
 RT-DETR(Real-Time Detection Transformer)은 실시간 처리를 목표로 만든 검출 모델이다. Isaac ROS 문서는 RT-DETR을 검출 품질과 속도가 모두 뛰어난 모델로 소개하고, 이를 ROS 2에서 쓰는 패키지(isaac_ros_rtdetr)를 제공한다. NVIDIA는 Omniverse로 만든 합성 데이터로만 학습한 SyntheticaDETR 모델도 함께 제공한다. 7일차에 본 합성 데이터 학습이 실제 제품에 쓰인 예다.
@@ -130,6 +134,10 @@ flowchart LR
 
 ⚠️ 물체의 충돌 형상이 실제 모양과 다르면(4일차의 시각 메시와 충돌 형상 차이) 시뮬레이션에서는 잡히는데 실제로는 미끄러질 수 있다. 공식 문서도 잘못된 충돌 형상을 고치는 것은 이 도구의 범위 밖이라고 밝힌다.
 
+![잡는 높이만 바꾼 시험. 왼쪽부터 Z 0.70, 0.72, 0.74는 상자가 따라왔고, 0.80은 놓쳤다.](https://www.sssrobotics.com/images/articles/gpu-perception-pick-place/image-02-grasp.webp)
+
+*잡는 높이만 바꾼 시험. 왼쪽부터 Z 0.70, 0.72, 0.74는 상자가 따라왔고, 0.80은 놓쳤다.*
+
 ## 5. 카메라가 본 위치를 로봇 기준으로 바꾼다
 
 ### 좌표 변환이 필요한 이유
@@ -159,6 +167,10 @@ flowchart LR
 
 로봇팔을 지금 자세에서 잡는 자세로 옮길 때, 관절을 아무렇게나 돌리면 팔이 작업대나 선반, 자기 몸에 부딪힐 수 있다. 동작 계획(motion planning)은 부딪히지 않으면서 관절 한계 안에서 목표에 도달하는 관절 움직임의 순서(궤적, trajectory)를 계산하는 일이다.
 
+![손끝을 곧장 보내면 장애물에 부딪히고, 계획한 경로는 위로 돌아간다.](https://www.sssrobotics.com/images/articles/gpu-perception-pick-place/diagram-plan.svg)
+
+*손끝을 곧장 보내면 장애물에 부딪히고, 계획한 경로는 위로 돌아간다.*
+
 ### cuMotion
 
 cuMotion은 NVIDIA의 GPU 가속 동작 계획 기술이다. Isaac ROS 문서에 따르면 cuMotion의 계획 기능은 MoveIt 2의 플러그인으로 제공된다. MoveIt 2는 ROS 2에서 로봇팔 동작 계획에 널리 쓰는 도구 모음이므로, 기존 MoveIt 2 흐름은 유지하면서 계획 계산만 GPU로 바꿔 쓸 수 있다.
@@ -178,6 +190,10 @@ cuMotion은 NVIDIA의 GPU 가속 동작 계획 기술이다. Isaac ROS 문서에
 ## 7. Pick & Place를 단계로 나눠 실행한다
 
 한 번에 "집어서 옮겨라"를 실행하기보다, 동작을 작은 단계로 나눠 각각 확인한다.
+
+![위로 접근한 뒤 내려가고, 잡고, 들어 올리고, 옮겨서 놓는다.](https://www.sssrobotics.com/images/articles/gpu-perception-pick-place/diagram-pick.svg)
+
+*위로 접근한 뒤 내려가고, 잡고, 들어 올리고, 옮겨서 놓는다.*
 
 ```mermaid
 flowchart TD

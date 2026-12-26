@@ -31,6 +31,10 @@
 
 시계추는 아래로 늘어진 상태에서 안정적이다. 반대로 막대기를 손바닥 위에 세우면 조금만 기울어도 넘어진다. 회전 역진자(rotary inverted pendulum)는 두 상황을 한 장치에서 다룬다. 수평으로 회전하는 팔 끝에 위아래로 회전하는 진자가 달려 있고, 팔만 모터로 움직인다. 진자에는 직접 회전 명령을 주지 않는다.
 
+![Isaac Lab의 회전 역진자. 위로 선 막대가 진자이고, 모터는 받침 위의 팔만 돌린다.](https://www.sssrobotics.com/images/articles/rotary-pendulum-reward-policy/image-01-one.webp)
+
+*Isaac Lab의 회전 역진자. 위로 선 막대가 진자이고, 모터는 받침 위의 팔만 돌린다.*
+
 팔을 가속하거나 감속하면 진자의 움직임도 바뀐다. 이 결합을 이용하여 아래에 있는 진자를 여러 번 흔들어 에너지를 쌓고, 위쪽에 도달하면 움직임을 줄여 균형을 유지한다. 첫 과정은 스윙업(swing-up), 두 번째 과정은 균형 유지(balance)다.
 
 | 구성 | 역할 | 제어 가능 여부 |
@@ -49,6 +53,10 @@ flowchart LR
 ```
 
 직접 제어할 수 있는 입력보다 움직이는 자유도가 많은 시스템을 부족구동 시스템(underactuated system)이라 한다. 휴머노이드와 같은 구조라는 뜻은 아니지만, 중력과 관성, 구동기 제약 속에서 간접적으로 원하는 자세를 만드는 사고방식은 로봇 제어 전반에 중요하다.
+
+![좌우로 흔들며 에너지를 모은 진자가 위에 도달하면 작은 움직임으로 균형을 잡는다.](https://www.sssrobotics.com/images/articles/rotary-pendulum-reward-policy/diagram-swing.svg)
+
+*좌우로 흔들며 에너지를 모은 진자가 위에 도달하면 작은 움직임으로 균형을 잡는다.*
 
 ## 2. 좌표와 성공 조건부터 정한다
 
@@ -88,6 +96,10 @@ flowchart LR
 ## 4. 물리 주기와 정책 주기가 다른 이유
 
 물리 계산은 작고 빠른 시간 단위로 해야 정교한 움직임을 나타낼 수 있다. 정책은 매 물리 스텝마다 새로운 행동을 결정할 필요가 없다. 몇 번의 물리 스텝마다 정책을 갱신하는 설정을 decimation이라고 한다.
+
+![정책이 행동을 한 번 정하면 물리 계산 12번 동안 그대로 쓴다.](https://www.sssrobotics.com/images/articles/rotary-pendulum-reward-policy/diagram-decim.svg)
+
+*정책이 행동을 한 번 정하면 물리 계산 12번 동안 그대로 쓴다.*
 
 | 수업 설정 | 값 | 의미 |
 |---|---:|---|
@@ -173,6 +185,10 @@ flowchart TD
 ## 6. PPO 학습과 로그 해석
 
 PPO(Proximal Policy Optimization)는 수집한 경험을 이용해 정책을 개선하되, 정책이 한 번에 너무 크게 변하는 것을 제한하는 강화학습 알고리즘이다. 행동을 고르는 actor와 예상 누적 보상을 계산하는 critic이 학습에 쓰인다. 실행 시에는 actor가 행동을 출력한다.
+
+![여러 개의 역진자를 한 화면에서 동시에 학습시키는 병렬 환경.](https://www.sssrobotics.com/images/articles/rotary-pendulum-reward-policy/image-02-many.webp)
+
+*여러 개의 역진자를 한 화면에서 동시에 학습시키는 병렬 환경.*
 
 ```mermaid
 flowchart TD

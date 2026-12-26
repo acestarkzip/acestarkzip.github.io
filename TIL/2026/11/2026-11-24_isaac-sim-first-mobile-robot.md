@@ -85,9 +85,17 @@ flowchart TD
 
 바닥이 없으면 중력으로 움직이는 큐브는 계속 떨어진다. 바닥과 큐브의 충돌 형상을 지정하면 접촉을 계산하여 바닥 위에 멈출 수 있다.
 
+![Isaac Sim에서 큐브를 공중에 놓은 장면. 바닥의 그림자로 떠 있는 것을 알 수 있다.](https://www.sssrobotics.com/images/articles/isaac-sim-first-mobile-robot/image-01-cubes.webp)
+
+*Isaac Sim에서 큐브를 공중에 놓은 장면. 바닥의 그림자로 떠 있는 것을 알 수 있다.*
+
 정지 상태에서 중력가속도 9.81m/s²로 1초 동안 자유낙하할 때 이상적인 낙하 거리는 약 4.905m이다. 실제로 표시되는 좌표는 초기 위치, 재생 시간 및 물리 스텝에 따라 달라진다.
 
 수업 시연에서는 일시적으로 바닥 없이 큐브를 떨어뜨린 뒤 바닥을 추가해 멈추는 차이를 확인했다. 이 실험으로 로봇의 바퀴가 지면을 통과하지 않고 지면의 힘을 받아 움직이려면 어떤 설정이 필요한지 이해할 수 있다.
+
+![모양만 있으면 떨어지지 않고, 충돌 형상이 없으면 바닥을 통과한다.](https://www.sssrobotics.com/images/articles/isaac-sim-first-mobile-robot/diagram-drop.svg)
+
+*모양만 있으면 떨어지지 않고, 충돌 형상이 없으면 바닥을 통과한다.*
 
 ## 3. 로봇의 구조: 몸체, 바퀴, 관절
 
@@ -126,6 +134,10 @@ flowchart TD
 ### 3.3 바퀴를 관절로 연결하는 이유
 
 관절(Joint)은 두 강체 사이에서 어떤 움직임을 허용하고 어떤 움직임을 제한할지 정의한다.
+
+![직육면체 몸체에 원기둥 바퀴 네 개를 붙인 로봇. 기본 도형만으로 만들었다.](https://www.sssrobotics.com/images/articles/isaac-sim-first-mobile-robot/image-02-robot.webp)
+
+*직육면체 몸체에 원기둥 바퀴 네 개를 붙인 로봇. 기본 도형만으로 만들었다.*
 
 | 관절 | 움직임 | 이번 실습에서의 역할 |
 |---|---|---|
@@ -222,6 +234,10 @@ Viewport에서 Robot_Camera 시점을 선택하면 로봇의 눈으로 보는 �
 
 라이다(Light Detection and Ranging)는 빛을 이용한 거리 측정 센서이다. 2D 라이다는 특정 평면의 여러 방향에서 물체까지의 거리를 얻는다.
 
+![빛이 물체에 닿은 곳마다 점이 찍히고, 점이 모이면 앞면의 윤곽이 보인다.](https://www.sssrobotics.com/images/articles/isaac-sim-first-mobile-robot/diagram-lidar.svg)
+
+*빛이 물체에 닿은 곳마다 점이 찍히고, 점이 모이면 앞면의 윤곽이 보인다.*
+
 이번 수업은 Isaac Sim 5.1에 제공되는 PhysX 라이다의 raycast 기반 구현을 사용한다. 이 방식은 물리 충돌 형상을 바탕으로 광선의 교차 거리 정보를 만든다. 화면에서 장애물이 보여도 충돌 형상이 없다면 그 장애물을 거리 데이터에서 발견하지 못할 수 있다.
 
 | 비교 | RGB 카메라 | 2D PhysX LiDAR |
@@ -234,6 +250,10 @@ Viewport에서 Robot_Camera 시점을 선택하면 로봇의 눈으로 보는 �
 센서가 너무 낮으면 자기 로봇의 바퀴를 감지할 수 있으므로 설치 높이와 관측 범위를 확인한다. 수업에서는 Front_Sensor 아래 PhysX Rotating LiDAR를 만들고 로컬 Z를 0.1m로 설정했다. debug 표시인 drawLines와 drawPoints를 사용해 감지 상황을 시각적으로 확인했다.
 
 이 방식은 실제 빛의 반사, 재질과 모든 센서 잡음을 그대로 재현하는 것이 아니다. 신규 Isaac Sim 버전에서는 PhysX SDK 라이다가 6.0부터 deprecated로 표시되므로 수업 재현과 신규 센서 구현을 구분한다.
+
+![만든 로봇에 라이다를 달고 주변 물체를 감지한 장면. 물체에 닿은 광선만 색으로 표시된다.](https://www.sssrobotics.com/images/articles/isaac-sim-first-mobile-robot/image-03-lidar.webp)
+
+*만든 로봇에 라이다를 달고 주변 물체를 감지한 장면. 물체에 닿은 광선만 색으로 표시된다.*
 
 ## 6. 가상 로봇의 데이터를 ROS 2로 보내는 이유
 
