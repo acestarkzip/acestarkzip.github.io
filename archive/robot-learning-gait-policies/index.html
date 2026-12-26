@@ -1352,67 +1352,61 @@ Direct와 Manager-Based에서 보상 점수 숫자를 직접 비교하면 왜 �
 관찰과 행동을 정의하여 정책을 학습하는 방법을 살핀다. 이후 시스템 식별과
 실제 구동기 모델링, Sim-to-Real 검증으로 연결한다.</p>
 <p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
-<ol type="1">
-<li><a
-href="/archive/autonomous-robotics-foundations/">자율로봇의
-기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
-<li><a
-href="/archive/isaac-sim-first-mobile-robot/">Isaac
-Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
-<li><a
-href="/archive/urdf-robot-import-sensors/">URDF
-로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
-<li><a
-href="/archive/openusd-robot-asset-assembly/">OpenUSD
-로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
-<li><a
-href="/archive/ros2-sil-hil-robot-control/">ROS
-2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
-<li><a
-href="/archive/isaac-ros-segmentation-sil/">Isaac
-ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
-<li><a
-href="/archive/hil-sdg-domain-gap/">HIL과
-합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
-<li><a
-href="/archive/kit-app-streaming-container/">Omniverse
-Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
-<li><a
-href="/archive/physical-ai-isaac-lab-environments/">Physical
-AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
-<li>로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지 (이
-글)</li>
-<li><a
-href="/archive/rotary-pendulum-reward-policy/">회전
-역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
-<li><a
-href="/archive/reality-gap-system-identification-sim-to-real/">Reality
-Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
-<li><a
-href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac
-Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
-<li><a
-href="/archive/nav2-multi-robot-automated-validation/">Nav2
-다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
-<li><a
-href="/archive/gpu-perception-pick-place/">GPU
-가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
-<li><a
-href="/archive/pl2m-joint-control-reach-rl/">PL-2M
-관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
-<li><a
-href="/archive/openusd-workbooth-kit-extension/">OpenUSD
-작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
-<li><a
-href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵
-인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
-<li><a
-href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen
-창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
-<li><a
-href="/archive/kit-warehouse-digital-twin/">Kit
-앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<details>
+<summary>파트 1. 로봇 기초와 시뮬레이션 (1~5편)</summary>
+<ol start="1" type="1">
+<li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
 </ol>
+</details>
+<details>
+<summary>파트 2. 영상 인식과 스트리밍 (6~8편)</summary>
+<ol start="6" type="1">
+<li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 3. 강화학습과 Sim-to-Real (9~12편) · 지금 읽는 글</summary>
+<ol start="9" type="1">
+<li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li>로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지 (이 글)</li>
+<li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 4. 자율주행과 로봇팔 (13~16편)</summary>
+<ol start="13" type="1">
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 5. 디지털 트윈과 작업 통합 (17~22편)</summary>
+<ol start="17" type="1">
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
+<li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 6. 합성 데이터와 로봇 AI 평가 (23~25편)</summary>
+<ol start="23" type="1">
+<li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
+<li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
+<li><a href="/archive/groot-so101-policy-evaluation-success-rate/">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</a></li>
+</ol>
+</details>
 <h2 id="section-18">References</h2>
 <ul>
 <li><a
@@ -1430,7 +1424,7 @@ Isaac Sim — 공식 문서</a></li>
 
 <section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/rotary-pendulum-reward-policy/"><span class="related-post-date">다음 연구노트 · 2026-12-07</span><span class="related-post-title">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</span><span class="related-post-summary">회전 역진자를 예제로 관찰과 행동, 물리 주기, 에너지 보상, PPO 학습 로그, 체크포인트 평가를 이해한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/physical-ai-isaac-lab-environments/"><span class="related-post-date">이전 연구노트 · 2026-12-03</span><span class="related-post-title">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</span><span class="related-post-summary">Physical AI의 범위와 Sim-to-Real 문제를 입문자 눈높이로 설명하고, Isaac Sim과 Isaac Lab의 역할, 학습 환경의 구성 순서, 로봇·센서 예제를 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/reality-gap-system-identification-sim-to-real/"><span class="related-post-date">관련 연구노트 · 2026-12-08</span><span class="related-post-title">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</span><span class="related-post-summary">회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/pl2m-joint-control-reach-rl/"><span class="related-post-date">관련 연구노트 · 2026-12-14</span><span class="related-post-title">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</span><span class="related-post-summary">로봇팔 PL-2M을 Isaac Sim과 Isaac Lab에 구성하며, 관절 구조와 좌표를 읽는 법, 관절을 목표 각도로 움직이는 구동 설정(강성·감쇠)과 중력 보상의 의미를 설명한다. 손끝을 목표 위치로 보내는 Reach 과제를 강화학습 문제로 만들고, 학습과 평가를 나눠 확인하는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
 <div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 10 / 20</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 보행 로봇은 무엇을 배우는가</a><a href="#section-4">2. 관찰 48개는
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 10 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 보행 로봇은 무엇을 배우는가</a><a href="#section-4">2. 관찰 48개는
 센서가 48개 있다는 뜻이 아니다</a><a href="#section-5">3. 상태와 관찰을
 구분하고 센서 오차를 고려한다</a><a href="#section-6">4. 행동
 12개가 실제 로봇 관절 움직임으로 이어지는 방법</a><a href="#section-7">5. 보상은 원하는

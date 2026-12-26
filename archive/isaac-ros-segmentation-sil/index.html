@@ -1130,23 +1130,61 @@ ROS 2 카메라 샘플 장면을 사용한다.</li>
 통신과 자원 사용을 확인하고, 시뮬레이터에서 새로운 인식 모델의 학습
 데이터를 만드는 방법을 살핀다.</p>
 <p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
-<ol type="1">
+<details>
+<summary>파트 1. 로봇 기초와 시뮬레이션 (1~5편)</summary>
+<ol start="1" type="1">
 <li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
 <li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
 <li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
 <li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
 <li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 2. 영상 인식과 스트리밍 (6~8편) · 지금 읽는 글</summary>
+<ol start="6" type="1">
 <li>Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지 (이 글)</li>
 <li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
 <li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 3. 강화학습과 Sim-to-Real (9~12편)</summary>
+<ol start="9" type="1">
 <li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
 <li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
 <li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
-<li>Reality Gap, 시스템 식별과 Sim-to-Real</li>
-<li>Isaac Sim과 ROS 2 그래프 연결</li>
-<li>Nav2 기반 다중 로봇 주행과 자동 시험</li>
-<li>GPU 가속 인식과 로봇팔 Pick and Place</li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
 </ol>
+</details>
+<details>
+<summary>파트 4. 자율주행과 로봇팔 (13~16편)</summary>
+<ol start="13" type="1">
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 5. 디지털 트윈과 작업 통합 (17~22편)</summary>
+<ol start="17" type="1">
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
+<li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 6. 합성 데이터와 로봇 AI 평가 (23~25편)</summary>
+<ol start="23" type="1">
+<li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
+<li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
+<li><a href="/archive/groot-so101-policy-evaluation-success-rate/">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</a></li>
+</ol>
+</details>
 <h2 id="section-16">References</h2>
 <ul>
 <li><a href="https://docs.nvidia.com/learning/physical-ai/getting-started-with-isaac-sim/latest/developing-robots-with-sil-in-isaac-sim/05-foundations-of-image-segmentation-ros-2-and-isaac-ros.html">NVIDIA
@@ -1163,7 +1201,7 @@ Sim — ROS 2 Tutorials</a></li>
 
 <section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/hil-sdg-domain-gap/"><span class="related-post-date">다음 연구노트 · 2026-12-01</span><span class="related-post-title">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</span><span class="related-post-summary">시뮬레이터 영상에 실제 로봇 컴퓨터를 연결하는 HIL, Replicator 합성 데이터 생성, 객체 검출 모델 검증을 한 흐름으로 설명한다. 합성 데이터 점수와 현실 성능 사이의 차이를 사례로 살펴본다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/ros2-sil-hil-robot-control/"><span class="related-post-date">이전 연구노트 · 2026-11-27</span><span class="related-post-title">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</span><span class="related-post-summary">ROS 2의 노드·토픽·Twist 속도 명령이 Isaac Sim 로봇을 구동하는 흐름을 설명한다. SIL과 HIL의 차이, OmniGraph와 Python API의 역할, 시뮬레이션 검증에서 실제 로봇 컴퓨터로 이어지는 순서를 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/urdf-robot-import-sensors/"><span class="related-post-date">관련 연구노트 · 2026-11-25</span><span class="related-post-title">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</span><span class="related-post-summary">URDF의 링크와 관절이 Isaac Sim의 USD 로봇으로 어떻게 변환되는지 설명한다. 구동 관절과 수동 관절을 구분하고, 카메라와 라이다를 부착해 움직임과 장애물 감지를 확인하는 과정을 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/physical-ai-isaac-lab-environments/"><span class="related-post-date">관련 연구노트 · 2026-12-03</span><span class="related-post-title">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</span><span class="related-post-summary">Physical AI의 범위와 Sim-to-Real 문제를 입문자 눈높이로 설명하고, Isaac Sim과 Isaac Lab의 역할, 학습 환경의 구성 순서, 로봇·센서 예제를 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
 <div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 06 / 15</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1.
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 06 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1.
 카메라가 사람을 찍었다고 로봇이 사람을 아는 것은 아니다</a><a href="#section-4">2.
 PeopleSemSegNet은 사람과 배경을 구분하는 모델이다</a><a href="#section-5">3.
 Isaac ROS 영상 처리 파이프라인은 역할을 나누어 연결한다</a><a href="#section-6">4. GPU 가속은
