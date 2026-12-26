@@ -344,7 +344,7 @@ body:not(.community-moderation-view) .community-feed > .community-section-headin
 .has-thumb .community-post-title { grid-area: title; }
 .has-thumb .community-post-body { grid-area: body; }
 .has-thumb .community-post-actions { grid-area: actions; align-self: start; }
-.community-post-thumb { position: relative; grid-area: thumb; display: block; align-self: start; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; background: #141b16; }
+.community-post-thumb { position: relative; grid-area: thumb; display: block; align-self: start; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #141b16; }
 .community-post-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .community-post-thumb:hover img { transform: scale(1.03); }
 .community-thumb-label { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 6px; background: rgba(8,11,9,.86); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.4; }
@@ -496,3 +496,10 @@ details.community-optional { margin: 0 0 10px; padding: 0; }
   .community-source-card.has-image .community-source-info { padding: 12px 8px 12px 14px; }
   .community-source-card.has-image > svg { margin-right: 14px; }
 }
+
+/* YouTube stills are 4:3 with black bars above and below the 16:9 picture. The frame crops them;
+   the slight zoom also hides the thin edge some videos keep. */
+img.is-video-still { transform: scale(1.06); }
+.community-post-thumb:hover img.is-video-still { transform: scale(1.09); }
+.community-source-image img.is-video-still { transform: scale(1.27); }
+@media (prefers-reduced-motion: reduce) { .community-post-thumb:hover img.is-video-still { transform: scale(1.06); } }

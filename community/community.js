@@ -468,7 +468,7 @@
     image.decoding = "async";
     const symbol = node("span", "community-media-symbol");
     symbol.append(icon("M8 5.5v13l11-6.5Z", 30));
-    if (!media.image) { image.alt = ""; image.referrerPolicy = "no-referrer"; image.addEventListener("error", () => image.remove()); }
+    if (!media.image) { image.classList.add("is-video-still"); image.alt = ""; image.referrerPolicy = "no-referrer"; image.addEventListener("error", () => image.remove()); }
     play.append(image);
     play.append(symbol);
     player.append(play);
@@ -520,7 +520,7 @@
     link.addEventListener("click", open);
     if (media.image || media.videoId) {
       const image = node("img", "");
-      if (!media.image) { image.referrerPolicy = "no-referrer"; image.addEventListener("error", () => image.remove()); }
+      if (!media.image) { image.classList.add("is-video-still"); image.referrerPolicy = "no-referrer"; image.addEventListener("error", () => image.remove()); }
       image.src = media.image || videoThumbnail(media);
       image.alt = "";
       image.loading = "lazy";
@@ -569,24 +569,37 @@
     });
   }
 
-  // Adds the article's own preview picture (3:7 with the text). Without one the card stays as it is.
-  async function addSourceImage(card, id) {
+  // Adds a picture to the article card (3:7 with the text): the article's own preview picture, or the post's
+  // photo or video still when the publisher does not serve one. Without any the card stays as it is.
+  async function addSourceImage(card, post) {
+    const media = getEditorialMedia(post);
+    const choices = [];
     try {
-      const { image: address } = await api("/api/community/posts/" + encodeURIComponent(id) + "/source-image", { method: "GET" });
-      if (!address || !safeSourceUrl(address)) return;
-      const image = node("img", "");
+      const { image } = await api("/api/community/posts/" + encodeURIComponent(post.id) + "/source-image", { method: "GET" });
+      if (image && safeSourceUrl(image)) choices.push({ src: image });
+    } catch (_) { /* use the post's own picture */ }
+    const editorial = Object.values(editorialMedia).find((item) => media?.image && item.image === media.image);
+    if (media?.image) choices.push({ src: media.image, focus: editorial?.focus });
+    if (media?.videoId) choices.push({ src: videoThumbnail(media), video: true });
+    const tryNext = () => {
+      const choice = choices.shift();
+      if (!choice) return;
+      const image = node("img", choice.video ? "is-video-still" : "");
       image.alt = "";
       image.decoding = "async";
       image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", tryNext);
       image.addEventListener("load", () => {
-        if (image.naturalWidth < 80 || image.naturalHeight < 60) return; // an icon or a tracking pixel
+        if (image.naturalWidth < 80 || image.naturalHeight < 60) { tryNext(); return; } // an icon or a tracking pixel
         const frame = node("span", "community-source-image");
         frame.append(image);
         card.prepend(frame);
         card.classList.add("has-image");
       });
-      image.src = address;
-    } catch (_) { /* the link works without a picture */ }
+      if (choice.focus) image.style.objectPosition = choice.focus;
+      image.src = choice.src;
+    };
+    tryNext();
   }
 
   function renderPost(post, options) {
@@ -636,7 +649,7 @@
         info.append(node("strong", "", isEnglish ? "Read the original article" : "원문 기사 읽기"), node("small", "", post.source_name));
         source.append(info, icon("M7 17 17 7M8 7h9v9", 20));
         card.append(source);
-        addSourceImage(source, post.id);
+        addSourceImage(source, post);
       }
     } else {
       const text = plainText(post.body, post.truncated).replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");
