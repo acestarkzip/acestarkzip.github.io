@@ -168,6 +168,24 @@
 .community-moderation-toggle[hidden],.community-cancel-edit[hidden]{display:none!important}
 .community-composer .community-cancel-edit,.community-dialog .community-cancel-edit{min-height:46px;padding:0 18px;border:1px solid #3a4a3e;border-radius:8px;background:transparent;color:#c9d6ca;font:inherit;font-weight:600;cursor:pointer}
 .community-composer .community-form-actions #postGuideline.is-error{color:#f0a1a1}
+/* Cancel, save draft and publish: one row under the notice, on phones and desktop. */
+.community-composer .community-form-actions{flex-wrap:wrap}
+.community-composer-buttons{display:flex;align-items:stretch;justify-content:flex-end;gap:10px;margin-left:auto}
+.community-composer .community-composer-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;white-space:nowrap;font:inherit;font-size:var(--sss-type-body,15px)}
+.community-composer .community-composer-buttons #publishButton{font-weight:700}
+.community-composer .community-cancel-edit:hover{border-color:#5d705f;color:#edf3ed}
+.community-composer .community-save-draft{padding:0 18px;border:1px solid #52643d;border-radius:8px;background:#1b291c;color:#b9e77c;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s}
+.community-composer .community-save-draft:hover{background:#263b20;border-color:#91bc55;color:#d6f5b1}
+.community-composer .community-save-draft[hidden]{display:none!important}
+.community-composer .community-save-draft svg,.community-save-draft span{flex:none;color:inherit}
+.community-composer .community-save-draft span{font-size:inherit;line-height:1.2}
+.community-composer .community-composer-buttons button:focus-visible,.community-draft-reset:focus-visible{outline:2px solid #c5ef82;outline-offset:3px}
+.community-draft-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 12px;color:#b9e77c;font-size:var(--sss-type-secondary,13px);line-height:1.6}
+.community-draft-status[hidden]{display:none}
+.community-draft-status.is-error{color:#f0a1a1}
+.community-draft-reset{padding:4px 0;border:0;background:none;color:#cfe0c9;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:600px){.community-composer-buttons{width:100%;margin:0;gap:8px}.community-composer .community-composer-buttons :is(button,#publishButton){flex:1 1 0;width:auto;min-width:0;min-height:48px;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){.community-composer .community-save-draft{transition:none}}
 .community-mod-section{display:grid;gap:10px;margin-bottom:26px}
 .community-mod-section h3{margin:0 0 4px;font-size:17px}
 .community-mod-row{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:14px 16px;border:1px solid #29352d;border-radius:11px;background:#121814}
