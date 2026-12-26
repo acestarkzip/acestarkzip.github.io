@@ -24,12 +24,12 @@ const LANG={
   ko:{prefix:'',home:'홈',gallery:'갤러리',brand:'S급로봇연구소',locale:'ko-KR',
     cat:{simulation:'시뮬레이션',robotics:'실물 로봇',research:'연구 활동',events:'현장·행사'},other:'연구',
     kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',date:'기록일',
-    photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,featured:'백구 연구 앨범',
+    photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,
     viewer:'뷰어로 크게 보기',archive:'관련 기술 글 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'다른 백구 앨범'},
   en:{prefix:'/en',home:'HOME',gallery:'GALLERY',brand:'SSS Robotics',locale:'en-US',
     cat:{simulation:'Simulation',robotics:'Robotics',research:'Research',events:'Events'},other:'Research',
     kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',date:'Recorded',
-    photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,featured:'BAEKGU research albums',
+    photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,
     viewer:'Open in the viewer',archive:'Read related research note',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'More BAEKGU albums'}
 };
 // Korean text left in an English field is never published as English.
@@ -93,8 +93,7 @@ function listPage(html,lang){
   for(const [k,n] of Object.entries(totals))html=once(html,new RegExp(`(data-stat="${k}">)[^<]*(</dd>)`),(_,a,b)=>a+n.toLocaleString(t.locale)+b,`${lang} ${k} total`);
   html=once(html,/(<p id="gallery-status" role="status">)[^<]*(<\/p>)/,(_,a,b)=>a+t.albums(albums.length)+b,lang+' status');
   html=once(html,/(<!-- GALLERY_ALBUMS_START -->)[\s\S]*?(<!-- GALLERY_ALBUMS_END -->)/,(_,a,b)=>`${a}\n${albums.map((x,i)=>card(x,lang,i)).join('\n')}\n${b}`,lang+' album cards');
-  return once(html,/(<!-- GALLERY_PAGES_START -->)[\s\S]*?(<!-- GALLERY_PAGES_END -->)/,(_,a,b)=>
-    `${a}\n${pages.length?`<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">${t.featured}</h2><ul>\n${links(lang)}\n</ul></nav>\n`:''}${b}`,lang+' album page links');
+  return html;
 }
 
 /* ---------- one page per listed album ---------- */
