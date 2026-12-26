@@ -354,6 +354,38 @@
     }
   });
 
+  function createPhotoViewer(media) {
+    const label = isEnglish ? "View photo" : "사진 보기";
+    const trigger = button(label, "community-media-link community-photo-trigger");
+    trigger.setAttribute("aria-haspopup", "dialog");
+    const dialog = node("dialog", "community-photo-dialog");
+    dialog.setAttribute("aria-label", label);
+    const panel = node("div", "community-photo-panel");
+    const toolbar = node("div", "community-photo-toolbar");
+    const credit = node("span", "community-photo-credit", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit);
+    const close = button(isEnglish ? "Close ×" : "닫기 ×", "community-photo-close", () => dialog.close());
+    close.autofocus = true;
+    toolbar.append(credit, close);
+    const photo = node("img", "community-photo-full");
+    photo.alt = isEnglish ? media.imageAlt : media.imageAltKo;
+    photo.width = 1037;
+    photo.height = 515;
+    panel.append(toolbar, photo);
+    dialog.append(panel);
+    trigger.addEventListener("click", () => {
+      if (dialog.open) return;
+      photo.src = media.image;
+      dialog.showModal();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      if (trigger.isConnected) trigger.focus({ preventScroll: true });
+    });
+    return { trigger, dialog };
+  }
+
   function renderEditorialMedia(post) {
     const media = Object.hasOwn(editorialMedia, post.id) && editorialMedia[post.id];
     if (!media || categoryOf(post.topic) !== "News" || post.source_url !== media.sourceUrl) return null;
@@ -407,12 +439,13 @@
       node("span", "", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube · " + media.videoCredit)
     );
     const links = node("div", "community-media-links");
+    const photoViewer = createPhotoViewer(media);
     links.append(
-      openLink(isEnglish ? "View photo ↗" : "사진 보기 ↗", media.image),
+      photoViewer.trigger,
       openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href)
     );
     caption.append(credits, links);
-    figure.append(player, caption);
+    figure.append(player, caption, photoViewer.dialog);
     return figure;
   }
 
@@ -815,21 +848,31 @@
   let openedInApp = false;
   async function openPost(id, push) {
     if (!UUID.test(id)) return showList();
-    if (push) { history.pushState({ post: id }, "", postUrl(id)); openedInApp = true; }
+    if (push) history.pushState({ post: id }, "", postUrl(id));
+    openedInApp = history.state?.post === id;
     hideComposer();
     setView("detail");
     moreButton.hidden = true;
     const list = $("postList");
     list.replaceChildren();
     showStatus(t.loading);
-    const back = button(t.back, "community-back", () => {
+    const returnToList = async () => {
       // Return to the list the reader came from (keeps filters and loaded pages); direct visits get a fresh list.
       if (openedInApp) history.back();
-      else { history.pushState(null, "", postUrl()); showList(); }
-    });
+      else {
+        history.pushState(null, "", postUrl());
+        document.title = t.title;
+        await showList();
+        $("feedTitle").scrollIntoView({ block: "start" });
+      }
+    };
+    const back = button(t.back, "community-back", returnToList);
     try {
       const result = await api("/api/community/posts/" + encodeURIComponent(id), { method: "GET" });
-      list.append(back, renderPost(result.post, { detail: true }));
+      const bottomNav = node("nav", "community-detail-bottom-nav");
+      bottomNav.setAttribute("aria-label", isEnglish ? "Post navigation" : "게시글 탐색");
+      bottomNav.append(button(t.back, "community-back community-back-bottom", returnToList));
+      list.append(back, renderPost(result.post, { detail: true }), bottomNav);
       document.title = (result.post.title || "") + " | " + t.title;
       showStatus("");
     } catch (error) {
@@ -1008,3 +1051,4 @@
   }
   const sessionReady = initialize();
 })();
+
