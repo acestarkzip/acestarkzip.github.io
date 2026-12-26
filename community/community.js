@@ -41,7 +41,7 @@
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
     member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "← Back to list",
-    copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", editAction: "Edit", deleteAction: "Delete", report: "Report",
+    copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", cancelWrite: "Cancel", saveDraft: "Save draft", newPost: "Start over", draftSaved: "Draft saved", draftAuto: "Saved automatically", draftRestored: "Draft restored", draftEmpty: "There is nothing to save yet.", draftFailed: "Could not save the draft in this browser.", draftNoPhoto: "Draft saved without the photo (browser storage is full)", confirmCancel: "Stop writing? What you wrote will be deleted.", confirmCancelSaved: "Stop writing? Changes since your last saved draft will be deleted.", confirmStartOver: "Delete the saved draft and start over?", editAction: "Edit", deleteAction: "Delete", report: "Report",
     pin: "Pin", unpin: "Unpin", hide: "Hide", unhide: "Unhide", pinned: "PINNED", hiddenBadge: "HIDDEN", edited: "edited",
     confirmDeletePost: "Delete this post? Comments and likes will also be removed.",
     confirmDeleteComment: "Delete this comment?", confirmHide: "Hide this post from the community?",
@@ -71,7 +71,7 @@
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
     member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "← 목록으로",
-    copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
+    copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", cancelWrite: "취소하기", saveDraft: "임시저장", newPost: "새로 쓰기", draftSaved: "임시저장됨", draftAuto: "자동 저장됨", draftRestored: "임시저장한 글을 불러왔습니다", draftEmpty: "저장할 내용이 없습니다.", draftFailed: "이 브라우저에 임시저장하지 못했습니다.", draftNoPhoto: "사진을 뺀 내용만 임시저장됨 (브라우저 저장 공간 부족)", confirmCancel: "작성을 취소할까요? 작성 중인 내용이 삭제됩니다.", confirmCancelSaved: "작성을 취소할까요? 마지막 임시저장 이후 바뀐 내용이 삭제됩니다.", confirmStartOver: "임시저장한 글을 지우고 새로 쓸까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
     pin: "상단 고정", unpin: "고정 해제", hide: "숨기기", unhide: "숨김 해제", pinned: "고정", hiddenBadge: "숨김", edited: "수정됨",
     confirmDeletePost: "이 게시글을 삭제할까요? 댓글과 좋아요도 함께 삭제됩니다.",
     confirmDeleteComment: "이 댓글을 삭제할까요?", confirmHide: "이 게시글을 커뮤니티에서 숨길까요?",
@@ -160,9 +160,19 @@
   moderationButton.hidden = true;
   $("topicFilters").append(moderationButton);
 
-  const cancelEditButton = node("button", "community-cancel-edit", t.cancel);
+  const cancelEditButton = node("button", "community-cancel-edit", t.cancelWrite);
   cancelEditButton.type = "button";
-  $("publishButton").before(cancelEditButton);
+  const saveDraftButton = node("button", "community-save-draft");
+  saveDraftButton.type = "button";
+  saveDraftButton.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8M7 21v-7h10v7"/></svg>';
+  saveDraftButton.append(node("span", "", t.saveDraft));
+  const composerButtons = node("div", "community-composer-buttons");
+  $("publishButton").before(composerButtons);
+  composerButtons.append(cancelEditButton, saveDraftButton, $("publishButton"));
+  const draftStatus = node("p", "community-draft-status");
+  draftStatus.setAttribute("role", "status");
+  draftStatus.hidden = true;
+  $("postGuideline").parentElement.before(draftStatus);
 
   // ---------- helpers ----------
   function node(tag, className, text) {
@@ -822,6 +832,7 @@
       photoDraft = draft;
       $("mediaPhotoPermission").checked = false;
       syncPhoto();
+      scheduleAutosave();
       $("mediaStatus").textContent = isEnglish ? "Photo ready." : "사진 등록 준비 완료";
     } catch (_) {
       if (version !== photoVersion) return;
@@ -860,11 +871,112 @@
     fillSource(null);
     fillMedia(null);
   }
+  // ---------- drafts of a new post ----------
+  // Kept only in this browser, one per account: { saved, auto }, each { time, values, photo }.
+  // "saved" comes from the save button; "auto" protects against reloads and closed tabs.
+  const draftFields = ["postTitle", "postBody", "postTopic", "sourceUrl", "sourceName", "mediaPhotoCredit", "mediaPhotoAlt",
+    "mediaVideoUrl", "mediaVideoTitle", "mediaVideoCredit"];
+  let autosaveTimer = 0;
+  const draftKey = () => "sss-community-draft-v1:" + state.user.id;
+  function readDrafts() {
+    if (!state.user) return {};
+    try { const d = JSON.parse(localStorage.getItem(draftKey()) || "{}"); return d && typeof d === "object" ? d : {}; } catch (_) { return {}; }
+  }
+  function writeDrafts(drafts) {
+    if (!drafts.saved && !drafts.auto) { try { localStorage.removeItem(draftKey()); } catch (_) {} return; }
+    localStorage.setItem(draftKey(), JSON.stringify(drafts));
+  }
+  function captureDraft() {
+    return { time: Date.now(), values: Object.fromEntries(draftFields.map((id) => [id, $(id).value])),
+      photo: photoDraft.mode === "replace" ? { data: photoDraft.data, permission: $("mediaPhotoPermission").checked } : null };
+  }
+  function hasDraftContent() {
+    return photoDraft.mode !== "remove" || photoPending || draftFields.some((id) => id !== "postTopic" && $(id).value.trim());
+  }
+  const sameDraft = (a, b) => Boolean(a && b) && JSON.stringify([a.values, a.photo]) === JSON.stringify([b.values, b.photo]);
+  function draftTime(time) {
+    const today = new Date(time).toDateString() === new Date().toDateString();
+    return new Intl.DateTimeFormat(isEnglish ? "en-US" : "ko-KR", today ? { timeStyle: "short" } : { dateStyle: "medium", timeStyle: "short" }).format(time);
+  }
+  function showDraftStatus(text, options) {
+    draftStatus.setAttribute("aria-live", options?.quiet ? "off" : "polite");
+    draftStatus.classList.toggle("is-error", Boolean(options?.error));
+    draftStatus.replaceChildren(node("span", "", text));
+    if (options?.startOver) draftStatus.append(button(t.newPost, "community-draft-reset", startOver));
+    draftStatus.hidden = !text;
+  }
+  function autosave() {
+    clearTimeout(autosaveTimer);
+    autosaveTimer = 0;
+    if (!newDraft || state.editingId || !state.user) return;
+    const drafts = readDrafts(), now = captureDraft();
+    if (!hasDraftContent() || sameDraft(now, drafts.saved)) {
+      if (drafts.auto) { delete drafts.auto; try { writeDrafts(drafts); } catch (_) {} }
+      return;
+    }
+    if (sameDraft(now, drafts.auto)) return;
+    let text = t.draftAuto;
+    try { writeDrafts({ ...drafts, auto: now }); }
+    catch (_) {
+      try { writeDrafts({ ...drafts, auto: { ...now, photo: null } }); text = now.photo ? t.draftNoPhoto : t.draftAuto; }
+      catch (_) { showDraftStatus(t.draftFailed, { quiet: true, error: true }); return; }
+    }
+    showDraftStatus(text + " · " + draftTime(now.time), { quiet: true });
+  }
+  function scheduleAutosave() {
+    if (!newDraft || state.editingId) return;
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(autosave, 1000);
+  }
+  function restoreDraft() {
+    const drafts = readDrafts();
+    const draft = drafts.auto && (!drafts.saved || drafts.auto.time >= drafts.saved.time) ? drafts.auto : drafts.saved;
+    if (!draft?.values) { showDraftStatus(""); return; }
+    syncPostTopics(draft.values.postTopic);
+    for (const id of draftFields) if (id !== "postTopic" && typeof draft.values[id] === "string") $(id).value = draft.values[id];
+    if (typeof draft.photo?.data === "string" && /^[A-Za-z0-9+/=]+$/.test(draft.photo.data)) {
+      photoDraft = { mode: "replace", data: draft.photo.data, src: "data:image/jpeg;base64," + draft.photo.data };
+      syncPhoto();
+      $("mediaPhotoPermission").checked = draft.photo.permission === true;
+    }
+    showDraftStatus(t.draftRestored + " · " + draftTime(draft.time), { startOver: true });
+  }
+  function deleteDrafts() {
+    clearTimeout(autosaveTimer);
+    if (state.user) writeDrafts({});
+  }
+  function startOver() {
+    if (!confirm(t.confirmStartOver)) return;
+    deleteDrafts();
+    clearComposer();
+    openComposer();
+  }
+  saveDraftButton.addEventListener("click", () => {
+    if (!newDraft || !state.user) return;
+    if (photoPending) { showDraftStatus(isEnglish ? "Wait for photo optimization." : "사진 최적화가 끝난 뒤 다시 눌러 주세요.", { error: true }); return; }
+    if (!hasDraftContent()) { showDraftStatus(t.draftEmpty, { error: true }); return; }
+    clearTimeout(autosaveTimer);
+    const now = captureDraft();
+    let text = t.draftSaved;
+    try { writeDrafts({ saved: now }); }
+    catch (_) {
+      try { writeDrafts({ saved: { ...now, photo: null } }); if (now.photo) text = t.draftNoPhoto; }
+      catch (_) { showDraftStatus(t.draftFailed, { error: true }); return; }
+    }
+    showDraftStatus(text + " · " + draftTime(now.time));
+  });
+  $("postForm").addEventListener("input", scheduleAutosave);
+  $("postForm").addEventListener("change", scheduleAutosave);
+  $("mediaPhotoRemove").addEventListener("click", scheduleAutosave);
+  window.addEventListener("pagehide", autosave);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) autosave(); });
+
   function selectTopicNav() { selectNav(Object.keys(navTopics).find((h) => navTopics[h] === state.topic) || "#feedTitle"); }
   // Runs once Back has left the composer entry.
   function finishComposer() {
     const back = composerReturn;
     composerReturn = null;
+    autosave();
     if (state.editingId) clearComposer();
     hideComposer();
     selectTopicNav();
@@ -881,20 +993,23 @@
     state.editingId = null;
     $("writeTitle").textContent = t.write;
     $("publishButton").textContent = t.publish;
-    cancelEditButton.hidden = true;
+    saveDraftButton.hidden = false;
     syncPostTopics(state.topic && state.topic !== "Announcements" ? state.topic : "Discussion");
     fillSource(null);
     fillMedia(null);
     $("postBody").disabled = false; bodyLoading = false;
+    restoreDraft();
     showComposer("#composer");
   }
   function startEdit(post) {
     if (Object.hasOwn(post, "media")) mediaSupported = true;
+    autosave(); // an unfinished new post shares this form
     state.editingId = post.id;
     newDraft = false;
     $("writeTitle").textContent = t.edit;
     $("publishButton").textContent = t.saveEdit;
-    cancelEditButton.hidden = false;
+    saveDraftButton.hidden = true;
+    showDraftStatus("");
     syncPostTopics(categoryOf(post.topic));
     fillSource(post);
     fillMedia(post);
@@ -920,13 +1035,22 @@
     if (navHash) selectNav(navHash);
     if (!composerReturn) {
       composerReturn = { url: location.href, scrollY: window.scrollY };
-      history.pushState({ composer: true }, "", location.href);
+      history.pushState({ composer: state.editingId ? "edit" : "new" }, "", location.href);
     }
     $("composer").hidden = false;
     document.querySelector(".community-feed").hidden = true;
     $("composer").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   cancelEditButton.addEventListener("click", () => {
+    if (state.editingId) {
+      if (!bodyLoading && composerValues() !== editSnapshot && !confirm(t.confirmLeaveEdit)) return;
+    } else if (state.user) {
+      const drafts = readDrafts();
+      if (hasDraftContent() && !sameDraft(captureDraft(), drafts.saved) && !confirm(drafts.saved ? t.confirmCancelSaved : t.confirmCancel)) return;
+      clearTimeout(autosaveTimer);
+      delete drafts.auto;
+      try { writeDrafts(drafts); } catch (_) {}
+    }
     clearComposer();
     if (composerReturn) history.back(); else hideComposer();
   });
@@ -959,6 +1083,7 @@
       let id = editingId;
       if (editingId) await api("/api/community/posts/" + encodeURIComponent(editingId), { method: "PATCH", body: payload });
       else id = (await api("/api/community/posts", { method: "POST", body: payload })).id;
+      if (!editingId) deleteDrafts();
       clearComposer();
       state.posts = []; state.pinned = []; // the list must be fetched again to include this change
       const entry = composerReturn;
@@ -1296,12 +1421,18 @@
       $("joinLink").hidden = false;
     }
     moderationButton.hidden = !isAdmin();
-    if (history.state?.composer) history.replaceState(null, "", location.href); // reloaded while writing
+    const wasWriting = history.state?.composer === "new"; // reloaded while writing
+    if (history.state?.composer && !(wasWriting && state.user)) history.replaceState(null, "", location.href);
     await loadBookmarks();
     const postId = params.get("post");
     if (postId) await openPost(postId, false);
     else if (params.get("view") === "moderation" && isAdmin()) await openModeration();
     else await showList();
+    if (wasWriting && state.user && $("composer").hidden) {
+      const drafts = readDrafts();
+      if ((drafts.auto || drafts.saved) && canWrite()) { composerReturn = { url: location.href, scrollY: 0 }; openComposer(); }
+      if ($("composer").hidden) { composerReturn = null; history.replaceState(null, "", location.href); }
+    }
   }
   const sessionReady = initialize();
 })();
