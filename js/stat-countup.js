@@ -11,6 +11,7 @@
   const locale = document.documentElement.lang || "ko-KR";
   const format = new Intl.NumberFormat(locale);
   const attr = "data-sss-count-frame";
+  const flashAttr = "data-sss-count-flash";
   const entries = new Map();
   let arrival = null; // Counters waiting for a header-menu scroll to land on their section.
   const read = node => {
@@ -45,6 +46,24 @@
     }
   }, { threshold: 0.15 });
 
+  /* One bright flash: near-white digits and a wide halo, fading back to the resting color.
+     --sss-count-flash drives the text fill (see the CSS) because the home page sets its
+     counter color with !important and text-fill-color itself cannot be animated. */
+  const flashes = new WeakMap();
+  function flash(node) {
+    const halo = "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)";
+    const none = "0 0 0 rgba(240,255,214,0), 0 0 0 rgba(164,228,76,0), 0 0 0 rgba(164,228,76,0)";
+    const rest = getComputedStyle(node).color;
+    node.setAttribute(flashAttr, "");
+    const animation = node.animate([
+      { "--sss-count-flash": "#f7ffe8", textShadow: halo },
+      { "--sss-count-flash": "#f7ffe8", textShadow: halo, offset: .14 },
+      { "--sss-count-flash": rest, textShadow: none }
+    ], { duration: 1000, easing: "ease-out" });
+    flashes.set(node, animation);
+    if (animation) animation.onfinish = () => node.removeAttribute(flashAttr);
+  }
+
   function finish(state, glow) {
     cancelAnimationFrame(state.frame);
     state.node.removeAttribute(attr);
@@ -52,13 +71,7 @@
     observer.unobserve(state.node);
     entries.delete(state.node);
     if (glow && !motion.matches && state.node.animate) {
-      // One bright flash: near-white digits and a wide halo, fading back to the resting color.
-      // The fill is animated because the home page sets its counter color with !important.
-      state.node.animate([
-        { WebkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)" },
-        { WebkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)", offset: .14 },
-        { WebkitTextFillColor: getComputedStyle(state.node).color, textShadow: "0 0 0 rgba(240,255,214,0), 0 0 0 rgba(164,228,76,0), 0 0 0 rgba(164,228,76,0)" }
-      ], { duration: 1000, easing: "ease-out" });
+      flash(state.node);
     }
   }
 
@@ -71,6 +84,8 @@
     state.running = true;
     state.target = target;
     state.duration = durationFor(state.node, target);
+    flashes.get(state.node)?.cancel();
+    state.node.removeAttribute(flashAttr);
     state.node.setAttribute(attr, format.format(0));
     const beginning = performance.now();
     const tick = now => {
