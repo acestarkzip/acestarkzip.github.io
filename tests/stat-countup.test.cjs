@@ -3,17 +3,17 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const script = fs.readFileSync(require("node:path").join(__dirname, "../js/stat-countup.js"), "utf8");
-function setup(values, reduced = false) {
-  let now = 0, id = 0, intersect, running = new Map();
+function setup(values, reduced = false, block = null) {
+  let now = 0, id = 0, view, band, group, running = new Map();
   const nodes = values.map(textContent => ({
-    textContent, attributes: new Map(),
+    textContent, attributes: new Map(), matches: () => false, closest: () => block,
     setAttribute(k,v) { this.attributes.set(k,v); },
     getAttribute(k) { return this.attributes.get(k); },
     removeAttribute(k) { this.attributes.delete(k); },
     animate() { this.glows = (this.glows || 0) + 1; }
   }));
   class IntersectionObserver {
-    constructor(cb) { intersect = cb; }
+    constructor(cb, options) { if (!options) view = cb; else if (Array.isArray(options.threshold)) group = cb; else band = cb; }
     observe() {} unobserve() {} disconnect() {}
   }
   class MutationObserver {
@@ -23,29 +23,32 @@ function setup(values, reduced = false) {
   }
   const motion = { matches: reduced, addEventListener(_,fn) { this.change=fn; }, removeEventListener() {} };
   const context = {
-    IntersectionObserver, MutationObserver, window:{IntersectionObserver,MutationObserver,matchMedia:()=>motion},
+    IntersectionObserver, MutationObserver, window:{IntersectionObserver,MutationObserver,matchMedia:()=>motion,innerHeight:800,scrollY:0},
     matchMedia:()=>motion, CSS:{supports:()=>true}, Intl,
-    document:{documentElement:{lang:"ko-KR"},querySelectorAll:()=>nodes,hidden:false},
+    document:{documentElement:{lang:"ko-KR",scrollHeight:8000},querySelectorAll:()=>nodes,hidden:false},
     performance:{now:()=>now}, requestAnimationFrame(fn){running.set(++id,fn);return id;},
     cancelAnimationFrame(key){running.delete(key);}
   };
   vm.runInNewContext(script,context);
   return {
     nodes,motion,
-    visible(node, flag=true){intersect?.([{target:node,isIntersecting:flag,intersectionRatio:flag?1:0}]);},
+    onScreen(node, flag=true, top=2000){view?.([{target:node,isIntersecting:flag,boundingClientRect:{top,height:40}}]);},
+    centered(node, flag=true){band?.([{target:node,isIntersecting:flag,intersectionRatio:flag?1:0}]);},
+    grouped(target, ratio){group([{target,isIntersecting:ratio>0,intersectionRatio:ratio,boundingClientRect:{height:240},rootBounds:{height:600}}]);},
+    visible(node, flag=true){this.onScreen(node,flag);this.centered(node,flag);},
     step(time){now=time;const frames=[...running.values()];running.clear();frames.forEach(fn=>fn(time));},
     update(node,text){node.textContent=text;node.change?.();}
   };
 }
 const attr="data-sss-count-frame";
-test("waits for viewport, leaves real value intact, eases and glows once",()=>{
+test("waits for viewport, leaves real value intact, eases and glows once per visit",()=>{
   const env=setup(["65"]);const [n]=env.nodes;
   assert.equal(n.getAttribute(attr),undefined);
   env.visible(n);
   assert.equal(n.getAttribute(attr),"0");
   env.step(300);assert.ok(+n.getAttribute(attr)>30);assert.equal(n.textContent,"65");
   env.step(900);assert.equal(n.getAttribute(attr),undefined);assert.equal(n.glows,1);
-  env.visible(n,false);env.visible(n);env.update(n,"66");
+  env.update(n,"66");
   assert.equal(n.getAttribute(attr),undefined);assert.equal(n.textContent,"66");
 });
 test("waits for live data and handles a new target mid-animation",()=>{
@@ -61,4 +64,28 @@ test("reduced motion, zero, invalid data and departing viewport leave number alo
   env=setup(["0","—","290"]);const [zero,invalid,n]=env.nodes;
   env.visible(zero);env.visible(invalid);assert.equal(zero.getAttribute(attr),undefined);assert.equal(invalid.getAttribute(attr),undefined);
   env.visible(n);env.step(100);env.visible(n,false);assert.equal(n.getAttribute(attr),undefined);assert.equal(n.textContent,"290");
+});
+test("does not start at the screen edge, only in the middle",()=>{
+  const env=setup(["290"]);const [n]=env.nodes;
+  env.onScreen(n);assert.equal(n.getAttribute(attr),undefined);
+  env.centered(n);assert.equal(n.getAttribute(attr),"0");
+});
+test("replays after leaving the screen, not after a small move",()=>{
+  const env=setup(["290"]);const [n]=env.nodes;
+  env.visible(n);env.step(900);assert.equal(n.glows,1);
+  env.centered(n,false);env.centered(n);assert.equal(n.getAttribute(attr),undefined);
+  env.visible(n,false);env.visible(n);assert.equal(n.getAttribute(attr),"0");
+  env.step(1800);assert.equal(n.glows,2);assert.equal(n.textContent,"290");
+});
+test("counts on sight when the page edge keeps it out of the middle",()=>{
+  const env=setup(["9","65"]);const [top,bottom]=env.nodes;
+  env.onScreen(top,true,60);assert.equal(top.getAttribute(attr),"0");
+  env.onScreen(bottom,true,7900);assert.equal(bottom.getAttribute(attr),"0");
+});
+test("a totals block starts together only when all of it is in view",()=>{
+  const block={},env=setup(["290","65","9"],false,block);
+  env.onScreen(block);env.grouped(block,.6);
+  assert.ok(env.nodes.every(n=>n.getAttribute(attr)===undefined));
+  env.grouped(block,1);assert.ok(env.nodes.every(n=>n.getAttribute(attr)==="0"));
+  env.step(900);assert.deepEqual(env.nodes.map(n=>n.glows),[1,1,1]);
 });
