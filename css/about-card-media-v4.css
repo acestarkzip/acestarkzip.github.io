@@ -117,3 +117,9 @@
 .about-page .ab-button-arrow{display:block;width:18px;height:18px;flex:none;color:inherit;pointer-events:none}
 @media(max-width:800px){.about-page .ab-counts a{padding-right:12px;padding-top:30px}.about-page .ab-count-arrow{width:16px;height:16px;top:9px;right:9px}}
 @media(max-width:540px){.about-page .ab-counts a{padding-right:8px;padding-top:29px}.about-page .ab-place-arrow{width:18px;height:18px}}
+
+/* Research assets: a quiet, static outer glow, without animating large cards. */
+.about-page .ab-places > a{box-shadow:0 0 14px rgba(164,228,76,.10),0 0 3px rgba(164,228,76,.08)}
+.about-page .ab-places > a:hover{box-shadow:0 0 18px rgba(164,228,76,.17),0 0 5px rgba(164,228,76,.10)}
+/* Keep the bottom contact/social links flat; preserve their colors and focus outlines. */
+.about-page .ab-contact .ab-buttons a{animation:none;box-shadow:none}
