@@ -41,7 +41,7 @@
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
     member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "← Back to list",
-    copyLink: "Copy link", copied: "Link copied.", editAction: "Edit", deleteAction: "Delete", report: "Report",
+    copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", editAction: "Edit", deleteAction: "Delete", report: "Report",
     pin: "Pin", unpin: "Unpin", hide: "Hide", unhide: "Unhide", pinned: "PINNED", hiddenBadge: "HIDDEN", edited: "edited",
     confirmDeletePost: "Delete this post? Comments and likes will also be removed.",
     confirmDeleteComment: "Delete this comment?", confirmHide: "Hide this post from the community?",
@@ -71,7 +71,7 @@
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
     member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "← 목록으로",
-    copyLink: "링크 복사", copied: "링크를 복사했습니다.", editAction: "수정", deleteAction: "삭제", report: "신고",
+    copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
     pin: "상단 고정", unpin: "고정 해제", hide: "숨기기", unhide: "숨김 해제", pinned: "고정", hiddenBadge: "숨김", edited: "수정됨",
     confirmDeletePost: "이 게시글을 삭제할까요? 댓글과 좋아요도 함께 삭제됩니다.",
     confirmDeleteComment: "이 댓글을 삭제할까요?", confirmHide: "이 게시글을 커뮤니티에서 숨길까요?",
@@ -595,16 +595,14 @@
     actions.append(renderLikeButton(post), commentsButton, bookmarkButton, shareButton);
 
     const manage = node("div", "community-post-manage");
-    if (post.mine) {
-      manage.append(button(t.editAction, "", () => startEdit(post)));
-      manage.append(button(t.deleteAction, "is-danger", () => deletePost(post)));
-    }
+    // One order for every post: pin, hide, edit (own) or report (others), delete.
     if (isAdmin()) {
       manage.append(button(post.pinned ? t.unpin : t.pin, "", () => moderatePost(post, post.pinned ? "unpin" : "pin")));
       manage.append(button(post.status === "hidden" ? t.unhide : t.hide, "", () => moderatePost(post, post.status === "hidden" ? "unhide" : "hide")));
-      if (!post.mine) manage.append(button(t.deleteAction, "is-danger", () => deletePost(post)));
     }
-    if (state.user && !post.mine) manage.append(button(t.report, "is-quiet", () => openReport("post", post.id)));
+    if (post.mine) manage.append(button(t.editAction, "", () => startEdit(post)));
+    else if (state.user) manage.append(button(t.report, "is-quiet", () => openReport("post", post.id)));
+    if (post.mine || isAdmin()) manage.append(button(t.deleteAction, "is-danger", () => deletePost(post)));
     if (manage.childElementCount) actions.append(manage);
 
     card.append(actions);
@@ -846,8 +844,40 @@
   fillMedia(null);
 
   // ---------- composer ----------
+  // The composer has its own history entry, so Back closes it and returns to the same spot.
+  let composerReturn = null; // { url, scrollY } while that entry is current
+  let newDraft = false; // an unfinished new post stays in the form after Back
+  let editSnapshot = "";
+  function composerValues() {
+    return JSON.stringify([...["postTitle", "postBody", "postTopic", "sourceUrl", "sourceName", "mediaPhotoCredit", "mediaPhotoAlt",
+      "mediaVideoUrl", "mediaVideoTitle", "mediaVideoCredit"].map((id) => $(id).value), photoVersion]);
+  }
+  function clearComposer() {
+    state.editingId = null;
+    newDraft = false;
+    $("postTitle").value = "";
+    $("postBody").value = "";
+    fillSource(null);
+    fillMedia(null);
+  }
+  function selectTopicNav() { selectNav(Object.keys(navTopics).find((h) => navTopics[h] === state.topic) || "#feedTitle"); }
+  // Runs once Back has left the composer entry.
+  function finishComposer() {
+    const back = composerReturn;
+    composerReturn = null;
+    if (state.editingId) clearComposer();
+    hideComposer();
+    selectTopicNav();
+    const restore = () => window.scrollTo({ top: back.scrollY, behavior: "instant" });
+    restore();
+    requestAnimationFrame(restore);
+  }
+
   function openComposer() {
     if (!ensureWriter()) return;
+    if (newDraft) { showComposer("#composer"); return; }
+    if (state.editingId) clearComposer();
+    newDraft = true;
     state.editingId = null;
     $("writeTitle").textContent = t.write;
     $("publishButton").textContent = t.publish;
@@ -861,6 +891,7 @@
   function startEdit(post) {
     if (Object.hasOwn(post, "media")) mediaSupported = true;
     state.editingId = post.id;
+    newDraft = false;
     $("writeTitle").textContent = t.edit;
     $("publishButton").textContent = t.saveEdit;
     cancelEditButton.hidden = false;
@@ -868,7 +899,7 @@
     fillSource(post);
     fillMedia(post);
     $("postTitle").value = post.title || "";
-    const fill = (full) => { if (state.editingId === post.id) $("postBody").value = full; };
+    const fill = (full) => { if (state.editingId === post.id) { $("postBody").value = full; editSnapshot = composerValues(); } };
     bodyLoading = Boolean(post.truncated);
     $("postBody").disabled = bodyLoading;
     if (post.truncated) {
@@ -880,21 +911,24 @@
     } else fill(post.body || "");
     showComposer(null);
   }
+  // Forward into an unfinished new post.
+  function openComposerFromHistory() {
+    composerReturn = { url: location.href, scrollY: window.scrollY };
+    showComposer("#composer");
+  }
   function showComposer(navHash) {
     if (navHash) selectNav(navHash);
+    if (!composerReturn) {
+      composerReturn = { url: location.href, scrollY: window.scrollY };
+      history.pushState({ composer: true }, "", location.href);
+    }
     $("composer").hidden = false;
     document.querySelector(".community-feed").hidden = true;
     $("composer").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
   cancelEditButton.addEventListener("click", () => {
-    const id = state.editingId;
-    state.editingId = null;
-    $("postTitle").value = "";
-    $("postBody").value = "";
-    fillSource(null);
-    fillMedia(null);
-    hideComposer();
-    if (id && state.view === "detail") $("postList").scrollIntoView({ block: "start" });
+    clearComposer();
+    if (composerReturn) history.back(); else hideComposer();
   });
 
   $("postForm").addEventListener("submit", async (event) => {
@@ -925,14 +959,20 @@
       let id = editingId;
       if (editingId) await api("/api/community/posts/" + encodeURIComponent(editingId), { method: "PATCH", body: payload });
       else id = (await api("/api/community/posts", { method: "POST", body: payload })).id;
-      $("postTitle").value = "";
-      $("postBody").value = "";
-      fillSource(null);
-      fillMedia(null);
-      state.editingId = null;
+      clearComposer();
+      state.posts = []; state.pinned = []; // the list must be fetched again to include this change
+      const entry = composerReturn;
+      composerReturn = null;
       hideComposer();
-      if (id) await openPost(id, !editingId || state.view !== "detail");
-      else await showList();
+      selectTopicNav();
+      if (editingId && state.view === "detail") {
+        if (entry) await new Promise((resolve) => { afterBack = resolve; history.back(); });
+        await openPost(id, false);
+      } else if (id) {
+        // The post takes over the composer's history entry, so Back goes to the list.
+        if (entry) history.replaceState({ post: id }, "", postUrl(id));
+        await openPost(id, !entry);
+      } else await showList();
       showStatus(editingId ? t.updated : t.posted);
     } catch (error) {
       showStatus(error.message || t.postFailed, true);
@@ -1082,7 +1122,19 @@
     (commentSection || list).scrollIntoView({ block: "start" });
   }
 
+  let afterBack = null;
   window.addEventListener("popstate", () => {
+    if (afterBack) { const done = afterBack; afterBack = null; done(); return; }
+    if (history.state?.composer) {
+      if (composerReturn) return; // stayed in the composer
+      if (newDraft && state.user) { openComposerFromHistory(); return; }
+    } else if (composerReturn) {
+      if (state.editingId && !bodyLoading && composerValues() !== editSnapshot && !confirm(t.confirmLeaveEdit)) { history.forward(); return; }
+      const sameSpot = location.href === composerReturn.url;
+      finishComposer();
+      if (sameSpot) return;
+    }
+    hideComposer();
     const id = new URLSearchParams(location.search).get("post");
     document.title = t.title;
     if (id) { openPost(id, false); return; }
@@ -1196,6 +1248,7 @@
       event.preventDefault();
       setTopic(navTopics[hash]);
       if (new URLSearchParams(location.search).get("post")) history.pushState(null, "", postUrl());
+      if (composerReturn) { composerReturn = null; history.replaceState(null, "", postUrl()); if (state.editingId) clearComposer(); }
       hideComposer();
       showList();
       $("feedTitle").scrollIntoView({ block: "start" });
@@ -1243,6 +1296,7 @@
       $("joinLink").hidden = false;
     }
     moderationButton.hidden = !isAdmin();
+    if (history.state?.composer) history.replaceState(null, "", location.href); // reloaded while writing
     await loadBookmarks();
     const postId = params.get("post");
     if (postId) await openPost(postId, false);
