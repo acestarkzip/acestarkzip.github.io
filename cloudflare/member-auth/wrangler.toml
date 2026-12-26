@@ -10,6 +10,11 @@ preview_urls = false
 pattern = "www.sssrobotics.com/api/*"
 zone_name = "sssrobotics.com"
 
+# Render share metadata on the existing public community URLs, pass assets through.
+[[routes]]
+pattern = "www.sssrobotics.com/community/*"
+zone_name = "sssrobotics.com"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "sssrobotics-members"

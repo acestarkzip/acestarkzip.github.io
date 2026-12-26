@@ -3,7 +3,7 @@
 This Worker is separate from the existing visitor-counter and admin Workers.
 
 - Public site: GitHub Pages at www.sssrobotics.com
-- Member API: www.sssrobotics.com/api/* routed to this Worker
+- Member API: www.sssrobotics.com/api/* routed to this Worker; public community HTML metadata: www.sssrobotics.com/community/*
 - Member database: D1 sssrobotics-members
 - Admin analytics: existing sssrobotics-admin Worker protected by Cloudflare Access
 - Visitor analytics: existing counter Worker and D1 remain unchanged
@@ -73,7 +73,7 @@ Deploy:
 
     npm run deploy
 
-The route requires www.sssrobotics.com DNS to be proxied through this Cloudflare zone. The route is scoped to /api/*; static pages and the existing visitor counter do not go through this Worker.
+The route requires www.sssrobotics.com DNS to be proxied through this Cloudflare zone. The API route is scoped to /api/*; the additional /community/* route renders public share metadata and passes static assets through unchanged. Other static pages and the existing visitor counter remain separate.
 
 ## Initialize the new D1 database
 
@@ -177,3 +177,12 @@ Example for a signed-in author (based on the supplied article screenshot; articl
 
 ### Community attachments
 The composer supports one cover photo (JPEG after browser optimization; 220 KiB, max 1600 px per side) and one YouTube URL. New photos require a credit and permission confirmation; alt text and video title/channel are optional. POST/PATCH accepts a media object with photo_mode (keep, replace, remove), image_data (base64 JPEG for replace), image_credit, image_alt, photo_permission, video_url, video_title and video_credit. Older PATCH clients omit media and preserve attachments. Metadata is returned in feed/detail; image bytes are served separately at GET /api/community/posts/:id/image (published posts or admins only). The D1 community_media table is created automatically and uses the existing DB binding. The legacy Jumper photo remains available on its original static path. Deploy the member Worker preserving existing dashboard bindings before enabling attachment writes.
+
+
+### Social link previews
+
+The static Korean community page has a brand-image fallback. The member Worker also serves the original community HTML with request-specific Open Graph/Twitter metadata on `/community/?post=UUID&lang=en` (or Korean without the language parameter). For published posts the cover is the uploaded photo, legacy Jumper photo, YouTube thumbnail, or the default brand JPEG. The route does not fetch arbitrary publisher images, access sessions, or cache post HTML; hidden/deleted posts receive only the community fallback. CSS/JS requests are passed to the existing origin unchanged.
+
+**Production rollout:** deploy the existing member Worker with all current DB bindings, variables, secrets, API route and cron preserved, and add `www.sssrobotics.com/community/*` to its routes (do not replace the API route). Then publish the static community page. Verify direct guest and logged-in navigation, both languages, existing post links, static asset requests, public photo response, and that hidden/deleted posts do not expose their title or body. Check the original HTML with a crawler user-agent, not just the JS-rendered browser DOM. Existing third-party link preview caches may require refreshing in the platform's sharing debugger.
+
+Run `node --test cloudflare/member-auth/community-social.test.mjs` before deploying.
