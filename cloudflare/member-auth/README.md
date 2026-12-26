@@ -173,3 +173,7 @@ Example for a signed-in author (based on the supplied article screenshot; articl
 - Source: 로봇신문 · 김준배 기자 · 2026-11-06
 - Original URL: https://www.irobotnews.com/news/articleView.html?idxno=49418
 - Body: 레인보우로보틱스가 2026 로보월드에서 사족보행 로봇 RBQ의 높이 1m 단상 등반을 시연했다. 백구 프로젝트에서 장애물 극복과 고급 보행 행동을 연구할 때 참고할 만한 사례다.
+
+
+### Community attachments
+The composer supports one cover photo (JPEG after browser optimization; 220 KiB, max 1600 px per side) and one YouTube URL. New photos require a credit and permission confirmation; alt text and video title/channel are optional. POST/PATCH accepts a media object with photo_mode (keep, replace, remove), image_data (base64 JPEG for replace), image_credit, image_alt, photo_permission, video_url, video_title and video_credit. Older PATCH clients omit media and preserve attachments. Metadata is returned in feed/detail; image bytes are served separately at GET /api/community/posts/:id/image (published posts or admins only). The D1 community_media table is created automatically and uses the existing DB binding. The legacy Jumper photo remains available on its original static path. Deploy the member Worker preserving existing dashboard bindings before enabling attachment writes.

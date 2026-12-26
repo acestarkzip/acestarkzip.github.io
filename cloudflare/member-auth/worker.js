@@ -544,6 +544,7 @@ const COMMUNITY_CATEGORY_ALIASES = {
 const REPORT_REASONS = new Set(["spam", "abuse", "privacy", "illegal", "other"]);
 const COMMUNITY_SCHEMA = [
   "CREATE TABLE IF NOT EXISTS community_sources (post_id TEXT PRIMARY KEY, source_url TEXT NOT NULL, source_name TEXT NOT NULL, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE)",
+  "CREATE TABLE IF NOT EXISTS community_media (post_id TEXT PRIMARY KEY, image_data TEXT, image_ref TEXT, image_credit TEXT NOT NULL DEFAULT '', image_alt TEXT NOT NULL DEFAULT '', video_id TEXT, video_start INTEGER NOT NULL DEFAULT 0, video_title TEXT NOT NULL DEFAULT '', video_credit TEXT NOT NULL DEFAULT '', FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE)",
   "CREATE TABLE IF NOT EXISTS community_pins (post_id TEXT PRIMARY KEY, pinned_by TEXT NOT NULL, pinned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(post_id) REFERENCES community_posts(id) ON DELETE CASCADE)",
   "CREATE TABLE IF NOT EXISTS community_reports (id TEXT PRIMARY KEY, reporter_id TEXT NOT NULL, target_type TEXT NOT NULL CHECK(target_type IN ('post','comment')), target_id TEXT NOT NULL, post_id TEXT NOT NULL, reason TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','resolved')), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, resolved_by TEXT, resolved_at TEXT, UNIQUE(reporter_id,target_type,target_id))",
   "CREATE INDEX IF NOT EXISTS idx_community_reports_status ON community_reports(status,created_at DESC)"
@@ -560,8 +561,23 @@ async function readJsonBody(request, maxBytes) {
   const length = Number(request.headers.get("Content-Length") || 0);
   if (length > maxBytes) return { error: json({ error: "request_too_large" }, 413) };
   let body;
-  try { body = await request.json(); }
-  catch (_) { return { error: json({ error: "invalid_json" }, 400) }; }
+  try {
+    const reader = request.body?.getReader();
+    if (!reader) return { error: json({ error: "invalid_json" }, 400) };
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let bytes = 0, text = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        return { error: json({ error: "request_too_large" }, 413) };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    body = JSON.parse(text + decoder.decode());
+  } catch (_) { return { error: json({ error: "invalid_json" }, 400) }; }
   if (!body || typeof body !== "object" || Array.isArray(body)) return { error: json({ error: "invalid_request_body" }, 400) };
   return { body };
 }
@@ -604,9 +620,103 @@ function sourceWrite(db, id, source) {
     : db.prepare("DELETE FROM community_sources WHERE post_id=?").bind(id);
 }
 
+// Bounded JPEG uploads are stored separately from feed metadata. No new binding is required.
+const COMMUNITY_MEDIA_LIMIT = 220 * 1024;
+const COMMUNITY_POST_BODY_LIMIT = 360 * 1024;
+const JUMPER_POST = "529afca6-a9c5-47fc-ac01-78d4236e4154";
+
+function validatedJpeg(value) {
+  if (typeof value !== "string" || !value || value.length > Math.ceil(COMMUNITY_MEDIA_LIMIT / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) return null;
+  try {
+    const bytes = Uint8Array.from(atob(value), ch => ch.charCodeAt(0));
+    if (bytes.length > COMMUNITY_MEDIA_LIMIT || bytes.length < 16 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[bytes.length-2] !== 255 || bytes[bytes.length-1] !== 217) return null;
+    // Require a bounded JPEG frame before any entropy-coded scan.
+    let i = 2;
+    while (i + 3 < bytes.length) {
+      if (bytes[i++] !== 255) return null;
+      while (bytes[i] === 255) i++;
+      const marker = bytes[i++];
+      if (marker === 218 || marker === 217 || i + 1 >= bytes.length) return null;
+      const len = (bytes[i] << 8) | bytes[i+1];
+      if (len < 2 || i + len > bytes.length) return null;
+      if (marker === 192 || marker === 194) {
+        if (len < 8) return null;
+        const height = (bytes[i+3] << 8) | bytes[i+4];
+        const width = (bytes[i+5] << 8) | bytes[i+6];
+        return width > 0 && height > 0 && width <= 1600 && height <= 1600 ? value : null;
+      }
+      i += len;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function youtubeMedia(value) {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  if (!value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
+    let id = "";
+    if (url.hostname === "youtu.be") id = url.pathname.slice(1);
+    else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)) {
+      if (url.pathname === "/watch") id = url.searchParams.get("v") || "";
+      else id = /^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})$/.exec(url.pathname)?.[1] || "";
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return false;
+    const time = url.searchParams.get("t") || url.searchParams.get("start") || "0";
+    let start = 0;
+    if (/^\d{1,5}s?$/.test(time)) start = parseInt(time, 10);
+    else {
+      const match = /^(?:(\d{1,2})h)?(?:(\d{1,2})m)?(?:(\d{1,2})s)?$/.exec(time);
+      if (!match || !time) return false;
+      start = Number(match[1] || 0)*3600 + Number(match[2] || 0)*60 + Number(match[3] || 0);
+    }
+    if (start > 86400) return false;
+    return { id, start };
+  } catch (_) { return false; }
+}
+
+async function communityMedia(db, id, media, editing) {
+  if (media === undefined) return undefined; // Older clients preserve attached media on edits.
+  if (!media || typeof media !== "object" || Array.isArray(media) || !["keep", "replace", "remove"].includes(media.photo_mode)) return false;
+  let data = null, ref = null;
+  if (media.photo_mode === "replace") {
+    data = validatedJpeg(media.image_data);
+    if (!data || media.photo_permission !== true) return false;
+  } else if (media.photo_mode === "keep") {
+    if (!editing) return false;
+    const old = await db.prepare("SELECT image_data,image_ref FROM community_media WHERE post_id=?").bind(id).first();
+    data = old?.image_data || null;
+    ref = old?.image_ref || (!old && id === JUMPER_POST ? "jumper" : null);
+    if (!data && !ref) return false;
+  }
+  const credit = cleanText(media.image_credit || "", 120) || "";
+  const alt = cleanText(media.image_alt || "", 200) || "";
+  if ((data || ref) && !credit) return false;
+  const video = youtubeMedia(media.video_url || "");
+  if (video === false) return false;
+  return { data, ref, credit: data || ref ? credit : "", alt: data || ref ? alt : "",
+    video, title: video ? cleanText(media.video_title || "", 160) || "" : "",
+    channel: video ? cleanText(media.video_credit || "", 120) || "" : "" };
+}
+
+function mediaWrite(db, id, media) {
+  return db.prepare("INSERT INTO community_media (post_id,image_data,image_ref,image_credit,image_alt,video_id,video_start,video_title,video_credit) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(post_id) DO UPDATE SET image_data=excluded.image_data,image_ref=excluded.image_ref,image_credit=excluded.image_credit,image_alt=excluded.image_alt,video_id=excluded.video_id,video_start=excluded.video_start,video_title=excluded.video_title,video_credit=excluded.video_credit")
+    .bind(id, media.data, media.ref, media.credit, media.alt, media.video?.id || null, media.video?.start || 0, media.title, media.channel);
+}
+
+async function getCommunityPostImage(env, viewer, id) {
+  const visibility = viewer.role === "ADMIN" ? "" : " AND p.status='published'";
+  const row = await env.DB.prepare("SELECT m.image_data FROM community_media m JOIN community_posts p ON p.id=m.post_id WHERE m.post_id=?" + visibility).bind(id).first();
+  if (!row?.image_data) return json({ error: "not_found" }, 404);
+  return new Response(Uint8Array.from(atob(row.image_data), ch => ch.charCodeAt(0)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+}
+
 const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.name AS author_name,u.image AS author_image," +
   "(SELECT source_url FROM community_sources WHERE post_id=p.id) AS source_url," +
   "(SELECT source_name FROM community_sources WHERE post_id=p.id) AS source_name," +
+  "(SELECT json_object('has_image',image_data IS NOT NULL,'image_ref',image_ref,'image_credit',image_credit,'image_alt',image_alt,'video_id',video_id,'video_start',video_start,'video_title',video_title,'video_credit',video_credit) FROM community_media WHERE post_id=p.id) AS media_json," +
   "(lower(u.role) IN ('admin','administrator')) AS author_admin," +
   "(p.author_id=?1) AS mine," +
   "EXISTS(SELECT 1 FROM community_pins pin WHERE pin.post_id=p.id) AS pinned," +
@@ -615,6 +725,8 @@ const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.
   "EXISTS(SELECT 1 FROM community_reactions r2 WHERE r2.post_id=p.id AND r2.reaction='like' AND r2.user_id=?1) AS liked";
 
 function normalizePost(row) {
+  row.media = row.media_json ? JSON.parse(row.media_json) : null;
+  delete row.media_json;
   row.mine = Boolean(row.mine);
   row.pinned = Boolean(row.pinned);
   row.liked = Boolean(row.liked);
@@ -668,14 +780,14 @@ async function listCommunityPosts(env, viewer, url) {
       "WHERE p.status='published' ORDER BY pin.pinned_at DESC LIMIT 5";
     pinned = ((await env.DB.prepare(pinnedSql).bind(viewerId).all()).results || []).map(normalizePost);
   }
-  return json({ posts, pinned, page, has_more: hasMore, viewer: { role: viewer.role, can_write: canWrite(viewer) } });
+  return json({ posts, pinned, page, has_more: hasMore, media_supported: true, viewer: { role: viewer.role, can_write: canWrite(viewer) } });
 }
 
 async function createCommunityPost(env, auth, request) {
   const guard = await writeViewer(env, auth, request);
   if (guard.error) return guard.error;
   const viewer = guard.viewer;
-  const parsed = await readJsonBody(request, 16384);
+  const parsed = await readJsonBody(request, COMMUNITY_POST_BODY_LIMIT);
   if (parsed.error) return parsed.error;
   const title = cleanText(parsed.body.title, 120);
   const content = cleanMultiline(parsed.body.body, 12000);
@@ -687,9 +799,12 @@ async function createCommunityPost(env, auth, request) {
   const recent = await env.DB.prepare("SELECT COUNT(*) AS count FROM community_posts WHERE author_id=? AND created_at>=datetime('now','-1 hour')").bind(viewer.id).first();
   if (viewer.role !== "ADMIN" && Number(recent && recent.count || 0) >= 5) return json({ error: "posting_rate_limited" }, 429);
   const id = crypto.randomUUID();
+  const media = await communityMedia(env.DB, id, parsed.body.media, false);
+  if (media === false) return json({ error: "invalid_media" }, 400);
   await env.DB.batch([
     env.DB.prepare("INSERT INTO community_posts (id,author_id,title,body,topic) VALUES (?,?,?,?,?)").bind(id, viewer.id, title, content, topic),
-    sourceWrite(env.DB, id, source)
+    sourceWrite(env.DB, id, source),
+    ...(media === undefined ? [] : [mediaWrite(env.DB, id, media)])
   ]);
   return json({ success: true, id }, 201);
 }
@@ -712,7 +827,7 @@ async function updateCommunityPost(env, auth, request, id) {
   const guard = await writeViewer(env, auth, request);
   if (guard.error) return guard.error;
   const viewer = guard.viewer;
-  const parsed = await readJsonBody(request, 16384);
+  const parsed = await readJsonBody(request, COMMUNITY_POST_BODY_LIMIT);
   if (parsed.error) return parsed.error;
   const existing = await env.DB.prepare("SELECT author_id,topic FROM community_posts WHERE id=?").bind(id).first();
   if (!existing) return json({ error: "post_not_found" }, 404);
@@ -724,9 +839,12 @@ async function updateCommunityPost(env, auth, request, id) {
   const source = communitySource(topic, parsed.body);
   if (source === false) return json({ error: "invalid_source" }, 400);
   if (topic === "Announcements" && viewer.role !== "ADMIN") return json({ error: "admin_required" }, 403);
+  const media = await communityMedia(env.DB, id, parsed.body.media, true);
+  if (media === false) return json({ error: "invalid_media" }, 400);
   await env.DB.batch([
     env.DB.prepare("UPDATE community_posts SET title=?,body=?,topic=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND author_id=?").bind(title, content, topic, id, viewer.id),
-    sourceWrite(env.DB, id, source)
+    sourceWrite(env.DB, id, source),
+    ...(media === undefined ? [] : [mediaWrite(env.DB, id, media)])
   ]);
   return json({ success: true });
 }
@@ -746,6 +864,7 @@ async function deleteCommunityPost(env, auth, request, id) {
     env.DB.prepare("DELETE FROM community_comments WHERE post_id=?").bind(id),
     env.DB.prepare("DELETE FROM member_bookmarks WHERE target_path=?").bind("/community/?post=" + id),
     env.DB.prepare("DELETE FROM community_sources WHERE post_id=?").bind(id),
+    env.DB.prepare("DELETE FROM community_media WHERE post_id=?").bind(id),
     env.DB.prepare("DELETE FROM community_posts WHERE id=?").bind(id)
   ]);
   return json({ success: true });
@@ -888,6 +1007,8 @@ async function communityPosts(request, env, auth, url) {
     if (method === "DELETE") return deleteCommunityPost(env, auth, request, match[1]);
     return json({ error: "method_not_allowed" }, 405);
   }
+  match = path.match(new RegExp("^/api/community/posts/" + ID + "/image$", "i"));
+  if (match && method === "GET") return getCommunityPostImage(env, await communityViewer(env, auth, request), match[1]);
   match = path.match(new RegExp("^/api/community/posts/" + ID + "/like$", "i"));
   if (match && ["PUT", "DELETE"].includes(method)) return toggleCommunityLike(env, auth, request, match[1]);
   match = path.match(new RegExp("^/api/community/posts/" + ID + "/moderate$", "i"));
@@ -1050,6 +1171,7 @@ async function adminRemoveMember(request, env, auth) {
     env.DB.prepare("DELETE FROM community_reactions WHERE user_id=? OR post_id IN (" + posts + ")").bind(id, id),
     env.DB.prepare("DELETE FROM community_comments WHERE author_id=? OR post_id IN (" + posts + ")").bind(id, id),
     env.DB.prepare("DELETE FROM community_sources WHERE post_id IN (" + posts + ")").bind(id),
+    env.DB.prepare("DELETE FROM community_media WHERE post_id IN (" + posts + ")").bind(id),
     env.DB.prepare("DELETE FROM community_posts WHERE author_id=?").bind(id),
     env.DB.prepare("DELETE FROM member_bookmarks WHERE user_id=?").bind(id),
     env.DB.prepare("DELETE FROM member_upgrade_requests WHERE user_id=?").bind(id),
@@ -1311,3 +1433,4 @@ export default {
     }
   }
 };
+

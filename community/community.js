@@ -21,6 +21,7 @@
     loadVersion: 0
   };
   let bookmarks = new Set();
+  let mediaSupported = false, bodyLoading = false;
 
   const t = isEnglish ? {
     title: "Community | SSS ROBOTICS",
@@ -92,6 +93,7 @@
     report_rate_limited: "Too many reports. Please try again later.", cannot_report_own: "You cannot report your own content.",
     post_not_found: t.postNotFound, comment_not_found: "The comment no longer exists.",
     invalid_source: "Enter a valid HTTP(S) source URL and publisher.",
+    invalid_media: "Check the photo credit, permission and YouTube URL.",
     invalid_post: "Please enter a title, content and category.", request_too_large: "The content is too long.",
     origin_not_allowed: "Please use the official site address."
   } : {
@@ -102,6 +104,7 @@
     report_rate_limited: "신고가 너무 많습니다. 잠시 후 다시 시도해 주세요.", cannot_report_own: "본인 글은 신고할 수 없습니다.",
     post_not_found: t.postNotFound, comment_not_found: "이미 삭제된 댓글입니다.",
     invalid_source: "올바른 원문 URL(http/https)과 출처를 입력해 주세요.",
+    invalid_media: "사진 출처, 사용 권한 및 YouTube URL을 확인해 주세요.",
     invalid_post: "제목, 내용, 카테고리를 모두 입력해 주세요.", request_too_large: "내용이 너무 깁니다.",
     origin_not_allowed: "공식 사이트 주소에서 이용해 주세요."
   };
@@ -131,7 +134,7 @@
   $("sourceUrlLabel").textContent = isEnglish ? "Original URL" : "원문 URL";
   $("sourceNameLabel").textContent = isEnglish ? "Source" : "출처";
   $("sourceName").placeholder = isEnglish ? "Publisher, company or research group" : "언론사, 기업 또는 연구기관";
-  $("sourceGuideline").textContent = isEnglish ? "Share your own summary or commentary rather than copying the article or its images." : "기사의 전문·사진을 복제하지 말고, 자신의 문장으로 요약하거나 의견을 작성해 주세요.";
+  $("sourceGuideline").textContent = isEnglish ? "Summarize in your own words. Only upload photos you own or have permission to republish." : "기사 전문을 복제하지 말고 자신의 문장으로 요약하세요. 사진은 직접 촬영했거나 재게시 권한이 있는 것만 등록하세요.";
   $("publishButton").textContent = t.publish;
   $("feedTitle").textContent = t.recent;
   $("refreshButton").textContent = t.refresh + " ↻";
@@ -369,8 +372,6 @@
     toolbar.append(credit, close);
     const photo = node("img", "community-photo-full");
     photo.alt = isEnglish ? media.imageAlt : media.imageAltKo;
-    photo.width = 1037;
-    photo.height = 515;
     panel.append(toolbar, photo);
     dialog.append(panel);
     trigger.addEventListener("click", () => {
@@ -388,6 +389,16 @@
   }
 
   function getEditorialMedia(post) {
+    if (post.media != null) {
+      const m = post.media;
+      const image = m.has_image ? "/api/community/posts/" + encodeURIComponent(post.id) + "/image" :
+        m.image_ref === "jumper" && Object.hasOwn(editorialMedia, post.id) ? editorialMedia[post.id].image : null;
+      const videoId = /^[A-Za-z0-9_-]{11}$/.test(m.video_id || "") ? m.video_id : null;
+      if (!image && !videoId) return null;
+      return { image, imageCredit: m.image_credit || "", imageAlt: m.image_alt || "Attached photo",
+        imageAltKo: m.image_alt || "첨부 사진", videoId, start: Number(m.video_start) || 0,
+        videoTitle: m.video_title || (isEnglish ? "YouTube video" : "YouTube 영상"), videoCredit: m.video_credit || "" };
+    }
     const media = Object.hasOwn(editorialMedia, post.id) && editorialMedia[post.id];
     return media && categoryOf(post.topic) === "News" && post.source_url === media.sourceUrl ? media : null;
   }
@@ -396,15 +407,25 @@
     const media = getEditorialMedia(post);
     if (!media) return null;
     const figure = node("figure", "community-media");
+    const photoViewer = media.image ? createPhotoViewer(media) : null;
+    if (!media.videoId && photoViewer) {
+      const preview = button("", "community-photo-only", () => photoViewer.trigger.click());
+      preview.setAttribute("aria-label", isEnglish ? "View photo" : "사진 보기");
+      const photo = node("img", "");
+      photo.src = media.image; photo.alt = isEnglish ? media.imageAlt : media.imageAltKo; photo.loading = "lazy";
+      preview.append(photo);
+      const caption = node("figcaption", "community-media-caption");
+      caption.append(node("span", "", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit), photoViewer.trigger);
+      figure.append(preview, caption, photoViewer.dialog);
+      return figure;
+    }
     const player = node("div", "community-media-player");
     const play = node("button", "community-media-play");
     play.type = "button";
     play.setAttribute("aria-label", (isEnglish ? "Play YouTube video: " : "YouTube 영상 재생: ") + media.videoTitle);
     const image = node("img", "community-media-image");
-    image.src = media.image;
+    if (media.image) image.src = media.image;
     image.alt = isEnglish ? media.imageAlt : media.imageAltKo;
-    image.width = 1037;
-    image.height = 515;
     image.loading = "lazy";
     image.decoding = "async";
     const heading = node("span", "community-media-heading");
@@ -412,7 +433,8 @@
     const symbol = node("span", "community-media-symbol", "▶");
     symbol.setAttribute("aria-hidden", "true");
     const ready = node("span", "community-media-ready", isEnglish ? "YouTube video ready to play" : "YouTube 동영상 재생 준비");
-    play.append(image, heading, symbol, ready);
+    if (media.image) play.append(image);
+    play.append(heading, symbol, ready);
     player.append(play);
 
     const watchUrl = new URL("https://www.youtube.com/watch");
@@ -440,18 +462,14 @@
     }, { once: true });
     const caption = node("figcaption", "community-media-caption");
     const credits = node("div", "community-media-credits");
-    credits.append(
-      node("span", "", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit),
-      node("span", "", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube · " + media.videoCredit)
-    );
+    if (media.image) credits.append(node("span", "", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit));
+    credits.append(node("span", "", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube" + (media.videoCredit ? " · " + media.videoCredit : "")));
     const links = node("div", "community-media-links");
-    const photoViewer = createPhotoViewer(media);
-    links.append(
-      photoViewer.trigger,
-      openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href)
-    );
+    if (photoViewer) links.append(photoViewer.trigger);
+    links.append(openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href));
     caption.append(credits, links);
-    figure.append(player, caption, photoViewer.dialog);
+    figure.append(player, caption);
+    if (photoViewer) figure.append(photoViewer.dialog);
     return figure;
   }
 
@@ -739,6 +757,95 @@
     } catch (error) { showStatus(error.message, true); }
   }
 
+  // ---------- attachment composer ----------
+  const mediaLabels = { mediaLegend: "Photo and video (optional)", mediaPhotoLabel: "Cover photo",
+    mediaPhotoHint: "JPG, PNG, WebP · up to 10 MB · automatically optimized", mediaPhotoRemove: "Remove photo",
+    mediaPhotoCreditLabel: "Photo credit", mediaPhotoAltLabel: "Photo description (optional)",
+    mediaPermissionLabel: "I took this photo or have permission to republish it.",
+    mediaVideoLabel: "YouTube video URL", mediaVideoTitleLabel: "Video title (optional)",
+    mediaVideoCreditLabel: "Video channel / credit (optional)" };
+  if (isEnglish) for (const [id, label] of Object.entries(mediaLabels)) $(id).textContent = label;
+  let photoDraft = { mode: "remove" }, photoVersion = 0, photoPending = false;
+  function syncPhoto() {
+    const exists = photoDraft.mode !== "remove";
+    $("mediaPhotoPanel").hidden = !exists;
+    $("mediaPhotoFields").hidden = !exists;
+    $("mediaPhotoPreview").src = exists ? photoDraft.src : "";
+    $("mediaPhotoCredit").required = exists;
+    $("mediaPermissionRow").hidden = photoDraft.mode !== "replace";
+    $("mediaPhotoPermission").required = photoDraft.mode === "replace";
+  }
+  function fillMedia(post) {
+    photoVersion++; photoPending = false;
+    const m = post ? getEditorialMedia(post) : null;
+    photoDraft = m?.image ? { mode: "keep", src: m.image } : { mode: "remove" };
+    $("mediaPhotoFile").value = "";
+    $("mediaPhotoCredit").value = m?.imageCredit || "";
+    $("mediaPhotoAlt").value = post?.media?.image_alt || (m?.image ? (isEnglish ? m.imageAlt : m.imageAltKo) : "");
+    $("mediaPhotoPermission").checked = false;
+    $("mediaVideoUrl").value = m?.videoId ? "https://www.youtube.com/watch?v=" + m.videoId + (m.start ? "&t=" + m.start + "s" : "") : "";
+    $("mediaVideoTitle").value = m?.videoTitle || "";
+    $("mediaVideoCredit").value = m?.videoCredit || "";
+    $("mediaStatus").textContent = "";
+    syncPhoto();
+  }
+  async function optimizePhoto(file) {
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 10*1024*1024) throw new Error("invalid");
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 40000000) throw new Error("invalid");
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      let scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      for (let attempt = 0; attempt < 5; attempt++, scale *= .75) {
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        for (const quality of [.85,.72,.55]) {
+          const src = canvas.toDataURL("image/jpeg", quality);
+          const data = src.split(",")[1];
+          if (data && data.length * 3 / 4 <= 220*1024) return { mode: "replace", src, data };
+        }
+      }
+      throw new Error("invalid");
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $("mediaPhotoFile").addEventListener("change", async () => {
+    const file = $("mediaPhotoFile").files[0];
+    if (!file) return;
+    const version = ++photoVersion; photoPending = true;
+    $("mediaStatus").textContent = isEnglish ? "Optimizing photo…" : "사진 최적화 중…";
+    try {
+      const draft = await optimizePhoto(file);
+      if (version !== photoVersion) return;
+      photoDraft = draft;
+      $("mediaPhotoPermission").checked = false;
+      syncPhoto();
+      $("mediaStatus").textContent = isEnglish ? "Photo ready." : "사진 등록 준비 완료";
+    } catch (_) {
+      if (version !== photoVersion) return;
+      $("mediaPhotoFile").value = "";
+      $("mediaStatus").textContent = isEnglish ? "Choose a valid JPG, PNG or WebP up to 10 MB." : "10MB 이하의 올바른 JPG, PNG, WebP 사진을 선택해 주세요.";
+    } finally { if (version === photoVersion) photoPending = false; }
+  });
+  $("mediaPhotoRemove").addEventListener("click", () => {
+    photoVersion++; photoPending = false; photoDraft = { mode: "remove" };
+    $("mediaPhotoFile").value = ""; $("mediaPhotoCredit").value = ""; $("mediaPhotoAlt").value = "";
+    $("mediaPhotoPermission").checked = false; $("mediaStatus").textContent = ""; syncPhoto();
+  });
+  function mediaPayload() {
+    if (photoPending) throw new Error(isEnglish ? "Wait for photo optimization." : "사진 최적화가 끝날 때까지 기다려 주세요.");
+    return { photo_mode: photoDraft.mode, image_data: photoDraft.data, image_credit: $("mediaPhotoCredit").value.trim(),
+      image_alt: $("mediaPhotoAlt").value.trim(), photo_permission: $("mediaPhotoPermission").checked,
+      video_url: $("mediaVideoUrl").value.trim(), video_title: $("mediaVideoTitle").value.trim(),
+      video_credit: $("mediaVideoCredit").value.trim() };
+  }
+  fillMedia(null);
+
   // ---------- composer ----------
   function openComposer() {
     if (!ensureWriter()) return;
@@ -748,20 +855,29 @@
     cancelEditButton.hidden = true;
     syncPostTopics(state.topic && state.topic !== "Announcements" ? state.topic : "Discussion");
     fillSource(null);
+    fillMedia(null);
+    $("postBody").disabled = false; bodyLoading = false;
     showComposer("#composer");
   }
   function startEdit(post) {
+    if (Object.hasOwn(post, "media")) mediaSupported = true;
     state.editingId = post.id;
     $("writeTitle").textContent = t.edit;
     $("publishButton").textContent = t.saveEdit;
     cancelEditButton.hidden = false;
     syncPostTopics(categoryOf(post.topic));
     fillSource(post);
+    fillMedia(post);
     $("postTitle").value = post.title || "";
     const fill = (full) => { if (state.editingId === post.id) $("postBody").value = full; };
+    bodyLoading = Boolean(post.truncated);
+    $("postBody").disabled = bodyLoading;
     if (post.truncated) {
-      api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" }).then((r) => fill(r.post.body || "")).catch((e) => showStatus(e.message, true));
       fill(post.body || "");
+      api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" }).then((r) => {
+        if (state.editingId !== post.id) return;
+        fill(r.post.body || ""); bodyLoading = false; $("postBody").disabled = false;
+      }).catch((e) => { if (state.editingId === post.id) alertComposer(e.message); });
     } else fill(post.body || "");
     showComposer(null);
   }
@@ -777,6 +893,7 @@
     $("postTitle").value = "";
     $("postBody").value = "";
     fillSource(null);
+    fillMedia(null);
     hideComposer();
     if (id && state.view === "detail") $("postList").scrollIntoView({ block: "start" });
   });
@@ -784,6 +901,7 @@
   $("postForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!ensureWriter()) return;
+    if (bodyLoading) { alertComposer(t.loading); return; }
     const title = $("postTitle").value.trim();
     const body = $("postBody").value.trim();
     if (!title || !body) return;
@@ -799,6 +917,11 @@
         fields.source_url = url.href;
         fields.source_name = sourceName;
       }
+      const attachment = mediaPayload();
+      if (!mediaSupported && (attachment.photo_mode !== "remove" || attachment.video_url)) {
+        throw new Error(isEnglish ? "Media storage is not yet available. Please try again shortly." : "미디어 저장 기능 준비 중입니다. 잠시 후 다시 시도해 주세요.");
+      }
+      if (mediaSupported) fields.media = attachment;
       const payload = JSON.stringify(fields);
       let id = editingId;
       if (editingId) await api("/api/community/posts/" + encodeURIComponent(editingId), { method: "PATCH", body: payload });
@@ -806,6 +929,7 @@
       $("postTitle").value = "";
       $("postBody").value = "";
       fillSource(null);
+      fillMedia(null);
       state.editingId = null;
       hideComposer();
       if (id) await openPost(id, !editingId || state.view !== "detail");
@@ -899,6 +1023,7 @@
       const result = await api("/api/community/posts" + (qs ? "?" + qs : ""), { method: "GET" });
       if (version !== state.loadVersion) return;
       if (!Array.isArray(result.posts)) throw new Error(t.loadFailed);
+      mediaSupported = result.media_supported === true;
       if (state.page === 0) state.pinned = result.pinned || [];
       const seen = new Set(state.posts.map((p) => p.id));
       state.posts = state.posts.concat(result.posts.filter((p) => !seen.has(p.id)));
@@ -1127,6 +1252,7 @@
   }
   const sessionReady = initialize();
 })();
+
 
 
 

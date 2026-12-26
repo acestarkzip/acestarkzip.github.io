@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 
 const source = (await readFile(new URL("./worker.js", import.meta.url), "utf8")).replace(/^import .*;$/gm, "");
-const api = await import("data:text/javascript;base64," + Buffer.from(source + "\nexport { communitySource, ensureCommunitySchema, createCommunityPost, updateCommunityPost, deleteCommunityPost, listCommunityPosts, getCommunityPost };").toString("base64"));
+const api = await import("data:text/javascript;base64," + Buffer.from(source + "\nexport { communitySource, ensureCommunitySchema, createCommunityPost, updateCommunityPost, deleteCommunityPost, listCommunityPosts, getCommunityPost, getCommunityPostImage, youtubeMedia, validatedJpeg };").toString("base64"));
 
 test("source validation accepts only absolute HTTP(S) URLs without credentials", () => {
   const valid = { source_url: "https://www.irobotnews.com/news/articleView.html?idxno=49418", source_name: "로봇신문" };
@@ -61,7 +61,35 @@ test("create, filter, search, detail, edit and delete source links preserve old 
   assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", { ...post, topic: "Discussion" }), id)).status, 200);
   assert.equal(raw.prepare("SELECT count(*) AS n FROM community_sources").get().n, 0);
   assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", post), id)).status, 200);
+  const jpeg = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDlaKKK4j5s/9k=";
+  const media = { photo_mode: "replace", image_data: jpeg, image_credit: "Author", photo_permission: true, video_url: "https://youtu.be/9V_IjaDfesg?t=2s", video_title: "Example", video_credit: "Channel" };
+  assert.equal(api.validatedJpeg(jpeg), jpeg);
+  assert.equal(api.validatedJpeg("not-jpeg"), null);
+  assert.equal(api.youtubeMedia("https://youtube.com.evil.test/watch?v=9V_IjaDfesg"), false);
+  assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", { ...post, media: {...media, photo_permission:false} }), id)).status, 400);
+  assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", { ...post, media }), id)).status, 200);
+  let saved = (await list("?topic=News"))[0].media;
+  assert.equal(saved.has_image, 1);
+  assert.equal(saved.video_id, "9V_IjaDfesg");
+  assert.equal(saved.video_start, 2);
+  assert.equal(saved.image_data, undefined);
+  assert.equal(saved.image_credit, "Author");
+  const image = await api.getCommunityPostImage(env, viewer, id);
+  assert.equal(image.headers.get("Content-Type"), "image/jpeg");
+  assert.equal(Buffer.from(await image.arrayBuffer()).toString("base64"), jpeg);
+  raw.prepare("UPDATE community_posts SET status='hidden' WHERE id=?").run(id);
+  assert.equal((await api.getCommunityPostImage(env, viewer, id)).status, 404);
+  raw.prepare("UPDATE community_posts SET status='published' WHERE id=?").run(id);
+  assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", post), id)).status, 200);
+  assert.equal((await list("?topic=News"))[0].media.has_image, 1);
+  assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", { ...post, media: {...media, photo_mode:"keep", image_data:undefined, image_credit:"Updated"} }), id)).status, 200);
+  assert.equal((await list("?topic=News"))[0].media.image_credit, "Updated");
+  assert.equal((await api.updateCommunityPost(env, auth("a"), req("PATCH", { ...post, media: {photo_mode:"remove"} }), id)).status, 200);
+  assert.equal((await list("?topic=News"))[0].media.has_image, 0);
+  assert.equal((await api.getCommunityPostImage(env, viewer, id)).status, 404);
   assert.equal((await api.deleteCommunityPost(env, auth("a"), req("DELETE"), id)).status, 200);
+  assert.equal(raw.prepare("SELECT count(*) AS n FROM community_media").get().n, 0);
   assert.equal(raw.prepare("SELECT count(*) AS n FROM community_sources").get().n, 0);
   assert.equal((await list("?topic=Discussion"))[0].id, "legacy");
 });
+
