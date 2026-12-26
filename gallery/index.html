@@ -44,7 +44,7 @@ if(new URLSearchParams(location.search).has("album")){document.querySelectorAll(
 <script src="/js/project-collection.js?v=20261223-admin-only-project-curation-v2" defer></script>
 <link rel="stylesheet" href="/css/list-navigation.css?v=20261225-desktop-v3">
 <script src="/js/list-navigation.js?v=20261225-chronology-v4" defer></script>
-<script src="/js/gallery.js?v=20261226-rotate-v2" defer></script>
+<script src="/js/gallery.js?v=20261226-rotate-v3" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
@@ -155,6 +155,6 @@ if(new URLSearchParams(location.search).has("album")){document.querySelectorAll(
 <div class="gx-stage"><button type="button" class="gx-nav gx-nav-prev" id="gallery-prev" aria-label="이전 미디어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div id="gallery-media" class="gx-media"></div><button type="button" class="gx-nav gx-nav-next" id="gallery-next" aria-label="다음 미디어"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button></div>
 <div class="gx-viewer-foot"><div class="gx-viewer-info"><button type="button" id="gallery-project-include" class="pc-include-button gx-project-include" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h6.2l2 2H20a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7Z"/><path d="M12 12v5m-2.5-2.5h5"/></svg><span data-project-label>프로젝트에 담기</span></button><div id="gallery-caption-wrap" class="gx-photo-caption" hidden><span id="gallery-caption-label">사진 설명</span><p id="gallery-caption"></p></div><a id="gallery-related" class="gx-related" hidden>관련 연구노트 읽기 <span aria-hidden="true">↗</span></a></div><div id="gallery-thumbs" class="gx-thumbs" role="group" aria-label="미디어 목록"></div><p class="gx-hint" aria-hidden="true">← → 이동 · Esc 닫기</p></div>
 </dialog>
-</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer><script src="/js/image-guard.js?v=5586149912" defer></script>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer><script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
 </body></html>
 
