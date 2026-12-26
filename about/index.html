@@ -111,5 +111,5 @@ get("/TIL/blog-index.json").then(d=>set("posts",d.posts?.length)).catch(()=>{});
 get("/api/gallery/projects").then(d=>set("projects",d.length)).catch(()=>{});
 get("/api/gallery/albums").then(d=>set("media",d.reduce((n,a)=>n+(Array.isArray(a.media)?a.media.length:0),0))).catch(()=>{});})();
 </script>
-<script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
+<script src="/js/image-guard.js?v=5586149912" defer></script>
 </body></html>
