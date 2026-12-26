@@ -266,3 +266,14 @@ html:has(.community-photo-dialog[open]) { overflow: hidden; }
 .community-detail-link:hover { color: #d4f2ad; border-color: #60842f; background: #182219; }
 .community-detail-link:focus-visible { outline: 2px solid var(--community-green); outline-offset: 3px; }
 
+
+
+/* Source previews use only editorially approved local photos, at 30:70. */
+.community-source-card.has-preview { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); align-items: center; gap: 14px; }
+.community-source-thumbnail { display: block; min-width: 0; border-radius: 6px; overflow: hidden; background: #080b09; }
+.community-source-preview { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.community-source-content { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; min-width: 0; }
+.community-source-content .community-source-info { flex: 1 1 140px; }
+.community-source-content .community-source-link { margin-left: auto; }
+.community-source-thumbnail:focus-visible { outline: 2px solid var(--community-green); outline-offset: 3px; }
+@media (max-width: 480px) { .community-source-card.has-preview { gap: 10px; } .community-source-content { gap: 2px 8px; } .community-source-content .community-source-link { margin-left: 0; padding: 4px 0; } }

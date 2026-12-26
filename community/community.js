@@ -386,9 +386,14 @@
     return { trigger, dialog };
   }
 
-  function renderEditorialMedia(post) {
+  function getEditorialMedia(post) {
     const media = Object.hasOwn(editorialMedia, post.id) && editorialMedia[post.id];
-    if (!media || categoryOf(post.topic) !== "News" || post.source_url !== media.sourceUrl) return null;
+    return media && categoryOf(post.topic) === "News" && post.source_url === media.sourceUrl ? media : null;
+  }
+
+  function renderEditorialMedia(post) {
+    const media = getEditorialMedia(post);
+    if (!media) return null;
     const figure = node("figure", "community-media");
     const player = node("div", "community-media-player");
     const play = node("button", "community-media-play");
@@ -550,7 +555,29 @@
       external.href = sourceUrl.href;
       external.target = "_blank";
       external.rel = "noopener noreferrer nofollow ugc";
-      source.append(info, external);
+      const sourceMedia = getEditorialMedia(post);
+      if (sourceMedia?.image) {
+        source.classList.add("has-preview");
+        const thumbnail = node("a", "community-source-thumbnail");
+        thumbnail.href = sourceUrl.href;
+        thumbnail.target = "_blank";
+        thumbnail.rel = "noopener noreferrer nofollow ugc";
+        thumbnail.setAttribute("aria-label", isEnglish ? "Open original article" : "원문 기사 열기");
+        const preview = node("img", "community-source-preview");
+        preview.src = sourceMedia.image;
+        preview.alt = isEnglish ? sourceMedia.imageAlt : sourceMedia.imageAltKo;
+        preview.width = 1037;
+        preview.height = 515;
+        preview.loading = "lazy";
+        preview.decoding = "async";
+        thumbnail.append(preview);
+        info.append(node("small", "", (isEnglish ? "Photo: " : "사진 출처: ") + sourceMedia.imageCredit));
+        const content = node("div", "community-source-content");
+        content.append(info, external);
+        source.append(thumbnail, content);
+      } else {
+        source.append(info, external);
+      }
       card.append(source);
     }
     const actions = node("div", "community-post-actions");
@@ -1116,6 +1143,7 @@
   }
   const sessionReady = initialize();
 })();
+
 
 
 
