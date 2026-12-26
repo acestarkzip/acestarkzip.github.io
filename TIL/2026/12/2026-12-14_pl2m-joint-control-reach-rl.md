@@ -61,6 +61,10 @@ flowchart LR
 
 로봇팔은 단단한 부품(링크, link)이 관절(joint)로 줄줄이 이어진 사슬이다. 3일차에 URDF로 본 그 구조다.
 
+![PL-2M 로봇의 링크와 좌표 이름을 RViz2에 표시한 화면.](https://www.sssrobotics.com/images/articles/pl2m-joint-control-reach-rl/image-01-joints.webp)
+
+*PL-2M 로봇의 링크와 좌표 이름을 RViz2에 표시한 화면.*
+
 ```text
 세계 → 받침대(base_link) → 팔 링크들 → 손끝(end-effector) 좌표
 ```
@@ -128,11 +132,19 @@ URDF는 링크·관절 관계와 일부 물리 값을 적은 로봇 설명서이
 
 적당한 값은 로봇마다 다르다. 하나씩 바꿔 가며 목표 각도로 갈 때 흔들림과 도착 시간을 함께 본다.
 
+![강성은 같고 감쇠만 다를 때 관절이 목표 각도에 도착하는 모습.](https://www.sssrobotics.com/images/articles/pl2m-joint-control-reach-rl/diagram-pd.svg)
+
+*강성은 같고 감쇠만 다를 때 관절이 목표 각도에 도착하는 모습.*
+
 ## 5. 중력 보상: 무게만큼 미리 받쳐 준다
 
 ### 팔을 뻗으면 처지는 이유
 
 팔을 수평으로 길게 뻗으면 팔 무게가 어깨 관절을 아래로 돌리려는 힘(중력 토크)이 커진다. 4절의 스프링은 각도 차이가 생겨야 힘을 내므로, 무게를 버티려면 목표보다 조금 처진 자리에서 멈추게 된다. 이 남는 오차를 줄이는 방법이 중력 보상(gravity compensation)이다.
+
+![무게를 미리 받쳐 주는 힘을 더하면 팔이 목표 높이에 머문다.](https://www.sssrobotics.com/images/articles/pl2m-joint-control-reach-rl/diagram-gravity.svg)
+
+*무게를 미리 받쳐 주는 힘을 더하면 팔이 목표 높이에 머문다.*
 
 ### 중력 보상이 하는 일
 
@@ -154,6 +166,10 @@ URDF는 링크·관절 관계와 일부 물리 값을 적은 로봇 설명서이
 ### 정책이 보고, 하는 것
 
 정책은 매 순간 관찰(관절 각도·속도, 손끝과 목표의 상대 위치, 직전 행동)을 보고 행동(각 관절의 목표 변화)을 낸다. 시뮬레이터는 그 행동으로 팔을 움직이고, 보상을 계산해 돌려준다.
+
+![작업대마다 로봇팔을 하나씩 두고 Reach를 병렬로 실행한 장면. 색깔 축은 좌표의 방향을 나타낸다.](https://www.sssrobotics.com/images/articles/pl2m-joint-control-reach-rl/image-02-reach.webp)
+
+*작업대마다 로봇팔을 하나씩 두고 Reach를 병렬로 실행한 장면. 색깔 축은 좌표의 방향을 나타낸다.*
 
 ### 보상 설계
 

@@ -29,6 +29,10 @@
 
 로봇을 다른 시뮬레이터나 로봇 소프트웨어에서 재사용하려면 부품의 모양만으로는 부족하다. 어느 부품이 어느 부품에 연결되는지, 관절이 어떤 축으로 움직이는지, 각 부품의 질량이 얼마인지도 함께 표현해야 한다. URDF(Unified Robot Description Format)는 로봇의 구조를 적는 XML 형식이다.
 
+![URDF에서 불러온 Carter 로봇. 차체, 큰 구동 바퀴, 작은 캐스터가 관절로 이어져 있다.](https://www.sssrobotics.com/images/articles/urdf-robot-import-sensors/image-01-carter.webp)
+
+*URDF에서 불러온 Carter 로봇. 차체, 큰 구동 바퀴, 작은 캐스터가 관절로 이어져 있다.*
+
 간단히 말해 링크는 로봇의 부품이고, 관절은 부품끼리 연결되는 방식이다. 바퀴 로봇이라면 차체와 바퀴가 링크가 되고, 바퀴를 회전시키는 연결부가 관절이 된다. 이 관계가 정확해야 시뮬레이터가 로봇의 움직임을 계산할 수 있다.
 
 ```mermaid
@@ -72,6 +76,10 @@ flowchart TD
 각 관절은 부모와 자식 링크의 이름, 기준 위치와 회전축을 가진다. 축이 잘못되면 바퀴가 옆으로 돌거나, 캐스터가 구르는 대신 엉뚱한 방향으로 꺾인다. `continuous` 관절은 각도 범위 끝에 멈추지 않고 계속 회전하는 관절이며, 일반적인 `revolute` 관절은 회전 범위를 둘 수 있다. `fixed` 관절은 두 링크 사이에 상대 움직임을 허용하지 않는다.
 
 뒤쪽 캐스터는 쇼핑 카트 바퀴처럼 방향을 따라 회전하는 부분과 굴러가는 축이 분리되어 있다. 두 연결 모두 관절이지만, 모터로 구동하는 앞·뒤 바퀴와 달리 캐스터는 주행 중 바닥과 힘에 따라 움직이는 수동 관절이다. 이 구분을 가져오기 설정과 사후 검사에 반영해야 한다.
+
+![continuous는 계속 돌고, revolute는 정해진 범위에서 돌고, fixed는 함께 움직인다.](https://www.sssrobotics.com/images/articles/urdf-robot-import-sensors/diagram-joints.svg)
+
+*continuous는 계속 돌고, revolute는 정해진 범위에서 돌고, fixed는 함께 움직인다.*
 
 ## 3. URDF Importer가 USD에서 맡는 일
 
@@ -134,9 +142,17 @@ flowchart TD
 
 카메라는 “무엇이 보이는가”에 강하고 라이다는 “어느 방향에 얼마나 가까운 물체가 있는가”를 측정하는 데 강하다. 자율주행 로봇은 두 센서 또는 다른 센서의 정보를 합쳐 물체와 위치를 더 안정적으로 추정한다.
 
+![왼쪽은 라이다 광선이 물체에 닿은 모습, 오른쪽은 같은 로봇의 카메라가 본 장면이다.](https://www.sssrobotics.com/images/articles/urdf-robot-import-sensors/image-02-sensors.webp)
+
+*왼쪽은 라이다 광선이 물체에 닿은 모습, 오른쪽은 같은 로봇의 카메라가 본 장면이다.*
+
 ### 보이는 장애물과 감지되는 장애물은 다를 수 있다
 
 장면의 큐브는 화면에 보이는 Mesh만 있을 수 있다. PhysX 라이다가 물리 충돌 형상을 기준으로 광선을 계산하는 설정이라면, 장애물에 Collider가 없을 때 레이저가 물체를 통과한 것처럼 보일 수 있다. 장애물에 물리 충돌 형상을 추가하고 다시 실행해 측정 선이 물체에서 끝나는지 확인한다.
+
+![충돌 형상이 없는 큐브는 화면에 보여도 PhysX 라이다의 광선이 지나친다.](https://www.sssrobotics.com/images/articles/urdf-robot-import-sensors/diagram-collider.svg)
+
+*충돌 형상이 없는 큐브는 화면에 보여도 PhysX 라이다의 광선이 지나친다.*
 
 수업에서 다룬 PhysX 라이다와 미리 만들어진 Nova Carter의 RTX 라이다는 같은 방식으로 동작하지 않는다. PhysX 라이다 예제에서는 물리 충돌 형상이 중요하다. RTX 라이다는 렌더링 기반 센서로 다른 장면·재질 조건을 사용한다. 어떤 센서인지 먼저 확인한 뒤 감지 결과를 해석한다.
 
