@@ -324,7 +324,7 @@
     }catch(_){}finally{checkingSession=false;}
   };
   const session=checkSession();
-  setInterval(()=>{if(authenticated&&!document.hidden)checkSession();},5000);
+  setInterval(()=>{if(authenticated&&!document.hidden)checkSession();},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkSession();});
   window.addEventListener("focus",checkSession);
   window.addEventListener("pageshow",checkSession);
