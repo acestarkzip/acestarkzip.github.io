@@ -26,7 +26,7 @@ function setup(values, reduced = false) {
   const motion = { matches: reduced, addEventListener(_,fn) { this.change=fn; }, removeEventListener() {} };
   const context = {
     IntersectionObserver, MutationObserver, window:{IntersectionObserver,MutationObserver,matchMedia:()=>motion},
-    matchMedia:()=>motion, CSS:{supports:()=>true}, Intl,
+    matchMedia:()=>motion, CSS:{supports:()=>true}, Intl, getComputedStyle:()=>({color:"rgb(164, 228, 76)"}),
     document:{documentElement:{lang:"ko-KR"},querySelectorAll:()=>nodes,hidden:false,addEventListener(){}},
     location:{hash:"",pathname:"/"},
     performance:{now:()=>now}, requestAnimationFrame(fn){running.set(++id,fn);return id;},

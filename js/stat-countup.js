@@ -1,7 +1,7 @@
 /* Animate only the visual presentation; leave the live totals and their producers intact. */
 (() => {
   "use strict";
-  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .ab-counts i[data-count], .ph-stats dd";
+  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .sss-en-archive-heading .post-counter strong, .ab-counts i[data-count], .ph-stats dd";
   if (!("IntersectionObserver" in window) || !("MutationObserver" in window) ||
       !window.matchMedia || !CSS.supports("content", 'attr(data-sss-count-frame) / ""') ||
       !CSS.supports("-webkit-text-fill-color", "transparent")) return;
@@ -52,10 +52,13 @@
     observer.unobserve(state.node);
     entries.delete(state.node);
     if (glow && !motion.matches && state.node.animate) {
+      // One bright flash: near-white digits and a wide halo, fading back to the resting color.
+      // The fill is animated because the home page sets its counter color with !important.
       state.node.animate([
-        { textShadow: "0 0 10px rgba(164,228,76,.7)" },
-        { textShadow: "none" }
-      ], { duration: 420, easing: "ease-out" });
+        { webkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)" },
+        { webkitTextFillColor: "#f7ffe8", textShadow: "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)", offset: .14 },
+        { webkitTextFillColor: getComputedStyle(state.node).color, textShadow: "0 0 0 rgba(240,255,214,0), 0 0 0 rgba(164,228,76,0), 0 0 0 rgba(164,228,76,0)" }
+      ], { duration: 1000, easing: "ease-out" });
     }
   }
 
@@ -88,8 +91,13 @@
   motion.addEventListener?.("change", onMotion);
 
   // A header total may wrap its number in <strong>. Animate one leaf only.
-  const nodes = new Set(Array.from(document.querySelectorAll(selector), node =>
-    node.matches('.ph-stats dd') ? (node.querySelector('strong') || node) : node));
+  const nodes = new Set();
+  function collect() {
+    for (const match of document.querySelectorAll(selector)) {
+      const node = match.matches('.ph-stats dd') ? (match.querySelector('strong') || match) : match;
+      if (!nodes.has(node)) { nodes.add(node); watch(node); }
+    }
+  }
   function watch(node) {
     const state = { node, visible: false, running: false, frame: 0, target: 0, duration: SHORT };
     state.changes = new MutationObserver(() => {
@@ -111,6 +119,7 @@
      Counters of that section hold still on the way so they play once, on arrival. */
   function replayOnArrival(hash) {
     arrival?.cancel();
+    collect();
     let section = null;
     try { section = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (_) {}
     // #archive is an empty anchor placed right before its section.
@@ -151,5 +160,7 @@
   }, true);
 
   if (location.hash) replayOnArrival(location.hash); // Arriving from another page's menu.
-  for (const node of nodes) watch(node);
+  collect();
+  // The English archive total is built by a later deferred script.
+  document.addEventListener("DOMContentLoaded", collect, { once: true });
 })();
