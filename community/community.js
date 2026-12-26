@@ -463,7 +463,7 @@
     const caption = node("figcaption", "community-media-caption");
     const credits = node("div", "community-media-credits");
     if (media.image) credits.append(node("span", "", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit));
-    credits.append(node("span", "", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube" + (media.videoCredit ? " · " + media.videoCredit : "")));
+    credits.append(node("span", "community-video-credit", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube" + (media.videoCredit ? " · " + media.videoCredit : "")));
     const links = node("div", "community-media-links");
     if (photoViewer) links.append(photoViewer.trigger);
     links.append(openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href));
@@ -484,7 +484,7 @@
 
   function renderPost(post, options) {
     const detail = Boolean(options && options.detail);
-    const card = node("article", "community-post-card" + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
+    const card = node("article", "community-post-card" + (detail ? "" : " is-summary") + (post.pinned ? " is-pinned" : "") + (post.status === "hidden" ? " is-hidden" : ""));
     card.dataset.postId = post.id;
 
     const meta = node("div", "community-post-meta");
@@ -574,7 +574,6 @@
         preview.loading = "lazy";
         preview.decoding = "async";
         thumbnail.append(preview);
-        info.append(node("small", "", (isEnglish ? "Photo: " : "사진 출처: ") + sourceMedia.imageCredit));
         const content = node("div", "community-source-content");
         content.append(info, external);
         source.append(thumbnail, content);
