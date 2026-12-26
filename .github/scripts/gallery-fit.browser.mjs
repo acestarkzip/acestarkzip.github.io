@@ -133,6 +133,24 @@ for (const name of wanted) {
       assert.ok((await look()).immersive, 'opened sideways');
       await page.goBack();
       await page.waitForFunction(() => !document.querySelector('#gallery-dialog').open && !document.fullscreenElement);
+      // Album opened by its own link (homepage cards): no touch on this page, and the viewport resizes before the turn event.
+      const direct = await context.newPage(), session = await context.newCDPSession(direct);
+      await direct.addInitScript(() => {
+        let turning = false; window.asked = [];
+        Element.prototype.requestFullscreen = function () { asked.push(turning); return Promise.reject(new TypeError('Permissions check failed')); };
+        const add = ScreenOrientation.prototype.addEventListener;
+        ScreenOrientation.prototype.addEventListener = function (type, run, ...rest) { return add.call(this, type, (e) => setTimeout(() => { turning = true; run.call(this, e); turning = false; }, 100), ...rest); };
+      });
+      const metrics = (side) => session.send('Emulation.setDeviceMetricsOverride', { width: side ? 800 : 390, height: side ? 360 : 800, screenWidth: side ? 800 : 390, screenHeight: side ? 360 : 800, deviceScaleFactor: 1, mobile: true, screenOrientation: { type: side ? 'landscapePrimary' : 'portraitPrimary', angle: side ? 90 : 0 } });
+      await metrics(false);
+      await direct.goto(origin + '/gallery/?album=a&media=0');
+      await direct.waitForFunction(() => document.querySelector('#gallery-dialog').open);
+      await metrics(true);
+      await direct.waitForTimeout(600);
+      assert.ok(await direct.evaluate(() => asked.includes(true)), 'full screen must be requested during the turn itself');
+      const asked = await direct.evaluate(() => asked.length);
+      await direct.locator('#gallery-next').tap();
+      assert.ok(await direct.evaluate((n) => asked.length > n, asked), 'a touch hides the bars when the turn could not');
       await context.close();
     }
   } finally { await browser.close(); }
