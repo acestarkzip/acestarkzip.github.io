@@ -103,9 +103,8 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 </style>
 
 <link rel="stylesheet" href="/css/project-film.css?v=20261222-smooth-loop-v1">
-<link rel="stylesheet" href="/css/research-counts.css?v=20261226-v1">
 <link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v1">
-<script src="/js/stat-countup.js?v=20261226-v3" defer></script>
+<script src="/js/stat-countup.js?v=20261226-v2" defer></script>
 </head>
 <body class="en-page">
 <div class="site-noise" aria-hidden="true"></div>
@@ -147,18 +146,6 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <p class="hero-description">SSS Robotics explores robotics simulation and Physical AI, turning simulation-based engineering into systems designed for real-world deployment. Our academy offers independent OpenUSD exam preparation.</p>
 <div class="hero-actions"><a class="sss-community-cta archive-cta" href="/en/about/"><svg class="sss-community-orbit" viewBox="0 0 252 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="orbit-halo" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-beam" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/><path class="orbit-head" pathLength="100" d="M14 2 H238 Q250 2 250 14 V46 Q250 58 238 58 H14 Q2 58 2 46 V14 Q2 2 14 2Z"/></svg><span class="archive-cta-label">ABOUT THE LAB</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
 </div>
-<nav class="sss-home-counts" aria-label="Research records">
-<a href="/en/gallery/"><strong data-count="media">290</strong><span>Photos &amp; videos</span></a>
-<a href="/en/archive/"><strong data-count="posts">65</strong><span>Documents</span></a>
-<a href="/en/projects/"><strong data-count="projects">9</strong><span>Projects</span></a>
-</nav>
-<script>
-/* Reuse the totals the sections below already load; no extra API requests. */
-document.addEventListener("DOMContentLoaded",()=>{for(const [from,key] of [["home-gallery-photo-count","media"],["home-project-count","projects"]]){
-const source=document.getElementById(from),target=document.querySelector('.sss-home-counts [data-count="'+key+'"]');if(!source||!target)continue;
-const copy=()=>{const v=source.textContent.trim();if(/^[1-9][\d,]*$/.test(v)&&v!==target.textContent)target.textContent=v;};
-copy();new MutationObserver(copy).observe(source,{childList:true,characterData:true,subtree:true});}});
-</script>
 <div class="hero-side">
 
 <div class="sss-promotion" data-home-promotion role="region" aria-label="Featured promotions">
