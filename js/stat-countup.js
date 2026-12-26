@@ -36,15 +36,43 @@
     const run = Math.max(0, (duration - elapsed - HOLD) / (duration - HOLD));
     return Math.max(0, target - Math.ceil(Math.pow(target, run) - 1e-6));
   }
-  const observer = new IntersectionObserver(records => {
-    for (const record of records) {
-      const state = entries.get(record.target);
-      if (!state) continue;
-      state.visible = record.isIntersecting && record.intersectionRatio > 0;
-      if (state.visible) start(state);
-      else if (state.running) finish(state, false);
+  // Count while the number is in the middle half of the screen, where a reader can see it move.
+  // Leaving the screen re-arms it, so scrolling back up or down plays it again.
+  // Totals inside one .ab-counts block share an anchor: they start together once the whole block is in view.
+  const EDGE = 0.25;
+  const view = new IntersectionObserver(records => {
+    for (const record of records) for (const state of statesAt(record.target)) {
+      if (record.isIntersecting) {
+        state.pinned = nearPageEdge(record.boundingClientRect);
+        start(state);
+      } else {
+        stop(state, false);
+        state.pinned = state.centered = state.done = false;
+      }
     }
-  }, { threshold: 0.15 });
+  });
+  const band = new IntersectionObserver(records => {
+    for (const record of records) for (const state of statesAt(record.target)) {
+      state.centered = record.isIntersecting && record.intersectionRatio >= 0.5;
+      start(state);
+    }
+  }, { rootMargin: `-${EDGE * 100}% 0px`, threshold: 0.5 });
+  const group = new IntersectionObserver(records => {
+    for (const record of records) {
+      const tall = record.rootBounds && record.boundingClientRect.height > record.rootBounds.height * 0.95;
+      for (const state of statesAt(record.target)) {
+        state.centered = record.isIntersecting && record.intersectionRatio >= (tall ? 0.5 : 0.95);
+        start(state);
+      }
+    }
+  }, { rootMargin: "-12% 0px -4% 0px", threshold: [0.5, 0.95] });
+  const statesAt = anchor => [...entries.values()].filter(state => state.anchor === anchor);
+
+  // Numbers at the very top or bottom of a page can never scroll into the middle; count them on sight.
+  function nearPageEdge(rect) {
+    const height = window.innerHeight, middle = rect.top + rect.height / 2 + window.scrollY;
+    return middle < height * EDGE || document.documentElement.scrollHeight - middle < height * EDGE;
+  }
 
   /* One bright flash: near-white digits and a wide halo, fading back to the resting color.
      --sss-count-flash drives the text fill (see the CSS) because the home page sets its
@@ -64,23 +92,20 @@
     if (animation) animation.onfinish = () => node.removeAttribute(flashAttr);
   }
 
-  function finish(state, glow) {
+  function stop(state, glow) {
+    if (!state.running) return;
     cancelAnimationFrame(state.frame);
+    state.running = false;
+    state.done = true;
     state.node.removeAttribute(attr);
-    state.changes.disconnect();
-    observer.unobserve(state.node);
-    entries.delete(state.node);
-    if (glow && !motion.matches && state.node.animate) {
-      flash(state.node);
-    }
+    if (glow && !motion.matches && state.node.animate) flash(state.node);
   }
 
   function start(state) {
     if (arrival?.nodes.has(state.node)) return;
-    if (state.running || !state.visible || motion.matches) return;
+    if (state.running || state.done || !(state.centered || state.pinned) || motion.matches) return;
     const target = read(state.node);
-    if (target === null) return; // Ignore unloaded placeholders and error states.
-    if (target === 0) return finish(state, false);
+    if (!target) return; // Ignore zero, unloaded placeholders and error states.
     state.running = true;
     state.target = target;
     state.duration = durationFor(state.node, target);
@@ -91,7 +116,7 @@
     const tick = now => {
       const elapsed = Math.max(0, now - beginning);
       const done = elapsed >= state.duration;
-      if (done || document.hidden) return finish(state, done);
+      if (done || document.hidden) return stop(state, done);
       const current = format.format(valueAt(state.target, elapsed, state.duration));
       if (state.node.getAttribute(attr) !== current) state.node.setAttribute(attr, current);
       state.frame = requestAnimationFrame(tick);
@@ -99,35 +124,32 @@
     state.frame = requestAnimationFrame(tick);
   }
 
-  function onMotion(event) {
+  motion.addEventListener?.("change", event => {
     if (event.matches) arrival?.cancel();
-    if (event.matches) for (const state of entries.values()) finish(state, false);
-  }
-  motion.addEventListener?.("change", onMotion);
+    if (event.matches) for (const state of entries.values()) stop(state, false);
+  });
 
   // A header total may wrap its number in <strong>. Animate one leaf only.
-  const nodes = new Set();
   function collect() {
     for (const match of document.querySelectorAll(selector)) {
       const node = match.matches('.ph-stats dd') ? (match.querySelector('strong') || match) : match;
-      if (!nodes.has(node)) { nodes.add(node); watch(node); }
+      if (!entries.has(node)) watch(node);
     }
   }
   function watch(node) {
-    const state = { node, visible: false, running: false, frame: 0, target: 0, duration: SHORT };
-    state.changes = new MutationObserver(() => {
-      if (state.running) {
-        const target = read(node);
-        if (target === null || target === 0) finish(state, false);
-        else {
-          state.target = target;
-          state.duration = Math.max(state.duration, durationFor(node, target));
-        }
-      } else start(state);
-    });
-    state.changes.observe(node, { childList: true, characterData: true, subtree: true });
+    const block = node.closest(".ab-counts");
+    const state = { node, anchor: block || node, centered: false, pinned: false, done: false, running: false, frame: 0, target: 0, duration: SHORT };
+    new MutationObserver(() => {
+      if (!state.running) return start(state);
+      const target = read(node);
+      if (target) {
+        state.target = target;
+        state.duration = Math.max(state.duration, durationFor(node, target));
+      } else stop(state, false);
+    }).observe(node, { childList: true, characterData: true, subtree: true });
     entries.set(node, state);
-    observer.observe(node);
+    view.observe(state.anchor);
+    (block ? group : band).observe(state.anchor);
   }
 
   /* Header menu: once the scroll has settled on the chosen section, count up again there.
@@ -139,7 +161,7 @@
     try { section = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (_) {}
     // #archive is an empty anchor placed right before its section.
     if (section && !section.childElementCount) section = section.nextElementSibling;
-    const found = section ? Array.from(nodes).filter(node => section.contains(node)) : [];
+    const found = section ? Array.from(entries.keys()).filter(node => section.contains(node)) : [];
     if (!found.length) return;
     const inputs = ["wheel", "touchstart", "keydown"];
     const began = performance.now();
@@ -152,16 +174,26 @@
     // The visitor took over: let first-time counters run as usual, without a replay.
     const cancel = () => {
       release();
-      for (const node of found) if (entries.has(node)) start(entries.get(node));
+      for (const node of found) start(entries.get(node));
     };
     const check = now => {
       if (Math.abs(window.scrollY - lastY) >= 1) { lastY = window.scrollY; movedAt = now; }
       if (now - began < 400 || now - movedAt < 150) { frame = requestAnimationFrame(check); return; }
+      // On a slow load the jump may come later: wait until the section is really on screen.
+      const box = section.getBoundingClientRect();
+      if (box.top > window.innerHeight / 2 || box.bottom <= 0) {
+        if (now - began > 5000) return cancel();
+        frame = requestAnimationFrame(check);
+        return;
+      }
       release();
       for (const node of found) {
-        const state = entries.get(node);
-        if (state) finish(state, false);
-        watch(node);
+        const state = entries.get(node), rect = node.getBoundingClientRect();
+        stop(state, false);
+        state.done = false;
+        // Landing puts the heading near the top, outside the middle band: count it anyway.
+        if (rect.bottom > 0 && rect.top < window.innerHeight) state.pinned = true;
+        start(state);
       }
     };
     arrival = { nodes: new Set(found), cancel };
@@ -174,8 +206,10 @@
     if (link && link.hash && link.pathname === location.pathname && !motion.matches) replayOnArrival(link.hash);
   }, true);
 
-  if (location.hash) replayOnArrival(location.hash); // Arriving from another page's menu.
   collect();
-  // The English archive total is built by a later deferred script.
-  document.addEventListener("DOMContentLoaded", collect, { once: true });
+  // Later deferred scripts build the English archive total, so finish the setup after them.
+  document.addEventListener("DOMContentLoaded", () => {
+    collect();
+    if (location.hash) replayOnArrival(location.hash); // Arriving from another page's menu.
+  }, { once: true });
 })();
