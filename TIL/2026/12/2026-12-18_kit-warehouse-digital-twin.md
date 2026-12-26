@@ -351,7 +351,7 @@ flowchart TD
 
 ## 15. 다음 글
 
-이 글로 NVIDIA DLI 로보틱스 20일 과정 연구노트를 마친다. 처음부터 다시 보려면 1일차 자율로봇의 기본 원리부터 차례로 읽으면 된다.
+다음 글에서는 이 창고를 실제로 만져 본다. 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다.
 
 **NVIDIA DLI 로보틱스 연구노트 시리즈**
 
@@ -375,6 +375,11 @@ flowchart TD
 18. [이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기](https://www.sssrobotics.com/archive/mobile-dock-cup-pick-integration/)
 19. [MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별](https://www.sssrobotics.com/archive/mobilitygen-warehouse-patrol-dataset/)
 20. Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합 (이 글)
+21. [USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험](https://www.sssrobotics.com/archive/warehouse-measure-section-physics-experiments/)
+22. [Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기](https://www.sssrobotics.com/archive/kit-extension-warehouse-layout-tools/)
+23. [합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수](https://www.sssrobotics.com/archive/synthetic-dataset-quality-check-seed-leakage/)
+24. [Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로](https://www.sssrobotics.com/archive/cosmos-restyle-simulation-video-labels/)
+25. [로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기](https://www.sssrobotics.com/archive/groot-so101-policy-evaluation-success-rate/)
 
 ## References
 

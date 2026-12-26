@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="시험관을 거치대에 꽂는 로봇팔 AI 정책을 시뮬레이션에서 시험하는 방법을 정리한다. 성공의 기준을 정하고, 기록에서 실패를 세 종류로 나누고, 조건을 하나씩 바꿔 원인을 찾고, 10번의 결과로 어디까지 말할 수 있는지 입문자 눈높이로 설명한다."><link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/groot-so101-policy-evaluation-success-rate/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기"><meta property="og:description" content="시험관을 거치대에 꽂는 로봇팔 AI 정책을 시뮬레이션에서 시험하는 방법을 정리한다. 성공의 기준을 정하고, 기록에서 실패를 세 종류로 나누고, 조건을 하나씩 바꿔 원인을 찾고, 10번의 결과로 어디까지 말할 수 있는지 입문자 눈높이로 설명한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/groot-so101-policy-evaluation-success-rate/"><meta property="og:site_name" content="S급로봇연구소"><meta property="article:published_time" content="2026-12-24"><meta property="article:modified_time" content="2026-12-26"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/groot-so101-policy-evaluation-success-rate/#blogposting","headline":"로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기","description":"시험관을 거치대에 꽂는 로봇팔 AI 정책을 시뮬레이션에서 시험하는 방법을 정리한다. 성공의 기준을 정하고, 기록에서 실패를 세 종류로 나누고, 조건을 하나씩 바꿔 원인을 찾고, 10번의 결과로 어디까지 말할 수 있는지 입문자 눈높이로 설명한다.","datePublished":"2026-12-24","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/groot-so101-policy-evaluation-success-rate/"},"inLanguage":"ko","author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-26","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기"}]}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261225-toc-motion-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 25</span><time datetime="2026-12-24">2026-12-24</time></div>
+<h1 class="article-title" id="article-title">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</h1><p class="rn-description">시험관을 거치대에 꽂는 로봇팔 AI 정책을 시뮬레이션에서 시험하는 방법을 정리한다. 성공의 기준을 정하고, 기록에서 실패를 세 종류로 나누고, 조건을 하나씩 바꿔 원인을 찾고, 10번의 결과로 어디까지 말할 수 있는지 입문자 눈높이로 설명한다.</p>
+<div class="rn-meta"><span>2026.12.24</span><span>입문 · 평가 방법</span><span>NVIDIA DLI 시리즈 25</span></div><div class="rn-tags"><span>GR00T</span><span>SO-101</span><span>VLA</span><span>정책 평가</span><span>성공률</span><span>신뢰구간</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 무엇을 시험하나</a><a href="#section-4">2. 보고, 움직이고, 다시 본다</a><a href="#section-5">3. 성공률을 잰다</a><a href="#section-6">4. 실패를 세 종류로 나눈다</a><a href="#section-7">5. 낯선 조건에서 시험한다</a><a href="#section-8">6. 10번으로 어디까지 말할 수 있나</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 핵심 정리</a><a href="#section-11">9. 시리즈를 마치며</a><a href="#section-12">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>로봇 영상 한 편이 성공했다고 정책이 좋은 것은 아니다. 같은 조건으로 여러 번 돌려 성공률을 재고, 실패한 이유까지 나눠 세야 고칠 곳이 보인다.</li>
+<li>GR00T N1.6을 시험관 옮기기에 맞춰 추가 학습한 정책은 익숙한 조건에서 10번 중 5번, 조건을 섞자 10번 중 1번 성공했다. 강의 시연 기록이다.</li>
+<li>기록에 "꽂았다"는 표시가 있어도 실패일 수 있다. 약 0.4초 동안 그대로 서 있어야 성공으로 센다.</li>
+<li>10번은 적다. 50%라는 결과로 짐작할 수 있는 진짜 성공률은 24~76%다. 표본 크기를 함께 적어야 정직한 숫자가 된다.</li>
+</ul>
+<p><strong>English summary:</strong> This note evaluates a GR00T N1.6 policy fine-tuned for a SO-101 arm that puts a vial into a rack, entirely in simulation. It explains the observe, act, repeat loop between the policy server and the simulator, how to read episode logs, how to sort failures into three kinds, and why ten episodes cannot settle a comparison. Results come from a lecture demonstration, not from a new run or a real robot.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한 글이다. 본문의 성공률은 강의 시연 기록이며, 필자가 새로 실행하거나 실제 로봇으로 잰 결과가 아니다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p><a href="/archive/cosmos-restyle-simulation-video-labels/">24일차</a>까지는 로봇이 배울 데이터를 다뤘다. 마지막 글은 반대쪽 끝이다. <strong>이미 학습한 정책을 어떻게 시험하고, 결과를 어디까지 믿을 것인가</strong>를 정리한다.</p>
+<p>1~2절에서 무엇을 시험하는지 보고, 3~4절에서 성공률을 재고 실패를 나눈다. 5~6절은 조건을 바꾼 시험과 숫자를 읽는 법이다. 학습 방법은 다루지 않는다.</p>
+<h2 id="section-3">1. 무엇을 시험하나</h2>
+<h3>시험관을 집어 거치대에 꽂는 일</h3>
+<p>SO-101은 관절 다섯 개와 그리퍼로 된 작은 로봇팔이다. 설계가 공개되어 있어 직접 만들 수 있다. 이 로봇에게 영어 문장으로 일을 시킨다.</p>
+<pre class="text"><code>Pick up the vial and place it in the yellow rack
+(시험관을 집어 노란 거치대에 놓아라)</code></pre>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/groot-so101-policy-evaluation-success-rate/image-01-task.webp" alt="시험할 작업의 세 단계. 24일차에 쓴 시뮬레이션 영상의 장면이다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="370" srcset="https://www.sssrobotics.com/images/articles/groot-so101-policy-evaluation-success-rate/image-01-task-480.webp 480w, https://www.sssrobotics.com/images/articles/groot-so101-policy-evaluation-success-rate/image-01-task-768.webp 768w, https://www.sssrobotics.com/images/articles/groot-so101-policy-evaluation-success-rate/image-01-task-960.webp 960w, https://www.sssrobotics.com/images/articles/groot-so101-policy-evaluation-success-rate/image-01-task.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">시험할 작업의 세 단계. 24일차에 쓴 시뮬레이션 영상의 장면이다</p>
+<h3>정책은 본 것을 따라 한다</h3>
+<p>이 일을 맡은 정책은 GR00T N1.6이다. 카메라 이미지와 문장을 이해해 로봇의 동작을 내놓는 모델이다. 공개된 모델은 이 작업을 모르므로, 사람이 시뮬레이션 로봇을 조종해 만든 시연 75개로 추가 학습했다.</p>
+<p>여기에 시험의 핵심이 숨어 있다. 시연 75개에서 본 것과 비슷하면 잘하고, 다르면 어떻게 할지 배운 적이 없다. 그래서 <strong>익숙한 조건</strong>과 <strong>낯선 조건</strong>에서 따로 시험해야 한다.</p>
+<h2 id="section-4">2. 보고, 움직이고, 다시 본다</h2>
+<p>정책과 시뮬레이터는 따로 켜서 연결한다. 시뮬레이터가 지금 상태를 보내면 정책 서버가 다음 동작 16개를 돌려준다.</p>
+<div class="diagram"><div class="diagram-label">정책 실행 순서 · 움직이는 도식</div><div role="img" aria-label="상태를 보내고 동작 16개를 받아 차례로 실행한 뒤, 다시 상태를 보낸다"><svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"><style>.d25loopup{animation:d25loopup 6s infinite}.d25loopdn{animation:d25loopdn 6s infinite}.d25loopst{opacity:.2;animation:d25loopst 6s infinite}.d25loopth{animation:d25loopth 6s infinite}@keyframes d25loopup{0%{transform:translateX(0);opacity:1}18%{transform:translateX(130px);opacity:1}20%,97%{transform:translateX(130px);opacity:0}100%{transform:translateX(0);opacity:0}}@keyframes d25loopdn{0%,30%{transform:translateX(0);opacity:0}32%{transform:translateX(0);opacity:1}48%{transform:translateX(-130px);opacity:1}50%,100%{transform:translateX(-130px);opacity:0}}@keyframes d25loopth{0%,18%{opacity:0}20%,30%{opacity:1}33%,100%{opacity:0}}@keyframes d25loopst{0%,1%{opacity:.2}2%,40%{opacity:1}44%,100%{opacity:.2}}.d25loops0{animation-delay:3.00s;animation-fill-mode:backwards}.d25loops1{animation-delay:3.17s;animation-fill-mode:backwards}.d25loops2{animation-delay:3.34s;animation-fill-mode:backwards}.d25loops3{animation-delay:3.51s;animation-fill-mode:backwards}.d25loops4{animation-delay:3.68s;animation-fill-mode:backwards}.d25loops5{animation-delay:3.85s;animation-fill-mode:backwards}.d25loops6{animation-delay:4.02s;animation-fill-mode:backwards}.d25loops7{animation-delay:4.19s;animation-fill-mode:backwards}.d25loops8{animation-delay:4.36s;animation-fill-mode:backwards}.d25loops9{animation-delay:4.53s;animation-fill-mode:backwards}.d25loops10{animation-delay:4.70s;animation-fill-mode:backwards}.d25loops11{animation-delay:4.87s;animation-fill-mode:backwards}.d25loops12{animation-delay:5.04s;animation-fill-mode:backwards}.d25loops13{animation-delay:5.21s;animation-fill-mode:backwards}.d25loops14{animation-delay:5.38s;animation-fill-mode:backwards}.d25loops15{animation-delay:5.55s;animation-fill-mode:backwards}@media(prefers-reduced-motion:reduce){[class^="d25loop"]{animation:none!important;opacity:1}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">보고, 16번 움직이고, 다시 본다</text><rect x="20" y="48" width="150" height="120" rx="6" fill="#16251a" stroke="#557a3a" stroke-width="1.4" /><text x="95" y="74" fill="#96e400" font-size="16" text-anchor="middle" font-weight="700">시뮬레이션</text><text x="95" y="100" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">카메라 2대</text><text x="95" y="122" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">관절 각도</text><text x="95" y="144" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">지시 문장</text><rect x="310" y="48" width="150" height="120" rx="6" fill="#16251a" stroke="#557a3a" stroke-width="1.4" /><text x="385" y="74" fill="#96e400" font-size="16" text-anchor="middle" font-weight="700">정책 서버</text><text x="385" y="100" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">GR00T N1.6</text><text x="385" y="132" fill="#ffb454" font-size="14" text-anchor="middle" font-weight="600" class="d25loopth">계산 중…</text><line x1="172" y1="86" x2="308" y2="86" stroke="#557a3a" stroke-width="2" /><line x1="172" y1="132" x2="308" y2="132" stroke="#557a3a" stroke-width="2" /><text x="240" y="64" fill="#6cc7e8" font-size="13" text-anchor="middle" font-weight="400">지금 상태</text><text x="240" y="156" fill="#ffb454" font-size="13" text-anchor="middle" font-weight="400">다음 동작 16개</text><circle cx="176" cy="86" r="8" fill="#6cc7e8" stroke="none" stroke-width="2" class="d25loopup" /><circle cx="304" cy="132" r="8" fill="#ffb454" stroke="none" stroke-width="2" class="d25loopdn" /><text x="20" y="202" fill="#a9b8a2" font-size="14" text-anchor="start" font-weight="400">로봇이 차례로 실행하는 동작 (약 0.27초)</text><rect x="20.0" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops0" /><rect x="47.6" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops1" /><rect x="75.2" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops2" /><rect x="102.80000000000001" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops3" /><rect x="130.4" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops4" /><rect x="158.0" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops5" /><rect x="185.60000000000002" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops6" /><rect x="213.20000000000002" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops7" /><rect x="240.8" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops8" /><rect x="268.4" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops9" /><rect x="296.0" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops10" /><rect x="323.6" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops11" /><rect x="351.20000000000005" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops12" /><rect x="378.8" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops13" /><rect x="406.40000000000003" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops14" /><rect x="434.0" y="214" width="22" height="30" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" class="d25loopst d25loops15" /><text x="240" y="276" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">이 16칸을 실행하는 동안에는 새 이미지를 보지 않는다</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">상태를 보내고 동작 16개를 받아 차례로 실행한 뒤, 다시 상태를 보낸다</p>
+<p>동작 16개는 시뮬레이션 시간으로 약 0.27초다. 그동안 로봇은 새 이미지를 보지 않는다. 시험관이 미끄러져도 다음 이미지를 볼 때까지는 원래 계획대로 움직인다. 한 번에 받는 동작이 많으면 계산은 줄지만 반응은 늦어진다.</p>
+<p>⚠️ 둘을 한 PC에서 켜면 그래픽 메모리가 빠듯하다. 12GB 카드에서 평가할 때 최대 9.6GB까지 썼다. 그것도 쓰지 않는 거리 카메라와 반사 효과를 끈 상태다. 평가할 때는 다른 3D 프로그램을 모두 닫는다.</p>
+<h2 id="section-5">3. 성공률을 잰다</h2>
+<h3>성공의 뜻부터 정한다</h3>
+<p>"꽂으면 성공"으로는 부족하다. 살짝 걸쳤다가 넘어지는 경우가 있기 때문이다. 이 평가의 규칙은 이렇다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>규칙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>성공</td>
+<td>시험관이 거치대에 꽂힌 채 약 0.4초 동안 서 있다.</td>
+</tr>
+<tr class="even">
+<td>실패</td>
+<td>7.5초 안에 성공하지 못한다. 그 안에서는 몇 번이든 다시 잡아도 된다.</td>
+</tr>
+<tr class="odd">
+<td>한 회차</td>
+<td>시험관이 처음 자리로 돌아간 상태에서 시작해 성공이나 시간 초과로 끝난다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>기록 읽는 법</h3>
+<p>회차마다 로봇이 한 일이 세 가지 표시로 남는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>표시</th>
+<th>뜻</th>
+<th>착각하기 쉬운 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>[GRASP]</code></td>
+<td>시험관을 잡아 들었다.</td>
+<td>여러 번 나올 수 있다. 놓치고 다시 잡은 것이다.</td>
+</tr>
+<tr class="even">
+<td><code>[RELEASE]</code></td>
+<td>쥐는 힘이 풀렸다.</td>
+<td>떨어뜨려도, 제대로 꽂고 놓아도 같은 표시다.</td>
+</tr>
+<tr class="odd">
+<td><code>[RACK]</code></td>
+<td>거치대에 꽂힌 것을 처음 확인했다.</td>
+<td>아직 성공이 아니다. 잠시 서 있어야 한다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>진행 줄에 나오는 성공률도 함정이다. <code>ep 5</code> 줄의 숫자는 5회차가 아니라 <strong>4회차까지</strong> 끝난 결과다. 10번의 성공률을 알고 싶으면 <code>ep 11</code> 줄을 봐야 한다.</p>
+<h3>결과: 10번 중 5번</h3>
+<div class="diagram"><div class="diagram-label">회차별 결과 · 움직이는 도식</div><div role="img" aria-label="한 칸이 한 회차다. 위는 익숙한 조건, 아래는 조건을 섞은 시험이다"><svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg"><style>.d25episodese{animation:d25episodese 8s infinite}@keyframes d25episodese{0%{opacity:.08}4%,100%{opacity:1}}.d25episodese0{animation:d25episodese0 8s infinite}@keyframes d25episodese0{0%,3%{opacity:.1}6%,96%{opacity:1}100%{opacity:.1}}.d25episodese1{animation:d25episodese1 8s infinite}@keyframes d25episodese1{0%,10%{opacity:.1}13%,96%{opacity:1}100%{opacity:.1}}.d25episodese2{animation:d25episodese2 8s infinite}@keyframes d25episodese2{0%,17%{opacity:.1}20%,96%{opacity:1}100%{opacity:.1}}.d25episodese3{animation:d25episodese3 8s infinite}@keyframes d25episodese3{0%,24%{opacity:.1}27%,96%{opacity:1}100%{opacity:.1}}.d25episodese4{animation:d25episodese4 8s infinite}@keyframes d25episodese4{0%,31%{opacity:.1}34%,96%{opacity:1}100%{opacity:.1}}.d25episodese5{animation:d25episodese5 8s infinite}@keyframes d25episodese5{0%,38%{opacity:.1}41%,96%{opacity:1}100%{opacity:.1}}.d25episodese6{animation:d25episodese6 8s infinite}@keyframes d25episodese6{0%,45%{opacity:.1}48%,96%{opacity:1}100%{opacity:.1}}.d25episodese7{animation:d25episodese7 8s infinite}@keyframes d25episodese7{0%,52%{opacity:.1}55%,96%{opacity:1}100%{opacity:.1}}.d25episodese8{animation:d25episodese8 8s infinite}@keyframes d25episodese8{0%,59%{opacity:.1}62%,96%{opacity:1}100%{opacity:.1}}.d25episodese9{animation:d25episodese9 8s infinite}@keyframes d25episodese9{0%,66%{opacity:.1}69%,96%{opacity:1}100%{opacity:.1}}@media(prefers-reduced-motion:reduce){[class^="d25episodes"]{animation:none!important;opacity:1}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">기본 조건</text><g class="d25episodese d25episodese0"><rect x="20" y="40" width="38" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="39" y="65" fill="#96e400" font-size="18" text-anchor="middle" font-weight="700">○</text></g><g class="d25episodese d25episodese1"><rect x="64" y="40" width="38" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="83" y="65" fill="#96e400" font-size="18" text-anchor="middle" font-weight="700">○</text></g><g class="d25episodese d25episodese2"><rect x="108" y="40" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="127" y="65" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese3"><rect x="152" y="40" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="171" y="65" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese4"><rect x="196" y="40" width="38" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="215" y="65" fill="#96e400" font-size="18" text-anchor="middle" font-weight="700">○</text></g><g class="d25episodese d25episodese5"><rect x="240" y="40" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="259" y="65" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese6"><rect x="284" y="40" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="303" y="65" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese7"><rect x="328" y="40" width="38" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="347" y="65" fill="#96e400" font-size="18" text-anchor="middle" font-weight="700">○</text></g><g class="d25episodese d25episodese8"><rect x="372" y="40" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="391" y="65" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese9"><rect x="416" y="40" width="38" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="435" y="65" fill="#96e400" font-size="18" text-anchor="middle" font-weight="700">○</text></g><text x="460" y="28" fill="#96e400" font-size="15" text-anchor="end" font-weight="700">10회 중 5회</text><text x="20" y="118" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">조건을 섞은 평가</text><g class="d25episodese d25episodese0"><rect x="20" y="130" width="38" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="39" y="155" fill="#96e400" font-size="18" text-anchor="middle" font-weight="700">○</text></g><g class="d25episodese d25episodese1"><rect x="64" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="83" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese2"><rect x="108" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="127" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese3"><rect x="152" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="171" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese4"><rect x="196" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="215" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese5"><rect x="240" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="259" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese6"><rect x="284" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="303" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese7"><rect x="328" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="347" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese8"><rect x="372" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="391" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><g class="d25episodese d25episodese9"><rect x="416" y="130" width="38" height="38" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="435" y="155" fill="#ff7a66" font-size="18" text-anchor="middle" font-weight="700">×</text></g><text x="460" y="118" fill="#ff7a66" font-size="15" text-anchor="end" font-weight="700">10회 중 1회</text><text x="240" y="204" fill="#a9b8a2" font-size="13" text-anchor="middle" font-weight="400">○ 성공, × 실패 (강의 시연 기록)</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">한 칸이 한 회차다. 위는 익숙한 조건, 아래는 조건을 섞은 시험이다</p>
+<p>기본 조건에서 10번 중 5번 성공했다. 같은 명령을 한 번 더 돌리자 10번 중 6번이었다. 정책도 조건도 그대로인데 숫자가 움직였다. 이 흔들림은 6절에서 다시 다룬다.</p>
+<h2 id="section-6">4. 실패를 세 종류로 나눈다</h2>
+<p>성공률 50%만으로는 무엇을 고칠지 알 수 없다. 실패한 회차의 <strong>마지막 표시</strong>를 보고 나눈다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>종류</th>
+<th>마지막 표시</th>
+<th>의심할 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>한 번도 못 잡음</td>
+<td>표시가 없다</td>
+<td>시험관을 찾는 눈, 다가가는 각도</td>
+</tr>
+<tr class="even">
+<td>잡은 채 끝남</td>
+<td><code>[GRASP]</code></td>
+<td>옮기는 동작, 거치대를 찾는 눈</td>
+</tr>
+<tr class="odd">
+<td>놓친 채 끝남</td>
+<td><code>[RELEASE]</code>나 <code>[RACK]</code></td>
+<td>쥐는 위치와 세기, 꽂는 마지막 동작</td>
+</tr>
+</tbody>
+</table></div>
+<p>순서가 중요하다. <strong>먼저</strong> 성공과 실패를 가르고, 실패한 회차만 마지막 표시로 나눈다. 성공한 회차도 <code>[RELEASE]</code>로 끝날 수 있기 때문이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>시험</th>
+<th>못 잡음</th>
+<th>잡은 채 끝남</th>
+<th>놓친 채 끝남</th>
+<th>성공</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>기본 조건</td>
+<td>2</td>
+<td>0</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>조건을 섞음</td>
+<td>1</td>
+<td>3</td>
+<td>5</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>조건을 섞자 "잡은 채 끝남"이 새로 생겼다. 시험관은 잡았는데 거치대로 가지 못했다는 뜻이다. 잡는 연습만 더 시켜서는 풀리지 않을 문제가 하나 드러난 셈이다.</p>
+<h2 id="section-7">5. 낯선 조건에서 시험한다</h2>
+<p>두 번째 시험에서는 회차마다 세 가지를 무작위로 바꿨다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>바꾼 것</th>
+<th>범위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>로봇의 색</td>
+<td>네 가지</td>
+</tr>
+<tr class="even">
+<td>조명과 배경</td>
+<td>밝기, 색온도, 배경 사진 24장</td>
+</tr>
+<tr class="odd">
+<td>작업 매트의 각도</td>
+<td>기본은 약 ±6°, 섞은 시험은 약 ±17°</td>
+</tr>
+</tbody>
+</table></div>
+<p>결과는 10번 중 1번이었다. 다시 돌렸을 때는 한 번도 성공하지 못했다. 사람 눈에는 여전히 쉬운 장면이지만, 정책에는 시연에서 보지 못한 장면이다.</p>
+<h3>무엇이 범인일까</h3>
+<p>세 가지를 한꺼번에 바꿨으므로 이 결과만으로는 범인을 모른다. <a href="/archive/warehouse-measure-section-physics-experiments/">21일차</a>의 마찰 실험과 같은 방법이 필요하다. 한 번에 하나만 켠다.</p>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="기본 조건, 로봇 색만, 조명·배경만, 매트 각도만, 가장 많이 떨어진 조건 찾기, 그 조건의 시연 더하기"><svg viewBox="0 0 480 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f253m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f253m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f253m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f253m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f253m)"/><line x1="169" y1="113" x2="139" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f253m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">기본 조건</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">로봇 색만</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">조명·배경만</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">매트 각도만</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="109.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">가장 많이 떨어진</text><text x="253.0" y="127.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">조건 찾기</text><rect x="1" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">6</text><text x="81.0" y="109.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">그 조건의 시연</text><text x="81.0" y="127.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">더하기</text></svg></div></div>
+<p>⚠️ 설정 파일을 고치기 전에 복사본을 남기고, 평가가 끝날 때마다 기록 파일의 이름을 바꾼다. 다음 평가가 같은 이름으로 덮어쓰면 비교할 근거가 사라진다.</p>
+<p>범인을 찾은 뒤의 해결은 두 갈래다. 그 조건의 시연을 더 모으거나, 24일차처럼 있는 시연의 겉모습을 다양하게 바꿔 학습에 더한다. 매트 각도처럼 <strong>움직임 자체가 달라지는 조건</strong>은 겉모습만 바꿔서는 해결되지 않으므로 새 시연이 필요하다.</p>
+<h2 id="section-8">6. 10번으로 어디까지 말할 수 있나</h2>
+<p>동전을 10번 던져 앞면이 5번 나왔다고 동전이 정확히 반반이라고 확신할 수는 없다. 성공률도 같다. 10번의 결과로 짐작할 수 있는 진짜 성공률의 범위(95% 신뢰구간)는 생각보다 넓다.</p>
+<div class="diagram"><div class="diagram-label">신뢰구간</div><div role="img" aria-label="막대는 진짜 성공률이 있을 법한 범위다. 두 막대가 24%에서 40% 사이에서 겹친다"><svg viewBox="0 0 480 230" xmlns="http://www.w3.org/2000/svg"><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">10번으로 짐작할 수 있는 진짜 성공률의 범위 (95%)</text><rect x="191.6" y="44" width="54.4" height="140" fill="#fff" opacity=".07"/><text x="20" y="89" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">기본 조건</text><line x1="191.6" y1="84" x2="368.4" y2="84" stroke="#96e400" stroke-width="8" stroke-linecap="round" opacity=".55"/><circle cx="280.0" cy="84" r="8" fill="#96e400" stroke="none" stroke-width="2" /><text x="191.6" y="112" fill="#96e400" font-size="13" text-anchor="middle" font-weight="400">24%</text><text x="368.4" y="112" fill="#96e400" font-size="13" text-anchor="middle" font-weight="400">76%</text><text x="280.0" y="70" fill="#96e400" font-size="14" text-anchor="middle" font-weight="700">50%</text><text x="20" y="157" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">섞은 조건</text><line x1="116.8" y1="152" x2="246.0" y2="152" stroke="#ff7a66" stroke-width="8" stroke-linecap="round" opacity=".55"/><circle cx="144.0" cy="152" r="8" fill="#ff7a66" stroke="none" stroke-width="2" /><text x="116.8" y="180" fill="#ff7a66" font-size="13" text-anchor="middle" font-weight="400">2%</text><text x="246.0" y="180" fill="#ff7a66" font-size="13" text-anchor="middle" font-weight="400">40%</text><text x="144.0" y="138" fill="#ff7a66" font-size="14" text-anchor="middle" font-weight="700">10%</text><text x="240" y="212" fill="#a9b8a2" font-size="14" text-anchor="middle" font-weight="400">밝은 띠에서 두 범위가 겹친다</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">막대는 진짜 성공률이 있을 법한 범위다. 두 막대가 24%에서 40% 사이에서 겹친다</p>
+<p>5번과 1번의 차이가 우연으로도 나올 수 있는지 계산하면 확률이 약 14%다. 흔히 쓰는 기준 5%보다 크다. 그래서 이렇게 적는 것이 정확하다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>과한 말</th>
+<th>맞는 말</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>성공률이 50%인 정책이다.</td>
+<td>시뮬레이션에서 10번 중 5번 성공했다.</td>
+</tr>
+<tr class="even">
+<td>조건을 바꾸면 성능이 5분의 1이 된다.</td>
+<td>크게 떨어지는 경향이 보인다. 횟수를 늘려 확인해야 한다.</td>
+</tr>
+<tr class="odd">
+<td>실제 로봇에서도 절반은 된다.</td>
+<td>실제 로봇에서는 재지 않았다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>횟수를 늘리면 범위가 좁아진다. 100번 중 50번이라면 같은 50%라도 약 40~60%다. 비교할 정책이나 조건마다 같은 횟수로 돌리고, 결과는 비율이 아니라 "몇 번 중 몇 번"으로 남긴다.</p>
+<p>NVIDIA의 SO-101 학습 자료도 이 단계에서 50~70% 정도를 예상하라고 안내하고, 적은 시연으로 만든 정책은 새로운 상황에 약할 수 있다고 설명한다. 50%는 실패가 아니라 <strong>개선을 시작할 기준점</strong>이다.</p>
+<h2 id="section-9">7. 직접 따라가기: 실습 로드맵</h2>
+<h3>전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="정책 서버 켜기, 화면 보며 3회, 화면 없이 10회, 실패 나누기, 조건 섞어 10회, 하나씩 켜서 비교"><svg viewBox="0 0 480 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f255m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f255m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f255m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f255m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f255m)"/><line x1="169" y1="113" x2="139" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f255m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">정책 서버 켜기</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">화면 보며 3회</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">화면 없이 10회</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">실패 나누기</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">조건 섞어 10회</text><rect x="1" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">6</text><text x="81.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">하나씩 켜서 비교</text></svg></div></div>
+<h3>필요 환경</h3>
+<ul>
+<li>OS·GPU: Ubuntu 24.04, NVIDIA GPU 12GB 이상</li>
+<li>저장 공간: 컨테이너와 정책 파일을 풀려면 약 85GB가 비어 있어야 한다. 시작 전에 가장 먼저 확인한다.</li>
+<li>도구: Docker. 정책 서버와 시뮬레이터를 각각 컨테이너로 켠다.</li>
+<li>큰 파일을 받기 어렵다면: 1, 3, 4, 6절은 PC 없이 표만으로도 연습할 수 있다. 위의 회차 결과로 성공률과 실패 종류를 직접 세어 본다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>연결</td>
+<td>정책 서버를 켜고 시뮬레이터를 붙인다.</td>
+<td>로봇이 시험관 쪽으로 움직인다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>눈으로 보기</td>
+<td>화면을 켜고 3회 돌린다.</td>
+<td>표시와 실제 동작을 짝지을 수 있다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>기준 재기</td>
+<td>화면 없이 10회 돌린다.</td>
+<td>"몇 번 중 몇 번"과 기록 파일이 남는다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>나누기</td>
+<td>실패를 세 종류로 센다.</td>
+<td>합계가 10회와 맞는다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>흔들기</td>
+<td>조건을 섞어 같은 횟수로 돌린다.</td>
+<td>실패 종류가 어떻게 달라졌는지 말한다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>범인 찾기</td>
+<td>조건을 하나씩만 켠다.</td>
+<td>가장 크게 떨어진 조건을 고른다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>기록 파일에서 회차별 결과를 표로 만드는 스크립트</td>
+<td><code>ep N</code> 줄을 N-1회까지의 결과로 읽는지</td>
+</tr>
+<tr class="even">
+<td>실패를 마지막 표시로 나누는 함수</td>
+<td>성공한 회차를 먼저 빼는지</td>
+</tr>
+<tr class="odd">
+<td>성공 횟수로 신뢰구간을 계산하는 함수</td>
+<td>표본이 적을 때 쓰는 방법(Wilson 등)인지</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-10">8. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>정책(policy)</td>
+<td>지금 보는 것을 받아 다음 동작을 정하는 모델이다.</td>
+</tr>
+<tr class="even">
+<td>VLA</td>
+<td>이미지와 문장을 받아 동작을 내놓는 모델의 종류다.</td>
+</tr>
+<tr class="odd">
+<td>시연(demonstration)</td>
+<td>사람이 로봇을 조종해 보여 준 예시다.</td>
+</tr>
+<tr class="even">
+<td>동작 묶음(action chunk)</td>
+<td>한 번에 받아 차례로 실행하는 동작 여러 개다.</td>
+</tr>
+<tr class="odd">
+<td>성공률</td>
+<td>성공 횟수를 전체 횟수로 나눈 값이다. 횟수와 함께 적는다.</td>
+</tr>
+<tr class="even">
+<td>신뢰구간</td>
+<td>진짜 값이 있을 법한 범위다. 횟수가 많을수록 좁아진다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>스스로 점검하기</h3>
+<details>
+<summary>
+기록에 [RACK]이 있는데 실패로 나왔다. 오류일까?
+</summary>
+<p>아니다. 꽂힌 것을 한 번 확인했을 뿐이다. 약 0.4초를 버티지 못하고 넘어지면 실패다. 시연에서도 조건을 섞은 9회차가 그랬다.</p>
+</details>
+<details>
+<summary>
+ep 6 줄에 60%라고 나왔다. 몇 번 중 몇 번 성공한 것일까?
+</summary>
+<p>5번 중 3번이다. 6회차가 아니라 5회차까지 끝난 결과이기 때문이다.</p>
+</details>
+<details>
+<summary>
+정책 A는 10번 중 6번, B는 10번 중 5번 성공했다. A를 골라야 할까?
+</summary>
+<p>아직 고를 수 없다. 같은 정책을 다시 돌려도 5번과 6번이 나왔다. 횟수를 늘려 다시 비교한다.</p>
+</details>
+<details>
+<summary>
+잡은 채 끝나는 실패가 많다. 어떤 시연을 더 모을까?
+</summary>
+<p>잡는 순간보다 잡은 뒤 거치대까지 옮기는 장면이 다양한 시연이 필요하다.</p>
+</details>
+<h2 id="section-11">9. 시리즈를 마치며</h2>
+<p>이 글로 NVIDIA DLI 로보틱스 25일 과정 연구노트를 마친다. 창고를 재는 일부터 AI 정책의 성공률을 읽는 일까지, 마지막 다섯 편의 공통점은 하나다. 눈으로 보고 판단하지 않고 <strong>세고, 재고, 하나씩 바꿔 본다</strong>. 처음부터 다시 보려면 1일차부터 차례로 읽으면 된다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
+<li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+<li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
+<li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
+<li>로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기 (이 글)</li>
+</ol>
+<h2 id="section-12">References</h2>
+<ul>
+<li><a href="https://github.com/NVIDIA/Isaac-GR00T">NVIDIA Isaac GR00T 저장소</a></li>
+<li><a href="https://research.nvidia.com/labs/gear/gr00t-n1_6/index.html">NVIDIA GEAR — GR00T N1.6</a></li>
+<li><a href="https://docs.nvidia.com/learning/physical-ai/sim-to-real-so-101/latest/index.html">NVIDIA — Sim-to-Real with SO-101 학습 자료</a></li>
+<li><a href="https://docs.nvidia.com/learning/physical-ai/sim-to-real-so-101/latest/11-sim-evaluation.html">NVIDIA — SO-101 Simulation Evaluation</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/cosmos-restyle-simulation-video-labels/"><span class="related-post-date">이전 연구노트 · 2026-12-23</span><span class="related-post-title">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</span><span class="related-post-summary">NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/autonomous-robotics-foundations/"><span class="related-post-date">처음부터 읽기 · 2026-11-23</span><span class="related-post-title">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</span><span class="related-post-summary">자율로봇이 주변을 인식하고 자신의 위치를 파악해 목적지까지 이동하는 원리를 설명한다. 차동구동, 오도메트리, PID 제어, A* 알고리즘부터 ROS 2, Isaac Sim과 Physical AI까지 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/reality-gap-system-identification-sim-to-real/"><span class="related-post-date">관련 연구노트 · 2026-12-08</span><span class="related-post-title">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</span><span class="related-post-summary">회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/physical-ai-isaac-lab-environments/"><span class="related-post-date">관련 연구노트 · 2026-12-03</span><span class="related-post-title">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</span><span class="related-post-summary">Physical AI의 범위와 Sim-to-Real 문제를 입문자 눈높이로 설명하고, Isaac Sim과 Isaac Lab의 역할, 학습 환경의 구성 순서, 로봇·센서 예제를 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 25 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 무엇을 시험하나</a><a href="#section-4">2. 보고, 움직이고, 다시 본다</a><a href="#section-5">3. 성공률을 잰다</a><a href="#section-6">4. 실패를 세 종류로 나눈다</a><a href="#section-7">5. 낯선 조건에서 시험한다</a><a href="#section-8">6. 10번으로 어디까지 말할 수 있나</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 핵심 정리</a><a href="#section-11">9. 시리즈를 마치며</a><a href="#section-12">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
+</body>
+</html>

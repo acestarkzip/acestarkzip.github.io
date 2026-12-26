@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다."><link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/synthetic-dataset-quality-check-seed-leakage/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수"><meta property="og:description" content="작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/synthetic-dataset-quality-check-seed-leakage/"><meta property="og:site_name" content="S급로봇연구소"><meta property="article:published_time" content="2026-12-22"><meta property="article:modified_time" content="2026-12-26"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/synthetic-dataset-quality-check-seed-leakage/#blogposting","headline":"합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수","description":"작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다.","datePublished":"2026-12-22","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/synthetic-dataset-quality-check-seed-leakage/"},"inLanguage":"ko","author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-26","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수"}]}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261225-toc-motion-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 23</span><time datetime="2026-12-22">2026-12-22</time></div>
+<h1 class="article-title" id="article-title">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</h1><p class="rn-description">작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다.</p>
+<div class="rn-meta"><span>2026.12.22</span><span>입문 · 데이터 점검</span><span>NVIDIA DLI 시리즈 23</span></div><div class="rn-tags"><span>합성 데이터</span><span>Isaac Sim</span><span>COCO</span><span>시드</span><span>데이터 누수</span><span>Microduck</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 카메라를 단 오리 로봇</a><a href="#section-4">2. 이름표가 없으면 정답도 없다</a><a href="#section-5">3. 상자 크기가 맞는지 계산으로 확인한다</a><a href="#section-6">4. 장수가 아니라 분포를 본다</a><a href="#section-7">5. 같은 이미지를 다시 만들 수 있나</a><a href="#section-8">6. 쌍둥이 이미지를 갈라놓지 않는다</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 핵심 정리</a><a href="#section-11">9. 다음 글</a><a href="#section-12">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>합성 데이터는 시뮬레이터가 정답까지 적어 주지만, 그대로 믿으면 안 된다. 이름표를 빠뜨린 공은 화면에 있어도 정답에서 조용히 빠진다.</li>
+<li>데이터셋은 장수가 아니라 분포로 본다. 100장을 만들어도 2~3 m 떨어진 공이 9개뿐이면 멀리 있는 공은 배우기 어렵다.</li>
+<li>시드(seed)를 기록하면 문제가 생긴 이미지 한 장만 똑같이 다시 만들 수 있다. 설정 이름의 오타는 오류 없이 지나가므로 통계로 잡는다.</li>
+<li>조명만 바꾼 쌍둥이 이미지는 학습용과 검증용에 나눠 넣으면 안 된다. 같은 배치끼리 묶어서 나눈다.</li>
+</ul>
+<p><strong>English summary:</strong> This note audits a small synthetic detection dataset made in Isaac Sim with a duck-shaped robot's head camera. It covers joint drives that sagged after import, an object that got no label, box size versus distance, coverage statistics, seeds that make a single frame reproducible, a silent config typo, and a train/validation split that keeps relit copies of the same layout together.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한 글이다. 사진은 실습 화면이고, 통계 수치는 강의 시연 기록이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p><a href="/archive/hil-sdg-domain-gap/">7일차</a>에 합성 데이터가 왜 필요하고 어떻게 학습에 쓰는지 봤다. 이번 글은 그 앞 단계, <strong>학습에 넣기 전에 데이터셋을 점검하는 일</strong>만 다룬다.</p>
+<p>1절에서 카메라를 단 로봇을 준비하고, 2~3절에서 정답이 제대로 적히는지 본다. 4~6절은 데이터셋 전체의 점검이다. 분포, 재현, 나누기 순서로 간다.</p>
+<h2 id="section-3">1. 카메라를 단 오리 로봇</h2>
+<h3>불러오고 색을 입힌다</h3>
+<p>이번 로봇은 머리에 카메라가 달린 작은 오리 로봇 Microduck이다. URDF를 Isaac Sim에 불러오면 처음에는 새하얗다. 색은 원본을 고치지 않고 색만 담은 레이어를 위에 얹어 입혔다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-01-duck.webp" alt="불러온 오리 로봇. 색 레이어를 얹으면 원본 파일은 그대로 두고 겉모습만 바뀐다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1100" height="789" srcset="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-01-duck-480.webp 480w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-01-duck-768.webp 768w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-01-duck-960.webp 960w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-01-duck.webp 1100w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">불러온 오리 로봇. 색 레이어를 얹으면 원본 파일은 그대로 두고 겉모습만 바뀐다</p>
+<h3>재생하자 주저앉았다</h3>
+<p>재생 버튼을 누르자 로봇이 자세를 잡지 못하고 주저앉았다. 관절 강성은 설정한 값 그대로였다. 원인은 관절 14개의 <strong>구동 방식</strong>이었다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-02-sag.webp" alt="몸통을 고정하고 재생한 모습. 관절 값은 같고 구동 방식만 바꿨다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1100" height="614" srcset="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-02-sag-480.webp 480w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-02-sag-768.webp 768w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-02-sag-960.webp 960w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-02-sag.webp 1100w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">몸통을 고정하고 재생한 모습. 관절 값은 같고 구동 방식만 바꿨다</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구동 방식</th>
+<th>강성 숫자를 어떻게 쓰나</th>
+<th>이 로봇에서</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>acceleration</td>
+<td>관절이 움직일 무게를 곱해 힘을 정한다.</td>
+<td>부품이 아주 가벼워 힘이 너무 작았다.</td>
+</tr>
+<tr class="even">
+<td>force</td>
+<td>숫자를 그대로 힘으로 쓴다.</td>
+<td>설정한 값대로 버텼다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 로봇의 강성 값은 0.0097 정도로 작다. force 방식에 맞춰 정한 작은 숫자를 acceleration 방식으로 읽으니 중력을 이기지 못했다. Script Editor에서 14개를 한꺼번에 바꾸자 자세를 유지했다.</p>
+<pre class="python"><code>import omni.usd
+from pxr import Usd
+
+stage = omni.usd.get_context().get_stage()
+for p in Usd.PrimRange(stage.GetPrimAtPath(&quot;/World/Duck/joints&quot;)):
+    a = p.GetAttribute(&quot;drive:angular:physics:type&quot;)
+    if p.GetTypeName() == &quot;PhysicsRevoluteJoint&quot; and a:
+        a.Set(&quot;force&quot;)</code></pre>
+<p>💡 관절이 처질 때 강성부터 100배 올리기 쉽다. 그 전에 구동 방식을 확인하면 숫자를 망가뜨리지 않고 끝난다.</p>
+<h3>로봇의 눈으로 본다</h3>
+<p>오리는 키가 작아서 사람의 다리와 바닥이 화면을 채운다. 사람 눈높이에서 찍은 사진으로 학습한 모델이 이 로봇에서 잘 안 되는 이유가 바로 이것이다. 데이터는 <strong>실제로 쓸 카메라 높이에서</strong> 만들어야 한다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-03-room.webp" alt="왼쪽은 놀이방 전체, 오른쪽은 오리의 머리 카메라가 본 화면" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="458" srcset="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-03-room-480.webp 480w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-03-room-768.webp 768w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-03-room-960.webp 960w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-03-room.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">왼쪽은 놀이방 전체, 오른쪽은 오리의 머리 카메라가 본 화면</p>
+<h2 id="section-4">2. 이름표가 없으면 정답도 없다</h2>
+<p>시뮬레이터가 정답 상자를 그리려면 물체에 "이것은 공이다"라는 이름표(semantic label)가 있어야 한다. 장면에 골프공을 넣고 이름표를 깜빡했더니, 화면에는 공이 보이는데 상자가 없었다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-04-golf.webp" alt="같은 장면을 두 번 만든 결과. 왼쪽 아래 흰 골프공에 이름표를 붙이자 상자가 생겼다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="456" srcset="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-04-golf-480.webp 480w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-04-golf-768.webp 768w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-04-golf-960.webp 960w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-04-golf.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">같은 장면을 두 번 만든 결과. 왼쪽 아래 흰 골프공에 이름표를 붙이자 상자가 생겼다</p>
+<p>오류 메시지는 나오지 않는다. 이 이미지로 학습하면 모델은 "저 흰 공은 공이 아니다"라고 배운다. 상자가 틀린 것보다 찾기 어려운 실수다.</p>
+<p>그래서 이름표를 붙이기 전과 후의 정답을 비교해 봤다. 20장 가운데 14장의 정답이 달라졌다. 나머지 6장에는 골프공이 보이지 않았거나 화면 밖에 있었다.</p>
+<p>⚠️ 첫 이미지 10~20장은 반드시 상자를 겹쳐 그려 눈으로 본다. 1만 장을 만든 뒤에 발견하면 전부 다시 만들어야 한다.</p>
+<h2 id="section-5">3. 상자 크기가 맞는지 계산으로 확인한다</h2>
+<p>공의 실제 크기와 거리를 알면 화면 속 크기를 계산할 수 있다. 카메라의 초점거리를 픽셀로 나타낸 값이 533이고 공의 지름이 0.12 m라면 식은 이렇다.</p>
+<pre class="text"><code>상자 폭(px) ≈ 533 × 0.12 ÷ 거리(m)
+거리 1.18 m → 약 54 px</code></pre>
+<div class="diagram"><div class="diagram-label">거리와 상자 크기 · 움직이는 도식</div><div role="img" aria-label="공이 멀어지면 상자도 작아진다. 거리가 두 배면 폭은 절반이다"><svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg"><style>.d23distancebl{animation:d23distancebl 7s ease-in-out infinite alternate}.d23distancebx{animation:d23distancebx 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes d23distancebl{0%{transform:translateX(0)}100%{transform:translateX(180px)}}@keyframes d23distancebx{0%{transform:scale(1)}100%{transform:scale(.36)}}@media(prefers-reduced-motion:reduce){[class^="d23distance"]{animation:none!important;opacity:1}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">같은 공도 멀어지면 화면 속 상자가 작아진다</text><text x="20" y="56" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">옆에서 본 모습</text><rect x="20" y="100" width="34" height="24" rx="4" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><path d="M54 106 L68 98 L68 126 L54 118Z" fill="#26341c" stroke="#96e400"/><line x1="20" y1="136" x2="290" y2="136" stroke="#557a3a" stroke-width="2" /><circle cx="92" cy="118" r="17" fill="#6cc7e8" stroke="none" stroke-width="2" class="d23distancebl" /><text x="20" y="166" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">카메라</text><text x="320" y="56" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">카메라 화면</text><rect x="320" y="66" width="140" height="84" rx="6" fill="#0d130f" stroke="#557a3a" stroke-width="1.4" /><g class="d23distancebx"><circle cx="390" cy="108" r="33" fill="#6cc7e8" stroke="none" stroke-width="2" /><rect x="355" y="73" width="70" height="70" fill="none" stroke="#ffb454" stroke-width="3"/></g><rect x="20" y="190" width="440" height="60" rx="6" fill="#101a12" stroke="#557a3a" stroke-width="1.4" /><text x="240" y="214" fill="#f1f5ef" font-size="15" text-anchor="middle" font-weight="600">상자 폭(px) = 초점거리 533 × 공 지름 0.12 m ÷ 거리</text><text x="240" y="238" fill="#a9b8a2" font-size="14" text-anchor="middle" font-weight="400">1.18 m면 약 54 px, 두 배로 멀어지면 약 27 px</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">공이 멀어지면 상자도 작아진다. 거리가 두 배면 폭은 절반이다</p>
+<p>실제 상자는 58 px이었다. 공이 화면 가장자리에 있으면 조금 늘어나 보이므로 몇 픽셀 차이는 자연스럽다. 계산이 54인데 상자가 110이라면 카메라 설정이나 공 크기가 잘못된 것이다.</p>
+<p>이 식은 다음 절에도 쓰인다. <strong>거리가 곧 난이도</strong>라는 뜻이기 때문이다. 4 m 떨어진 공은 16 px밖에 되지 않는다.</p>
+<h2 id="section-6">4. 장수가 아니라 분포를 본다</h2>
+<h3>100장이 골고루 들어 있나</h3>
+<p>바닥, 조명, 공의 색과 위치, 사람, 장난감을 무작위로 바꿔 100장을 만들었다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-05-variety.webp" alt="무작위로 만든 이미지 가운데 일부. 바닥·조명·방해물이 이미지마다 다르다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1300" height="741" srcset="https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-05-variety-480.webp 480w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-05-variety-768.webp 768w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-05-variety-960.webp 960w, https://www.sssrobotics.com/images/articles/synthetic-dataset-quality-check-seed-leakage/image-05-variety.webp 1300w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">무작위로 만든 이미지 가운데 일부. 바닥·조명·방해물이 이미지마다 다르다</p>
+<p>눈으로 보면 충분히 다양하다. 그런데 바닥에 놓은 공 115개를 거리별로 세어 보니 한쪽으로 쏠려 있었다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>공까지의 거리</th>
+<th>개수</th>
+<th>비율</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 m보다 가까움</td>
+<td>76</td>
+<td>66%</td>
+</tr>
+<tr class="even">
+<td>1~2 m</td>
+<td>30</td>
+<td>26%</td>
+</tr>
+<tr class="odd">
+<td>2~3 m</td>
+<td>9</td>
+<td>8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>놓은 공은 115개인데 정답 상자는 109개였다. 가구에 가리거나 화면 밖으로 나간 공에는 상자가 생기지 않는다. 그래서 <strong>놓은 수와 보이는 수를 따로</strong> 센다.</p>
+<p>두 조건을 겹쳐 보면 빈칸이 더 잘 드러난다. "멀고 어두운" 공은 한 개도 없었다. 거리만 세거나 밝기만 세면 이 구멍은 보이지 않는다.</p>
+<h3>모자란 곳만 채운다</h3>
+<p>전체를 다시 만들 필요는 없다. 2~3 m 거리만 골라 100장을 더 만들었더니 놓인 먼 공이 9개에서 129개로 늘었다. 다만 전체 정답 상자는 109개에서 178개로 69개만 늘었다. 먼 공일수록 가려지는 일이 많기 때문이다. 이때 시드를 새 값으로 바꾸고 폴더도 따로 둔다. 같은 시드를 쓰면 비슷한 장면이 되풀이된다.</p>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="100장 만들기, 거리·밝기별로 세기, 빈칸 찾기, 그 조건만 추가, 다시 세기"><svg viewBox="0 0 480 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f236m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f236m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f236m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f236m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f236m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">100장 만들기</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="25.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">거리·밝기별로</text><text x="253.0" y="43.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">세기</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">빈칸 찾기</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">그 조건만 추가</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">다시 세기</text></svg></div></div>
+<h2 id="section-7">5. 같은 이미지를 다시 만들 수 있나</h2>
+<h3>시드는 주사위 순서를 적어 둔 것이다</h3>
+<p>무작위라고 해도 시드가 같으면 같은 순서로 값이 나온다. 시드 7로 만든 100장 가운데 57번만 다시 만들었더니 정답까지 똑같았다. 덕분에 이상한 이미지 한 장을 발견해도 전체를 다시 돌리지 않고 그 장만 조사할 수 있다.</p>
+<p>조건이 하나 있다. 공, 조명, 카메라가 <strong>각자의 난수</strong>를 써야 한다. 난수 하나를 돌려 쓰면, 장난감 하나를 더 넣는 순간 그 뒤의 모든 값이 밀려 전혀 다른 이미지가 된다.</p>
+<h3>오타는 오류를 내지 않는다</h3>
+<p>램프를 켤 확률을 설정했는데 100장 내내 램프가 한 번도 켜지지 않았다. 설정 파일에는 <code>lamp_on_probability</code>라고 적었고 코드는 <code>lamp_on_prob</code>를 찾고 있었다. 이름을 못 찾은 코드는 확률을 0으로 두고 조용히 넘어갔다. 고치고 나니 100장 가운데 52장에서 켜졌다.</p>
+<p>통계표가 "한 번도 나오지 않은 값"을 알려 줬기에 찾을 수 있었다. 새 설정을 넣었다면 이미지가 아니라 <strong>그 값이 실제로 몇 번 쓰였는지</strong>부터 센다.</p>
+<h2 id="section-8">6. 쌍둥이 이미지를 갈라놓지 않는다</h2>
+<p>같은 배치를 조명만 바꿔 한 번 더 찍으면 데이터가 두 배가 된다. 좋은 방법이지만 나눌 때 조심해야 한다. 1번의 어두운 판은 학습용에, 밝은 판은 검증용에 들어가면 모델은 이미 본 배치로 시험을 본다.</p>
+<div class="diagram"><div class="diagram-label">데이터 나누기 · 움직이는 도식</div><div role="img" aria-label="카드 숫자가 같으면 같은 배치다. 어두운 카드와 밝은 카드는 조명만 다르다"><svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg"><style>.d23leakq{animation:d23leakq 6s infinite}@keyframes d23leakq{0%,35%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}.d23leakf{animation:d23leakf 6s ease-in-out infinite}@keyframes d23leakf{0%,12%{transform:translateY(-26px);opacity:.2}35%,100%{transform:translateY(0);opacity:1}}@media(prefers-reduced-motion:reduce){[class^="d23leak"]{animation:none!important;opacity:1}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">같은 배치를 조명만 바꿔 두 번 찍은 이미지 나누기</text><text x="20" y="66" fill="#ff7a66" font-size="15" text-anchor="start" font-weight="700">이미지 단위로 섞으면</text><rect x="20" y="78" width="270" height="84" rx="6" fill="#101a12" stroke="#557a3a" stroke-width="1.4" /><text x="32" y="96" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">학습용</text><rect x="306" y="78" width="154" height="84" rx="6" fill="#101a12" stroke="#557a3a" stroke-width="1.4" /><text x="318" y="96" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">검증용</text><text x="20" y="206" fill="#96e400" font-size="15" text-anchor="start" font-weight="700">배치 단위로 묶으면</text><rect x="20" y="218" width="270" height="84" rx="6" fill="#101a12" stroke="#557a3a" stroke-width="1.4" /><text x="32" y="236" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">학습용</text><rect x="306" y="218" width="154" height="84" rx="6" fill="#101a12" stroke="#557a3a" stroke-width="1.4" /><text x="318" y="236" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">검증용</text><g class="d23leakf"><rect x="34" y="118" width="46" height="34" rx="4" fill="#3a2d18" stroke="#ffb454" stroke-width="1.4" /><text x="57" y="141" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">1</text></g><g class="d23leakf"><rect x="92" y="118" width="46" height="34" rx="4" fill="#3a2d18" stroke="#ffb454" stroke-width="1.4" /><text x="115" y="141" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">2</text></g><g class="d23leakf"><rect x="150" y="118" width="46" height="34" rx="4" fill="#f0dfa8" stroke="#ffb454" stroke-width="1.4" /><text x="173" y="141" fill="#222" font-size="15" text-anchor="middle" font-weight="700">2</text></g><g class="d23leakf"><rect x="208" y="118" width="46" height="34" rx="4" fill="#f0dfa8" stroke="#ffb454" stroke-width="1.4" /><text x="231" y="141" fill="#222" font-size="15" text-anchor="middle" font-weight="700">3</text></g><g class="d23leakf"><rect x="326" y="118" width="46" height="34" rx="4" fill="#f0dfa8" stroke="#ffb454" stroke-width="1.4" /><text x="349" y="141" fill="#222" font-size="15" text-anchor="middle" font-weight="700">1</text></g><g class="d23leakf"><rect x="386" y="118" width="46" height="34" rx="4" fill="#3a2d18" stroke="#ffb454" stroke-width="1.4" /><text x="409" y="141" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">3</text></g><g class="d23leakq"><rect x="30" y="114" width="54" height="42" rx="6" fill="none" stroke="#ff7a66" stroke-width="1.4" /><rect x="204" y="114" width="54" height="42" rx="6" fill="none" stroke="#ff7a66" stroke-width="1.4" /><rect x="322" y="114" width="54" height="42" rx="6" fill="none" stroke="#ff7a66" stroke-width="1.4" /><rect x="382" y="114" width="54" height="42" rx="6" fill="none" stroke="#ff7a66" stroke-width="1.4" /><text x="240" y="184" fill="#ff7a66" font-size="14" text-anchor="middle" font-weight="600">1번과 3번 배치가 양쪽에 있다: 정답을 미리 본 셈</text></g><g class="d23leakf"><rect x="34" y="258" width="46" height="34" rx="4" fill="#3a2d18" stroke="#ffb454" stroke-width="1.4" /><text x="57" y="281" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">1</text></g><g class="d23leakf"><rect x="92" y="258" width="46" height="34" rx="4" fill="#f0dfa8" stroke="#ffb454" stroke-width="1.4" /><text x="115" y="281" fill="#222" font-size="15" text-anchor="middle" font-weight="700">1</text></g><g class="d23leakf"><rect x="150" y="258" width="46" height="34" rx="4" fill="#3a2d18" stroke="#ffb454" stroke-width="1.4" /><text x="173" y="281" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">2</text></g><g class="d23leakf"><rect x="208" y="258" width="46" height="34" rx="4" fill="#f0dfa8" stroke="#ffb454" stroke-width="1.4" /><text x="231" y="281" fill="#222" font-size="15" text-anchor="middle" font-weight="700">2</text></g><g class="d23leakf"><rect x="326" y="258" width="46" height="34" rx="4" fill="#3a2d18" stroke="#ffb454" stroke-width="1.4" /><text x="349" y="281" fill="#fff" font-size="15" text-anchor="middle" font-weight="700">3</text></g><g class="d23leakf"><rect x="386" y="258" width="46" height="34" rx="4" fill="#f0dfa8" stroke="#ffb454" stroke-width="1.4" /><text x="409" y="281" fill="#222" font-size="15" text-anchor="middle" font-weight="700">3</text></g><g class="d23leakq"><text x="240" y="328" fill="#96e400" font-size="14" text-anchor="middle" font-weight="600">검증용에는 처음 보는 배치만 있다</text></g></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">카드 숫자가 같으면 같은 배치다. 어두운 카드와 밝은 카드는 조명만 다르다</p>
+<p>200장을 두 가지 방법으로 나눠 봤다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>나누는 단위</th>
+<th>학습용</th>
+<th>검증용</th>
+<th>양쪽에 겹친 배치</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>이미지</td>
+<td>167장</td>
+<td>33장</td>
+<td>27개</td>
+</tr>
+<tr class="even">
+<td>배치</td>
+<td>166장</td>
+<td>34장</td>
+<td>0개</td>
+</tr>
+</tbody>
+</table></div>
+<p>장수는 거의 같다. 숫자만 보면 어느 쪽이 잘못됐는지 알 수 없으므로 겹치는 배치 수를 따로 세야 한다. <a href="/archive/mobilitygen-warehouse-patrol-dataset/">19일차</a>에 주행 영상을 에피소드 단위로 나눈 것과 같은 원리다.</p>
+<h2 id="section-9">7. 직접 따라가기: 실습 로드맵</h2>
+<h3>전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="로봇과 카메라 준비, 20장 시험 생성, 상자 확인, 100장 생성, 분포 세기, 모자란 조건 추가, 배치 단위로 나누기"><svg viewBox="0 0 480 226" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f238m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f238m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f238m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f238m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f238m)"/><line x1="169" y1="113" x2="139" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f238m)"/><line x1="68" y1="142" x2="68" y2="167" stroke="#76b900" stroke-width="1.6" marker-end="url(#f238m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="25.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">로봇과 카메라</text><text x="81.0" y="43.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">준비</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">20장 시험 생성</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">상자 확인</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">100장 생성</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">분포 세기</text><rect x="1" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">6</text><text x="81.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">모자란 조건 추가</text><rect x="1" y="170" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="202.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">7</text><text x="81.0" y="193.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">배치 단위로</text><text x="81.0" y="211.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">나누기</text></svg></div></div>
+<h3>필요 환경</h3>
+<ul>
+<li>OS·GPU: Ubuntu 24.04, Isaac Sim 5.1, NVIDIA RTX GPU(12GB에서 실습했다)</li>
+<li>에셋: 이름표를 붙일 수 있는 물체와 방 장면. Isaac Sim 공개 에셋으로도 같은 순서를 따라 할 수 있다.</li>
+<li>형식: 정답은 COCO로 저장했다. 상자는 <code>[왼쪽 x, 위쪽 y, 폭, 높이]</code> 순서다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>로봇</td>
+<td>불러와 재생하고 자세를 본다.</td>
+<td>처지지 않고 선다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>시험 생성</td>
+<td>20장을 만들고 상자를 겹쳐 그린다.</td>
+<td>보이는 공마다 상자가 있다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>크기</td>
+<td>한 장을 골라 식으로 폭을 계산한다.</td>
+<td>실제 상자와 몇 픽셀 차이다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>본 생성</td>
+<td>시드를 정해 100장을 만든다.</td>
+<td>57번만 다시 만들어도 정답이 같다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>분포</td>
+<td>거리와 밝기를 겹쳐 센다.</td>
+<td>빈칸이 어디인지 말할 수 있다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>나누기</td>
+<td>배치 단위로 나눈다.</td>
+<td>겹친 배치가 0개다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>⚠️ 스크립트로 이미지를 만들기 전에 Isaac Sim 창을 닫는다. 둘을 함께 켜면 그래픽 메모리가 모자랄 수 있다.</p>
+<h3>AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>COCO 파일을 읽어 상자를 이미지에 그리는 스크립트</td>
+<td>상자 값을 폭·높이로 읽는지, 오른쪽 아래 좌표로 착각하지 않는지</td>
+</tr>
+<tr class="even">
+<td>거리와 밝기를 표로 세는 스크립트</td>
+<td>0개인 칸도 빠뜨리지 않고 보여 주는지</td>
+</tr>
+<tr class="odd">
+<td>설정 파일에 모르는 이름이 있으면 멈추는 검사</td>
+<td>경고가 아니라 오류로 끝나는지</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-10">8. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>의미 이름표(semantic label)</td>
+<td>물체가 무엇인지 알려 정답을 만들게 하는 표시다.</td>
+</tr>
+<tr class="even">
+<td>분포(coverage)</td>
+<td>거리·밝기 같은 조건이 얼마나 골고루 들어 있는지다.</td>
+</tr>
+<tr class="odd">
+<td>시드(seed)</td>
+<td>무작위 값이 나오는 순서를 고정하는 숫자다.</td>
+</tr>
+<tr class="even">
+<td>데이터 누수(leakage)</td>
+<td>시험에 쓸 내용이 학습에 섞여 점수가 부풀려지는 일이다.</td>
+</tr>
+<tr class="odd">
+<td>구동 방식(drive type)</td>
+<td>관절의 강성 숫자를 힘으로 볼지 가속으로 볼지 정하는 설정이다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>스스로 점검하기</h3>
+<details>
+<summary>
+화면에 공이 보이는데 정답 상자가 없다. 가장 먼저 무엇을 볼까?
+</summary>
+<p>그 물체에 이름표가 있는지 본다. 이름표가 없으면 오류 없이 정답에서 빠진다.</p>
+</details>
+<details>
+<summary>
+공이 2.36 m 떨어져 있으면 상자 폭은 얼마쯤일까?
+</summary>
+<p>533 × 0.12 ÷ 2.36으로 약 27 px이다. 1.18 m일 때의 절반이다.</p>
+</details>
+<details>
+<summary>
+먼 공이 모자랄 때 전체를 1,000장으로 늘리면 해결될까?
+</summary>
+<p>비율이 그대로라 나아지는 속도가 느리다. 모자란 거리만 골라 만드는 편이 적은 장수로 빈칸을 채운다.</p>
+</details>
+<details>
+<summary>
+학습용과 검증용의 장수 비율이 맞으면 잘 나눈 것일까?
+</summary>
+<p>아니다. 같은 배치가 양쪽에 들어갔는지 따로 확인해야 한다.</p>
+</details>
+<h2 id="section-11">9. 다음 글</h2>
+<p>다음 글에서는 이렇게 점검한 영상의 겉모습을 실제에 가깝게 바꾼다. 그러면서도 정답 상자를 그대로 쓰는 방법을 다룬다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
+<li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+<li>합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수 (이 글)</li>
+<li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
+<li><a href="/archive/groot-so101-policy-evaluation-success-rate/">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</a></li>
+</ol>
+<h2 id="section-12">References</h2>
+<ul>
+<li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/replicator_tutorials/tutorial_replicator_recorder.html">NVIDIA Isaac Sim 5.1 — Synthetic Data Recorder</a></li>
+<li><a href="https://docs.isaacsim.omniverse.nvidia.com/5.1.0/py/source/extensions/isaacsim.replicator.writers/docs/index.html">NVIDIA Isaac Sim 5.1 — Replicator Writers</a></li>
+<li><a href="https://raw.githubusercontent.com/cocodataset/cocodataset.github.io/master/dataset/format-data.htm">COCO 데이터 형식 설명</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/kit-extension-warehouse-layout-tools/"><span class="related-post-date">이전 연구노트 · 2026-12-21</span><span class="related-post-title">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</span><span class="related-post-summary">손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/cosmos-restyle-simulation-video-labels/"><span class="related-post-date">다음 연구노트 · 2026-12-23</span><span class="related-post-title">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</span><span class="related-post-summary">NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/hil-sdg-domain-gap/"><span class="related-post-date">관련 연구노트 · 2026-12-01</span><span class="related-post-title">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</span><span class="related-post-summary">시뮬레이터 영상에 실제 로봇 컴퓨터를 연결하는 HIL, Replicator 합성 데이터 생성, 객체 검출 모델 검증을 한 흐름으로 설명한다. 합성 데이터 점수와 현실 성능 사이의 차이를 사례로 살펴본다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/urdf-robot-import-sensors/"><span class="related-post-date">관련 연구노트 · 2026-11-25</span><span class="related-post-title">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</span><span class="related-post-summary">URDF의 링크와 관절이 Isaac Sim의 USD 로봇으로 어떻게 변환되는지 설명한다. 구동 관절과 수동 관절을 구분하고, 카메라와 라이다를 부착해 움직임과 장애물 감지를 확인하는 과정을 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 23 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 카메라를 단 오리 로봇</a><a href="#section-4">2. 이름표가 없으면 정답도 없다</a><a href="#section-5">3. 상자 크기가 맞는지 계산으로 확인한다</a><a href="#section-6">4. 장수가 아니라 분포를 본다</a><a href="#section-7">5. 같은 이미지를 다시 만들 수 있나</a><a href="#section-8">6. 쌍둥이 이미지를 갈라놓지 않는다</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 핵심 정리</a><a href="#section-11">9. 다음 글</a><a href="#section-12">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
+</body>
+</html>

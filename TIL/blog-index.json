@@ -1,12 +1,12 @@
 {
   "schema_version": 3,
   "source_of_truth": "notion_database",
-  "generated_at": "2026-12-19T12:11:58.558Z",
+  "generated_at": "2026-12-26T10:00:00.000Z",
   "active_notion_page_count": 65,
-  "matched_markdown_count": 60,
+  "matched_markdown_count": 65,
   "missing_markdown_count": 0,
-  "scanned_markdown_count": 145,
-  "total_count": 60,
+  "scanned_markdown_count": 150,
+  "total_count": 65,
   "posts": [
     {
       "path": "TIL/2026/12/2026-12-24_baekgu-rotor-inertia-policy-mujoco-sim2sim.md",
@@ -30,6 +30,27 @@
       "seo_slug": "baekgu-rotor-inertia-policy-mujoco-sim2sim"
     },
     {
+      "path": "TIL/2026/12/2026-12-24_groot-so101-policy-evaluation-success-rate.md",
+      "date": "2026-12-24",
+      "number": 78,
+      "created_time": "2026-12-24T04:00:00.000Z",
+      "title": "로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기",
+      "memo": "시험관을 거치대에 꽂는 로봇팔 AI 정책을 시뮬레이션에서 시험하는 방법을 정리한다. 성공의 기준을 정하고, 기록에서 실패를 세 종류로 나누고, 조건을 하나씩 바꿔 원인을 찾고, 10번의 결과로 어디까지 말할 수 있는지 입문자 눈높이로 설명한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "default"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "groot-so101-policy-evaluation-success-rate"
+    },
+    {
       "path": "TIL/2026/12/2026-12-23_baekgu-servo-arrival-rotor-inertia.md",
       "date": "2026-12-23",
       "number": 72,
@@ -49,6 +70,27 @@
       "notion_page_id": null,
       "notion_url": null,
       "seo_slug": "baekgu-servo-arrival-rotor-inertia"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-23_cosmos-restyle-simulation-video-labels.md",
+      "date": "2026-12-23",
+      "number": 77,
+      "created_time": "2026-12-23T04:00:00.000Z",
+      "title": "Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로",
+      "memo": "NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "default"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "cosmos-restyle-simulation-video-labels"
     },
     {
       "path": "TIL/2026/12/2026-12-22_baekgu-real-robot-policy-phone-teleop.md",
@@ -72,6 +114,27 @@
       "seo_slug": "baekgu-real-robot-policy-phone-teleop"
     },
     {
+      "path": "TIL/2026/12/2026-12-22_synthetic-dataset-quality-check-seed-leakage.md",
+      "date": "2026-12-22",
+      "number": 76,
+      "created_time": "2026-12-22T04:00:00.000Z",
+      "title": "합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수",
+      "memo": "작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "default"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "synthetic-dataset-quality-check-seed-leakage"
+    },
+    {
       "path": "TIL/2026/12/2026-12-21_baekgu-c018-servo-gait-physics.md",
       "date": "2026-12-21",
       "number": 70,
@@ -91,6 +154,48 @@
       "notion_page_id": null,
       "notion_url": null,
       "seo_slug": "baekgu-c018-servo-gait-physics"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-21_kit-extension-warehouse-layout-tools.md",
+      "date": "2026-12-21",
+      "number": 75,
+      "created_time": "2026-12-21T04:00:00.000Z",
+      "title": "Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기",
+      "memo": "손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "default"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "kit-extension-warehouse-layout-tools"
+    },
+    {
+      "path": "TIL/2026/12/2026-12-18_warehouse-measure-section-physics-experiments.md",
+      "date": "2026-12-18",
+      "number": 74,
+      "created_time": "2026-12-18T04:00:00.000Z",
+      "title": "USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험",
+      "memo": "창고 장면을 눈으로 보는 데서 그치지 않고 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다. 5 cm 모자란 통로, 단위 때문에 사라진 창고, 마찰값 하나로 갈린 결과를 예로 들어 배치를 숫자로 판단하는 방법을 입문자 눈높이로 정리한다.",
+      "tags": [
+        {
+          "name": "DLI",
+          "color": "default"
+        },
+        {
+          "name": "핵심 정리",
+          "color": "default"
+        }
+      ],
+      "notion_page_id": null,
+      "notion_url": null,
+      "seo_slug": "warehouse-measure-section-physics-experiments"
     },
     {
       "path": "TIL/2026/12/2026-12-18_kit-warehouse-digital-twin.md",

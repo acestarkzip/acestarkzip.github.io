@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다."><link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/cosmos-restyle-simulation-video-labels/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로"><meta property="og:description" content="NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/cosmos-restyle-simulation-video-labels/"><meta property="og:site_name" content="S급로봇연구소"><meta property="article:published_time" content="2026-12-23"><meta property="article:modified_time" content="2026-12-26"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/cosmos-restyle-simulation-video-labels/#blogposting","headline":"Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로","description":"NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다.","datePublished":"2026-12-23","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/cosmos-restyle-simulation-video-labels/"},"inLanguage":"ko","author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-26","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로"}]}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261225-toc-motion-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 24</span><time datetime="2026-12-23">2026-12-23</time></div>
+<h1 class="article-title" id="article-title">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</h1><p class="rn-description">NVIDIA Cosmos로 시뮬레이션 영상의 재질과 조명을 실제에 가깝게 바꾸면서 정답 상자를 다시 쓰는 방법을 설명한다. 문장만으로 만든 영상의 한계, 윤곽선을 함께 넣는 이유, 상자가 어긋난 원인을 찾아 고치는 순서를 입문자 눈높이로 정리한다.</p>
+<div class="rn-meta"><span>2026.12.23</span><span>입문 · 개념과 실습</span><span>NVIDIA DLI 시리즈 24</span></div><div class="rn-tags"><span>Cosmos</span><span>영상 생성</span><span>윤곽선</span><span>합성 데이터</span><span>SO-101</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Cosmos는 무엇을 바꾸는가</a><a href="#section-4">2. 문장만으로 만들어 본다</a><a href="#section-5">3. 윤곽선을 함께 넣는다</a><a href="#section-6">4. 상자가 아직 맞는지 센다</a><a href="#section-7">5. 원하는 분위기로 바꾸기</a><a href="#section-8">6. 직접 따라가기: 실습 로드맵</a><a href="#section-9">7. 헷갈리기 쉬운 점</a><a href="#section-10">8. 핵심 정리</a><a href="#section-11">9. 다음 글</a><a href="#section-12">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>시뮬레이션 화면은 실제 사진보다 깔끔하다. Cosmos는 물체의 움직임은 두고 재질·조명·배경을 실제에 가깝게 바꿔 이 차이를 줄이는 데 쓴다.</li>
+<li>문장만으로 만든 영상은 그럴듯하지만 정답이 없다. 로봇팔이 하나 늘거나 들고 있던 물체가 사라지기도 해서, 학습용 정답을 붙일 수 없다.</li>
+<li>시뮬레이션 영상의 윤곽선을 함께 넣으면 물체가 제자리에 남는다. 그래서 시뮬레이터가 적어 둔 정답 상자를 다시 쓸 수 있다.</li>
+<li>그래도 전부 확인해야 한다. 공 상자 23개 가운데 4개가 어긋났고, 원인은 문장에 적지 않은 골프공이었다.</li>
+</ul>
+<p><strong>English summary:</strong> This note uses NVIDIA Cosmos to restyle simulation video while reusing the labels from the simulator. It compares text-only generation, which has no ground truth and can break object permanence, with edge-guided transfer, which keeps objects in place. It then audits the boxes, traces failures to an object missing from the prompt, and explains the control guidance setting. Numbers come from lecture demonstrations.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한 글이다. 본문의 수치와 시간은 강의 시연 기록이며, 그래픽카드와 설정에 따라 달라진다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">23일차</a>에 정답이 붙은 합성 이미지를 만들었다. 이번에는 그 영상의 <strong>겉모습만</strong> 바꾼다. 왜 시뮬레이션과 실제가 다른지는 <a href="/archive/hil-sdg-domain-gap/">7일차</a>와 <a href="/archive/reality-gap-system-identification-sim-to-real/">12일차</a>에 다뤘으므로 다시 설명하지 않는다.</p>
+<p>1~2절에서 Cosmos가 하는 일과 문장만으로 만들 때의 한계를 본다. 3~5절이 핵심이다. 윤곽선을 넣어 바꾸고, 정답 상자가 여전히 맞는지 세고, 틀린 것을 고친다.</p>
+<h2 id="section-3">1. Cosmos는 무엇을 바꾸는가</h2>
+<p>Cosmos는 NVIDIA가 공개한 영상 생성 모델 묶음이다. 여기서는 그중 Cosmos 3 Nano를 썼다. 23일차에 쓴 무작위화와는 바꾸는 층이 다르다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>바꾸는 것</th>
+<th>장점</th>
+<th>조심할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>시뮬레이터 안의 무작위화</td>
+<td>배치·조명·카메라·색</td>
+<td>빠르고 정답이 늘 정확하다.</td>
+<td>화면은 여전히 시뮬레이션답다.</td>
+</tr>
+<tr class="even">
+<td>Cosmos로 바꾸기</td>
+<td>재질·빛·배경의 느낌</td>
+<td>실제 촬영에 가까운 화면이 된다.</td>
+<td>느리고, 정답이 맞는지 다시 봐야 한다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>둘은 경쟁하지 않는다. 배치는 시뮬레이터에서 다양하게 만들고, 그중 일부의 겉모습을 Cosmos로 바꾸는 식으로 이어 쓴다.</p>
+<p>💡 그래픽 메모리가 모자라도 해 볼 수 있다. 모델 파일은 약 20GB이지만, 필요한 부분만 그래픽카드로 옮겨 가며 계산하면 12GB 카드에서도 돌아간다. 대신 시간이 든다. 5초 영상 하나에 약 7분이 걸렸다.</p>
+<h2 id="section-4">2. 문장만으로 만들어 본다</h2>
+<h3>문장은 네 칸으로 나눠 쓴다</h3>
+<p>"자동차가 달린다"라고만 쓰면 나머지는 모델이 정한다. 네 칸을 채우면 결과를 다루기 쉬워진다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>칸</th>
+<th>물어볼 것</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>물체</td>
+<td>무엇이 있나? 색과 크기는?</td>
+<td>앞이 오른쪽을 보는 빨간 차</td>
+</tr>
+<tr class="even">
+<td>움직임</td>
+<td>어디서 어디로 가나?</td>
+<td>화면 오른쪽 밖으로 나갈 때까지 달린다</td>
+</tr>
+<tr class="odd">
+<td>장소와 빛</td>
+<td>어디이고 언제인가?</td>
+<td>비 갠 저녁의 도로</td>
+</tr>
+<tr class="even">
+<td>카메라</td>
+<td>고정인가, 따라가나?</td>
+<td>고정된 카메라</td>
+</tr>
+</tbody>
+</table></div>
+<p>첫 문장에는 차가 어느 쪽을 보는지, 어디까지 가는지가 없었다. 차는 거의 제자리에 머물렀다. 두 가지를 적자 오른쪽으로 달렸다. 대신 차의 모양과 배경까지 함께 바뀌었다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-01-car.webp" alt="위는 처음 문장, 아래는 방향과 끝나는 지점을 적은 문장. 움직임은 나아졌지만 차와 장소도 달라졌다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="886" srcset="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-01-car-480.webp 480w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-01-car-768.webp 768w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-01-car-960.webp 960w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-01-car.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">위는 처음 문장, 아래는 방향과 끝나는 지점을 적은 문장. 움직임은 나아졌지만 차와 장소도 달라졌다</p>
+<h3>그럴듯한 것과 맞는 것은 다르다</h3>
+<p>로봇팔이 물체를 집는 영상도 문장으로 만들어 봤다. 한 대를 요청했는데 두 대가 나왔고, 들어 올린 물체는 몇 초 뒤 거의 사라졌다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-02-t2v.webp" alt="문장만으로 만든 영상. 언뜻 자연스럽지만 들어 올린 물체가 남아 있지 않다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="458" srcset="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-02-t2v-480.webp 480w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-02-t2v-768.webp 768w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-02-t2v-960.webp 960w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-02-t2v.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">문장만으로 만든 영상. 언뜻 자연스럽지만 들어 올린 물체가 남아 있지 않다</p>
+<p>이 영상으로 "물체가 어디에 있는가"를 가르칠 수는 없다. 물리 계산을 거친 영상이 아니라서 물체가 사라져도 모델은 알지 못한다. 정답을 적어 줄 시뮬레이터도 없다.</p>
+<p>⚠️ 모델 설명서도 별도의 물리 시뮬레이터가 들어 있지 않고 시간이 지나며 장면이 어긋날 수 있다고 밝힌다. 발표 자료에 쓸 때도 "생성한 영상"이라고 표시한다.</p>
+<h2 id="section-5">3. 윤곽선을 함께 넣는다</h2>
+<h3>시뮬레이터가 남긴 정답에서 출발한다</h3>
+<p>Isaac Sim은 같은 장면의 색 이미지, 거리, 물체 구분을 함께 저장한다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-03-gt.webp" alt="시뮬레이터가 함께 저장하는 세 가지. ①은 74번, ②와 ③은 78번 프레임이라 공의 위치가 조금 다르다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="345" srcset="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-03-gt-480.webp 480w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-03-gt-768.webp 768w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-03-gt-960.webp 960w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-03-gt.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">시뮬레이터가 함께 저장하는 세 가지. ①은 74번, ②와 ③은 78번 프레임이라 공의 위치가 조금 다르다</p>
+<p>여기서 윤곽선 영상을 뽑아 문장과 같이 Cosmos에 넣는다. 윤곽선은 "여기에 이런 모양이 있다"는 밑그림이고, 문장은 "이렇게 칠하라"는 주문이다.</p>
+<div class="diagram"><div class="diagram-label">겉모습 바꾸기 · 움직이는 도식</div><div role="img" aria-label="공이 움직이는 자리는 세 화면에서 같다. ①에서 적은 상자를 ③에 그대로 쓴다"><svg viewBox="0 0 480 290" xmlns="http://www.w3.org/2000/svg"><style>.d24edgemv{animation:d24edgemv 5s ease-in-out infinite alternate}@keyframes d24edgemv{0%{transform:translateX(0)}100%{transform:translateX(88px)}}@media(prefers-reduced-motion:reduce){[class^="d24edge"]{animation:none!important;opacity:1}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">겉모습은 바뀌어도 공의 자리는 그대로다</text><text x="84" y="52" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="600">① 시뮬레이션</text><rect x="14" y="62" width="140" height="110" rx="4" fill="#d9cda6"/><rect x="14" y="122" width="140" height="50" fill="#e9d27a"/><rect x="106" y="94" width="38" height="28" fill="#3f6fb5" stroke="none" stroke-width="1.6"/><g class="d24edgemv"><circle cx="38" cy="144" r="14" fill="#f0b429" stroke="none" stroke-width="1.6"/><rect x="22" y="128" width="32" height="32" fill="none" stroke="#ffb454" stroke-width="2.4"/></g><text x="240" y="52" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="600">② 윤곽선</text><rect x="170" y="62" width="140" height="110" rx="4" fill="#000"/><line x1="170" y1="122" x2="310" y2="122" stroke="#fff" stroke-width="1.4" /><rect x="262" y="94" width="38" height="28" fill="none" stroke="#fff" stroke-width="1.6"/><g class="d24edgemv"><circle cx="194" cy="144" r="14" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="178" y="128" width="32" height="32" fill="none" stroke="none" stroke-width="2.4"/></g><text x="396" y="52" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="600">③ 바꾼 영상</text><rect x="326" y="62" width="140" height="110" rx="4" fill="#2a2f45"/><rect x="326" y="122" width="140" height="50" fill="#4b3a55"/><rect x="418" y="94" width="38" height="28" fill="#23344f" stroke="none" stroke-width="1.6"/><g class="d24edgemv"><circle cx="350" cy="144" r="14" fill="#ff6a2b" stroke="none" stroke-width="1.6"/><rect x="334" y="128" width="32" height="32" fill="none" stroke="#ffb454" stroke-width="2.4"/></g><text x="84" y="198" fill="#a9b8a2" font-size="13" text-anchor="middle" font-weight="400">모양 + 색 + 정답 상자</text><text x="240" y="198" fill="#a9b8a2" font-size="13" text-anchor="middle" font-weight="400">모양만 남김</text><text x="396" y="198" fill="#a9b8a2" font-size="13" text-anchor="middle" font-weight="400">문장대로 색을 새로 칠함</text><rect x="20" y="216" width="440" height="56" rx="6" fill="#101a12" stroke="#557a3a" stroke-width="1.4" /><text x="240" y="240" fill="#f1f5ef" font-size="15" text-anchor="middle" font-weight="600">①에서 적어 둔 상자(주황)를 ③에 그대로 겹친다</text><text x="240" y="261" fill="#a9b8a2" font-size="14" text-anchor="middle" font-weight="400">공이 상자 안에 있으면 정답을 다시 쓸 수 있다</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">공이 움직이는 자리는 세 화면에서 같다. ①에서 적은 상자를 ③에 그대로 쓴다</p>
+<p>공의 자리가 바뀌지 않았으므로 정답 상자를 새로 그릴 필요가 없다. 이것이 문장만으로 만들 때와 가장 큰 차이다.</p>
+<h3>순서</h3>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="시뮬레이션 영상과 정답 저장, 윤곽선 뽑기, 문장 쓰기, Cosmos로 바꾸기, 상자 겹쳐 확인"><svg viewBox="0 0 480 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f244m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f244m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f244m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f244m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f244m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="25.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">시뮬레이션 영상과</text><text x="81.0" y="43.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">정답 저장</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">윤곽선 뽑기</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">문장 쓰기</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="109.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">Cosmos로</text><text x="425.0" y="127.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">바꾸기</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">상자 겹쳐 확인</text></svg></div></div>
+<p>121장짜리 영상 하나를 작은 크기(240×432)로 바꾸는 데 약 4분이 걸렸다.</p>
+<h2 id="section-6">4. 상자가 아직 맞는지 센다</h2>
+<p>바뀐 영상에 원래 상자를 겹쳐 그리고 하나씩 확인했다. 공 상자 23개 가운데 19개에는 공이 제대로 보였다. 나머지 4개는 상자 안에 누런 덩어리가 있었다. 네 개 모두 골프공이었다.</p>
+<p>밑그림에는 작은 동그라미가 있었지만 <strong>문장에 골프공 이야기가 없었다</strong>. 모델은 그 동그라미가 무엇인지 몰라 아무렇게나 칠했다. 문장에 한 줄을 더했다.</p>
+<pre class="text"><code>A white golf ball lies on the mat near the camera.</code></pre>
+<p>다시 만들자 골프공이 하얗게 나왔고, 어긋난 상자는 1개로 줄었다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>확인할 것</th>
+<th>틀리면</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>상자 안에 그 물체가 보이는가</td>
+<td>그 상자를 학습에서 뺀다.</td>
+</tr>
+<tr class="even">
+<td>물체의 종류를 알아볼 수 있는가</td>
+<td>문장에 물체를 적고 다시 만든다.</td>
+</tr>
+<tr class="odd">
+<td>상자 밖에 새 물체가 생겼는가</td>
+<td>정답 없는 공이 되므로 그 영상을 버린다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>세 번째는 놓치기 쉽다. 모델이 없던 공을 하나 더 그리면, 그 공에는 상자가 없다. 23일차에 본 "이름표 없는 골프공"과 같은 문제가 된다.</p>
+<p>⚠️ 색을 정답으로 쓰는 데이터라면 더 조심한다. 문장에 주황색 공이라고 적으면 원래 노란 공도 주황색이 된다. "노란 공"이라는 정답은 더 이상 맞지 않는다.</p>
+<h2 id="section-7">5. 원하는 분위기로 바꾸기</h2>
+<h3>"밤"이라고만 쓰면 밤이 되지 않는다</h3>
+<p>같은 윤곽선에 "밤, 작은 전등의 어둑한 빛"을 주문했는데 밝은 방이 나왔다. "창문으로 들어오는 달빛뿐이고 벽은 어둡다"처럼 <strong>유일한 광원과 벽의 밝기</strong>까지 적자 어두워졌다. 장소를 바꿀 때도 바닥, 벽, 뒤쪽 물건을 각각 적는다.</p>
+<h3>윤곽선을 얼마나 지킬까</h3>
+<p><code>control_guidance</code>는 밑그림을 얼마나 엄격하게 따를지 정하는 값이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>값</th>
+<th>결과</th>
+<th>어울리는 때</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.5</td>
+<td>원래 장면과 다른 모양이 섞인다.</td>
+<td>정답이 필요 없는 분위기 확인</td>
+</tr>
+<tr class="even">
+<td>1.5 (기본)</td>
+<td>모양은 지키고 재질은 바뀐다.</td>
+<td>정답 상자를 다시 쓸 때</td>
+</tr>
+<tr class="odd">
+<td>2.5</td>
+<td>밑그림에 더 엄격하게 맞춘다.</td>
+<td>모양이 원본에서 자꾸 벗어날 때</td>
+</tr>
+</tbody>
+</table></div>
+<p>문장은 그대로 두고 이 값만 바꿔 비교한다. 둘을 함께 바꾸면 무엇 때문에 달라졌는지 알 수 없다.</p>
+<h3>로봇팔 영상에 써 본다</h3>
+<p>작은 로봇팔 SO-101이 시험관을 옮기는 영상에도 같은 방법을 썼다. 팔의 자세와 거치대의 구멍 위치가 유지됐고, 표면은 플라스틱처럼 바뀌었다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-04-so101.webp" alt="팔의 자세는 같다. 그런데 바닥에 놓인 시험관의 파란 뚜껑은 오른쪽에서 사라졌다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="526" srcset="https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-04-so101-480.webp 480w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-04-so101-768.webp 768w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-04-so101-960.webp 960w, https://www.sssrobotics.com/images/articles/cosmos-restyle-simulation-video-labels/image-04-so101.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">팔의 자세는 같다. 그런데 바닥에 놓인 시험관의 파란 뚜껑은 오른쪽에서 사라졌다</p>
+<p>자세히 보면 바닥에 놓인 시험관의 파란 뚜껑이 하얗게 바뀌었다. 로봇의 움직임을 배우는 데는 쓸 수 있어도, "파란 뚜껑 시험관을 찾아라"를 가르치는 데는 쓸 수 없다. <strong>무엇을 가르칠 데이터인지</strong>에 따라 합격 기준이 달라진다.</p>
+<h2 id="section-8">6. 직접 따라가기: 실습 로드맵</h2>
+<h3>전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="모델 준비, 문장만으로 한 편, 시뮬레이션 영상 저장, 윤곽선, 바꾸기, 상자 세기, 문장 고치기"><svg viewBox="0 0 480 226" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f246m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f246m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f246m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f246m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f246m)"/><line x1="169" y1="113" x2="139" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f246m)"/><line x1="68" y1="142" x2="68" y2="167" stroke="#76b900" stroke-width="1.6" marker-end="url(#f246m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">모델 준비</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">문장만으로 한 편</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="25.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">시뮬레이션 영상</text><text x="425.0" y="43.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">저장</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">윤곽선</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">바꾸기</text><rect x="1" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">6</text><text x="81.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">상자 세기</text><rect x="1" y="170" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="202.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">7</text><text x="81.0" y="202.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">문장 고치기</text></svg></div></div>
+<h3>필요 환경</h3>
+<ul>
+<li>GPU: 12GB에서 실습했다. 메모리가 적으면 영상 크기를 줄이는 것이 먼저다.</li>
+<li>저장 공간: 모델 파일만 약 20GB</li>
+<li>파이썬: Isaac Sim 5.1은 3.11을 쓰므로, Cosmos용 가상환경을 따로 만든다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>한계 알기</td>
+<td>문장만으로 짧은 영상을 만든다.</td>
+<td>어색한 곳을 두 군데 이상 찾는다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>원본</td>
+<td>정답이 붙은 시뮬레이션 영상을 저장한다.</td>
+<td>상자를 겹치면 전부 맞는다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>밑그림</td>
+<td>윤곽선 영상을 뽑는다.</td>
+<td>작은 공도 동그라미로 보인다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>바꾸기</td>
+<td>보이는 물체를 모두 문장에 적는다.</td>
+<td>원본과 물체 수가 같다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>검사</td>
+<td>상자를 겹쳐 맞음과 틀림을 센다.</td>
+<td>"몇 개 중 몇 개"로 말할 수 있다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>비교</td>
+<td>값 하나만 바꿔 다시 만든다.</td>
+<td>달라진 이유를 한 문장으로 쓴다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>⚠️ Isaac Sim과 Cosmos를 동시에 켜지 않는다. 영상을 다 저장했으면 Isaac Sim을 끄고 넘어간다.</p>
+<h3>AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>영상 한 장면을 보여 주고 보이는 물체를 모두 적은 영어 문장</td>
+<td>작은 물체가 빠지지 않았는지, 원래 색과 같은지</td>
+</tr>
+<tr class="even">
+<td>원본과 바뀐 영상을 나란히 놓고 상자를 그리는 스크립트</td>
+<td>두 영상의 장수와 크기가 같은지</td>
+</tr>
+<tr class="odd">
+<td>상자마다 맞음·틀림을 기록하는 표</td>
+<td>버린 상자의 이유도 남기는지</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-9">7. 헷갈리기 쉬운 점</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>자연스러움 vs 정확함</td>
+<td>보기 좋은 영상도 정답이 틀리면 학습 데이터가 아니다.</td>
+</tr>
+<tr class="even">
+<td>위치 vs 색</td>
+<td>윤곽선은 위치를 지킨다. 색은 지켜 주지 않는다.</td>
+</tr>
+<tr class="odd">
+<td>새 장면 vs 새 겉모습</td>
+<td>바꾼 영상은 배치가 원본과 같다. 원본과 함께 묶어 한쪽(학습용이나 검증용)에만 넣는다.</td>
+</tr>
+<tr class="even">
+<td>영상이 좋아짐 vs 로봇이 좋아짐</td>
+<td>실제 성능이 올랐는지는 따로 평가해야 안다.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-10">8. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>세계 모델(world model)</td>
+<td>장면이 시간에 따라 어떻게 변할지 만들어 내는 모델이다.</td>
+</tr>
+<tr class="even">
+<td>스타일 바꾸기(transfer)</td>
+<td>원본의 모양을 따라가며 겉모습을 새로 그리는 방식이다.</td>
+</tr>
+<tr class="odd">
+<td>윤곽선(edge)</td>
+<td>물체의 경계만 남긴 그림으로, 자리를 지키게 하는 밑그림이다.</td>
+</tr>
+<tr class="even">
+<td>프롬프트(prompt)</td>
+<td>무엇을 그릴지 적은 문장이다.</td>
+</tr>
+<tr class="odd">
+<td><code>control_guidance</code></td>
+<td>밑그림을 얼마나 엄격하게 따를지 정하는 값이다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>스스로 점검하기</h3>
+<details>
+<summary>
+문장만으로 만든 영상에 정답 상자를 붙일 수 없는 이유는?
+</summary>
+<p>물체의 자리를 계산해 적어 준 시뮬레이터가 없기 때문이다. 물체가 사라지거나 늘어나는 일도 있다.</p>
+</details>
+<details>
+<summary>
+바뀐 영상에서 작은 물체만 뭉개졌다. 무엇부터 고칠까?
+</summary>
+<p>그 물체를 문장에 적었는지 본다. 적었는데도 뭉개지면 윤곽선에 그 물체가 보이는지, 영상 크기가 너무 작은지 확인한다.</p>
+</details>
+<details>
+<summary>
+원본은 학습용에, 바꾼 영상은 검증용에 넣어도 될까?
+</summary>
+<p>안 된다. 배치가 같으므로 정답을 미리 본 시험이 된다. 같은 원본에서 나온 영상은 한쪽에만 넣는다.</p>
+</details>
+<details>
+<summary>
+상자 23개 중 1개만 틀렸으면 그대로 써도 될까?
+</summary>
+<p>틀린 상자를 빼거나 그 장면을 버리고 쓴다. 그대로 두면 그 물체를 잘못 가르치게 된다.</p>
+</details>
+<h2 id="section-11">9. 다음 글</h2>
+<p>다음 글에서는 데이터를 만드는 쪽에서 결과를 시험하는 쪽으로 넘어간다. 로봇팔 AI 정책의 성공률을 재고, 그 숫자를 어디까지 믿을지 따진다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
+<li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+<li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
+<li>Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로 (이 글)</li>
+<li><a href="/archive/groot-so101-policy-evaluation-success-rate/">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</a></li>
+</ol>
+<h2 id="section-12">References</h2>
+<ul>
+<li><a href="https://huggingface.co/nvidia/Cosmos3-Nano">NVIDIA Cosmos3-Nano 모델 설명서 (Hugging Face)</a></li>
+<li><a href="https://github.com/nvidia/Cosmos">NVIDIA Cosmos 저장소</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/synthetic-dataset-quality-check-seed-leakage/"><span class="related-post-date">이전 연구노트 · 2026-12-22</span><span class="related-post-title">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</span><span class="related-post-summary">작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/groot-so101-policy-evaluation-success-rate/"><span class="related-post-date">다음 연구노트 · 2026-12-24</span><span class="related-post-title">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</span><span class="related-post-summary">시험관을 거치대에 꽂는 로봇팔 AI 정책을 시뮬레이션에서 시험하는 방법을 정리한다. 성공의 기준을 정하고, 기록에서 실패를 세 종류로 나누고, 조건을 하나씩 바꿔 원인을 찾고, 10번의 결과로 어디까지 말할 수 있는지 입문자 눈높이로 설명한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/reality-gap-system-identification-sim-to-real/"><span class="related-post-date">관련 연구노트 · 2026-12-08</span><span class="related-post-title">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</span><span class="related-post-summary">회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/hil-sdg-domain-gap/"><span class="related-post-date">관련 연구노트 · 2026-12-01</span><span class="related-post-title">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</span><span class="related-post-summary">시뮬레이터 영상에 실제 로봇 컴퓨터를 연결하는 HIL, Replicator 합성 데이터 생성, 객체 검출 모델 검증을 한 흐름으로 설명한다. 합성 데이터 점수와 현실 성능 사이의 차이를 사례로 살펴본다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 24 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. Cosmos는 무엇을 바꾸는가</a><a href="#section-4">2. 문장만으로 만들어 본다</a><a href="#section-5">3. 윤곽선을 함께 넣는다</a><a href="#section-6">4. 상자가 아직 맞는지 센다</a><a href="#section-7">5. 원하는 분위기로 바꾸기</a><a href="#section-8">6. 직접 따라가기: 실습 로드맵</a><a href="#section-9">7. 헷갈리기 쉬운 점</a><a href="#section-10">8. 핵심 정리</a><a href="#section-11">9. 다음 글</a><a href="#section-12">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
+</body>
+</html>

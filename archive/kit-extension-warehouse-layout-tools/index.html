@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다."><link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/kit-extension-warehouse-layout-tools/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기"><meta property="og:description" content="손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/kit-extension-warehouse-layout-tools/"><meta property="og:site_name" content="S급로봇연구소"><meta property="article:published_time" content="2026-12-21"><meta property="article:modified_time" content="2026-12-26"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/kit-extension-warehouse-layout-tools/#blogposting","headline":"Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기","description":"손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다.","datePublished":"2026-12-21","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/kit-extension-warehouse-layout-tools/"},"inLanguage":"ko","author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-26","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기"}]}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261225-toc-motion-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 22</span><time datetime="2026-12-21">2026-12-21</time></div>
+<h1 class="article-title" id="article-title">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</h1><p class="rn-description">손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다.</p>
+<div class="rn-meta"><span>2026.12.21</span><span>입문 · 도구 만들기</span><span>NVIDIA DLI 시리즈 22</span></div><div class="rn-tags"><span>Omniverse Kit</span><span>익스텐션</span><span>Python</span><span>적재 시험</span><span>경로 검사</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 무엇을 만들까</a><a href="#section-4">2. 손동작을 버튼으로 옮긴다</a><a href="#section-5">3. 끌 때 치우지 않으면 생기는 일</a><a href="#section-6">4. 떨어뜨려 본다: 3초를 어떻게 기다릴까</a><a href="#section-7">5. 길을 막는지 검사한다</a><a href="#section-8">6. 다른 PC로 옮긴다</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 헷갈리기 쉬운 점</a><a href="#section-11">9. 핵심 정리</a><a href="#section-12">10. 다음 글</a><a href="#section-13">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>같은 클릭을 세 번 넘게 반복한다면 버튼으로 만들 때다. Kit 익스텐션은 앱 안에 내 버튼을 넣는 가장 짧은 길이다.</li>
+<li>코드를 처음부터 쓰지 않아도 된다. 손으로 한 동작을 앱이 명령으로 기록해 주고, 그 명령을 버튼에 옮기면 된다.</li>
+<li>익스텐션 오류의 상당수는 끌 때 치우지 않아서 생긴다. 창과 메뉴를 만들었다면 지우는 코드도 짝으로 쓴다.</li>
+<li>완성한 도구는 더미를 쌓고, 3초 떨어뜨려 보고, 로봇이 다닌 길을 막는지 검사한다. "여기 놓아도 될까?"에 숫자로 답할 수 있다.</li>
+</ul>
+<p><strong>English summary:</strong> This note builds a small Omniverse Kit extension that places pallet stacks in a warehouse, runs a three second drop test, and checks whether the stack blocks paths a robot has already driven. It shows how to turn a recorded UI action into a button, why cleanup on shutdown matters, and how to wait without freezing the app. Numbers come from lecture demonstrations.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한 글이다. 본문의 수치와 화면은 강의 시연 기록이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p><a href="/archive/openusd-workbooth-kit-extension/">17일차</a>에 익스텐션이 무엇으로 이루어지는지, <a href="/archive/warehouse-measure-section-physics-experiments/">21일차</a>에 창고 배치를 손으로 재고 시험하는 방법을 봤다. 이번에는 둘을 합쳐 <strong>배치를 확인하는 도구</strong>를 만든다.</p>
+<p>1~2절은 버튼 하나를 만드는 과정, 3절은 꼭 한 번 겪는 정리 오류다. 4~5절에서 떨어뜨리기와 길 검사를 붙이고, 6절에서 다른 PC로 옮긴다.</p>
+<h2 id="section-3">1. 무엇을 만들까</h2>
+<p>완성한 창의 이름은 Warehouse Tools다. 버튼을 누르면 물건이 정해 둔 자리에 생긴다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-01-tools.webp" alt="Warehouse Tools 창. 팔레트·상자·컨베이어 버튼 아래에 기본 도형 버튼을 더한 모습" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="714" srcset="https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-01-tools-480.webp 480w, https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-01-tools-768.webp 768w, https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-01-tools-960.webp 960w, https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-01-tools.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">Warehouse Tools 창. 팔레트·상자·컨베이어 버튼 아래에 기본 도형 버튼을 더한 모습</p>
+<p>만들기 전에 "버튼을 누르면 무슨 질문에 답하는가"를 먼저 적는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>버튼</th>
+<th>답하는 질문</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Spawn Stack</td>
+<td>이 자리에 상자 몇 개를 쌓으면 어떤 모습인가?</td>
+</tr>
+<tr class="even">
+<td>Drop Test</td>
+<td>그 더미가 스스로 무너지지 않는가?</td>
+</tr>
+<tr class="odd">
+<td>Check Paths</td>
+<td>로봇이 다니던 길을 막지 않는가?</td>
+</tr>
+<tr class="even">
+<td>Count Props</td>
+<td>지금 장면에 물건이 몇 개 있는가?</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-4">2. 손동작을 버튼으로 옮긴다</h2>
+<h3>틀을 만든다</h3>
+<p>21일차와 같은 <code>./repo.sh template new</code>에서 이번에는 Application 대신 Extension을 고르고, 창이 있는 Python UI 틀을 선택한다. 폴더가 생기면 앱의 <code>.kit</code> 파일에 익스텐션 이름을 한 줄 더하고 다시 빌드한다.</p>
+<pre class="toml"><code>[dependencies]
+&quot;xyz.warehouse_tools&quot; = {}</code></pre>
+<p>그 뒤로는 파이썬 파일을 저장할 때마다 앱이 익스텐션을 껐다 켠다. 앱을 다시 켜지 않아도 고친 내용이 바로 보인다.</p>
+<h3>앱이 적어 준 명령을 가져온다</h3>
+<p>팔레트 파일을 화면에 끌어 놓으면 팔레트가 생긴다. 이때 Commands 창을 열어 두면 앱이 방금 한 일을 명령으로 기록한다. 끌어 놓기의 정체는 <code>CreatePayloadCommand</code>였다. 이 줄을 복사해 버튼 함수에 넣는다.</p>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="손으로 해 본다, 기록된 명령을 복사한다, 버튼에 넣는다, 바뀌는 값만 빈칸으로 뺀다"><svg viewBox="0 0 480 142" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f221m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f221m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f221m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f221m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">손으로 해 본다</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="25.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">기록된 명령을</text><text x="253.0" y="43.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">복사한다</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">버튼에 넣는다</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="109.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">바뀌는 값만</text><text x="425.0" y="127.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">빈칸으로 뺀다</text></svg></div></div>
+<p>복사한 코드는 그대로 돌지 않는다. <code>&lt;omni.usd... object at 0x...&gt;</code>처럼 꺾쇠로 적힌 부분은 코드가 아니라 "이런 물건이 있었다"는 설명이기 때문이다. 지금 열린 장면을 가져오는 코드로 바꾼다.</p>
+<h3>바뀌는 값만 빈칸으로 뺀다</h3>
+<p>팔레트·상자·컨베이어 버튼은 이름과 위치만 다르다. 같은 코드를 세 번 쓰지 말고 함수 하나로 모은다. 아래는 구조를 보여 주는 예시다.</p>
+<pre class="python"><code>def _spawn(self, name, pos):
+    ctx = omni.usd.get_context()
+    path = omni.usd.get_stage_next_free_path(ctx.get_stage(), f&quot;/Root/{name}&quot;, False)
+    omni.kit.commands.execute(
+        &quot;CreatePayloadCommand&quot;,
+        usd_context=ctx, path_to=path,
+        asset_path=f&quot;{ASSETS}/{name}.usda&quot;, instanceable=False)
+    omni.kit.commands.execute(
+        &quot;TransformPrimSRT&quot;, path=path, new_translation=pos)
+
+ui.Button(&quot;Add Pallet&quot;, clicked_fn=lambda: self._spawn(&quot;pallet&quot;, (3, -8, 0)))
+ui.Button(&quot;Add Crate&quot;,  clicked_fn=lambda: self._spawn(&quot;crate&quot;,  (3, -8, 0.122)))</code></pre>
+<p><code>lambda:</code>는 "누를 때 실행하라"는 뜻이다. 빼먹으면 창이 만들어지는 순간 물건이 생기고 버튼은 아무 일도 하지 않는다. 앱의 명령(command)으로 만들었으므로 Ctrl+Z로 되돌릴 수 있다는 점도 덤이다.</p>
+<h2 id="section-5">3. 끌 때 치우지 않으면 생기는 일</h2>
+<p>Window 메뉴에 도구 이름을 넣어 창을 여닫게 했다. 그런데 파일을 저장하자 메뉴에서 이름이 사라지고 <code>no attribute '_window'</code> 오류가 나왔다.</p>
+<div class="diagram"><div class="diagram-label">저장하면 일어나는 일 · 움직이는 도식</div><div role="img" aria-label="저장할 때마다 익스텐션은 꺼졌다 켜진다. 정리하지 않으면 지난번 메뉴가 남아 없는 창을 찾는다"><svg viewBox="0 0 480 290" xmlns="http://www.w3.org/2000/svg"><style>.d22cleanupmi{animation:d22cleanupmi 6s infinite}.d22cleanupms{opacity:1}.d22cleanupgh{animation:d22cleanupgh 6s infinite}.d22cleanupd1{animation:d22cleanupd1 6s infinite}.d22cleanupd2{animation:d22cleanupd2 6s infinite}.d22cleanupd3{animation:d22cleanupd3 6s infinite}@keyframes d22cleanupmi{0%,32%{opacity:1}36%,64%{opacity:0}68%,100%{opacity:1}}@keyframes d22cleanupgh{0%,64%{opacity:0}68%,97%{opacity:1}100%{opacity:0}}@keyframes d22cleanupd1{0%,32%{opacity:1}34%,100%{opacity:.25}}@keyframes d22cleanupd2{0%,33%{opacity:.25}35%,64%{opacity:1}66%,100%{opacity:.25}}@keyframes d22cleanupd3{0%,65%{opacity:.25}67%,100%{opacity:1}}@media(prefers-reduced-motion:reduce){[class^="d22cleanup"]{animation:none!important;opacity:1}}</style><text x="120" y="34" fill="#96e400" font-size="16" text-anchor="middle" font-weight="700">정리 코드가 있을 때</text><rect x="20" y="48" width="200" height="96" rx="6" fill="#16251a" stroke="#557a3a" stroke-width="1.4" /><text x="32" y="70" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">Window 메뉴</text><g class="d22cleanupmi"><rect x="32" y="80" width="176" height="26" rx="4" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="42" y="98" fill="#f1f5ef" font-size="14" text-anchor="start" font-weight="400">Warehouse Tools</text></g><rect x="20" y="160" width="200" height="44" rx="6" fill="#0d130f" stroke="#96e400" stroke-width="1.4" /><text x="120" y="187" fill="#96e400" font-size="14" text-anchor="middle">창과 메뉴를 함께 지운다</text><text x="360" y="34" fill="#ff7a66" font-size="16" text-anchor="middle" font-weight="700">정리 코드가 없을 때</text><rect x="260" y="48" width="200" height="96" rx="6" fill="#16251a" stroke="#557a3a" stroke-width="1.4" /><text x="272" y="70" fill="#a9b8a2" font-size="13" text-anchor="start" font-weight="400">Window 메뉴</text><g class="d22cleanupms"><rect x="272" y="80" width="176" height="26" rx="4" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="282" y="98" fill="#f1f5ef" font-size="14" text-anchor="start" font-weight="400">Warehouse Tools</text></g><g class="d22cleanupgh"><rect x="272" y="110" width="176" height="26" rx="4" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="282" y="128" fill="#ff7a66" font-size="13" text-anchor="start" font-weight="400">지난번에 남은 항목</text></g><rect x="260" y="160" width="200" height="44" rx="6" fill="#0d130f" stroke="#ff7a66" stroke-width="1.4" /><text x="360" y="187" fill="#ff7a66" font-size="14" text-anchor="middle">없는 창을 찾다가 오류</text><g class="d22cleanupd1"><rect x="20" y="232" width="140" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="90" y="256" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">켜짐</text></g><g class="d22cleanupd2"><rect x="170" y="232" width="140" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="240" y="256" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">저장 → 꺼짐</text></g><g class="d22cleanupd3"><rect x="320" y="232" width="140" height="38" rx="6" fill="#26341c" stroke="#96e400" stroke-width="1.4" /><text x="390" y="256" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">다시 켜짐</text></g></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">저장할 때마다 익스텐션은 꺼졌다 켜진다. 정리하지 않으면 지난번 메뉴가 남아 없는 창을 찾는다</p>
+<p>저장은 곧 "껐다 켜기"다. 예전 메뉴가 남은 채로 새로 켜지면, 남은 메뉴가 이미 없어진 창의 상태를 물어보다가 오류를 낸다. 만든 순서의 반대로 지우면 된다.</p>
+<pre class="python"><code>def on_startup(self, ext_id):
+    self._window = ui.Window(&quot;Warehouse Tools&quot;, width=320, height=420)
+    self._menu = [MenuItemDescription(name=&quot;Warehouse Tools&quot;,
+                                      onclick_fn=self._toggle_window)]
+    omni.kit.menu.utils.add_menu_items(self._menu, &quot;Window&quot;)
+
+def on_shutdown(self):
+    omni.kit.menu.utils.remove_menu_items(self._menu, &quot;Window&quot;)  # 메뉴 먼저
+    self._window.destroy()                                       # 창은 그다음
+    self._window = None</code></pre>
+<p>⚠️ 고친 뒤에도 오류가 남으면 앱을 한 번 완전히 껐다 켠다. 고치기 전에 남은 메뉴는 새 코드가 지울 수 없다.</p>
+<p>💡 확인 방법은 간단하다. 파일을 두 번 연달아 저장하고, 메뉴에 이름이 하나만 있는지 본다.</p>
+<h2 id="section-6">4. 떨어뜨려 본다: 3초를 어떻게 기다릴까</h2>
+<p>Drop Test는 물리를 3초 재생하고, 상자가 처음보다 0.15 m 넘게 내려갔으면 "떨어졌다"고 센다. 문제는 3초를 기다리는 방법이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>방법</th>
+<th>3초 동안 앱은</th>
+<th>시험이 되는가</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>time.sleep(3)</code></td>
+<td>화면도 물리도 멈춘다.</td>
+<td>안 된다. 상자가 떨어질 시간이 흐르지 않는다.</td>
+</tr>
+<tr class="even">
+<td><code>async</code>와 <code>await</code></td>
+<td>한 프레임씩 계속 움직인다.</td>
+<td>된다.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>sleep</code>은 앱 전체를 재운다. <code>await app.next_update_async()</code>는 "화면을 한 번 그릴 동안 다른 일을 하라"는 뜻이라 물리가 계속 돈다.</p>
+<pre class="python"><code>async def _drop_test(self):
+    before = self._crate_heights()
+    timeline = omni.timeline.get_timeline_interface()
+    app = omni.kit.app.get_app()
+    timeline.play()
+    start = time.time()
+    while time.time() - start &lt; 3.0:
+        await app.next_update_async()
+    after = self._crate_heights()
+    timeline.stop()
+    fell = [p for p in before if before[p] - after[p] &gt; 0.15]
+    self._label.text = f&quot;fell {len(fell)}&quot;</code></pre>
+<p>높이는 멈추기 <strong>전에</strong> 읽어야 한다. 멈추면 상자가 처음 자리로 돌아가 언제나 0개가 떨어진 것으로 나온다.</p>
+<h3>반듯하게 쌓은 것만 시험하면 안 된다</h3>
+<p>시연에서 반듯하게 쌓은 6단은 무너지지 않았다. 하지만 현장의 상자는 조금씩 어긋난다. 그래서 상자마다 옆으로 어긋나는 정도(jitter)를 넣어 7단을 시험했다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>어긋난 정도</th>
+<th>떨어진 상자</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.12 m</td>
+<td>0개</td>
+</tr>
+<tr class="even">
+<td>0.20 m</td>
+<td>1개</td>
+</tr>
+</tbody>
+</table></div>
+<p>이 표에서 말할 수 있는 것은 두 지점뿐이다. 0.15 m에서 안전한지, 8단이면 어떤지는 시험하지 않았으므로 "모른다"고 적는다.</p>
+<h2 id="section-7">5. 길을 막는지 검사한다</h2>
+<p><a href="/archive/mobilitygen-warehouse-patrol-dataset/">19일차</a>에 로봇이 창고를 돌아다닌 기록을 남겼다. 그 길을 바닥에 선으로 그리면, 새 더미가 로봇의 길을 막는지 알 수 있다.</p>
+<p>기준은 0.6 m로 잡았다. 로봇 몸이 지나갈 폭에 여유를 더한 값이다. 길에서 물건까지 0.6 m보다 가까우면 막힘이다.</p>
+<div class="diagram"><div class="diagram-label">길 막힘 검사 · 움직이는 도식</div><div role="img" aria-label="로봇을 따라가는 원이 0.6 m다. 원 안에 들어오는 A는 막힘, 멀리 있는 C는 통과다"><svg viewBox="0 0 480 350" xmlns="http://www.w3.org/2000/svg"><style>.d22pathrb{animation:d22pathrb 7s linear infinite}.d22pathhit{animation:d22pathhit 7s infinite;opacity:1}@keyframes d22pathrb{0%{transform:translateX(0)}100%{transform:translateX(400px)}}@keyframes d22pathhit{0%,28%{opacity:0}34%,62%{opacity:1}68%,100%{opacity:0}}@media(prefers-reduced-motion:reduce){[class^="d22path"]{animation:none!important;opacity:1}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">로봇이 지나간 길 주변 0.6 m 안에 물건이 있으면 막힘</text><rect x="0" y="80" width="480" height="120" fill="#1d3a45" opacity=".45"/><line x1="0" y1="140" x2="480" y2="140" stroke="#6cc7e8" stroke-width="3" stroke-dasharray="8 6"/><text x="12" y="96" fill="#6cc7e8" font-size="13" text-anchor="start" font-weight="400">길 중심에서 위아래 0.6 m</text><rect x="330" y="280" width="60" height="50" rx="6" fill="#4a3a22" stroke="#ffb454" stroke-width="1.4" /><text x="360" y="311" fill="#f1f5ef" font-size="17" text-anchor="middle" font-weight="700">C</text><g class="d22pathrb"><circle cx="40" cy="140" r="60" fill="none" stroke="#6cc7e8" stroke-width="2" stroke-dasharray="5 5"/><circle cx="40" cy="140" r="17" fill="#26341c" stroke="#96e400" stroke-width="2" /><path d="M40 131 L51 140 L40 149Z" fill="#96e400"/></g><rect x="214" y="120" width="60" height="50" rx="6" fill="#4a3a22" stroke="#ffb454" stroke-width="1.4" /><text x="244" y="150" fill="#f1f5ef" font-size="17" text-anchor="middle" font-weight="700">A</text><g class="d22pathhit"><rect x="206" y="112" width="76" height="66" rx="6" fill="none" stroke="#ff7a66" stroke-width="1.4" stroke-dasharray="5 4"/><text x="244" y="222" fill="#ff7a66" font-size="15" text-anchor="middle" font-weight="700">A: 0.00 m, 막힘</text></g><line x1="360" y1="143" x2="360" y2="280" stroke="#96e400" stroke-width="1.6" /><text x="316" y="311" fill="#96e400" font-size="15" text-anchor="end" font-weight="700">C: 1.40 m, 통과</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">로봇을 따라가는 원이 0.6 m다. 원 안에 들어오는 A는 막힘, 멀리 있는 C는 통과다</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-02-paths.webp" alt="시연 화면. 왼쪽은 기록된 길을 불러온 모습, 오른쪽은 검사한 뒤 막힌 길이 붉게 바뀐 모습" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1400" height="532" srcset="https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-02-paths-480.webp 480w, https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-02-paths-768.webp 768w, https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-02-paths-960.webp 960w, https://www.sssrobotics.com/images/articles/kit-extension-warehouse-layout-tools/image-02-paths.webp 1400w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">시연 화면. 왼쪽은 기록된 길을 불러온 모습, 오른쪽은 검사한 뒤 막힌 길이 붉게 바뀐 모습</p>
+<p>시연에서 통로 가운데(A)에 놓은 더미는 길과 0.00 m라서 막힘이었고, 벽 쪽(C)으로 옮기자 가장 가까운 길과 1.40 m 떨어져 통과했다.</p>
+<p>⚠️ 통과했다고 "안전하다"는 뜻은 아니다. <strong>이미 기록한 길</strong>과 겹치지 않는다는 뜻이다. 로봇이 앞으로 새로 갈 길이나 더 큰 로봇은 검사하지 않았다. 도구 화면에도 기준값과 기록 수를 함께 표시해 두면 오해가 줄어든다.</p>
+<h2 id="section-8">6. 다른 PC로 옮긴다</h2>
+<p>익스텐션 폴더(<code>source/</code>)만 복사하면 다른 PC에서 빌드가 앱을 찾지 못한다. 앱 이름이 바깥 파일 두 곳에도 적혀 있기 때문이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<thead>
+<tr class="header">
+<th>함께 옮길 것</th>
+<th>들어 있는 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>source/</code></td>
+<td>앱 설정과 익스텐션 코드</td>
+</tr>
+<tr class="even">
+<td><code>premake5.lua</code>의 <code>define_app</code> 줄</td>
+<td>빌드할 앱 이름</td>
+</tr>
+<tr class="odd">
+<td><code>repo.toml</code>의 <code>apps</code> 목록</td>
+<td>실행 목록에 나올 앱 이름</td>
+</tr>
+</tbody>
+</table></div>
+<p>에셋 경로에 내 계정 이름이 들어 있지 않은지도 확인한다. <code>os.path.expanduser("~/...")</code>로 적으면 누구의 PC에서든 그 사람의 홈 폴더를 찾는다.</p>
+<h2 id="section-9">7. 직접 따라가기: 실습 로드맵</h2>
+<h3>전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="틀 만들기, 앱에 등록, 버튼 하나, 메뉴와 정리, 쌓기, 떨어뜨리기, 길 검사"><svg viewBox="0 0 480 226" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f225m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f225m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f225m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f225m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f225m)"/><line x1="169" y1="113" x2="139" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f225m)"/><line x1="68" y1="142" x2="68" y2="167" stroke="#76b900" stroke-width="1.6" marker-end="url(#f225m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">틀 만들기</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">앱에 등록</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">버튼 하나</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">메뉴와 정리</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">쌓기</text><rect x="1" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">6</text><text x="81.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">떨어뜨리기</text><rect x="1" y="170" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="202.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">7</text><text x="81.0" y="202.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">길 검사</text></svg></div></div>
+<h3>필요 환경</h3>
+<ul>
+<li>21일차에 만든 Kit 앱과 창고 장면</li>
+<li>상자·팔레트 USD 파일. 충돌 형상과 강체 설정이 들어 있어야 떨어뜨리기 시험이 된다.</li>
+<li>길 검사를 하려면 19일차에 만든 주행 기록. 없으면 4절까지만 해도 도구로 쓸 수 있다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>틀</td>
+<td>Extension 틀을 만들고 <code>.kit</code>에 등록</td>
+<td>앱에 빈 창이 뜬다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>바로 반영</td>
+<td>창 글자를 고치고 저장</td>
+<td>앱을 다시 켜지 않아도 바뀐다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>버튼</td>
+<td>기록된 명령을 옮기고 고친다.</td>
+<td>팔레트가 생기고 Ctrl+Z로 사라진다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>정리</td>
+<td>두 번 연달아 저장</td>
+<td>메뉴 이름이 하나이고 오류가 없다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>시험</td>
+<td>6단을 쌓고 Drop Test</td>
+<td>앱이 멈추지 않고 결과가 나온다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>길</td>
+<td>막히는 자리와 비켜난 자리를 하나씩 검사</td>
+<td>거리와 판정이 함께 나온다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Commands 창에서 복사한 코드를 함수로 정리</td>
+<td>꺾쇠로 적힌 객체를 실제 코드로 바꿨는지</td>
+</tr>
+<tr class="even">
+<td>메뉴와 창이 있는 익스텐션 뼈대</td>
+<td><code>on_shutdown</code>에서 메뉴와 창을 모두 지우는지</td>
+</tr>
+<tr class="odd">
+<td>점과 선분 사이의 최단 거리 함수</td>
+<td>선분 끝을 넘어간 경우도 처리하는지</td>
+</tr>
+</tbody>
+</table></div>
+<p>막히면 "Kit 버전 + 고친 파일 전체 + 콘솔 오류 전문"을 함께 준다. 오류 한 줄만 주면 정리 문제인지 경로 문제인지 구분하기 어렵다.</p>
+<h2 id="section-10">8. 헷갈리기 쉬운 점</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>저장 vs 재시작</td>
+<td>저장하면 익스텐션만 다시 켜진다. <code>.kit</code>을 고쳤으면 앱을 다시 켠다.</td>
+</tr>
+<tr class="even">
+<td>창 숨기기 vs 없애기</td>
+<td>X를 누르면 숨을 뿐이다. <code>destroy()</code>를 불러야 없어진다.</td>
+</tr>
+<tr class="odd">
+<td>기록된 명령 vs 실행할 코드</td>
+<td>기록은 설명이 섞여 있다. 객체와 경로를 고쳐야 코드가 된다.</td>
+</tr>
+<tr class="even">
+<td>통과 vs 안전</td>
+<td>통과는 시험한 조건에서 문제가 없다는 뜻이다.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-11">9. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>핫 리로드(hot reload)</td>
+<td>코드를 저장하면 익스텐션만 껐다 켜서 바로 반영하는 기능이다.</td>
+</tr>
+<tr class="even">
+<td>명령(command)</td>
+<td>되돌리기까지 지원하는 Kit의 동작 단위다.</td>
+</tr>
+<tr class="odd">
+<td><code>on_startup</code> / <code>on_shutdown</code></td>
+<td>익스텐션이 켜질 때와 꺼질 때 불리는 함수다.</td>
+</tr>
+<tr class="even">
+<td>비동기(async)</td>
+<td>기다리는 동안 앱이 다른 일을 계속하게 하는 방식이다.</td>
+</tr>
+<tr class="odd">
+<td>여유 거리(clearance)</td>
+<td>로봇과 물건 사이에 꼭 남겨야 하는 거리다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>스스로 점검하기</h3>
+<details>
+<summary>
+버튼을 누르지 않았는데 팔레트가 생겼다. 무엇을 빠뜨렸을까?
+</summary>
+<p><code>clicked_fn</code>에 <code>lambda:</code> 없이 함수를 바로 불렀을 가능성이 크다. 창을 만들 때 함수가 실행된 것이다.</p>
+</details>
+<details>
+<summary>
+Drop Test 결과가 언제나 0개라면 어디를 볼까?
+</summary>
+<p>재생을 멈춘 뒤에 높이를 읽고 있지 않은지 본다. 멈추면 상자가 처음 위치로 돌아간다. 상자에 강체 설정이 있는지도 확인한다.</p>
+</details>
+<details>
+<summary>
+어긋남 0.12 m에서 괜찮았으니 0.15 m도 괜찮다고 말해도 될까?
+</summary>
+<p>안 된다. 0.20 m에서는 떨어졌으므로 그 사이 어딘가에 경계가 있다. 0.15 m는 직접 시험해야 한다.</p>
+</details>
+<details>
+<summary>
+길 검사를 통과했는데도 로봇이 부딪힐 수 있을까?
+</summary>
+<p>그렇다. 검사한 것은 과거에 다닌 길이다. 새 경로로 가거나 로봇이 더 크면 결과가 달라진다.</p>
+</details>
+<h2 id="section-12">10. 다음 글</h2>
+<p>다음 글에서는 로봇이 볼 데이터로 넘어간다. 오리 로봇의 카메라로 합성 이미지를 만들고, 학습에 넣기 전에 무엇을 점검해야 하는지 본다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
+<li>Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기 (이 글)</li>
+<li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
+<li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
+<li><a href="/archive/groot-so101-policy-evaluation-success-rate/">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</a></li>
+</ol>
+<h2 id="section-13">References</h2>
+<ul>
+<li><a href="https://docs.omniverse.nvidia.com/kit/docs/omni.kit.menu.utils/2.2.8/Example.html">NVIDIA Omniverse Kit — omni.kit.menu.utils 예제</a></li>
+<li><a href="https://github.com/NVIDIA-Omniverse/kit-app-template">NVIDIA Omniverse kit-app-template 저장소</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/warehouse-measure-section-physics-experiments/"><span class="related-post-date">이전 연구노트 · 2026-12-18</span><span class="related-post-title">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</span><span class="related-post-summary">창고 장면을 눈으로 보는 데서 그치지 않고 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다. 5 cm 모자란 통로, 단위 때문에 사라진 창고, 마찰값 하나로 갈린 결과를 예로 들어 배치를 숫자로 판단하는 방법을 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/synthetic-dataset-quality-check-seed-leakage/"><span class="related-post-date">다음 연구노트 · 2026-12-22</span><span class="related-post-title">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</span><span class="related-post-summary">작은 오리 로봇의 카메라로 만든 합성 데이터셋을 학습에 넣기 전에 점검한다. 이름표가 빠진 공, 거리별로 쏠린 분포, 오류 없이 지나간 설정 오타, 학습용과 검증용에 나뉘어 들어간 쌍둥이 이미지를 찾아 고치는 방법을 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/openusd-workbooth-kit-extension/"><span class="related-post-date">관련 연구노트 · 2026-12-15</span><span class="related-post-title">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</span><span class="related-post-summary">로봇이 일할 작업 부스를 OpenUSD 방식으로 조립하며, 원본 파일을 고치지 않고 장면을 합치는 참조(reference)·지연 로딩(payload)·선택지(variant)·레이어(layer)의 차이를 설명한다. Kit 익스텐션으로 장면 정보를 읽고 바꾸는 작은 도구를 만드는 흐름을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/mobilitygen-warehouse-patrol-dataset/"><span class="related-post-date">관련 연구노트 · 2026-12-17</span><span class="related-post-title">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</span><span class="related-post-summary">Isaac Sim의 MobilityGen으로 창고에서 로봇 순찰 주행을 만들고, 로봇 움직임과 카메라·센서 기록을 저장한 뒤 검사·선별해 학습용 데이터셋으로 만드는 과정을 설명한다. 합성 데이터의 장점과 한계, 데이터 품질 기준, 학습·평가 데이터를 나누는 방법을 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 22 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 무엇을 만들까</a><a href="#section-4">2. 손동작을 버튼으로 옮긴다</a><a href="#section-5">3. 끌 때 치우지 않으면 생기는 일</a><a href="#section-6">4. 떨어뜨려 본다: 3초를 어떻게 기다릴까</a><a href="#section-7">5. 길을 막는지 검사한다</a><a href="#section-8">6. 다른 PC로 옮긴다</a><a href="#section-9">7. 직접 따라가기: 실습 로드맵</a><a href="#section-10">8. 헷갈리기 쉬운 점</a><a href="#section-11">9. 핵심 정리</a><a href="#section-12">10. 다음 글</a><a href="#section-13">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
+</body>
+</html>
