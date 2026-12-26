@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -151,10 +151,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h3>성공의 뜻부터 정한다</h3>
 <p>"꽂으면 성공"으로는 부족하다. 살짝 걸쳤다가 넘어지는 경우가 있기 때문이다. 이 평가의 규칙은 이렇다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>항목</th>
@@ -179,11 +175,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h3>기록 읽는 법</h3>
 <p>회차마다 로봇이 한 일이 세 가지 표시로 남는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>표시</th>
@@ -217,11 +208,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-6">4. 실패를 세 종류로 나눈다</h2>
 <p>성공률 50%만으로는 무엇을 고칠지 알 수 없다. 실패한 회차의 <strong>마지막 표시</strong>를 보고 나눈다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>종류</th>
@@ -312,10 +298,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">막대는 진짜 성공률이 있을 법한 범위다. 두 막대가 24%에서 40% 사이에서 겹친다</p>
 <p>5번과 1번의 차이가 우연으로도 나올 수 있는지 계산하면 확률이 약 14%다. 흔히 쓰는 기준 5%보다 크다. 그래서 이렇게 적는 것이 정확하다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>과한 말</th>
@@ -350,12 +332,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <li>큰 파일을 받기 어렵다면: 1, 3, 4, 6절은 PC 없이 표만으로도 연습할 수 있다. 위의 회차 결과로 성공률과 실패 종류를 직접 세어 본다.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -405,10 +381,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </table></div>
 <h3>AI에게 도움받기</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>AI에게 만들어 달라고 할 것</th>
@@ -432,10 +404,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </table></div>
 <h2 id="section-10">8. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>

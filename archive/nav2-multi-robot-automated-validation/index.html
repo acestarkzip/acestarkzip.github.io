@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -261,11 +261,6 @@ LiDAR·좌표·속도 명령 연결이 먼저 정상이어야 한다.</p>
 칸마다 "막혔다 / 비었다 / 모른다"를 적어 둔 지도다. 경로 계획기는 이
 지도를 보고 빈 칸을 이어 목표까지 가는 길을 찾는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>칸의 상태</th>
@@ -315,11 +310,6 @@ RViz2에서 직접 본다.</p>
 <p>Nav2는 하나의 프로그램이 아니라 여러 ROS 2 서버가 역할을 나눠
 맡는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구성 요소</th>
@@ -400,10 +390,6 @@ ros2 topic list -t</code></pre>
 <li>끝나면 성공·실패 결과와 실제 최종 위치를 기록한다.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>확인 시점</th>
@@ -497,11 +483,6 @@ Nav2의 모든 입력과 출력이 자기 로봇 것만 보도록 연결한다.<
 </svg>
 </div></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>설정</th>
@@ -569,11 +550,6 @@ deadlock) 부딪힐 수 있다.</p>
 <div class="diagram"><div class="diagram-label">통로에서 만난 두 로봇 · 움직이는 도식</div><div role="img" aria-label="동시에 보내면 마주 보고 멈출 수 있고, 한 대씩 보내면 모두 지나간다."><svg viewBox="0 0 480 290" xmlns="http://www.w3.org/2000/svg"><style>.d14corridora{animation:d14corridora 7s linear infinite}@keyframes d14corridora{0%{transform:translate(0.0px,0.0px)}35%{transform:translate(150.0px,0.0px)}95%{transform:translate(150.0px,0.0px)}100%{transform:translate(0.0px,0.0px)}}.d14corridorb{animation:d14corridorb 7s linear infinite}@keyframes d14corridorb{0%{transform:translate(0.0px,0.0px)}35%{transform:translate(-150.0px,0.0px)}95%{transform:translate(-150.0px,0.0px)}100%{transform:translate(0.0px,0.0px)}}.d14corridorzs{animation:d14corridorzs 7s linear infinite}@keyframes d14corridorzs{0%{opacity:0}36%{opacity:0}38%{opacity:1}94%{opacity:1}96%{opacity:0}100%{opacity:0}}.d14corridorc{animation:d14corridorc 7s linear infinite}@keyframes d14corridorc{0%{transform:translate(0.0px,0.0px)}38%{transform:translate(320.0px,0.0px)}45%{transform:translate(368.0px,-20.0px)}97%{transform:translate(368.0px,-20.0px)}100%{transform:translate(0.0px,0.0px)}}.d14corridord{animation:d14corridord 7s linear infinite}@keyframes d14corridord{0%{transform:translate(0.0px,20.0px)}47%{transform:translate(0.0px,20.0px)}54%{transform:translate(-50.0px,0.0px)}92%{transform:translate(-360.0px,0.0px)}97%{transform:translate(-360.0px,0.0px)}100%{transform:translate(0.0px,20.0px)}}@media(prefers-reduced-motion:reduce){[class^="d14corridor"]{animation:none!important}.d14corridorzs{display:none}}</style><text x="20" y="28" fill="#f1f5ef" font-size="16" text-anchor="start" font-weight="600">서로의 계획을 모르는 두 로봇이 통로에서 만나면</text><text x="20" y="58" fill="#ff7a66" font-size="15" text-anchor="start" font-weight="700">동시에 보냈을 때</text><rect x="20" y="70" width="440" height="80" rx="0" fill="#0d130f" stroke="none" stroke-width="1.4"/><rect x="130" y="70" width="220" height="20" rx="0" fill="#4a564a" stroke="none" stroke-width="1.4"/><rect x="130" y="130" width="220" height="20" rx="0" fill="#4a564a" stroke="none" stroke-width="1.4"/><g class="d14corridora"><g transform="translate(58,110)"><rect x="-17" y="-19" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-17" y="12" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-20" y="-13" width="40" height="26" rx="7" fill="#26341c" stroke="#6cc7e8" stroke-width="1.4"/><path d="M4 -6 L14 0 L4 6Z" fill="#6cc7e8"/></g></g><g class="d14corridorb"><g transform="translate(422,110) rotate(180)"><rect x="-17" y="-19" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-17" y="12" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-20" y="-13" width="40" height="26" rx="7" fill="#26341c" stroke="#ffb454" stroke-width="1.4"/><path d="M4 -6 L14 0 L4 6Z" fill="#ffb454"/></g></g><g class="d14corridorzs"><text x="240" y="166" fill="#ff7a66" font-size="14" text-anchor="middle" font-weight="700">둘 다 멈춤 (교착)</text></g><text x="20" y="186" fill="#96e400" font-size="15" text-anchor="start" font-weight="700">한 대씩 보냈을 때</text><rect x="20" y="198" width="440" height="80" rx="0" fill="#0d130f" stroke="none" stroke-width="1.4"/><rect x="130" y="198" width="220" height="20" rx="0" fill="#4a564a" stroke="none" stroke-width="1.4"/><rect x="130" y="258" width="220" height="20" rx="0" fill="#4a564a" stroke="none" stroke-width="1.4"/><g class="d14corridorc"><g transform="translate(58,238)"><rect x="-17" y="-19" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-17" y="12" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-20" y="-13" width="40" height="26" rx="7" fill="#26341c" stroke="#6cc7e8" stroke-width="1.4"/><path d="M4 -6 L14 0 L4 6Z" fill="#6cc7e8"/></g></g><g class="d14corridord"><g transform="translate(422,238) rotate(180)"><rect x="-17" y="-19" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-17" y="12" width="22" height="7" rx="2" fill="#5b6b57"/><rect x="-20" y="-13" width="40" height="26" rx="7" fill="#26341c" stroke="#ffb454" stroke-width="1.4"/><path d="M4 -6 L14 0 L4 6Z" fill="#ffb454"/></g></g></svg></div></div>
 <p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">동시에 보내면 마주 보고 멈출 수 있고, 한 대씩 보내면 모두 지나간다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>상황</th>
@@ -772,10 +748,6 @@ ros2 service call /set_simulation_state simulation_interfaces/srv/SetSimulationS
 <p>Nav2 문제는 원인이 여러 층에 걸쳐 있다. 설정 값부터 바꾸지 말고
 아래에서 위로 확인한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>증상</th>
@@ -904,12 +876,6 @@ GPU. 이 과정은 Ubuntu 24.04, Isaac Sim 5.1, ROS 2 Jazzy 기준이다.</li>
 처음에는 로봇 수를 줄여 시작한다.</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>순서</th>
@@ -965,11 +931,6 @@ GPU. 이 과정은 Ubuntu 24.04, Isaac Sim 5.1, ROS 2 Jazzy 기준이다.</li>
 ROS를 실행하기 전에 Play를 누르라고 안내한다.</p>
 <h3 id="ai에게-도움받기">AI에게 도움받기</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>AI에게 만들어 달라고 할 것</th>
@@ -1004,10 +965,6 @@ ROS를 실행하기 전에 Play를 누르라고 안내한다.</p>
 메시지 전문"을 함께 주고 물어본다.</p>
 <h2 id="section-13">11. 헷갈리기 쉬운 점</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>구분</th>
@@ -1054,10 +1011,6 @@ ROS를 실행하기 전에 Play를 누르라고 안내한다.</p>
 </div>
 <h2 id="section-14">12. 핵심 정리</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>용어</th>

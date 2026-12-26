@@ -16,8 +16,8 @@
 .research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
 .research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
 .research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
-.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
-.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .table-wrap table{display:table;width:auto;max-width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}.research-note .table-wrap th:first-child{white-space:nowrap}
 .research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
 .research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
 .research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
@@ -34,7 +34,7 @@
 .research-note .markdown-body .rn-mobile-toc{display:none}
 .research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
 .research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{max-width:none}.research-note .rn-toc{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Compact article header and synchronized reading-column heading rules. */
@@ -141,15 +141,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </ol>
 <h2 id="section-3">1. 국내에서 살 수 있는 서보 고르기</h2>
 <p>원본 Yertle은 PWM 서보(SPT5435LV)를 쓰지만, 국내에서 바로 살 수 있는 스마트 서보로 SO-ARM101 로봇팔에 들어가는 STS3215를 검토했다. 위치·전류·온도를 읽을 수 있어서 시뮬레이션과 실물을 맞추는 데(Sim2Real) 오히려 유리하다.</p>
-<table style="width:100%;">
-<colgroup>
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-</colgroup>
+<table>
 <thead>
 <tr class="header">
 <th>모델</th>
@@ -215,10 +207,6 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h2 id="section-5">3. 진짜 원인: 물리 계산이 다리를 버티지 못했다</h2>
 <p>보상을 더 만지지 않고 기본부터 하나씩 확인했다.</p>
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>확인 항목</th>
@@ -291,11 +279,6 @@ t=5s  h 0.234  무릎 -0.94 rad, 토크 0.4~1.1 N·m, 수평</code></pre>
 </table>
 <p>이 자세로 재학습하며 한 번에 한 가지씩 바꿨다.</p>
 <table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>시도</th>
@@ -333,10 +316,6 @@ t=5s  h 0.234  무릎 -0.94 rad, 토크 0.4~1.1 N·m, 수평</code></pre>
 </ul>
 <h2 id="section-8">6. 오늘의 다섯 항목 기록</h2>
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>항목</th>
