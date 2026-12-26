@@ -30,12 +30,13 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AboutPage","@id":"https://www.sssrobotics.com/en/about/#page","url":"https://www.sssrobotics.com/en/about/","name":"About | SSS Robotics","description":"Discover SSS Robotics' core research domains, featured BAEKGU project, research and validation principles, technical resources and collaboration channels.","inLanguage":"en","about":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소","S급 연구소","SSSRobotics","sssrobotics","SSS 로보틱스","S급연구소","에스급 연구소","에스급연구소"],"url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"WebSite","@id":"https://www.sssrobotics.com/#website","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/en/about/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/en/about/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sssrobotics.com/en/"},{"@type":"ListItem","position":2,"name":"About SSS Robotics","item":"https://www.sssrobotics.com/en/about/"}]}]}</script>
 <link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
 <link rel="stylesheet" href="/css/style.css?v=20261222-project-card-link-v1">
-<link rel="stylesheet" href="/css/about-card-media-v4.css?v=20261226-resource-glow-v2">
+<link rel="stylesheet" href="/css/about-card-media-v4.css?v=20261226-counts-v1">
 <link rel="stylesheet" href="/css/about-navigation-v1.css?v=20261225-toc-motion-v1">
 <link rel="stylesheet" href="/css/button-glow.css?v=20261225-v5">
 <script src="/js/about-navigation-v2.js" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261226-session-60s-v1" defer></script>
+<link rel="stylesheet" href="/css/research-counts.css?v=20261226-v1">
 <link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v1">
 <script src="/js/stat-countup.js?v=20261226-v4" defer></script>
 </head>
@@ -59,11 +60,12 @@
 <nav class="section-kicker ab-crumb" aria-label="Breadcrumb"><a href="/en/">Home</a> / <span aria-current="page">About SSS Robotics</span></nav>
 <h1 id="ab-title">Validate in simulation.<br><span>Bridge to reality.</span></h1>
 <p class="ab-lead">SSS Robotics is an independent robotics research initiative focused on simulation, Physical AI, OpenUSD and ROS 2. We explore the design, learning, control and validation of robotic systems, and share implementation processes and experimental results through code, technical documentation and research media.</p>
-<div class="ab-counts">
-<a href="/en/archive/"><strong><i data-count="posts">60</i></strong><span>Technical documents</span><svg class="ab-count-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-<a href="/en/projects/"><strong><i data-count="projects">9</i></strong><span>Project research records</span><svg class="ab-count-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-<a href="/en/gallery/"><strong><i data-count="media">268</i></strong><span>Research photos and videos</span><svg class="ab-count-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-</div>
+<h2 class="ab-counts-title">Research on record</h2>
+<div class="ab-counts"><div class="ab-counts-list">
+<a href="/en/gallery/"><strong><i data-count="media">290</i></strong><span class="ab-count-label">Research photos and videos <small><span data-count="photos">264</span> photos · <span data-count="videos">26</span> videos</small></span><svg class="ab-count-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a href="/en/archive/"><strong><i data-count="posts">65</i></strong><span class="ab-count-label">Technical documents <small><span data-count="topics">15</span> topics</small></span><svg class="ab-count-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a href="/en/projects/"><strong><i data-count="projects">9</i></strong><span class="ab-count-label">Project research records <small>Documents and photo albums</small></span><svg class="ab-count-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+</div></div>
 </section>
 <section class="ab-shell ab-section" aria-labelledby="ab-work-title">
 <h2 id="ab-work-title">Core research domains</h2>
@@ -120,7 +122,7 @@
 const get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status));
 get("/TIL/blog-index.json").then(d=>set("posts",d.posts?.length)).catch(()=>{});
 get("/api/gallery/projects").then(d=>set("projects",d.length)).catch(()=>{});
-get("/api/gallery/albums").then(d=>set("media",d.reduce((n,a)=>n+(Array.isArray(a.media)?a.media.length:0),0))).catch(()=>{});})();
+get("/api/gallery/albums").then(d=>{const m=d.flatMap(a=>Array.isArray(a.media)?a.media:[]),p=m.filter(x=>x?.type==="photo").length;set("media",m.length);set("photos",p);set("videos",m.length-p)}).catch(()=>{});})();
 </script>
 <script src="/js/image-guard.js?v=b077d2c08a" defer></script>
 </body></html>

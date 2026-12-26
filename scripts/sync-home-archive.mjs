@@ -22,6 +22,7 @@ const posts=(html,prefix)=>{
   return list;
 };
 const COUNT=/(id="post-count">)\d+(<\/strong>)/;
+const ABOUT_POSTS=/(<i data-count="posts">)\d+(<\/i>)/;
 
 // Archive header figures that follow the list: documents and distinct topics.
 const topicCount=list=>new Set(list.flatMap(p=>[...p.html.matchAll(/class="post-tag-chip"[^>]*>([^<]+)</g)].map(m=>m[1].trim().toLowerCase()))).size;
@@ -39,6 +40,11 @@ next=once(next,/(id="home-archive-mix">)[^<]*(<\/small>)/,(_,a,b)=>`${a}문서 $
 next=once(next,/(<!-- SSS_ROBOTICS_LATEST_POSTS_START -->)[\s\S]*?(<!-- SSS_ROBOTICS_LATEST_POSTS_END -->)/,(_,a,b)=>
   `${a}\n        <div class="home-static-fallback">\n        ${koPosts.slice(0,LATEST).map(p=>p.html).join('\n        ')}\n        </div>\n        ${b}`,'homepage latest posts');
 await save('index.html',home,next);
+// Both About pages show the full Korean archive total.
+for(const f of ['about/index.html','en/about/index.html']){
+  const page=await read(f);
+  await save(f,page,once(once(page,ABOUT_POSTS,(_,a,b)=>a+koPosts.length+b,f+' post count'),/(<span data-count="topics">)\d+(<\/span>)/,(_,a,b)=>a+topicCount(koPosts)+b,f+' topic count'));
+}
 
 const en=await read('en/archive/index.html'),enPosts=posts(en,'/en/archive/'),enHome=await read('en/index.html');
 await save('en/archive/index.html',en,totals(once(en,COUNT,(_,a,b)=>a+enPosts.length+b,'English archive post count'),enPosts,'English archive'));
