@@ -1,7 +1,7 @@
 /* Animate only the visual presentation; leave the live totals and their producers intact. */
 (() => {
   "use strict";
-  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .ab-counts i[data-count], .ph-stats [data-project-stat]";
+  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .ab-counts i[data-count], .ph-stats dd";
   if (!("IntersectionObserver" in window) || !("MutationObserver" in window) ||
       !window.matchMedia || !CSS.supports("content", 'attr(data-sss-count-frame) / ""') ||
       !CSS.supports("-webkit-text-fill-color", "transparent")) return;
@@ -71,7 +71,10 @@
   }
   motion.addEventListener?.("change", onMotion);
 
-  for (const node of document.querySelectorAll(selector)) {
+  // A header total may wrap its number in <strong>. Animate one leaf only.
+  const nodes = new Set(Array.from(document.querySelectorAll(selector), node =>
+    node.matches('.ph-stats dd') ? (node.querySelector('strong') || node) : node));
+  for (const node of nodes) {
     const state = { node, visible: false, running: false, frame: 0, target: 0 };
     state.changes = new MutationObserver(() => {
       if (state.running) {
