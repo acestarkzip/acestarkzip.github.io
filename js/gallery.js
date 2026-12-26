@@ -649,7 +649,8 @@
   });
   /* Full screen: the real Fullscreen API where the browser has it for elements (desktop, Android); iPhone Safari
      and some in-app browsers only offer it for a bare <video>, which would drop the protection shield and the
-     watermark, so there the viewer fills the screen itself ("immersive" mode). Videos ask for landscape. */
+     watermark, so there the viewer fills the screen itself ("immersive" mode). Wide photos and videos also turn the
+     phone's screen sideways; upright ones stay upright, where they are larger. */
   const fsEnabled = !!doc.fullscreenEnabled && typeof viewerFrame.requestFullscreen === "function";
   const isFull = () => doc.fullscreenElement === viewerFrame || dialog.classList.contains("gx-immersive");
   function syncFull() {
@@ -658,6 +659,10 @@
   }
   let rotated = false; // full screen entered by turning the phone, so turning it back leaves it
   function setImmersive(on) { if (!on) rotated = false; dialog.classList.toggle("gx-immersive", on); syncFull(); }
+  function isWideMedia() {
+    const m = stage.querySelector("img,video,iframe");
+    return !m?.classList.contains("is-portrait") && (m?.naturalWidth || m?.videoWidth || 1) >= (m?.naturalHeight || m?.videoHeight || 1);
+  }
   function toggleFull() {
     if (doc.fullscreenElement) { doc.exitFullscreen().catch(() => setImmersive(false)); return; }
     if (dialog.classList.contains("gx-immersive")) return setImmersive(false);
@@ -665,7 +670,7 @@
     /* Real full screen hides the browser and system bars; the immersive class gives it the media-only layout. */
     viewerFrame.requestFullscreen({ navigationUI: "hide" }).then(() => {
       setImmersive(true);
-      if (stage.classList.contains("is-video")) screen.orientation?.lock?.("landscape").catch(() => {});
+      if (isWideMedia()) screen.orientation?.lock?.("landscape").catch(() => {});
     }).catch(() => setImmersive(true));
   }
   /* A phone turned sideways fills the screen with the media (same as the archive photo viewer); upright restores

@@ -21,11 +21,13 @@
     "#sss-photo-viewer .sss-pv-stage{display:grid;min-width:0;min-height:0;padding:72px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));overflow:hidden;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}",
     "#sss-photo-viewer .sss-pv-frame{margin:auto;cursor:zoom-in}#sss-photo-viewer .sss-pv-frame.is-fixed{cursor:default}#sss-photo-viewer .sss-pv-frame img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:6px;pointer-events:none}",
     "#sss-photo-viewer.is-zoomed .sss-pv-stage{overflow:auto;overscroll-behavior:contain}#sss-photo-viewer.is-zoomed .sss-pv-frame{cursor:zoom-out}",
-    "#sss-photo-viewer .sss-pv-close{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #52673c;border-radius:50%;background:rgba(20,30,22,.92);color:#eef2ec;cursor:pointer}#sss-photo-viewer .sss-pv-close:hover{background:#26391a;border-color:#a3e635}#sss-photo-viewer .sss-pv-close:focus-visible{outline:2px solid #a3e635;outline-offset:2px}",
-    "#sss-photo-viewer .sss-pv-close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}",
+    "#sss-photo-viewer .sss-pv-tools{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:10px}#sss-photo-viewer .sss-pv-tools button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #52673c;border-radius:50%;background:rgba(20,30,22,.92);color:#eef2ec;cursor:pointer}#sss-photo-viewer .sss-pv-tools button:hover{background:#26391a;border-color:#a3e635}#sss-photo-viewer .sss-pv-tools button:focus-visible{outline:2px solid #a3e635;outline-offset:2px}",
+    "#sss-photo-viewer .sss-pv-tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
     "#sss-photo-viewer .sss-pv-caption{margin:0;max-height:24vh;overflow:auto;padding:12px 20px max(16px,env(safe-area-inset-bottom));color:#c3d0be;font-size:14px;line-height:1.6;text-align:center;word-break:keep-all;overflow-wrap:anywhere}#sss-photo-viewer .sss-pv-caption:empty{display:none}",
     // A phone turned sideways: the photo takes the whole height, without margins or caption.
     "@media(orientation:landscape) and (max-height:600px){#sss-photo-viewer .sss-pv-body{background:#000}#sss-photo-viewer .sss-pv-stage{padding:0}#sss-photo-viewer .sss-pv-frame img{border-radius:0}#sss-photo-viewer .sss-pv-caption{display:none}}",
+    // The full screen button gives the same photo-only layout on any screen.
+    "#sss-photo-viewer.is-full .sss-pv-body{background:#000}#sss-photo-viewer.is-full .sss-pv-stage{padding:0}#sss-photo-viewer.is-full .sss-pv-frame img{border-radius:0}#sss-photo-viewer.is-full .sss-pv-caption{display:none}",
     "html.sss-photo-open{overflow:hidden}"
   ].join("\n");
   doc.head.append(style);
@@ -50,16 +52,19 @@
   const article = doc.body.classList.contains("post-page") && doc.querySelector(".markdown-body");
   if (!article || typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
   const english = /^en/i.test(doc.documentElement.lang);
-  const t = english ? { open: "Enlarge photo", close: "Close", view: "Photo viewer" } : { open: "사진 크게 보기", close: "닫기", view: "사진 뷰어" };
+  const t = english ? { open: "Enlarge photo", close: "Close", full: "Full screen", unfull: "Exit full screen", view: "Photo viewer" } : { open: "사진 크게 보기", close: "닫기", full: "전체 화면", unfull: "전체 화면 종료", view: "사진 뷰어" };
   const make = (tag, className) => { const el = doc.createElement(tag); if (className) el.className = className; return el; };
   const IMAGE_FILE = /\.(?:webp|png|jpe?g|gif|avif)$/i;
 
-  const dialog = make("dialog"), body = make("div", "sss-pv-body"), stage = make("div", "sss-pv-stage"), frame = make("div", "sss-pv-frame"), close = make("button", "sss-pv-close"), caption = make("p", "sss-pv-caption");
+  const dialog = make("dialog"), body = make("div", "sss-pv-body"), stage = make("div", "sss-pv-stage"), frame = make("div", "sss-pv-frame"), close = make("button", "sss-pv-close"), fullButton = make("button", "sss-pv-full"), tools = make("div", "sss-pv-tools"), caption = make("p", "sss-pv-caption");
   dialog.id = "sss-photo-viewer";
   dialog.setAttribute("aria-label", t.view);
   close.type = "button"; close.title = t.close; close.setAttribute("aria-label", t.close);
   close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
-  stage.append(frame); body.append(close, stage, caption); dialog.append(body); doc.body.append(dialog);
+  fullButton.type = "button";
+  fullButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg>';
+  tools.append(fullButton, close);
+  stage.append(frame); body.append(tools, stage, caption); dialog.append(body); doc.body.append(dialog);
   const sideways = matchMedia("(orientation:landscape) and (max-height:600px)"), touch = matchMedia("(pointer:coarse)");
 
   let opener = null, photo = null, ownsEntry = false, fitted = 0, full = 0;
@@ -67,7 +72,7 @@
     if (!photo) return;
     const css = getComputedStyle(stage), W = photo.naturalWidth || Number(photo.dataset.w) || 1, H = photo.naturalHeight || Number(photo.dataset.h) || 1;
     const room = { w: stage.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), h: stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom) };
-    fitted = Math.max(1, Math.min(room.w, room.h * W / H, sideways.matches ? Infinity : W * 2)); // upright, small clips grow only to twice their size
+    fitted = Math.max(1, Math.min(room.w, room.h * W / H, sideways.matches || dialog.classList.contains("is-full") ? Infinity : W * 2)); // upright, small clips grow only to twice their size
     full = Math.max(W, fitted);
     const zoomable = full > fitted * 1.05, width = dialog.classList.contains("is-zoomed") && zoomable ? full : fitted;
     frame.classList.toggle("is-fixed", !zoomable);
@@ -77,6 +82,34 @@
   // Browsers that allow it also hide the address bar while the phone is sideways (iPhone Safari does not).
   const inFull = () => doc.fullscreenElement === body;
   const leaveFull = () => { if (inFull()) doc.exitFullscreen().catch(() => {}); };
+  // Full screen button (same as the gallery): fills the screen and turns the phone's screen sideways for wide photos.
+  const setFull = (on) => {
+    dialog.classList.toggle("is-full", on);
+    dialog.classList.remove("is-zoomed");
+    labelFull();
+    layout();
+  };
+  const labelFull = () => {
+    const on = inFull() || dialog.classList.contains("is-full");
+    fullButton.title = on ? t.unfull : t.full;
+    fullButton.setAttribute("aria-label", fullButton.title);
+    fullButton.setAttribute("aria-pressed", String(on));
+  };
+  labelFull();
+  fullButton.addEventListener("click", () => {
+    if (inFull()) { leaveFull(); return; }
+    if (dialog.classList.contains("is-full")) { setFull(false); return; }
+    if (!doc.fullscreenEnabled || !body.requestFullscreen) { setFull(true); return; } // iPhone Safari
+    body.requestFullscreen({ navigationUI: "hide" }).then(() => {
+      setFull(true);
+      if (photo && photo.naturalWidth >= photo.naturalHeight) screen.orientation?.lock?.("landscape").catch(() => {});
+    }).catch(() => setFull(true));
+  });
+  doc.addEventListener("fullscreenchange", () => {
+    if (inFull()) { labelFull(); return; }
+    try { screen.orientation?.unlock?.(); } catch (_) {}
+    setFull(false);
+  });
   const followRotation = () => {
     if (!dialog.open || !touch.matches) return;
     dialog.classList.remove("is-zoomed");
@@ -106,6 +139,7 @@
   };
   dialog.addEventListener("close", () => {
     leaveFull();
+    setFull(false);
     doc.documentElement.classList.remove("sss-photo-open");
     frame.replaceChildren(); photo = null;
     if (ownsEntry) { ownsEntry = false; if (history.state?.sssPhoto) history.back(); }

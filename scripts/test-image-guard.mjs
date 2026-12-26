@@ -61,6 +61,8 @@ try {
       const button = await viewer.locator('.sss-pv-close').boundingBox();
       assert.ok(button.x + button.width <= width && button.x > width - 90 && button.y < 40 && button.width >= 44, 'close button position');
       assert.ok(await menuBlocked(page, '.sss-pv-frame'), 'saving allowed in viewer');
+      const full = await viewer.locator('.sss-pv-full').boundingBox();
+      assert.ok(full.width >= 44 && full.x >= 0 && full.x + full.width < button.x, 'full screen button beside close');
       await leave();
       await viewer.waitFor({state: 'hidden'});
       await page.waitForTimeout(120);
