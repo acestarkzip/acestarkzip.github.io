@@ -252,11 +252,16 @@ html:has(.community-photo-dialog[open]) { overflow: hidden; }
 @media (max-width: 480px) { .community-photo-toolbar { padding: 8px 10px; } }
 
 /* Keep reading in the feed; comment interaction belongs to the detail page. */
-.community-expand-post { display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-height: 40px; margin: 10px 0 0; padding: 7px 15px; border: 1px solid #6a913b; border-radius: 7px; background: #1b2919; color: #c5e99b; box-shadow: 0 0 12px rgba(118,185,0,.19), inset 0 0 8px rgba(118,185,0,.06); transition: background .18s, box-shadow .18s; font-size: var(--sss-type-secondary, 13px); font-weight: 700; text-decoration: none; cursor: pointer; }
+/* Same soft glow and colours as the homepage buttons (sss-soft-glow in css/button-glow.css). */
+@keyframes community-soft-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(164,228,76,0); }
+  50% { box-shadow: 0 0 0 1px rgba(164,228,76,.32), 0 0 14px 1px rgba(164,228,76,.22); }
+}
+.community-expand-post { display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-height: 40px; margin: 10px 0 0; padding: 7px 15px; border: 1px solid #52643d; border-radius: 8px; background: #1b291c; color: #b9e77c; animation: community-soft-glow 3s ease-in-out infinite; transition: background .18s, border-color .18s; font-size: var(--sss-type-secondary, 13px); font-weight: 700; text-decoration: none; cursor: pointer; }
 .community-expand-post[hidden] { display: none; }
-.community-expand-post:hover { background: #263c1e; color: #e0f6c8; box-shadow: 0 0 16px rgba(118,185,0,.30); text-decoration: none; }
+.community-expand-post:hover { background: #263b20; border-color: #91bc55; color: #d6f5b1; text-decoration: none; }
 .community-expand-post[aria-expanded="true"] { background: #24361a; border-color: #60842f; color: #d4f2ad; }
-.community-expand-post:disabled { opacity: .65; cursor: wait; }
+.community-expand-post:disabled { opacity: .65; cursor: wait; animation: none; }
 .community-expand-post:focus-visible { outline: 2px solid var(--community-green); outline-offset: 3px; }
 .community-comments { scroll-margin-top: 104px; }
 
@@ -298,7 +303,7 @@ html:has(.community-photo-dialog[open]) { overflow: hidden; }
 .community-photo-only { display: block; width: 100%; padding: 0; border: 1px solid #354539; border-radius: 10px; overflow: hidden; background: #090f0b; cursor: zoom-in; }
 .community-photo-only img { display: block; max-width: 100%; max-height: 460px; margin: auto; object-fit: contain; }
 @media(max-width:600px) { .community-composer #postBody { min-height: 260px; } .community-media-grid { grid-template-columns: 1fr; gap: 0; } .community-attachments { padding: 12px; } }
-@media(prefers-reduced-motion:reduce) { .community-expand-post { transition: none; } }
+@media(prefers-reduced-motion:reduce) { .community-expand-post { transition: none; animation: none; } }
 
 /* Phone feed: title, two lines of text and one photo credit per post. The full text and every credit stay in the post
    itself; the video channel is already named on the thumbnail. */
