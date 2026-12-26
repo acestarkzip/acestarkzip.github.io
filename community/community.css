@@ -230,3 +230,28 @@
   .community-media-symbol { width: 57px; height: 40px; font-size: 20px; }
   .community-media-caption { gap: 4px; }
 }
+
+
+
+/* In-page photo lightbox preserves the reader's position and original credit. */
+.community-photo-trigger { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.community-photo-dialog { box-sizing: border-box; max-width: min(1120px, calc(100% - 24px)); max-height: calc(100% - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid #354338; border-radius: 12px; background: #0b100c; color: #edf3ed; overflow: auto; }
+.community-photo-dialog::backdrop { background: rgba(0,0,0,.86); }
+html:has(.community-photo-dialog[open]) { overflow: hidden; }
+.community-photo-panel { display: grid; gap: 0; }
+.community-photo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+.community-photo-credit { color: #b9c8ba; font-size: 12px; overflow-wrap: anywhere; }
+.community-photo-close { min-height: 40px; padding: 8px 14px; border: 1px solid #526249; border-radius: 7px; background: #18221a; color: #edf3ed; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.community-photo-close:hover { background: #273725; border-color: var(--community-green); }
+.community-photo-close:focus-visible, .community-back-bottom:focus-visible { outline: 2px solid var(--community-green); outline-offset: 3px; }
+.community-photo-full { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); object-fit: contain; margin: auto; }
+.community-detail-bottom-nav { display: flex; justify-content: flex-start; margin-top: 6px; }
+.community-back-bottom { min-height: 44px; padding: 10px 18px; border: 1px solid #35443a; border-radius: 8px; background: #111813; color: #cfe0c9; }
+.community-back-bottom:hover { border-color: #60842f; color: #d4f2ad; }
+@media (max-width: 480px) { .community-photo-toolbar { padding: 8px 10px; } }
+
+/* Keep reading in the feed; comment interaction belongs to the detail page. */
+.community-expand-post { display: block; margin: 6px 0 0; min-height: 36px; text-align: left; }
+.community-expand-post[hidden] { display: none; }
+.community-expand-post:focus-visible { outline: 2px solid var(--community-green); outline-offset: 3px; }
+.community-comments { scroll-margin-top: 104px; }

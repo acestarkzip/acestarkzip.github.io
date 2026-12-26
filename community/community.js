@@ -354,6 +354,38 @@
     }
   });
 
+  function createPhotoViewer(media) {
+    const label = isEnglish ? "View photo" : "사진 보기";
+    const trigger = button(label, "community-media-link community-photo-trigger");
+    trigger.setAttribute("aria-haspopup", "dialog");
+    const dialog = node("dialog", "community-photo-dialog");
+    dialog.setAttribute("aria-label", label);
+    const panel = node("div", "community-photo-panel");
+    const toolbar = node("div", "community-photo-toolbar");
+    const credit = node("span", "community-photo-credit", (isEnglish ? "Photo: " : "사진 출처: ") + media.imageCredit);
+    const close = button(isEnglish ? "Close ×" : "닫기 ×", "community-photo-close", () => dialog.close());
+    close.autofocus = true;
+    toolbar.append(credit, close);
+    const photo = node("img", "community-photo-full");
+    photo.alt = isEnglish ? media.imageAlt : media.imageAltKo;
+    photo.width = 1037;
+    photo.height = 515;
+    panel.append(toolbar, photo);
+    dialog.append(panel);
+    trigger.addEventListener("click", () => {
+      if (dialog.open) return;
+      photo.src = media.image;
+      dialog.showModal();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      if (trigger.isConnected) trigger.focus({ preventScroll: true });
+    });
+    return { trigger, dialog };
+  }
+
   function renderEditorialMedia(post) {
     const media = Object.hasOwn(editorialMedia, post.id) && editorialMedia[post.id];
     if (!media || categoryOf(post.topic) !== "News" || post.source_url !== media.sourceUrl) return null;
@@ -407,14 +439,24 @@
       node("span", "", (isEnglish ? "Video: " : "영상 출처: ") + "YouTube · " + media.videoCredit)
     );
     const links = node("div", "community-media-links");
+    const photoViewer = createPhotoViewer(media);
     links.append(
-      openLink(isEnglish ? "View photo ↗" : "사진 보기 ↗", media.image),
+      photoViewer.trigger,
       openLink(isEnglish ? "Watch on YouTube ↗" : "YouTube에서 보기 ↗", watchUrl.href)
     );
     caption.append(credits, links);
-    figure.append(player, caption);
+    figure.append(player, caption, photoViewer.dialog);
     return figure;
   }
+
+  function updateExpandVisibility(expand) {
+    if (!expand.isConnected || expand.getAttribute("aria-expanded") === "true") return;
+    const body = expand.previousElementSibling;
+    if (body) expand.hidden = expand.dataset.truncated !== "true" && body.scrollHeight <= body.clientHeight + 1;
+  }
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(".community-expand-post").forEach(updateExpandVisibility);
+  }, { passive: true });
 
   function renderPost(post, options) {
     const detail = Boolean(options && options.detail);
@@ -445,8 +487,45 @@
     }
     card.append(heading);
 
-    const body = node("p", "community-post-body" + (detail ? " is-full" : ""), (post.body || "") + (!detail && post.truncated ? "…" : ""));
+    const previewText = (post.body || "") + (!detail && post.truncated ? "…" : "");
+    const body = node("p", "community-post-body" + (detail ? " is-full" : ""), previewText);
     card.append(body);
+    if (!detail && previewText) {
+      let fullText = post.truncated ? null : (post.body || "");
+      const expandLabel = isEnglish ? "Expand post" : "펼쳐보기";
+      const collapseLabel = isEnglish ? "Collapse post" : "접기";
+      const expand = button(expandLabel + " ▾", "community-read-more community-expand-post");
+      body.id = "community-preview-" + post.id;
+      expand.setAttribute("aria-controls", body.id);
+      expand.setAttribute("aria-expanded", "false");
+      expand.dataset.truncated = String(Boolean(post.truncated));
+      expand.hidden = !post.truncated;
+      expand.addEventListener("click", async () => {
+        if (expand.getAttribute("aria-expanded") === "true") {
+          body.textContent = previewText;
+          body.classList.remove("is-full");
+          expand.textContent = expandLabel + " ▾";
+          expand.setAttribute("aria-expanded", "false");
+          expand.scrollIntoView({ block: "nearest" });
+          return;
+        }
+        expand.disabled = true;
+        try {
+          if (fullText === null) {
+            const result = await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" });
+            fullText = result.post.body || "";
+          }
+          body.textContent = fullText;
+          body.classList.add("is-full");
+          expand.textContent = collapseLabel + " ▴";
+          expand.setAttribute("aria-expanded", "true");
+        } catch (error) {
+          showStatus(error.message || t.loadFailed, true);
+        } finally { expand.disabled = false; }
+      });
+      card.append(expand);
+      requestAnimationFrame(() => updateExpandVisibility(expand));
+    }
     const media = renderEditorialMedia(post);
     if (media) card.append(media);
     const sourceUrl = isSourceTopic(categoryOf(post.topic)) && safeSourceUrl(post.source_url);
@@ -461,14 +540,13 @@
       source.append(info, external);
       card.append(source);
     }
-    if (!detail && post.truncated) {
-      card.append(button(t.readMore, "community-read-more", () => openPost(post.id, true)));
-    }
-
     const actions = node("div", "community-post-actions");
     const commentsPanel = node("section", "community-comments");
     commentsPanel.hidden = true;
-    const commentsButton = button(t.comments + " · " + Number(post.comment_count || 0), "", () => toggleComments(post, commentsPanel, commentsButton));
+    const commentsButton = button(t.comments + " · " + Number(post.comment_count || 0), "", () => {
+      if (detail) toggleComments(post, commentsPanel, commentsButton);
+      else openPost(post.id, true, { comments: true });
+    });
     const saved = () => bookmarks.has(bookmarkPath(post.id));
     const bookmarkButton = button(saved() ? t.saved : t.bookmark, "", () => toggleBookmark(post, bookmarkButton));
     const shareButton = button(t.copyLink, "", () => copyLink(post.id));
@@ -487,8 +565,11 @@
     if (state.user && !post.mine) manage.append(button(t.report, "is-quiet", () => openReport("post", post.id)));
     if (manage.childElementCount) actions.append(manage);
 
-    card.append(actions, commentsPanel);
-    if (detail) toggleComments(post, commentsPanel, commentsButton);
+    card.append(actions);
+    if (detail) {
+      card.append(commentsPanel);
+      toggleComments(post, commentsPanel, commentsButton);
+    }
     return card;
   }
 
@@ -530,6 +611,9 @@
       const result = await api("/api/community/posts/" + encodeURIComponent(post.id), { method: "GET" });
       const comments = result.comments || [];
       post.comment_count = comments.length;
+      for (const cached of [...state.posts, ...state.pinned]) {
+        if (cached.id === post.id) cached.comment_count = comments.length;
+      }
       countButton.textContent = t.comments + " · " + comments.length;
       panel.replaceChildren();
       const list = node("div");
@@ -813,30 +897,41 @@
 
   // ---------- detail ----------
   let openedInApp = false;
-  async function openPost(id, push) {
+  async function openPost(id, push, options) {
     if (!UUID.test(id)) return showList();
-    if (push) { history.pushState({ post: id }, "", postUrl(id)); openedInApp = true; }
+    if (push) history.pushState({ post: id }, "", postUrl(id));
+    openedInApp = history.state?.post === id;
     hideComposer();
     setView("detail");
     moreButton.hidden = true;
     const list = $("postList");
     list.replaceChildren();
     showStatus(t.loading);
-    const back = button(t.back, "community-back", () => {
+    const returnToList = async () => {
       // Return to the list the reader came from (keeps filters and loaded pages); direct visits get a fresh list.
       if (openedInApp) history.back();
-      else { history.pushState(null, "", postUrl()); showList(); }
-    });
+      else {
+        history.pushState(null, "", postUrl());
+        document.title = t.title;
+        await showList();
+        $("feedTitle").scrollIntoView({ block: "start" });
+      }
+    };
+    const back = button(t.back, "community-back", returnToList);
     try {
       const result = await api("/api/community/posts/" + encodeURIComponent(id), { method: "GET" });
-      list.append(back, renderPost(result.post, { detail: true }));
+      const bottomNav = node("nav", "community-detail-bottom-nav");
+      bottomNav.setAttribute("aria-label", isEnglish ? "Post navigation" : "게시글 탐색");
+      bottomNav.append(button(t.back, "community-back community-back-bottom", returnToList));
+      list.append(back, renderPost(result.post, { detail: true }), bottomNav);
       document.title = (result.post.title || "") + " | " + t.title;
       showStatus("");
     } catch (error) {
       list.append(back, node("div", "community-empty", error.status === 404 ? t.postNotFound : (error.message || t.loadFailed)));
       showStatus("");
     }
-    $("feedTitle").scrollIntoView({ block: "start" });
+    const commentSection = options?.comments && list.querySelector(".community-comments");
+    (commentSection || $("feedTitle")).scrollIntoView({ block: "start" });
   }
 
   window.addEventListener("popstate", () => {
@@ -1008,3 +1103,4 @@
   }
   const sessionReady = initialize();
 })();
+
