@@ -1,7 +1,9 @@
 /* Animate only the visual presentation; leave the live totals and their producers intact. */
 (() => {
   "use strict";
-  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .sss-en-archive-heading .post-counter strong, .ab-counts i[data-count], .ph-stats dd";
+  const selector = "#home-project-count, #home-gallery-photo-count, #post-count, .sss-en-archive-heading .post-counter strong, .ab-counts [data-count], .ph-stats dd";
+  // Side notes next to a home total, e.g. "사진 264 · 영상 26". Their numbers count along with it.
+  const notes = "#home-project-mix, #home-gallery-media-mix, #home-archive-mix";
   if (!("IntersectionObserver" in window) || !("MutationObserver" in window) ||
       !window.matchMedia || !CSS.supports("content", 'attr(data-sss-count-frame) / ""') ||
       !CSS.supports("-webkit-text-fill-color", "transparent")) return;
@@ -27,8 +29,8 @@
   const SHORT = 900, LONG = 1800;
   function durationFor(node, target) {
     if (target >= 10) return LONG;
-    const row = node.closest(".ph-stats, .ab-counts");
-    const peers = row ? Array.from(row.querySelectorAll("dd, i[data-count]")) : [];
+    const row = node.closest(".ph-stats, .ab-counts, .post-counter");
+    const peers = row ? Array.from(row.querySelectorAll("dd, [data-count], strong, .sss-count-part")) : [];
     return peers.some(peer => read(peer) >= 10) ? LONG : SHORT;
   }
   function valueAt(target, elapsed, duration) {
@@ -79,9 +81,12 @@
      counter color with !important and text-fill-color itself cannot be animated. */
   const flashes = new WeakMap();
   function flash(node) {
-    const halo = "0 0 6px rgba(240,255,214,.95), 0 0 20px rgba(164,228,76,.95), 0 0 44px rgba(164,228,76,.75)";
+    const style = getComputedStyle(node), rest = style.color;
+    // Small side numbers get a tighter halo so they stay readable while they flash.
+    const scale = Math.min(1, Math.max(.4, parseFloat(style.fontSize) / 40 || 1));
+    const blur = size => `0 0 ${(size * scale).toFixed(1)}px`;
+    const halo = `${blur(6)} rgba(240,255,214,.95), ${blur(20)} rgba(164,228,76,.95), ${blur(44)} rgba(164,228,76,.75)`;
     const none = "0 0 0 rgba(240,255,214,0), 0 0 0 rgba(164,228,76,0), 0 0 0 rgba(164,228,76,0)";
-    const rest = getComputedStyle(node).color;
     node.setAttribute(flashAttr, "");
     const animation = node.animate([
       { "--sss-count-flash": "#f7ffe8", textShadow: halo },
@@ -112,7 +117,10 @@
     flashes.get(state.node)?.cancel();
     state.node.removeAttribute(flashAttr);
     state.node.setAttribute(attr, format.format(0));
-    const beginning = performance.now();
+    // A number that joins its total halfway keeps the same clock, so both flash together.
+    const lead = entries.get(state.anchor);
+    const beginning = state.beginning = lead && lead !== state && lead.running ? lead.beginning : performance.now();
+    if (lead?.running) state.duration = Math.max(state.duration, lead.duration);
     const tick = now => {
       const elapsed = Math.max(0, now - beginning);
       const done = elapsed >= state.duration;
@@ -135,10 +143,36 @@
       const node = match.matches('.ph-stats dd') ? (match.querySelector('strong') || match) : match;
       if (!entries.has(node)) watch(node);
     }
+    for (const note of document.querySelectorAll(notes)) {
+      const total = note.closest(".post-counter")?.querySelector("strong");
+      if (!total || !entries.has(total) || watched.has(note)) continue;
+      watched.add(note);
+      split(note, total);
+      // The live totals rewrite the whole note as text, so wrap its numbers again.
+      new MutationObserver(() => split(note, total)).observe(note, { childList: true, characterData: true, subtree: true });
+    }
   }
-  function watch(node) {
+  const watched = new WeakSet();
+  function split(note, total) {
+    for (const node of entries.keys()) if (node !== total && !node.isConnected) entries.delete(node);
+    const texts = Array.from(note.childNodes).filter(child => child.nodeType === 3 && /\d/.test(child.data));
+    for (const text of texts) {
+      const pieces = text.data.split(/(\d+(?:,\d{3})*)/).filter(Boolean).map(piece => {
+        if (!/^\d/.test(piece)) return document.createTextNode(piece);
+        // <data> carries no styles, unlike the span rules of the counter.
+        const part = document.createElement("data");
+        part.className = "sss-count-part";
+        part.value = piece.replace(/,/g, "");
+        part.textContent = piece;
+        return part;
+      });
+      text.replaceWith(...pieces);
+      for (const part of pieces) if (part.nodeType === 1) watch(part, total);
+    }
+  }
+  function watch(node, total = null) {
     const block = node.closest(".ab-counts");
-    const state = { node, anchor: block || node, centered: false, pinned: false, done: false, running: false, frame: 0, target: 0, duration: SHORT };
+    const state = { node, anchor: block || total || node, centered: false, pinned: false, done: false, running: false, frame: 0, target: 0, duration: SHORT };
     new MutationObserver(() => {
       if (!state.running) return start(state);
       const target = read(node);
@@ -148,6 +182,11 @@
       } else stop(state, false);
     }).observe(node, { childList: true, characterData: true, subtree: true });
     entries.set(node, state);
+    if (total) { // The total is already observed: follow it from wherever it is now.
+      const { centered, pinned, done } = entries.get(total);
+      Object.assign(state, { centered, pinned, done });
+      return start(state);
+    }
     view.observe(state.anchor);
     (block ? group : band).observe(state.anchor);
   }

@@ -11,7 +11,10 @@
   -webkit-text-fill-color: transparent;
   text-shadow: none;
 }
-.ab-counts i[data-sss-count-frame] {
+/* Inline numbers need a box as tall as their line, or the overlay sits off the real digits. */
+.ph-stats strong[data-sss-count-frame],
+.ab-counts [data-sss-count-frame],
+.sss-count-part[data-sss-count-frame] {
   display: inline-block;
 }
 [data-sss-count-frame]::after {
