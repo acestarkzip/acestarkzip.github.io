@@ -249,3 +249,9 @@ html:has(.community-photo-dialog[open]) { overflow: hidden; }
 .community-back-bottom { min-height: 44px; padding: 10px 18px; border: 1px solid #35443a; border-radius: 8px; background: #111813; color: #cfe0c9; }
 .community-back-bottom:hover { border-color: #60842f; color: #d4f2ad; }
 @media (max-width: 480px) { .community-photo-toolbar { padding: 8px 10px; } }
+
+/* Keep reading in the feed; comment interaction belongs to the detail page. */
+.community-expand-post { display: block; margin: 6px 0 0; min-height: 36px; text-align: left; }
+.community-expand-post[hidden] { display: none; }
+.community-expand-post:focus-visible { outline: 2px solid var(--community-green); outline-offset: 3px; }
+.community-comments { scroll-margin-top: 104px; }
