@@ -540,6 +540,16 @@
       source.append(info, external);
       card.append(source);
     }
+    if (!detail) {
+      const detailLink = node("a", "community-detail-link", isEnglish ? "View post details →" : "페이지 상세보기 →");
+      detailLink.href = postUrl(post.id);
+      detailLink.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        openPost(post.id, true);
+      });
+      card.append(detailLink);
+    }
     const actions = node("div", "community-post-actions");
     const commentsPanel = node("section", "community-comments");
     commentsPanel.hidden = true;
@@ -1103,4 +1113,5 @@
   }
   const sessionReady = initialize();
 })();
+
 
