@@ -452,15 +452,35 @@ body:not(.community-moderation-view) .community-feed > .community-section-headin
 }
 @media (max-width: 359px) { .is-summary.has-thumb { grid-template-columns: minmax(0, 1fr) 92px; } }
 
-/* Writing form: photo, video, text and article, in that order. */
+/* Writing form: title and text first, then the article (news only) and optional photo and video. */
 fieldset.community-source-fields { padding-top: 16px; }
 #photoZone.is-dropping { border-color: var(--community-green); background: rgba(118,185,0,.08); }
 .community-media-hint.is-error { color: #f0a1a1; }
 .community-body-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
 .community-body-head label { color: #dce6dc; font-size: var(--sss-type-caption, 12px); }
-#quoteButton { min-height: 36px; padding: 0 12px; border: 1px solid #3a4a3e; border-radius: 7px; background: transparent; color: #c5e99b; font: inherit; font-size: 13px; cursor: pointer; }
-#quoteButton:hover { border-color: #91bc55; }
-#quoteButton:focus-visible { outline: 2px solid #c5ef82; outline-offset: 3px; }
+.community-format button { min-height: 36px; padding: 0 12px; border: 1px solid #3a4a3e; border-radius: 7px; background: transparent; color: #c5e99b; font: inherit; font-size: 13px; cursor: pointer; }
+.community-format button:hover { border-color: #91bc55; }
+.community-format button:focus-visible { outline: 2px solid #c5ef82; outline-offset: 3px; }
 .community-body-field .community-media-hint { margin: 8px 0 0; }
 .community-body-quote { display: block; margin: 10px 0; padding: 4px 0 4px 16px; border-left: 3px solid #83c51b; color: #cbd8cc; }
 .community-media-hint.is-done { color: #b9e77c; }
+.community-format { display: flex; gap: 6px; }
+#boldButton { font-weight: 800; }
+.community-body-bold { color: #edf3ed; font-weight: 700; }
+.community-composer .community-form-actions #postGuideline:empty { display: none; }
+.community-form-row .community-field { margin-bottom: 14px; }
+.community-composer .community-body-field { margin-bottom: 18px; }
+.community-composer .community-source-fields { margin: 0 0 18px; }
+details.community-optional { margin: 0 0 10px; padding: 0; }
+.community-optional > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 10px; color: #dce6dc; font-size: 14px; font-weight: 600; list-style: none; cursor: pointer; }
+.community-optional > summary::-webkit-details-marker { display: none; }
+.community-optional > summary:hover { background: #151f17; }
+.community-optional > summary:focus-visible { outline: 2px solid #c5ef82; outline-offset: 2px; }
+.community-optional > summary svg { flex: none; margin-left: auto; color: #a6b2a9; transition: transform .18s; }
+.community-optional[open] > summary svg { transform: rotate(180deg); }
+.community-optional-state { color: #b9e77c; font-size: 13px; font-weight: 500; }
+.community-optional-body { padding: 6px 16px 4px; }
+.community-composer .community-form-actions { margin-top: 20px; }
+@media (max-width: 680px) { .community-format button { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .community-optional > summary svg { transition: none; } }
+.community-composer .community-media-hint, .community-composer .community-source-guideline { word-break: keep-all; }

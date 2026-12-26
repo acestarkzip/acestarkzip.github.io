@@ -29,7 +29,6 @@
     all: "All", write: "Write a post", edit: "Edit post", recent: "Latest posts", topic: "Category",
     postTitle: "Title", body: "Post", titlePlaceholder: "Give your post a clear title.",
     bodyPlaceholder: "Share a question, experiment, implementation, or result.",
-    guideline: "Do not post personal data, credentials, API keys, or private project material.",
     publish: "Publish", saveEdit: "Save changes", cancel: "Cancel", refresh: "Refresh", loading: "Loading posts…",
     loadFailed: "Could not load posts. Please try again shortly.",
     empty: "No posts yet. Start a useful discussion with the community.",
@@ -41,7 +40,7 @@
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
     member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "Back to list",
-    copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", cancelWrite: "Cancel", saveDraft: "Save draft", newPost: "Start over", draftSaved: "Draft saved", draftAuto: "Saved automatically", draftRestored: "Draft restored", draftEmpty: "There is nothing to save yet.", draftFailed: "Could not save the draft in this browser.", draftNoPhoto: "Draft saved without the photo (browser storage is full)", confirmCancel: "Stop writing? What you wrote will be deleted.", confirmCancelSaved: "Stop writing? Changes since your last saved draft will be deleted.", confirmStartOver: "Delete the saved draft and start over?", editAction: "Edit", deleteAction: "Delete", report: "Report",
+    copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", cancelWrite: "Cancel", saveDraft: "Save draft", newPost: "Start over", draftSaved: "Draft saved", draftRestored: "Draft restored", draftEmpty: "There is nothing to save yet.", draftFailed: "Could not save the draft in this browser.", draftNoPhoto: "Draft saved without the photo (browser storage is full)", confirmCancel: "Stop writing? What you wrote will be deleted.", confirmCancelSaved: "Stop writing? Changes since your last saved draft will be deleted.", confirmStartOver: "Delete the saved draft and start over?", editAction: "Edit", deleteAction: "Delete", report: "Report",
     pin: "Pin", unpin: "Unpin", hide: "Hide", unhide: "Unhide", pinned: "PINNED", hiddenBadge: "HIDDEN", edited: "edited",
     confirmDeletePost: "Delete this post? Comments and likes will also be removed.",
     confirmDeleteComment: "Delete this comment?", confirmHide: "Hide this post from the community?",
@@ -59,7 +58,6 @@
     all: "전체", write: "새 게시글 작성", edit: "게시글 수정", recent: "최근 게시글", topic: "카테고리",
     postTitle: "제목", body: "내용", titlePlaceholder: "공유하고 싶은 내용을 입력하세요.",
     bodyPlaceholder: "질문, 실험 과정, 구현 결과 등을 작성해 주세요.",
-    guideline: "개인정보, 비밀키, API 키, 비공개 프로젝트 자료는 게시하지 마세요.",
     publish: "게시하기", saveEdit: "수정 완료", cancel: "취소", refresh: "새로고침", loading: "게시글을 불러오는 중입니다.",
     loadFailed: "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     empty: "아직 게시글이 없습니다. 첫 번째 기술 토론을 시작해 보세요.",
@@ -71,7 +69,7 @@
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
     member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "목록으로",
-    copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", cancelWrite: "취소하기", saveDraft: "임시저장", newPost: "새로 쓰기", draftSaved: "임시저장됨", draftAuto: "자동 저장됨", draftRestored: "임시저장한 글을 불러왔습니다", draftEmpty: "저장할 내용이 없습니다.", draftFailed: "이 브라우저에 임시저장하지 못했습니다.", draftNoPhoto: "사진을 뺀 내용만 임시저장됨 (브라우저 저장 공간 부족)", confirmCancel: "작성을 취소할까요? 작성 중인 내용이 삭제됩니다.", confirmCancelSaved: "작성을 취소할까요? 마지막 임시저장 이후 바뀐 내용이 삭제됩니다.", confirmStartOver: "임시저장한 글을 지우고 새로 쓸까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
+    copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", cancelWrite: "취소하기", saveDraft: "임시저장", newPost: "새로 쓰기", draftSaved: "임시저장됨", draftRestored: "임시저장한 글을 불러왔습니다", draftEmpty: "저장할 내용이 없습니다.", draftFailed: "이 브라우저에 임시저장하지 못했습니다.", draftNoPhoto: "사진을 뺀 내용만 임시저장됨 (브라우저 저장 공간 부족)", confirmCancel: "작성을 취소할까요? 작성 중인 내용이 삭제됩니다.", confirmCancelSaved: "작성을 취소할까요? 마지막 임시저장 이후 바뀐 내용이 삭제됩니다.", confirmStartOver: "임시저장한 글을 지우고 새로 쓸까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
     pin: "상단 고정", unpin: "고정 해제", hide: "숨기기", unhide: "숨김 해제", pinned: "고정", hiddenBadge: "숨김", edited: "수정됨",
     confirmDeletePost: "이 게시글을 삭제할까요? 댓글과 좋아요도 함께 삭제됩니다.",
     confirmDeleteComment: "이 댓글을 삭제할까요?", confirmHide: "이 게시글을 커뮤니티에서 숨길까요?",
@@ -126,14 +124,14 @@
   $("bodyLabel").textContent = t.body;
   $("postTitle").placeholder = t.titlePlaceholder;
   $("postBody").placeholder = t.bodyPlaceholder;
-  $("postGuideline").textContent = t.guideline;
   $("sourceUrlLabel").textContent = isEnglish ? "Article URL" : "기사 주소";
   $("sourceNameLabel").textContent = isEnglish ? "Publisher · author · date" : "언론사 · 기자 · 날짜";
   $("sourceName").placeholder = isEnglish ? "Publisher, company or research group" : "언론사, 기업 또는 연구기관";
   $("sourceLegend").textContent = isEnglish ? "Original article" : "기사 (원문)";
-  $("quoteButton").textContent = isEnglish ? "Mark as quote" : "인용 표시";
-  $("bodyHint").textContent = isEnglish ? 'Paste notes such as "Video: URL" and "Article: URL" and each address goes to its own field.' : '"영상자료 : 주소", "기사 : 주소"처럼 적은 메모를 붙여넣으면 주소가 해당 칸으로 들어갑니다.';
-  $("sourceGuideline").textContent = isEnglish ? "Summarize in your own words and quote no more than a sentence or two. Only upload photos you own or have permission to republish." : "기사는 자신의 문장으로 요약하고, 그대로 옮길 때는 한두 문장만 인용 표시로 넣으세요. 사진은 직접 촬영했거나 재게시 권한이 있는 것만 등록하세요.";
+  $("boldButton").textContent = isEnglish ? "Bold" : "굵게";
+  $("quoteButton").textContent = isEnglish ? "Callout" : "콜아웃";
+  $("formatTools").setAttribute("aria-label", isEnglish ? "Text formatting" : "글 꾸미기");
+  $("sourceGuideline").textContent = isEnglish ? "Summarize in your own words and quote no more than a sentence or two. Only upload photos you own or have permission to republish." : "기사는 자신의 문장으로 요약하고, 그대로 옮길 때는 한두 문장만 콜아웃으로 넣으세요. 사진은 직접 촬영했거나 재게시 권한이 있는 것만 등록하세요.";
   $("publishButton").textContent = t.publish;
   $("feedTitle").textContent = t.recent;
   $("refreshButton").textContent = t.refresh + " ↻";
@@ -535,21 +533,39 @@
     return link;
   }
 
-  // A short line directly above a bullet list reads as a subheading.
+  // Post text marks: **bold** and "> " callout lines.
+  const BOLD = /\*\*(\S(?:.*?\S)?)\*\*/g;
+  function appendInline(target, text) {
+    let last = 0;
+    for (const match of text.matchAll(BOLD)) {
+      target.append(text.slice(last, match.index), node("strong", "community-body-bold", match[1]));
+      last = match.index + match[0].length;
+    }
+    target.append(text.slice(last));
+  }
+  function plainText(text, truncated) {
+    const plain = String(text || "").replace(/^> ?/gm, "").replace(BOLD, "$1");
+    return truncated ? plain.replace(/\*\*(?=[^*]*$)|\*$/, "") : plain; // a mark cut off by the preview length
+  }
+  // A short line reads as a subheading when it is bold on its own or sits directly above a bullet list.
   function fillBody(body, text) {
     const lines = text.split("\n");
     const bullet = /^\s*[•·\-*]\s/;
     lines.forEach((line, i) => {
       if (/^> ?\S/.test(line)) {
         const quote = line.replace(/^> ?/, "");
-        if (/^> ?\S/.test(lines[i - 1] || "")) body.lastElementChild.append("\n" + quote);
-        else body.append(node("span", "community-body-quote", quote));
+        if (!/^> ?\S/.test(lines[i - 1] || "")) body.append(node("span", "community-body-quote"));
+        else body.lastElementChild.append("\n");
+        appendInline(body.lastElementChild, quote);
         return;
       }
-      const heading = line.trim() && line.length <= 40 && !bullet.test(line) && bullet.test(lines[i + 1] || "") && !(lines[i - 1] || "").trim();
+      const alone = /^\s*\*\*([^*]+)\*\*\s*$/.exec(line);
+      const plain = alone ? alone[1].trim() : line;
+      const heading = plain.trim() && plain.length <= 40 && !(lines[i - 1] || "").trim() &&
+        (alone || (!bullet.test(line) && bullet.test(lines[i + 1] || "")));
       const newline = i < lines.length - 1 ? "\n" : "";
-      if (heading) body.append(node("strong", "community-body-heading", line), newline);
-      else body.append(line + newline);
+      if (heading) body.append(node("strong", "community-body-heading", plainText(plain)), newline);
+      else { appendInline(body, line); body.append(newline); }
     });
   }
 
@@ -602,7 +618,7 @@
         card.append(source);
       }
     } else {
-      const text = (post.body || "").replace(/^> ?/gm, "").replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");
+      const text = plainText(post.body, post.truncated).replace(/\s*\n\s*/g, " ") + (post.truncated ? "…" : "");
       card.append(meta, heading, node("p", "community-post-body", text));
       const thumbnail = renderThumbnail(post, open);
       if (thumbnail) { card.classList.add("has-thumb"); card.append(thumbnail); }
@@ -780,7 +796,7 @@
   }
 
   // ---------- attachment composer ----------
-  const mediaLabels = { mediaLegend: "Photo (optional)", videoLegend: "Video (optional)", mediaPhotoLabel: "Cover photo",
+  const mediaLabels = { mediaLegend: "Add a photo", videoLegend: "Add a video", mediaPhotoLabel: "Cover photo",
     mediaPhotoHint: "Choose a file, drop one here, or paste a copied image. JPG, PNG, WebP · up to 10 MB", mediaPhotoRemove: "Remove photo",
     mediaPhotoCreditLabel: "Photo credit", mediaPhotoAltLabel: "Photo description (optional)",
     mediaPermissionLabel: "I took this photo or have permission to republish it.",
@@ -796,6 +812,7 @@
     $("mediaPhotoCredit").required = exists;
     $("mediaPermissionRow").hidden = photoDraft.mode !== "replace";
     $("mediaPhotoPermission").required = photoDraft.mode === "replace";
+    $("photoState").textContent = exists ? (isEnglish ? "Added" : "첨부됨") : "";
   }
   function fillMedia(post) {
     photoVersion++; photoPending = false;
@@ -809,6 +826,8 @@
     $("mediaVideoTitle").value = m?.videoTitle || "";
     $("mediaVideoCredit").value = m?.videoCredit || "";
     $("mediaStatus").textContent = "";
+    $("bodyHint").textContent = "";
+    $("photoZone").open = $("videoZone").open = false;
     syncPhoto();
     syncVideoStatus();
   }
@@ -840,6 +859,7 @@
   async function usePhoto(file) {
     if (!file) return;
     const version = ++photoVersion; photoPending = true;
+    $("photoZone").open = true;
     $("mediaStatus").textContent = isEnglish ? "Optimizing photo…" : "사진 최적화 중…";
     try {
       const draft = await optimizePhoto(file);
@@ -862,8 +882,8 @@
     const file = imageFile(event.clipboardData);
     if (!file || event.clipboardData.getData("text/plain")) return;
     event.preventDefault();
-    $("photoZone").scrollIntoView({ block: "nearest" });
     usePhoto(file);
+    $("photoZone").scrollIntoView({ block: "nearest" });
   });
   const photoZone = $("photoZone");
   photoZone.addEventListener("dragover", (event) => {
@@ -905,6 +925,7 @@
     const value = $("mediaVideoUrl").value.trim();
     const ok = !value || Boolean(youtubeId(value));
     $("videoStatus").classList.toggle("is-error", !ok);
+    $("videoState").textContent = !value ? "" : ok ? (isEnglish ? "Added" : "첨부됨") : (isEnglish ? "Check the address" : "주소 확인 필요");
     $("videoStatus").textContent = !value ? "" : ok ? (isEnglish ? "The video will play inside the post." : "게시글 안에서 영상이 재생됩니다.")
       : (isEnglish ? "Enter the address of a YouTube video." : "YouTube 영상 주소를 확인해 주세요.");
   }
@@ -955,8 +976,38 @@
     const moved = [notes.video && (isEnglish ? "video" : "영상"), notes.article && (isEnglish ? "article" : "기사")].filter(Boolean);
     $("bodyHint").textContent = isEnglish ? "Moved to their fields: " + moved.join(", ") : moved.join("·") + " 주소를 해당 칸에 넣었습니다.";
     $("bodyHint").classList.add("is-done");
+    setTimeout(() => { $("bodyHint").textContent = ""; }, 6000);
   });
-  // Marks the selected lines (or the current line) as a quotation, or removes the mark.
+  // Wraps the selected text of each line in ** marks, or removes them. List and callout marks stay outside.
+  function toggleBold() {
+    const field = $("postBody");
+    if (field.disabled) return;
+    let start = field.selectionStart, end = field.selectionEnd;
+    const value = field.value;
+    while (start < end && /\s/.test(value[start])) start++;
+    while (end > start && /\s/.test(value[end - 1])) end--;
+    if (start > 1 && start < end && value.slice(start - 2, start) === "**" && value.slice(end, end + 2) === "**") { start -= 2; end += 2; }
+    const parts = value.slice(start, end).split("\n").map((line) => /^(\s*(?:> ?)?(?:[•·\-*]\s+)?)(.*?)(\s*)$/.exec(line));
+    const filled = parts.filter((part) => part[2]);
+    const isBold = (text) => /^\*\*[^*]+\*\*$/.test(text);
+    const remove = filled.length > 0 && filled.every((part) => isBold(part[2]));
+    const sample = isEnglish ? "bold text" : "굵은 글씨";
+    const next = !filled.length ? "**" + sample + "**"
+      : parts.map((part) => part[1] + (!part[2] ? "" : remove ? part[2].slice(2, -2) : "**" + part[2].replace(BOLD, "$1") + "**") + part[3]).join("\n");
+    field.focus();
+    field.setRangeText(next, start, end, "select");
+    if (!filled.length) field.setSelectionRange(start + 2, start + 2 + sample.length); // typing replaces the sample
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  $("boldButton").addEventListener("click", toggleBold);
+  $("postBody").addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "b") { event.preventDefault(); toggleBold(); }
+  });
+  // Keep the text field focused, so the phone keyboard and the selection stay.
+  $("formatTools").addEventListener("mousedown", (event) => event.preventDefault());
+  // A closed section would hide the field that needs attention.
+  $("postForm").addEventListener("invalid", (event) => { const section = event.target.closest("details"); if (section) section.open = true; }, true);
+  // Marks the selected lines (or the current line) as a callout, or removes the mark.
   $("quoteButton").addEventListener("click", () => {
     const field = $("postBody");
     if (field.disabled) return;
@@ -1033,13 +1084,15 @@
       return;
     }
     if (sameDraft(now, drafts.auto)) return;
-    let text = t.draftAuto;
+    let warning = "";
     try { writeDrafts({ ...drafts, auto: now }); }
     catch (_) {
-      try { writeDrafts({ ...drafts, auto: { ...now, photo: null } }); text = now.photo ? t.draftNoPhoto : t.draftAuto; }
+      try { writeDrafts({ ...drafts, auto: { ...now, photo: null } }); if (now.photo) warning = t.draftNoPhoto; }
       catch (_) { showDraftStatus(t.draftFailed, { quiet: true, error: true }); return; }
     }
-    showDraftStatus(text + " · " + draftTime(now.time), { quiet: true });
+    // Automatic saving is silent; only a problem is shown.
+    if (warning) showDraftStatus(warning, { quiet: true });
+    else if (draftStatus.classList.contains("is-error")) showDraftStatus("");
   }
   function scheduleAutosave() {
     if (!newDraft || state.editingId) return;
@@ -1228,7 +1281,7 @@
   function alertComposer(message) {
     $("postGuideline").textContent = message;
     $("postGuideline").classList.add("is-error");
-    setTimeout(() => { $("postGuideline").textContent = t.guideline; $("postGuideline").classList.remove("is-error"); }, 6000);
+    setTimeout(() => { $("postGuideline").textContent = ""; $("postGuideline").classList.remove("is-error"); }, 6000);
   }
 
   // ---------- report dialog ----------
@@ -1414,7 +1467,7 @@
         head.append(badge(r.target_type === "post" ? t.targetPost : t.targetComment), node("strong", "", r.post_title || "—"), node("span", "community-mod-count", " · " + r.report_count + t.reportsCount));
         info.append(head);
         info.append(node("p", "community-mod-reasons", String(r.reasons || "").split(",").map((k) => t.reasons[k] || k).join(", ") + (r.details ? " — " + r.details : "")));
-        if (r.excerpt) info.append(node("p", "community-mod-excerpt", r.excerpt));
+        if (r.excerpt) info.append(node("p", "community-mod-excerpt", plainText(r.excerpt, true)));
         const tools = node("div", "community-mod-tools");
         tools.append(button(t.view, "", () => openPost(r.post_id, true)));
         if (r.target_type === "post" && r.post_status === "published") tools.append(button(t.hide, "", () => moderatePost({ id: r.target_id }, "hide")));
