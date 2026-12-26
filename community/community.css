@@ -503,3 +503,24 @@ img.is-video-still { transform: scale(1.06); }
 .community-post-thumb:hover img.is-video-still { transform: scale(1.09); }
 .community-source-image img.is-video-still { transform: scale(1.27); }
 @media (prefers-reduced-motion: reduce) { .community-post-thumb:hover img.is-video-still { transform: scale(1.06); } }
+
+/* Tighter post endings (2026-12-26): the buttons already carry invisible touch space above and below. */
+.community-main { padding-bottom: 36px; }
+.community-post-card.is-summary { padding: 20px 0 10px; }
+.community-post-card.is-summary.has-thumb { padding: 20px 0 12px; }
+.community-post-list > .is-summary:last-child { border-bottom: 0; }
+.is-summary .community-post-actions { margin-top: 4px; }
+.community-body-heading { margin-top: 0; }
+.community-body-quote { margin: 4px 0; }
+.is-detail .community-source-card { margin-top: 28px; }
+.is-detail .community-post-actions { row-gap: 2px; margin-top: 18px; }
+.is-detail .community-comments { margin-top: 16px; padding-top: 22px; }
+.is-detail .community-comments-title { margin-bottom: 6px; }
+.community-detail-bottom-nav { margin-top: 20px; }
+@media (max-width: 680px) {
+  .community-main { padding-bottom: 28px; }
+  .community-post-card.is-summary, .community-post-card.is-summary.has-thumb { padding: 16px 0 6px; }
+  .is-summary .community-post-actions { margin-top: 2px; }
+  /* The floating write button is hidden here, so the footer needs no room for it. */
+  .member-community-page.community-detail-view .community-footer { padding-bottom: 20px; }
+}
