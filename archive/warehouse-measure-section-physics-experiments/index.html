@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="창고 장면을 눈으로 보는 데서 그치지 않고 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다. 5 cm 모자란 통로, 단위 때문에 사라진 창고, 마찰값 하나로 갈린 결과를 예로 들어 배치를 숫자로 판단하는 방법을 입문자 눈높이로 정리한다."><link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험 · S급로봇연구소</title><link rel="canonical" href="https://www.sssrobotics.com/archive/warehouse-measure-section-physics-experiments/"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-64.png" type="image/png"><meta property="og:type" content="article"><meta property="og:title" content="USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험"><meta property="og:description" content="창고 장면을 눈으로 보는 데서 그치지 않고 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다. 5 cm 모자란 통로, 단위 때문에 사라진 창고, 마찰값 하나로 갈린 결과를 예로 들어 배치를 숫자로 판단하는 방법을 입문자 눈높이로 정리한다."><meta property="og:url" content="https://www.sssrobotics.com/archive/warehouse-measure-section-physics-experiments/"><meta property="og:site_name" content="S급로봇연구소"><meta property="article:published_time" content="2026-12-18"><meta property="article:modified_time" content="2026-12-26"><meta property="og:image" content="https://www.sssrobotics.com/images/optimized/og-image-1200.jpg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://www.sssrobotics.com/archive/warehouse-measure-section-physics-experiments/#blogposting","headline":"USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험","description":"창고 장면을 눈으로 보는 데서 그치지 않고 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다. 5 cm 모자란 통로, 단위 때문에 사라진 창고, 마찰값 하나로 갈린 결과를 예로 들어 배치를 숫자로 판단하는 방법을 입문자 눈높이로 정리한다.","datePublished":"2026-12-18","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.sssrobotics.com/archive/warehouse-measure-section-physics-experiments/"},"inLanguage":"ko","author":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"url":"https://www.sssrobotics.com/"},"dateModified":"2026-12-26","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","alternateName":["SSS Robotics","S급 로봇 연구소"],"logo":{"@type":"ImageObject","url":"https://www.sssrobotics.com/images/sss-robotics-logo.png"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"기술 아카이브","item":"https://www.sssrobotics.com/archive/"},{"@type":"ListItem","position":3,"name":"USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험"}]}</script>
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://sssrobotics-counter.acestark-zip.workers.dev https://raw.githubusercontent.com https://api.web3forms.com https://cloudflareinsights.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta name="theme-color" content="#080b09"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/archive-reading.css?v=20261214-v1">
+<style>
+/* Research-note additions; official shared site shell and typography are unchanged. */
+.research-note .rn-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--muted);font-size:13px}
+.research-note .rn-description{max-width:760px;margin:18px 0 0;color:#c3d0be;line-height:1.8;word-break:keep-all}
+.research-note .rn-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.research-note .rn-tags span{color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:4px;font-size:12px}
+.research-note .markdown-body{word-break:keep-all;overflow-wrap:anywhere}
+.research-note .markdown-body>ul:first-of-type{border-left:3px solid var(--green);background:var(--panel);border-radius:6px;padding:14px 18px 14px 34px}
+.research-note .table-wrap{overflow:auto;margin:20px 0;border-radius:6px}
+.research-note .table-wrap table{display:table;min-width:100%;width:100%;overflow:visible}
+.research-note .table-wrap th,.research-note .table-wrap td{vertical-align:top}
+.research-note .diagram{margin:22px 0 26px;padding:18px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.research-note .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:12px}
+.research-note .diagram [role="img"]{display:flex;justify-content:center;overflow:auto}
+.research-note .diagram svg{display:block;width:100%;height:auto;max-width:600px;max-height:760px}
+.research-note .diagram svg text{font-family:var(--sans)}
+.research-note .markdown-body details{border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:10px 0;padding:0 14px}
+.research-note .markdown-body details summary{padding:13px 0;font-weight:650;color:var(--text);cursor:pointer}
+.research-note .markdown-body details[open] summary{border-bottom:1px solid var(--line)}
+.research-note .markdown-body details p{margin:12px 0}
+.research-note .rn-toc{max-height:calc(100dvh - 150px);overflow:auto}
+.research-note .rn-toc nav,.research-note .rn-mobile-toc nav{display:grid;gap:3px}
+.research-note .rn-toc nav a,.research-note .rn-mobile-toc nav a{display:block;color:#b9c7b6;font-size:13px;padding:7px 8px;border-radius:4px;line-height:1.5;text-decoration:none}
+.research-note .rn-toc nav a:hover,.research-note .rn-toc nav a.active,.research-note .rn-mobile-toc nav a:hover{color:var(--green-bright);background:rgba(118,185,0,.08)}
+.research-note .markdown-body .rn-mobile-toc{display:none}
+.research-note .rn-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:32px;padding-top:16px}
+.research-note a:focus-visible,.research-note summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:800px){.research-note .markdown-body .rn-mobile-toc{display:block;margin-bottom:24px}.research-note .rn-mobile-toc nav{padding-bottom:10px}.research-note .diagram{padding:12px 8px}.research-note .table-wrap table{min-width:480px}.research-note .rn-toc{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Compact article header and synchronized reading-column heading rules. */
+.research-note .post-header{padding:28px 0 24px}
+.research-note .rn-header-nav{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin:0 0 20px}
+.research-note .rn-header-nav .article-breadcrumb{flex:1 1 440px;min-width:0;margin:0}
+.research-note .rn-header-nav .back-link{flex:0 0 auto;white-space:nowrap;margin:0;padding:5px 0}
+.research-note .article-meta{margin-bottom:10px}
+.research-note .article-title{line-height:1.15}
+.research-note .rn-description{margin-top:14px}
+.research-note .rn-meta,.research-note .rn-tags{margin-top:10px}
+.research-note .article-layout{align-items:start;padding-top:28px}
+.research-note .markdown-body,.research-note .article-aside.rn-toc{padding-top:0;margin-top:0;min-width:0}
+.research-note .markdown-body>#section-1,.research-note .rn-toc>.aside-label{display:flex;align-items:center;box-sizing:border-box;min-height:44px;height:44px;margin:0 0 14px;padding:0 0 8px;border-bottom:1px solid var(--line);line-height:1.35}
+.research-note .rn-toc>.aside-label+.aside-rule{display:none}
+.research-note .rn-toc>.aside-label{color:var(--muted);font-weight:500}
+@media(max-width:800px){
+  .research-note .post-header{padding:22px 0 20px}
+  .research-note .rn-header-nav{gap:6px 12px;margin-bottom:14px}
+  .research-note .rn-header-nav .article-breadcrumb{flex-basis:100%}
+  .research-note .article-layout{display:block;padding-top:20px}
+  .research-note .article-title{line-height:1.2}
+  .research-note .markdown-body>#section-1{height:auto;min-height:38px}
+  .research-note .markdown-body .rn-mobile-toc{margin:0 0 18px}
+}
+.research-note .markdown-body pre{overflow-x:auto;white-space:pre;max-width:100%;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px}.research-note .markdown-body pre code{white-space:pre;padding:0;background:transparent;color:inherit}.research-note .markdown-body .sourceCode{max-width:100%;overflow-x:auto}
+@media(max-width:800px){.research-note .diagram [role="img"]:has(.rn-wide-diagram){justify-content:flex-start}.research-note .diagram .rn-wide-diagram{min-width:460px;flex-shrink:0}}
+</style><style id="sss-archive-layout-preflight">@supports selector(dialog:modal){@media(min-width:1440px){body.post-page .article-layout{grid-template-columns:minmax(0,1fr) minmax(260px,290px);gap:clamp(28px,4vw,64px);align-items:start}}@media(max-width:1439px){body.post-page .article-layout{display:block}body.post-page .article-layout>.article-aside{position:static}}}
+/* Reserve the existing shared header tracks until member-auth-ui initializes.
+   The rules stop applying when its sss-shared-header class is set. */
+@media(min-width:681px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{box-sizing:border-box;width:min(1160px,calc(100% - 64px));max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:330px 762px;justify-content:space-between;align-items:center;min-height:90px;padding:0;gap:20px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{display:flex;align-items:center;flex:0 0 auto;gap:12px;width:330px;min-width:0;max-width:330px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-logo{width:90px;height:90px;min-width:90px;min-height:90px;max-width:90px;max-height:90px;flex-basis:90px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-name{font-size:24px;line-height:1.15;font-weight:780;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand .brand-tagline{font-size:11px;line-height:1.4;white-space:nowrap;max-width:none}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{display:grid;grid-template-columns:repeat(5,84px) 1px 100px 104px 1px 100px;grid-auto-flow:row;justify-content:start;justify-items:stretch;align-items:center;column-gap:4px;row-gap:6px;width:762px;min-width:0;max-width:none;padding:0;margin:0}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a:not(.language-switch){position:relative;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;min-height:36px;height:36px;padding:0 2px;margin:0;gap:0;font-family:var(--sans,Arial,sans-serif);font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid transparent;border-radius:7px;white-space:nowrap}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:10;grid-row:1;box-sizing:border-box;justify-self:center;align-self:center;width:100px;height:24px;min-height:24px;margin:0;padding:0 4px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>a .nav-dot{position:absolute;left:4px;top:50%;transform:translateY(-50%);margin:0;pointer-events:none}
+}
+@media(min-width:681px) and (max-width:1200px){
+html:not(.sss-shared-header) body.post-page .site-header .header-inner.shell{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;min-height:0;padding-bottom:10px}
+html:not(.sss-shared-header) body.post-page .site-header .header-brand{justify-self:center}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{justify-self:center;justify-content:center}
+}
+@media(min-width:681px) and (max-width:849px){
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav{width:556px;grid-template-columns:repeat(5,108px);grid-template-rows:36px 36px}
+html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-switch{grid-column:5;grid-row:2}
+}
+</style>
+<script src="/js/archive-reading.js?v=20261214-v2" defer fetchpriority="low"></script>
+<script src="/js/archive-back-to-top.js?v=20261225-toc-motion-v1" defer fetchpriority="low"></script>
+<style>.markdown-body .static-flow{max-width:100%;margin:22px 0 26px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.markdown-body .static-flow svg{display:block;width:100%;height:auto;max-width:900px;margin-inline:auto}.markdown-body .static-flow .diagram-label{font:12px var(--mono);color:var(--green-bright);letter-spacing:.08em;margin-bottom:10px}</style></head>
+<body class="post-page research-note" id="top">
+<div class="site-noise" aria-hidden="true"></div><div class="top-progress" aria-hidden="true"></div>
+<header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+        <img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width: 380px) 64px, (max-width: 680px) 70px, (max-width: 900px) 86px, 94px" alt="S급로봇연구소 로고" width="90" height="90">
+        <span class="brand-copy">
+          <span class="brand-name">S급로봇연구소</span>
+          <span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
+      <nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#archive" class="active" aria-current="page">아카이브 <span class="nav-dot" aria-hidden="true"></span></a>
+    <a href="/#contact">문의</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/archive/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+    </div>
+  </header>
+<main><header class="post-header shell">
+<div class="rn-header-nav"><nav class="article-breadcrumb" aria-label="탐색경로"><ol><li><a href="/">홈</a></li><li><a href="/archive/">기술 아카이브</a></li><li aria-current="page" id="article-breadcrumb-current">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</li></ol></nav>
+</div>
+<div class="article-meta"><span class="category">RESEARCH NOTE / DAY 21</span><time datetime="2026-12-18">2026-12-18</time></div>
+<h1 class="article-title" id="article-title">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</h1><p class="rn-description">창고 장면을 눈으로 보는 데서 그치지 않고 통로 폭을 재고, 단면으로 자르고, 물리를 켜서 상자를 떨어뜨려 본다. 5 cm 모자란 통로, 단위 때문에 사라진 창고, 마찰값 하나로 갈린 결과를 예로 들어 배치를 숫자로 판단하는 방법을 입문자 눈높이로 정리한다.</p>
+<div class="rn-meta"><span>2026.12.18</span><span>입문 · 실습 정리</span><span>NVIDIA DLI 시리즈 21</span></div><div class="rn-tags"><span>USD Explorer</span><span>측정 도구</span><span>단면</span><span>물리 실험</span><span>마찰</span><span>컨베이어</span></div></header>
+<div class="article-layout shell"><article class="markdown-body" id="markdown-content">
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 실험할 앱을 준비한다</a><a href="#section-4">2. 재 본다: 5 cm가 통로를 막는다</a><a href="#section-5">3. 잘라 본다: 창고가 통째로 사라진 이유</a><a href="#section-6">4. 물리를 켠다: 보기만 하던 상자가 떨어진다</a><a href="#section-7">5. 값을 하나만 바꿔 본다</a><a href="#section-8">6. 컨베이어: 20은 20 m가 아니라 20 cm다</a><a href="#section-9">7. 실험을 배치 규칙으로 바꾼다</a><a href="#section-10">8. 직접 따라가기: 실습 로드맵</a><a href="#section-11">9. 막혔을 때</a><a href="#section-12">10. 핵심 정리</a><a href="#section-13">11. 다음 글</a><a href="#section-14">References</a></nav></details>
+<h2 id="section-1">요약</h2>
+<ul>
+<li>창고 장면을 눈으로만 보면 "넓어 보인다"에서 끝난다. 거리를 재고, 잘라 보고, 물리를 켜서 떨어뜨려 봐야 배치가 쓸 만한지 판단할 수 있다.</li>
+<li>USD Explorer 기반 앱의 측정 도구로 사물함과 팔레트 사이를 재면 1.15 m다. 폭 1.2 m 지게차는 지나가지 못한다. 5 cm 차이는 화면만 봐서는 보이지 않는다.</li>
+<li>이상한 결과가 나오면 단위부터 의심한다. 단면 도구를 켜자 창고가 사라진 일도, 컨베이어 속도가 100배 어긋난 일도 원인은 m와 cm의 혼동이었다.</li>
+<li>물리 실험은 값을 하나만 바꿔 가며 한다. 15° 기운 상자가 버티는지 미끄러지는지는 마찰값 하나로 갈렸다.</li>
+</ul>
+<p><strong>English summary:</strong> This note turns a warehouse scene into a testable one. Using a USD Explorer based Kit app, it measures a gap that a forklift cannot pass, fixes a section plane that made the whole scene disappear because of a unit mismatch, adds physics to the app, and runs one-variable experiments on friction, gravity and conveyor speed. Numbers come from lecture demonstrations.</p>
+<p><em>NVIDIA DLI 과정에서 학습한 내용을 바탕으로 직접 재구성한 글이다. 본문의 수치는 강의 시연 기록이다.</em></p>
+<h2 id="section-2">이 글을 읽는 순서</h2>
+<p><a href="/archive/kit-warehouse-digital-twin/">20일차 글</a>에서는 디지털 트윈이 무엇이고 어떤 부품으로 이루어지는지 개념을 정리했다. 이번에는 그 창고를 실제로 만져 본다. 개념을 다시 설명하지 않고, <strong>재고, 자르고, 떨어뜨리는 실험</strong>만 다룬다.</p>
+<p>1절에서 앱을 준비하고, 2~3절에서 거리와 단면을 확인한다. 4~6절은 물리를 켜고 하는 실험이다. 7절에서 실험 결과를 배치 규칙으로 바꾸고, 8절에 따라 할 순서를 모았다.</p>
+<h2 id="section-3">1. 실험할 앱을 준비한다</h2>
+<p>NVIDIA의 kit-app-template 저장소에는 앱을 만드는 틀이 들어 있다. 여기서 USD Explorer 틀을 고르면 큰 장면을 둘러보고 검토하는 도구가 갖춰진 앱이 나온다. 명령은 세 개다.</p>
+<pre class="bash"><code>./repo.sh template new   # Application → USD Explorer 선택, 이름 입력
+./repo.sh build          # 앱 만들기
+./repo.sh launch         # 실행할 앱을 골라 켜기</code></pre>
+<p>⚠️ 첫 실행은 그래픽 준비 때문에 10분 넘게 걸릴 수 있다. 화면이 멈춘 것처럼 보여도 터미널에 새 글이 계속 나오면 기다린다.</p>
+<p>창고는 Isaac Sim이 제공하는 창고 에셋을 레이어로 깔고, 그 위에 사물함·팔레트·상자를 올려 만든다. 원본 창고 파일은 건드리지 않는다. 상자를 쌓을 때는 눈대중 대신 숫자를 쓴다. 팔레트 윗면이 0.122 m이고 상자 높이가 0.404 m라면, 두 번째 상자의 높이는 0.122 + 0.404 = 0.526 m다.</p>
+<h2 id="section-4">2. 재 본다: 5 cm가 통로를 막는다</h2>
+<h3>보기에는 넉넉한 통로</h3>
+<p>앱의 Measure 도구는 두 점을 찍으면 거리를 알려 준다. 이때 Snap을 꼭짓점(Vertex)으로 맞춰야 한다. 아무 데나 찍으면 비스듬한 거리가 나온다.</p>
+<p>사물함과 팔레트 사이를 재니 1.15 m였다. 지게차 폭이 1.2 m이므로 들어가지 못한다.</p>
+<div class="diagram"><div class="diagram-label">통로 폭 비교 · 움직이는 도식</div><div role="img" aria-label="위는 5 cm가 모자라 걸리고, 아래는 양옆에 여유를 두고 지나간다"><svg viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg"><style>.d21gapa{animation:d21gapa 6s ease-in-out infinite}.d21gapb{animation:d21gapb 6s ease-in-out infinite}@keyframes d21gapa{0%,15%{transform:translateY(0)}40%,50%{transform:translateY(-49px)}56%{transform:translateY(-44px)}62%{transform:translateY(-49px)}90%,100%{transform:translateY(0)}}@keyframes d21gapb{0%,15%{transform:translateY(0)}60%,75%{transform:translateY(-124px)}100%{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){[class^="d21gap"]{animation:none!important;opacity:1}}</style><text x="20" y="26" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">간격 1.15 m: 걸린다</text><rect x="20" y="42" width="80" height="74" rx="6" fill="#1d3a55" stroke="#6cc7e8" stroke-width="1.4" /><text x="60" y="84" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">사물함</text><rect x="215.0" y="42" width="90" height="74" rx="6" fill="#4a3a22" stroke="#ffb454" stroke-width="1.4" /><text x="260.0" y="84" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">팔레트</text><line x1="100" y1="130" x2="215.0" y2="130" stroke="#ff7a66" stroke-width="2" /><line x1="100" y1="124" x2="100" y2="136" stroke="#ff7a66" stroke-width="2" /><line x1="215.0" y1="124" x2="215.0" y2="136" stroke="#ff7a66" stroke-width="2" /><g class="d21gapa"><rect x="97.5" y="166" width="120" height="56" rx="6" fill="#42201b" stroke="#ff7a66" stroke-width="1.4" /><text x="157.5" y="199" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">지게차 1.2 m</text></g><line x1="20" y1="238" x2="460" y2="238" stroke="#2c3a2a" stroke-width="1" /><text x="20" y="266" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">간격 1.8 m: 양옆 0.3 m씩 남는다</text><rect x="20" y="282" width="80" height="74" rx="6" fill="#1d3a55" stroke="#6cc7e8" stroke-width="1.4" /><text x="60" y="324" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">사물함</text><rect x="280.0" y="282" width="90" height="74" rx="6" fill="#4a3a22" stroke="#ffb454" stroke-width="1.4" /><text x="325.0" y="324" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">팔레트</text><line x1="100" y1="370" x2="280.0" y2="370" stroke="#96e400" stroke-width="2" /><line x1="100" y1="364" x2="100" y2="376" stroke="#96e400" stroke-width="2" /><line x1="280.0" y1="364" x2="280.0" y2="376" stroke="#96e400" stroke-width="2" /><g class="d21gapb"><rect x="130.0" y="406" width="120" height="56" rx="6" fill="#33400f" stroke="#96e400" stroke-width="1.4" /><text x="190.0" y="439" fill="#f1f5ef" font-size="14" text-anchor="middle" font-weight="400">지게차 1.2 m</text></g></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">위는 5 cm가 모자라 걸리고, 아래는 양옆에 여유를 두고 지나간다</p>
+<h3>필요한 폭은 "차 폭 + 여유"다</h3>
+<p>지게차 폭과 똑같은 통로도 실제로는 쓸 수 없다. 운전 오차와 흔들림이 있기 때문이다. 실습에서는 양옆에 0.3 m씩 여유를 두었다.</p>
+<pre class="text"><code>필요한 통로 폭 = 1.2 m + 0.3 m × 2 = 1.8 m</code></pre>
+<p>이제 "넓어 보인다"가 아니라 "1.8 m보다 넓은가?"라고 물을 수 있다. 아래 화면에서는 상자에서 컨베이어 다리까지 3.13 m, 팔레트에서 노란 안전선까지 1.94 m가 나왔다. 두 값 모두 1.8 m를 넘으므로 이 자리는 통과다.</p>
+<p class="notion-image" style="box-sizing:border-box;width:100%;max-width:100%;margin:0.75rem 0"><img src="https://www.sssrobotics.com/images/articles/warehouse-measure-section-physics-experiments/image-01-mission.webp" alt="양쪽 여유를 잰 실습 화면(아래쪽 값은 1.94 m). 3.13 m와 1.94 m 모두 기준 1.8 m를 넘는다" style="display:block;width:100%;max-width:100%;margin:0 auto;height:auto;border-radius:8px" width="1300" height="639" srcset="https://www.sssrobotics.com/images/articles/warehouse-measure-section-physics-experiments/image-01-mission-480.webp 480w, https://www.sssrobotics.com/images/articles/warehouse-measure-section-physics-experiments/image-01-mission-768.webp 768w, https://www.sssrobotics.com/images/articles/warehouse-measure-section-physics-experiments/image-01-mission-960.webp 960w, https://www.sssrobotics.com/images/articles/warehouse-measure-section-physics-experiments/image-01-mission.webp 1300w" sizes="(max-width: 800px) calc(100vw - 40px), 760px" decoding="async" loading="lazy"></p>
+<p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">양쪽 여유를 잰 실습 화면(아래쪽 값은 1.94 m). 3.13 m와 1.94 m 모두 기준 1.8 m를 넘는다</p>
+<p>⚠️ 측정값이나 메모는 검토용 복사본에 저장한다. 원본 장면에 섞이면 다음 실험에서 지워야 할 것이 늘어난다.</p>
+<h2 id="section-5">3. 잘라 본다: 창고가 통째로 사라진 이유</h2>
+<p>지붕이 있는 창고는 위에서 봐도 안이 보이지 않는다. Section 도구는 가상의 평면으로 장면을 잘라 안쪽을 보여 준다. 그런데 도구를 켜자마자 창고가 전부 사라졌다.</p>
+<div class="diagram"><div class="diagram-label">단면 위치 · 움직이는 도식</div><div role="img" aria-label="자르는 평면이 창고 밖 먼 곳에 있으면 전부 잘려 나간다. 창고 안으로 옮기면 내부가 보인다"><svg viewBox="0 0 480 290" xmlns="http://www.w3.org/2000/svg"><style>.d21sectionp{animation:d21sectionp 8s ease-in-out infinite}.d21sectionw{animation:d21sectionw 8s ease-in-out infinite}.d21sectionk{animation:d21sectionk 8s infinite}.d21sectionm{animation:d21sectionm 8s infinite;opacity:0}@keyframes d21sectionp{0%,30%{transform:translateY(0)}50%,90%{transform:translateY(0)}}@keyframes d21sectionw{0%,8%{opacity:1}14%,42%{opacity:.07}52%,100%{opacity:1}}@keyframes d21sectionk{0%,8%{opacity:0}14%,42%{opacity:1}48%,100%{opacity:0}}@keyframes d21sectionm{0%,46%{opacity:0}54%,94%{opacity:1}100%{opacity:0}}@media(prefers-reduced-motion:reduce){[class^="d21section"]{animation:none!important;opacity:1}.d21sectionk{display:none}}</style><text x="20" y="28" fill="#f1f5ef" font-size="15" text-anchor="start" font-weight="600">단면 평면이 어디 있느냐에 따라 보이는 것이 달라진다</text><g class="d21sectionw"><rect x="90" y="70" width="300" height="120" rx="4" fill="#1b2a1c" stroke="#557a3a" stroke-width="1.4" /><rect x="108" y="100" width="44" height="90" rx="2" fill="#5a3d18" stroke="#ffb454" stroke-width="1.4" /><rect x="178" y="100" width="44" height="90" rx="2" fill="#5a3d18" stroke="#ffb454" stroke-width="1.4" /><rect x="248" y="100" width="44" height="90" rx="2" fill="#5a3d18" stroke="#ffb454" stroke-width="1.4" /><rect x="318" y="100" width="44" height="90" rx="2" fill="#5a3d18" stroke="#ffb454" stroke-width="1.4" /></g><g class="d21sectionk"><text x="240" y="136" fill="#ff7a66" font-size="16" text-anchor="middle" font-weight="700">창고 전체가 잘려 나간다</text><text x="240" y="240" fill="#ff7a66" font-size="15" text-anchor="middle" font-weight="400">평면이 1000 m 떨어진 곳에 생겼을 때</text></g><g class="d21sectionm"><rect x="70" y="60" width="340" height="50" fill="#0d130f" opacity=".82"/><line x1="60" y1="110" x2="420" y2="110" stroke="#96e400" stroke-width="3" /><text x="424" y="106" fill="#96e400" font-size="15" text-anchor="start" font-weight="400"></text><text x="240" y="100" fill="#96e400" font-size="15" text-anchor="middle" font-weight="700">높이 2.5 m에서 자름</text><text x="240" y="240" fill="#96e400" font-size="15" text-anchor="middle" font-weight="400">평면을 창고 안으로 옮기면 바닥 배치가 보인다</text></g><line x1="60" y1="190" x2="420" y2="190" stroke="#557a3a" stroke-width="2" /><text x="240" y="270" fill="#a9b8a2" font-size="13" text-anchor="middle" font-weight="400">단위가 m인 장면에서 cm 기준 거리를 쓰면 이런 일이 생긴다</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">자르는 평면이 창고 밖 먼 곳에 있으면 전부 잘려 나간다. 창고 안으로 옮기면 내부가 보인다</p>
+<p>고장이 아니라 <strong>단위 문제</strong>였다. 평면이 처음 생기는 거리를 장면이 cm 단위라고 가정하고 정하는데, 이 창고는 m 단위다. 10 m 앞이어야 할 평면이 1000 m 앞에 생겼고, 그 앞에 있던 창고가 모두 잘려 나갔다.</p>
+<p>평면을 창고 안 2.5 m 높이로 옮기면 해결된다. 화면에서 끌어오기에는 너무 멀어서 Script Editor로 위치를 직접 넣는다.</p>
+<pre class="python"><code>from omni.kit.window.section.common.section_manager import SectionManager
+SectionManager().set_widget_position([1.0, -5.5, 2.5])   # x, y, z (m)</code></pre>
+<p>그다음 Section 창에서 자르는 방향을 Z로 맞춘다.</p>
+<h2 id="section-6">4. 물리를 켠다: 보기만 하던 상자가 떨어진다</h2>
+<h3>앱에 물리 기능을 넣는다</h3>
+<p>USD Explorer 틀은 구경하고 검토하는 앱이라 물리 계산이 빠져 있다. 앱 설정 파일(<code>.kit</code>)에서 세 곳을 고치고 다시 빌드한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>고칠 것</th>
+<th>왜</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"omni.physx.bundle" = {}</code> 추가</td>
+<td>물리를 계산하는 기능을 넣는다.</td>
+</tr>
+<tr class="even">
+<td><code>useFabricSceneDelegate</code>를 <code>false</code>로</td>
+<td>빠른 화면 표시 방식이 물리 결과와 어긋나는 일을 막는다.</td>
+</tr>
+<tr class="odd">
+<td>PlayButton의 <code>enabled</code>를 <code>true</code>로</td>
+<td>숨어 있던 재생 버튼을 꺼낸다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>무엇이 움직이고 무엇이 버티는가</h3>
+<p>물체마다 역할을 정한다. 떨어질 물체에는 강체(Rigid Body)와 충돌 형상을 함께 주고, 받쳐 줄 물체에는 충돌 형상만 준다. 팔레트에까지 강체를 주면 상자를 받치면서 자기도 밀려 다닌다.</p>
+<p>위쪽 상자를 높이 1.8 m에 비스듬히 띄워 놓고 재생하면, 떨어져 아래 상자 위에서 멈춘다. 멈춘 높이는 0.528 m였다. 앞에서 계산한 0.526 m보다 2 mm 높다. 물리 엔진은 물체가 겹치지 않도록 아주 얇은 접촉 여유를 두기 때문에, 이 정도 차이는 정상이다.</p>
+<p>💡 계산값을 먼저 적어 두면 실험 결과가 맞는지 바로 알 수 있다. 0.4나 0.9가 나왔다면 충돌 형상부터 확인한다.</p>
+<h2 id="section-7">5. 값을 하나만 바꿔 본다</h2>
+<h3>마찰: 15°에서 버티는가</h3>
+<p>두 상자를 15° 기울이고 마찰만 바꿔 두 번 재생했다. 0.9에서는 그대로 있었고 0.05에서는 미끄러졌다. 결과를 미리 계산해 볼 수도 있다. 경사면에서 버티려면 마찰계수가 <code>tan(각도)</code>보다 커야 하고, <code>tan 15°</code>는 약 0.27이다.</p>
+<div class="diagram"><div class="diagram-label">마찰 실험 · 움직이는 도식</div><div role="img" aria-label="기울기는 같고 마찰만 다르다. 0.05 쪽 상자만 미끄러진다"><svg viewBox="0 0 480 290" xmlns="http://www.w3.org/2000/svg"><style>.d21frictions{animation:d21frictions 4.5s ease-in infinite}@keyframes d21frictions{0%,20%{transform:translateX(0)}75%,95%{transform:translateX(120px)}100%{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){[class^="d21friction"]{animation:none!important;opacity:1}}</style><text x="125" y="34" fill="#96e400" font-size="17" text-anchor="middle" font-weight="700">마찰 0.9</text><polygon points="35,190 215,190 35,141.8" fill="#22301f" stroke="#557a3a" stroke-width="1.5"/><g transform="translate(43,143.8) rotate(15)"><g class="d21frictionh"><rect x="6" y="-40" width="46" height="38" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" /></g></g><text x="125" y="222" fill="#96e400" font-size="15" text-anchor="middle" font-weight="400">제자리에 버틴다</text><text x="355" y="34" fill="#ff7a66" font-size="17" text-anchor="middle" font-weight="700">마찰 0.05</text><polygon points="265,190 445,190 265,141.8" fill="#22301f" stroke="#557a3a" stroke-width="1.5"/><g transform="translate(273,143.8) rotate(15)"><g class="d21frictions"><rect x="6" y="-40" width="46" height="38" rx="3" fill="#6b4a1e" stroke="#ffb454" stroke-width="1.4" /></g></g><text x="355" y="222" fill="#ff7a66" font-size="15" text-anchor="middle" font-weight="400">아래로 미끄러진다</text><text x="240" y="254" fill="#f1f5ef" font-size="15" text-anchor="middle" font-weight="600">15° 경사에서 버티는 데 필요한 마찰은 tan 15° ≈ 0.27</text><text x="240" y="277" fill="#a9b8a2" font-size="14" text-anchor="middle" font-weight="400">0.9는 넉넉하고 0.05는 한참 모자란다</text></svg></div></div>
+<p class="image-caption" style="margin:-0.9rem 0 1.5rem;color:#9fb09a;font-size:0.92em;text-align:center">기울기는 같고 마찰만 다르다. 0.05 쪽 상자만 미끄러진다</p>
+<h3>중력: 화성에서는 얼마나 천천히 떨어지나</h3>
+<p>중력을 지구의 9.8에서 화성의 3.7로 바꾸면 같은 높이에서 떨어지는 시간이 늘어난다. 떨어지는 시간은 중력의 제곱근에 반비례하므로 약 1.6배다. 중력이 2.6배 약하다고 2.6배 느려지는 것이 아니다.</p>
+<h3>왜 하나씩 바꾸는가</h3>
+<p>마찰과 중력을 함께 바꾸고 상자가 미끄러졌다면 무엇 때문인지 말할 수 없다. 값 하나, 재생 한 번, 기록 한 줄이 가장 빠른 길이다. 이 원칙은 <a href="/archive/groot-so101-policy-evaluation-success-rate/">25일차</a>에 AI 정책을 평가할 때도 그대로 쓴다.</p>
+<h2 id="section-8">6. 컨베이어: 20은 20 m가 아니라 20 cm다</h2>
+<p>벨트가 물건을 실제로 미는 원리는 20일차에 다뤘다. 여기서는 숫자를 넣다가 만난 함정 두 가지만 적는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>함정</th>
+<th>겉으로 보이는 증상</th>
+<th>해결</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>에셋의 단위가 cm</td>
+<td>0.2를 넣었더니 거의 움직이지 않는다.</td>
+<td>초속 20 cm를 원하면 20을 넣는다.</td>
+</tr>
+<tr class="even">
+<td>방향의 부호</td>
+<td>-20을 넣었더니 상자가 벽 쪽으로 간다.</td>
+<td>부호를 뒤집어 20을 넣는다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>앱은 cm 에셋을 m 장면에 넣을 때 <strong>크기</strong>는 맞춰 주지만 <strong>속도값</strong>까지 바꿔 주지는 않는다. 벨트 메시에 Kinematic Enabled를 켜서 벨트 자신은 떨어지지 않게 하고, 표면 속도(Surface Velocity)만 준다.</p>
+<h2 id="section-9">7. 실험을 배치 규칙으로 바꾼다</h2>
+<p>수업의 마지막 과제는 적재 더미 세 개를 놓되 통로 1.8 m를 지키는 것이다. 좋은 배치안은 그림이 아니라 <strong>확인할 수 있는 문장</strong>으로 끝난다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>규칙</th>
+<th>확인 방법</th>
+<th>통과 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>지게차가 지나간다</td>
+<td>Measure로 가장 좁은 곳을 잰다.</td>
+<td>1.8 m 이상</td>
+</tr>
+<tr class="even">
+<td>더미가 무너지지 않는다</td>
+<td>물리를 몇 초 재생한다.</td>
+<td>상자 높이가 거의 그대로</td>
+</tr>
+<tr class="odd">
+<td>안쪽까지 보인다</td>
+<td>Section으로 2.5 m에서 자른다.</td>
+<td>막힌 통로가 없다</td>
+</tr>
+</tbody>
+</table></div>
+<p>더미를 옮길 때마다 이 세 가지를 손으로 다시 하려면 번거롭다. <a href="/archive/kit-extension-warehouse-layout-tools/">22일차</a>에는 이 확인을 버튼으로 만든다.</p>
+<h2 id="section-10">8. 직접 따라가기: 실습 로드맵</h2>
+<h3>전체 흐름</h3>
+<div class="diagram"><div class="diagram-label">진행 순서</div><div role="img" aria-label="앱 만들기, 장면 저장, 거리 재기, 단면 보기, 물리 켜기, 하나씩 바꿔 실험, 규칙으로 정리"><svg viewBox="0 0 480 226" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f214m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#76b900"/></marker></defs><line x1="139" y1="29" x2="169" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f214m)"/><line x1="311" y1="29" x2="341" y2="29" stroke="#76b900" stroke-width="1.6" marker-end="url(#f214m)"/><line x1="412" y1="58" x2="412" y2="83" stroke="#76b900" stroke-width="1.6" marker-end="url(#f214m)"/><line x1="341" y1="113" x2="311" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f214m)"/><line x1="169" y1="113" x2="139" y2="113" stroke="#76b900" stroke-width="1.6" marker-end="url(#f214m)"/><line x1="68" y1="142" x2="68" y2="167" stroke="#76b900" stroke-width="1.6" marker-end="url(#f214m)"/><rect x="1" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">1</text><text x="81.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">앱 만들기</text><rect x="173" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">2</text><text x="253.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">장면 저장</text><rect x="345" y="2" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="34.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">3</text><text x="425.0" y="34.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">거리 재기</text><rect x="345" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="361" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">4</text><text x="425.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">단면 보기</text><rect x="173" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="189" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">5</text><text x="253.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">물리 켜기</text><rect x="1" y="86" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="118.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">6</text><text x="81.0" y="118.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">하나씩 바꿔 실험</text><rect x="1" y="170" width="134" height="54" rx="8" fill="#141d12" stroke="#4f7a2a"/><text x="17" y="202.0" fill="#9be800" font-size="13" font-weight="700" text-anchor="middle">7</text><text x="81.0" y="202.0" fill="#e8f3dc" font-size="13.5" text-anchor="middle">규칙으로 정리</text></svg></div></div>
+<h3>필요 환경</h3>
+<ul>
+<li>OS·GPU: Ubuntu 24.04와 NVIDIA RTX GPU를 기준으로 했다.</li>
+<li>도구: Git과 kit-app-template 저장소. 첫 빌드 때 내려받을 파일이 있으므로 인터넷이 필요하다.</li>
+<li>장면: Isaac Sim 공개 에셋의 창고(<code>warehouse_multiple_shelves.usd</code>)와 상자·팔레트.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>순서</th>
+<th>목적</th>
+<th>핵심 작업</th>
+<th>✅ 성공 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>앱</td>
+<td>USD Explorer 틀로 앱을 만들고 켠다.</td>
+<td>창고 장면이 열린다.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>배치</td>
+<td>팔레트 위에 상자 두 개를 계산한 높이로 놓는다.</td>
+<td>상자가 뜨거나 겹치지 않는다.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>측정</td>
+<td>Snap을 Vertex로 두고 통로를 잰다.</td>
+<td>숫자를 1.8 m와 비교해 말할 수 있다.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>단면</td>
+<td>평면을 창고 안으로 옮긴다.</td>
+<td>지붕 없이 바닥 배치가 보인다.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>낙하</td>
+<td>위 상자를 띄우고 재생한다.</td>
+<td>계산한 높이와 몇 mm 차이로 멈춘다.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>마찰</td>
+<td>값만 0.9와 0.05로 바꾼다.</td>
+<td>하나는 버티고 하나는 미끄러진다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>⚠️ 재생을 멈추면 물체는 처음 위치로 돌아간다. 떨어진 뒤의 위치가 필요하면 멈추기 전에 적어 둔다.</p>
+<h3>AI에게 도움받기</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI에게 만들어 달라고 할 것</th>
+<th>확인할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>선택한 두 Prim 사이의 가장 가까운 거리를 출력하는 스크립트</td>
+<td>장면 단위가 m인지 cm인지 함께 출력하는지</td>
+</tr>
+<tr class="even">
+<td>상자 N개를 쌓을 높이를 계산하는 함수</td>
+<td>첫 상자가 팔레트 윗면에서 시작하는지</td>
+</tr>
+<tr class="odd">
+<td>재생 전후의 높이를 비교하는 스크립트</td>
+<td>떨어졌다고 판단하는 기준값이 있는지</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-11">9. 막혔을 때</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>먼저 볼 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>단면을 켜면 화면이 까맣다</td>
+<td>평면 위치. 단위 때문에 멀리 생겼을 수 있다.</td>
+</tr>
+<tr class="even">
+<td>재생해도 상자가 그대로다</td>
+<td>강체 설정과 <code>.kit</code>의 물리 기능. 고친 뒤 다시 빌드했는지</td>
+</tr>
+<tr class="odd">
+<td>상자가 팔레트를 뚫고 떨어진다</td>
+<td>팔레트의 충돌 형상. 처음부터 겹쳐 놓지 않았는지</td>
+</tr>
+<tr class="even">
+<td>벨트 위 상자가 거의 안 움직인다</td>
+<td>속도 단위. cm 에셋이면 100배 큰 값을 넣는다.</td>
+</tr>
+<tr class="odd">
+<td>파일을 고쳤는데 결과가 같다</td>
+<td>앱에서 바뀐 파일을 다시 불러왔는지. 먼저 저장하면 예전 값이 덮어쓴다.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-12">10. 핵심 정리</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="비교 표"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>한 줄 정의</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>USD Explorer</td>
+<td>큰 USD 장면을 둘러보고 재고 메모하는 데 맞춘 Kit 앱 틀이다.</td>
+</tr>
+<tr class="even">
+<td>스냅(snap)</td>
+<td>측정점을 꼭짓점이나 모서리에 정확히 붙이는 기능이다.</td>
+</tr>
+<tr class="odd">
+<td>단면(section)</td>
+<td>가상의 평면으로 장면을 잘라 안쪽을 보는 기능이다.</td>
+</tr>
+<tr class="even">
+<td>강체(rigid body)</td>
+<td>중력과 충돌에 따라 움직이는 물체로 만드는 설정이다.</td>
+</tr>
+<tr class="odd">
+<td>키네마틱(kinematic)</td>
+<td>힘에 밀리지 않고 정해진 대로만 움직이는 강체다.</td>
+</tr>
+<tr class="even">
+<td>표면 속도(surface velocity)</td>
+<td>물체는 제자리에 두고 표면만 흐르게 해 위의 물건을 옮기는 값이다.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>스스로 점검하기</h3>
+<details>
+<summary>
+통로가 1.25 m이고 지게차 폭이 1.2 m라면 합격일까?
+</summary>
+<p>들어갈 수는 있지만 양옆 여유가 2.5 cm뿐이다. 0.3 m씩 여유를 두는 기준이라면 1.8 m가 필요하므로 불합격이다.</p>
+</details>
+<details>
+<summary>
+상자가 계산한 높이보다 2 mm 높게 멈췄다. 고쳐야 할까?
+</summary>
+<p>아니다. 물리 엔진이 두는 접촉 여유로 볼 수 있다. 차이가 수 cm라면 그때 충돌 형상을 확인한다.</p>
+</details>
+<details>
+<summary>
+30° 경사에서 버티려면 마찰계수가 얼마나 커야 할까?
+</summary>
+<p>tan 30°는 약 0.58이다. 이보다 커야 버틴다.</p>
+</details>
+<details>
+<summary>
+마찰과 중력을 함께 바꾸면 왜 안 될까?
+</summary>
+<p>결과가 달라져도 어느 쪽 때문인지 알 수 없다. 한 번에 하나만 바꿔야 원인을 말할 수 있다.</p>
+</details>
+<h2 id="section-13">11. 다음 글</h2>
+<p>다음 글에서는 오늘 손으로 한 확인을 버튼 하나로 바꾼다. 창고에 더미를 쌓고, 떨어뜨리고, 로봇의 길을 막는지 검사하는 도구를 만든다.</p>
+<p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
+<ol type="1">
+<li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
+<li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
+<li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
+<li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
+<li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+<li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
+<li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
+<li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+<li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
+<li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
+<li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
+<li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+<li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
+<li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
+<li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
+<li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+<li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
+<li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
+<li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
+<li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
+<li>USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험 (이 글)</li>
+<li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+<li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
+<li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
+<li><a href="/archive/groot-so101-policy-evaluation-success-rate/">로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기</a></li>
+</ol>
+<h2 id="section-14">References</h2>
+<ul>
+<li><a href="https://docs.omniverse.nvidia.com/extensions/latest/ext_measure-tool.html">NVIDIA Omniverse — Measure Tool</a></li>
+<li><a href="https://docs.omniverse.nvidia.com/extensions/latest/ext_physics/rigid-bodies.html">NVIDIA Omniverse — Rigid Bodies</a></li>
+<li><a href="https://docs.omniverse.nvidia.com/explorer/latest/features/annotation.html">NVIDIA Omniverse USD Explorer — Annotation</a></li>
+<li><a href="https://github.com/NVIDIA-Omniverse/kit-app-template">NVIDIA Omniverse kit-app-template 저장소</a></li>
+</ul>
+
+<section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/kit-warehouse-digital-twin/"><span class="related-post-date">이전 연구노트 · 2026-12-18</span><span class="related-post-title">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</span><span class="related-post-summary">디지털 트윈이 단순히 비슷하게 생긴 3D 장면이 아니라 목적에 맞게 물리·센서·작업 흐름까지 대응되는 가상 모델이라는 점을 설명한다. OpenUSD로 창고 장면을 조립하고, 물리 속성과 컨베이어, 로봇 미션을 연결해 Kit 앱으로 묶는 흐름과 4주 과정 전체를 초보자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/kit-extension-warehouse-layout-tools/"><span class="related-post-date">다음 연구노트 · 2026-12-21</span><span class="related-post-title">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</span><span class="related-post-summary">손으로 반복하던 창고 배치 확인을 Kit 익스텐션의 버튼으로 만든다. 앱이 기록한 명령을 코드로 옮기는 법, 끌 때 정리하지 않으면 생기는 오류, 앱을 멈추지 않고 기다리는 법, 로봇이 다닌 길을 막는지 검사하는 법을 입문자 눈높이로 정리한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/isaac-sim-first-mobile-robot/"><span class="related-post-date">관련 연구노트 · 2026-11-24</span><span class="related-post-title">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</span><span class="related-post-summary">Isaac Sim에서 기본 도형으로 4륜 이동로봇을 만들고 물리, 관절, 차동구동을 구성한다. RGB 카메라와 2D LiDAR를 장착하고 ROS 2 및 RViz2에서 센서 데이터를 확인하는 원리를 설명한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="rn-foot"><span>S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE · 21 / 25</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">이 글을 읽는 순서</a><a href="#section-3">1. 실험할 앱을 준비한다</a><a href="#section-4">2. 재 본다: 5 cm가 통로를 막는다</a><a href="#section-5">3. 잘라 본다: 창고가 통째로 사라진 이유</a><a href="#section-6">4. 물리를 켠다: 보기만 하던 상자가 떨어진다</a><a href="#section-7">5. 값을 하나만 바꿔 본다</a><a href="#section-8">6. 컨베이어: 20은 20 m가 아니라 20 cm다</a><a href="#section-9">7. 실험을 배치 규칙으로 바꾼다</a><a href="#section-10">8. 직접 따라가기: 실습 로드맵</a><a href="#section-11">9. 막혔을 때</a><a href="#section-12">10. 핵심 정리</a><a href="#section-13">11. 다음 글</a><a href="#section-14">References</a></nav></aside></div></main>
+<script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
+<footer class="site-footer shell">
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
+  </footer>
+<script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
+
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "35bff9c2c1ee4733b919fb11c484750c"}'></script>
+<!-- End Cloudflare Web Analytics -->
+
+
+<!-- SSS_ROBOTICS_DEFER_WEB_FONTS -->
+<script>
+(() => {
+  "use strict";
+
+  const scheduleAfterPaint = (callback) => {
+    const raf = window.requestAnimationFrame
+      ? window.requestAnimationFrame.bind(window)
+      : (fn) => window.setTimeout(fn, 16);
+    raf(() => raf(callback));
+  };
+
+  const scheduleIdle = (callback, timeout) => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(callback, { timeout });
+    } else {
+      callback();
+    }
+  };
+
+  const addStylesheet = (href) => {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "style";
+    link.href = href;
+    link.addEventListener("load", () => {
+      link.rel = "stylesheet";
+      link.removeAttribute("as");
+    }, { once: true });
+    document.head.appendChild(link);
+  };
+
+  scheduleAfterPaint(() => {
+    window.setTimeout(() => {
+      scheduleIdle(() => {
+        addStylesheet("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap");
+        addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+      }, 1400);
+    }, 900);
+  });
+})();
+</script>
+<script src="/js/archive-member-ui.js?v=20261226-brand-gap-v1" defer></script>
+<script src="/js/image-guard.js?v=f3b7522e6a" defer></script>
+</body>
+</html>
