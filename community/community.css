@@ -299,3 +299,15 @@ html:has(.community-photo-dialog[open]) { overflow: hidden; }
 .community-photo-only img { display: block; max-width: 100%; max-height: 460px; margin: auto; object-fit: contain; }
 @media(max-width:600px) { .community-composer #postBody { min-height: 260px; } .community-media-grid { grid-template-columns: 1fr; gap: 0; } .community-attachments { padding: 12px; } }
 @media(prefers-reduced-motion:reduce) { .community-expand-post { transition: none; } }
+
+/* Phone feed: title, two lines of text and one photo credit per post. The full text and every credit stay in the post
+   itself; the video channel is already named on the thumbnail. */
+@media (max-width: 680px) {
+  .community-post-card.is-summary .community-post-body:not(.is-full) { -webkit-line-clamp: 2; line-height: 1.6; }
+  .community-post-card.is-summary .community-video-credit { display: none; }
+  .community-post-card.is-summary .community-media { margin-top: 12px; }
+  .community-post-card.is-summary .community-media-caption { flex-wrap: nowrap; padding-top: 6px; }
+  .community-post-card.is-summary .community-media-links { flex: none; }
+  .community-post-card.is-summary .community-source-card { margin-top: 10px; padding: 8px 10px; }
+  .community-post-card.is-summary .community-source-info { gap: 2px; }
+}
