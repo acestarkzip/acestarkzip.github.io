@@ -451,3 +451,16 @@ body:not(.community-moderation-view) .community-feed > .community-section-headin
   .is-summary .community-post-manage { width: calc(100% + 20px); }
 }
 @media (max-width: 359px) { .is-summary.has-thumb { grid-template-columns: minmax(0, 1fr) 92px; } }
+
+/* Writing form: photo, video, text and article, in that order. */
+fieldset.community-source-fields { padding-top: 16px; }
+#photoZone.is-dropping { border-color: var(--community-green); background: rgba(118,185,0,.08); }
+.community-media-hint.is-error { color: #f0a1a1; }
+.community-body-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
+.community-body-head label { color: #dce6dc; font-size: var(--sss-type-caption, 12px); }
+#quoteButton { min-height: 36px; padding: 0 12px; border: 1px solid #3a4a3e; border-radius: 7px; background: transparent; color: #c5e99b; font: inherit; font-size: 13px; cursor: pointer; }
+#quoteButton:hover { border-color: #91bc55; }
+#quoteButton:focus-visible { outline: 2px solid #c5ef82; outline-offset: 3px; }
+.community-body-field .community-media-hint { margin: 8px 0 0; }
+.community-body-quote { display: block; margin: 10px 0; padding: 4px 0 4px 16px; border-left: 3px solid #83c51b; color: #cbd8cc; }
+.community-media-hint.is-done { color: #b9e77c; }
