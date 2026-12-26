@@ -1453,10 +1453,96 @@ async function supportInquiry(request,env,auth,url){
   return json({success:true});
 }
 
+
+// Social scrapers generally do not execute community.js. Render the same public
+// metadata for every visitor, on the existing share URL; never use session data.
+function socialEscape(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function communitySocialMeta(url, post) {
+  const english = url.searchParams.get("lang") === "en";
+  const siteName = english ? "SSS Robotics" : "S급로봇연구소";
+  const listTitle = english ? "Community | SSS ROBOTICS" : "커뮤니티 | SSS ROBOTICS";
+  const listDescription = english ? "Share robotics research and experience in the SSS Robotics community." : "로보틱스 연구와 경험을 나누는 S급로봇연구소 커뮤니티입니다.";
+  const target = new URL("/community/", SITE_URL);
+  if (post) target.searchParams.set("post", post.id);
+  if (english) target.searchParams.set("lang", "en");
+  const title = post ? post.title + " | " + listTitle : listTitle;
+  const description = post ? Array.from(String(post.body || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim()).slice(0, 180).join("") || listDescription : listDescription;
+  let image = SITE_URL + "/images/optimized/og-image-1200.jpg";
+  let type = "image/jpeg", width = 1200, height = 627;
+  let alt = english ? "SSS Robotics brand image" : "S급로봇연구소 브랜드 이미지";
+  if (post?.has_image) {
+    const photo = new URL("/api/community/posts/" + encodeURIComponent(post.id) + "/image", SITE_URL);
+    if (post.updated_at) photo.searchParams.set("v", post.updated_at);
+    image = photo.href; width = height = null;
+    alt = post.image_alt || post.title;
+  } else if (post?.id === JUMPER_POST && (post.image_ref === "jumper" || (!post.media_id && post.source_url === "https://www.digitec.ch/en/page/jumper-the-crab-robot-from-kingkong-technology-is-now-open-source-44021"))) {
+    image = SITE_URL + "/images/community/jumper-kingkong-technology.webp";
+    type = "image/webp"; width = height = null; alt = post.title;
+  } else if (/^[A-Za-z0-9_-]{11}$/.test(post?.video_id || "")) {
+    image = "https://i.ytimg.com/vi/" + post.video_id + "/hqdefault.jpg";
+    width = 480; height = 360; alt = post.video_title || post.title;
+  }
+  const escape = socialEscape;
+  const meta = (key, value, attr = "property") => "<meta " + attr + '="' + key + '" content="' + escape(value) + '">';
+  const tags = [
+    meta("description", description, "name"),
+    '<link rel="canonical" href="' + escape(target.href) + '">',
+    meta("og:type", post ? "article" : "website"),
+    meta("og:site_name", siteName), meta("og:title", title), meta("og:description", description),
+    meta("og:url", target.href), meta("og:image", image), meta("og:image:secure_url", image),
+    meta("og:image:type", type), ...(width ? [meta("og:image:width", width), meta("og:image:height", height)] : []),
+    meta("og:image:alt", alt), meta("og:locale", english ? "en_US" : "ko_KR"),
+    meta("twitter:card", "summary_large_image", "name"), meta("twitter:title", title, "name"),
+    meta("twitter:description", description, "name"), meta("twitter:image", image, "name")
+  ];
+  return { title, tags: tags.join("\n  "), english };
+}
+
+async function communityPage(request, env, url) {
+  // Keep the origin HTML and existing browser navigation unchanged. Do not forward
+  // cookies, conditional headers or the post query to the static origin.
+  const origin = await fetch(new Request(SITE_URL + "/community/", { headers: { Accept: "text/html" } }));
+  if (!origin.ok || !/text\/html/i.test(origin.headers.get("Content-Type") || "")) {
+    return request.method === "HEAD" ? new Response(null, { status: origin.status, headers: origin.headers }) : origin;
+  }
+  let post = null;
+  const id = url.searchParams.get("post");
+  if (id && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+    try {
+      // Published-only lookup: no session, author profile, comments or image bytes.
+      post = await env.DB.prepare("SELECT p.id,p.title,substr(p.body,1,1000) AS body,p.updated_at,(SELECT source_url FROM community_sources WHERE post_id=p.id) AS source_url,m.post_id AS media_id,m.image_data IS NOT NULL AS has_image,m.image_ref,m.image_alt,m.video_id,m.video_title FROM community_posts p LEFT JOIN community_media m ON m.post_id=p.id WHERE p.id=? AND p.status='published'").bind(id).first();
+    } catch (error) {
+      console.error("Community preview lookup failed:", error);
+    }
+  }
+  const social = communitySocialMeta(url, post);
+  const html = await origin.text();
+  const updated = html
+    .replace(/<!-- community-social-preview:start -->[\s\S]*?<!-- community-social-preview:end -->/g, "")
+    .replace(/<title>[\s\S]*?<\/title>/i, () => "<title>" + socialEscape(social.title) + "</title>\n  <!-- community-social-preview:start -->\n  " + social.tags + "\n  <!-- community-social-preview:end -->")
+    .replace(/<html lang="ko">/i, social.english ? '<html lang="en">' : '<html lang="ko">');
+  const headers = new Headers(origin.headers);
+  for (const name of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified", "Age", "Set-Cookie"]) headers.delete(name);
+  // Hidden/deleted posts must not be exposed through a shared cached HTML response.
+  headers.set("Cache-Control", "no-store");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  return new Response(request.method === "HEAD" ? null : updated, { status: origin.status, headers });
+}
+
 export default {
   async scheduled(controller,env,ctx){ctx.waitUntil(purgeInquiries(env).then(()=>sendSupportSummary(env)));},
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Route covers query-string URLs as well as the static community assets.
+    if (url.pathname.startsWith("/community/")) {
+      if ((url.pathname === "/community/" || url.pathname === "/community/index.html") && ["GET", "HEAD"].includes(request.method)) {
+        return communityPage(request, env, url);
+      }
+      return fetch(request);
+    }
     if (!env.DB) return json({ error: "database_binding_missing" }, 503);
 
     if (url.pathname === "/api/members/config" && request.method === "GET") {

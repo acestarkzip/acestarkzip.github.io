@@ -50,7 +50,7 @@ jobs:
           node --check community/community.js
 
       - name: Test contact form limits and admin mail
-        run: node --test cloudflare/member-auth/support.test.mjs cloudflare/member-auth/community-sources.test.mjs
+        run: node --test cloudflare/member-auth/support.test.mjs cloudflare/member-auth/community-sources.test.mjs cloudflare/member-auth/community-social.test.mjs
 
       - name: Test shared visitor statistics
         run: node --test cloudflare/visitor-stats.test.mjs
