@@ -484,3 +484,15 @@ details.community-optional { margin: 0 0 10px; padding: 0; }
 @media (max-width: 680px) { .community-format button { min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .community-optional > summary svg { transition: none; } }
 .community-composer .community-media-hint, .community-composer .community-source-guideline { word-break: keep-all; }
+
+/* Original article card: its preview picture takes 3 parts of 10, the text 7. */
+.community-source-card.has-image { display: grid; grid-template-columns: 30% minmax(0, 1fr) auto; gap: 0; padding: 0; overflow: hidden; }
+.community-source-image { position: relative; display: block; align-self: stretch; overflow: hidden; background: #0d120f; }
+.community-source-image::before { content: ""; display: block; padding-top: 66.6%; }
+.community-source-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.community-source-card.has-image .community-source-info { padding: 16px 12px 16px 20px; }
+.community-source-card.has-image > svg { margin-right: 20px; }
+@media (max-width: 680px) {
+  .community-source-card.has-image .community-source-info { padding: 12px 8px 12px 14px; }
+  .community-source-card.has-image > svg { margin-right: 14px; }
+}
