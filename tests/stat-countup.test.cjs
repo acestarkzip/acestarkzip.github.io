@@ -27,7 +27,8 @@ function setup(values, reduced = false) {
   const context = {
     IntersectionObserver, MutationObserver, window:{IntersectionObserver,MutationObserver,matchMedia:()=>motion},
     matchMedia:()=>motion, CSS:{supports:()=>true}, Intl,
-    document:{documentElement:{lang:"ko-KR"},querySelectorAll:()=>nodes,hidden:false},
+    document:{documentElement:{lang:"ko-KR"},querySelectorAll:()=>nodes,hidden:false,addEventListener(){}},
+    location:{hash:"",pathname:"/"},
     performance:{now:()=>now}, requestAnimationFrame(fn){running.set(++id,fn);return id;},
     cancelAnimationFrame(key){running.delete(key);}
   };
