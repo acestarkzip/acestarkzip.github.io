@@ -64,7 +64,7 @@ for (const name of wanted) {
       // Zoom still works (pan bounds use the drawn size) and the YouTube item still renders.
       await page.goto(origin + '/gallery/?album=a&media=0');
       await page.locator('#gallery-media img').waitFor();
-      if (w >= 761) { await page.locator('#gallery-zoom-in').click(); await page.waitForFunction(() => document.querySelector('#gallery-media').classList.contains('is-zoomed')); await page.keyboard.press('0'); }
+      if (w >= 761 && h > 600) { await page.locator('#gallery-zoom-in').click(); await page.waitForFunction(() => document.querySelector('#gallery-media').classList.contains('is-zoomed')); await page.keyboard.press('0'); }
       await page.keyboard.press('End');
       await page.locator('#gallery-media iframe').waitFor();
       // Fullscreen (where the engine allows it in automation): whole photo still visible.
@@ -83,6 +83,56 @@ for (const name of wanted) {
       assert.ok(inside(sim.i, sim.m), 'fullscreen-layout clipped');
       assert.deepEqual(errors, []);
       console.log('PASS gallery fit ' + name + ' ' + w + 'x' + h + ' ' + lang + (fs && fs.on ? ' (fullscreen checked)' : ' (fullscreen layout simulated; real fullscreen API unavailable to automation)'));
+      await context.close();
+    }
+    // Turning a phone: sideways fills the screen with the media, upright restores the title and captions.
+    if (name === 'chromium') {
+      const context = await browser.newContext({ viewport: { width: 390, height: 800 }, screen: { width: 390, height: 800 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+      const page = await context.newPage(), cdp = await context.newCDPSession(page);
+      await context.route('**/*', (route) => {
+        const u = new URL(route.request().url());
+        if (u.hostname === 'www.youtube-nocookie.com') return route.fulfill({ contentType: 'text/html', body: '<html></html>' });
+        if (u.hostname === 'i.ytimg.com') return route.fulfill({ contentType: 'image/png', body: imgs.wide });
+        if (u.origin !== origin) return route.abort();
+        if (u.pathname === '/api/gallery/albums') return route.fulfill({ json: albums });
+        if (u.pathname.startsWith('/api/gallery/media/')) return route.fulfill({ contentType: 'image/png', body: imgs[u.pathname.split('/').pop()] });
+        if (u.pathname.startsWith('/api/')) return route.fulfill({ status: 404, json: {} });
+        return route.continue();
+      });
+      const turn = async (side) => {
+        const [width, height] = side ? [800, 360] : [390, 800];
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, screenWidth: width, screenHeight: height, deviceScaleFactor: 1, mobile: true, screenOrientation: { type: side ? 'landscapePrimary' : 'portraitPrimary', angle: side ? 90 : 0 } });
+        await page.waitForTimeout(500);
+      };
+      const look = () => page.evaluate(() => {
+        const r = document.querySelector('#gallery-media img,#gallery-media iframe').getBoundingClientRect(), c = document.querySelector('#gallery-close').getBoundingClientRect(), d = document.querySelector('#gallery-dialog');
+        return { open: d.open, immersive: d.classList.contains('gx-immersive'), full: !!document.fullscreenElement, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), title: document.querySelector('#gallery-title').offsetHeight > 0, close: c.width > 0 && c.right <= innerWidth && c.top >= 0 };
+      });
+      await turn(false);
+      await page.goto(origin + '/gallery/');
+      await page.locator('.gallery-card[data-album-id="a"]').first().tap();
+      await page.waitForFunction(() => document.querySelector('#gallery-media img')?.naturalWidth);
+      const upright = await look();
+      assert.ok(upright.title && !upright.immersive);
+      for (const k of [0, 1, 2, 3]) {
+        if (k) { await page.locator('#gallery-next').tap(); await page.waitForTimeout(200); }
+        const before = await look();
+        await turn(true);
+        const wide = await look();
+        assert.ok(wide.immersive && !wide.title && wide.close && wide.top >= 0, JSON.stringify(wide));
+        assert.ok(wide.h >= 359 || wide.w >= 799, 'media ' + k + ' does not fill the sideways screen: ' + JSON.stringify(wide));
+        console.log('ROTATE gallery', k, JSON.stringify(wide));
+        await turn(false);
+        assert.deepEqual(await look(), before);
+      }
+      await turn(true);
+      await page.locator('#gallery-close').tap();
+      await page.waitForFunction(() => !document.querySelector('#gallery-dialog').open && !document.fullscreenElement);
+      await page.locator('.gallery-card[data-album-id="a"]').first().tap();
+      await page.waitForTimeout(500);
+      assert.ok((await look()).immersive, 'opened sideways');
+      await page.goBack();
+      await page.waitForFunction(() => !document.querySelector('#gallery-dialog').open && !document.fullscreenElement);
       await context.close();
     }
   } finally { await browser.close(); }

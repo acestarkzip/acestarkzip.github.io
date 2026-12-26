@@ -232,6 +232,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 .gx-viewer.gx-immersive .gx-viewer-tools button{background:rgba(6,10,7,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .gx-viewer.gx-immersive .gx-stage{grid-row:1;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 .gx-viewer.gx-immersive .gx-media video{border-radius:0}
+.gx-viewer.gx-immersive .gx-media iframe:not(.is-portrait){width:min(100%,calc(100dvh*16/9));border-radius:0}
 /* Real fullscreen gets the same media-first layout. */
 .gx-viewer-frame:fullscreen .gx-viewer-foot{display:none}
 
