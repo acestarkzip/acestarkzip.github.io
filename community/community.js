@@ -471,7 +471,20 @@
     if (post.author_admin) author.append(badge(t.adminBadge, "is-admin"));
     meta.append(author, node("span", "", "· " + formatDate(post.created_at)));
     if (post.updated_at && post.created_at && post.updated_at !== post.created_at) meta.append(node("span", "community-edited", "(" + t.edited + ")"));
-    card.append(meta);
+    if (detail) {
+      card.append(meta);
+    } else {
+      const topRow = node("div", "community-post-top");
+      const detailLink = node("a", "community-detail-link", isEnglish ? "View post details →" : "페이지 상세보기 →");
+      detailLink.href = postUrl(post.id);
+      detailLink.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        openPost(post.id, true);
+      });
+      topRow.append(meta, detailLink);
+      card.append(topRow);
+    }
 
     const heading = node(detail ? "h1" : "h3", "community-post-title");
     if (detail) heading.textContent = post.title || "";
@@ -539,16 +552,6 @@
       external.rel = "noopener noreferrer nofollow ugc";
       source.append(info, external);
       card.append(source);
-    }
-    if (!detail) {
-      const detailLink = node("a", "community-detail-link", isEnglish ? "View post details →" : "페이지 상세보기 →");
-      detailLink.href = postUrl(post.id);
-      detailLink.addEventListener("click", (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-        event.preventDefault();
-        openPost(post.id, true);
-      });
-      card.append(detailLink);
     }
     const actions = node("div", "community-post-actions");
     const commentsPanel = node("section", "community-comments");
@@ -1113,5 +1116,6 @@
   }
   const sessionReady = initialize();
 })();
+
 
 
