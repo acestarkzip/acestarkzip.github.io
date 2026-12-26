@@ -14,7 +14,7 @@
 
   const style = doc.createElement("style");
   style.textContent = [
-    "img,video,canvas{-webkit-touch-callout:none}img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none}",
+    ":is(img,video,canvas):not(:is(" + GALLERY + ") *){-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}",
     ".sss-photo{display:block;position:relative;cursor:zoom-in;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.sss-photo>img{pointer-events:none}.sss-photo:focus-visible{outline:2px solid #a3e635;outline-offset:3px}",
     "#sss-photo-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(5,8,6,.96);color:#eef2ec;overflow:hidden}",
     "#sss-photo-viewer[open]{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#sss-photo-viewer::backdrop{background:rgba(3,6,4,.8)}",
