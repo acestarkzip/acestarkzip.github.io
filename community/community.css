@@ -43,6 +43,7 @@
 .community-new-link { flex: 0 0 auto; color: var(--community-green); text-decoration: none; font-size: var(--sss-type-caption, 12px); padding: 8px 0; }
 .community-composer, .community-post-card { border: 1px solid var(--community-line); border-radius: 13px; background: linear-gradient(145deg, rgba(18,28,20,.96), rgba(9,14,10,.98)); }
 .community-composer { padding: clamp(18px, 4vw, 28px); margin-bottom: 30px; }
+.community-new-link[hidden] { display: none !important; }
 .community-composer[hidden] { display: none !important; }
 .community-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
 .community-section-heading h2 { margin: 4px 0 0; font-size: 21px; }
