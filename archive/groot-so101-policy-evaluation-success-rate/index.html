@@ -497,33 +497,61 @@ ep 6 줄에 60%라고 나왔다. 몇 번 중 몇 번 성공한 것일까?
 <h2 id="section-11">9. 시리즈를 마치며</h2>
 <p>이 글로 NVIDIA DLI 로보틱스 25일 과정 연구노트를 마친다. 창고를 재는 일부터 AI 정책의 성공률을 읽는 일까지, 마지막 다섯 편의 공통점은 하나다. 눈으로 보고 판단하지 않고 <strong>세고, 재고, 하나씩 바꿔 본다</strong>. 처음부터 다시 보려면 1일차부터 차례로 읽으면 된다.</p>
 <p><strong>NVIDIA DLI 로보틱스 연구노트 시리즈</strong></p>
-<ol type="1">
+<details>
+<summary>파트 1. 로봇 기초와 시뮬레이션 (1~5편)</summary>
+<ol start="1" type="1">
 <li><a href="/archive/autonomous-robotics-foundations/">자율로봇의 기본 원리: 센서, 위치추정, 경로계획과 제어</a></li>
 <li><a href="/archive/isaac-sim-first-mobile-robot/">Isaac Sim에서 첫 이동로봇 만들기: 물리, 관절, 센서와 ROS 2</a></li>
 <li><a href="/archive/urdf-robot-import-sensors/">URDF 로봇 모델을 Isaac Sim에 불러오고 센서 연결하기</a></li>
 <li><a href="/archive/openusd-robot-asset-assembly/">OpenUSD 로봇 에셋 구조와 로봇팔·그리퍼 조립</a></li>
 <li><a href="/archive/ros2-sil-hil-robot-control/">ROS 2 로봇 제어와 SIL·HIL: 시뮬레이션에서 실제 컴퓨터까지</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 2. 영상 인식과 스트리밍 (6~8편)</summary>
+<ol start="6" type="1">
 <li><a href="/archive/isaac-ros-segmentation-sil/">Isaac ROS 영상 분할: 재생 데이터에서 시뮬레이션 카메라까지</a></li>
 <li><a href="/archive/hil-sdg-domain-gap/">HIL과 합성 데이터: 시뮬레이션 인식을 현실에 맞추기</a></li>
 <li><a href="/archive/kit-app-streaming-container/">Omniverse Kit 앱과 WebRTC 스트리밍: 브라우저에서 GPU 시뮬레이션 다루기</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 3. 강화학습과 Sim-to-Real (9~12편)</summary>
+<ol start="9" type="1">
 <li><a href="/archive/physical-ai-isaac-lab-environments/">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</a></li>
 <li><a href="/archive/robot-learning-gait-policies/">로봇 강화학습 과제와 보행 정책: 관찰·행동·보상에서 재생까지</a></li>
 <li><a href="/archive/rotary-pendulum-reward-policy/">회전 역진자 강화학습: 관찰·행동·에너지 보상과 정책 검증</a></li>
 <li><a href="/archive/reality-gap-system-identification-sim-to-real/">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 4. 자율주행과 로봇팔 (13~16편)</summary>
+<ol start="13" type="1">
 <li><a href="/archive/isaac-sim-ros2-lidar-differential-drive/">Isaac Sim·ROS 2·LiDAR·차동 구동: 두 로봇을 한 장면에서 연결하기</a></li>
 <li><a href="/archive/nav2-multi-robot-automated-validation/">Nav2 다중 로봇 주행과 자동 검증: 지도에서 목표 도달까지</a></li>
 <li><a href="/archive/gpu-perception-pick-place/">GPU 가속 인식과 Pick &amp; Place: 물체 검출에서 로봇팔 동작까지</a></li>
 <li><a href="/archive/pl2m-joint-control-reach-rl/">PL-2M 관절 제어와 Reach 강화학습: 에셋부터 목표 도달까지</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 5. 디지털 트윈과 작업 통합 (17~22편)</summary>
+<ol start="17" type="1">
 <li><a href="/archive/openusd-workbooth-kit-extension/">OpenUSD 작업 부스와 Kit 익스텐션: 레이어·Variant로 장면 구성하기</a></li>
 <li><a href="/archive/mobile-dock-cup-pick-integration/">이동·도킹·컵 인식·집기 통합: 로봇 미션을 단계별로 연결하기</a></li>
 <li><a href="/archive/mobilitygen-warehouse-patrol-dataset/">MobilityGen 창고 순찰 데이터: 장면·주행·센서 기록과 선별</a></li>
 <li><a href="/archive/kit-warehouse-digital-twin/">Kit 앱으로 창고 디지털 트윈 만들기: USD·물리·미션 통합</a></li>
 <li><a href="/archive/warehouse-measure-section-physics-experiments/">USD Explorer로 창고를 직접 재고 떨어뜨려 보기: 측정·단면·물리 실험</a></li>
 <li><a href="/archive/kit-extension-warehouse-layout-tools/">Kit 익스텐션으로 창고 배치 도구 만들기: 쌓고, 떨어뜨리고, 길 검사하기</a></li>
+</ol>
+</details>
+<details>
+<summary>파트 6. 합성 데이터와 로봇 AI 평가 (23~25편) · 지금 읽는 글</summary>
+<ol start="23" type="1">
 <li><a href="/archive/synthetic-dataset-quality-check-seed-leakage/">합성 데이터셋 점검하기: 이름표·분포·시드·데이터 누수</a></li>
 <li><a href="/archive/cosmos-restyle-simulation-video-labels/">Cosmos로 시뮬레이션 영상 바꾸기: 겉모습은 새로, 정답 상자는 그대로</a></li>
 <li>로봇팔 AI 정책 평가하기: GR00T와 SO-101의 성공률 읽기 (이 글)</li>
 </ol>
+</details>
 <h2 id="section-12">References</h2>
 <ul>
 <li><a href="https://github.com/NVIDIA/Isaac-GR00T">NVIDIA Isaac GR00T 저장소</a></li>
