@@ -1,0 +1,26 @@
+/* The real number remains in layout and in the accessibility tree throughout.
+   Generated content is decorative (empty alternative text). */
+[data-sss-count-frame] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+.ab-counts i[data-sss-count-frame] {
+  display: inline-block;
+}
+[data-sss-count-frame]::after {
+  content: attr(data-sss-count-frame) / "";
+  position: absolute;
+  inset: 0;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  [data-sss-count-frame] { -webkit-text-fill-color: currentColor; }
+  [data-sss-count-frame]::after { display: none; }
+}
