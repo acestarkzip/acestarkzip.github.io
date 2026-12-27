@@ -8,10 +8,10 @@ import {pathToFileURL} from 'node:url';
 const SITE='https://www.sssrobotics.com';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const TEXT={
-  ko:{prefix:'',brand:'S급로봇연구소',locale:'ko-KR',project:'백구 프로젝트',home:'홈',projects:'프로젝트',read:'기록 보기',day:d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`,
+  ko:{prefix:'',brand:'S급로봇연구소',locale:'ko-KR',project:'백구 프로젝트',home:'홈',projects:'프로젝트',devlog:'개발일지 읽기',album:'앨범 보기',day:d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`,
     title:'백구 프로젝트 | 사족보행 로봇 백구(BAEKGU) 개발 기록',
     desc:'백구 프로젝트는 S급로봇연구소가 사족보행 로봇 백구(BAEKGU)를 만드는 과정입니다. 강화학습 보행, Isaac Lab·MuJoCo 시뮬레이션, 휴대폰 조종과 실물 로봇 제작 기록을 공개합니다.'},
-  en:{prefix:'/en',brand:'SSS Robotics',locale:'en-US',project:'BAEKGU project',home:'Home',projects:'Projects',read:'View record',day:d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}),
+  en:{prefix:'/en',brand:'SSS Robotics',locale:'en-US',project:'BAEKGU project',home:'Home',projects:'Projects',devlog:'Read the devlog',album:'View album',day:d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}),
     title:'BAEKGU Project | Quadruped Robot Development Log',
     desc:'The BAEKGU project is how SSS Robotics builds a quadruped robot: reinforcement learning gait, Isaac Lab and MuJoCo simulation, phone control and the first physical unit.'}
 };
@@ -22,7 +22,7 @@ const swap=(s,re,to,what)=>{if(!re.test(s))throw Error('BAEKGU page: '+what+' no
 export async function baekguPage(lang,list,records){
   const t=TEXT[lang],url=SITE+t.prefix+'/projects/baekgu/',full=t.title+' | '+t.brand,image=SITE+'/videos/baekgu-promotion.jpg';
   let body=(await readFile(new URL(`./templates/baekgu.${lang}.html.tmpl`,import.meta.url),'utf8')).trim();
-  const fresh=records.filter(r=>!body.includes(`href="${r.url}"`)).map(r=>`<article class="bk-log is-plain"><div><time datetime="${esc(r.date||'')}">${r.date?t.day(r.date):''}</time><h3>${esc(r.title.replace(/\s*·\s*(S급로봇연구소|SSS Robotics)$/,''))}</h3>${r.description?`<p>${esc(r.description)}</p>`:''}<p class="bk-links"><a href="${esc(r.url)}">${t.read}</a></p></div></article>`).join('\n');
+  const fresh=records.filter(r=>!body.includes(`href="${r.url}"`)).map(r=>`<article class="bk-log is-plain"><div><time datetime="${esc(r.date||'')}">${r.date?t.day(r.date):''}</time><h3>${esc(r.title.replace(/\s*·\s*(S급로봇연구소|SSS Robotics)$/,''))}</h3>${r.description?`<p>${esc(r.description)}</p>`:''}<p class="bk-links"><a href="${esc(r.url)}">${r.url.includes('/archive/')?t.devlog:t.album}</a></p></div></article>`).join('\n');
   body=swap(body,/<!-- new-records:[^>]*-->\n/,fresh&&fresh+'\n','record marker');
   const crumbs=[[t.home,t.prefix+'/'],[t.projects,t.prefix+'/projects/'],[t.project,t.prefix+'/projects/baekgu/']];
   const data={'@context':'https://schema.org','@graph':[

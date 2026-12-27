@@ -62,6 +62,8 @@ for pref in ('','/en'):
                 video=w.videos[0]
                 assert video.get('src')==m['src'] and video.get('preload')=='none' and 'autoplay' not in video
                 assert by_url[SITE+vp].findtext('v:video/v:content_loc',namespaces=NS)==SITE+m['src']
+for slug,article in json.loads(Path('data/gallery-articles.json').read_text()).items():
+    assert Path('archive',article,'index.html').exists(),(slug,'missing article',article)
 sizes=json.loads(Path('data/gallery-media-sizes.json').read_text())
 assert all(len(v)==2 and min(v)>0 for v in sizes.values())
 for page in list(Path('.').glob('gallery/*/video-*/index.html'))+list(Path('.').glob('en/gallery/*/video-*/index.html')):

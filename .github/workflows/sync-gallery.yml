@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - 'data/gallery-pages.json'
+      - 'data/gallery-articles.json'
       - 'scripts/sync-gallery.mjs'
       - 'scripts/baekgu-page.mjs'
       - 'scripts/templates/**'

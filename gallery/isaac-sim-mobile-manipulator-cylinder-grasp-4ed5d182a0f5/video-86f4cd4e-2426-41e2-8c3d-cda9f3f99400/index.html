@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -88,7 +88,7 @@
 <section class="ga-watch" data-toc="이동형 로봇팔이 작업대의 색상 원통에 접근해 집기 동작을 시도하는 장면" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/86f4cd4e-2426-41e2-8c3d-cda9f3f99400?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/86f4cd4e-2426-41e2-8c3d-cda9f3f99400" style="aspect-ratio:1.6" aria-label="이동형 로봇팔이 작업대의 색상 원통에 접근해 집기 동작을 시도하는 장면"></video>
 <div class="ga-side"><h2 class="ga-about">앨범 소개</h2><p class="ga-text">이동형 로봇팔이 작업대 위 색상 원통에 접근해 집기 동작을 시도하는 Isaac Sim 장면입니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/gallery/isaac-sim-mobile-manipulator-cylinder-grasp-4ed5d182a0f5/">앨범 전체 보기</a></div></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/gallery/isaac-sim-mobile-manipulator-cylinder-grasp-4ed5d182a0f5/">앨범 전체 보기</a><a class="ga-button" href="/archive/mobile-dock-cup-pick-integration/">관련 기술 글 읽기</a></div></div>
 </section>
 <section class="ga-related" aria-labelledby="ga-siblings"><div class="ga-heading"><h2 id="ga-siblings">이 앨범의 다른 영상</h2></div><ul>
 <li><a href="/gallery/isaac-sim-mobile-manipulator-cylinder-grasp-4ed5d182a0f5/video-e01b8626-90e5-4077-9b5a-1c73b748612d/"><i class="ga-thumb is-play"><img src="/api/gallery/media/e01b8626-90e5-4077-9b5a-1c73b748612d?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><span>이동형 로봇팔의 그리퍼를 작업대 위 색상 원통에 맞춰 접근시키는 조작 장면</span></a></li>
