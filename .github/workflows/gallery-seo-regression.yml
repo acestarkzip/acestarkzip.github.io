@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/sync-gallery.mjs'
+      - 'scripts/baekgu-page.mjs'
+      - 'scripts/templates/**'
       - 'scripts/test-gallery-seo.py'
       - 'data/gallery-pages.json'
       - 'gallery/**'

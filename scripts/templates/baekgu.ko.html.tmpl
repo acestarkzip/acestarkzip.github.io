@@ -1,0 +1,77 @@
+<main class="project-collection-main bk">
+<section class="bk-hero">
+<img class="bk-hero-image" src="/images/projects/baekgu-model-isaac-sim.webp" alt="격자 바닥에 서 있는 흰색 사족보행 로봇 백구. Isaac Sim 시뮬레이션 모델" width="1481" height="834" fetchpriority="high" decoding="async">
+<div class="bk-shell bk-hero-copy">
+<nav class="bk-crumb" aria-label="현재 위치"><a href="/projects/">프로젝트</a><span aria-hidden="true">/</span><span aria-current="page">백구 프로젝트</span></nav>
+<img class="bk-logo" src="/images/projects/baekgu-logo-dark.svg?v=20261225-logo-v3" alt="BAEKGU" width="2067" height="557">
+<h1>사족보행 로봇<br>백구</h1>
+<p class="bk-hero-lead">강화학습으로 걸음을 익히고 휴대폰으로 조종하는 네 발 로봇입니다. 시뮬레이션에서는 걷고 있고, 지금은 실물 1호기를 준비합니다.</p>
+<div class="bk-buttons"><a class="bk-button is-primary" href="#log">개발 과정 보기</a><a class="bk-button" href="https://github.com/acestarkzip/baekgu">GitHub 저장소</a></div>
+</div>
+</section>
+<section class="bk-specs" aria-label="1호기 구성"><dl class="bk-shell">
+<div><dt>관절</dt><dd>12개, 다리마다 3개</dd></div><div><dt>무게</dt><dd>2.3&nbsp;kg, 시뮬레이션 기준</dd></div><div><dt>스마트서보</dt><dd>STS3215-C018, 12&nbsp;V</dd></div><div><dt>학습과 검증</dt><dd>Isaac Lab, MuJoCo, ROS 2</dd></div>
+</dl></section>
+<section class="bk-shell bk-section" aria-labelledby="bk-status">
+<h2 id="bk-status">지금 어디까지 왔나</h2><p class="bk-lead">시뮬레이션 결과와 실물 결과를 나눠서 적습니다. 조립한 로봇이 실제로 걸은 적은 아직 없습니다.</p>
+<h3 class="bk-lane-title">시뮬레이션</h3><ol class="bk-lane">
+<li><span>완료</span>걸음 학습</li>
+<li><span>완료</span>실물 센서만 쓰는 정책으로 변환</li>
+<li><span>완료</span>휴대폰 조종</li>
+<li><span>완료</span>다른 시뮬레이터에서 다시 걷기</li>
+<li class="is-now"><span>진행 중</span>서보 실측값을 넣은 재학습</li>
+</ol>
+<h3 class="bk-lane-title">실물</h3><ol class="bk-lane">
+<li><span>완료</span>서보 12개 통신과 무부하 측정</li>
+<li class="is-now"><span>진행 중</span>출력 부품 맞춤과 앞다리 설계</li>
+<li class="is-next"><span>예정</span>서보 부하와 발열 시험</li>
+<li class="is-next"><span>예정</span>다리 1개, 그다음 전체 조립</li>
+<li class="is-next"><span>예정</span>서기, 느리게 걷기, 정지</li>
+</ol>
+<p class="bk-note">2026년 12월 27일 기록 기준</p>
+</section>
+<section class="bk-shell bk-section" aria-labelledby="bk-falls">
+<h2 id="bk-falls">넘어지는 이유를 하나씩 찾았습니다</h2><p class="bk-lead">막대는 고치기 전과 후에 넘어진 횟수입니다. 시험 방법이 서로 달라서 같은 항목 안에서만 비교합니다.</p>
+<div class="bk-falls">
+<div><h3>모터의 회전 관성</h3><p>시뮬레이션 속 다리가 실제보다 가볍게 돌고 있었습니다. 빠진 값을 넣고 다시 학습했습니다.</p>
+<dl class="bk-bars"><div><dt>고치기 전</dt><dd style="--v:1">436번</dd></div><div class="is-after"><dt>고친 뒤</dt><dd style="--v:0">0번</dd></div></dl>
+<p class="bk-note">Isaac Lab 전진 시험, 정책 #2와 #6. 12월 23~24일</p></div>
+<div><h3>발 모양</h3><p>MuJoCo로 옮기며 발을 작은 공으로 단순화한 것이 문제였습니다. 모델에서 잰 발 모양으로 바꿨습니다.</p>
+<dl class="bk-bars"><div><dt>고치기 전</dt><dd style="--v:1">124번</dd></div><div class="is-after"><dt>고친 뒤</dt><dd style="--v:0.056">7번</dd></div></dl>
+<p class="bk-note">MuJoCo 96번 시험, 정책 #6. 12월 24일</p></div>
+<div><h3>서보의 반응 지연</h3><p>실제 서보처럼 늦게 반응하는 조건을 넣어 다시 학습했습니다. 이전 정책보다 훨씬 덜 넘어집니다.</p>
+<dl class="bk-bars"><div><dt>고치기 전</dt><dd style="--v:1">148번</dd></div><div class="is-after"><dt>고친 뒤</dt><dd style="--v:0.162">24번</dd></div></dl>
+<p class="bk-note">MuJoCo 192번 시험, 정책 #6과 mjlab 4차. 12월 27일</p></div>
+</div>
+</section>
+<section class="bk-shell bk-section bk-phone" aria-labelledby="bk-phone">
+<figure><video data-bk-video src="/videos/baekgu-phone-control.mp4" poster="/images/projects/baekgu/phone-control.webp" width="832" height="300" muted loop playsinline controls preload="none" aria-label="MuJoCo에서 걷는 백구와 휴대폰 조종 화면"></video><figcaption class="bk-note">휴대폰 화면으로 정책 #6을 조종하는 모습. MuJoCo 시뮬레이션, 2배속</figcaption></figure>
+<div><h2 id="bk-phone">휴대폰으로 조종하고, 위험하면 스스로 멈춥니다</h2><p class="bk-lead" style="margin:0">스마트서보 12개가 각도, 온도, 힘을 알려 줍니다. 백구는 그 값을 보고 다음 동작을 정합니다.</p>
+<dl class="bk-rules"><div><dt>서보 45 °C부터</dt><dd>천천히 걷기</dd></div><div><dt>서보 55 °C</dt><dd>앉아서 쉬기</dd></div><div><dt>관절이 걸리면</dt><dd>멈추기</dd></div><div><dt>느린 서보가 있으면</dt><dd>출발하지 않기</dd></div></dl>
+<p class="bk-note">시뮬레이션에서 확인한 기능입니다. 온도 기준은 실물 시험 전 임시값입니다.</p></div>
+</section>
+<section class="bk-shell bk-section" aria-labelledby="bk-real">
+<h2 id="bk-real">실물 1호기 준비</h2><p class="bk-lead">부품을 재고, 끼워 보고, 다시 설계합니다. 사진은 실제 부품이고 다리 그림은 설계 화면입니다.</p>
+<div class="bk-photos">
+<figure><img src="/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-768.webp" alt="서보 12개와 어댑터, 케이블을 펼쳐 놓은 사진" width="768" height="576" loading="lazy" decoding="async"><figcaption><strong>서보 12개 도착</strong>12개 모두 통신을 확인하고 응답 속도를 쟀습니다.</figcaption></figure>
+<figure><img src="/images/projects/baekgu/print-fit.webp" alt="흰색 출력 시험편에 끼운 서보 혼 세 개와 틀에 끼운 서보" width="1100" height="825" loading="lazy" decoding="async"><figcaption><strong>출력 시험편 맞춤</strong>서보와 혼을 직접 끼워 보고 여유 치수를 찾는 중입니다.</figcaption></figure>
+<figure><img src="/images/projects/baekgu/front-leg-v03.webp" alt="어깨 상자에 달린 왼쪽 앞다리 CAD. 주황색 링크가 무릎까지 이어짐" width="800" height="600" loading="lazy" decoding="async"><figcaption><strong>왼쪽 앞다리 설계 v0.3</strong>첫 출력용 설계입니다. 아직 계산으로만 확인했습니다.</figcaption></figure>
+</div>
+</section>
+<section class="bk-shell bk-section" id="log" aria-labelledby="bk-log">
+<h2 id="bk-log">백구 프로젝트 개발 과정</h2><p class="bk-lead">날짜별로 개발일지와 사진, 영상을 함께 묶었습니다.</p>
+<div>
+<!-- new-records: published records that are not linked below are added here automatically -->
+<article class="bk-log"><img src="/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco-768.webp" alt="MuJoCo에서 걷는 백구" width="768" height="512" loading="lazy" decoding="async"><div><time datetime="2026-12-24">12월 24일 · 개발일지 4</time><h3>회전 관성을 넣자 다시 걸었고, 다른 시뮬레이터에서도 걸었다</h3><p>정책 #6을 MuJoCo로 옮겨 같은 속도로 걷는 것을 확인했습니다. 지도를 만들며 가는 시험에서는 목표 9곳에 모두 도착했습니다.</p><p class="bk-links"><a href="/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">개발일지 읽기</a><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/">조종 영상</a><a href="/gallery/baekgu-servo-response-gait-checks/">서보 시험 사진</a></p></div></article>
+<article class="bk-log"><img src="/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-768.webp" alt="보드 두 개에 연결한 서보 12개" width="768" height="483" loading="lazy" decoding="async"><div><time datetime="2026-12-23">12월 23일 · 개발일지 3</time><h3>서보 도착, 실물 서보는 시뮬레이션보다 느리고 무거웠다</h3><p>시뮬레이션 서보가 실물보다 약 4배 빨랐습니다. 측정값을 넣자 잘 걷던 정책이 무너져 실물 후보에서 뺐습니다.</p><p class="bk-links"><a href="/archive/baekgu-servo-arrival-rotor-inertia/">개발일지 읽기</a><a href="/gallery/baekgu-servo-arrival-rotor-inertia/">사진과 영상</a></p></div></article>
+<article class="bk-log"><img src="/images/articles/baekgu-real-robot-policy-phone-teleop/image-01-3db9a3e56089-768.webp" alt="시뮬레이션 속 백구와 휴대폰 조이스틱 화면" width="768" height="337" loading="lazy" decoding="async"><div><time datetime="2026-12-22">12월 22일 · 개발일지 2</time><h3>실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</h3><p>실물 센서로 얻을 수 있는 값만 보고 걷는 정책을 만들었습니다. 변수 이름이 겹쳐 다리를 편 채 서 있던 문제도 고쳤습니다.</p><p class="bk-links"><a href="/archive/baekgu-real-robot-policy-phone-teleop/">개발일지 읽기</a><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/">사진과 영상</a></p></div></article>
+<article class="bk-log"><img src="/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59-768.webp" alt="Isaac Lab에서 여러 대가 함께 걷기를 학습하는 화면" width="768" height="483" loading="lazy" decoding="async"><div><time datetime="2026-12-21">12월 21일 · 개발일지 1</time><h3>국내 조달 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기</h3><p>보상을 아무리 바꿔도 이상하게 걷던 이유는 물리 계산 설정이었습니다. 고친 뒤 넘어지지 않고 걸었습니다.</p><p class="bk-links"><a href="/archive/baekgu-c018-servo-gait-physics/">개발일지 읽기</a><a href="/gallery/baekgu-gait-simulation-troubleshooting/">사진 모음</a></p></div></article>
+</div>
+</section>
+<section class="bk-shell bk-section" aria-labelledby="bk-goal">
+<img class="bk-family" src="/images/projects/baekgu/heukgu-hwanggu-baekgu.webp" alt="왼쪽부터 검은색 흑구, 노란색 황구, 흰색 백구 로봇 모델" width="1450" height="695" loading="lazy" decoding="async">
+<div class="bk-goal"><div><h2 id="bk-goal">목표는 함께 움직이는 로봇개</h2><p>먼저 백구 로봇 1호기가 휴대폰 조종으로 안전하게 서고, 걷고, 돌고, 멈추게 합니다. 그다음 황구, 흑구와 함께 움직이는 군집 제어로 넓힐 계획입니다. 그림은 시뮬레이션 모델입니다.</p></div>
+<div><h3>오픈소스 Yertle에서 출발</h3><p>Jerome Graves의 사족보행 로봇 Yertle(MIT 라이선스)을 바탕으로 한 독립 파생 프로젝트입니다. 백구의 코드와 실험 기록도 공개합니다.</p><p class="bk-links"><a href="https://github.com/Jerome-Graves/yertle">원본 Yertle</a><a href="https://github.com/acestarkzip/baekgu/blob/main/docs/YERTLE_VS_BAEKGU.md">무엇이 다른가</a></p></div></div>
+</section>
+<section class="bk-shell bk-ask" aria-labelledby="bk-ask"><h2 id="bk-ask">백구에 대해 궁금한 점이 있나요?</h2><div class="bk-buttons"><a class="bk-button is-dark" href="/community/">커뮤니티에 질문하기</a><a class="bk-button" href="https://www.youtube.com/@sssrobotics">YouTube</a></div></section>
+</main>
