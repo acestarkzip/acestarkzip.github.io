@@ -3,6 +3,7 @@
 // Updates: totals and album cards in gallery/ and en/gallery/, one page per published album (stable slugs recorded in
 // data/gallery-pages.json, image sizes in data/gallery-media-sizes.json), individual public video watch pages, and sitemap.xml. js/gallery.js replaces the static cards with live data.
 // Usage: node scripts/sync-gallery.mjs [--check] [--from albums.json] [--allow-shrink]
+import {existsSync} from 'node:fs';
 import {readFile,writeFile,mkdir,rm,access,readdir} from 'node:fs/promises';
 import {baekguPage} from './baekgu-page.mjs';
 const args=process.argv.slice(2),check=args.includes('--check'),from=args.includes('--from')?args[args.indexOf('--from')+1]:null;
@@ -87,6 +88,7 @@ const pages=albums;
 // Related article of an album: the link set in the admin centre, or else the pair listed in data/gallery-articles.json.
 const articles=JSON.parse(await read('data/gallery-articles.json'));
 const articleOf=a=>text(a.archive,'ko')?a.archive:articles[slugs.get(a.id)]?{ko:`/archive/${articles[slugs.get(a.id)]}/`}:{};
+const cardArticle=(a,lang)=>{const l=articleOf(a);return text(l,lang)||(lang==='en'&&existsSync('en'+l.ko+'index.html')?'/en'+l.ko:l.ko);};
 const pagePath=(a,lang)=>`${LANG[lang].prefix}/gallery/${slugs.get(a.id)}/`;
 const titleOf=(a,lang)=>text(a.title,lang);
 const baekgu=a=>/백구|baekgu/i.test(titleOf(a,'ko')+' '+titleOf(a,'en'));
@@ -149,7 +151,7 @@ const kindOf=a=>a.photos&&a.videos?'mixed':a.videos?'video':'photo';
 function card(a,lang,i){
   const t=LANG[lang],kind=kindOf(a),cover=coverOf(a),desc=text(a.description,lang),page=slugs.has(a.id);
   const tag=page?'a':'div',local=cover.startsWith('/');
-  return `<${tag} class="gx-static-card" data-album-id="${esc(a.id)}" data-kind="${kind}"${page?` href="${pagePath(a,lang)}"`:''}>`+
+  return `<${tag} class="gx-static-card" data-album-id="${esc(a.id)}" data-kind="${kind}"${articleOf(a).ko?` data-article="${esc(cardArticle(a,lang))}"`:''}${page?` href="${pagePath(a,lang)}"`:''}>`+
     `<span class="gx-card-media is-ready">${cover?`<img src="${esc(cover)}" alt="${esc(titleOf(a,lang))}" width="800" height="500" loading="${i?'lazy':'eager'}" decoding="async"${local?' draggable="false" data-gx-protect="1"':''}>${local?'<span class="gx-shield" aria-hidden="true"></span>':''}`:''}</span>`+
     `<span class="gx-card-body"><span class="gx-card-meta"><span class="gx-card-cat">${t.cat[a.category]||t.other}</span>${dot(a.date)?`<time class="gx-card-date" datetime="${a.date}">${dot(a.date)}</time>`:''}</span>`+
     `<span class="gx-card-kind is-${kind}"><span>${t.kind[kind]}</span></span>`+
@@ -162,7 +164,7 @@ const relatedTo=(a,lang)=>pages.filter(x=>x!==a&&(baekgu(a)?baekgu(x):x.category
 }).join('\n');
 const totals={albums:albums.length,photos:albums.reduce((n,a)=>n+a.photos,0),videos:albums.reduce((n,a)=>n+a.videos,0)};
 function listPage(html,lang){
-  html=html.replace(/\/js\/gallery\.js\?v=[^"]+/,"/js/gallery.js?v=20261227-whole-v1");
+  html=html.replace(/\/js\/gallery\.js\?v=[^"]+/,"/js/gallery.js?v=20261227-links-v1");
   const t=LANG[lang];
   for(const [k,n] of Object.entries(totals))html=once(html,new RegExp(`(data-stat="${k}">)[^<]*(</dd>)`),(_,a,b)=>a+n.toLocaleString(t.locale)+b,`${lang} ${k} total`);
   html=once(html,/(<p id="gallery-status" role="status">)[^<]*(<\/p>)/,(_,a,b)=>a+t.albums(albums.length)+b,lang+' status');

@@ -10,6 +10,7 @@
   if (!grid || !dialog || !stage) return;
   // Preserve the canonical crawlable links when replacing static HTML with live cards.
   const albumPages = new Map([...grid.querySelectorAll("a.gx-static-card[data-album-id]")].map(link => [link.dataset.albumId, link.getAttribute("href")]));
+  const albumArticles = new Map([...grid.querySelectorAll("a.gx-static-card[data-article]")].map(link => [link.dataset.albumId, link.dataset.article]));
   /* Browsers refuse Fullscreen on a <dialog> ("Dialog elements are invalid"), so the viewer's content lives in
      an inner frame that can go full screen while the modal dialog stays open behind it. */
   const viewerFrame = doc.createElement("div");
@@ -386,9 +387,9 @@
     // The album's own page shows every photo at once, with captions.
     const page = albumPages.get(active.id);
     ui.whole.hidden = !page;
-    if (page) { ui.whole.href = page; ui.whole.lastChild.textContent = source.photos ? tr("전체 사진 보기", "View all photos") : tr("앨범 전체 보기", "View full album"); }
+    if (page) { ui.whole.href = page; ui.whole.firstChild.textContent = source.photos ? tr("전체 사진 보기", "View all photos") : tr("앨범 전체 보기", "View full album"); ui.whole.firstChild.textContent += " "; }
     ui.related.hidden = true;
-    const link = localized(active.archive);
+    const link = (!en && localized(active.archive)) || albumArticles.get(active.id) || localized(active.archive);
     try { const u = new URL(link, location.origin); if (link && u.origin === location.origin && /^\/(en\/)?archive\//.test(u.pathname)) { ui.related.href = u.href; ui.related.hidden = false; } } catch {}
 
     let node;
@@ -451,10 +452,12 @@
     go((index + d + total) % total);
   };
 
-  ui.whole = elem("a", "gx-whole");
-  ui.whole.append(svg('<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>'), elem("span"));
+  ui.whole = ui.related.cloneNode(true); // same look as the related-note link
+  ui.whole.removeAttribute("id");
   ui.whole.hidden = true;
-  ui.related.before(ui.whole);
+  const links = elem("div", "gx-links");
+  ui.related.before(links);
+  links.append(ui.related, ui.whole);
 
   function openAlbum(a, from, start, filtered) {
     const media = filtered ? a.media.filter(matchesType) : a.media;
