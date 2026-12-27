@@ -108,3 +108,7 @@
 .about-page .ab-places > a:hover{box-shadow:0 0 18px rgba(164,228,76,.17),0 0 5px rgba(164,228,76,.10)}
 /* Keep the bottom contact/social links flat; preserve their colors and focus outlines. */
 .about-page .ab-contact .ab-buttons a{animation:none;box-shadow:none}
+
+/* Descriptive research links inside the existing cards; keep the card layout. */
+.about-page .ab-work .ab-research-link{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#91bb60}
+.about-page .ab-work .ab-research-link:hover,.about-page .ab-work .ab-research-link:focus-visible{color:#b9e77c}
