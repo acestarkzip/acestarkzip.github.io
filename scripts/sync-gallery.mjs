@@ -1,7 +1,7 @@
 // Keep the static HTML that crawlers read in step with the published gallery albums.
 // Source of truth: GET /api/gallery/albums (published albums only, watermarked copies only).
 // Updates: totals and album cards in gallery/ and en/gallery/, one page per published album (stable slugs recorded in
-// data/gallery-pages.json), individual public video watch pages, and sitemap.xml. js/gallery.js replaces the static cards with live data.
+// data/gallery-pages.json, image sizes in data/gallery-media-sizes.json), individual public video watch pages, and sitemap.xml. js/gallery.js replaces the static cards with live data.
 // Usage: node scripts/sync-gallery.mjs [--check] [--from albums.json] [--allow-shrink]
 import {readFile,writeFile,mkdir,rm,access,readdir} from 'node:fs/promises';
 import {baekguPage} from './baekgu-page.mjs';
@@ -26,12 +26,12 @@ const LANG={
     cat:{simulation:'시뮬레이션',robotics:'실물 로봇',research:'연구 활동',events:'현장·행사'},other:'연구',
     kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',date:'기록일',
     photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,
-    viewer:'뷰어로 크게 보기',archive:'관련 기술 글 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',watch:'영상 상세 보기',project:'백구 프로젝트',records:'프로젝트 연구 기록'},
+    viewer:{photo:'사진 크게 보기',video:'영상 크게 보기',mixed:'사진·영상 크게 보기'},archive:'관련 기술 글 읽기',devlog:'개발일지 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',watch:'영상 설명 보기',siblings:'이 앨범의 다른 영상',album:'앨범 전체 보기',project:'백구 프로젝트 보기',records:'프로젝트 연구 기록'},
   en:{prefix:'/en',home:'HOME',gallery:'GALLERY',brand:'SSS Robotics',locale:'en-US',
     cat:{simulation:'Simulation',robotics:'Robotics',research:'Research',events:'Events'},other:'Research',
     kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',date:'Recorded',
     photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,
-    viewer:'Open in the viewer',archive:'Read related research note',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',watch:'Watch video on its own page',project:'BAEKGU project',records:'Project research records'}
+    viewer:{photo:'Enlarge photos',video:'Enlarge videos',mixed:'Enlarge photos and videos'},archive:'Read related research note',devlog:'Read the devlog',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',watch:'About this video',siblings:'More videos in this album',album:'View the whole album',project:'View the BAEKGU project',records:'Project research records'}
 };
 // Korean text left in an English field is never published as English.
 const text=(v,lang)=>{
@@ -90,8 +90,53 @@ const baekgu=a=>/백구|baekgu/i.test(titleOf(a,'ko')+' '+titleOf(a,'en'));
 const videoID=m=>m.type==='video'&&!m.thirdParty&&thumbOf(m)&&m.src.match(/^\/api\/gallery\/media\/([a-f0-9-]{36})(?:\?|$)/)?.[1];
 const videosOf=a=>a.media.filter(m=>videoID(m));
 const watchPath=(a,lang,m)=>pagePath(a,lang)+'video-'+videoID(m)+'/';
-const videoTitle=(a,lang,m)=>titleOf(a,lang)+' · '+(text(m.alt,lang)||text(m.caption,lang)||LANG[lang].video+' '+(m.index+1));
-const videoData=(a,lang,m)=>({'@type':'VideoObject',name:videoTitle(a,lang,m),description:text(m.caption,lang)||text(m.alt,lang)||titleOf(a,lang),thumbnailUrl:abs(thumbOf(m)),contentUrl:abs(m.src),url:SITE+watchPath(a,lang,m),...(m.uploadDate&&/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(m.uploadDate)?{uploadDate:m.uploadDate}:{})});
+// A video is named after its alt text or the first sentence of its caption, never the whole caption.
+const videoTitle=(a,lang,m)=>{
+  const full=text(m.alt,lang)||text(m.caption,lang);
+  if(!full)return titleOf(a,lang)+' · '+LANG[lang].video+' '+(a.media.filter(x=>x.type!=='photo').indexOf(m)+1);
+  const first=(full.match(/^.+?[.!?](?=\s|$)/s)?.[0]||full).replace(/[.\s]+$/,'');
+  return lang==='ko'?first.replace(/입니다$/,''):first;
+};
+const videoData=(a,lang,m)=>({'@type':'VideoObject',name:videoTitle(a,lang,m)+' · '+titleOf(a,lang),description:text(m.caption,lang)||text(m.alt,lang)||titleOf(a,lang),thumbnailUrl:abs(thumbOf(m)),contentUrl:abs(m.src),url:SITE+watchPath(a,lang,m),...(m.uploadDate&&/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(m.uploadDate)?{uploadDate:m.uploadDate}:{})});
+
+/* ---------- image sizes ----------
+   The album API has no sizes, so each thumbnail's size is read once and kept in data/gallery-media-sizes.json. */
+const sizesFile='data/gallery-media-sizes.json',sizesBefore=await exists(sizesFile)?await read(sizesFile):'{}',sizes=JSON.parse(sizesBefore);
+const assetOf=m=>String(m.type==='photo'?m.src:m.poster||'').match(/^\/api\/gallery\/media\/([a-f0-9-]{36})/)?.[1];
+function imageSize(b){
+  const tag=(s,e)=>b.toString('latin1',s,e);
+  if(tag(0,4)==='RIFF'&&tag(8,12)==='WEBP'){
+    const kind=tag(12,16);
+    if(kind==='VP8X')return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];
+    if(kind==='VP8 ')return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];
+    if(kind==='VP8L'){const n=b.readUInt32LE(21);return [(n&0x3fff)+1,((n>>>14)&0x3fff)+1];}
+  }
+  if(b[0]===0xff&&b[1]===0xd8)for(let i=2;i+9<b.length&&b[i]===0xff;i+=2+b.readUInt16BE(i+2))
+    if(b[i+1]>=0xc0&&b[i+1]<=0xcf&&![0xc4,0xc8,0xcc].includes(b[i+1]))return [b.readUInt16BE(i+7),b.readUInt16BE(i+5)];
+  return null;
+}
+const unsized=[...new Map(albums.flatMap(a=>a.media).map(m=>[assetOf(m),thumbOf(m)])).entries()].filter(([id,src])=>id&&src&&!sizes[id]);
+for(let i=0;i<unsized.length;i+=6)await Promise.all(unsized.slice(i,i+6).map(async([id,src])=>{
+  try{
+    const r=await fetch(abs(src),{headers:{'User-Agent':'sssrobotics-gallery-sync'},signal:AbortSignal.timeout(20000)}),size=r.ok&&imageSize(Buffer.from(await r.arrayBuffer()));
+    if(size)sizes[id]=size;else throw Error(r.ok?'unknown format':'HTTP '+r.status);
+  }catch(e){console.warn('Image size not read, using 16:10 for now: '+id+' ('+e.message+')');}
+}));
+await save(sizesFile,sizesBefore,'{\n'+Object.keys(sizes).sort().map(id=>`  "${id}": ${JSON.stringify(sizes[id]).replace(',',', ')}`).join(',\n')+'\n}\n');
+const sizeOf=m=>sizes[assetOf(m)]||[800,500];
+const ratioOf=m=>{const [w,h]=sizeOf(m);return Math.round(w/h*1000)/1000;};
+// Rows whose images share one height: fill a row until it is about three times as wide as it is high.
+function rowsOf(media){
+  const rows=[];let row=[],sum=0;
+  const flush=()=>{if(row.length)rows.push({items:row,sum});row=[];sum=0;};
+  for(const m of media){
+    const r=ratioOf(m);
+    if(row.length&&sum+r>4.6)flush();
+    row.push(m);sum+=r;
+    if(sum>=2.7||row.length===3)flush();
+  }
+  flush();return rows;
+}
 
 /* ---------- gallery list pages ---------- */
 const kindOf=a=>a.photos&&a.videos?'mixed':a.videos?'video':'photo';
@@ -105,7 +150,10 @@ function card(a,lang,i){
     `<strong class="gx-card-title">${esc(titleOf(a,lang)||text(a.title,'ko'))}</strong>${desc?`<span class="gx-card-desc">${esc(desc)}</span>`:''}`+
     `<span class="gx-card-counts">${a.photos?`<span class="gx-badge is-photo">${t.photos(a.photos)}</span>`:''}${a.videos?`<span class="gx-badge is-video">${t.videos(a.videos)}</span>`:''}</span></span></${tag}>`;
 }
-const links=(lang,skip)=>pages.filter(a=>a!==skip&&(baekgu(skip)?baekgu(a):a.category===skip.category)).slice(0,4).map(a=>`<li><a href="${pagePath(a,lang)}"><time datetime="${a.date}">${dot(a.date)}</time><span>${esc(titleOf(a,lang))}</span></a></li>`).join('\n');
+const relatedTo=(a,lang)=>pages.filter(x=>x!==a&&(baekgu(a)?baekgu(x):x.category===a.category)).slice(0,4).map(x=>{
+  const cover=coverOf(x);
+  return `<li><a href="${pagePath(x,lang)}"><i class="ga-thumb">${cover?`<img src="${esc(cover)}" alt="" width="800" height="500" loading="lazy" decoding="async"${cover.startsWith('/')?' draggable="false" data-gx-protect="1"':''}>`:''}</i><time datetime="${x.date}">${dot(x.date)}</time><span>${esc(titleOf(x,lang))}</span></a></li>`;
+}).join('\n');
 const totals={albums:albums.length,photos:albums.reduce((n,a)=>n+a.photos,0),videos:albums.reduce((n,a)=>n+a.videos,0)};
 function listPage(html,lang){
   html=html.replace(/\/js\/gallery\.js\?v=[^"]+/,"/js/gallery.js?v=20261227-seo-links-v1");
@@ -121,7 +169,7 @@ const clip=(s,n)=>{if(s.length<=n)return s;const cut=s.slice(0,n),stop=Math.max(
 async function albumPage(shell,a,lang,watch=null){
   const t=LANG[lang],title=watch?videoTitle(a,lang,watch):titleOf(a,lang),path=watch?watchPath(a,lang,watch):pagePath(a,lang),url=SITE+path,other=lang==='ko'?'en':'ko';
   const captions=a.media.map(m=>text(m.caption,lang)||text(m.alt,lang)),lead=watch?(text(watch.caption,lang)||text(watch.alt,lang)||titleOf(a,lang)):text(a.description,lang);
-  const desc=clip((lead||captions.filter(Boolean).slice(0,3).map(c=>c.replace(/[.\s]+$/,'')+'.').join(' ')||title).replace(/\s+/g,' '),lang==='ko'?120:155),full=`${title} | ${t.brand}`;
+  const desc=clip((lead||captions.filter(Boolean).slice(0,3).map(c=>c.replace(/[.\s]+$/,'')+'.').join(' ')||title).replace(/\s+/g,' '),lang==='ko'?120:155),full=`${title}${watch?' · '+titleOf(a,lang):''} | ${t.brand}`;
   const cover=abs((watch?thumbOf(watch):coverOf(a))||'/images/optimized/og-image-1200.jpg'),home=`${SITE}${t.prefix}/`,list=`${SITE}${t.prefix}/gallery/`;
   const viewer=n=>`${t.prefix}/gallery/?album=${encodeURIComponent(a.id)}&amp;media=${Number(n)}`;
   const graph={'@context':'https://schema.org','@graph':[
@@ -129,7 +177,7 @@ async function albumPage(shell,a,lang,watch=null){
       publisher:{'@type':'Organization','@id':SITE+'/#organization',name:t.brand,url:SITE+'/'},
       isPartOf:{'@type':'CollectionPage','@id':list+'#collection',url:list},breadcrumb:{'@id':url+'#breadcrumb'},
       ...(watch?{mainEntity:videoData(a,lang,watch)}:{image:a.media.map((m,i)=>m.type==='photo'&&!m.thirdParty?{'@type':'ImageObject',contentUrl:abs(m.src),thumbnailUrl:abs(thumbOf(m)),name:text(m.alt,lang)||captions[i]||title,...(captions[i]?{caption:captions[i]}:{})}:null).filter(Boolean),video:videosOf(a).map(m=>videoData(a,lang,m))})},
-    {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[[lang==='ko'?'홈':'Home',home],[lang==='ko'?'갤러리':'Gallery',list],[title,url]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}]};
+    {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[[lang==='ko'?'홈':'Home',home],[lang==='ko'?'갤러리':'Gallery',list],...(watch?[[titleOf(a,lang),SITE+pagePath(a,lang)]]:[]),[title,url]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}]};
   const meta=(html,attr,name,value)=>once(html,new RegExp(`(<meta ${attr}="${name}" content=")[^"]*(">)`),(_,x,y)=>x+esc(value)+y,`${lang} ${name}`);
   let h=shell;
   h=once(h,/<title>[^<]*<\/title>/,()=>`<title>${esc(full)}</title>`,'title');
@@ -145,31 +193,52 @@ async function albumPage(shell,a,lang,watch=null){
     .replace(/<link rel="stylesheet" href="\/css\/list-navigation\.css[^>]*>\n?/,'')
     .replace(/<script src="\/js\/(project-collection|list-navigation)\.js[^>]*><\/script>\n?/g,'');
   h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261226-v1" defer></script>','gallery script');
+  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v1">\n</head>','album styles');
   h=once(h,/(<body class="[^"]*\bgallery-page\b[^"]*)"/,(_,x)=>x+' gallery-album-page"','body');
   const archive=[text(a.archive,lang),lang==='en'&&typeof a.archive?.ko==='string'?'/en'+a.archive.ko:''].find(p=>/^\/(en\/)?archive\/[a-z0-9-]+\/$/.test(p));
-  const related=archive&&await exists(archive.slice(1)+'index.html')?`<a class="gx-btn" href="${archive}">${t.archive} <span aria-hidden="true">↗</span></a>`:'';
-  const figures=a.media.map((m,i)=>{
-    const src=thumbOf(m),still=m.type==='photo',alt=text(m.alt,lang)||captions[i]||title,label=`${still?t.enlarge:t.play}: ${alt}`;
-    return `<figure class="gx-figure"><a class="gx-card-media is-ready${src?'':' is-fallback'}${still?'':' is-play'}" href="${viewer(m.index)}" rel="nofollow" aria-label="${esc(label)}">`+
-      `${src?`<img src="${esc(src)}" alt="${esc(alt)}" width="800" height="500" loading="${i<2?'eager':'lazy'}" decoding="async"${src.startsWith('/')?' draggable="false" data-gx-protect="1"':''}><span class="gx-shield" aria-hidden="true"></span>`:''}</a>`+
-      `${captions[i]?`<figcaption>${esc(captions[i])}${m.thirdParty?`<span class="gx-rights-note">${lang==='ko'?'외부 저작물 · 권리는 해당 저작권자에게 있습니다':'Third-party content · rights remain with the respective owner'}</span>`:''}</figcaption>`:''}${videoID(m)?`<p><a class="gx-related" href="${watchPath(a,lang,m)}">${t.watch} ↗</a></p>`:''}</figure>`;
+  const button=(href,label,primary=false,attrs='')=>`<a class="ga-button${primary?' is-primary':''}" href="${href}"${attrs}>${label}</a>`;
+  const article=archive&&await exists(archive.slice(1)+'index.html')?button(archive,baekgu(a)?t.devlog:t.archive):'';
+  const project=baekgu(a)?button(t.prefix+'/projects/baekgu/',t.project):'';
+  const image=(m,i,large)=>{
+    const thumb=thumbOf(m),src=large&&m.type==='photo'?mediaURL(m.src):thumb,[w,h]=sizeOf(m),alt=text(m.alt,lang)||captions[i]||title;
+    return src?`<img src="${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}" loading="${i<2?'eager':'lazy'}" decoding="async"${src.startsWith('/')?' draggable="false" data-gx-protect="1"':''}><span class="gx-shield" aria-hidden="true"></span>`:'';
+  };
+  const figure=(m,large=false)=>{
+    const i=a.media.indexOf(m),still=m.type==='photo',alt=text(m.alt,lang)||captions[i]||title;
+    const rights=m.thirdParty?`<span class="gx-rights-note">${lang==='ko'?'외부 저작물 · 권리는 해당 저작권자에게 있습니다':'Third-party content · rights remain with the respective owner'}</span>`:'';
+    const page=videoID(m)?`<a class="ga-more" href="${watchPath(a,lang,m)}">${t.watch}</a>`:'';
+    return `<figure style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?'':' is-play'}" href="${viewer(m.index)}" rel="nofollow" aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
+      `${captions[i]||rights||page?`<figcaption>${captions[i]?`<span>${esc(captions[i])}</span>`:''}${rights}${page}</figcaption>`:''}</figure>`;
+  };
+  const rows=()=>rowsOf(a.media).map(({items,sum})=>{
+    const kind=items.length===1?(sum>=2.7?' is-wide':' is-solo'):'';
+    return `<div class="ga-row${kind}"${items.length>1&&sum<2.2?` style="max-width:${Math.round(sum*520)}px"`:''}>\n${items.map(m=>figure(m,items.length===1)).join('\n')}\n</div>`;
   }).join('\n');
   const stats=[[t.photo,a.photos],[t.video,a.videos]].filter(x=>x[1]).map(([k,n])=>`<div><dt>${k}</dt><dd>${n}</dd></div>`).join('');
-  const more=links(lang,a);
-  const main=`<main class="gallery-main">
+  const more=relatedTo(a,lang),kicker=`<span class="ph-kicker"><time datetime="${a.date}">${dot(a.date)}</time> · ${t.cat[a.category]||t.other}</span>`;
+  const crumb=[[t.home,t.prefix+'/'],[t.gallery,t.prefix+'/gallery/'],...(watch?[[baekgu(a)?'BAEKGU':t.cat[a.category]||t.other,pagePath(a,lang)]]:[])].map(([k,p])=>`<a href="${p}">${k}</a><span aria-hidden="true">/</span>`).join('')+`<span aria-current="page">${watch?t.video:baekgu(a)?'BAEKGU':t.cat[a.category]||t.other}</span>`;
+  const clips=videosOf(a),at=clips.indexOf(watch),siblings=watch?[...clips.slice(at+1),...clips.slice(0,at)].slice(0,4):[]; // the next clips in album order
+  const head=watch
+    ?`${kicker}<h1>${esc(title)}</h1><p class="ga-from"><a href="${pagePath(a,lang)}">${esc(titleOf(a,lang))}</a></p>`
+    :`<div class="ph-grid"><div>${kicker}<h1>${esc(title)}</h1>${lead?`<p class="ph-lead">${esc(lead)}</p>`:''}
+<div class="ga-actions">${button(viewer(a.media.some(m=>m.index===a.coverIndex)?a.coverIndex:a.media[0].index),t.viewer[kindOf(a)],true,' rel="nofollow"')}${article}${project}</div></div>
+<dl class="ph-stats" aria-label="${t.media}">${stats}</dl></div>`;
+  const body=watch
+    ?`<section class="ga-watch" aria-label="${t.video}">
+<video controls preload="none" playsinline controlslist="nodownload" poster="${esc(thumbOf(watch))}" src="${esc(watch.src)}" style="aspect-ratio:${ratioOf(watch)}" aria-label="${esc(title)}"></video>
+<div class="ga-side">${lead.replace(/[.\s]+$/,'')!==title?`<p class="ga-text">${esc(lead)}</p>`:''}
+<div class="ga-actions">${button(pagePath(a,lang),t.album,true)}${article}${project}</div></div>
+</section>
+${siblings.length?`<section class="ga-related" aria-labelledby="ga-siblings"><div class="ga-heading"><h2 id="ga-siblings">${t.siblings}</h2></div><ul>\n${siblings.map(m=>`<li><a href="${watchPath(a,lang,m)}"><i class="ga-thumb is-play"><img src="${esc(thumbOf(m))}" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><span>${esc(videoTitle(a,lang,m))}</span></a></li>`).join('\n')}\n</ul></section>\n`:''}`
+    :`<section class="ga-rows" aria-label="${t.media}">\n${rows()}\n</section>\n`;
+  const main=`<main class="gallery-main ga">
 <!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
 <header class="ph"><div class="shell ph-inner">
-<nav class="ph-crumb" aria-label="${lang==='ko'?'현재 위치':'Breadcrumb'}"><a href="${t.prefix}/">${t.home}</a><span aria-hidden="true">/</span><a href="${t.prefix}/gallery/">${t.gallery}</a><span aria-hidden="true">/</span><span aria-current="page">${watch?t.video:(baekgu(a)?'BAEKGU':t.cat[a.category]||t.other)}</span></nav>
-<div class="ph-grid"><div><span class="ph-kicker"><time datetime="${a.date}">${dot(a.date)}</time> · ${t.cat[a.category]||t.other}</span><h1>${esc(title)}</h1>${lead?`<p class="ph-lead">${esc(lead)}</p>`:''}</div>
-<dl class="ph-stats" aria-label="${t.media}">${stats}</dl></div>
+<nav class="ph-crumb" aria-label="${lang==='ko'?'현재 위치':'Breadcrumb'}">${crumb}</nav>
+${head}
 </div></header>
 <div class="shell gx-body">
-<div class="gx-album-actions"><a class="gx-btn" href="${viewer(watch?watch.index:(a.media.some(m=>m.index===a.coverIndex)?a.coverIndex:a.media[0].index))}" rel="nofollow">${t.viewer}</a>${related}${baekgu(a)?`<a class="gx-btn" href="${t.prefix}/projects/baekgu/">${t.project} ↗</a>`:''}</div>
-<section ${watch?'':'class="gx-figures"'} aria-label="${t.media}">
-${watch?`<video controls preload="none" playsinline controlslist="nodownload" poster="${esc(thumbOf(watch))}" src="${esc(watch.src)}" style="width:100%;max-height:75vh;display:block;background:#080b09" aria-label="${esc(title)}"></video><p><a class="gx-related" href="${pagePath(a,lang)}">${esc(titleOf(a,lang))} ↗</a></p>`:figures}
-</section>
-${more?`<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">${t.more}</h2><ul>\n${more}\n</ul></nav>\n`:''}<p class="gx-album-back"><a class="gx-related" href="${t.prefix}/gallery/">${t.all}</a></p>
-</div>
+${body}${more?`<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">${t.more}</h2><a href="${t.prefix}/gallery/">${t.all}</a></div><ul>\n${more}\n</ul></nav>\n`:`<p><a class="ga-button" href="${t.prefix}/gallery/">${t.all}</a></p>\n`}</div>
 </main>`;
   return once(h,/<main class="gallery-main">[\s\S]*<\/main>/,()=>main,'main');
 }
