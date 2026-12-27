@@ -49,6 +49,7 @@
         start(state);
       } else {
         stop(state, false);
+        clearFlash(state.node);
         state.pinned = state.centered = state.done = false;
       }
     }
@@ -80,6 +81,11 @@
      --sss-count-flash drives the text fill (see the CSS) because the home page sets its
      counter color with !important and text-fill-color itself cannot be animated. */
   const flashes = new WeakMap();
+  function clearFlash(node) {
+    flashes.get(node)?.cancel();
+    flashes.delete(node);
+    node.removeAttribute(flashAttr);
+  }
   function flash(node) {
     const style = getComputedStyle(node), rest = style.color;
     // Small side numbers get a tighter halo so they stay readable while they flash.
@@ -94,7 +100,9 @@
       { "--sss-count-flash": rest, textShadow: none }
     ], { duration: 1000, easing: "ease-out" });
     flashes.set(node, animation);
-    if (animation) animation.onfinish = () => node.removeAttribute(flashAttr);
+    if (animation) animation.onfinish = () => {
+      if (flashes.get(node) === animation) clearFlash(node);
+    };
   }
 
   function stop(state, glow) {
@@ -108,14 +116,13 @@
 
   function start(state) {
     if (arrival?.nodes.has(state.node)) return;
-    if (state.running || state.done || !(state.centered || state.pinned) || motion.matches) return;
+    if (state.running || state.done || !(state.centered || state.pinned) || motion.matches || document.hidden) return;
     const target = read(state.node);
     if (!target) return; // Ignore zero, unloaded placeholders and error states.
     state.running = true;
     state.target = target;
     state.duration = durationFor(state.node, target);
-    flashes.get(state.node)?.cancel();
-    state.node.removeAttribute(flashAttr);
+    clearFlash(state.node);
     state.node.setAttribute(attr, format.format(0));
     // A number that joins its total halfway keeps the same clock, so both flash together.
     const lead = entries.get(state.anchor);
@@ -132,10 +139,20 @@
     state.frame = requestAnimationFrame(tick);
   }
 
+  const stopDecoration = () => {
+    arrival?.cancel();
+    for (const state of entries.values()) {
+      stop(state, false);
+      clearFlash(state.node);
+    }
+  };
   motion.addEventListener?.("change", event => {
-    if (event.matches) arrival?.cancel();
-    if (event.matches) for (const state of entries.values()) stop(state, false);
+    if (event.matches) stopDecoration();
   });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopDecoration();
+  });
+  window.addEventListener("pagehide", stopDecoration);
 
   // A header total may wrap its number in <strong>. Animate one leaf only.
   function collect() {

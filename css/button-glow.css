@@ -37,3 +37,13 @@ html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archiv
  html body main > #about.hero.shell .hero-side{padding-bottom:80px!important}
  html body main > #about.hero.shell .hero-actions{position:absolute!important;z-index:3;right:0;bottom:62px;width:auto!important;margin:0!important}
 }
+
+/* Pause paint-heavy decoration on the actual offscreen element, including its
+   pseudo-elements and the SVG orbit. Do not change geometry or visible effects. */
+html body [data-sss-perf-paused],
+html body [data-sss-perf-paused]::before,
+html body [data-sss-perf-paused]::after,
+html body [data-sss-perf-paused] .sss-community-orbit path,
+html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta[data-sss-perf-paused]::after {
+ animation-play-state:paused!important;
+}
