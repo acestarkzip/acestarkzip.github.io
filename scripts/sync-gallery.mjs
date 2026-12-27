@@ -26,12 +26,12 @@ const LANG={
     cat:{simulation:'시뮬레이션',robotics:'실물 로봇',research:'연구 활동',events:'현장·행사'},other:'연구',
     kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',photo1:'사진',video1:'영상',date:'기록일',
     photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,
-    viewer:{photo:'사진 크게 보기',video:'영상 크게 보기',mixed:'사진·영상 크게 보기'},archive:'관련 기술 글 읽기',devlog:'개발일지 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',watch:'영상 설명 보기',siblings:'이 앨범의 다른 영상',album:'앨범 전체 보기',project:'백구 프로젝트 보기',records:'프로젝트 연구 기록'},
+    viewer:{photo:'사진 크게 보기',video:'영상 크게 보기',mixed:'사진·영상 크게 보기'},archive:'관련 기술 글 읽기',devlog:'개발일지 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',about:'앨범 소개',siblings:'이 앨범의 다른 영상',album:'앨범 전체 보기',project:'백구 프로젝트 보기',records:'프로젝트 연구 기록'},
   en:{prefix:'/en',home:'HOME',gallery:'GALLERY',brand:'SSS Robotics',locale:'en-US',
     cat:{simulation:'Simulation',robotics:'Robotics',research:'Research',events:'Events'},other:'Research',
     kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',photo1:'Photo',video1:'Video',date:'Recorded',
     photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,
-    viewer:{photo:'Enlarge photos',video:'Enlarge videos',mixed:'Enlarge photos and videos'},archive:'Read related research note',devlog:'Read the devlog',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',watch:'About this video',siblings:'More videos in this album',album:'View the whole album',project:'View the BAEKGU project',records:'Project research records'}
+    viewer:{photo:'Enlarge photos',video:'Enlarge videos',mixed:'Enlarge photos and videos'},archive:'Read related research note',devlog:'Read the devlog',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',about:'About this album',siblings:'More videos in this album',album:'View the whole album',project:'View the BAEKGU project',records:'Project research records'}
 };
 // Korean text left in an English field is never published as English.
 const text=(v,lang)=>{
@@ -193,9 +193,10 @@ async function albumPage(shell,a,lang,watch=null){
   for(const l of ['ko','en'])h=once(h,new RegExp(`(<link rel="alternate" hreflang="${l}" href=")[^"]*`),(_,x)=>x+SITE+(watch?watchPath(a,l,watch):pagePath(a,l)),'hreflang '+l);
   h=once(h,/(<a class="language-switch" href=")[^"]*/,(_,x)=>x+SITE+(watch?watchPath(a,other,watch):pagePath(a,other)),'language switch');
   h=h.replace(/<!-- GALLERY_QUERY_START -->[\s\S]*?<!-- GALLERY_QUERY_END -->\n?/,'')
-    .replace(/<script src="\/js\/(project-collection)\.js[^>]*><\/script>\n?/g,'');
-  h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261226-v1" defer></script>','gallery script');
-  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v1">\n</head>','album styles');
+    .replace(/<link rel="stylesheet" href="\/css\/stat-countup\.css[^>]*>\n?/,'')
+    .replace(/<script src="\/js\/(project-collection|stat-countup)\.js[^>]*><\/script>\n?/g,'');
+  h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261227-v2" defer></script>','gallery script');
+  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">\n</head>','album styles');
   h=once(h,/(<body class="[^"]*\bgallery-page\b[^"]*)"/,(_,x)=>x+' gallery-album-page"','body');
   const archive=[text(a.archive,lang),lang==='en'&&typeof a.archive?.ko==='string'?'/en'+a.archive.ko:''].find(p=>/^\/(en\/)?archive\/[a-z0-9-]+\/$/.test(p));
   const button=(href,label,primary=false,attrs='')=>`<a class="ga-button${primary?' is-primary':''}" href="${href}"${attrs}>${label}</a>`;
@@ -208,29 +209,30 @@ async function albumPage(shell,a,lang,watch=null){
   const figure=(m,large=false)=>{
     const i=a.media.indexOf(m),still=m.type==='photo',alt=text(m.alt,lang)||captions[i]||title;
     const rights=m.thirdParty?`<span class="gx-rights-note">${lang==='ko'?'외부 저작물 · 권리는 해당 저작권자에게 있습니다':'Third-party content · rights remain with the respective owner'}</span>`:'';
-    const page=videoID(m)?`<a class="ga-more" href="${watchPath(a,lang,m)}">${t.watch}</a>`:'';
     // The table of contents (js/list-navigation.js) lists every picture by the first sentence of its caption.
     const kind=still?t.photo1:t.video1,n=a.media.filter(x=>(x.type==='photo')===still).indexOf(m)+1,label=captions[i]?firstSentence(captions[i],lang):kind+' '+n;
-    return `<figure data-toc="${esc(label)}"${captions[i]?` data-toc-note="${kind} ${n}"`:''} style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?'':' is-play'}" href="${viewer(m.index)}" rel="nofollow" aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
-      `${captions[i]||rights||page?`<figcaption>${captions[i]?`<span>${esc(captions[i])}</span>`:''}${rights}${page}</figcaption>`:''}</figure>`;
+    return `<figure data-toc="${esc(label)}"${captions[i]?` data-toc-note="${kind} ${n}"`:''} style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?'':' is-play'}" ${videoID(m)?`href="${watchPath(a,lang,m)}" data-viewer="${viewer(m.index)}"`:`href="${viewer(m.index)}" rel="nofollow"`} aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
+      `${captions[i]||rights?`<figcaption>${captions[i]?`<span>${esc(captions[i])}</span>`:''}${rights}</figcaption>`:''}</figure>`;
   };
   const rows=()=>rowsOf(a.media).map(({items,sum})=>{
     const kind=items.length===1?(sum>=2.7?' is-wide':' is-solo'):'';
     return `<div class="ga-row${kind}"${items.length>1&&sum<2.2?` style="max-width:${Math.round(sum*520)}px"`:''}>\n${items.map(m=>figure(m,items.length===1)).join('\n')}\n</div>`;
   }).join('\n');
-  const stats=[[t.photo,a.photos],[t.video,a.videos]].filter(x=>x[1]).map(([k,n])=>`<div><dt>${k}</dt><dd>${n}</dd></div>`).join('');
-  const more=relatedTo(a,lang),kicker=`<span class="ph-kicker"><time datetime="${a.date}">${dot(a.date)}</time> · ${t.cat[a.category]||t.other}</span>`;
+  const more=relatedTo(a,lang),kicker=`<span class="ph-kicker"><time datetime="${a.date}">${dot(a.date)}</time> · ${t.cat[a.category]||t.other}${watch?'':[a.photos&&t.photos(a.photos),a.videos&&t.videos(a.videos)].filter(Boolean).map(s=>' · '+s).join('')}</span>`;
   const crumb=[[t.home,t.prefix+'/'],[t.gallery,t.prefix+'/gallery/'],...(watch?[[baekgu(a)?'BAEKGU':t.cat[a.category]||t.other,pagePath(a,lang)]]:[])].map(([k,p])=>`<a href="${p}">${k}</a><span aria-hidden="true">/</span>`).join('')+`<span aria-current="page">${watch?t.video:baekgu(a)?'BAEKGU':t.cat[a.category]||t.other}</span>`;
   const clips=videosOf(a),at=clips.indexOf(watch),siblings=watch?[...clips.slice(at+1),...clips.slice(0,at)].slice(0,4):[]; // the next clips in album order
   const head=watch
     ?`${kicker}<h1>${esc(title)}</h1><p class="ga-from"><a href="${pagePath(a,lang)}">${esc(titleOf(a,lang))}</a></p>`
-    :`<div class="ph-grid"><div>${kicker}<h1>${esc(title)}</h1>${lead?`<p class="ph-lead">${esc(lead)}</p>`:''}
-<div class="ga-actions">${button(viewer(a.media.some(m=>m.index===a.coverIndex)?a.coverIndex:a.media[0].index),t.viewer[kindOf(a)],true,' rel="nofollow"')}${article}${project}</div></div>
-<dl class="ph-stats" aria-label="${t.media}">${stats}</dl></div>`;
+    :`${kicker}<h1>${esc(title)}</h1>${lead?`<p class="ph-lead">${esc(lead)}</p>`:''}
+<div class="ga-actions">${button(viewer(a.media.some(m=>m.index===a.coverIndex)?a.coverIndex:a.media[0].index),t.viewer[kindOf(a)],true,' rel="nofollow"')}${article}${project}</div>`;
+  // The heading already shows the first sentence of the caption, so the text beside the video is what follows it.
+  // A one-sentence caption leaves nothing to add; the album description then tells what the clip belongs to.
+  const rest=watch&&!text(watch.alt,lang)?lead.replace(/^.+?[.!?](?=\s|$)/s,'').trim():lead,about=text(a.description,lang);
+  const watchText=!watch?'':rest&&rest.replace(/[.\s]+$/,'')!==title&&rest!==lead?`<p class="ga-text">${esc(rest)}</p>`:about&&about!==lead?`<h2 class="ga-about">${t.about}</h2><p class="ga-text">${esc(about)}</p>`:'';
   const body=watch
     ?`<section class="ga-watch" data-toc="${esc(title)}" aria-label="${t.video}">
 <video controls preload="none" playsinline controlslist="nodownload" poster="${esc(thumbOf(watch))}" src="${esc(watch.src)}" style="aspect-ratio:${ratioOf(watch)}" aria-label="${esc(title)}"></video>
-<div class="ga-side">${lead.replace(/[.\s]+$/,'')!==title?`<p class="ga-text">${esc(lead)}</p>`:''}
+<div class="ga-side">${watchText}
 <div class="ga-actions">${button(pagePath(a,lang),t.album,true)}${article}${project}</div></div>
 </section>
 ${siblings.length?`<section class="ga-related" aria-labelledby="ga-siblings"><div class="ga-heading"><h2 id="ga-siblings">${t.siblings}</h2></div><ul>\n${siblings.map(m=>`<li><a href="${watchPath(a,lang,m)}"><i class="ga-thumb is-play"><img src="${esc(thumbOf(m))}" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><span>${esc(videoTitle(a,lang,m))}</span></a></li>`).join('\n')}\n</ul></section>\n`:''}`

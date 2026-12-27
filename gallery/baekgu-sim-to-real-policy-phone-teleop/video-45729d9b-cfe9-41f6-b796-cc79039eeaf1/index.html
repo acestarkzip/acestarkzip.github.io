@@ -30,17 +30,15 @@
 <link rel="stylesheet" href="/css/gallery.css?v=20261226-rotate-v1">
 <link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
 <link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
-<link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v3">
-<script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
 <link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
 <script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
-<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261227-v2" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v1">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -89,7 +87,7 @@
 <div class="shell gx-body">
 <section class="ga-watch" data-toc="56초 하이라이트: 휴대폰 조종 페이지에서 Isaac Sim 속 백구에 전진·옆걸음·회전·정지 명령을 보내는 장면" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/45729d9b-cfe9-41f6-b796-cc79039eeaf1?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/45729d9b-cfe9-41f6-b796-cc79039eeaf1" style="aspect-ratio:2.275" aria-label="56초 하이라이트: 휴대폰 조종 페이지에서 Isaac Sim 속 백구에 전진·옆걸음·회전·정지 명령을 보내는 장면"></video>
-<div class="ga-side"><p class="ga-text">56초 하이라이트: 휴대폰 조종 페이지에서 Isaac Sim 속 백구에 전진·옆걸음·회전·정지 명령을 보내는 장면입니다. 당시 정책에는 학생 입력과 기준 자세 오류가 있었으므로, 이 영상은 휴대폰→안전 감시기→정책→시뮬레이터 명령 경로가 동작한 기록입니다. 정상 보행이나 실물 로봇 성능을 입증하지 않습니다.</p>
+<div class="ga-side"><p class="ga-text">당시 정책에는 학생 입력과 기준 자세 오류가 있었으므로, 이 영상은 휴대폰→안전 감시기→정책→시뮬레이터 명령 경로가 동작한 기록입니다. 정상 보행이나 실물 로봇 성능을 입증하지 않습니다.</p>
 <div class="ga-actions"><a class="ga-button is-primary" href="/gallery/baekgu-sim-to-real-policy-phone-teleop/">앨범 전체 보기</a><a class="ga-button" href="/archive/baekgu-real-robot-policy-phone-teleop/">개발일지 읽기</a><a class="ga-button" href="/projects/baekgu/">백구 프로젝트 보기</a></div></div>
 </section>
 <nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기</a></div><ul>

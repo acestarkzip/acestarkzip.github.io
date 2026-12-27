@@ -67,4 +67,6 @@ assert all(len(v)==2 and min(v)>0 for v in sizes.values())
 for page in list(Path('.').glob('gallery/*/video-*/index.html'))+list(Path('.').glob('en/gallery/*/video-*/index.html')):
     h1=re.search(r'<h1>([^<]*)</h1>',page.read_text())[1]
     assert 0<len(h1)<=170,(str(page),len(h1))
+    note=re.search(r'<p class="ga-text">([^<]*)</p>',page.read_text())
+    assert not note or not note[1].startswith(h1),(str(page),'the text repeats the heading')
 print(f'PASS: {len(albums)} published album pages per language, canonical/hreflang, static links, image/video sitemap, video player and project hub')
