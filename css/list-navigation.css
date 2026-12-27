@@ -29,7 +29,7 @@ body:is(.gallery-page,.project-collection-page){padding-bottom:64px}
 .ln-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;width:100%;padding:11px 12px;border:0;border-radius:10px;background:none;color:#d5dfd1;text-align:left;font:inherit;cursor:pointer}
 .ln-no{padding-top:2px;color:#8fa184;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
 .ln-text{display:grid;gap:3px;min-width:0}
-.ln-text strong{font-size:15px;font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.ln-text strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .ln-text small{color:#9aa895;font-size:12px}
 .ln-item:hover,.ln-item[aria-current]{background:#26391a}
 .ln-item[aria-current] strong,.ln-item[aria-current] .ln-no{color:#b4ed48}

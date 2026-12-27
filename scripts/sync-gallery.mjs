@@ -24,12 +24,12 @@ const save=async(f,before,after)=>{
 const LANG={
   ko:{prefix:'',home:'홈',gallery:'갤러리',brand:'S급로봇연구소',locale:'ko-KR',
     cat:{simulation:'시뮬레이션',robotics:'실물 로봇',research:'연구 활동',events:'현장·행사'},other:'연구',
-    kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',date:'기록일',
+    kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',photo1:'사진',video1:'영상',date:'기록일',
     photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,
     viewer:{photo:'사진 크게 보기',video:'영상 크게 보기',mixed:'사진·영상 크게 보기'},archive:'관련 기술 글 읽기',devlog:'개발일지 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',watch:'영상 설명 보기',siblings:'이 앨범의 다른 영상',album:'앨범 전체 보기',project:'백구 프로젝트 보기',records:'프로젝트 연구 기록'},
   en:{prefix:'/en',home:'HOME',gallery:'GALLERY',brand:'SSS Robotics',locale:'en-US',
     cat:{simulation:'Simulation',robotics:'Robotics',research:'Research',events:'Events'},other:'Research',
-    kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',date:'Recorded',
+    kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',photo1:'Photo',video1:'Video',date:'Recorded',
     photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,
     viewer:{photo:'Enlarge photos',video:'Enlarge videos',mixed:'Enlarge photos and videos'},archive:'Read related research note',devlog:'Read the devlog',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',watch:'About this video',siblings:'More videos in this album',album:'View the whole album',project:'View the BAEKGU project',records:'Project research records'}
 };
@@ -91,11 +91,14 @@ const videoID=m=>m.type==='video'&&!m.thirdParty&&thumbOf(m)&&m.src.match(/^\/ap
 const videosOf=a=>a.media.filter(m=>videoID(m));
 const watchPath=(a,lang,m)=>pagePath(a,lang)+'video-'+videoID(m)+'/';
 // A video is named after its alt text or the first sentence of its caption, never the whole caption.
+const firstSentence=(s,lang)=>{
+  const first=(s.match(/^.+?[.!?](?=\s|$)/s)?.[0]||s).replace(/[.\s]+$/,'');
+  return lang==='ko'?first.replace(/입니다$/,''):first;
+};
 const videoTitle=(a,lang,m)=>{
   const full=text(m.alt,lang)||text(m.caption,lang);
   if(!full)return titleOf(a,lang)+' · '+LANG[lang].video+' '+(a.media.filter(x=>x.type!=='photo').indexOf(m)+1);
-  const first=(full.match(/^.+?[.!?](?=\s|$)/s)?.[0]||full).replace(/[.\s]+$/,'');
-  return lang==='ko'?first.replace(/입니다$/,''):first;
+  return firstSentence(full,lang);
 };
 const videoData=(a,lang,m)=>({'@type':'VideoObject',name:videoTitle(a,lang,m)+' · '+titleOf(a,lang),description:text(m.caption,lang)||text(m.alt,lang)||titleOf(a,lang),thumbnailUrl:abs(thumbOf(m)),contentUrl:abs(m.src),url:SITE+watchPath(a,lang,m),...(m.uploadDate&&/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(m.uploadDate)?{uploadDate:m.uploadDate}:{})});
 
@@ -190,8 +193,7 @@ async function albumPage(shell,a,lang,watch=null){
   for(const l of ['ko','en'])h=once(h,new RegExp(`(<link rel="alternate" hreflang="${l}" href=")[^"]*`),(_,x)=>x+SITE+(watch?watchPath(a,l,watch):pagePath(a,l)),'hreflang '+l);
   h=once(h,/(<a class="language-switch" href=")[^"]*/,(_,x)=>x+SITE+(watch?watchPath(a,other,watch):pagePath(a,other)),'language switch');
   h=h.replace(/<!-- GALLERY_QUERY_START -->[\s\S]*?<!-- GALLERY_QUERY_END -->\n?/,'')
-    .replace(/<link rel="stylesheet" href="\/css\/list-navigation\.css[^>]*>\n?/,'')
-    .replace(/<script src="\/js\/(project-collection|list-navigation)\.js[^>]*><\/script>\n?/g,'');
+    .replace(/<script src="\/js\/(project-collection)\.js[^>]*><\/script>\n?/g,'');
   h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261226-v1" defer></script>','gallery script');
   h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v1">\n</head>','album styles');
   h=once(h,/(<body class="[^"]*\bgallery-page\b[^"]*)"/,(_,x)=>x+' gallery-album-page"','body');
@@ -207,7 +209,9 @@ async function albumPage(shell,a,lang,watch=null){
     const i=a.media.indexOf(m),still=m.type==='photo',alt=text(m.alt,lang)||captions[i]||title;
     const rights=m.thirdParty?`<span class="gx-rights-note">${lang==='ko'?'외부 저작물 · 권리는 해당 저작권자에게 있습니다':'Third-party content · rights remain with the respective owner'}</span>`:'';
     const page=videoID(m)?`<a class="ga-more" href="${watchPath(a,lang,m)}">${t.watch}</a>`:'';
-    return `<figure style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?'':' is-play'}" href="${viewer(m.index)}" rel="nofollow" aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
+    // The table of contents (js/list-navigation.js) lists every picture by the first sentence of its caption.
+    const kind=still?t.photo1:t.video1,n=a.media.filter(x=>(x.type==='photo')===still).indexOf(m)+1,label=captions[i]?firstSentence(captions[i],lang):kind+' '+n;
+    return `<figure data-toc="${esc(label)}"${captions[i]?` data-toc-note="${kind} ${n}"`:''} style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?'':' is-play'}" href="${viewer(m.index)}" rel="nofollow" aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
       `${captions[i]||rights||page?`<figcaption>${captions[i]?`<span>${esc(captions[i])}</span>`:''}${rights}${page}</figcaption>`:''}</figure>`;
   };
   const rows=()=>rowsOf(a.media).map(({items,sum})=>{
@@ -224,7 +228,7 @@ async function albumPage(shell,a,lang,watch=null){
 <div class="ga-actions">${button(viewer(a.media.some(m=>m.index===a.coverIndex)?a.coverIndex:a.media[0].index),t.viewer[kindOf(a)],true,' rel="nofollow"')}${article}${project}</div></div>
 <dl class="ph-stats" aria-label="${t.media}">${stats}</dl></div>`;
   const body=watch
-    ?`<section class="ga-watch" aria-label="${t.video}">
+    ?`<section class="ga-watch" data-toc="${esc(title)}" aria-label="${t.video}">
 <video controls preload="none" playsinline controlslist="nodownload" poster="${esc(thumbOf(watch))}" src="${esc(watch.src)}" style="aspect-ratio:${ratioOf(watch)}" aria-label="${esc(title)}"></video>
 <div class="ga-side">${lead.replace(/[.\s]+$/,'')!==title?`<p class="ga-text">${esc(lead)}</p>`:''}
 <div class="ga-actions">${button(pagePath(a,lang),t.album,true)}${article}${project}</div></div>
