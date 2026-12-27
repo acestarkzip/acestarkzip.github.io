@@ -1,6 +1,5 @@
 {
   "baekgu-mujoco-policy-walking-phone-control": "baekgu-rotor-inertia-policy-mujoco-sim2sim",
-  "baekgu-servo-response-gait-checks": "baekgu-rotor-inertia-policy-mujoco-sim2sim",
   "building-a-digital-warehouse-scene-07dc4cb8b9d5": "kit-warehouse-digital-twin",
   "dli-building-a-warehouse-digital-twin-in-a-kit-app-3f55dcd97a1e": "kit-warehouse-digital-twin",
   "dli-custom-four-wheel-robot-modeling-and-simulation-6eccb81a150b": "isaac-sim-first-mobile-robot",
