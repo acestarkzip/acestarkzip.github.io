@@ -1,12 +1,4 @@
-/* Homepage only: keep the approved visuals, suspend offscreen paint work. */
-#approach[data-sss-perf-paused] .sss-method-step,
-:is(#community,#about)[data-sss-perf-paused] .sss-community-cta.archive-cta::before,
-:is(#community,#about)[data-sss-perf-paused] .sss-community-orbit path,
-:is(#projects,#gallery,#blog,#library,#community)[data-sss-perf-paused] .archive-cta,
-#projects[data-sss-perf-paused] .project-section-footer .text-link {
-  animation-play-state: paused !important;
-}
-
+/* Homepage only: reserve header geometry; viewport animation rules are shared in button-glow.css. */
 
 /* Reserve the final desktop header geometry before deferred header setup.
    Only the two homepages load this stylesheet. Once the shared header is
