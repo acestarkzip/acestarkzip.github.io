@@ -57,6 +57,18 @@ async function sendEmail(env, to, subject, html) {
   }
 }
 
+// Members who leave keep their discussions in the community: their posts and comments move to
+// this one shared row. Its email is not an address, so nobody can sign in to it.
+const WITHDRAWN_ID = "withdrawn-member";
+async function keepWithdrawnContent(env, id) {
+  const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO "user" ("id","name","email","emailVerified","createdAt","updatedAt","role") VALUES (?,?,?,0,?,?,?)').bind(WITHDRAWN_ID, "탈퇴한 회원", WITHDRAWN_ID, now, now, "withdrawn"),
+    env.DB.prepare("UPDATE community_posts SET author_id=? WHERE author_id=?").bind(WITHDRAWN_ID, id),
+    env.DB.prepare("UPDATE community_comments SET author_id=? WHERE author_id=?").bind(WITHDRAWN_ID, id)
+  ]);
+}
+
 function createAuth(env) {
   if (!env.BETTER_AUTH_SECRET) throw new Error("BETTER_AUTH_SECRET is not configured.");
   const mailEnabled = Boolean(env.RESEND_API_KEY && env.RESEND_FROM_EMAIL);
@@ -119,8 +131,10 @@ function createAuth(env) {
     user: {
       deleteUser: {
         enabled: true,
-        beforeDelete: async (user) => {
+        beforeDelete: async (user, request) => {
           if (await storedRole(env,user.id)==="ADMIN") throw new APIError("FORBIDDEN",{message:"Administrator accounts cannot be deleted through self-service."});
+          // Only a page that told the member the content stays sends this; otherwise it is all deleted.
+          if (request?.headers.get("X-Community-Content") === "keep") await keepWithdrawnContent(env, user.id);
         }
       },
       additionalFields: {
@@ -162,9 +176,14 @@ function createAuth(env) {
       },
       user: {
         create: {
-          // Sign-ups (including Google) cannot start with a name that impersonates the site.
-          before: async (user) => {
-            if (isReservedName(user.name)) return { data: Object.assign({}, user, { name: "Member-" + crypto.randomUUID().slice(0, 4) }) };
+          // Every sign-up starts as "연구원-xxxx". The Google account name is never published;
+          // the welcome screen asks for a nickname.
+          before: async (user) => ({ data: Object.assign({}, user, { name: "연구원-" + crypto.randomUUID().slice(0, 4) }) }),
+          after: async (user) => {
+            try {
+              await ensureAppSchema(env);
+              await env.DB.prepare("INSERT OR IGNORE INTO member_welcome (user_id) VALUES (?)").bind(user.id).run();
+            } catch (error) { console.error("Welcome record failed:", error); }
           }
         },
         update: {
@@ -414,7 +433,7 @@ async function adminRegistrationNotifications(request,env,auth){
     if(!Array.isArray(data.ids)||data.ids.length>50||data.ids.some(x=>typeof x!=="string"||x.length>256))return json({error:"invalid_ids"},400);
     if(data.ids.length)await env.DB.batch(data.ids.map(memberId=>env.DB.prepare("INSERT OR IGNORE INTO admin_registration_seen SELECT ?,id FROM user WHERE id=?").bind(id,memberId)));
   }
-  const row=await env.DB.prepare("SELECT COUNT(*) n FROM user u WHERE NOT EXISTS (SELECT 1 FROM admin_registration_seen s WHERE s.admin_id=? AND s.member_id=u.id)").bind(id).first();
+  const row=await env.DB.prepare("SELECT COUNT(*) n FROM user u WHERE u.id<>'withdrawn-member' AND NOT EXISTS (SELECT 1 FROM admin_registration_seen s WHERE s.admin_id=? AND s.member_id=u.id)").bind(id).first();
   return json({unread:Number(row?.n||0)});
 }
 
@@ -423,7 +442,7 @@ async function adminOverview(request,env,auth){
   const session=await sessionFor(auth,request);
   if(!session?.user)return json({error:"authentication_required"},401);
   if(await storedRole(env,session.user.id)!=="ADMIN")return json({error:"forbidden"},403);
-  const counts=await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN lower(role) IN ('admin','administrator') THEN 1 ELSE 0 END) admins, SUM(CASE WHEN lower(role)='member' THEN 1 ELSE 0 END) member_count FROM user").first();
+  const counts=await env.DB.prepare("SELECT COUNT(*) total, SUM(CASE WHEN lower(role) IN ('admin','administrator') THEN 1 ELSE 0 END) admins, SUM(CASE WHEN lower(role)='member' THEN 1 ELSE 0 END) member_count FROM user WHERE id<>'withdrawn-member'").first();
   const url=new URL(request.url);
   const q=(url.searchParams.get("q")||"").trim().slice(0,100);
   const page=Math.min(100000,Math.max(0,Math.floor(Number(url.searchParams.get("page"))||0)));
@@ -437,7 +456,7 @@ async function adminOverview(request,env,auth){
     "(SELECT GROUP_CONCAT(a.\"providerId\") FROM \"account\" a WHERE a.\"userId\"=u.id) AS providers,"+
     "(sa.user_id IS NOT NULL) AS suspended,sa.until AS suspendedUntil,sa.reason AS suspendReason,ur.status AS requestStatus "+
     "FROM user u LEFT JOIN member_sanctions sa ON sa.user_id=u.id AND (sa.until IS NULL OR sa.until>datetime('now')) LEFT JOIN member_upgrade_requests ur ON ur.user_id=u.id "+
-    "WHERE (instr(lower(u.name),lower(?))>0 OR instr(lower(u.email),lower(?))>0) AND "+filters[filter]+" ORDER BY u.createdAt DESC,u.id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
+    "WHERE u.id<>'withdrawn-member' AND (instr(lower(u.name),lower(?))>0 OR instr(lower(u.email),lower(?))>0) AND "+filters[filter]+" ORDER BY u.createdAt DESC,u.id LIMIT 51 OFFSET ?").bind(q,q,page*50).all();
   const pending=await env.DB.prepare("SELECT COUNT(*) n FROM member_upgrade_requests WHERE status='pending'").first();
   const suspendedCount=await env.DB.prepare("SELECT COUNT(*) n FROM member_sanctions WHERE until IS NULL OR until>datetime('now')").first();
   const openReports=await env.DB.prepare("SELECT COUNT(*) n FROM (SELECT 1 FROM community_reports WHERE status='open' GROUP BY target_type,target_id)").first();
@@ -461,9 +480,10 @@ async function memberMe(request, auth, env) {
   } catch (_) {}
 
   const role = await storedRole(env, data.user.id);
-  const [sanction, upgrade] = await Promise.all([
+  const [sanction, upgrade, welcome] = await Promise.all([
     role === "ADMIN" ? null : activeSanction(env, data.user.id),
-    role === "USER" ? env.DB.prepare("SELECT status,created_at,decided_at,decision_note FROM member_upgrade_requests WHERE user_id=?").bind(data.user.id).first() : null
+    role === "USER" ? env.DB.prepare("SELECT status,created_at,decided_at,decision_note FROM member_upgrade_requests WHERE user_id=?").bind(data.user.id).first() : null,
+    env.DB.prepare("SELECT 1 AS pending FROM member_welcome WHERE user_id=?").bind(data.user.id).first()
   ]);
   return json({
     authenticated: true,
@@ -472,6 +492,7 @@ async function memberMe(request, auth, env) {
       role: role,
       suspension: sanction ? { until: sanction.until, reason: sanction.reason } : null,
       upgrade_request: upgrade || null,
+      welcome_pending: Boolean(welcome),
       id: data.user.id,
       createdAt: data.user.createdAt || null,
       name: data.user.name,
@@ -527,8 +548,9 @@ async function updateProfile(request, auth, env) {
 
   try {
     if (adminName) await env.DB.prepare('UPDATE "user" SET "name"=? WHERE "id"=?').bind(adminName, session.user.id).run();
-    if (!Object.keys(update).length) return json({ success: true, user: null });
-    const result = await auth.api.updateUser({ headers: request.headers, body: update });
+    const named = Boolean(adminName || update.name);
+    const result = Object.keys(update).length ? await auth.api.updateUser({ headers: request.headers, body: update }) : null;
+    if (named) await env.DB.prepare("DELETE FROM member_welcome WHERE user_id=?").bind(session.user.id).run();
     return json({ success: true, user: result && result.user ? result.user : null });
   } catch (error) {
     console.error("Profile update failed:", error);
@@ -785,6 +807,7 @@ const POST_COLUMNS = "p.id,p.title,p.topic,p.status,p.created_at,p.updated_at,u.
   "(SELECT source_name FROM community_sources WHERE post_id=p.id) AS source_name," +
   "(SELECT json_object('has_image',image_data IS NOT NULL,'image_ref',image_ref,'image_credit',image_credit,'image_alt',image_alt,'video_id',video_id,'video_start',video_start,'video_title',video_title,'video_credit',video_credit) FROM community_media WHERE post_id=p.id) AS media_json," +
   "(lower(u.role) IN ('admin','administrator')) AS author_admin," +
+  "(p.author_id='withdrawn-member') AS author_withdrawn," +
   "(p.author_id=?1) AS mine," +
   "EXISTS(SELECT 1 FROM community_pins pin WHERE pin.post_id=p.id) AS pinned," +
   "(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count," +
@@ -798,6 +821,7 @@ function normalizePost(row) {
   row.pinned = Boolean(row.pinned);
   row.liked = Boolean(row.liked);
   row.author_admin = Boolean(row.author_admin);
+  row.author_withdrawn = Boolean(row.author_withdrawn);
   row.comment_count = Number(row.comment_count || 0);
   row.like_count = Number(row.like_count || 0);
   if (row.body_length !== undefined) {
@@ -881,11 +905,11 @@ async function getCommunityPost(env, viewer, id) {
   const post = await env.DB.prepare("SELECT " + POST_COLUMNS + ",p.body FROM community_posts p JOIN user u ON u.id=p.author_id WHERE p.id=?2" + visibility)
     .bind(viewer.id || "", id).first();
   if (!post) return json({ error: "post_not_found" }, 404);
-  const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image,(lower(u.role) IN ('admin','administrator')) AS author_admin,(c.author_id=?) AS mine FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC, c.id ASC LIMIT 300")
+  const comments = await env.DB.prepare("SELECT c.id,c.body,c.created_at,u.name AS author_name,u.image AS author_image,(lower(u.role) IN ('admin','administrator')) AS author_admin,(c.author_id='withdrawn-member') AS author_withdrawn,(c.author_id=?) AS mine FROM community_comments c JOIN user u ON u.id=c.author_id WHERE c.post_id=? ORDER BY c.created_at ASC, c.id ASC LIMIT 300")
     .bind(viewer.id || "", id).all();
   return json({
     post: normalizePost(post),
-    comments: (comments.results || []).map((c) => Object.assign(c, { mine: Boolean(c.mine), author_admin: Boolean(c.author_admin) })),
+    comments: (comments.results || []).map((c) => Object.assign(c, { mine: Boolean(c.mine), author_admin: Boolean(c.author_admin), author_withdrawn: Boolean(c.author_withdrawn) })),
     viewer: { role: viewer.role, can_write: canWrite(viewer), can_moderate: viewer.role === "ADMIN" }
   });
 }
@@ -1098,6 +1122,8 @@ const MEMBER_SCHEMA = [
   "CREATE INDEX IF NOT EXISTS idx_member_upgrade_status ON member_upgrade_requests(status,created_at)",
   "CREATE TABLE IF NOT EXISTS member_sanctions (user_id TEXT PRIMARY KEY, until TEXT, reason TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
   "CREATE TABLE IF NOT EXISTS admin_audit (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, target_id TEXT NOT NULL, target_name TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+  // Members who have not chosen a nickname yet. The row goes when they save one.
+  "CREATE TABLE IF NOT EXISTS member_welcome (user_id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES user(id) ON DELETE CASCADE)",
   "CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit(created_at DESC)"
 ];
 let memberSchemaReady = false;
@@ -1110,7 +1136,7 @@ async function ensureAppSchema(env) {
 }
 
 // Display names that could impersonate the site or its operators.
-const RESERVED_NAME_KO = ["관리자", "운영자", "운영진", "운영팀", "관리인", "s급로봇연구소", "s급로봇", "sss로봇", "공식계정"];
+const RESERVED_NAME_KO = ["관리자", "운영자", "운영진", "운영팀", "관리인", "s급로봇연구소", "s급로봇", "sss로봇", "공식계정", "탈퇴한회원"];
 const RESERVED_NAME_EN = /\b(admin|administrator|moderator|official|system|sss\s*robotics|sssrobotics)\b/i;
 function isReservedName(name) {
   const text = String(name || "").normalize("NFKC").toLowerCase();
@@ -1202,7 +1228,7 @@ async function adminSanction(request, env, auth) {
   if (typeof id !== "string" || id.length > 128 || !["suspend", "unsuspend"].includes(action)) return json({ error: "invalid_request" }, 400);
   if (action === "suspend" && ![1, 7, 30, 0].includes(days)) return json({ error: "invalid_duration" }, 400);
   const adminId = guard.session.user.id;
-  if (id === adminId) return json({ error: "protected_account" }, 403);
+  if (id === adminId || id === WITHDRAWN_ID) return json({ error: "protected_account" }, 403);
   const target = await env.DB.prepare("SELECT name FROM user WHERE id=?").bind(id).first();
   if (!target) return json({ error: "user_not_found" }, 404);
   if (await storedRole(env, id) === "ADMIN") return json({ error: "protected_account" }, 403);
@@ -1229,7 +1255,7 @@ async function adminRemoveMember(request, env, auth) {
   const reason = cleanText(parsed.body.reason || "", 300) || "";
   if (typeof id !== "string" || id.length > 128) return json({ error: "invalid_request" }, 400);
   const adminId = guard.session.user.id;
-  if (id === adminId) return json({ error: "protected_account" }, 403);
+  if (id === adminId || id === WITHDRAWN_ID) return json({ error: "protected_account" }, 403);
   const target = await env.DB.prepare("SELECT name,email FROM user WHERE id=?").bind(id).first();
   if (!target) return json({ error: "user_not_found" }, 404);
   if (await storedRole(env, id) === "ADMIN") return json({ error: "protected_account" }, 403);

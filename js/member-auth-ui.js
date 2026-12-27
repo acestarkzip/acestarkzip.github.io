@@ -345,7 +345,7 @@
     q(".sss-benefits").hidden=mode!=="signup";
     q(".sss-google-label").textContent=mode==="signup"?tr("Google 계정으로 가입하기","Sign up with Google"):tr("Google 계정으로 로그인","Sign in with Google");
     dialog.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.setAttribute("aria-pressed",String(active));});
-    q(".sss-description").textContent=mode==="signup"?tr("로보틱스 연구와 기술을 함께 나누는 멤버가 되어보세요.","Become part of a community sharing robotics research."):tr("가입한 계정으로 로그인하여 연구 활동을 이어가세요.","Sign in to continue your research activity.");
+    q(".sss-description").textContent=mode==="signup"?tr("로보틱스 연구와 기술을 함께 나누는 연구원이 되어보세요.","Become part of a community sharing robotics research."):tr("가입한 계정으로 로그인하여 연구 활동을 이어가세요.","Sign in to continue your research activity.");
     q(".sss-switch-copy").textContent=mode==="signup"?tr("이미 계정이 있으신가요? ","Already have an account? "):tr("아직 계정이 없으신가요? ","New to SSSRobotics? ");
     q(".sss-switch").textContent=mode==="signup"?tr("로그인","Sign in"):tr("가입하기","Join");
     q(".sss-email-label").textContent=mode==="signup"?tr("이메일로 가입하기","Sign up with email"):tr("이메일로 로그인하기","Sign in with email");

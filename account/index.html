@@ -12,15 +12,16 @@
   <link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
   <link rel="stylesheet" href="/account/account.css?v=20261209-members-v1">
   <link rel="stylesheet" href="/account/workspace.css?v=20261217-gallery-admin-v1">
-  <script src="/account/account.js?v=20261217-admin-brand-v1" defer></script>
-  <script src="/js/member-auth-ui.js?v=20261226-session-60s-v1" defer></script>
+  <script src="/account/account.js?v=20261227-researcher-v1" defer></script>
+  <script src="/js/member-welcome.js?v=20261227-researcher-v1" defer></script>
+  <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
 <style>
 .account-bottom-actions{display:none!important;align-items:center;justify-content:space-between;gap:12px;text-align:left}
 .workspace-signed-in .account-main:has(.workspace-overview:not([hidden])) > .account-bottom-actions{display:flex!important}
 #outsideSignout{display:none;width:auto;margin:0;padding:9px 16px;color:#c8d7c9;white-space:nowrap}
 .workspace-signed-in #outsideSignout{display:inline-flex;align-items:center;justify-content:center}
 #outsideSignout:hover{border-color:#698b45;color:#d0efa0}
-.withdraw-section{margin-top:24px;padding-top:20px;border-top:1px solid #49332f}.withdraw-section h3{font-size:16px;color:#efa7a0;margin:0 0 8px}.withdraw-section p{font-size:12px;color:#aeb8af;line-height:1.7;margin:0 0 12px;word-break:keep-all}#withdrawButton{width:100%;min-height:44px;border:1px solid #83504b;border-radius:10px;background:#2a1b1a;color:#f0aba5;font:inherit;font-weight:600;cursor:pointer}#withdrawButton:disabled{opacity:.5;cursor:wait}.withdraw-section[hidden]{display:none!important}
+.withdraw-section{margin-top:24px;padding-top:20px;border-top:1px solid #49332f}.withdraw-section h3{font-size:16px;color:#efa7a0;margin:0 0 8px}.withdraw-section p{font-size:12px;color:#aeb8af;line-height:1.7;margin:0 0 12px;word-break:keep-all}.withdraw-all{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px;font-size:13px;line-height:1.6;color:#d5ddd6;word-break:keep-all;cursor:pointer}.withdraw-all input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#c96c63}#withdrawButton{width:100%;min-height:44px;border:1px solid #83504b;border-radius:10px;background:#2a1b1a;color:#f0aba5;font:inherit;font-weight:600;cursor:pointer}#withdrawButton:disabled{opacity:.5;cursor:wait}.withdraw-section[hidden]{display:none!important}
 </style>
 </head>
 <body class="member-account-page">
@@ -160,7 +161,7 @@
           </fieldset>
           <button class="account-submit" type="submit" id="saveProfile">프로필 저장</button>
         </form>
-        <button type="button" id="signoutButton" class="signout-button">로그아웃</button><section id="withdrawSection" class="withdraw-section" hidden><h3 id="withdrawTitle">회원 탈퇴</h3><p id="withdrawDescription">계정과 작성한 게시글, 댓글, 북마크가 삭제되며 복구할 수 없습니다.</p><button type="button" id="withdrawButton">탈퇴하기</button></section></div>
+        <button type="button" id="signoutButton" class="signout-button">로그아웃</button><section id="withdrawSection" class="withdraw-section" hidden><h3 id="withdrawTitle">회원 탈퇴</h3><p id="withdrawDescription">계정, 이메일, 프로필, 북마크가 바로 삭제되며 복구할 수 없습니다. 작성한 게시글과 댓글은 작성자가 ‘탈퇴한 회원’으로 바뀌어 커뮤니티에 남습니다. 탈퇴한 뒤에는 글을 직접 지울 수 없고 작성자 확인도 어려우니, 남기고 싶지 않은 글은 먼저 삭제하거나 아래 항목을 선택해 주세요.</p><label class="withdraw-all"><input type="checkbox" id="withdrawAll"><span id="withdrawAllLabel">내 게시글과 댓글도 모두 삭제 (내 글에 달린 다른 회원의 댓글도 함께 삭제됩니다)</span></label><button type="button" id="withdrawButton">탈퇴하기</button></section></div>
       </section>
 
       <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>

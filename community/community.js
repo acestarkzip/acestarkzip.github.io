@@ -36,10 +36,10 @@
     posted: "Your post has been published.", updated: "Your post has been updated.", postFailed: "Could not save this post.",
     comments: "Comments", bookmark: "Save", saved: "Saved", like: "Like",
     signInToWrite: "Sign in to write or comment.", memberOnly: "Posting and commenting are not open yet.",
-    suspended: "Your account is suspended, so posting, commenting and liking are unavailable.", adminBadge: "ADMIN",
+    suspended: "Your account is suspended, so posting, commenting and liking are unavailable.", adminBadge: "ADMIN", researcherBadge: "Researcher", withdrawn: "Former member",
     noComments: "No comments yet.", commentPlaceholder: "Write a helpful comment…",
     sendComment: "Send", commentFailed: "Could not add the comment.", commentAdded: "Comment added.",
-    member: "MEMBER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "Back to list",
+    member: "RESEARCHER", admin: "ADMIN", more: "Load more", readMore: "Read more", back: "Back to list",
     copyLink: "Copy link", copied: "Link copied.", confirmLeaveEdit: "Discard your changes?", cancelWrite: "Cancel", saveDraft: "Save draft", newPost: "Start over", draftSaved: "Draft saved", draftRestored: "Draft restored", draftEmpty: "There is nothing to save yet.", draftFailed: "Could not save the draft in this browser.", draftNoPhoto: "Draft saved without the photo (browser storage is full)", confirmCancel: "Stop writing? What you wrote will be deleted.", confirmCancelSaved: "Stop writing? Changes since your last saved draft will be deleted.", confirmStartOver: "Delete the saved draft and start over?", editAction: "Edit", deleteAction: "Delete", report: "Report",
     pin: "Pin", unpin: "Unpin", hide: "Hide", unhide: "Unhide", pinned: "PINNED", hiddenBadge: "HIDDEN", edited: "edited",
     confirmDeletePost: "Delete this post? Comments and likes will also be removed.",
@@ -65,10 +65,10 @@
     posted: "게시글이 등록되었습니다.", updated: "게시글이 수정되었습니다.", postFailed: "게시글을 저장하지 못했습니다.",
     comments: "댓글", bookmark: "북마크", saved: "저장됨", like: "좋아요",
     signInToWrite: "글쓰기와 댓글 작성은 로그인 후 이용할 수 있습니다.", memberOnly: "글쓰기와 댓글은 아직 열리지 않았습니다.",
-    suspended: "활동이 정지된 계정이라 글쓰기, 댓글, 좋아요를 할 수 없습니다.", adminBadge: "관리자",
+    suspended: "활동이 정지된 계정이라 글쓰기, 댓글, 좋아요를 할 수 없습니다.", adminBadge: "관리자", researcherBadge: "연구원", withdrawn: "탈퇴한 회원",
     noComments: "아직 댓글이 없습니다.", commentPlaceholder: "도움이 되는 댓글을 작성해 주세요.",
     sendComment: "등록", commentFailed: "댓글을 등록하지 못했습니다.", commentAdded: "댓글이 등록되었습니다.",
-    member: "MEMBER", admin: "ADMIN", more: "더 보기", readMore: "더보기", back: "목록으로",
+    member: "연구원", admin: "관리자", more: "더 보기", readMore: "더보기", back: "목록으로",
     copyLink: "링크 복사", copied: "링크를 복사했습니다.", confirmLeaveEdit: "수정한 내용을 저장하지 않고 나갈까요?", cancelWrite: "취소하기", saveDraft: "임시저장", newPost: "새로 쓰기", draftSaved: "임시저장됨", draftRestored: "임시저장한 글을 불러왔습니다", draftEmpty: "저장할 내용이 없습니다.", draftFailed: "이 브라우저에 임시저장하지 못했습니다.", draftNoPhoto: "사진을 뺀 내용만 임시저장됨 (브라우저 저장 공간 부족)", confirmCancel: "작성을 취소할까요? 작성 중인 내용이 삭제됩니다.", confirmCancelSaved: "작성을 취소할까요? 마지막 임시저장 이후 바뀐 내용이 삭제됩니다.", confirmStartOver: "임시저장한 글을 지우고 새로 쓸까요?", editAction: "수정", deleteAction: "삭제", report: "신고",
     pin: "상단 고정", unpin: "고정 해제", hide: "숨기기", unhide: "숨김 해제", pinned: "고정", hiddenBadge: "숨김", edited: "수정됨",
     confirmDeletePost: "이 게시글을 삭제할까요? 댓글과 좋아요도 함께 삭제됩니다.",
@@ -340,6 +340,13 @@
   }
 
   // ---------- post rendering ----------
+  // Everyone is a researcher unless they are an administrator or have left.
+  function authorName(item, className) {
+    const name = node("span", className, item.author_withdrawn ? t.withdrawn : item.author_name || t.researcherBadge);
+    if (item.author_admin) name.append(badge(t.adminBadge, "is-admin"));
+    else if (!item.author_withdrawn && item.author_name) name.append(badge(t.researcherBadge, "is-researcher"));
+    return name;
+  }
   function badge(text, className) { return node("span", "community-badge " + (className || ""), text); }
 
   function icon(path, size) {
@@ -617,8 +624,7 @@
     if (post.pinned) meta.append(badge(t.pinned, "is-pin"));
     if (post.status === "hidden") meta.append(badge(t.hiddenBadge, "is-hidden"));
     if (!detail) meta.append(topic);
-    const author = node("span", "community-author", post.author_name || "Member");
-    if (post.author_admin) author.append(badge(t.adminBadge, "is-admin"));
+    const author = authorName(post, "community-author");
     meta.append(author, timeNode(post.created_at, !detail));
     if (post.updated_at && post.created_at && post.updated_at !== post.created_at) meta.append(node("span", "community-edited", "(" + t.edited + ")"));
 
@@ -699,8 +705,7 @@
   function renderComment(post, comment, refresh) {
     const item = node("div", "community-comment");
     const meta = node("div", "community-comment-meta");
-    const name = node("span", "community-comment-name", comment.author_name || "Member");
-    if (comment.author_admin) name.append(badge(t.adminBadge, "is-admin"));
+    const name = authorName(comment, "community-comment-name");
     meta.append(name, node("span", "community-comment-date", formatDate(comment.created_at)));
     const tools = node("span", "community-comment-tools");
     if (comment.mine || isAdmin()) {
@@ -1653,6 +1658,12 @@
     if (postId) await openPost(postId, false);
     else if (params.get("view") === "moderation" && isAdmin()) await openModeration();
     else await showList();
+    if (params.get("write") === "1") { // "Write your first post" on the welcome screen
+      const clean = new URL(location.href);
+      clean.searchParams.delete("write");
+      history.replaceState(history.state, "", clean.href);
+      if (state.user) openComposer();
+    }
     if (wasWriting && state.user && $("composer").hidden) {
       const drafts = readDrafts();
       if ((drafts.auto || drafts.saved) && canWrite()) { composerReturn = { url: location.href, scrollY: 0 }; openComposer(); }

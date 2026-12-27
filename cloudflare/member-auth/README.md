@@ -186,3 +186,9 @@ The static Korean community page has a brand-image fallback. The member Worker a
 **Production rollout:** deploy the existing member Worker with all current DB bindings, variables, secrets, API route and cron preserved, and add `www.sssrobotics.com/community/*` to its routes (do not replace the API route). Then publish the static community page. Verify direct guest and logged-in navigation, both languages, existing post links, static asset requests, public photo response, and that hidden/deleted posts do not expose their title or body. Check the original HTML with a crawler user-agent, not just the JS-rendered browser DOM. Existing third-party link preview caches may require refreshing in the platform's sharing debugger.
 
 Run `node --test cloudflare/member-auth/community-social.test.mjs` before deploying.
+
+## Sign-up welcome and withdrawal
+
+- Every new account starts as `연구원-xxxx`; the Google account name is not stored as the display name. `member_welcome` (created automatically) marks accounts that have not chosen a nickname. `/api/members/me` returns `user.welcome_pending`, `js/member-welcome.js` shows the welcome screen, and saving a name through `/api/members/profile` removes the mark.
+- `POST /api/auth/delete-user` with the header `X-Community-Content: keep` moves the member's posts and comments to the shared `withdrawn-member` row before the account is deleted. Without the header everything is deleted, so older clients keep the behaviour they describe. Removal by an administrator always deletes everything.
+- API posts and comments carry `author_withdrawn`. The shared row is left out of member counts, lists and alerts, and cannot be removed or suspended.
