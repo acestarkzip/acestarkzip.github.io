@@ -77,6 +77,7 @@ test('paint-heavy pseudo and svg effects are covered, including important footer
   assert.match(css, /\[data-sss-perf-paused\]::before/);
   assert.match(css, /\[data-sss-perf-paused\]::after/);
   assert.match(css, /\[data-sss-perf-paused\] \.sss-community-orbit path/);
+  assert.match(css, /\[data-sss-perf-paused\] \.sss-community-aurora::before/);
   assert.match(css, /\.archive-cta\.archive-cta\[data-sss-perf-paused\]::after\s*\{\s*animation-play-state:paused!important/);
 });
 
@@ -125,4 +126,19 @@ test('visible neon CTA orbits continue through touch scrolling; offscreen and hi
   assert.equal(paused(community),false);
   winEvents.pagehide(); assert.ok(paused(community));
   winEvents.pageshow(); assert.equal(paused(community),false);
+});
+
+ test('Twin Aurora is scoped to both home CTAs and retains the accessible fallback', () => {
+  const source=readFileSync(join(root,'css/home-community-cinematic-v2.css'),'utf8');
+  assert.match(source,/sss-community-aurora-spin 9s linear infinite/);
+  assert.match(source,/sss-community-aurora::before\{animation:none!important\}/);
+  assert.match(source,/mask-composite:exclude/);
+  for(const file of ['index.html','en/index.html']) {
+    const html=readFileSync(join(root,file),'utf8');
+    assert.equal((html.match(/class="sss-community-aurora aurora-glow"/g)||[]).length,2);
+    assert.equal((html.match(/class="sss-community-aurora aurora-core"/g)||[]).length,2);
+    assert.equal((html.match(/class="sss-community-orbit"/g)||[]).length,2);
+    assert.match(html,/home-ui\.bundle\.css\?v=20261228-twin-aurora-v1/);
+    assert.match(html,/button-glow\.css\?v=20261228-twin-aurora-v1/);
+  }
 });

@@ -44,6 +44,7 @@ html body [data-sss-perf-paused],
 html body [data-sss-perf-paused]::before,
 html body [data-sss-perf-paused]::after,
 html body [data-sss-perf-paused] .sss-community-orbit path,
+html body [data-sss-perf-paused] .sss-community-aurora::before,
 html body main :is(#projects,#gallery,#blog,#library) .sss-footer-detail .archive-cta.archive-cta[data-sss-perf-paused]::after {
  animation-play-state:paused!important;
 }

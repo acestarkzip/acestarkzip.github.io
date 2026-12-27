@@ -30,6 +30,46 @@ async function ready(page,path){
   assert.equal(await page.locator(section+' .sss-unified-footer .sss-card-controls').count(),1,'native controls missing or duplicated');
  }
 }
+
+// The two featured CTAs use the same Twin Aurora design. Verify both the
+// compositor-friendly gradient and its SVG fallback in real browser contexts.
+async function verifyAurora(page,path,{reduced=false,touch=false}={}){
+ if(touch)assert.ok(await page.evaluate(()=>matchMedia('(max-width: 900px) and (pointer: coarse)').matches),'touch emulation missing');
+ for(const section of ['#about','#community']){
+  const cta=page.locator(section+' .sss-community-cta.archive-cta');
+  assert.equal(await cta.count(),1);
+  assert.equal(await cta.locator('.sss-community-aurora').count(),2);
+  if(!reduced) {
+   await cta.scrollIntoViewIfNeeded();
+   await page.waitForFunction(section=>!document.querySelector(section+' .sss-community-cta.archive-cta').hasAttribute('data-sss-perf-paused'),section);
+  }
+  const result=await cta.evaluate(async(el,{reduced,touch})=>{
+   const core=el.querySelector('.aurora-core'),fallback=el.querySelector('.orbit-beam');
+   const masked=getComputedStyle(core).display!=='none';
+   const state=()=>masked?getComputedStyle(core,'::before'):getComputedStyle(fallback);
+   const value=()=>masked?state().transform:state().strokeDashoffset;
+   const name=state().animationName,duration=state().animationDuration;
+   const before=value(),states=[];
+   if(!reduced){
+    for(let i=0;i<6;i++){
+     if(touch) {window.scrollBy(0,i%2?-2:2);window.dispatchEvent(new Event('scroll'));}
+     await new Promise(r=>setTimeout(r,45));
+     states.push(state().animationPlayState);
+    }
+   }
+   return {masked,name,duration,before,after:value(),states,paused:el.hasAttribute('data-sss-perf-paused')};
+  },{reduced,touch});
+  if(reduced)assert.equal(result.name,'none','reduced motion should stop aurora');
+  else {
+   assert.equal(result.duration,'9s');
+   assert.equal(result.name,result.masked?'sss-community-aurora-spin':'sss-community-corner-sweep');
+   assert.notEqual(result.before,result.after,'aurora did not move');
+   assert.ok(result.states.every(s=>s==='running')&&!result.paused,'visible aurora paused');
+  }
+ }
+ console.log('HOME_AURORA '+JSON.stringify({path,reduced,touch,result:'pass'}));
+}
+
 function controls(page,section){
  const grid=page.locator(section+' .sss-native-loop').first(),footer=page.locator(section+' .sss-unified-footer').first();
  const dots=footer.locator('.sss-unified-dots button'),buttons=footer.locator('.sss-card-controls button');
@@ -104,6 +144,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const path of ['/','/en/']){
    await ready(page,path);
+   await verifyAurora(page,path,{reduced:true});
    for(const section of ['#domains','#projects']){
     const c=controls(page,section),n=await c.dots.count();assert.ok(n>=2);
     await c.grid.scrollIntoViewIfNeeded();const start=await c.active();assert.ok(start>=0);
@@ -130,6 +171,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
   const p=await moving.newPage();await routeSite(p);
   for(const path of ['/','/en/']){
    await ready(p,path);
+   await verifyAurora(p,path);
    const c=controls(p,'#domains');await c.grid.scrollIntoViewIfNeeded();await c.grid.hover();
    const start=await c.active(),n=await c.dots.count();
    await c.next.evaluate(b=>{b.click();b.click();b.click();});
@@ -151,7 +193,10 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    assert.ok(Math.abs(during-before)>20,'touch must move track before release');
    await p.waitForFunction(i=>Array.from(document.querySelectorAll('#domains .sss-unified-dots button')).findIndex(n=>n.getAttribute('aria-current')==='true')!==i,start);
-   console.log('HOME_NATIVE_TOUCH pass');await touch.close();
+   console.log('HOME_NATIVE_TOUCH pass');
+   await verifyAurora(p,'/',{touch:true});
+   await ready(p,'/en/');await verifyAurora(p,'/en/',{touch:true});
+   await touch.close();
   }
  }finally{await browser.close();}
 }
