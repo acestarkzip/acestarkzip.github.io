@@ -9,6 +9,7 @@ on:
       - "cloudflare/visitor-counter-worker.js"
       - "cloudflare/visitor-stats.test.mjs"
       - "js/member-auth-ui.js"
+      - "js/member-welcome.js"
       - "index.html"
       - "en/index.html"
       - ".github/workflows/membership-source-check.yml"
@@ -45,6 +46,7 @@ jobs:
         run: |
           node --check cloudflare/member-auth/worker.js
           node --check js/member-auth-ui.js
+          node --check js/member-welcome.js
           node --check account/account.js
           node --check account/reset-password.js
           node --check community/community.js

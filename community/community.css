@@ -334,6 +334,7 @@ body:not(.community-moderation-view) .community-feed > .community-section-headin
 .community-post-meta { gap: 4px 10px; color: #98a59a; }
 .community-post-topic { padding: 0; border: 0; color: #a4d94e; font-size: 13px; font-weight: 700; }
 .community-author { color: #d5dfd6; font-weight: 500; }
+.community-badge.is-researcher { margin-left: 4px; padding: 0; border: 0; background: none; color: #9fb8a4; font-size: 13px; font-weight: 500; letter-spacing: 0; }
 .community-badge.is-admin { margin-left: 4px; padding: 0; border: 0; background: none; color: #f3c27a; font-size: 13px; font-weight: 500; letter-spacing: 0; }
 .community-edited { color: #98a59a; }
 .community-post-title { margin: 10px 0 8px; font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: -.015em; word-break: keep-all; }

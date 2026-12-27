@@ -26,7 +26,7 @@
       google: "Google 계정으로 계속하기", or: "또는 이메일로 계속하기",
       submitLogin: "로그인", submitSignup: "계정 만들기",
       legal: "계정을 만들면 SSS ROBOTICS의 서비스 이용 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.",
-      home: "홈으로", back: "← 홈페이지로 돌아가기", profileName: "표시 이름",
+      home: "홈으로", back: "← 홈페이지로 돌아가기", profileName: "닉네임 (커뮤니티에 공개됩니다)",
       bio: "소개", interests: "관심 기술 분야", save: "프로필 저장",
       logout: "로그아웃", role: "MEMBER", welcome: "회원님",
       loginSuccess: "로그인되었습니다.", signupSuccess: "회원가입 요청이 접수되었습니다. 이메일을 확인해 주세요.",
@@ -53,7 +53,7 @@
       google: "Continue with Google", or: "Or continue with email",
       submitLogin: "Sign in", submitSignup: "Create account",
       legal: "By creating an account, you agree to the SSS ROBOTICS terms and privacy policy.",
-      home: "Home", back: "← Back to homepage", profileName: "Display name",
+      home: "Home", back: "← Back to homepage", profileName: "Nickname (shown publicly)",
       bio: "Bio", interests: "Technical interests", save: "Save profile",
       logout: "Sign out", role: "MEMBER", welcome: "Member",
       loginSuccess: "You are signed in.", signupSuccess: "Sign-up request received. Check your email.",
@@ -449,7 +449,7 @@
   function btn(label,cls,fn){const b=el("button",cls||"",label);b.type="button";if(fn)b.addEventListener("click",fn);return b;}
   // D1 CURRENT_TIMESTAMP is UTC without a zone; Better Auth dates are ISO strings.
   function fmtDate(v){if(!v)return "—";let s=String(v);if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s))s=s.replace(" ","T")+"Z";const d=new Date(/^\d+$/.test(s)?Number(s)*(s.length<=10?1000:1):s);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(isEnglish?"en-US":"ko-KR",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Seoul"}).format(d):"—";}
-  function roleLabel(role){return ({user:tr2("연구원","RESEARCHER"),member:tr2("멤버","MEMBER"),admin:tr2("관리자","ADMIN"),administrator:tr2("관리자","ADMIN")})[String(role||"").toLowerCase()]||role;}
+  function roleLabel(role){return ({user:tr2("연구원","RESEARCHER"),member:tr2("연구원","RESEARCHER"),admin:tr2("관리자","ADMIN"),administrator:tr2("관리자","ADMIN")})[String(role||"").toLowerCase()]||role;}
   async function adminPost(path,body,method){return request(path,{method:method||"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});}
 
   function renderAdminOverview(root,d){
@@ -841,16 +841,19 @@
   });
 
   $("withdrawTitle").textContent=isEnglish?"Delete account":"회원 탈퇴";
-  $("withdrawDescription").textContent=isEnglish?"Your account, posts, comments and bookmarks will be deleted permanently. Comments on your deleted posts will also be removed.":"계정, 작성한 게시글과 댓글, 북마크가 영구 삭제됩니다. 삭제되는 게시글에 달린 댓글도 함께 삭제됩니다.";
+  $("withdrawDescription").textContent=isEnglish?"Your account, email, profile and bookmarks are deleted immediately and cannot be restored. Your posts and comments stay in the community under “Former member”. After you leave you cannot delete them yourself and it is hard to confirm who wrote them, so delete anything you do not want to keep first, or select the option below.":"계정, 이메일, 프로필, 북마크가 바로 삭제되며 복구할 수 없습니다. 작성한 게시글과 댓글은 작성자가 ‘탈퇴한 회원’으로 바뀌어 커뮤니티에 남습니다. 탈퇴한 뒤에는 글을 직접 지울 수 없고 작성자 확인도 어려우니, 남기고 싶지 않은 글은 먼저 삭제하거나 아래 항목을 선택해 주세요.";
+  $("withdrawAllLabel").textContent=isEnglish?"Also delete all my posts and comments (other members’ comments on my posts are deleted too)":"내 게시글과 댓글도 모두 삭제 (내 글에 달린 다른 회원의 댓글도 함께 삭제됩니다)";
   $("withdrawButton").textContent=isEnglish?"Delete my account":"탈퇴하기";
   $("withdrawButton").addEventListener("click",async()=>{
     if(!currentUser||["admin","administrator"].includes(String(currentUser.role||"").toLowerCase()))return;
     const word=isEnglish?"DELETE":"탈퇴";
-    const answer=prompt(isEnglish?"This action cannot be undone. Type DELETE to confirm.":"탈퇴하면 복구할 수 없습니다. 계속하려면 '탈퇴'를 입력해 주세요.");
+    const all=$("withdrawAll").checked;
+    const kept=all?(isEnglish?"All your posts and comments will be deleted.":"작성한 게시글과 댓글이 모두 삭제됩니다."):(isEnglish?"Your posts and comments will stay under “Former member”.":"작성한 게시글과 댓글은 ‘탈퇴한 회원’ 이름으로 남습니다.");
+    const answer=prompt(kept+" "+(isEnglish?"This action cannot be undone. Type DELETE to confirm.":"탈퇴하면 복구할 수 없습니다. 계속하려면 '탈퇴'를 입력해 주세요."));
     if(answer!==word)return;
     const button=$("withdrawButton");button.disabled=true;
     try{
-      const data=await request("/api/auth/delete-user",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({})});
+      const data=await request("/api/auth/delete-user",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json","X-Community-Content":all?"delete":"keep"},body:JSON.stringify({})});
       if(data.success!==true)throw new Error(isEnglish?"Account deletion could not be confirmed.":"계정 삭제를 확인하지 못했습니다.");
       currentUser=null;clearInterval(registrationTimer);registrationUnread=0;
       const next=new URL(isEnglish?"/account/?lang=en":"/account/",location.origin);next.searchParams.set("withdrawn","1");location.replace(next.href);
