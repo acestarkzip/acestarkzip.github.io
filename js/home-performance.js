@@ -1,23 +1,56 @@
 (() => {
   "use strict";
-  // Static sections survive the homepage's dynamically generated card controls.
+  // Observe the individual animated elements, not their often very tall sections.
+  // The approved animation keyframes and visible-state styles remain unchanged.
   if (!("IntersectionObserver" in window)) return;
-  const sections = Array.from(document.querySelectorAll("#about,#approach,#community,#projects,#gallery,#blog,#library"));
-  if (!sections.length) return;
-  const visible = new Map(sections.map(section => [section, true]));
-  const update = section => {
-    section.toggleAttribute("data-sss-perf-paused", document.hidden || !visible.get(section));
+  const selector = [
+    ".archive-cta", ".sss-method-step", ".sss-contact-submit",
+    ".sss-academy-launch-link", ".sss-academy-launch-cta",
+    ".about-page .ab-buttons a", ".project-section-footer .text-link",
+    ".visual-glow", ".orbit-outer", ".orbit-middle"
+  ].join(",");
+  const visible = new Map();
+  let pageActive = true;
+  const update = element => {
+    element.toggleAttribute("data-sss-perf-paused", !pageActive || document.hidden || !visible.get(element));
   };
-  const observer = new window.IntersectionObserver(entries => {
+  const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!visible.has(entry.target)) continue;
-      visible.set(entry.target, entry.isIntersecting);
+      visible.set(entry.target, entry.isIntersecting && entry.intersectionRatio > 0);
       update(entry.target);
     }
-  }, { rootMargin: "0px", threshold: 0 });
-  for (const section of sections) {
-    update(section);
-    observer.observe(section);
+  }, { threshold: [0, 0.001] });
+  const observe = element => {
+    if (visible.has(element)) return;
+    visible.set(element, false);
+    update(element);
+    observer.observe(element);
+  };
+  const scan = root => {
+    if (root.nodeType === 1 && root.matches(selector)) observe(root);
+    root.querySelectorAll?.(selector).forEach(observe);
+  };
+  scan(document);
+  // Runtime-rendered CTA controls inherit the same policy; ignore text-only mutations.
+  if ("MutationObserver" in window) {
+    new MutationObserver(records => {
+      let removed = false;
+      for (const record of records) {
+        for (const node of record.addedNodes) if (node.nodeType === 1) scan(node);
+        for (const node of record.removedNodes) if (node.nodeType === 1) removed = true;
+      }
+      if (removed) for (const element of visible.keys()) {
+        if (!element.isConnected) {
+          observer.unobserve(element);
+          visible.delete(element);
+          element.removeAttribute("data-sss-perf-paused");
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
   }
-  document.addEventListener("visibilitychange", () => sections.forEach(update));
+  const sync = () => visible.forEach((_, element) => update(element));
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pagehide", () => { pageActive = false; sync(); });
+  window.addEventListener("pageshow", () => { pageActive = true; sync(); });
 })();
