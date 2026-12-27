@@ -16,7 +16,7 @@ class Element {
 }
 const attr = 'data-sss-perf-paused';
 const paused = el => el.attrs.has(attr);
-function setup() {
+function setup(touch = false) {
   const elements = ['.archive-cta','.sss-contact-submit','.sss-academy-launch-cta','.sss-method-step'].map(s => new Element(s));
   let visibility, mutation;
   const docEvents = {}, winEvents = {};
@@ -24,7 +24,8 @@ function setup() {
     hidden: false, body: {}, querySelectorAll: selector => elements.filter(e => e.matches(selector)),
     addEventListener: (name, cb) => docEvents[name] = cb
   };
-  const window = { addEventListener: (name, cb) => winEvents[name] = cb };
+  let timer;
+  const window = { addEventListener: (name, cb) => winEvents[name] = cb, matchMedia: () => ({ matches: touch }) };
   class IntersectionObserver {
     constructor(cb, options) { this.cb=cb; this.options=options; this.targets=new Set(); visibility=this; }
     observe(el) { this.targets.add(el); }
@@ -36,8 +37,8 @@ function setup() {
     observe() {}
   }
   window.IntersectionObserver=IntersectionObserver; window.MutationObserver=MutationObserver;
-  vm.runInNewContext(script,{window,document,IntersectionObserver,MutationObserver});
-  return {elements, visibility, mutate: records=>mutation(records),document,docEvents,winEvents};
+  vm.runInNewContext(script,{window,document,IntersectionObserver,MutationObserver, setTimeout: cb => {timer=cb;return 1;}, clearTimeout: () => {timer=null;} });
+  return {elements, visibility, mutate: records=>mutation(records),document,docEvents,winEvents, settleScroll: () => timer?.()};
 }
 test('all animated targets are initially suspended; only visible elements resume', () => {
   const {elements,visibility} = setup();
@@ -77,4 +78,21 @@ test('paint-heavy pseudo and svg effects are covered, including important footer
   assert.match(css, /\[data-sss-perf-paused\]::after/);
   assert.match(css, /\[data-sss-perf-paused\] \.sss-community-orbit path/);
   assert.match(css, /\.archive-cta\.archive-cta\[data-sss-perf-paused\]::after\s*\{\s*animation-play-state:paused!important/);
+});
+
+test('touch scroll temporarily pauses decoration without changing desktop behavior', () => {
+  const {elements,visibility,winEvents,settleScroll}=setup(true);
+  visibility.signal(elements[0],true);
+  winEvents.scroll();
+  assert.ok(elements.every(paused));
+  visibility.signal(elements[1],true);
+  assert.equal(paused(elements[1]),true);
+  winEvents.scroll(); settleScroll();
+  assert.equal(paused(elements[0]),false);
+  assert.equal(paused(elements[1]),false);
+  assert.equal(paused(elements[2]),true);
+  const desktop=setup(false);
+  desktop.visibility.signal(desktop.elements[0],true);
+  desktop.winEvents.scroll();
+  assert.equal(paused(desktop.elements[0]),false);
 });
