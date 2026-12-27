@@ -162,7 +162,7 @@ const relatedTo=(a,lang)=>pages.filter(x=>x!==a&&(baekgu(a)?baekgu(x):x.category
 }).join('\n');
 const totals={albums:albums.length,photos:albums.reduce((n,a)=>n+a.photos,0),videos:albums.reduce((n,a)=>n+a.videos,0)};
 function listPage(html,lang){
-  html=html.replace(/\/js\/gallery\.js\?v=[^"]+/,"/js/gallery.js?v=20261227-seo-links-v1");
+  html=html.replace(/\/js\/gallery\.js\?v=[^"]+/,"/js/gallery.js?v=20261227-whole-v1");
   const t=LANG[lang];
   for(const [k,n] of Object.entries(totals))html=once(html,new RegExp(`(data-stat="${k}">)[^<]*(</dd>)`),(_,a,b)=>a+n.toLocaleString(t.locale)+b,`${lang} ${k} total`);
   html=once(html,/(<p id="gallery-status" role="status">)[^<]*(<\/p>)/,(_,a,b)=>a+t.albums(albums.length)+b,lang+' status');
