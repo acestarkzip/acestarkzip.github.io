@@ -208,7 +208,7 @@
     (block ? group : band).observe(state.anchor);
   }
 
-  /* Header menu: once the scroll has settled on the chosen section, count up again there.
+  /* Header menu and assistant menu: once the scroll has settled on the chosen section, count up again there.
      Counters of that section hold still on the way so they play once, on arrival. */
   function replayOnArrival(hash) {
     arrival?.cancel();
@@ -221,10 +221,12 @@
     if (!found.length) return;
     const inputs = ["wheel", "touchstart", "keydown"];
     const began = performance.now();
-    let frame = 0, lastY = window.scrollY, movedAt = began;
+    const startY = window.scrollY;
+    let frame = 0, lastY = startY, movedAt = began;
     const release = () => {
       cancelAnimationFrame(frame);
       inputs.forEach(type => removeEventListener(type, cancel, true));
+      document.removeEventListener("scrollend", landed);
       arrival = null;
     };
     // The visitor took over: let first-time counters run as usual, without a replay.
@@ -236,12 +238,20 @@
       if (Math.abs(window.scrollY - lastY) >= 1) { lastY = window.scrollY; movedAt = now; }
       if (now - began < 400 || now - movedAt < 150) { frame = requestAnimationFrame(check); return; }
       // On a slow load the jump may come later: wait until the section is really on screen.
-      const box = section.getBoundingClientRect();
-      if (box.top > window.innerHeight / 2 || box.bottom <= 0) {
+      if (!onScreen()) {
         if (now - began > 5000) return cancel();
         frame = requestAnimationFrame(check);
         return;
       }
+      play();
+    };
+    const onScreen = () => {
+      const box = section.getBoundingClientRect();
+      return box.top <= window.innerHeight / 2 && box.bottom > 0;
+    };
+    // Browsers that report the end of a scroll start the count at that very moment; others use the pause above.
+    const landed = () => { if (window.scrollY !== startY && onScreen()) play(); };
+    const play = () => {
       release();
       for (const node of found) {
         const state = entries.get(node), rect = node.getBoundingClientRect();
@@ -252,6 +262,7 @@
         start(state);
       }
     };
+    document.addEventListener("scrollend", landed);
     arrival = { nodes: new Set(found), cancel };
     inputs.forEach(type => addEventListener(type, cancel, { passive: true, capture: true }));
     frame = requestAnimationFrame(check);
@@ -261,6 +272,11 @@
     const link = event.target.closest?.(".site-header .primary-nav a[href*='#']");
     if (link && link.hash && link.pathname === location.pathname && !motion.matches) replayOnArrival(link.hash);
   }, true);
+
+  // The assistant scrolls by script after its panel has closed, so it announces the section itself.
+  document.addEventListener("sss:section-scroll", event => {
+    if (event.detail && !motion.matches) replayOnArrival("#" + event.detail);
+  });
 
   collect();
   // Later deferred scripts build the English archive total, so finish the setup after them.

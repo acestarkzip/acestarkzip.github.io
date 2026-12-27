@@ -24,7 +24,7 @@ function setup(values, reduced = false, block = null) {
   }
   const motion = { matches: reduced, addEventListener(_,fn) { this.change=fn; }, removeEventListener() {} };
   const context = {
-    IntersectionObserver, MutationObserver, window:{IntersectionObserver,MutationObserver,matchMedia:()=>motion,innerHeight:800,scrollY:0},
+    IntersectionObserver, MutationObserver, window:{IntersectionObserver,MutationObserver,matchMedia:()=>motion,innerHeight:800,scrollY:0,addEventListener(){}},
     matchMedia:()=>motion, CSS:{supports:()=>true}, Intl, getComputedStyle:()=>({color:"rgb(164, 228, 76)"}),
     location:{hash:"",pathname:"/"},
     document:{documentElement:{lang:"ko-KR",scrollHeight:8000},querySelectorAll:()=>nodes,hidden:false,addEventListener(){}},
