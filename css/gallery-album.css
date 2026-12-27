@@ -24,6 +24,8 @@
 .ga-row.is-solo figure:not(:has(figcaption)){grid-template-columns:minmax(0,min(100%,calc(var(--r)*640px)))}
 .ga .is-play::after{content:"";position:absolute;z-index:3;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(8,14,10,.78) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23e9ffd0%22%3E%3Cpath d=%22m9 6.5 9 5.5-9 5.5z%22/%3E%3C/svg%3E") center/32px no-repeat;pointer-events:none}
 
+/* Photos open enlarged when tapped; the corner mark says so. */
+.ga .is-zoom::after{content:"";position:absolute;z-index:3;right:10px;bottom:10px;width:34px;height:34px;border-radius:8px;background:rgba(8,14,10,.78) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23e9ffd0%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6%22/%3E%3C/svg%3E") center/20px no-repeat;pointer-events:none}
 .ga-from{margin:0;font-size:16px;word-break:keep-all}
 .ga-from a{display:inline-flex;align-items:center;min-height:44px;color:#c0cbbd;text-decoration:underline;text-decoration-color:#5c7d38;text-underline-offset:5px}
 .ga-from a:hover{color:#fff}

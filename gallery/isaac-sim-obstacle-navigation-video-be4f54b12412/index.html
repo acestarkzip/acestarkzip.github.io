@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -83,7 +83,7 @@
 <header class="ph"><div class="shell ph-inner">
 <nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
 <span class="ph-kicker"><time datetime="2026-11-25">2026.11.25</time> · 시뮬레이션 · 영상 1</span><h1>Isaac Sim · 장애물 주행 영상</h1><p class="ph-lead">Isaac Sim 장애물 환경에서 이동 로봇의 주행과 카메라 시점을 확인한 영상입니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/gallery/?album=be4f54b1-2412-412b-b6cd-1029f864a811&amp;media=0" rel="nofollow">영상 크게 보기</a></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/archive/urdf-robot-import-sensors/">관련 기술 글 읽기</a></div>
 </div></header>
 <div class="shell gx-body">
 <section class="ga-rows" aria-label="기록 사진과 영상">

@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -88,7 +88,7 @@
 <section class="ga-watch" data-toc="여러 로봇 장면과 LiDAR 센서 시각화, 가상 환경 구성을 함께 담았습니다" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/a4274b3c-06ed-478c-8b41-8b2fa76e9314?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/a4274b3c-06ed-478c-8b41-8b2fa76e9314" style="aspect-ratio:1.6" aria-label="여러 로봇 장면과 LiDAR 센서 시각화, 가상 환경 구성을 함께 담았습니다"></video>
 <div class="ga-side"><h2 class="ga-about">앨범 소개</h2><p class="ga-text">다중 로봇 장면과 LiDAR 센서 시각화, 가상 환경 구성을 담은 2026년 12월 9일 영상 기록입니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/gallery/isaac-sim-multi-robot-and-sensor-visualization-video-6cd23a061b6c/">앨범 전체 보기</a></div></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/gallery/isaac-sim-multi-robot-and-sensor-visualization-video-6cd23a061b6c/">앨범 전체 보기</a><a class="ga-button" href="/archive/isaac-sim-ros2-lidar-differential-drive/">관련 기술 글 읽기</a></div></div>
 </section>
 <nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기</a></div><ul>
 <li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><i class="ga-thumb"><img src="/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>

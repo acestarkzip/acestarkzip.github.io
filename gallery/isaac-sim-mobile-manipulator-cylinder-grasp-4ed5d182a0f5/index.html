@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -83,7 +83,7 @@
 <header class="ph"><div class="shell ph-inner">
 <nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
 <span class="ph-kicker"><time datetime="2026-12-16">2026.12.16</time> · 시뮬레이션 · 영상 2</span><h1>Isaac Sim · 이동형 로봇 원통 집기</h1><p class="ph-lead">이동형 로봇팔이 작업대 위 색상 원통에 접근해 집기 동작을 시도하는 Isaac Sim 장면입니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/gallery/?album=4ed5d182-a0f5-4b0a-a14f-ac0cf3aae934&amp;media=0" rel="nofollow">영상 크게 보기</a></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/archive/mobile-dock-cup-pick-integration/">관련 기술 글 읽기</a></div>
 </div></header>
 <div class="shell gx-body">
 <section class="ga-rows" aria-label="기록 사진과 영상">

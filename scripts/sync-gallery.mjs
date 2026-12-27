@@ -26,12 +26,12 @@ const LANG={
     cat:{simulation:'시뮬레이션',robotics:'실물 로봇',research:'연구 활동',events:'현장·행사'},other:'연구',
     kind:{photo:'사진 앨범',video:'영상 앨범',mixed:'사진 + 영상'},photo:'사진',video:'영상',photo1:'사진',video1:'영상',date:'기록일',
     photos:n=>`사진 ${n}`,videos:n=>`영상 ${n}`,albums:n=>`${n}개 앨범`,
-    viewer:{photo:'사진 크게 보기',video:'영상 크게 보기',mixed:'사진·영상 크게 보기'},archive:'관련 기술 글 읽기',devlog:'개발일지 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',about:'앨범 소개',siblings:'이 앨범의 다른 영상',album:'앨범 전체 보기',project:'백구 프로젝트 보기',records:'프로젝트 연구 기록'},
+    archive:'관련 기술 글 읽기',devlog:'개발일지 읽기',all:'갤러리 전체보기',media:'기록 사진과 영상',play:'영상 재생',enlarge:'크게 보기',more:'관련 연구 앨범',about:'앨범 소개',siblings:'이 앨범의 다른 영상',album:'앨범 전체 보기',project:'백구 프로젝트 보기',records:'프로젝트 연구 기록'},
   en:{prefix:'/en',home:'HOME',gallery:'GALLERY',brand:'SSS Robotics',locale:'en-US',
     cat:{simulation:'Simulation',robotics:'Robotics',research:'Research',events:'Events'},other:'Research',
     kind:{photo:'PHOTO ALBUM',video:'VIDEO ALBUM',mixed:'PHOTO + VIDEO'},photo:'Photos',video:'Videos',photo1:'Photo',video1:'Video',date:'Recorded',
     photos:n=>`${n} photo${n===1?'':'s'}`,videos:n=>`${n} video${n===1?'':'s'}`,albums:n=>`${n} album${n===1?'':'s'}`,
-    viewer:{photo:'Enlarge photos',video:'Enlarge videos',mixed:'Enlarge photos and videos'},archive:'Read related research note',devlog:'Read the devlog',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',about:'About this album',siblings:'More videos in this album',album:'View the whole album',project:'View the BAEKGU project',records:'Project research records'}
+    archive:'Read related research note',devlog:'Read the devlog',all:'View the full gallery',media:'Photos and videos',play:'Play video',enlarge:'Enlarge',more:'Related research albums',about:'About this album',siblings:'More videos in this album',album:'View the whole album',project:'View the BAEKGU project',records:'Project research records'}
 };
 // Korean text left in an English field is never published as English.
 const text=(v,lang)=>{
@@ -84,6 +84,9 @@ for(const a of albums){
 await save(manifest,manifestBefore,JSON.stringify(listed,null,2)+'\n');
 if(albums.length!==data.length)throw Error('Invalid or untranslated published album; refusing to silently omit records');
 const pages=albums;
+// Related article of an album: the link set in the admin centre, or else the pair listed in data/gallery-articles.json.
+const articles=JSON.parse(await read('data/gallery-articles.json'));
+const articleOf=a=>text(a.archive,'ko')?a.archive:articles[slugs.get(a.id)]?{ko:`/archive/${articles[slugs.get(a.id)]}/`}:{};
 const pagePath=(a,lang)=>`${LANG[lang].prefix}/gallery/${slugs.get(a.id)}/`;
 const titleOf=(a,lang)=>text(a.title,lang);
 const baekgu=a=>/백구|baekgu/i.test(titleOf(a,'ko')+' '+titleOf(a,'en'));
@@ -196,12 +199,13 @@ async function albumPage(shell,a,lang,watch=null){
     .replace(/<link rel="stylesheet" href="\/css\/stat-countup\.css[^>]*>\n?/,'')
     .replace(/<script src="\/js\/(project-collection|stat-countup)\.js[^>]*><\/script>\n?/g,'');
   h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261227-v2" defer></script>','gallery script');
-  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">\n</head>','album styles');
+  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">\n</head>','album styles');
   h=once(h,/(<body class="[^"]*\bgallery-page\b[^"]*)"/,(_,x)=>x+' gallery-album-page"','body');
-  const archive=[text(a.archive,lang),lang==='en'&&typeof a.archive?.ko==='string'?'/en'+a.archive.ko:''].find(p=>/^\/(en\/)?archive\/[a-z0-9-]+\/$/.test(p));
+  const linked=articleOf(a),archive=[text(linked,lang),lang==='en'&&typeof linked.ko==='string'?'/en'+linked.ko:''].find(p=>/^\/(en\/)?archive\/[a-z0-9-]+\/$/.test(p));
   const button=(href,label,primary=false,attrs='')=>`<a class="ga-button${primary?' is-primary':''}" href="${href}"${attrs}>${label}</a>`;
-  const article=archive&&await exists(archive.slice(1)+'index.html')?button(archive,baekgu(a)?t.devlog:t.archive):'';
-  const project=baekgu(a)?button(t.prefix+'/projects/baekgu/',t.project):'';
+  const article=archive&&await exists(archive.slice(1)+'index.html')?button(archive,baekgu(a)?t.devlog:t.archive,!watch)
+    :lang==='en'&&linked.ko?button(linked.ko,t.archive+' (Korean)',!watch,' hreflang="ko"'):''; // not translated yet
+  const project=baekgu(a)?button(t.prefix+'/projects/baekgu/',t.project,!watch&&!article):'';
   const image=(m,i,large)=>{
     const thumb=thumbOf(m),src=large&&m.type==='photo'?mediaURL(m.src):thumb,[w,h]=sizeOf(m),alt=text(m.alt,lang)||captions[i]||title;
     return src?`<img src="${esc(src)}" alt="${esc(alt)}" width="${w}" height="${h}" loading="${i<2?'eager':'lazy'}" decoding="async"${src.startsWith('/')?' draggable="false" data-gx-protect="1"':''}><span class="gx-shield" aria-hidden="true"></span>`:'';
@@ -211,7 +215,7 @@ async function albumPage(shell,a,lang,watch=null){
     const rights=m.thirdParty?`<span class="gx-rights-note">${lang==='ko'?'외부 저작물 · 권리는 해당 저작권자에게 있습니다':'Third-party content · rights remain with the respective owner'}</span>`:'';
     // The table of contents (js/list-navigation.js) lists every picture by the first sentence of its caption.
     const kind=still?t.photo1:t.video1,n=a.media.filter(x=>(x.type==='photo')===still).indexOf(m)+1,label=captions[i]?firstSentence(captions[i],lang):kind+' '+n;
-    return `<figure data-toc="${esc(label)}"${captions[i]?` data-toc-note="${kind} ${n}"`:''} style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?'':' is-play'}" ${videoID(m)?`href="${watchPath(a,lang,m)}" data-viewer="${viewer(m.index)}"`:`href="${viewer(m.index)}" rel="nofollow"`} aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
+    return `<figure data-toc="${esc(label)}"${captions[i]?` data-toc-note="${kind} ${n}"`:''} style="--r:${ratioOf(m)}"${ratioOf(m)<1?' class="is-tall"':''}><a class="gx-card-media is-ready${thumbOf(m)?'':' is-fallback'}${still?' is-zoom':' is-play'}" ${videoID(m)?`href="${watchPath(a,lang,m)}" data-viewer="${viewer(m.index)}"`:`href="${viewer(m.index)}" rel="nofollow"`} aria-label="${esc(`${still?t.enlarge:t.play}: ${alt}`)}">${image(m,i,large)}</a>`+
       `${captions[i]||rights?`<figcaption>${captions[i]?`<span>${esc(captions[i])}</span>`:''}${rights}</figcaption>`:''}</figure>`;
   };
   const rows=()=>rowsOf(a.media).map(({items,sum})=>{
@@ -224,7 +228,7 @@ async function albumPage(shell,a,lang,watch=null){
   const head=watch
     ?`${kicker}<h1>${esc(title)}</h1><p class="ga-from"><a href="${pagePath(a,lang)}">${esc(titleOf(a,lang))}</a></p>`
     :`${kicker}<h1>${esc(title)}</h1>${lead?`<p class="ph-lead">${esc(lead)}</p>`:''}
-<div class="ga-actions">${button(viewer(a.media.some(m=>m.index===a.coverIndex)?a.coverIndex:a.media[0].index),t.viewer[kindOf(a)],true,' rel="nofollow"')}${article}${project}</div>`;
+${article||project?`<div class="ga-actions">${article}${project}</div>`:''}`;
   // The heading already shows the first sentence of the caption, so the text beside the video is what follows it.
   // A one-sentence caption leaves nothing to add; the album description then tells what the clip belongs to.
   const rest=watch&&!text(watch.alt,lang)?lead.replace(/^.+?[.!?](?=\s|$)/s,'').trim():lead,about=text(a.description,lang);
@@ -324,4 +328,6 @@ map=once(map,/( *<url><loc>https:\/\/www\.sssrobotics\.com\/en\/gallery\/<\/loc>
 await save('sitemap.xml',sitemap,map);
 
 if(check&&changed.length){console.error('Out of date: '+changed.join(', ')+'\nRun node scripts/sync-gallery.mjs');process.exit(1);}
+const unlinked=albums.filter(a=>!articleOf(a).ko);
+if(unlinked.length)console.log('Albums without a related article: '+unlinked.map(a=>slugs.get(a.id)).join(', '));
 console.log(changed.length?'Updated: '+changed.join(', '):'Already up to date',`(${totals.albums} albums, ${totals.photos} photos, ${totals.videos} videos, ${pages.length} album pages)`);

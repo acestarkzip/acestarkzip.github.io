@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
 </head><body class="en-page gallery-page gallery-album-page">
 <header class="site-header"><div class="header-inner shell">
 <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home"><img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="SSS Robotics logo" width="90" height="90"><span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span></a>
@@ -59,7 +59,7 @@
 <header class="ph"><div class="shell ph-inner">
 <nav class="ph-crumb" aria-label="Breadcrumb"><a href="/en/">HOME</a><span aria-hidden="true">/</span><a href="/en/gallery/">GALLERY</a><span aria-hidden="true">/</span><span aria-current="page">Simulation</span></nav>
 <span class="ph-kicker"><time datetime="2026-12-07">2026.12.07</time> · Simulation · 1 video</span><h1>Isaac Sim · Warehouse Robot Navigation Video</h1><p class="ph-lead">A simulated logistics scene with mobile robots and a warehouse vehicle navigating in Isaac Sim.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/en/gallery/?album=9808491e-2891-4ef1-88e6-56f88c2fd426&amp;media=0" rel="nofollow">Enlarge videos</a></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/archive/nav2-multi-robot-automated-validation/" hreflang="ko">Read related research note (Korean)</a></div>
 </div></header>
 <div class="shell gx-body">
 <section class="ga-rows" aria-label="Photos and videos">
