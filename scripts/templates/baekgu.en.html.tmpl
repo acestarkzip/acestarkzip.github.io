@@ -1,0 +1,77 @@
+<main class="project-collection-main bk">
+<section class="bk-hero">
+<img class="bk-hero-image" src="/images/projects/baekgu-model-isaac-sim.webp" alt="White quadruped robot BAEKGU standing on a grid floor, an Isaac Sim simulation model" width="1481" height="834" fetchpriority="high" decoding="async">
+<div class="bk-shell bk-hero-copy">
+<nav class="bk-crumb" aria-label="Breadcrumb"><a href="/en/projects/">Projects</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU project</span></nav>
+<img class="bk-logo" src="/images/projects/baekgu-logo-dark.svg?v=20261225-logo-v3" alt="BAEKGU" width="2067" height="557">
+<h1>BAEKGU<br>quadruped robot</h1>
+<p class="bk-hero-lead">A four-legged robot that learns to walk with reinforcement learning and is driven from a phone. It walks in simulation today, and we are now preparing the first physical unit.</p>
+<div class="bk-buttons"><a class="bk-button is-primary" href="#log">See how it is built</a><a class="bk-button" href="https://github.com/acestarkzip/baekgu">GitHub repository</a></div>
+</div>
+</section>
+<section class="bk-specs" aria-label="Unit 1 at a glance"><dl class="bk-shell">
+<div><dt>Joints</dt><dd>12, three per leg</dd></div><div><dt>Weight</dt><dd>2.3&nbsp;kg in simulation</dd></div><div><dt>Smart servos</dt><dd>STS3215-C018, 12&nbsp;V</dd></div><div><dt>Training and testing</dt><dd>Isaac Lab, MuJoCo, ROS 2</dd></div>
+</dl></section>
+<section class="bk-shell bk-section" aria-labelledby="bk-status">
+<h2 id="bk-status">Where the project stands</h2><p class="bk-lead">Simulation results and hardware results are listed separately. An assembled robot has not walked yet.</p>
+<h3 class="bk-lane-title">Simulation</h3><ol class="bk-lane">
+<li><span>Done</span>Gait training</li>
+<li><span>Done</span>Policy that uses only onboard sensors</li>
+<li><span>Done</span>Phone control</li>
+<li><span>Done</span>Walking again in a second simulator</li>
+<li class="is-now"><span>In progress</span>Retraining with measured servo behavior</li>
+</ol>
+<h3 class="bk-lane-title">Hardware</h3><ol class="bk-lane">
+<li><span>Done</span>12 servos connected and measured without load</li>
+<li class="is-now"><span>In progress</span>Print fit tests and front leg design</li>
+<li class="is-next"><span>Next</span>Servo load and heat tests</li>
+<li class="is-next"><span>Next</span>One leg, then full assembly</li>
+<li class="is-next"><span>Next</span>Stand, walk slowly, stop</li>
+</ol>
+<p class="bk-note">Based on records up to 27 December 2026</p>
+</section>
+<section class="bk-shell bk-section" aria-labelledby="bk-falls">
+<h2 id="bk-falls">Finding out why it fell, one cause at a time</h2><p class="bk-lead">Bars show the number of falls before and after each fix. The tests differ, so compare only within one item.</p>
+<div class="bk-falls">
+<div><h3>Rotor inertia</h3><p>The simulated legs swung more easily than real ones. We added the missing value and retrained.</p>
+<dl class="bk-bars"><div><dt>Before</dt><dd style="--v:1">436 falls</dd></div><div class="is-after"><dt>After</dt><dd style="--v:0">0 falls</dd></div></dl>
+<p class="bk-note">Isaac Lab forward test, policies #2 and #6. 23–24 December</p></div>
+<div><h3>Foot shape</h3><p>Moving to MuJoCo, the foot had been simplified to a small ball. We replaced it with the shape measured from the model.</p>
+<dl class="bk-bars"><div><dt>Before</dt><dd style="--v:1">124 falls</dd></div><div class="is-after"><dt>After</dt><dd style="--v:0.056">7 falls</dd></div></dl>
+<p class="bk-note">96 MuJoCo trials, policy #6. 24 December</p></div>
+<div><h3>Servo delay</h3><p>We retrained with servos that respond late, as real ones do. The new policy falls far less than the earlier one.</p>
+<dl class="bk-bars"><div><dt>Before</dt><dd style="--v:1">148 falls</dd></div><div class="is-after"><dt>After</dt><dd style="--v:0.162">24 falls</dd></div></dl>
+<p class="bk-note">192 MuJoCo trials, policy #6 and mjlab run 4. 27 December</p></div>
+</div>
+</section>
+<section class="bk-shell bk-section bk-phone" aria-labelledby="bk-phone">
+<figure><video data-bk-video src="/videos/baekgu-phone-control.mp4" poster="/images/projects/baekgu/phone-control.webp" width="832" height="300" muted loop playsinline controls preload="none" aria-label="BAEKGU walking in MuJoCo beside the phone control screen"></video><figcaption class="bk-note">Driving policy #6 from the phone screen. MuJoCo simulation, 2x speed</figcaption></figure>
+<div><h2 id="bk-phone">Driven from a phone, and it stops itself when something is wrong</h2><p class="bk-lead" style="margin:0">Twelve smart servos report angle, temperature and load. BAEKGU uses those values to decide what to do next.</p>
+<dl class="bk-rules"><div><dt>Servo at 45 °C or more</dt><dd>Walk slowly</dd></div><div><dt>Servo at 55 °C</dt><dd>Sit and rest</dd></div><div><dt>A joint is stuck</dt><dd>Stop</dd></div><div><dt>A servo is too slow</dt><dd>Do not start</dd></div></dl>
+<p class="bk-note">Checked in simulation. Temperature limits are provisional until hardware tests.</p></div>
+</section>
+<section class="bk-shell bk-section" aria-labelledby="bk-real">
+<h2 id="bk-real">Preparing the first physical unit</h2><p class="bk-lead">We measure parts, test the fit and redesign. The photos show real parts; the leg is a design render.</p>
+<div class="bk-photos">
+<figure><img src="/images/articles/baekgu-servo-arrival-rotor-inertia/image-01-unboxing-768.webp" alt="Twelve servos, adapters and cables laid out" width="768" height="576" loading="lazy" decoding="async"><figcaption><strong>Twelve servos arrived</strong>We checked communication on all 12 and measured their response.</figcaption></figure>
+<figure><img src="/images/projects/baekgu/print-fit.webp" alt="Three servo horns fitted in white printed test pieces, and a servo in a frame" width="1100" height="825" loading="lazy" decoding="async"><figcaption><strong>Printed fit tests</strong>We are fitting servos and horns by hand to find the right clearance.</figcaption></figure>
+<figure><img src="/images/projects/baekgu/front-leg-v03.webp" alt="CAD of the left front leg on its shoulder box, with an orange link running to the knee" width="800" height="600" loading="lazy" decoding="async"><figcaption><strong>Left front leg design v0.3</strong>The first design meant for printing. So far it is checked by calculation only.</figcaption></figure>
+</div>
+</section>
+<section class="bk-shell bk-section" id="log" aria-labelledby="bk-log">
+<h2 id="bk-log">BAEKGU project log</h2><p class="bk-lead">Development logs, photos and videos, grouped by day.</p>
+<div>
+<!-- new-records: published records that are not linked below are added here automatically -->
+<article class="bk-log"><img src="/images/articles/baekgu-rotor-inertia-policy-mujoco-sim2sim/image-01-policy6-mujoco-768.webp" alt="BAEKGU walking in MuJoCo" width="768" height="512" loading="lazy" decoding="async"><div><time datetime="2026-12-24">24 December · Devlog 4</time><h3>Rotor inertia got it walking again, in two simulators</h3><p>Policy #6 walked at the same speed after moving to MuJoCo. In a mapping test it reached all nine goals.</p><p class="bk-links"><a href="/en/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">Read the devlog</a><a href="/en/gallery/baekgu-mujoco-policy-walking-phone-control/">Control videos</a><a href="/en/gallery/baekgu-servo-response-gait-checks/">Servo test photos</a></p></div></article>
+<article class="bk-log"><img src="/images/articles/baekgu-servo-arrival-rotor-inertia/image-02-two-boards-768.webp" alt="Twelve servos connected to two boards" width="768" height="483" loading="lazy" decoding="async"><div><time datetime="2026-12-23">23 December · Devlog 3</time><h3>The servos arrived, slower and heavier than in simulation</h3><p>Simulated servos were about four times faster than the real ones. With measured values the walking policy collapsed, so we dropped it as a hardware candidate.</p><p class="bk-links"><a href="/en/archive/baekgu-servo-arrival-rotor-inertia/">Read the devlog</a><a href="/en/gallery/baekgu-servo-arrival-rotor-inertia/">Photos and videos</a></p></div></article>
+<article class="bk-log"><img src="/images/articles/baekgu-real-robot-policy-phone-teleop/image-01-3db9a3e56089-768.webp" alt="Simulated BAEKGU beside the phone joystick" width="768" height="337" loading="lazy" decoding="async"><div><time datetime="2026-12-22">22 December · Devlog 2</time><h3>A policy for the real robot, phone control and the straight-leg bug</h3><p>We built a policy that walks using only values real sensors can provide, and fixed a variable name clash that kept the legs straight.</p><p class="bk-links"><a href="/en/archive/baekgu-real-robot-policy-phone-teleop/">Read the devlog</a><a href="/en/gallery/baekgu-sim-to-real-policy-phone-teleop/">Photos and videos</a></p></div></article>
+<article class="bk-log"><img src="/images/articles/baekgu-c018-servo-gait-physics/image-05-000b9d690b59-768.webp" alt="Several robots learning to walk together in Isaac Lab" width="768" height="483" loading="lazy" decoding="async"><div><time datetime="2026-12-21">21 December · Devlog 1</time><h3>Choosing a servo and finding why the simulated gait collapsed</h3><p>No reward change fixed the odd gait because the physics settings were at fault. Once corrected, it walked without falling.</p><p class="bk-links"><a href="/en/archive/baekgu-c018-servo-gait-physics/">Read the devlog</a><a href="/en/gallery/baekgu-gait-simulation-troubleshooting/">Photos</a></p></div></article>
+</div>
+</section>
+<section class="bk-shell bk-section" aria-labelledby="bk-goal">
+<img class="bk-family" src="/images/projects/baekgu/heukgu-hwanggu-baekgu.webp" alt="From left: black HEUKGU, yellow HWANGGU and white BAEKGU robot models" width="1450" height="695" loading="lazy" decoding="async">
+<div class="bk-goal"><div><h2 id="bk-goal">The goal: robot dogs that move together</h2><p>First, BAEKGU unit 1 should stand, walk, turn and stop safely under phone control. After that we plan to extend the work to swarm control with HWANGGU and HEUKGU. The picture shows simulation models.</p></div>
+<div><h3>Built on the open-source Yertle</h3><p>An independent project derived from Yertle, a quadruped by Jerome Graves (MIT license). BAEKGU code and experiment records are public too.</p><p class="bk-links"><a href="https://github.com/Jerome-Graves/yertle">Original Yertle</a><a href="https://github.com/acestarkzip/baekgu/blob/main/docs/YERTLE_VS_BAEKGU.md">What is different</a></p></div></div>
+</section>
+<section class="bk-shell bk-ask" aria-labelledby="bk-ask"><h2 id="bk-ask">Questions about BAEKGU?</h2><div class="bk-buttons"><a class="bk-button is-dark" href="/community/">Ask the community</a><a class="bk-button" href="https://www.youtube.com/@sssrobotics">YouTube</a></div></section>
+</main>

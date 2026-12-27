@@ -35,6 +35,13 @@ for pref in ('','/en'):
     assert pref+'/projects/baekgu/' in project.hrefs
     assert hub.canonical==[SITE+pref+'/projects/baekgu/']
     assert SITE+pref+'/projects/baekgu/' in by_url
+    html=file_for(pref+'/projects/baekgu/').read_text()
+    # The dedicated page must survive the daily rebuild: own body, every album linked once, search aliases in structured data.
+    assert '<main class="project-collection-main bk">' in html and 'pc-showcase' not in html and 'new-records' not in html
+    for name in ('백구 프로젝트','백구프로젝트','백구 로봇','백구로봇'):assert '"'+name+'"' in html,name
+    assert len(re.findall(r'<h1[ >]',html))==1
+    for card in re.findall(r'data-project-id="[^"]+" href="([^"]+)"',file_for(pref+'/projects/').read_text()):
+        if 'baekgu' in card:assert hub.hrefs.count(card)==1,card
     for a in albums:
         path=pref+'/gallery/'+slugs[a['id']]+'/'
         assert path in listing.hrefs,path

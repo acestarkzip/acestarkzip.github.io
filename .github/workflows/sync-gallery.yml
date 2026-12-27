@@ -10,6 +10,8 @@ on:
     paths:
       - 'data/gallery-pages.json'
       - 'scripts/sync-gallery.mjs'
+      - 'scripts/baekgu-page.mjs'
+      - 'scripts/templates/**'
       - '.github/workflows/sync-gallery.yml'
   workflow_dispatch:
 

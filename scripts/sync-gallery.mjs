@@ -4,6 +4,7 @@
 // data/gallery-pages.json), individual public video watch pages, and sitemap.xml. js/gallery.js replaces the static cards with live data.
 // Usage: node scripts/sync-gallery.mjs [--check] [--from albums.json] [--allow-shrink]
 import {readFile,writeFile,mkdir,rm,access,readdir} from 'node:fs/promises';
+import {baekguPage} from './baekgu-page.mjs';
 const args=process.argv.slice(2),check=args.includes('--check'),from=args.includes('--from')?args[args.indexOf('--from')+1]:null;
 const SITE='https://www.sssrobotics.com',changed=[];
 const read=f=>readFile(f,'utf8'),exists=f=>access(f).then(()=>true,()=>false);
@@ -224,24 +225,9 @@ for(const lang of ['ko','en']){
   }
   const linksOf=rows=>rows.map(r=>`<article class="pc-card"><a class="pc-card-link" data-project-id="${esc(r.id)}" href="${esc(r.url)}"><span class="pc-card-body"><span class="pc-card-meta"><time datetime="${esc(r.date||'')}">${dot(r.date)}</time></span><strong class="pc-card-title">${esc(r.title)}</strong>${r.description?`<span class="pc-card-description">${esc(r.description)}</span>`:''}</span></a></article>`).join('\n');
   let next=once(original.replace(/\/js\/project-collection\.js\?v=[^"]+/,"/js/project-collection.js?v=20261227-seo-links-v1"),/(<div id="project-items-grid"[^>]*>)[\s\S]*?(<\/div>)/,(_,start,end)=>start+'\n'+linksOf(records)+'\n'+end,'project static links');
-  const hub=prefix+'/projects/baekgu/',hubURL=SITE+hub;
-  const href=`<a class="pc-showcase-github" href="${hub}">${t.project} ↗</a>`;
-  if(!next.includes('href="'+hub+'"'))next=next.replace('<!-- Replace the record anchor with the dedicated BAEKGU detail URL when that page is published. -->',href);
+  const hub=prefix+'/projects/baekgu/';
   if(await save(fp,original,next))touched.add(prefix+'/projects/');
-  const title=lang==='ko'?'백구(BAEKGU) 사족보행 로봇 · 강화학습 및 군집 제어 연구':'BAEKGU Quadruped Robot · Reinforcement Learning and Swarm Control';
-  const desc=lang==='ko'?'백구(BAEKGU)는 Isaac Lab, MuJoCo, ROS 2 기반 사족보행 로봇 개발과 Sim-to-Real, 군집 제어를 연구하는 S급로봇연구소 프로젝트입니다.':'BAEKGU is an SSS Robotics research project exploring quadruped locomotion, reinforcement learning, Isaac Lab, MuJoCo, ROS 2, Sim-to-Real and swarm control.';
-  let h=next.replace(/<title>[^<]*<\/title>/,`<title>${esc(title)} | ${t.brand}</title>`)
-    .replace(/<meta (name|property)="(description|og:title|og:description|twitter:title|twitter:description)" content="[^"]*">/g,(_,type,key)=>`<meta ${type}="${key}" content="${esc(key.endsWith('title')?title+' | '+t.brand:desc)}">`)
-    .replace(/(href|content)="https:\/\/www\.sssrobotics\.com(\/en)?\/projects\/"/g,(_,attr,en)=>`${attr}="${SITE}${en||''}/projects/baekgu/"`)
-    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'WebPage',url:hubURL,name:title,description:desc,inLanguage:t.locale,about:{'@type':'ResearchProject',name:'BAEKGU',alternateName:'백구',url:hubURL,sameAs:'https://github.com/acestarkzip/baekgu'},mainEntity:{'@type':'ItemList',itemListElement:records.filter(r=>r.baekgu).map((r,i)=>({'@type':'ListItem',position:i+1,url:SITE+r.url,name:r.title}))}}).replace(/</g,'\\u003c')}</script>`)
-    .replace(/<script src="\/js\/(?:project-collection|project-covers|list-navigation)\.js[^>]*><\/script>/g,'');
-  h=h.replace(/<meta (property|name)="(og:image|og:image:secure_url|twitter:image)" content="[^"]*">/g,(_,type,key)=>`<meta ${type}="${key}" content="${SITE}/videos/baekgu-promotion.jpg">`)
-    .replace(/<meta property="og:image:(?:width|height)"[^>]*>\n?/g,'')
-    .replace(/<meta property="og:image:alt" content="[^"]*">/,`<meta property="og:image:alt" content="${esc(title)}">`);
-  h=h.replace(/<header class="ph">[\s\S]*?<\/header>/,`<header class="ph"><div class="shell ph-inner"><nav class="ph-crumb"><a href="${prefix}/projects/">${lang==='ko'?'프로젝트':'Projects'}</a><span aria-current="page">BAEKGU</span></nav><h1>${esc(title)}</h1><p class="ph-lead">${esc(desc)}</p></div></header>`);
-  h=h.replace(href,'').replace(/<div class="pc-toolbar">[\s\S]*?(?=<div id="project-items-grid")/,'')
-    .replace(/<div id="project-items-grid"[^>]*>[\s\S]*?<\/div>/,`<div class="pc-grid">${linksOf(records.filter(r=>r.baekgu))}</div>`)
-    .replace(/<div id="project-items-empty"[\s\S]*?(?=<\/section>)/,'');
+  const h=await baekguPage(lang,next,records.filter(r=>r.baekgu));
   const hf=hub.slice(1)+'index.html';
   if(await save(hf,await exists(hf)?await read(hf):'',h))touched.add(hub);
   projectPaths.push(hub);
