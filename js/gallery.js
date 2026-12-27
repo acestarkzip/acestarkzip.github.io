@@ -383,6 +383,10 @@
     ui.position.textContent = (index + 1) + " / " + total;
     ui.prev.disabled = total < 2;
     ui.next.disabled = total < 2;
+    // The album's own page shows every photo at once, with captions.
+    const page = albumPages.get(active.id);
+    ui.whole.hidden = !page;
+    if (page) { ui.whole.href = page; ui.whole.lastChild.textContent = source.photos ? tr("전체 사진 보기", "View all photos") : tr("앨범 전체 보기", "View full album"); }
     ui.related.hidden = true;
     const link = localized(active.archive);
     try { const u = new URL(link, location.origin); if (link && u.origin === location.origin && /^\/(en\/)?archive\//.test(u.pathname)) { ui.related.href = u.href; ui.related.hidden = false; } } catch {}
@@ -446,6 +450,11 @@
     const total = active.media.length;
     go((index + d + total) % total);
   };
+
+  ui.whole = elem("a", "gx-whole");
+  ui.whole.append(svg('<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>'), elem("span"));
+  ui.whole.hidden = true;
+  ui.related.before(ui.whole);
 
   function openAlbum(a, from, start, filtered) {
     const media = filtered ? a.media.filter(matchesType) : a.media;
