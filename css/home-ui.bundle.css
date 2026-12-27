@@ -1252,7 +1252,7 @@ main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::b
  content:""!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;
  border:1px solid #b9ff7755!important;border-radius:inherit!important;pointer-events:none;
  background:transparent!important;z-index:-1;opacity:.4;
- box-shadow:0 0 12px 2px #a4e44c66,inset 0 0 10px #baff5633;
+ box-shadow:0 0 17px 1px #a4e44c45,inset 0 0 8px #baff5622;
  animation:sss-community-breathe 4.8s ease-in-out infinite;
 }
 main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::after{content:none!important}
@@ -1270,20 +1270,44 @@ main :is(#community.sss-home-community,#about) .sss-community-orbit{
 }
 main :is(#community.sss-home-community,#about) .sss-community-orbit path{
  fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;
- animation:sss-community-corner-sweep 4s linear infinite;
+ animation:sss-community-corner-sweep 9s linear infinite;
 }
 main :is(#community.sss-home-community,#about) .sss-community-orbit .orbit-halo{
- stroke:#a4ff3c;stroke-width:6;stroke-dasharray:10 40;filter:blur(3px);opacity:.85;
+ stroke:#a4e44c;stroke-width:5;stroke-dasharray:18 32;filter:blur(3px);opacity:.48;
 }
 main :is(#community.sss-home-community,#about) .sss-community-orbit .orbit-beam{
- stroke:#caff7e;stroke-width:2;stroke-dasharray:10 40;
+ stroke:#c6f89b;stroke-width:1.6;stroke-dasharray:16 34;opacity:.78;
 }
 main :is(#community.sss-home-community,#about) .sss-community-orbit .orbit-head{
- stroke:#f8ffe9;stroke-width:2.2;stroke-dasharray:2.5 47.5;
+ stroke:#d7ffab;stroke-width:1.5;stroke-dasharray:4 46;opacity:.85;
 }
+/* Twin Aurora: two opposite, soft light sweeps. Rotate a pre-painted
+   gradient layer instead of repainting the border on each animation frame.
+   Keep the SVG above as the fallback on browsers without mask compositing. */
+main :is(#community.sss-home-community,#about) .sss-community-aurora{display:none}
+@supports (background:conic-gradient(transparent,green)) and ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+ main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta .sss-community-orbit{display:none}
+ main :is(#community.sss-home-community,#about) .sss-community-aurora{
+  display:block;position:absolute;inset:-1px;padding:2px;border-radius:inherit;
+  overflow:hidden;pointer-events:none;z-index:2;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+ }
+ main :is(#community.sss-home-community,#about) .sss-community-aurora::before{
+  content:"";position:absolute;width:290px;height:290px;left:50%;top:50%;margin:-145px 0 0 -145px;
+  background:conic-gradient(transparent 0deg,#7ade4010 85deg,#80d94370 113deg,#d7ffab 148deg,#a7ff8a70 165deg,transparent 180deg,#7ade4010 265deg,#80d94370 293deg,#d7ffab 328deg,#a7ff8a70 345deg,transparent 360deg);
+  animation:sss-community-aurora-spin 9s linear infinite;
+ }
+ main :is(#community.sss-home-community,#about) .sss-community-aurora.aurora-glow{
+  inset:-3px;padding:4px;border-radius:16px;filter:blur(4px);opacity:.9;
+ }
+}
+@keyframes sss-community-aurora-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 /* Hero: same button, aligned with the text column. */
 main #about .hero-actions .sss-community-cta.archive-cta{margin:34px 0 0!important}
-@keyframes sss-community-breathe{0%,100%{opacity:.32}50%{opacity:.95}}
+@keyframes sss-community-breathe{0%,100%{opacity:.24}50%{opacity:.76}}
 @keyframes sss-community-corner-sweep{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
 main :is(#community.sss-home-community,#about) .sss-community-cta:focus-visible{outline:2px solid #e4ffbc!important;outline-offset:6px!important}
 @media(hover:hover) and (pointer:fine){
@@ -1304,7 +1328,8 @@ main :is(#community.sss-home-community,#about) .sss-community-cta:focus-visible{
 }
 @media(prefers-reduced-motion:reduce){
  main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::before,
- main :is(#community.sss-home-community,#about) .sss-community-orbit path{animation:none!important}
+ main :is(#community.sss-home-community,#about) .sss-community-orbit path,
+ main :is(#community.sss-home-community,#about) .sss-community-aurora::before{animation:none!important}
  main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature,
  main :is(#community.sss-home-community,#about) .sss-community-cta{transition:none!important;transform:none!important}
 }

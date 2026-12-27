@@ -53,6 +53,7 @@ jobs:
           grep -F 'href="/css/home-ui.bundle.css?v=' en/index.html
           node --check scripts/verify-home-production.mjs
           node --check js/home-performance.js
+          node --test tests/test_viewport_motion.cjs
           node --check js/home-promotion.js
           node --check scripts/test-home-carousel.mjs
       - name: Check Korean and English homepage carousels
