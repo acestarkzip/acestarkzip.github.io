@@ -1,0 +1,80 @@
+// Run with node --test tests/test_viewport_motion.cjs
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const vm = require('node:vm');
+const root = join(__dirname, '..');
+const script = readFileSync(join(root, 'js/home-performance.js'), 'utf8');
+const css = readFileSync(join(root, 'css/button-glow.css'), 'utf8');
+class Element {
+  constructor(name) { this.name = name; this.nodeType = 1; this.isConnected = true; this.attrs = new Set(); }
+  matches(selector) { return selector.includes(this.name); }
+  querySelectorAll() { return []; }
+  toggleAttribute(name, value) { if (value) this.attrs.add(name); else this.attrs.delete(name); }
+  removeAttribute(name) { this.attrs.delete(name); }
+}
+const attr = 'data-sss-perf-paused';
+const paused = el => el.attrs.has(attr);
+function setup() {
+  const elements = ['.archive-cta','.sss-contact-submit','.sss-academy-launch-cta','.sss-method-step'].map(s => new Element(s));
+  let visibility, mutation;
+  const docEvents = {}, winEvents = {};
+  const document = {
+    hidden: false, body: {}, querySelectorAll: selector => elements.filter(e => e.matches(selector)),
+    addEventListener: (name, cb) => docEvents[name] = cb
+  };
+  const window = { addEventListener: (name, cb) => winEvents[name] = cb };
+  class IntersectionObserver {
+    constructor(cb, options) { this.cb=cb; this.options=options; this.targets=new Set(); visibility=this; }
+    observe(el) { this.targets.add(el); }
+    unobserve(el) { this.targets.delete(el); }
+    signal(el, shown) { this.cb([{target:el,isIntersecting:shown,intersectionRatio:shown?1:0}]); }
+  }
+  class MutationObserver {
+    constructor(cb) { mutation=cb; }
+    observe() {}
+  }
+  window.IntersectionObserver=IntersectionObserver; window.MutationObserver=MutationObserver;
+  vm.runInNewContext(script,{window,document,IntersectionObserver,MutationObserver});
+  return {elements, visibility, mutate: records=>mutation(records),document,docEvents,winEvents};
+}
+test('all animated targets are initially suspended; only visible elements resume', () => {
+  const {elements,visibility} = setup();
+  assert.equal(visibility.targets.size,4);
+  assert.ok(elements.every(paused));
+  visibility.signal(elements[0],true);
+  assert.equal(paused(elements[0]),false);
+  assert.ok(elements.slice(1).every(paused));
+  visibility.signal(elements[0],false);
+  assert.ok(paused(elements[0]));
+});
+test('hidden tabs and bfcache pause all, with visible-only restoration', () => {
+  const {elements,visibility,document,docEvents,winEvents}=setup();
+  visibility.signal(elements[2],true);
+  document.hidden=true; docEvents.visibilitychange();
+  assert.ok(elements.every(paused));
+  document.hidden=false; docEvents.visibilitychange();
+  assert.equal(paused(elements[2]),false);
+  winEvents.pagehide(); assert.ok(elements.every(paused));
+  winEvents.pageshow(); assert.equal(paused(elements[2]),false);
+  assert.equal(paused(elements[1]),true);
+});
+test('runtime inserted CTA is observed and removed CTA is released', () => {
+  const {elements,visibility,mutate}=setup();
+  const cta = new Element('.archive-cta');
+  mutate([{addedNodes:[cta],removedNodes:[]}]);
+  assert.ok(visibility.targets.has(cta));
+  assert.ok(paused(cta));
+  visibility.signal(cta,true);
+  assert.equal(paused(cta),false);
+  elements[0].isConnected=false;
+  mutate([{addedNodes:[],removedNodes:[elements[0]]}]);
+  assert.equal(visibility.targets.has(elements[0]),false);
+});
+test('paint-heavy pseudo and svg effects are covered, including important footer shorthand', () => {
+  assert.match(css, /\[data-sss-perf-paused\]::before/);
+  assert.match(css, /\[data-sss-perf-paused\]::after/);
+  assert.match(css, /\[data-sss-perf-paused\] \.sss-community-orbit path/);
+  assert.match(css, /\.archive-cta\.archive-cta\[data-sss-perf-paused\]::after\s*\{\s*animation-play-state:paused!important/);
+});
