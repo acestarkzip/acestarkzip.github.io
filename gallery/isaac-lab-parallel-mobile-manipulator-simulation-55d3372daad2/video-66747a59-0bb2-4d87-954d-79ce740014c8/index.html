@@ -34,6 +34,8 @@
 <script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
+<script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
 <script src="/js/gallery-album.js?v=20261226-v1" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
@@ -85,7 +87,7 @@
 <span class="ph-kicker"><time datetime="2026-12-15">2026.12.15</time> · 시뮬레이션</span><h1>바퀴형 이동 베이스에 로봇 팔이 탑재된 이동형 매니퓰레이터가 수백 대 병렬로 배치된 Isaac Lab 장면</h1><p class="ga-from"><a href="/gallery/isaac-lab-parallel-mobile-manipulator-simulation-55d3372daad2/">Isaac Lab · 이동형 매니퓰레이터 대규모 병렬 시뮬레이션</a></p>
 </div></header>
 <div class="shell gx-body">
-<section class="ga-watch" aria-label="영상">
+<section class="ga-watch" data-toc="바퀴형 이동 베이스에 로봇 팔이 탑재된 이동형 매니퓰레이터가 수백 대 병렬로 배치된 Isaac Lab 장면" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/66747a59-0bb2-4d87-954d-79ce740014c8?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/66747a59-0bb2-4d87-954d-79ce740014c8" style="aspect-ratio:1.6" aria-label="바퀴형 이동 베이스에 로봇 팔이 탑재된 이동형 매니퓰레이터가 수백 대 병렬로 배치된 Isaac Lab 장면"></video>
 <div class="ga-side"><p class="ga-text">바퀴형 이동 베이스에 로봇 팔이 탑재된 이동형 매니퓰레이터가 수백 대 병렬로 배치된 Isaac Lab 장면입니다. 카메라가 전경과 전체 환경을 오가며 보여줍니다.</p>
 <div class="ga-actions"><a class="ga-button is-primary" href="/gallery/isaac-lab-parallel-mobile-manipulator-simulation-55d3372daad2/">앨범 전체 보기</a></div></div>

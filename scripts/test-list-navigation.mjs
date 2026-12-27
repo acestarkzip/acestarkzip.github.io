@@ -8,8 +8,8 @@ const browser=await chromium.launch({headless:true});
 try {
   for(const route of ['gallery/index.html','en/gallery/index.html','projects/index.html','en/projects/index.html']){
     const html=await readFile(route,'utf8');
-    assert.ok(html.includes('list-navigation.css?v=20261225-desktop-v3'),route+' CSS cache version');
-    assert.ok(html.includes('list-navigation.js?v=20261225-chronology-v4'),route+' JS cache version');
+    assert.ok(html.includes('list-navigation.css?v=20261227-page-v1'),route+' CSS cache version');
+    assert.ok(html.includes('list-navigation.js?v=20261227-page-v1'),route+' JS cache version');
     const en=route.startsWith('en/'),gallery=route.includes('gallery/');
     // The renderer must carry a cache version, and both languages must load the same one.
     const rendererVersion=text=>(gallery?/\/js\/gallery\.js\?v=([\w-]+)/:/\/js\/project-collection\.js\?v=([\w-]+)/).exec(text)?.[1];
@@ -77,5 +77,24 @@ try {
         console.log('PASS',route,width+'x'+height);
       }finally{await page.close();}
     }
+  }
+  // Album, video and BAEKGU pages: contents come from the pictures and section headings of the page itself.
+  for(const route of ['projects/baekgu/index.html','en/projects/baekgu/index.html','gallery/baekgu-sim-to-real-policy-phone-teleop/index.html','en/gallery/baekgu-sim-to-real-policy-phone-teleop/index.html']){
+    const html=await readFile(route,'utf8'),version=/list-navigation\.js\?v=([\w-]+)/;
+    assert.equal(version.exec(html)?.[1],version.exec(await readFile('gallery/index.html','utf8'))[1],route+' loads the shared contents script');
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',javaScriptEnabled:true});
+    try{
+      await page.setContent('<html lang="'+(route.startsWith('en/')?'en':'ko')+'"><body><header class="site-header"></header>'+html.match(/<main[\s\S]*<\/main>/)[0]+'</body></html>',{waitUntil:'domcontentloaded'});
+      await page.addStyleTag({content:'section,figure{min-height:500px}'+css});await page.addScriptTag({content:js});
+      const expected=await page.locator('main [data-toc],main :is(section,nav)[aria-labelledby]').count();
+      assert.ok(expected>=5,route+' has entries');
+      await page.click('#ln-trigger');
+      assert.equal(await page.locator('.ln-item').count(),expected);
+      assert.ok((await page.locator('.ln-item strong').allTextContents()).every(s=>s.trim()),route+' every entry has a name');
+      await page.locator('.ln-item').nth(3).click();
+      await page.waitForFunction(()=>document.querySelector('.ln-count').textContent.startsWith('4/'));
+      await page.click('#ln-top');await page.waitForFunction(()=>scrollY===0);
+      console.log('PASS',route);
+    }finally{await page.close();}
   }
 }finally{await browser.close();}

@@ -1,13 +1,15 @@
-/* 프로젝트·갤러리 전체보기 (데스크톱·모바일·태블릿): 카드 제목으로 만든 목차와 맨 위로 버튼. */
+/* 목차와 맨 위로 버튼 (데스크톱·모바일·태블릿).
+   전체보기 목록은 카드 제목으로, 앨범·영상·백구 상세페이지는 사진([data-toc])과 구역 제목으로 목차를 만든다. */
 (() => {
   "use strict";
   const grid = document.getElementById("gallery-grid") || document.getElementById("project-items-grid");
-  if (!grid || document.getElementById("ln-top")) return;
+  const parts = grid ? [] : [...document.querySelectorAll("main [data-toc],main :is(section,nav)[aria-labelledby]")];
+  if ((!grid && !parts.length) || document.getElementById("ln-top")) return;
   const TITLE = ".gx-card-title,.pc-card-title";
   const en = /^en/i.test(document.documentElement.lang);
   const t = en
-    ? {toc:"Contents",title:"Jump to a record",close:"Close contents",top:"Back to top",current:"Now viewing"}
-    : {toc:"목차",title:"기록 바로가기",close:"목차 닫기",top:"맨 위로 이동",current:"현재 위치"};
+    ? {toc:"Contents",title:grid ? "Jump to a record" : "On this page",close:"Close contents",top:"Back to top",current:"Now viewing"}
+    : {toc:"목차",title:grid ? "기록 바로가기" : "이 페이지 목차",close:"목차 닫기",top:"맨 위로 이동",current:"현재 위치"};
   const root = document.documentElement, header = document.querySelector(".site-header");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const make = (tag, cls, text) => {
@@ -65,8 +67,32 @@
     dialog.close();
     root.classList.remove("ln-open");
     window.scrollTo({top:Math.max(0, card.getBoundingClientRect().top + window.scrollY - offset()), behavior:behavior()});
-    const target = card.matches("button,a") ? card : card.querySelector("a,button");
+    const heading = !grid && headingOf(card);
+    if (heading) heading.tabIndex = -1;
+    const target = heading || (card.matches("button,a") ? card : card.querySelector("a,button,video"));
     target?.focus({preventScroll:true});
+  };
+
+  const headingOf = (part) => document.getElementById(part.getAttribute("aria-labelledby") || "");
+  const row = (number, label, note) => {
+    const item = make("button", "ln-item"); item.type = "button";
+    const text = make("span", "ln-text"), no = make("span", "ln-no", String(number).padStart(2, "0"));
+    no.setAttribute("aria-hidden", "true");
+    text.append(make("strong", "", label));
+    if (note) text.append(make("small", "", note));
+    item.append(no, text);
+    return item;
+  };
+  const buildPage = () => {
+    if (!trigger) return;
+    entries = viewEntries = parts.map((card, i) => {
+      const label = card.dataset.toc || headingOf(card)?.textContent.trim() || "", item = row(i + 1, label, card.dataset.tocNote);
+      item.addEventListener("click", () => go(card));
+      return {card, item, number:i + 1, index:i, label};
+    });
+    total = entries.length;
+    list.replaceChildren(...entries.map((e) => { const li = make("li"); li.append(e.item); return li; }));
+    trigger.hidden = total < 2;
   };
 
   const build = () => {
@@ -85,16 +111,10 @@
       : dateKey(b).localeCompare(dateKey(a)));
     total = ranked ? declaredTotal : ordered.length;
     entries = ordered.map((card, i) => {
-      const item = make("button", "ln-item"); item.type = "button";
-      const date = card.querySelector("time")?.textContent.trim();
-      const text = make("span", "ln-text");
-      text.append(make("strong", "", card.querySelector(TITLE).textContent.trim()));
-      if (date) text.append(make("small", "", date));
       const number = ranked ? Number(card.dataset.tocNumber) : ordered.length - i;
-      const no = make("span", "ln-no", String(number).padStart(2, "0")); no.setAttribute("aria-hidden", "true");
-      item.append(no, text);
+      const label = card.querySelector(TITLE).textContent.trim(), item = row(number, label, card.querySelector("time")?.textContent.trim());
       item.addEventListener("click", () => go(card));
-      return {card, item, number, index:i, label:card.querySelector(TITLE).textContent.trim()};
+      return {card, item, number, index:i, label};
     });
     const byCard = new Map(entries.map(entry => [entry.card,entry]));
     viewEntries = cards.map(card => byCard.get(card));
@@ -133,9 +153,10 @@
   const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(sync); } };
   /* 검색·필터·정렬로 카드가 바뀌면 목차도 다시 만든다. */
   let queued = false;
-  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; build(); }); } })
+  if (grid) new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; build(); }); } })
     .observe(grid, {childList:true, attributes:true, attributeFilter:["hidden","data-toc-total"]});
   window.addEventListener("scroll", schedule, {passive:true});
   window.addEventListener("resize", schedule, {passive:true});
-  build(); sync();
+  if (grid) build(); else buildPage();
+  sync();
 })();

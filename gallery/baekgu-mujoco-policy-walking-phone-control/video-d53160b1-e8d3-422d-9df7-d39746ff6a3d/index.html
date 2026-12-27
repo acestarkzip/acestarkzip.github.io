@@ -34,6 +34,8 @@
 <script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
+<script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
 <script src="/js/gallery-album.js?v=20261226-v1" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
@@ -85,7 +87,7 @@
 <span class="ph-kicker"><time datetime="2026-12-24">2026.12.24</time> · 시뮬레이션</span><h1>근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간</h1><p class="ga-from"><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/">백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</a></p>
 </div></header>
 <div class="shell gx-body">
-<section class="ga-watch" aria-label="영상">
+<section class="ga-watch" data-toc="근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/d53160b1-e8d3-422d-9df7-d39746ff6a3d?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/d53160b1-e8d3-422d-9df7-d39746ff6a3d" style="aspect-ratio:1.6" aria-label="근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간"></video>
 <div class="ga-side"><p class="ga-text">근접한 MuJoCo 시점에서 보행과 조이스틱 입력, 서보 상태를 확인하는 구간입니다.</p>
 <div class="ga-actions"><a class="ga-button is-primary" href="/gallery/baekgu-mujoco-policy-walking-phone-control/">앨범 전체 보기</a><a class="ga-button" href="/projects/baekgu/">백구 프로젝트 보기</a></div></div>

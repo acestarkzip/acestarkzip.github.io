@@ -34,6 +34,8 @@
 <script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
+<script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
 <script src="/js/gallery-album.js?v=20261226-v1" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
@@ -61,7 +63,7 @@
 <span class="ph-kicker"><time datetime="2026-12-09">2026.12.09</time> · Simulation</span><h1>Multi-robot simulations, LiDAR visualization, and virtual environment scenes in Isaac Sim</h1><p class="ga-from"><a href="/en/gallery/isaac-sim-multi-robot-and-sensor-visualization-video-6cd23a061b6c/">Isaac Sim · Multi-Robot and Sensor Visualization Video</a></p>
 </div></header>
 <div class="shell gx-body">
-<section class="ga-watch" aria-label="Videos">
+<section class="ga-watch" data-toc="Multi-robot simulations, LiDAR visualization, and virtual environment scenes in Isaac Sim" aria-label="Videos">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/a4274b3c-06ed-478c-8b41-8b2fa76e9314?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/a4274b3c-06ed-478c-8b41-8b2fa76e9314" style="aspect-ratio:1.6" aria-label="Multi-robot simulations, LiDAR visualization, and virtual environment scenes in Isaac Sim"></video>
 <div class="ga-side">
 <div class="ga-actions"><a class="ga-button is-primary" href="/en/gallery/isaac-sim-multi-robot-and-sensor-visualization-video-6cd23a061b6c/">View the whole album</a></div></div>

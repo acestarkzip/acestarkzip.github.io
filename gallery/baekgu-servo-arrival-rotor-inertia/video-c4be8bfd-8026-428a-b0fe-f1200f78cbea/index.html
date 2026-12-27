@@ -34,6 +34,8 @@
 <script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
+<script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
 <script src="/js/gallery-album.js?v=20261226-v1" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
@@ -85,7 +87,7 @@
 <span class="ph-kicker"><time datetime="2026-12-23">2026.12.23</time> · 연구 활동</span><h1>Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션</h1><p class="ga-from"><a href="/gallery/baekgu-servo-arrival-rotor-inertia/">백구 1호기 개발일지 3 · 서보 도착과 회전 관성</a></p>
 </div></header>
 <div class="shell gx-body">
-<section class="ga-watch" aria-label="영상">
+<section class="ga-watch" data-toc="Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/c4be8bfd-8026-428a-b0fe-f1200f78cbea?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/c4be8bfd-8026-428a-b0fe-f1200f78cbea" style="aspect-ratio:1.829" aria-label="Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션"></video>
 <div class="ga-side"><p class="ga-text">Isaac Lab 보행 정책 #2의 가속 제한별 평가 시뮬레이션입니다. 19.5 rad/s²에서는 넘어지고 60 rad/s²에서는 비교적 안정적으로 움직였지만, 이 평가는 회전 관성을 0으로 둔 조건이며 실물 보행 결과가 아닙니다.</p>
 <div class="ga-actions"><a class="ga-button is-primary" href="/gallery/baekgu-servo-arrival-rotor-inertia/">앨범 전체 보기</a><a class="ga-button" href="/archive/baekgu-servo-arrival-rotor-inertia/">개발일지 읽기</a><a class="ga-button" href="/projects/baekgu/">백구 프로젝트 보기</a></div></div>

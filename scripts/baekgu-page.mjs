@@ -36,8 +36,8 @@ export async function baekguPage(lang,list,records){
     .replace(/<meta (property|name)="(og:image|og:image:secure_url|twitter:image)" content="[^"]*">/g,(_,type,key)=>`<meta ${type}="${key}" content="${image}">`)
     .replace(/<meta property="og:image:(?:width|height)"[^>]*>\n?/g,'')
     .replace(/<meta property="og:image:alt" content="[^"]*">/,()=>`<meta property="og:image:alt" content="${esc(t.title)}">`)
-    .replace(/<script src="\/js\/(?:project-collection|project-covers|list-navigation|stat-countup)\.js[^>]*><\/script>\n?/g,'')
-    .replace(/<link rel="stylesheet" href="\/css\/(?:project-showcase|page-header|list-navigation|stat-countup)\.css[^>]*>\n?/g,'');
+    .replace(/<script src="\/js\/(?:project-collection|project-covers|stat-countup)\.js[^>]*><\/script>\n?/g,'')
+    .replace(/<link rel="stylesheet" href="\/css\/(?:project-showcase|page-header|stat-countup)\.css[^>]*>\n?/g,'');
   h=swap(h,/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`,'structured data');
   h=swap(h,/<\/head>/,'<link rel="stylesheet" href="/css/baekgu.css?v=20261227-v1">\n<script src="/js/baekgu.js?v=20261227-v1" defer></script>\n</head>','head');
   return swap(h,/<main\b[\s\S]*<\/main>/,body,'main');

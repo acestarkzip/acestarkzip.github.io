@@ -34,6 +34,8 @@
 <script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
+<script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
 <script src="/js/gallery-album.js?v=20261226-v1" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
@@ -85,7 +87,7 @@
 <span class="ph-kicker"><time datetime="2026-12-18">2026.12.18</time> · 시뮬레이션</span><h1>Isaac Sim에서 창고 선반과 컨베이어, 상자를 배치해 디지털 트윈 장면을 구성하고 조정하는 과정</h1><p class="ga-from"><a href="/gallery/building-a-digital-warehouse-scene-07dc4cb8b9d5/">디지털 창고 씬 구성</a></p>
 </div></header>
 <div class="shell gx-body">
-<section class="ga-watch" aria-label="영상">
+<section class="ga-watch" data-toc="Isaac Sim에서 창고 선반과 컨베이어, 상자를 배치해 디지털 트윈 장면을 구성하고 조정하는 과정" aria-label="영상">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/8688ee6a-6847-42b6-9f70-17af24a36a53?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/8688ee6a-6847-42b6-9f70-17af24a36a53" style="aspect-ratio:1.6" aria-label="Isaac Sim에서 창고 선반과 컨베이어, 상자를 배치해 디지털 트윈 장면을 구성하고 조정하는 과정"></video>
 <div class="ga-side"><p class="ga-text">Isaac Sim에서 창고 선반과 컨베이어, 상자를 배치해 디지털 트윈 장면을 구성하고 조정하는 과정입니다.</p>
 <div class="ga-actions"><a class="ga-button is-primary" href="/gallery/building-a-digital-warehouse-scene-07dc4cb8b9d5/">앨범 전체 보기</a></div></div>
