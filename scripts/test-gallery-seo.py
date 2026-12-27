@@ -62,4 +62,9 @@ for pref in ('','/en'):
                 video=w.videos[0]
                 assert video.get('src')==m['src'] and video.get('preload')=='none' and 'autoplay' not in video
                 assert by_url[SITE+vp].findtext('v:video/v:content_loc',namespaces=NS)==SITE+m['src']
+sizes=json.loads(Path('data/gallery-media-sizes.json').read_text())
+assert all(len(v)==2 and min(v)>0 for v in sizes.values())
+for page in list(Path('.').glob('gallery/*/video-*/index.html'))+list(Path('.').glob('en/gallery/*/video-*/index.html')):
+    h1=re.search(r'<h1>([^<]*)</h1>',page.read_text())[1]
+    assert 0<len(h1)<=170,(str(page),len(h1))
 print(f'PASS: {len(albums)} published album pages per language, canonical/hreflang, static links, image/video sitemap, video player and project hub')
