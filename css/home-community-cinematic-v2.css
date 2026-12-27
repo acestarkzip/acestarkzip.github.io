@@ -62,20 +62,14 @@ main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta{
  justify-content:space-between!important;align-items:center!important;gap:15px!important;
  box-sizing:border-box;width:248px!important;min-width:0!important;max-width:100%!important;
  min-height:56px!important;padding:10px 15px 10px 20px!important;margin:0 0 0 auto!important;
- border:1px solid #91bb60!important;border-radius:13px!important;
- background:linear-gradient(120deg,#283f21,#132719 70%)!important;
+ border:1px solid #33472a!important;border-radius:13px!important;
+ background:#17271a!important;
  color:#f3ffe8!important;font-family:var(--sans,Arial,sans-serif)!important;
  font-size:15px!important;line-height:1.4!important;font-weight:700!important;letter-spacing:.01em!important;
  text-decoration:none!important;transition:transform .2s ease,background .2s ease;
  box-shadow:0 6px 18px #0005!important;
 }
-main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::before{
- content:""!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;
- border:1px solid #b9ff7755!important;border-radius:inherit!important;pointer-events:none;
- background:transparent!important;z-index:-1;opacity:.4;
- box-shadow:0 0 17px 1px #a4e44c45,inset 0 0 8px #baff5622;
- animation:sss-community-breathe 4.8s ease-in-out infinite;
-}
+main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::before,
 main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::after{content:none!important}
 main :is(#community.sss-home-community,#about) .sss-community-cta .archive-cta-label{
  position:relative;z-index:1;color:inherit!important;white-space:normal!important;
@@ -85,58 +79,41 @@ main :is(#community.sss-home-community,#about) .sss-community-cta .archive-cta-a
  flex:0 0 30px!important;position:relative;z-index:1;border:0!important;
  background:transparent!important;color:#d8ff9e!important;font-size:24px!important;
 }
-main :is(#community.sss-home-community,#about) .sss-community-orbit{
- position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);
- overflow:visible;pointer-events:none;z-index:2;
+/* Neon tube: the unlit glass stays in place and the lit tube fades over it.
+   home-performance.js sets data-neon="off" before the button is in view and
+   "on" once most of it is visible, so the sign switches on once per visit.
+   Without that script the tube is simply lit. Only opacity is animated. */
+main :is(#community.sss-home-community,#about) .sss-neon-tube{
+ position:absolute;inset:4px;border:3px solid #3c5230;border-radius:10px;pointer-events:none;z-index:0;
 }
-main :is(#community.sss-home-community,#about) .sss-community-orbit path{
- fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;
- animation:sss-community-corner-sweep 9s linear infinite;
+main :is(#community.sss-home-community,#about) .sss-neon-tube::before{
+ content:"";position:absolute;inset:-3px;border:3px solid #a9f04a;border-radius:inherit;
+ box-shadow:0 0 11px 1px #8fe81fa6,inset 0 0 11px 1px #8fe81f73;
 }
-main :is(#community.sss-home-community,#about) .sss-community-orbit .orbit-halo{
- stroke:#a4e44c;stroke-width:5;stroke-dasharray:18 32;filter:blur(3px);opacity:.48;
+main :is(#community.sss-home-community,#about) .sss-neon-tube::after{
+ content:"";position:absolute;inset:-2px;border:1px solid #f6ffe6;border-radius:9px;
 }
-main :is(#community.sss-home-community,#about) .sss-community-orbit .orbit-beam{
- stroke:#c6f89b;stroke-width:1.6;stroke-dasharray:16 34;opacity:.78;
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="off"] .sss-neon-tube::before,
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="off"] .sss-neon-tube::after{opacity:0}
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="off"] .archive-cta-label{opacity:.78}
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .sss-neon-tube::before{
+ animation:sss-neon-power .9s linear both,sss-neon-breathe 4.8s ease-in-out .9s infinite;
 }
-main :is(#community.sss-home-community,#about) .sss-community-orbit .orbit-head{
- stroke:#d7ffab;stroke-width:1.5;stroke-dasharray:4 46;opacity:.85;
-}
-/* Twin Aurora: two opposite, soft light sweeps. Rotate a pre-painted
-   gradient layer instead of repainting the border on each animation frame.
-   Keep the SVG above as the fallback on browsers without mask compositing. */
-main :is(#community.sss-home-community,#about) .sss-community-aurora{display:none}
-@supports (background:conic-gradient(transparent,green)) and ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
- main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta .sss-community-orbit{display:none}
- main :is(#community.sss-home-community,#about) .sss-community-aurora{
-  display:block;position:absolute;inset:-1px;padding:2px;border-radius:inherit;
-  overflow:hidden;pointer-events:none;z-index:2;
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  mask-composite:exclude;
- }
- main :is(#community.sss-home-community,#about) .sss-community-aurora::before{
-  content:"";position:absolute;width:290px;height:290px;left:50%;top:50%;margin:-145px 0 0 -145px;
-  background:conic-gradient(transparent 0deg,#7ade4010 85deg,#80d94370 113deg,#d7ffab 148deg,#a7ff8a70 165deg,transparent 180deg,#7ade4010 265deg,#80d94370 293deg,#d7ffab 328deg,#a7ff8a70 345deg,transparent 360deg);
-  animation:sss-community-aurora-spin 9s linear infinite;
- }
- main :is(#community.sss-home-community,#about) .sss-community-aurora.aurora-glow{
-  inset:-3px;padding:4px;border-radius:16px;filter:blur(4px);opacity:.9;
- }
-}
-@keyframes sss-community-aurora-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .sss-neon-tube::after{animation:sss-neon-power .9s linear both}
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .archive-cta-label{animation:sss-neon-label .9s linear both}
+/* Two short dips, then steady: stays under three flashes per second. */
+@keyframes sss-neon-power{0%{opacity:0}10%{opacity:.8}24%{opacity:.1}38%{opacity:.9}52%{opacity:.35}76%,100%{opacity:1}}
+@keyframes sss-neon-breathe{0%,100%{opacity:1}50%{opacity:.78}}
+@keyframes sss-neon-label{0%,38%{opacity:.78}76%,100%{opacity:1}}
 /* Hero: same button, aligned with the text column. */
 main #about .hero-actions .sss-community-cta.archive-cta{margin:34px 0 0!important}
-@keyframes sss-community-breathe{0%,100%{opacity:.24}50%{opacity:.76}}
-@keyframes sss-community-corner-sweep{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
 main :is(#community.sss-home-community,#about) .sss-community-cta:focus-visible{outline:2px solid #e4ffbc!important;outline-offset:6px!important}
 @media(hover:hover) and (pointer:fine){
  main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature:hover{
   transform:translateY(-3px);border-color:#8fba68!important;box-shadow:0 8px 22px #0005,inset 0 1px 0 #c8eea526!important;
  }
  main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta:hover{
-  transform:translateY(-2px);background:linear-gradient(120deg,#365124,#20371f)!important;
+  transform:translateY(-2px);background:#22391f!important;
  }
 }
 @media(max-width:850px){
@@ -148,9 +125,9 @@ main :is(#community.sss-home-community,#about) .sss-community-cta:focus-visible{
  main #about .hero-actions .sss-community-cta.archive-cta{width:248px!important;margin-top:26px!important}
 }
 @media(prefers-reduced-motion:reduce){
- main :is(#community.sss-home-community,#about) .sss-community-cta.archive-cta::before,
- main :is(#community.sss-home-community,#about) .sss-community-orbit path,
- main :is(#community.sss-home-community,#about) .sss-community-aurora::before{animation:none!important}
+ main :is(#community.sss-home-community,#about) .sss-neon-tube::before,
+ main :is(#community.sss-home-community,#about) .sss-neon-tube::after,
+ main :is(#community.sss-home-community,#about) .sss-community-cta .archive-cta-label{animation:none!important;opacity:1!important}
  main :is(#community.sss-home-community,#gallery.sss-home-gallery) .sss-community-feature,
  main :is(#community.sss-home-community,#about) .sss-community-cta{transition:none!important;transform:none!important}
 }
