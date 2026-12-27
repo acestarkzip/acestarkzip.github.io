@@ -11,8 +11,10 @@
   ].join(",");
   const visible = new Map();
   let pageActive = true;
+  let scrolling = false, scrollTimer = 0;
+  const touchMotion = window.matchMedia?.("(max-width: 900px) and (pointer: coarse)");
   const update = element => {
-    element.toggleAttribute("data-sss-perf-paused", !pageActive || document.hidden || !visible.get(element));
+    element.toggleAttribute("data-sss-perf-paused", !pageActive || document.hidden || scrolling || !visible.get(element));
   };
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -50,7 +52,26 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
   const sync = () => visible.forEach((_, element) => update(element));
-  document.addEventListener("visibilitychange", sync);
-  window.addEventListener("pagehide", () => { pageActive = false; sync(); });
+  // On narrow touch screens, defer decorative paint while a scroll gesture is
+  // active. Only its first and final events update the observed elements.
+  const finishScroll = () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = 0;
+    if (!scrolling) return;
+    scrolling = false;
+    sync();
+  };
+  window.addEventListener("scroll", () => {
+    if (!touchMotion?.matches || document.hidden || !pageActive) return;
+    if (!scrolling) { scrolling = true; sync(); }
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(finishScroll, 160);
+  }, { passive: true });
+  touchMotion?.addEventListener?.("change", finishScroll);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) finishScroll();
+    sync();
+  });
+  window.addEventListener("pagehide", () => { pageActive = false; finishScroll(); sync(); });
   window.addEventListener("pageshow", () => { pageActive = true; sync(); });
 })();
