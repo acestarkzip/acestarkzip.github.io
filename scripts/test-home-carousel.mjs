@@ -31,43 +31,42 @@ async function ready(page,path){
  }
 }
 
-// The two featured CTAs use the same Twin Aurora design. Verify both the
-// compositor-friendly gradient and its SVG fallback in real browser contexts.
-async function verifyAurora(page,path,{reduced=false,touch=false}={}){
+// The two featured CTAs use the same neon tube. It must switch on when visible,
+// stay lit, keep running during touch scrolls and light again on the next visit.
+async function verifyNeon(page,path,{reduced=false,touch=false}={}){
  if(touch)assert.ok(await page.evaluate(()=>matchMedia('(max-width: 900px) and (pointer: coarse)').matches),'touch emulation missing');
  for(const section of ['#about','#community']){
-  const cta=page.locator(section+' .sss-community-cta.archive-cta');
+  const selector=section+' .sss-community-cta.archive-cta',cta=page.locator(selector);
   assert.equal(await cta.count(),1);
-  assert.equal(await cta.locator('.sss-community-aurora').count(),2);
-  if(!reduced) {
-   await cta.scrollIntoViewIfNeeded();
-   await page.waitForFunction(section=>!document.querySelector(section+' .sss-community-cta.archive-cta').hasAttribute('data-sss-perf-paused'),section);
-  }
-  const result=await cta.evaluate(async(el,{reduced,touch})=>{
-   const core=el.querySelector('.aurora-core'),fallback=el.querySelector('.orbit-beam');
-   const masked=getComputedStyle(core).display!=='none';
-   const state=()=>masked?getComputedStyle(core,'::before'):getComputedStyle(fallback);
-   const value=()=>masked?state().transform:state().strokeDashoffset;
-   const name=state().animationName,duration=state().animationDuration;
-   const before=value(),states=[];
-   if(!reduced){
-    for(let i=0;i<6;i++){
-     if(touch) {window.scrollBy(0,i%2?-2:2);window.dispatchEvent(new Event('scroll'));}
-     await new Promise(r=>setTimeout(r,45));
-     states.push(state().animationPlayState);
-    }
+  assert.equal(await cta.locator('.sss-neon-tube').count(),1);
+  await cta.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(s=>{const el=document.querySelector(s);return el.dataset.neon==='on'&&!el.hasAttribute('data-sss-perf-paused');},selector);
+  const lit=()=>page.waitForFunction(s=>{
+   const tube=document.querySelector(s+' .sss-neon-tube');
+   return ['::before','::after'].every(p=>Number(getComputedStyle(tube,p).opacity)>.75);
+  },selector);
+  if(!reduced)await page.waitForTimeout(1000);
+  await lit();
+  const result=await cta.evaluate(async(el,{touch})=>{
+   const style=()=>getComputedStyle(el.querySelector('.sss-neon-tube'),'::before'),states=[];
+   for(let i=0;i<6;i++){
+    if(touch){window.scrollBy(0,i%2?-2:2);window.dispatchEvent(new Event('scroll'));}
+    await new Promise(r=>setTimeout(r,45));
+    states.push(style().animationPlayState);
    }
-   return {masked,name,duration,before,after:value(),states,paused:el.hasAttribute('data-sss-perf-paused')};
-  },{reduced,touch});
-  if(reduced)assert.equal(result.name,'none','reduced motion should stop aurora');
-  else {
-   assert.equal(result.duration,'9s');
-   assert.equal(result.name,result.masked?'sss-community-aurora-spin':'sss-community-corner-sweep');
-   assert.notEqual(result.before,result.after,'aurora did not move');
-   assert.ok(result.states.every(s=>s==='running')&&!result.paused,'visible aurora paused');
+   return {name:style().animationName,states};
+  },{touch});
+  if(reduced)assert.equal(result.name,'none','reduced motion should stop neon');
+  else{
+   assert.equal(result.name,'sss-neon-power, sss-neon-breathe');
+   assert.ok(result.states.every(s=>!s.includes('paused')),'visible neon paused');
+   await page.evaluate(s=>window.scrollTo({top:s==='#about'?document.documentElement.scrollHeight:0,behavior:'instant'}),section);
+   await page.waitForFunction(s=>document.querySelector(s).dataset.neon==='off',selector);
+   await cta.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await page.waitForFunction(s=>document.querySelector(s).dataset.neon==='on',selector);
   }
  }
- console.log('HOME_AURORA '+JSON.stringify({path,reduced,touch,result:'pass'}));
+ console.log('HOME_NEON '+JSON.stringify({path,reduced,touch,result:'pass'}));
 }
 
 function controls(page,section){
@@ -144,7 +143,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const path of ['/','/en/']){
    await ready(page,path);
-   await verifyAurora(page,path,{reduced:true});
+   await verifyNeon(page,path,{reduced:true});
    for(const section of ['#domains','#projects']){
     const c=controls(page,section),n=await c.dots.count();assert.ok(n>=2);
     await c.grid.scrollIntoViewIfNeeded();const start=await c.active();assert.ok(start>=0);
@@ -171,7 +170,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
   const p=await moving.newPage();await routeSite(p);
   for(const path of ['/','/en/']){
    await ready(p,path);
-   await verifyAurora(p,path);
+   await verifyNeon(p,path);
    const c=controls(p,'#domains');await c.grid.scrollIntoViewIfNeeded();await c.grid.hover();
    const start=await c.active(),n=await c.dots.count();
    await c.next.evaluate(b=>{b.click();b.click();b.click();});
@@ -194,8 +193,8 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
    assert.ok(Math.abs(during-before)>20,'touch must move track before release');
    await p.waitForFunction(i=>Array.from(document.querySelectorAll('#domains .sss-unified-dots button')).findIndex(n=>n.getAttribute('aria-current')==='true')!==i,start);
    console.log('HOME_NATIVE_TOUCH pass');
-   await verifyAurora(p,'/',{touch:true});
-   await ready(p,'/en/');await verifyAurora(p,'/en/',{touch:true});
+   await verifyNeon(p,'/',{touch:true});
+   await ready(p,'/en/');await verifyNeon(p,'/en/',{touch:true});
    await touch.close();
   }
  }finally{await browser.close();}

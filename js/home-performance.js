@@ -14,9 +14,9 @@
   let scrolling = false, scrollTimer = 0;
   const touchMotion = window.matchMedia?.("(max-width: 900px) and (pointer: coarse)");
   // Keep the two featured neon CTAs moving during scroll while they are visible.
-  const liveOrbitSelector = "#about .sss-community-cta.archive-cta, #community .sss-community-cta.archive-cta";
+  const liveNeonSelector = "#about .sss-community-cta.archive-cta, #community .sss-community-cta.archive-cta";
   const update = element => {
-    const pauseForScroll = scrolling && !element.matches(liveOrbitSelector);
+    const pauseForScroll = scrolling && !element.matches(liveNeonSelector);
     element.toggleAttribute("data-sss-perf-paused", !pageActive || document.hidden || pauseForScroll || !visible.get(element));
   };
   const observer = new IntersectionObserver(entries => {
@@ -37,6 +37,21 @@
     root.querySelectorAll?.(selector).forEach(observe);
   };
   scan(document);
+  // Neon tube CTAs: switch on once most of the button is visible, and reset
+  // after it has fully left the screen so the next visit lights it again.
+  const neonTargets = document.querySelectorAll(liveNeonSelector);
+  if (neonTargets.length) {
+    const neonObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.6) entry.target.dataset.neon = "on";
+        else if (!entry.isIntersecting) entry.target.dataset.neon = "off";
+      }
+    }, { threshold: [0, 0.6] });
+    neonTargets.forEach(element => {
+      element.dataset.neon = "off";
+      neonObserver.observe(element);
+    });
+  }
   // Runtime-rendered CTA controls inherit the same policy; ignore text-only mutations.
   if ("MutationObserver" in window) {
     new MutationObserver(records => {

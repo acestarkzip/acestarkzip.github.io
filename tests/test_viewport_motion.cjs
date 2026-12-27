@@ -16,8 +16,8 @@ class Element {
 }
 const attr = 'data-sss-perf-paused';
 const paused = el => el.attrs.has(attr);
-function setup(touch = false) {
-  const elements = ['.archive-cta','.sss-contact-submit','.sss-academy-launch-cta','.sss-method-step'].map(s => new Element(s));
+function setup(touch = false, extra = []) {
+  const elements = ['.archive-cta','.sss-contact-submit','.sss-academy-launch-cta','.sss-method-step'].map(s => new Element(s)).concat(extra);
   let visibility, mutation;
   const docEvents = {}, winEvents = {};
   const document = {
@@ -73,11 +73,11 @@ test('runtime inserted CTA is observed and removed CTA is released', () => {
   mutate([{addedNodes:[],removedNodes:[elements[0]]}]);
   assert.equal(visibility.targets.has(elements[0]),false);
 });
-test('paint-heavy pseudo and svg effects are covered, including important footer shorthand', () => {
+test('paint-heavy pseudo effects are covered, including important footer shorthand', () => {
   assert.match(css, /\[data-sss-perf-paused\]::before/);
   assert.match(css, /\[data-sss-perf-paused\]::after/);
-  assert.match(css, /\[data-sss-perf-paused\] \.sss-community-orbit path/);
-  assert.match(css, /\[data-sss-perf-paused\] \.sss-community-aurora::before/);
+  assert.match(css, /\[data-sss-perf-paused\] \.sss-neon-tube::before/);
+  assert.match(css, /\[data-sss-perf-paused\] \.sss-neon-tube::after/);
   assert.match(css, /\.archive-cta\.archive-cta\[data-sss-perf-paused\]::after\s*\{\s*animation-play-state:paused!important/);
 });
 
@@ -98,7 +98,7 @@ test('touch scroll temporarily pauses decoration without changing desktop behavi
   assert.equal(paused(desktop.elements[0]),false);
 });
 
-test('visible neon CTA orbits continue through touch scrolling; offscreen and hidden still pause', () => {
+test('visible neon CTAs continue through touch scrolling; offscreen and hidden still pause', () => {
   const {elements,visibility,mutate,document,docEvents,winEvents,settleScroll}=setup(true);
   const about=new Element('.archive-cta', '#about .sss-community-cta.archive-cta');
   const community=new Element('.archive-cta', '#community .sss-community-cta.archive-cta');
@@ -128,17 +128,29 @@ test('visible neon CTA orbits continue through touch scrolling; offscreen and hi
   winEvents.pageshow(); assert.equal(paused(community),false);
 });
 
- test('Twin Aurora is scoped to both home CTAs and retains the accessible fallback', () => {
+test('neon CTA lights once mostly visible and resets only after leaving the screen', () => {
+  const cta=new Element('.archive-cta','#about .sss-community-cta.archive-cta'); cta.dataset={};
+  const {visibility}=setup(false,[cta]);
+  const at=(ratio,shown=ratio>0)=>visibility.cb([{target:cta,isIntersecting:shown,intersectionRatio:ratio}]);
+  assert.ok(visibility.targets.has(cta));
+  assert.equal(cta.dataset.neon,'off');
+  at(.3); assert.equal(cta.dataset.neon,'off');
+  at(.7); assert.equal(cta.dataset.neon,'on');
+  at(.3); assert.equal(cta.dataset.neon,'on');
+  at(0); assert.equal(cta.dataset.neon,'off');
+  at(1); assert.equal(cta.dataset.neon,'on');
+});
+
+test('neon tube is used by both home CTAs and respects reduced motion', () => {
   const source=readFileSync(join(root,'css/home-community-cinematic-v2.css'),'utf8');
-  assert.match(source,/sss-community-aurora-spin 9s linear infinite/);
-  assert.match(source,/sss-community-aurora::before\{animation:none!important\}/);
-  assert.match(source,/mask-composite:exclude/);
+  assert.match(source,/sss-neon-power \.9s linear both,sss-neon-breathe 4\.8s/);
+  assert.match(source,/archive-cta-label\{animation:none!important;opacity:1!important\}/);
   for(const file of ['index.html','en/index.html']) {
     const html=readFileSync(join(root,file),'utf8');
-    assert.equal((html.match(/class="sss-community-aurora aurora-glow"/g)||[]).length,2);
-    assert.equal((html.match(/class="sss-community-aurora aurora-core"/g)||[]).length,2);
-    assert.equal((html.match(/class="sss-community-orbit"/g)||[]).length,2);
-    assert.match(html,/home-ui\.bundle\.css\?v=20261228-twin-aurora-v1/);
-    assert.match(html,/button-glow\.css\?v=20261228-twin-aurora-v1/);
+    assert.equal((html.match(/class="sss-neon-tube"/g)||[]).length,2);
+    assert.doesNotMatch(html,/sss-community-(?:aurora|orbit)/);
+    assert.match(html,/home-ui\.bundle\.css\?v=20261228-neon-tube-v1/);
+    assert.match(html,/button-glow\.css\?v=20261228-neon-tube-v1/);
+    assert.match(html,/home-performance\.js\?v=20261228-neon-tube-v1/);
   }
 });
