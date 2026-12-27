@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터 | S급로봇연구소</title>
+<meta name="description" content="오리 로봇 Microduck을 Isaac Sim에 불러와 관절을 점검하고, 로봇 눈높이에서 공과 사람을 찾는 합성 데이터를 만든 기록입니다. 모든 장면은 시뮬레이션입니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="DLI · 오리 로봇 Microduck과 놀이방 합성 데이터 | S급로봇연구소">
+<meta property="og:description" content="오리 로봇 Microduck을 Isaac Sim에 불러와 관절을 점검하고, 로봇 눈높이에서 공과 사람을 찾는 합성 데이터를 만든 기록입니다. 모든 장면은 시뮬레이션입니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="DLI · 오리 로봇 Microduck과 놀이방 합성 데이터">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DLI · 오리 로봇 Microduck과 놀이방 합성 데이터 | S급로봇연구소">
+<meta name="twitter:description" content="오리 로봇 Microduck을 Isaac Sim에 불러와 관절을 점검하고, 로봇 눈높이에서 공과 사람을 찾는 합성 데이터를 만든 기록입니다. 모든 장면은 시뮬레이션입니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/#album","url":"https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/","name":"DLI · 오리 로봇 Microduck과 놀이방 합성 데이터","description":"오리 로봇 Microduck을 Isaac Sim에 불러와 관절을 점검하고, 로봇 눈높이에서 공과 사람을 찾는 합성 데이터를 만든 기록입니다. 모든 장면은 시뮬레이션입니다.","inLanguage":"ko-KR","datePublished":"2026-12-22","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/5e4dca94-f087-436c-a229-dc3f624b19c1?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/5e4dca94-f087-436c-a229-dc3f624b19c1?variant=thumb&v=wm2.tl.80.200","name":"URDF를 불러온 직후의 Microduck입니다. 아직 색이 없습니다","caption":"URDF를 불러온 직후의 Microduck입니다. 아직 색이 없습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/de70a6d5-3688-40ef-9c8c-b5eb0a55152e?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/de70a6d5-3688-40ef-9c8c-b5eb0a55152e?variant=thumb&v=wm2.tl.80.200","name":"색 레이어를 얹어 원본을 고치지 않고 겉모습을 바꿨습니다","caption":"색 레이어를 얹어 원본을 고치지 않고 겉모습을 바꿨습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/5a45ec23-fbb5-442a-bbf3-ccde336252ba?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/5a45ec23-fbb5-442a-bbf3-ccde336252ba?variant=thumb&v=wm2.tl.80.200","name":"관절 구동 방식이 맞지 않아 재생하자 주저앉은 모습입니다","caption":"관절 구동 방식이 맞지 않아 재생하자 주저앉은 모습입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/fe6ccdcd-9c4b-4be7-a53e-09c00ae81145?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/fe6ccdcd-9c4b-4be7-a53e-09c00ae81145?variant=thumb&v=wm2.tl.80.200","name":"구동 방식을 force로 바꾸자 자세를 유지했습니다","caption":"구동 방식을 force로 바꾸자 자세를 유지했습니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/9859201d-7b75-4423-949d-788812d5c8ab?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/9859201d-7b75-4423-949d-788812d5c8ab?variant=thumb&v=wm2.tl.80.200","name":"합성 데이터를 만든 놀이방 장면입니다","caption":"합성 데이터를 만든 놀이방 장면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&v=wm2.tl.80.200","name":"놀이방에 놓인 오리 로봇과 공입니다","caption":"놀이방에 놓인 오리 로봇과 공입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/8766fd27-eff0-4cd9-b4b4-59ead8b7ad99?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/8766fd27-eff0-4cd9-b4b4-59ead8b7ad99?variant=thumb&v=wm2.tl.80.200","name":"오리 로봇의 머리 카메라가 본 장면입니다","caption":"오리 로봇의 머리 카메라가 본 장면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/36c47343-3d8d-439b-886e-17d4fd394d44?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/36c47343-3d8d-439b-886e-17d4fd394d44?variant=thumb&v=wm2.tl.80.200","name":"공과 사람에 정답 상자가 표시된 합성 이미지입니다","caption":"공과 사람에 정답 상자가 표시된 합성 이미지입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/46a750b8-1fc4-43c5-b4fb-5b1f2232a30b?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/46a750b8-1fc4-43c5-b4fb-5b1f2232a30b?variant=thumb&v=wm2.tl.80.200","name":"바닥, 조명, 물건을 무작위로 바꿔 만든 이미지 모음입니다","caption":"바닥, 조명, 물건을 무작위로 바꿔 만든 이미지 모음입니다."}],"video":[]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"DLI · 오리 로봇 Microduck과 놀이방 합성 데이터","item":"https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-rotate-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v3">
+<script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-12-22">2026.12.22</time> · 시뮬레이션</span><h1>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</h1><p class="ph-lead">오리 로봇 Microduck을 Isaac Sim에 불러와 관절을 점검하고, 로봇 눈높이에서 공과 사람을 찾는 합성 데이터를 만든 기록입니다. 모든 장면은 시뮬레이션입니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>9</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=5" rel="nofollow">뷰어로 크게 보기</a><a class="gx-btn" href="/archive/synthetic-dataset-quality-check-seed-leakage/">관련 기술 글 읽기 <span aria-hidden="true">↗</span></a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=0" rel="nofollow" aria-label="크게 보기: URDF를 불러온 직후의 Microduck입니다. 아직 색이 없습니다"><img src="/api/gallery/media/5e4dca94-f087-436c-a229-dc3f624b19c1?variant=thumb&amp;v=wm2.tl.80.200" alt="URDF를 불러온 직후의 Microduck입니다. 아직 색이 없습니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>URDF를 불러온 직후의 Microduck입니다. 아직 색이 없습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=1" rel="nofollow" aria-label="크게 보기: 색 레이어를 얹어 원본을 고치지 않고 겉모습을 바꿨습니다"><img src="/api/gallery/media/de70a6d5-3688-40ef-9c8c-b5eb0a55152e?variant=thumb&amp;v=wm2.tl.80.200" alt="색 레이어를 얹어 원본을 고치지 않고 겉모습을 바꿨습니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>색 레이어를 얹어 원본을 고치지 않고 겉모습을 바꿨습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=2" rel="nofollow" aria-label="크게 보기: 관절 구동 방식이 맞지 않아 재생하자 주저앉은 모습입니다"><img src="/api/gallery/media/5a45ec23-fbb5-442a-bbf3-ccde336252ba?variant=thumb&amp;v=wm2.tl.80.200" alt="관절 구동 방식이 맞지 않아 재생하자 주저앉은 모습입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>관절 구동 방식이 맞지 않아 재생하자 주저앉은 모습입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=3" rel="nofollow" aria-label="크게 보기: 구동 방식을 force로 바꾸자 자세를 유지했습니다"><img src="/api/gallery/media/fe6ccdcd-9c4b-4be7-a53e-09c00ae81145?variant=thumb&amp;v=wm2.tl.80.200" alt="구동 방식을 force로 바꾸자 자세를 유지했습니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>구동 방식을 force로 바꾸자 자세를 유지했습니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=4" rel="nofollow" aria-label="크게 보기: 합성 데이터를 만든 놀이방 장면입니다"><img src="/api/gallery/media/9859201d-7b75-4423-949d-788812d5c8ab?variant=thumb&amp;v=wm2.tl.80.200" alt="합성 데이터를 만든 놀이방 장면입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>합성 데이터를 만든 놀이방 장면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=5" rel="nofollow" aria-label="크게 보기: 놀이방에 놓인 오리 로봇과 공입니다"><img src="/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200" alt="놀이방에 놓인 오리 로봇과 공입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>놀이방에 놓인 오리 로봇과 공입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=6" rel="nofollow" aria-label="크게 보기: 오리 로봇의 머리 카메라가 본 장면입니다"><img src="/api/gallery/media/8766fd27-eff0-4cd9-b4b4-59ead8b7ad99?variant=thumb&amp;v=wm2.tl.80.200" alt="오리 로봇의 머리 카메라가 본 장면입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>오리 로봇의 머리 카메라가 본 장면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=7" rel="nofollow" aria-label="크게 보기: 공과 사람에 정답 상자가 표시된 합성 이미지입니다"><img src="/api/gallery/media/36c47343-3d8d-439b-886e-17d4fd394d44?variant=thumb&amp;v=wm2.tl.80.200" alt="공과 사람에 정답 상자가 표시된 합성 이미지입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>공과 사람에 정답 상자가 표시된 합성 이미지입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=8" rel="nofollow" aria-label="크게 보기: 바닥, 조명, 물건을 무작위로 바꿔 만든 이미지 모음입니다"><img src="/api/gallery/media/46a750b8-1fc4-43c5-b4fb-5b1f2232a30b?variant=thumb&amp;v=wm2.tl.80.200" alt="바닥, 조명, 물건을 무작위로 바꿔 만든 이미지 모음입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>바닥, 조명, 물건을 무작위로 바꿔 만든 이미지 모음입니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">관련 연구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402/"><time datetime="2026-12-23">2026.12.23</time><span>DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+<li><a href="/gallery/dli-warehouse-layout-measurement-and-robot-path-check-66fb36805f81/"><time datetime="2026-12-21">2026.12.21</time><span>DLI · 창고 배치 측정과 로봇 경로 검사</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer><script src="/js/image-guard.js?v=b077d2c08a" defer></script>
+</body></html>
+

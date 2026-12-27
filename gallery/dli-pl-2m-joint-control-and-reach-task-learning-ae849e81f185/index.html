@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>DLI · PL-2M 관절 제어와 Reach 작업 학습 | S급로봇연구소</title>
+<meta name="description" content="PL-2M 로봇의 관절과 링크를 확인하고, Isaac Lab의 병렬 환경에서 팔을 목표 위치로 보내는 Reach 작업을 실험한 기록입니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="DLI · PL-2M 관절 제어와 Reach 작업 학습 | S급로봇연구소">
+<meta property="og:description" content="PL-2M 로봇의 관절과 링크를 확인하고, Isaac Lab의 병렬 환경에서 팔을 목표 위치로 보내는 Reach 작업을 실험한 기록입니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="DLI · PL-2M 관절 제어와 Reach 작업 학습">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DLI · PL-2M 관절 제어와 Reach 작업 학습 | S급로봇연구소">
+<meta name="twitter:description" content="PL-2M 로봇의 관절과 링크를 확인하고, Isaac Lab의 병렬 환경에서 팔을 목표 위치로 보내는 Reach 작업을 실험한 기록입니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/#album","url":"https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/","name":"DLI · PL-2M 관절 제어와 Reach 작업 학습","description":"PL-2M 로봇의 관절과 링크를 확인하고, Isaac Lab의 병렬 환경에서 팔을 목표 위치로 보내는 Reach 작업을 실험한 기록입니다.","inLanguage":"ko-KR","datePublished":"2026-12-14","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/d2512cc1-6dc7-4916-b55e-c547cccfe539?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/d2512cc1-6dc7-4916-b55e-c547cccfe539?variant=thumb&v=wm2.tl.80.200","name":"USD 에셋 뷰어에서 PL-2M 로봇의 관절 구조와 속성을 살펴봅니다","caption":"USD 에셋 뷰어에서 PL-2M 로봇의 관절 구조와 속성을 살펴봅니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/5b72f9fd-3768-4228-942c-3934e750aa07?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/5b72f9fd-3768-4228-942c-3934e750aa07?variant=thumb&v=wm2.tl.80.200","name":"수많은 작업대가 놓인 Isaac Lab 병렬 환경을 확인합니다","caption":"수많은 작업대가 놓인 Isaac Lab 병렬 환경을 확인합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/4bbdb023-b5ae-4014-9d2b-7db65fb39df4?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/4bbdb023-b5ae-4014-9d2b-7db65fb39df4?variant=thumb&v=wm2.tl.80.200","name":"Isaac Lab Reach 정책의 학습 요약과 실행 시간을 기록한 터미널 화면입니다","caption":"Isaac Lab Reach 정책의 학습 요약과 실행 시간을 기록한 터미널 화면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/653728cb-c597-4a61-844a-4185078896fc?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/653728cb-c597-4a61-844a-4185078896fc?variant=thumb&v=wm2.tl.80.200","name":"동일한 Reach 과제를 수행하는 로봇을 대규모 병렬 배치합니다","caption":"동일한 Reach 과제를 수행하는 로봇을 대규모 병렬 배치합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/1da5dbe3-1414-484d-a20d-ee70d86bfc64?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/1da5dbe3-1414-484d-a20d-ee70d86bfc64?variant=thumb&v=wm2.tl.80.200","name":"목표 지점과 장애물을 포함한 Reach 작업 환경입니다","caption":"목표 지점과 장애물을 포함한 Reach 작업 환경입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/d60c737f-14d6-4fb9-8404-7dc08840615c?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/d60c737f-14d6-4fb9-8404-7dc08840615c?variant=thumb&v=wm2.tl.80.200","name":"USD 에셋에서 PL-2M의 관절·링크 구성을 점검합니다","caption":"USD 에셋에서 PL-2M의 관절·링크 구성을 점검합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/70851670-b2f4-4f4d-8d8e-0e4c93c9134d?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/70851670-b2f4-4f4d-8d8e-0e4c93c9134d?variant=thumb&v=wm2.tl.80.200","name":"Reach 정책이 참조하는 관절 상태와 목표 좌표를 확인합니다","caption":"Reach 정책이 참조하는 관절 상태와 목표 좌표를 확인합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/7163c8e4-df4e-47e7-8ba2-0586a5ffd593?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/7163c8e4-df4e-47e7-8ba2-0586a5ffd593?variant=thumb&v=wm2.tl.80.200","name":"정면에서 본 팔 관절 구성과 목표 상태 패널입니다","caption":"정면에서 본 팔 관절 구성과 목표 상태 패널입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/5b641c23-67b7-4148-85ba-da78b290f0f7?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/5b641c23-67b7-4148-85ba-da78b290f0f7?variant=thumb&v=wm2.tl.80.200","name":"에셋 뷰어에서 선택한 로봇 링크와 현재 자세를 표시합니다","caption":"에셋 뷰어에서 선택한 로봇 링크와 현재 자세를 표시합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/21898294-3376-4b0c-8551-e4c725b397aa?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/21898294-3376-4b0c-8551-e4c725b397aa?variant=thumb&v=wm2.tl.80.200","name":"시뮬레이터에서 목표를 향해 팔을 뻗는 PL-2M 로봇입니다","caption":"시뮬레이터에서 목표를 향해 팔을 뻗는 PL-2M 로봇입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?variant=thumb&v=wm2.tl.80.200","name":"다수의 작업대와 로봇 인스턴스에 정책을 적용한 장면입니다","caption":"다수의 작업대와 로봇 인스턴스에 정책을 적용한 장면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/e8e544ed-e5fb-47c0-86a0-a5f3941f0a87?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/e8e544ed-e5fb-47c0-86a0-a5f3941f0a87?variant=thumb&v=wm2.tl.80.200","name":"Reach 실험 장면에서 병렬 환경이 실행 중인 모습입니다","caption":"Reach 실험 장면에서 병렬 환경이 실행 중인 모습입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/da864a64-c7e4-4d9a-9051-9c093c23eaa6?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/da864a64-c7e4-4d9a-9051-9c093c23eaa6?variant=thumb&v=wm2.tl.80.200","name":"가상 지면 위 단일 로봇의 팔과 이동 베이스를 확인합니다","caption":"가상 지면 위 단일 로봇의 팔과 이동 베이스를 확인합니다."}],"video":[]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"DLI · PL-2M 관절 제어와 Reach 작업 학습","item":"https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-rotate-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v3">
+<script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-12-14">2026.12.14</time> · 시뮬레이션</span><h1>DLI · PL-2M 관절 제어와 Reach 작업 학습</h1><p class="ph-lead">PL-2M 로봇의 관절과 링크를 확인하고, Isaac Lab의 병렬 환경에서 팔을 목표 위치로 보내는 Reach 작업을 실험한 기록입니다. 단일 로봇 장면, 대규모 인스턴스, 학습 지표와 좌표 프레임을 함께 담았습니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>13</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=10" rel="nofollow">뷰어로 크게 보기</a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=0" rel="nofollow" aria-label="크게 보기: USD 에셋 뷰어에서 PL-2M 로봇의 관절 구조와 속성을 살펴봅니다"><img src="/api/gallery/media/d2512cc1-6dc7-4916-b55e-c547cccfe539?variant=thumb&amp;v=wm2.tl.80.200" alt="USD 에셋 뷰어에서 PL-2M 로봇의 관절 구조와 속성을 살펴봅니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>USD 에셋 뷰어에서 PL-2M 로봇의 관절 구조와 속성을 살펴봅니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=1" rel="nofollow" aria-label="크게 보기: 수많은 작업대가 놓인 Isaac Lab 병렬 환경을 확인합니다"><img src="/api/gallery/media/5b72f9fd-3768-4228-942c-3934e750aa07?variant=thumb&amp;v=wm2.tl.80.200" alt="수많은 작업대가 놓인 Isaac Lab 병렬 환경을 확인합니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>수많은 작업대가 놓인 Isaac Lab 병렬 환경을 확인합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=2" rel="nofollow" aria-label="크게 보기: Isaac Lab Reach 정책의 학습 요약과 실행 시간을 기록한 터미널 화면입니다"><img src="/api/gallery/media/4bbdb023-b5ae-4014-9d2b-7db65fb39df4?variant=thumb&amp;v=wm2.tl.80.200" alt="Isaac Lab Reach 정책의 학습 요약과 실행 시간을 기록한 터미널 화면입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>Isaac Lab Reach 정책의 학습 요약과 실행 시간을 기록한 터미널 화면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=3" rel="nofollow" aria-label="크게 보기: 동일한 Reach 과제를 수행하는 로봇을 대규모 병렬 배치합니다"><img src="/api/gallery/media/653728cb-c597-4a61-844a-4185078896fc?variant=thumb&amp;v=wm2.tl.80.200" alt="동일한 Reach 과제를 수행하는 로봇을 대규모 병렬 배치합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>동일한 Reach 과제를 수행하는 로봇을 대규모 병렬 배치합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=4" rel="nofollow" aria-label="크게 보기: 목표 지점과 장애물을 포함한 Reach 작업 환경입니다"><img src="/api/gallery/media/1da5dbe3-1414-484d-a20d-ee70d86bfc64?variant=thumb&amp;v=wm2.tl.80.200" alt="목표 지점과 장애물을 포함한 Reach 작업 환경입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>목표 지점과 장애물을 포함한 Reach 작업 환경입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=5" rel="nofollow" aria-label="크게 보기: USD 에셋에서 PL-2M의 관절·링크 구성을 점검합니다"><img src="/api/gallery/media/d60c737f-14d6-4fb9-8404-7dc08840615c?variant=thumb&amp;v=wm2.tl.80.200" alt="USD 에셋에서 PL-2M의 관절·링크 구성을 점검합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>USD 에셋에서 PL-2M의 관절·링크 구성을 점검합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=6" rel="nofollow" aria-label="크게 보기: Reach 정책이 참조하는 관절 상태와 목표 좌표를 확인합니다"><img src="/api/gallery/media/70851670-b2f4-4f4d-8d8e-0e4c93c9134d?variant=thumb&amp;v=wm2.tl.80.200" alt="Reach 정책이 참조하는 관절 상태와 목표 좌표를 확인합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>Reach 정책이 참조하는 관절 상태와 목표 좌표를 확인합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=7" rel="nofollow" aria-label="크게 보기: 정면에서 본 팔 관절 구성과 목표 상태 패널입니다"><img src="/api/gallery/media/7163c8e4-df4e-47e7-8ba2-0586a5ffd593?variant=thumb&amp;v=wm2.tl.80.200" alt="정면에서 본 팔 관절 구성과 목표 상태 패널입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>정면에서 본 팔 관절 구성과 목표 상태 패널입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=8" rel="nofollow" aria-label="크게 보기: 에셋 뷰어에서 선택한 로봇 링크와 현재 자세를 표시합니다"><img src="/api/gallery/media/5b641c23-67b7-4148-85ba-da78b290f0f7?variant=thumb&amp;v=wm2.tl.80.200" alt="에셋 뷰어에서 선택한 로봇 링크와 현재 자세를 표시합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>에셋 뷰어에서 선택한 로봇 링크와 현재 자세를 표시합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=9" rel="nofollow" aria-label="크게 보기: 시뮬레이터에서 목표를 향해 팔을 뻗는 PL-2M 로봇입니다"><img src="/api/gallery/media/21898294-3376-4b0c-8551-e4c725b397aa?variant=thumb&amp;v=wm2.tl.80.200" alt="시뮬레이터에서 목표를 향해 팔을 뻗는 PL-2M 로봇입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>시뮬레이터에서 목표를 향해 팔을 뻗는 PL-2M 로봇입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=10" rel="nofollow" aria-label="크게 보기: 다수의 작업대와 로봇 인스턴스에 정책을 적용한 장면입니다"><img src="/api/gallery/media/e5750e00-7f5e-43ec-ab99-77a71d878eaf?variant=thumb&amp;v=wm2.tl.80.200" alt="다수의 작업대와 로봇 인스턴스에 정책을 적용한 장면입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>다수의 작업대와 로봇 인스턴스에 정책을 적용한 장면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=11" rel="nofollow" aria-label="크게 보기: Reach 실험 장면에서 병렬 환경이 실행 중인 모습입니다"><img src="/api/gallery/media/e8e544ed-e5fb-47c0-86a0-a5f3941f0a87?variant=thumb&amp;v=wm2.tl.80.200" alt="Reach 실험 장면에서 병렬 환경이 실행 중인 모습입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>Reach 실험 장면에서 병렬 환경이 실행 중인 모습입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=ae849e81-f185-4768-a388-7a2390bb3676&amp;media=12" rel="nofollow" aria-label="크게 보기: 가상 지면 위 단일 로봇의 팔과 이동 베이스를 확인합니다"><img src="/api/gallery/media/da864a64-c7e4-4d9a-9051-9c093c23eaa6?variant=thumb&amp;v=wm2.tl.80.200" alt="가상 지면 위 단일 로봇의 팔과 이동 베이스를 확인합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>가상 지면 위 단일 로봇의 팔과 이동 베이스를 확인합니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">관련 연구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402/"><time datetime="2026-12-23">2026.12.23</time><span>DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</span></a></li>
+<li><a href="/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/"><time datetime="2026-12-22">2026.12.22</time><span>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer><script src="/js/image-guard.js?v=b077d2c08a" defer></script>
+</body></html>
+

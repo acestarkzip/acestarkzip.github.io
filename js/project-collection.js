@@ -9,6 +9,7 @@
   const tr = (ko, english) => en ? english : ko;
   const state = { items: [], admin: false, loadState: "loading" };
   const hasGrid = Boolean(document.getElementById("project-items-grid"));
+  const albumPages = new Map([...document.querySelectorAll("#project-items-grid a[data-project-id]")].filter(a=>a.dataset.projectId.startsWith("gallery:")).map(a=>[a.dataset.projectId,a.getAttribute("href")]));
   // Saved gallery items only carry a total, so photo/video counts come from the public album list.
   let albumMix = new Map(), albumsPending = hasGrid;
 
@@ -308,7 +309,12 @@
         card.dataset.kind = kindName;
         const link = document.createElement("a");
         link.className = "pc-card-link";
-        link.href = localizedURL(item);
+        const viewer = localizedURL(item), canonical = albumPages.get(item.id);
+        link.href = canonical || viewer;
+        if (canonical) link.addEventListener("click", event => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault(); location.assign(viewer);
+        });
         link.setAttribute("aria-label", kindInfo.label + ": " + item.title);
         const visual = document.createElement("span");
         visual.className = "pc-card-visual";

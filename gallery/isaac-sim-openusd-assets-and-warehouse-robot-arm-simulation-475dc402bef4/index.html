@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션 | S급로봇연구소</title>
+<meta name="description" content="OpenUSD 로봇 에셋의 관절·링크와 IK 기반 팔 동작을 검토하고, Isaac Sim 창고 디지털 트윈에서 작업 로봇팔과 주변 물류 공간을 살펴본 기록입니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션 | S급로봇연구소">
+<meta property="og:description" content="OpenUSD 로봇 에셋의 관절·링크와 IK 기반 팔 동작을 검토하고, Isaac Sim 창고 디지털 트윈에서 작업 로봇팔과 주변 물류 공간을 살펴본 기록입니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션 | S급로봇연구소">
+<meta name="twitter:description" content="OpenUSD 로봇 에셋의 관절·링크와 IK 기반 팔 동작을 검토하고, Isaac Sim 창고 디지털 트윈에서 작업 로봇팔과 주변 물류 공간을 살펴본 기록입니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/#album","url":"https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/","name":"Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션","description":"OpenUSD 로봇 에셋의 관절·링크와 IK 기반 팔 동작을 검토하고, Isaac Sim 창고 디지털 트윈에서 작업 로봇팔과 주변 물류 공간을 살펴본 기록입니다.","inLanguage":"ko-KR","datePublished":"2026-11-27","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/bdb16d96-46dd-48a3-b971-4937af9859e6?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/bdb16d96-46dd-48a3-b971-4937af9859e6?variant=thumb&v=wm2.tl.80.200","name":"OpenUSD 에셋 뷰에서 로봇 팔의 관절 링크와 축을 표시합니다","caption":"OpenUSD 에셋 뷰에서 로봇 팔의 관절 링크와 축을 표시합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/ac0a341c-4d2d-47d1-98fa-d14e0dfbbd8f?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/ac0a341c-4d2d-47d1-98fa-d14e0dfbbd8f?variant=thumb&v=wm2.tl.80.200","name":"선택한 관절 속성과 팔 링크를 확인하는 모델 뷰입니다","caption":"선택한 관절 속성과 팔 링크를 확인하는 모델 뷰입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/150644d6-a131-4f53-b487-b8266de611d7?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/150644d6-a131-4f53-b487-b8266de611d7?variant=thumb&v=wm2.tl.80.200","name":"관절 조작으로 로봇 팔의 자세를 바꾸는 장면입니다","caption":"관절 조작으로 로봇 팔의 자세를 바꾸는 장면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/1fb0ece6-527b-4af6-8682-cc19685b0f7f?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/1fb0ece6-527b-4af6-8682-cc19685b0f7f?variant=thumb&v=wm2.tl.80.200","name":"IK 목표를 변경하며 로봇 팔의 도달 자세를 살펴봅니다","caption":"IK 목표를 변경하며 로봇 팔의 도달 자세를 살펴봅니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/c406711b-9205-4a97-b2a8-b7e065ecd730?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/c406711b-9205-4a97-b2a8-b7e065ecd730?variant=thumb&v=wm2.tl.80.200","name":"관절 상태 패널과 로봇 에셋의 구성 요소를 확인합니다","caption":"관절 상태 패널과 로봇 에셋의 구성 요소를 확인합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/b3d64bdf-d45c-403f-8be7-e43855b769c7?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/b3d64bdf-d45c-403f-8be7-e43855b769c7?variant=thumb&v=wm2.tl.80.200","name":"에셋 변환 결과와 실행 로그를 나란히 검토합니다","caption":"에셋 변환 결과와 실행 로그를 나란히 검토합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/f8a8ff3f-93ea-4d0b-aedd-4f964f7ecda6?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/f8a8ff3f-93ea-4d0b-aedd-4f964f7ecda6?variant=thumb&v=wm2.tl.80.200","name":"작업 공간에서 IK 목표 위치와 로봇 팔을 배치합니다","caption":"작업 공간에서 IK 목표 위치와 로봇 팔을 배치합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/fb9e5b16-5ef6-4daf-8d10-a70f3f9d05c1?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/fb9e5b16-5ef6-4daf-8d10-a70f3f9d05c1?variant=thumb&v=wm2.tl.80.200","name":"시뮬레이션 그리드 위에서 목표점까지의 팔 자세를 비교합니다","caption":"시뮬레이션 그리드 위에서 목표점까지의 팔 자세를 비교합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/590cb35a-ab45-42dd-80be-b523f9328673?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/590cb35a-ab45-42dd-80be-b523f9328673?variant=thumb&v=wm2.tl.80.200","name":"여러 목표 위치에서 로봇 팔의 도달 가능성을 확인합니다","caption":"여러 목표 위치에서 로봇 팔의 도달 가능성을 확인합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/fafbce78-a100-416d-90ed-a713b26d1d24?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/fafbce78-a100-416d-90ed-a713b26d1d24?variant=thumb&v=wm2.tl.80.200","name":"IK 조작 중 팔 끝점과 목표점 간 정렬을 살펴봅니다","caption":"IK 조작 중 팔 끝점과 목표점 간 정렬을 살펴봅니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?variant=thumb&v=wm2.tl.80.200","name":"작업 셀 안에서 로봇과 물체의 배치를 확인합니다","caption":"작업 셀 안에서 로봇과 물체의 배치를 확인합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/7882c8b1-053b-4703-959b-c3ba8bcfc4c1?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/7882c8b1-053b-4703-959b-c3ba8bcfc4c1?variant=thumb&v=wm2.tl.80.200","name":"관절 및 좌표 프레임 표시와 함께 IK 결과를 검토합니다","caption":"관절 및 좌표 프레임 표시와 함께 IK 결과를 검토합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/14df5224-974a-4f63-a30a-f8b35373aa81?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/14df5224-974a-4f63-a30a-f8b35373aa81?variant=thumb&v=wm2.tl.80.200","name":"작업물 가까이에서 로봇 팔의 접근 자세를 확인합니다","caption":"작업물 가까이에서 로봇 팔의 접근 자세를 확인합니다."}],"video":[]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션","item":"https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-rotate-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v3">
+<script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-11-27">2026.11.27</time> · 시뮬레이션</span><h1>Isaac Sim · OpenUSD 에셋과 창고 로봇팔 시뮬레이션</h1><p class="ph-lead">OpenUSD 로봇 에셋의 관절·링크와 IK 기반 팔 동작을 검토하고, Isaac Sim 창고 디지털 트윈에서 작업 로봇팔과 주변 물류 공간을 살펴본 기록입니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>13</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=10" rel="nofollow">뷰어로 크게 보기</a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=0" rel="nofollow" aria-label="크게 보기: OpenUSD 에셋 뷰에서 로봇 팔의 관절 링크와 축을 표시합니다"><img src="/api/gallery/media/bdb16d96-46dd-48a3-b971-4937af9859e6?variant=thumb&amp;v=wm2.tl.80.200" alt="OpenUSD 에셋 뷰에서 로봇 팔의 관절 링크와 축을 표시합니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>OpenUSD 에셋 뷰에서 로봇 팔의 관절 링크와 축을 표시합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=1" rel="nofollow" aria-label="크게 보기: 선택한 관절 속성과 팔 링크를 확인하는 모델 뷰입니다"><img src="/api/gallery/media/ac0a341c-4d2d-47d1-98fa-d14e0dfbbd8f?variant=thumb&amp;v=wm2.tl.80.200" alt="선택한 관절 속성과 팔 링크를 확인하는 모델 뷰입니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>선택한 관절 속성과 팔 링크를 확인하는 모델 뷰입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=2" rel="nofollow" aria-label="크게 보기: 관절 조작으로 로봇 팔의 자세를 바꾸는 장면입니다"><img src="/api/gallery/media/150644d6-a131-4f53-b487-b8266de611d7?variant=thumb&amp;v=wm2.tl.80.200" alt="관절 조작으로 로봇 팔의 자세를 바꾸는 장면입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>관절 조작으로 로봇 팔의 자세를 바꾸는 장면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=3" rel="nofollow" aria-label="크게 보기: IK 목표를 변경하며 로봇 팔의 도달 자세를 살펴봅니다"><img src="/api/gallery/media/1fb0ece6-527b-4af6-8682-cc19685b0f7f?variant=thumb&amp;v=wm2.tl.80.200" alt="IK 목표를 변경하며 로봇 팔의 도달 자세를 살펴봅니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>IK 목표를 변경하며 로봇 팔의 도달 자세를 살펴봅니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=4" rel="nofollow" aria-label="크게 보기: 관절 상태 패널과 로봇 에셋의 구성 요소를 확인합니다"><img src="/api/gallery/media/c406711b-9205-4a97-b2a8-b7e065ecd730?variant=thumb&amp;v=wm2.tl.80.200" alt="관절 상태 패널과 로봇 에셋의 구성 요소를 확인합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>관절 상태 패널과 로봇 에셋의 구성 요소를 확인합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=5" rel="nofollow" aria-label="크게 보기: 에셋 변환 결과와 실행 로그를 나란히 검토합니다"><img src="/api/gallery/media/b3d64bdf-d45c-403f-8be7-e43855b769c7?variant=thumb&amp;v=wm2.tl.80.200" alt="에셋 변환 결과와 실행 로그를 나란히 검토합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>에셋 변환 결과와 실행 로그를 나란히 검토합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=6" rel="nofollow" aria-label="크게 보기: 작업 공간에서 IK 목표 위치와 로봇 팔을 배치합니다"><img src="/api/gallery/media/f8a8ff3f-93ea-4d0b-aedd-4f964f7ecda6?variant=thumb&amp;v=wm2.tl.80.200" alt="작업 공간에서 IK 목표 위치와 로봇 팔을 배치합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>작업 공간에서 IK 목표 위치와 로봇 팔을 배치합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=7" rel="nofollow" aria-label="크게 보기: 시뮬레이션 그리드 위에서 목표점까지의 팔 자세를 비교합니다"><img src="/api/gallery/media/fb9e5b16-5ef6-4daf-8d10-a70f3f9d05c1?variant=thumb&amp;v=wm2.tl.80.200" alt="시뮬레이션 그리드 위에서 목표점까지의 팔 자세를 비교합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>시뮬레이션 그리드 위에서 목표점까지의 팔 자세를 비교합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=8" rel="nofollow" aria-label="크게 보기: 여러 목표 위치에서 로봇 팔의 도달 가능성을 확인합니다"><img src="/api/gallery/media/590cb35a-ab45-42dd-80be-b523f9328673?variant=thumb&amp;v=wm2.tl.80.200" alt="여러 목표 위치에서 로봇 팔의 도달 가능성을 확인합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>여러 목표 위치에서 로봇 팔의 도달 가능성을 확인합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=9" rel="nofollow" aria-label="크게 보기: IK 조작 중 팔 끝점과 목표점 간 정렬을 살펴봅니다"><img src="/api/gallery/media/fafbce78-a100-416d-90ed-a713b26d1d24?variant=thumb&amp;v=wm2.tl.80.200" alt="IK 조작 중 팔 끝점과 목표점 간 정렬을 살펴봅니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>IK 조작 중 팔 끝점과 목표점 간 정렬을 살펴봅니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=10" rel="nofollow" aria-label="크게 보기: 작업 셀 안에서 로봇과 물체의 배치를 확인합니다"><img src="/api/gallery/media/38139103-3283-46e6-b7ca-9f5a43c8263b?variant=thumb&amp;v=wm2.tl.80.200" alt="작업 셀 안에서 로봇과 물체의 배치를 확인합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>작업 셀 안에서 로봇과 물체의 배치를 확인합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=11" rel="nofollow" aria-label="크게 보기: 관절 및 좌표 프레임 표시와 함께 IK 결과를 검토합니다"><img src="/api/gallery/media/7882c8b1-053b-4703-959b-c3ba8bcfc4c1?variant=thumb&amp;v=wm2.tl.80.200" alt="관절 및 좌표 프레임 표시와 함께 IK 결과를 검토합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>관절 및 좌표 프레임 표시와 함께 IK 결과를 검토합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=475dc402-bef4-465e-a1fc-12a6c160f349&amp;media=12" rel="nofollow" aria-label="크게 보기: 작업물 가까이에서 로봇 팔의 접근 자세를 확인합니다"><img src="/api/gallery/media/14df5224-974a-4f63-a30a-f8b35373aa81?variant=thumb&amp;v=wm2.tl.80.200" alt="작업물 가까이에서 로봇 팔의 접근 자세를 확인합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>작업물 가까이에서 로봇 팔의 접근 자세를 확인합니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">관련 연구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402/"><time datetime="2026-12-23">2026.12.23</time><span>DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</span></a></li>
+<li><a href="/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/"><time datetime="2026-12-22">2026.12.22</time><span>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer><script src="/js/image-guard.js?v=b077d2c08a" defer></script>
+</body></html>
+

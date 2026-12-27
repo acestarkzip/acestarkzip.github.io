@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'">
+<link rel="preload" href="/fonts/sss-header.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style id="sss-header-font">@font-face{font-family:"SSS Header";src:url(/fonts/sss-header.woff2?v=1) format("woff2");font-weight:400 800;font-display:swap}.site-header .header-brand,.site-header .header-brand span,.site-header .primary-nav,.site-header .primary-nav a{font-family:"SSS Header","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}</style>
+<title>DLI · Nova Carter Action Graph와 ROS 2 키보드 주행 | S급로봇연구소</title>
+<meta name="description" content="Nova Carter 로봇을 Isaac Sim 장면에 배치하고 Action Graph로 ROS 2 구독·주행 제어를 연결했습니다. 그래프 노드 구성, 시뮬레이션 장면, 키보드 주행 테스트와 실행 상태를 기록합니다.">
+<link rel="canonical" href="https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S급로봇연구소">
+<meta property="og:title" content="DLI · Nova Carter Action Graph와 ROS 2 키보드 주행 | S급로봇연구소">
+<meta property="og:description" content="Nova Carter 로봇을 Isaac Sim 장면에 배치하고 Action Graph로 ROS 2 구독·주행 제어를 연결했습니다. 그래프 노드 구성, 시뮬레이션 장면, 키보드 주행 테스트와 실행 상태를 기록합니다.">
+<meta property="og:url" content="https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/">
+<meta property="og:image" content="https://www.sssrobotics.com/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:secure_url" content="https://www.sssrobotics.com/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?variant=thumb&amp;v=wm2.tl.80.200">
+<meta property="og:image:alt" content="DLI · Nova Carter Action Graph와 ROS 2 키보드 주행">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DLI · Nova Carter Action Graph와 ROS 2 키보드 주행 | S급로봇연구소">
+<meta name="twitter:description" content="Nova Carter 로봇을 Isaac Sim 장면에 배치하고 Action Graph로 ROS 2 구독·주행 제어를 연결했습니다. 그래프 노드 구성, 시뮬레이션 장면, 키보드 주행 테스트와 실행 상태를 기록합니다.">
+<meta name="twitter:image" content="https://www.sssrobotics.com/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?variant=thumb&amp;v=wm2.tl.80.200">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageGallery","@id":"https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/#album","url":"https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/","name":"DLI · Nova Carter Action Graph와 ROS 2 키보드 주행","description":"Nova Carter 로봇을 Isaac Sim 장면에 배치하고 Action Graph로 ROS 2 구독·주행 제어를 연결했습니다. 그래프 노드 구성, 시뮬레이션 장면, 키보드 주행 테스트와 실행 상태를 기록합니다.","inLanguage":"ko-KR","datePublished":"2026-11-30","primaryImageOfPage":"https://www.sssrobotics.com/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?variant=thumb&v=wm2.tl.80.200","publisher":{"@type":"Organization","@id":"https://www.sssrobotics.com/#organization","name":"S급로봇연구소","url":"https://www.sssrobotics.com/"},"isPartOf":{"@type":"CollectionPage","@id":"https://www.sssrobotics.com/gallery/#collection","url":"https://www.sssrobotics.com/gallery/"},"breadcrumb":{"@id":"https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/#breadcrumb"},"image":[{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/f0729319-8b08-41e9-8e74-f8b615d37272?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/f0729319-8b08-41e9-8e74-f8b615d37272?variant=thumb&v=wm2.tl.80.200","name":"Nova Carter가 바닥과 장애물이 있는 테스트 장면에 배치됩니다","caption":"Nova Carter가 바닥과 장애물이 있는 테스트 장면에 배치됩니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/1780c294-640e-4291-9cd5-ef4c44d7dc96?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/1780c294-640e-4291-9cd5-ef4c44d7dc96?variant=thumb&v=wm2.tl.80.200","name":"ROS 2 명령과 Carter 제어 노드를 연결하는 Action Graph입니다","caption":"ROS 2 명령과 Carter 제어 노드를 연결하는 Action Graph입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/061c8f48-e4eb-460b-ba0b-086ec16131b6?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/061c8f48-e4eb-460b-ba0b-086ec16131b6?variant=thumb&v=wm2.tl.80.200","name":"토픽 구독과 차동 구동 노드를 이어 주행 흐름을 구성합니다","caption":"토픽 구독과 차동 구동 노드를 이어 주행 흐름을 구성합니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?variant=thumb&v=wm2.tl.80.200","name":"키보드 입력으로 주행하는 Carter 로봇의 시뮬레이션 화면입니다","caption":"키보드 입력으로 주행하는 Carter 로봇의 시뮬레이션 화면입니다."},{"@type":"ImageObject","contentUrl":"https://www.sssrobotics.com/api/gallery/media/650091ae-e3a0-4f09-8525-58d03de46f3c?v=wm2.tl.80.200","thumbnailUrl":"https://www.sssrobotics.com/api/gallery/media/650091ae-e3a0-4f09-8525-58d03de46f3c?variant=thumb&v=wm2.tl.80.200","name":"단순 오브젝트를 이용해 센서·주행 동작을 검증합니다","caption":"단순 오브젝트를 이용해 센서·주행 동작을 검증합니다."}],"video":[]},{"@type":"BreadcrumbList","@id":"https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://www.sssrobotics.com/"},{"@type":"ListItem","position":2,"name":"갤러리","item":"https://www.sssrobotics.com/gallery/"},{"@type":"ListItem","position":3,"name":"DLI · Nova Carter Action Graph와 ROS 2 키보드 주행","item":"https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/"}]}]}</script>
+<link rel="alternate" hreflang="ko" href="https://www.sssrobotics.com/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/">
+<link rel="alternate" hreflang="en" href="https://www.sssrobotics.com/en/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/">
+<link rel="icon" href="/images/optimized/sss-robotics-logo-96.webp">
+<link rel="stylesheet" href="/css/style.css?v=20261206-typography-v1">
+<link rel="stylesheet" href="/css/gallery.css?v=20261226-rotate-v1">
+<link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
+<link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
+<link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v3">
+<script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
+<script src="/js/main.js?v=20261220-perf-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script>
+(()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
+</script>
+</head><body class="gallery-page gallery-album-page">
+<header class="site-header">
+
+<div class="header-inner shell">
+
+<a class="brand header-brand" href="/" aria-label="S급로봇연구소 홈">
+
+<img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="S급로봇연구소 로고" width="90" height="90">
+
+<span class="brand-copy">
+
+<span class="brand-name">S급로봇연구소</span>
+
+<span class="brand-tagline">로봇과 인간이 공존할 미래를 준비합니다.</span>
+
+</span>
+
+</a>
+
+<button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="primary-nav">
+
+<span></span><span></span>
+
+</button>
+
+<nav class="primary-nav" id="primary-nav" aria-label="주 메뉴">
+    <a href="/#about">소개</a>
+    <a href="/#domains">연구분야</a>
+    <a href="/#projects">프로젝트</a>
+    <a href="/#gallery" class="active" aria-current="page" data-gallery-link="true">갤러리</a>
+    <a href="/#archive">아카이브</a>
+    <a href="/#contact">문의</a>
+    <a href="/#community" data-community-link="true">커뮤니티</a>
+    <a class="language-switch" href="https://www.sssrobotics.com/en/gallery/dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2/" lang="en" aria-label="Switch language to English">ENGLISH</a>
+  </nav>
+
+</div>
+
+</header>
+<main class="gallery-main">
+<!-- Generated by scripts/sync-gallery.mjs from the published album. Edit the album in the admin centre, not here. -->
+<header class="ph"><div class="shell ph-inner">
+<nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
+<div class="ph-grid"><div><span class="ph-kicker"><time datetime="2026-11-30">2026.11.30</time> · 시뮬레이션</span><h1>DLI · Nova Carter Action Graph와 ROS 2 키보드 주행</h1><p class="ph-lead">Nova Carter 로봇을 Isaac Sim 장면에 배치하고 Action Graph로 ROS 2 구독·주행 제어를 연결했습니다. 그래프 노드 구성, 시뮬레이션 장면, 키보드 주행 테스트와 실행 상태를 기록합니다.</p></div>
+<dl class="ph-stats" aria-label="기록 사진과 영상"><div><dt>사진</dt><dd>5</dd></div></dl></div>
+</div></header>
+<div class="shell gx-body">
+<div class="gx-album-actions"><a class="gx-btn" href="/gallery/?album=13441cf7-3dd2-4410-bd15-a1f450d0cf63&amp;media=3" rel="nofollow">뷰어로 크게 보기</a></div>
+<section class="gx-figures" aria-label="기록 사진과 영상">
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=13441cf7-3dd2-4410-bd15-a1f450d0cf63&amp;media=0" rel="nofollow" aria-label="크게 보기: Nova Carter가 바닥과 장애물이 있는 테스트 장면에 배치됩니다"><img src="/api/gallery/media/f0729319-8b08-41e9-8e74-f8b615d37272?variant=thumb&amp;v=wm2.tl.80.200" alt="Nova Carter가 바닥과 장애물이 있는 테스트 장면에 배치됩니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>Nova Carter가 바닥과 장애물이 있는 테스트 장면에 배치됩니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=13441cf7-3dd2-4410-bd15-a1f450d0cf63&amp;media=1" rel="nofollow" aria-label="크게 보기: ROS 2 명령과 Carter 제어 노드를 연결하는 Action Graph입니다"><img src="/api/gallery/media/1780c294-640e-4291-9cd5-ef4c44d7dc96?variant=thumb&amp;v=wm2.tl.80.200" alt="ROS 2 명령과 Carter 제어 노드를 연결하는 Action Graph입니다" width="800" height="500" loading="eager" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>ROS 2 명령과 Carter 제어 노드를 연결하는 Action Graph입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=13441cf7-3dd2-4410-bd15-a1f450d0cf63&amp;media=2" rel="nofollow" aria-label="크게 보기: 토픽 구독과 차동 구동 노드를 이어 주행 흐름을 구성합니다"><img src="/api/gallery/media/061c8f48-e4eb-460b-ba0b-086ec16131b6?variant=thumb&amp;v=wm2.tl.80.200" alt="토픽 구독과 차동 구동 노드를 이어 주행 흐름을 구성합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>토픽 구독과 차동 구동 노드를 이어 주행 흐름을 구성합니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=13441cf7-3dd2-4410-bd15-a1f450d0cf63&amp;media=3" rel="nofollow" aria-label="크게 보기: 키보드 입력으로 주행하는 Carter 로봇의 시뮬레이션 화면입니다"><img src="/api/gallery/media/b3983399-26ef-49d3-b1cd-8cc1ad088fd8?variant=thumb&amp;v=wm2.tl.80.200" alt="키보드 입력으로 주행하는 Carter 로봇의 시뮬레이션 화면입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>키보드 입력으로 주행하는 Carter 로봇의 시뮬레이션 화면입니다.</figcaption></figure>
+<figure class="gx-figure"><a class="gx-card-media is-ready" href="/gallery/?album=13441cf7-3dd2-4410-bd15-a1f450d0cf63&amp;media=4" rel="nofollow" aria-label="크게 보기: 단순 오브젝트를 이용해 센서·주행 동작을 검증합니다"><img src="/api/gallery/media/650091ae-e3a0-4f09-8525-58d03de46f3c?variant=thumb&amp;v=wm2.tl.80.200" alt="단순 오브젝트를 이용해 센서·주행 동작을 검증합니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption>단순 오브젝트를 이용해 센서·주행 동작을 검증합니다.</figcaption></figure>
+</section>
+<nav class="gx-album-links" aria-labelledby="gx-album-links-title"><h2 id="gx-album-links-title">관련 연구 앨범</h2><ul>
+<li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
+<li><a href="/gallery/dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402/"><time datetime="2026-12-23">2026.12.23</time><span>DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</span></a></li>
+<li><a href="/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/"><time datetime="2026-12-22">2026.12.22</time><span>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</span></a></li>
+<li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
+</ul></nav>
+<p class="gx-album-back"><a class="gx-related" href="/gallery/">갤러리 전체보기</a></p>
+</div>
+</main><footer class="shell gallery-footer"><p class="gx-rights"><span>© 2026 SSS Robotics. All rights reserved.</span></p></footer><script src="/js/image-guard.js?v=b077d2c08a" defer></script>
+</body></html>
+

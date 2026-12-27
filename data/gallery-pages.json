@@ -1,7 +1,178 @@
 [
-  { "id": "25f9eaa9-dded-4cef-9119-22e6611a69fa", "slug": "baekgu-servo-response-gait-checks" },
-  { "id": "e5cc8414-1817-4a01-980b-bd3568ac1def", "slug": "baekgu-mujoco-policy-walking-phone-control" },
-  { "id": "e644dbfd-db22-4c84-baef-5b4954cae256", "slug": "baekgu-servo-arrival-rotor-inertia" },
-  { "id": "5059277f-b483-4c74-9549-22f6b952ed54", "slug": "baekgu-sim-to-real-policy-phone-teleop" },
-  { "id": "878a2452-5467-4ccd-aec2-351fe67e9eaf", "slug": "baekgu-gait-simulation-troubleshooting" }
+  {
+    "id": "25f9eaa9-dded-4cef-9119-22e6611a69fa",
+    "slug": "baekgu-servo-response-gait-checks"
+  },
+  {
+    "id": "e5cc8414-1817-4a01-980b-bd3568ac1def",
+    "slug": "baekgu-mujoco-policy-walking-phone-control"
+  },
+  {
+    "id": "e644dbfd-db22-4c84-baef-5b4954cae256",
+    "slug": "baekgu-servo-arrival-rotor-inertia"
+  },
+  {
+    "id": "5059277f-b483-4c74-9549-22f6b952ed54",
+    "slug": "baekgu-sim-to-real-policy-phone-teleop"
+  },
+  {
+    "id": "878a2452-5467-4ccd-aec2-351fe67e9eaf",
+    "slug": "baekgu-gait-simulation-troubleshooting"
+  },
+  {
+    "id": "28cda03b-2402-4d2d-9b16-f8d8fccab7c6",
+    "slug": "dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402"
+  },
+  {
+    "id": "eb4251f8-a74b-492b-a0d3-1b7077c28e3f",
+    "slug": "dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b"
+  },
+  {
+    "id": "66fb3680-5f81-4f54-8cfe-e1a7deb47286",
+    "slug": "dli-warehouse-layout-measurement-and-robot-path-check-66fb36805f81"
+  },
+  {
+    "id": "07dc4cb8-b9d5-414d-b94c-503f256c7b7d",
+    "slug": "building-a-digital-warehouse-scene-07dc4cb8b9d5"
+  },
+  {
+    "id": "3f55dcd9-7a1e-45c0-b441-f0232389d587",
+    "slug": "dli-building-a-warehouse-digital-twin-in-a-kit-app-3f55dcd97a1e"
+  },
+  {
+    "id": "32251bcb-8930-4708-ab99-b93103049bd2",
+    "slug": "mobilitygen-h1-and-spot-warehouse-navigation-32251bcb8930"
+  },
+  {
+    "id": "336f7a01-799c-43ab-bab8-037383c2e6be",
+    "slug": "dli-mobilitygen-warehouse-navigation-practice-336f7a01799c"
+  },
+  {
+    "id": "ec9cfd1d-0c93-46d1-ba12-8d4d7f463086",
+    "slug": "isaac-sim-mobile-manipulation-in-a-virtual-booth-ec9cfd1d0c93"
+  },
+  {
+    "id": "e4764f2b-aedc-4ac2-8afe-191e88ec8617",
+    "slug": "dli-parallel-robot-control-in-isaac-sim-and-isaac-lab-e4764f2baedc"
+  },
+  {
+    "id": "fd85c2b1-f0c0-4b23-a69c-b5747e5cb266",
+    "slug": "dli-mobile-manipulator-docking-object-detection-and-grasp-integra-fd85c2b1f0c0"
+  },
+  {
+    "id": "4ed5d182-a0f5-4b0a-a14f-ac0cf3aae934",
+    "slug": "isaac-sim-mobile-manipulator-cylinder-grasp-4ed5d182a0f5"
+  },
+  {
+    "id": "55d3372d-aad2-48ed-bd5a-b28680057551",
+    "slug": "isaac-lab-parallel-mobile-manipulator-simulation-55d3372daad2"
+  },
+  {
+    "id": "98b2ba2b-e596-4cf2-ba01-8044c2b91110",
+    "slug": "dli-robot-asset-review-and-isaac-lab-parallel-experiments-98b2ba2be596"
+  },
+  {
+    "id": "b05c024a-0d92-42d1-b633-0daa65046f42",
+    "slug": "ros-2-mobile-manipulator-rviz-visualization-b05c024a0d92"
+  },
+  {
+    "id": "ae849e81-f185-4768-a388-7a2390bb3676",
+    "slug": "dli-pl-2m-joint-control-and-reach-task-learning-ae849e81f185"
+  },
+  {
+    "id": "ee51cb44-72d1-4678-a0b6-b79fbfa4acc7",
+    "slug": "isaac-lab-inverted-pendulum-balance-policy-validation-ee51cb4472d1"
+  },
+  {
+    "id": "24019db1-ff10-4d00-b77c-0893bb32fde6",
+    "slug": "isaac-lab-parallel-inverted-pendulum-balance-learning-24019db1ff10"
+  },
+  {
+    "id": "a9045a47-4d1f-4885-a05f-13e6f7ae7962",
+    "slug": "isaac-lab-parallel-inverted-pendulum-reinforcement-learning-a9045a474d1f"
+  },
+  {
+    "id": "bd3a9d62-5649-441f-affb-b91d4c91233c",
+    "slug": "isaac-lab-inverted-pendulum-learning-metrics-and-parallel-environ-bd3a9d625649"
+  },
+  {
+    "id": "6cd23a06-1b6c-4e8a-a4f3-1f931f5d8b4a",
+    "slug": "isaac-sim-multi-robot-and-sensor-visualization-video-6cd23a061b6c"
+  },
+  {
+    "id": "09033de6-d63e-4256-955a-54f2b8367f2f",
+    "slug": "dli-multi-robot-scenes-and-sensor-visualization-in-isaac-sim-09033de6d63e"
+  },
+  {
+    "id": "b43f746a-4c65-41bb-9d98-24c020c7a23b",
+    "slug": "isaac-sim-robotiq-gripper-grasp-simulation-b43f746a4c65"
+  },
+  {
+    "id": "febf02c5-018e-4aeb-a6ed-e23befd2aed4",
+    "slug": "dli-isaac-sim-manipulation-scenes-and-robot-policy-experiments-febf02c5018e"
+  },
+  {
+    "id": "b4c2bf4f-5ee4-416e-9b95-90af2508a1d3",
+    "slug": "dli-warehouse-robot-navigation-and-map-validation-b4c2bf4f5ee4"
+  },
+  {
+    "id": "9808491e-2891-4ef1-88e6-56f88c2fd426",
+    "slug": "isaac-sim-warehouse-robot-navigation-video-9808491e2891"
+  },
+  {
+    "id": "4c079a78-e857-41fe-b0cf-9b9ff662f453",
+    "slug": "dli-isaac-sim-warehouse-robot-and-sensor-integration-4c079a78e857"
+  },
+  {
+    "id": "f285a4d2-69b6-45d0-a6cc-e492461909c3",
+    "slug": "isaac-sim-warehouse-robot-and-sensor-integration-video-f285a4d269b6"
+  },
+  {
+    "id": "4fa69626-bd64-45a6-a6f1-cacc82b83481",
+    "slug": "dli-omniverse-web-viewer-and-usd-sample-scenes-4fa69626bd64"
+  },
+  {
+    "id": "1fdee5ff-dabc-4451-84c5-2cedc2bc358c",
+    "slug": "dli-omniverse-kit-warehouse-scene-and-streaming-1fdee5ffdabc"
+  },
+  {
+    "id": "eef21539-04fe-4667-b978-97e6c13759c4",
+    "slug": "dli-hil-validation-and-warehouse-synthetic-data-eef2153904fe"
+  },
+  {
+    "id": "13441cf7-3dd2-4410-bd15-a1f450d0cf63",
+    "slug": "dli-nova-carter-action-graph-and-ros-2-keyboard-driving-13441cf73dd2"
+  },
+  {
+    "id": "6830aed0-4fca-4a93-9dbe-c088d0602839",
+    "slug": "isaac-sim-nova-carter-navigation-video-6830aed04fca"
+  },
+  {
+    "id": "475dc402-bef4-465e-a1fc-12a6c160f349",
+    "slug": "isaac-sim-openusd-assets-and-warehouse-robot-arm-simulation-475dc402bef4"
+  },
+  {
+    "id": "33393a67-f3b4-4291-b11a-87365b865c40",
+    "slug": "isaac-sim-warehouse-robot-arm-simulation-video-33393a67f3b4"
+  },
+  {
+    "id": "b54610fe-9c71-4fb5-9645-448da18054c1",
+    "slug": "isaac-sim-carter-import-and-differential-drive-navigation-b54610fe9c71"
+  },
+  {
+    "id": "3124e072-fec7-4642-8a82-36db7728e52d",
+    "slug": "isaac-sim-carter-differential-drive-navigation-video-3124e072fec7"
+  },
+  {
+    "id": "63d76e3e-7494-43d0-936e-08ea99e0f0ca",
+    "slug": "dli-isaac-sim-camera-lidar-and-ros-2-integration-63d76e3e7494"
+  },
+  {
+    "id": "be4f54b1-2412-412b-b6cd-1029f864a811",
+    "slug": "isaac-sim-obstacle-navigation-video-be4f54b12412"
+  },
+  {
+    "id": "6eccb81a-150b-43c4-a194-1e419727bf8e",
+    "slug": "dli-custom-four-wheel-robot-modeling-and-simulation-6eccb81a150b"
+  }
 ]

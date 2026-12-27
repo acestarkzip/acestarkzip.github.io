@@ -8,6 +8,8 @@
   const $ = (s) => doc.querySelector(s);
   const grid = $("#gallery-grid"), status = $("#gallery-status"), dialog = $("#gallery-dialog"), stage = $("#gallery-media");
   if (!grid || !dialog || !stage) return;
+  // Preserve the canonical crawlable links when replacing static HTML with live cards.
+  const albumPages = new Map([...grid.querySelectorAll("a.gx-static-card[data-album-id]")].map(link => [link.dataset.albumId, link.getAttribute("href")]));
   /* Browsers refuse Fullscreen on a <dialog> ("Dialog elements are invalid"), so the viewer's content lives in
      an inner frame that can go full screen while the modal dialog stays open behind it. */
   const viewerFrame = doc.createElement("div");
@@ -136,8 +138,9 @@
 
   function buildCard(a, i) {
     const hasPhotos = Number(a.photos) > 0, hasVideos = Number(a.videos) > 0;
-    const card = elem("button", "gallery-card");
-    card.type = "button";
+    const canonical = albumPages.get(a.id);
+    const card = elem(canonical ? "a" : "button", "gallery-card");
+    if (canonical) card.href = canonical; else card.type = "button";
     card.dataset.albumId = a.id;
     // All albums use static, lazy-loaded covers. Never decode or play a video in the grid.
     const box = elem("span", "gx-card-media");
@@ -183,7 +186,12 @@
     if (a.videos) counts.append(elem("span", "gx-badge is-video", tr("영상 ", "") + a.videos + tr("", a.videos === 1 ? " video" : " videos")));
     body.append(counts);
     card.append(body);
-    card.addEventListener("click", () => openAlbum(a, card, undefined, true));
+    card.addEventListener("click", (event) => {
+      if (canonical && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+      if (canonical) event.preventDefault();
+      openAlbum(a, card, undefined, true);
+    });
+    if (canonical) card.addEventListener("keydown", event => { if (event.key === " ") { event.preventDefault(); card.click(); } });
     return card;
   }
 
