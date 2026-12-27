@@ -39,7 +39,7 @@ export async function baekguPage(lang,list,records){
     .replace(/<script src="\/js\/(?:project-collection|project-covers|stat-countup)\.js[^>]*><\/script>\n?/g,'')
     .replace(/<link rel="stylesheet" href="\/css\/(?:project-showcase|page-header|stat-countup)\.css[^>]*>\n?/g,'');
   h=swap(h,/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`,'structured data');
-  h=swap(h,/<\/head>/,'<link rel="stylesheet" href="/css/baekgu.css?v=20261227-v1">\n<script src="/js/baekgu.js?v=20261227-v1" defer></script>\n</head>','head');
+  h=swap(h,/<\/head>/,'<link rel="stylesheet" href="/css/baekgu.css?v=20261227-v2">\n<script src="/js/baekgu.js?v=20261227-v1" defer></script>\n</head>','head');
   return swap(h,/<main\b[\s\S]*<\/main>/,body,'main');
 }
 
