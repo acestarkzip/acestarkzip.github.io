@@ -953,7 +953,8 @@
     function appendMessageLink(row, label, href, external = false) {
       const body = row.querySelector(".sss-assistant-message-text");
       const link = createElement("a", "sss-assistant-inline-link", label);
-      link.href = href;
+      link.href = href[0] === "#" ? home + href : href;
+      if (href[0] === "#") link.addEventListener("click", event => openHomeSection(event, href.slice(1)));
       if (external) {
         link.target = "_blank";
         link.rel = "noopener noreferrer";
@@ -1568,7 +1569,21 @@
       // Avoid sweeping through several animated homepage sections on a menu shortcut.
       // Preserve native short-distance motion, anchor spacing and reduced-motion behavior.
       const behavior = reduced ? "instant" : "smooth";
+      document.dispatchEvent(new CustomEvent("sss:section-scroll", { detail: target.id })); // stat-countup.js counts on arrival
       target.scrollIntoView({ behavior, block: "start" });
+    }
+    // Close the panel, then scroll to a homepage section. Elsewhere the link opens the homepage as usual.
+    function openHomeSection(event, id) {
+      const target = document.getElementById(id);
+      if (!target || (location.pathname !== home && location.pathname !== home+"index.html") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.clearTimeout(scrollRestoreTimer);
+      scrollRestoreToken += 1;
+      assistantScrollSnapshot = null;
+      // Keep manual restoration through the same-page history traversal.
+      // finishPanelClose restores the original browser setting.
+      pendingMenuSection = target;
+      closePanel();
     }
     const items = IS_EN ? [["ABOUT","about"],["RESEARCH","domains"],["PROJECTS","projects"],["GALLERY","gallery"],["ARCHIVE","archive"],["CONTACT","contact"],["COMMUNITY","community"]] : [["소개","about"],["연구분야","domains"],["프로젝트","projects"],["갤러리","gallery"],["아카이브","archive"],["문의","contact"],["커뮤니티","community"]];
     function showMenu() {
@@ -1598,16 +1613,7 @@
       a.href = id === "community" ? "/community/" + (IS_EN ? "?lang=en" : "") : home + "#" + id;
 
       a.addEventListener("click", event => {
-        const target = document.getElementById(id);
-        if (!target || (location.pathname !== home && location.pathname !== home+"index.html") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        window.clearTimeout(scrollRestoreTimer);
-        scrollRestoreToken += 1;
-        assistantScrollSnapshot = null;
-        // Keep manual restoration through the same-page history traversal.
-        // finishPanelClose restores the original browser setting.
-        pendingMenuSection = target;
-        closePanel();
+        openHomeSection(event, id);
       });
       menu.append(a);
     }

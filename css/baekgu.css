@@ -84,7 +84,7 @@
 .bk-goal h3{margin:4px 0 12px;font-size:21px}
 .bk-goal p:not(.bk-links){margin:0;color:var(--bk-body)}
 
-.bk-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;margin-block:clamp(64px,7vw,100px) clamp(56px,6vw,90px);padding:28px 32px;border-radius:12px;background:var(--bk-lime)}
+.bk-ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;margin-block:clamp(36px,4vw,56px) clamp(24px,2.6vw,36px);padding:28px 32px;border-radius:12px;background:var(--bk-lime)}
 .bk .bk-ask h2{margin:0;color:#101809;font-size:clamp(21px,2vw,26px);letter-spacing:-.03em}
 .bk-ask .bk-button{border-color:#101809;background:transparent;color:#101809}
 .bk-ask .bk-button:hover{background:rgba(16,24,9,.12)}
@@ -92,6 +92,8 @@
 .bk-ask .bk-button.is-dark:hover{background:#26351e}
 .bk .bk-ask a:focus-visible{outline-color:#101809}
 
+/* The copyright line sits left of the floating buttons, so wide screens need no extra room below it. */
+@media(min-width:681px){html body.project-collection-page{padding-bottom:0}}
 @media(max-width:900px){
  .bk-hero{display:block;min-height:0}
  .bk-hero-image{position:static;width:100%;height:auto;aspect-ratio:16/10;-webkit-mask-image:none;mask-image:none}
