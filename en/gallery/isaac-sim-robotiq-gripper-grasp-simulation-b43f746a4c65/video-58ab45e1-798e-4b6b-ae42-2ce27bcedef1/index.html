@@ -30,17 +30,15 @@
 <link rel="stylesheet" href="/css/gallery.css?v=20261226-rotate-v1">
 <link rel="stylesheet" href="/css/project-collection.css?v=20261226-static-v1">
 <link rel="stylesheet" href="/css/page-header.css?v=20261225-v3">
-<link rel="stylesheet" href="/css/stat-countup.css?v=20261226-v3">
-<script src="/js/stat-countup.js?v=20261227-viewport-v1" defer></script>
 <script src="/js/main.js?v=20261220-perf-v1" defer></script>
 <script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
 <link rel="stylesheet" href="/css/list-navigation.css?v=20261227-page-v1">
 <script src="/js/list-navigation.js?v=20261227-page-v1" defer></script>
-<script src="/js/gallery-album.js?v=20261226-v1" defer></script>
+<script src="/js/gallery-album.js?v=20261227-v2" defer></script>
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v1">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v2">
 </head><body class="en-page gallery-page gallery-album-page">
 <header class="site-header"><div class="header-inner shell">
 <a class="brand header-brand" href="/en/" aria-label="SSS Robotics home"><img class="brand-logo" src="/images/optimized/sss-robotics-logo-96.webp" srcset="/images/optimized/sss-robotics-logo-96.webp 96w, /images/optimized/sss-robotics-logo-192.webp 192w, /images/optimized/sss-robotics-logo.webp 320w" sizes="(max-width:380px) 64px, (max-width:680px) 70px, (max-width:1200px) 86px, 90px" alt="SSS Robotics logo" width="90" height="90"><span class="brand-copy"><span class="brand-name">SSS Robotics</span><span class="brand-tagline">Robotics Simulation &amp; Physical AI Engineering</span></span></a>
@@ -65,7 +63,7 @@
 <div class="shell gx-body">
 <section class="ga-watch" data-toc="An Isaac Sim scene testing Robotiq 2F-140 grasp poses for a carton and can, then authoring the grasp action" aria-label="Videos">
 <video controls preload="none" playsinline controlslist="nodownload" poster="/api/gallery/media/58ab45e1-798e-4b6b-ae42-2ce27bcedef1?variant=thumb&amp;v=wm2.tl.80.200.poster60-v1" src="/api/gallery/media/58ab45e1-798e-4b6b-ae42-2ce27bcedef1" style="aspect-ratio:1.6" aria-label="An Isaac Sim scene testing Robotiq 2F-140 grasp poses for a carton and can, then authoring the grasp action"></video>
-<div class="ga-side">
+<div class="ga-side"><h2 class="ga-about">About this album</h2><p class="ga-text">A Robotiq 2F-140 gripper scene showing grasp poses around a food carton and can, with grasp authoring in Isaac Sim.</p>
 <div class="ga-actions"><a class="ga-button is-primary" href="/en/gallery/isaac-sim-robotiq-gripper-grasp-simulation-b43f746a4c65/">View the whole album</a></div></div>
 </section>
 <nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">Related research albums</h2><a href="/en/gallery/">View the full gallery</a></div><ul>

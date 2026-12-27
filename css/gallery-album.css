@@ -18,8 +18,6 @@
 .ga-row .gx-card-media img{object-fit:cover}
 .ga-row figcaption{margin-top:12px;color:var(--gx-text-2);font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
 .ga-row .gx-rights-note{display:block}
-.ga-more{display:flex;align-items:center;width:max-content;max-width:100%;min-height:44px;color:#a4e44c;font-weight:700;text-decoration:none}
-.ga-more:hover{text-decoration:underline;text-underline-offset:4px}
 /* A picture alone in its row keeps its caption beside it instead of leaving half the row empty. */
 .ga-row.is-solo figure{display:grid;grid-template-columns:minmax(0,min(66%,calc(var(--r)*520px))) minmax(0,1fr);gap:clamp(20px,2.6vw,34px);align-items:center}
 .ga-row.is-solo figcaption{margin-top:0;font-size:16px}
@@ -32,6 +30,7 @@
 .ga-watch{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(22px,2.6vw,34px);align-items:start}
 .ga-watch video{display:block;width:100%;height:auto;max-height:80vh;border-radius:10px;background:#050705;box-shadow:0 0 0 1px #2f422a}
 .ga-text{margin:0 0 20px;color:var(--gx-text-2);font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.ga-about{margin:0 0 6px;color:var(--gx-text);font-size:16px;letter-spacing:-.02em}
 .ga-side .ga-actions{flex-direction:column;margin-top:0}
 
 .ga-related{margin-top:clamp(52px,6vw,80px)}
@@ -57,6 +56,6 @@
  .ga-row.is-solo figcaption{margin-top:12px;font-size:15px}
  .ga-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
  .ga-side .ga-actions{margin-top:0}
- .ga-actions .is-primary,.ga-actions .ga-button:nth-child(2):last-child{grid-column:1/-1}
+ .ga-actions .ga-button:only-child,.ga-actions .is-primary:not(:nth-last-child(2)){grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){.ga-button,.ga-row .gx-card-media{transition:none}}
