@@ -1,0 +1,39 @@
+name: Gallery and project SEO regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/sync-gallery.mjs'
+      - 'scripts/test-gallery-seo.py'
+      - 'data/gallery-pages.json'
+      - 'gallery/**'
+      - 'en/gallery/**'
+      - 'projects/**'
+      - 'en/projects/**'
+      - 'js/gallery.js'
+      - 'js/project-collection.js'
+      - '.github/workflows/gallery-seo-regression.yml'
+      - '.github/workflows/sync-gallery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download only published records
+        run: |
+          curl --fail --silent --show-error --retry 2 --max-time 30 https://www.sssrobotics.com/api/gallery/albums -o /tmp/seo-albums.json
+          curl --fail --silent --show-error --retry 2 --max-time 30 https://www.sssrobotics.com/api/gallery/projects -o /tmp/seo-projects.json
+      - name: Generate and verify all published pages
+        run: |
+          node --check js/gallery.js
+          node --check js/project-collection.js
+          node scripts/sync-gallery.mjs --from /tmp/seo-albums.json --projects-from /tmp/seo-projects.json
+          python3 scripts/test-gallery-seo.py /tmp/seo-albums.json
+          node scripts/sync-gallery.mjs --from /tmp/seo-albums.json --projects-from /tmp/seo-projects.json --check
