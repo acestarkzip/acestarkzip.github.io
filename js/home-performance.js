@@ -13,8 +13,11 @@
   let pageActive = true;
   let scrolling = false, scrollTimer = 0;
   const touchMotion = window.matchMedia?.("(max-width: 900px) and (pointer: coarse)");
+  // Keep the two featured neon CTAs moving during scroll while they are visible.
+  const liveOrbitSelector = "#about .sss-community-cta.archive-cta, #community .sss-community-cta.archive-cta";
   const update = element => {
-    element.toggleAttribute("data-sss-perf-paused", !pageActive || document.hidden || scrolling || !visible.get(element));
+    const pauseForScroll = scrolling && !element.matches(liveOrbitSelector);
+    element.toggleAttribute("data-sss-perf-paused", !pageActive || document.hidden || pauseForScroll || !visible.get(element));
   };
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -53,7 +56,8 @@
   }
   const sync = () => visible.forEach((_, element) => update(element));
   // On narrow touch screens, defer decorative paint while a scroll gesture is
-  // active. Only its first and final events update the observed elements.
+  // active, except for the visible featured neon CTAs. Only the first and
+  // final events update the observed elements.
   const finishScroll = () => {
     clearTimeout(scrollTimer);
     scrollTimer = 0;

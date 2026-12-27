@@ -8,8 +8,8 @@ const root = join(__dirname, '..');
 const script = readFileSync(join(root, 'js/home-performance.js'), 'utf8');
 const css = readFileSync(join(root, 'css/button-glow.css'), 'utf8');
 class Element {
-  constructor(name) { this.name = name; this.nodeType = 1; this.isConnected = true; this.attrs = new Set(); }
-  matches(selector) { return selector.includes(this.name); }
+  constructor(...selectors) { this.selectors = selectors; this.nodeType = 1; this.isConnected = true; this.attrs = new Set(); }
+  matches(selector) { return selector.split(",").some(part => this.selectors.includes(part.trim())); }
   querySelectorAll() { return []; }
   toggleAttribute(name, value) { if (value) this.attrs.add(name); else this.attrs.delete(name); }
   removeAttribute(name) { this.attrs.delete(name); }
@@ -95,4 +95,34 @@ test('touch scroll temporarily pauses decoration without changing desktop behavi
   desktop.visibility.signal(desktop.elements[0],true);
   desktop.winEvents.scroll();
   assert.equal(paused(desktop.elements[0]),false);
+});
+
+test('visible neon CTA orbits continue through touch scrolling; offscreen and hidden still pause', () => {
+  const {elements,visibility,mutate,document,docEvents,winEvents,settleScroll}=setup(true);
+  const about=new Element('.archive-cta', '#about .sss-community-cta.archive-cta');
+  const community=new Element('.archive-cta', '#community .sss-community-cta.archive-cta');
+  mutate([{addedNodes:[about,community],removedNodes:[]}]);
+  visibility.signal(about,true);
+  visibility.signal(elements[0],true);
+  winEvents.scroll();
+  assert.equal(paused(about),false);
+  assert.equal(paused(community),true);
+  assert.equal(paused(elements[0]),true);
+  // A featured button entering the viewport mid-scroll immediately animates.
+  visibility.signal(community,true);
+  assert.equal(paused(community),false);
+  visibility.signal(about,false);
+  assert.equal(paused(about),true);
+  winEvents.scroll();
+  assert.equal(paused(community),false);
+  settleScroll();
+  assert.equal(paused(community),false);
+  assert.equal(paused(elements[0]),false);
+  winEvents.scroll();
+  document.hidden=true; docEvents.visibilitychange();
+  assert.ok(paused(community));
+  document.hidden=false; docEvents.visibilitychange();
+  assert.equal(paused(community),false);
+  winEvents.pagehide(); assert.ok(paused(community));
+  winEvents.pageshow(); assert.equal(paused(community),false);
 });
