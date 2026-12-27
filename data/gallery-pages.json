@@ -1,7 +1,8 @@
 [
   {
     "id": "25f9eaa9-dded-4cef-9119-22e6611a69fa",
-    "slug": "baekgu-servo-response-gait-checks"
+    "slug": "baekgu-servo-response-gait-checks",
+    "mergedInto": "baekgu-mujoco-policy-walking-phone-control"
   },
   {
     "id": "e5cc8414-1817-4a01-980b-bd3568ac1def",

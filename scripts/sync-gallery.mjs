@@ -274,8 +274,18 @@ for(const lang of ['ko','en']){
       }
     }
   }
-  // An album that is no longer published loses its page.
-  for(const p of listed)if(!pages.some(a=>a.id===p.id)&&await exists(dir+p.slug+'/index.html')){changed.push(dir+p.slug+'/ (removed)');if(!check)await rm(dir+p.slug,{recursive:true});}
+  // An album that is no longer published loses its page, unless data/gallery-pages.json says which album it was merged into.
+  for(const p of listed)if(!pages.some(a=>a.id===p.id)&&(p.mergedInto||await exists(dir+p.slug+'/index.html'))){
+    const target=p.mergedInto&&pages.find(a=>slugs.get(a.id)===p.mergedInto);
+    if(target){
+      const f=dir+p.slug+'/index.html',to=SITE+pagePath(target,lang),ko=lang==='ko';
+      await save(f,await exists(f)?await read(f):'',`<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${to}"><title>${ko?'합쳐진 앨범으로 이동':'Album moved'} | ${LANG[lang].brand}</title></head><body><p>${ko?'이 앨범은 다른 앨범과 합쳐졌습니다.':'This album was merged into another one.'}</p><p><a href="${to}">${esc(titleOf(target,lang))}</a></p></body></html>
+`);
+      continue;
+    }
+    if(!await exists(dir+p.slug+'/index.html'))continue;
+    changed.push(dir+p.slug+'/ (removed)');if(!check)await rm(dir+p.slug,{recursive:true});}
 }
 
 // Static links for the public, administrator-curated project collection.
