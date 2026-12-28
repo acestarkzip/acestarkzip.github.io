@@ -4,7 +4,8 @@
 .ga .ph-lead{line-height:1.75}
 .ga .gx-body{padding-top:clamp(24px,3.4vw,44px)}
 .ga-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.ga-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:1px solid #465b34;border-radius:8px;background:#111811;color:#dbeacb;font-size:15px;font-weight:650;line-height:1.4;text-align:center;text-decoration:none;transition:background .18s,border-color .18s}
+.ga-arrow{flex:none;width:18px;height:18px}
+.ga-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border:1px solid #465b34;border-radius:8px;background:#111811;color:#dbeacb;font-size:15px;font-weight:650;line-height:1.4;text-align:center;text-decoration:none;transition:background .18s,border-color .18s}
 .ga-button:hover{border-color:#a4e44c;background:#26351e}
 .ga-button.is-primary{border-color:#a4e44c;background:#a4e44c;color:#101809}
 .ga-button.is-primary:hover{border-color:#c2f678;background:#c2f678}
@@ -38,7 +39,7 @@
 .ga-related{margin-top:clamp(52px,6vw,80px)}
 .ga-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;margin-bottom:14px}
 .ga-heading h2{margin:0;color:var(--gx-text);font-size:clamp(20px,2vw,24px);letter-spacing:-.025em}
-.ga-heading a{display:inline-flex;align-items:center;min-height:44px;color:#a4e44c;font-size:15px;font-weight:700;text-decoration:none}
+.ga-heading a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#a4e44c;font-size:15px;font-weight:700;text-decoration:none}
 .ga-heading a:hover{text-decoration:underline;text-underline-offset:4px}
 .ga-related ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px;margin:0;padding:0;list-style:none}
 .ga-related li a{display:block;color:var(--gx-text);text-decoration:none}
@@ -58,6 +59,8 @@
  .ga-row.is-solo figcaption{margin-top:12px;font-size:15px}
  .ga-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
  .ga-side .ga-actions{margin-top:0}
+ .ga-actions .ga-button{gap:4px;padding-inline:8px}
+ .ga-actions .ga-arrow{width:16px;height:16px}
  .ga-actions .ga-button:only-child,.ga-actions .is-primary:not(:nth-last-child(2)){grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){.ga-button,.ga-row .gx-card-media{transition:none}}

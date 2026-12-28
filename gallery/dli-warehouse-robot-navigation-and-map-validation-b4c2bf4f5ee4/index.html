@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261228-v4">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -83,7 +83,7 @@
 <header class="ph"><div class="shell ph-inner">
 <nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
 <span class="ph-kicker"><time datetime="2026-12-07">2026.12.07</time> · 시뮬레이션 · 사진 7</span><h1>DLI · 창고 로봇 내비게이션과 지도 검증</h1><p class="ph-lead">Isaac Sim 창고에서 자율 이동 로봇과 지게차의 주행 장면을 확인하고, 2D 지도·장애물 표현·경로 계획 결과를 함께 검토합니다. 기존 앨범 제목과 실제 사진의 주제가 달라 이미지에 맞게 바로잡았습니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/archive/nav2-multi-robot-automated-validation/">관련 기술 글 읽기</a></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/archive/nav2-multi-robot-automated-validation/">관련 기술 글 읽기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
 </div></header>
 <div class="shell gx-body">
 <section class="ga-rows" aria-label="기록 사진과 영상">
@@ -103,7 +103,7 @@
 <figure data-toc="맵 데이터 색상 표시와 센서 파라미터 설정을 점검합니다" data-toc-note="사진 7" style="--r:1.765"><a class="gx-card-media is-ready is-zoom" href="/gallery/?album=b4c2bf4f-5ee4-416e-9b95-90af2508a1d3&amp;media=6" rel="nofollow" aria-label="크게 보기: 맵 데이터 색상 표시와 센서 파라미터 설정을 점검합니다"><img src="/api/gallery/media/78981dfb-34ad-4df9-87d3-46b5ce8fff22?v=wm2.tl.80.200" alt="맵 데이터 색상 표시와 센서 파라미터 설정을 점검합니다" width="960" height="544" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption><span>맵 데이터 색상 표시와 센서 파라미터 설정을 점검합니다.</span></figcaption></figure>
 </div>
 </section>
-<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기</a></div><ul>
+<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><ul>
 <li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><i class="ga-thumb"><img src="/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
 <li><a href="/gallery/dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402/"><i class="ga-thumb"><img src="/api/gallery/media/9ffb430e-ae07-40c3-a1a5-b59ed0be19f2?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-23">2026.12.23</time><span>DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</span></a></li>
 <li><a href="/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/"><i class="ga-thumb"><img src="/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-22">2026.12.22</time><span>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</span></a></li>
