@@ -118,10 +118,10 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <h1 class="article-title" id="article-title">백구 1호기 개발일지 2: 실물용 정책, 휴대폰 조종, 그리고 편 다리 버그</h1><p class="rn-description">서보 도착 전날, 백구가 실물 센서만으로 걷도록 학생 정책을 증류하고 지연·힘·영점 오차를 넣어 학습했다. 정책을 로봇용 코드로 내보내 휴대폰으로 시뮬레이션 속 백구를 조종했고, 학생 정책 입력에 몸통 속도가 포함된 설정 오류와 모든 정책을 편 다리로 세운 변수 이름 충돌을 찾아 고쳤다. 실물 시험 전 단계다.</p>
 <div class="rn-meta"><span>2026.12.22</span><span>프로젝트 · 실험 기록</span><span>백구 프로젝트 개발일지</span></div><div class="rn-tags"><span>백구</span><span>사족보행</span><span>Isaac Lab</span><span>강화학습</span><span>STS3215</span><span>증류</span><span>휴대폰 조종</span><span>Sim2Real</span></div></header>
 <div class="article-layout shell"><article class="markdown-body" id="markdown-content">
-<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</a><a href="#section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></details>
+<details class="rn-mobile-toc"><summary>이 글의 목차</summary><nav aria-label="모바일 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 교사, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</a><a href="#section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></details>
 <h2 id="section-1">요약</h2>
 <ul>
-<li>서보 도착 전날, 백구(BAEKGU) 1호기가 <strong>실물 센서만으로</strong> 걷도록 정책을 다시 만들었다. 시뮬레이션의 정답 정보를 보는 선생 정책을, 실물에서 얻을 수 있는 정보만 보는 학생 정책이 따라 배우게 했다(증류).</li>
+<li>서보 도착 전날, 백구(BAEKGU) 1호기가 <strong>실물 센서만으로</strong> 걷도록 정책을 다시 만들었다. 시뮬레이션의 정답 정보를 보는 교사 정책을, 실물에서 얻을 수 있는 정보만 보는 학생 정책이 따라 배우게 했다(교사-학생 지식 증류, Teacher-Student Distillation).</li>
 <li>서보 지연 0~40 ms, 힘 ±20%, 영점 오차 ±0.03 rad를 무작위로 넣었다. 같은 조건에서 흔들림 없이 학습한 정책은 <strong>6,728번</strong>, 흔들림을 넣어 학습한 정책은 <strong>1번</strong> 넘어졌다.</li>
 <li>정책을 로봇용 numpy 코드로 내보내고, 안전 감시기와 휴대폰 조종 페이지를 만들어 <strong>휴대폰으로 시뮬레이션 속 백구를 조종</strong>했다. 내보낸 코드와 시뮬레이터의 관절 목표는 6.3e-07 rad 차이로 일치했다.</li>
 <li>그 과정에서 문제 두 개를 찾았다. 설정 이름 하나 때문에 학생 정책 입력에 <strong>몸통 속도가 포함되어 있었고</strong>, 변수 이름 하나가 겹쳐서 <strong>오늘 학습한 정책이 모두 설계 자세가 아닌 거의 편 다리로 서 있었다.</strong> 둘 다 원인을 코드에서 확인하고 고쳤다.</li>
@@ -143,7 +143,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <tr class="odd">
 <td>오전</td>
 <td>학생 정책 증류</td>
-<td>선생과 같은 성능 (나중에 무효로 판명)</td>
+<td>교사와 같은 성능 (나중에 무효로 판명)</td>
 </tr>
 <tr class="even">
 <td>오전~점심</td>
@@ -172,7 +172,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<h2 id="section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</h2>
+<h2 id="section-3">1. 교사, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</h2>
 <p>어제의 자세 4 정책은 시뮬레이션에서만 얻을 수 있는 <strong>몸통 이동 속도</strong>를 입력으로 본다. 실물 백구에는 기울기 센서(IMU) 하나뿐이라 이 값을 정확히 잴 수 없다. 그래서 역할을 나눴다.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -184,7 +184,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </thead>
 <tbody>
 <tr class="odd">
-<td>선생 (teacher)</td>
+<td>교사 (teacher)</td>
 <td>학생 입력 + 몸통 이동 속도 (50개)</td>
 <td>정답을 보며 빠르게 잘 배운다. 실물에는 못 올린다</td>
 </tr>
@@ -195,12 +195,12 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 <tr class="odd">
 <td>증류 (distillation)</td>
-<td>같은 상황에서 선생의 행동을 학생이 따라 하도록 학습 (300회)</td>
-<td>선생의 실력을 학생에게 옮겨 담는다</td>
+<td>같은 상황에서 교사의 행동을 학생이 따라 하도록 학습 (300회)</td>
+<td>교사의 실력을 학생에게 옮겨 담는다</td>
 </tr>
 </tbody>
 </table></div>
-<p>비유하면 선생은 답지를 보며 문제를 푸는 사람이고, 학생은 답지 없이 선생의 풀이를 보고 배워 실제 시험(실물)을 보는 사람이다. 강화학습으로 학생을 처음부터 학습시키는 것보다 훨씬 빠르고 안정적이다.</p>
+<p>비유하면 교사는 답지를 보며 문제를 푸는 사람이고, 학생은 답지 없이 교사의 풀이를 보고 배워 실제 시험(실물)을 보는 사람이다. 강화학습으로 학생을 처음부터 학습시키는 것보다 훨씬 빠르고 안정적이다.</p>
 <h2 id="section-4">2. 실물 오차를 넣어 다시 학습하기</h2>
 <p>시뮬레이션의 서보는 명령을 즉시, 완벽하게 따른다. 실제 서보는 통신 지연이 있고, 개체마다 힘이 다르고, 영점도 조금씩 어긋난다. 실측 전이라 범위를 넉넉하게 잡아 매 에피소드마다 무작위로 바꿔 넣었다.</p>
 <div class="table-wrap"><table>
@@ -264,7 +264,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </tr>
 </tbody>
 </table></div>
-<p>흔들림 없이 배운 정책은 로봇 한 대당 약 0.6초마다 넘어졌다. 그대로 실물에 올렸다면 넘어졌을 가능성이 높다. 다만 이 비교는 뒤에서 설명할 두 문제가 있던 상태라, "오차를 넣고 학습해야 버틴다"는 <strong>선생 수준의 결론</strong>만 유효하게 남겼다.</p>
+<p>흔들림 없이 배운 정책은 로봇 한 대당 약 0.6초마다 넘어졌다. 그대로 실물에 올렸다면 넘어졌을 가능성이 높다. 다만 이 비교는 뒤에서 설명할 두 문제가 있던 상태라, "오차를 넣고 학습해야 버틴다"는 <strong>교사 정책 수준의 결론</strong>만 유효하게 남겼다.</p>
 <h2 id="section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</h2>
 <p>서보가 도착하면 정책만 바꿔 끼우면 되도록 실물 쪽 경로를 먼저 만들었다. 노트북에서 학습한 정책이 실제 서보 명령이 되기까지의 흐름은 이렇다.</p>
 <div class="diagram"><div class="diagram-label">DEPLOY PATH</div><div role="img"><svg class="rn-wide-diagram" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="정책이 서보 명령이 되기까지의 흐름">
@@ -367,7 +367,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <p class="image-caption" style="margin:-0.25rem 0 1.25rem;color:#9fb09a;font-size:0.92em;text-align:center">정지 버튼: 상태가 &quot;정지됨&quot;으로 잠기고 명령이 0으로 고정된다</p>
 <p>휴대폰, 감시기, 정책, 시뮬레이션 속 백구까지 전체 경로가 동작하는 것은 확인했다. 다만 이 영상의 정책은 아래 두 문제가 모두 있던 상태라 <strong>경로가 동작한다는 근거로만</strong> 쓴다.</p>
 <h2 id="section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</h2>
-<p>오전에 증류한 학생은 선생과 서보 부하가 거의 같았다(정지 86% vs 85%, 이동 108~128% vs 108~125%). 증류 오차도 0.0004로 아주 낮았다. 차이가 지나치게 작았지만 이때는 원인을 확인하지 않았다.</p>
+<p>오전에 증류한 학생은 교사와 서보 부하가 거의 같았다(정지 86% vs 85%, 이동 108~128% vs 108~125%). 증류 오차도 0.0004로 아주 낮았다. 차이가 지나치게 작았지만 이때는 원인을 확인하지 않았다.</p>
 <p>오후에 정책을 내보내자 내보내기 도구가 멈췄다.</p>
 <pre class="text"><code>ValueError: policy input 50 != observation 47</code></pre>
 <p>학생 신경망의 입력이 47개가 아니라 50개였다. 빠져야 할 몸통 속도 3개가 들어가 있었다. rsl-rl 3.1.2 소스를 확인했다.</p>
@@ -375,7 +375,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>obs_groups <span class="op">=</span> {<span class="st">&quot;student&quot;</span>: [<span class="st">&quot;student&quot;</span>], <span class="st">&quot;teacher&quot;</span>: [<span class="st">&quot;policy&quot;</span>]}</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># rsl-rl 3.x는 학생 입력을 &quot;policy&quot; 키에서 읽는다.</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># &quot;student&quot; 키는 모르는 이름이라 무시하고, 경고 한 줄과 함께</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 환경의 &quot;policy&quot; 그룹(선생 입력 50개)을 학생에게 넣는다.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 환경의 &quot;policy&quot; 그룹(교사 입력 50개)을 학생에게 넣는다.</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 수정</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>obs_groups <span class="op">=</span> {<span class="st">&quot;policy&quot;</span>: [<span class="st">&quot;student&quot;</span>], <span class="st">&quot;teacher&quot;</span>: [<span class="st">&quot;policy&quot;</span>]}</span></code></pre></div>
@@ -457,7 +457,7 @@ html:not(.sss-shared-header) body.post-page .site-header .primary-nav>.language-
 </table></div>
 <h3>설정을 고쳐도 그대로였다</h3>
 <p>설계 자세는 허벅지 0.35 rad(약 20°), 무릎 -0.52 rad(약 -30°)다. 어제 이 자세를 고른 이유는 서 있는 토크를 줄이면서 무릎 링크의 힘 배율도 적당하기 때문이었다. 기준 자세가 0이면 정책은 거의 편 다리에서 출발한다. 링크 예비 분석에 따르면 다리를 거의 펴면 무릎 서보에 걸리는 힘이 관절의 3~4배까지 오른다.</p>
-<p>설정에 기준 자세를 직접 적어 넣고 선생을 다시 학습했다. 흔들림 조건 넘어짐 0, 옆걸음과 회전도 잘 따라갔다.</p>
+<p>설정에 기준 자세를 직접 적어 넣고 교사를 다시 학습했다. 흔들림 조건 넘어짐 0, 옆걸음과 회전도 잘 따라갔다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr class="header">
@@ -681,7 +681,7 @@ OFFSET_OK</code></pre>
 
 <section class="related-posts" aria-labelledby="related-posts-title"><div class="related-posts-heading"><span class="related-posts-kicker">KEEP EXPLORING</span><h2 id="related-posts-title">관련 기술 문서</h2></div><div class="related-posts-grid"><a class="related-post-card" href="/archive/baekgu-c018-servo-gait-physics/"><span class="related-post-date">이전 개발일지 · 2026-12-21</span><span class="related-post-title">백구 1호기 개발일지: 국내 조달 서보 선정과 보행 시뮬레이션의 진짜 원인 찾기</span><span class="related-post-summary">국내 조달 서보 C018을 고르고, 무릎 방향과 PhysX solver 설정을 고쳐 시뮬레이션 보행까지 도달한 첫날 기록.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/reality-gap-system-identification-sim-to-real/"><span class="related-post-date">관련 연구노트 · 2026-12-08</span><span class="related-post-title">Reality Gap: 시스템 식별과 도메인 랜덤화, Sim-to-Real 검증</span><span class="related-post-summary">회전 역진자의 물리·센서 차이를 측정하고, 시스템 식별과 도메인 랜덤화로 정책의 전이 성능을 개선한 뒤 ONNX로 검증하는 과정을 살핀다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a><a class="related-post-card" href="/archive/physical-ai-isaac-lab-environments/"><span class="related-post-date">관련 연구노트 · 2026-12-03</span><span class="related-post-title">Physical AI와 Isaac Lab: 로봇이 배우는 가상 환경 만들기</span><span class="related-post-summary">Physical AI의 범위와 Sim-to-Real 문제를 입문자 눈높이로 설명하고, Isaac Sim과 Isaac Lab의 역할, 학습 환경의 구성 순서, 로봇·센서 예제를 연결한다.</span><span class="related-post-arrow" aria-hidden="true">↗</span></a></div></section>
 <div class="rn-foot"><span><a href="/projects/baekgu/">백구 프로젝트</a> · S급로봇연구소 연구노트 · <a href="/archive/">아카이브 전체보기</a></span><a href="#top">↑ 맨 위로</a></div></article>
-<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 선생, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</a><a href="#section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></aside></div></main>
+<aside class="article-aside rn-toc"><span class="aside-label">ON THIS PAGE</span><div class="aside-rule"></div><nav aria-label="이 글의 목차"><a href="#section-1">요약</a><a href="#section-2">오늘의 흐름</a><a href="#section-3">1. 교사, 학생, 증류: 실물은 시뮬레이션만큼 알 수 없다</a><a href="#section-4">2. 실물 오차를 넣어 다시 학습하기</a><a href="#section-5">3. 정책을 로봇으로: 내보내기, 감시기, 휴대폰</a><a href="#section-6">4. 문제 1: 학생 정책 입력에 몸통 속도가 포함되어 있었다</a><a href="#section-7">5. 문제 2: 모든 정책이 편 다리로 서 있었다</a><a href="#section-8">6. 다리 설계 검토</a><a href="#section-9">7. 오늘 확인한 것과 확인 방법</a><a href="#section-10">8. 오늘의 다섯 항목 기록</a><a href="#section-11">9. 다음 단계</a><a href="#section-12">10. 스스로 점검하기</a><a href="#section-13">References</a></nav></aside></div></main>
 <script>(()=>{const headings=[...document.querySelectorAll('.markdown-body h2[id]')];const links=[...document.querySelectorAll('.rn-toc nav a')];function update(){if(document.body.classList.contains('sss-responsive-toc')){removeEventListener('scroll',update);removeEventListener('resize',update);return;}let active='';const offset=(document.querySelector('.site-header')?.offsetHeight||76)+40;for(const h of headings){if(h.getBoundingClientRect().top<offset)active=h.id}for(const a of links)a.classList.toggle('active',a.getAttribute('href')==='#'+active)}addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();})();</script>
 <footer class="site-footer shell">
     <div class="footer-bottom"><span>© <span id="current-year">2026</span> S급로봇연구소</span><span>BUILT WITH CURIOSITY<span class="green">.</span></span></div>
