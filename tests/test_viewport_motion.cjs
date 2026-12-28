@@ -149,7 +149,7 @@ test('neon tube is used by both home CTAs and respects reduced motion', () => {
     const html=readFileSync(join(root,file),'utf8');
     assert.equal((html.match(/class="sss-neon-tube"/g)||[]).length,2);
     assert.doesNotMatch(html,/sss-community-(?:aurora|orbit)/);
-    assert.match(html,/home-ui\.bundle\.css\?v=20261228-neon-flicker-v1/);
+    assert.match(html,/home-ui\.bundle\.css\?v=20261228-home-gallery-v1/);
     assert.match(html,/button-glow\.css\?v=20261228-neon-tube-v1/);
     assert.match(html,/home-performance\.js\?v=20261228-neon-tube-v1/);
   }
