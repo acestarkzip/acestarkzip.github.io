@@ -1,7 +1,8 @@
 // Keep the static HTML that crawlers read in step with the published gallery albums.
 // Source of truth: GET /api/gallery/albums (published albums only, watermarked copies only).
 // Updates: totals and album cards in gallery/ and en/gallery/, one page per published album (stable slugs recorded in
-// data/gallery-pages.json, image sizes in data/gallery-media-sizes.json), individual public video watch pages, and sitemap.xml. js/gallery.js replaces the static cards with live data.
+// data/gallery-pages.json, image sizes in data/gallery-media-sizes.json), individual public video watch pages, the gallery cards
+// and gallery/project totals of both homepages, and sitemap.xml. js/gallery.js replaces the static cards with live data.
 // Usage: node scripts/sync-gallery.mjs [--check] [--from albums.json] [--allow-shrink]
 import {existsSync} from 'node:fs';
 import {readFile,writeFile,mkdir,rm,access,readdir} from 'node:fs/promises';
@@ -322,6 +323,32 @@ for(const lang of ['ko','en']){
   const hf=hub.slice(1)+'index.html';
   if(await save(hf,await exists(hf)?await read(hf):'',h))touched.add(hub);
   projectPaths.push(hub);
+}
+
+/* ---------- homepages ----------
+   The five latest photo albums and the gallery and project totals. Same rules and markup as loadGalleryPhotos() and
+   loadProjects() in js/member-auth-ui.js, which keeps these cards when the live data matches and replaces them when not. */
+const homeCards=lang=>albums.filter(a=>a.photos).slice(0,5).map(a=>{
+  const en=lang==='en',photos=a.media.filter(m=>m.type==='photo'),m=photos.find(m=>a.cover&&[m.thumb,m.src].includes(a.cover))||photos[0];
+  const title=titleOf(a,lang),chip={simulation:['시뮬레이션','Simulation'],robotics:['로봇','Robotics'],research:['연구','Research'],events:['행사','Events']}[a.category]||['연구','Research'];
+  const label={simulation:'SIMULATION',robotics:'ROBOTICS',research:'RESEARCH',events:'EVENTS'}[a.category]||'RESEARCH';
+  return `<a class="sss-design-card sss-gallery-photo-card" data-kind="${a.videos?'mixed':'photo'}" href="${LANG[lang].prefix}/gallery/?album=${encodeURIComponent(a.id)}&amp;media=${m.index}">`+
+    `<div class="sss-design-meta"><span class="sss-design-category">${label}</span><span class="sss-design-status">${dot(a.date)}</span><span class="sss-design-arrow" aria-hidden="true">↗</span></div>`+
+    `<div class="sss-design-visual"><img src="${esc(thumbOf(m))}" alt="${esc(text(m.alt,lang)||title)}" width="800" height="500" loading="lazy" decoding="async" draggable="false" style="-webkit-touch-callout:none"></div>`+
+    `<div class="sss-design-body"><h3 class="sss-design-title">${esc(title)}</h3><p class="sss-design-description">${esc(text(m.caption,lang)||text(a.description,lang)||title)}</p>`+
+    `<div class="sss-design-tags"><span class="sss-design-chip">${en?'Photo':'사진'}</span><span class="sss-design-chip">${chip[en?1:0]}</span></div></div></a>`;
+});
+const projectTotal=projectResponse.filter(x=>x&&typeof x.id==='string'&&['archive','gallery'].includes(x.type)&&(text(x.title,'ko')||text(x.title,'en'))&&x.url);
+for(const lang of ['ko','en']){
+  const en=lang==='en',f=(en?'en/':'')+'index.html',original=await read(f),nf=n=>n.toLocaleString(LANG[lang].locale),cards=homeCards(lang);
+  const posts=projectTotal.filter(x=>x.type==='archive').length,albumRecords=projectTotal.length-posts;
+  const put=(html,id,value)=>once(html,new RegExp(`(id="${id}"[^>]*>)[^<]*(<)`),(_,a,b)=>a+value+b,`${lang} homepage ${id}`);
+  let html=once(original,/(<!-- HOME_GALLERY_START -->)[\s\S]*?(<!-- HOME_GALLERY_END -->)/,(_,a,b)=>[a,...cards,b].join('\n'),lang+' homepage gallery cards');
+  html=put(html,'home-gallery-photo-count',nf(totals.photos+totals.videos));
+  html=put(html,'home-gallery-media-mix',en?`PHOTOS ${nf(totals.photos)} · VIDEOS ${nf(totals.videos)}`:`사진 ${nf(totals.photos)} · 영상 ${nf(totals.videos)}`);
+  html=put(html,'home-project-count',nf(projectTotal.length));
+  html=put(html,'home-project-mix',en?`DOCS ${nf(posts)} · ALBUMS ${nf(albumRecords)}`:`문서 ${nf(posts)} · 앨범 ${nf(albumRecords)}`);
+  await save(f,original,html);
 }
 
 const sitemap=await read('sitemap.xml'),today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);

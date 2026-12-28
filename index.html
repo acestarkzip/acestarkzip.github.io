@@ -174,7 +174,7 @@ try{const saved=JSON.parse(sessionStorage.getItem("sss-language-menu-v1")||"null
 <script>
 (()=>{try{const path=location.pathname;if(!/^\/(en\/)?(index\.html)?$/.test(path))return;const key="sss-gallery-archive-transition-v1",ok=h=>/^#(about|domains|projects|gallery|archive|contact|community)$/.test(h);if(location.hash==="#blog"||location.hash==="#library")history.replaceState(history.state,"",path+location.search+"#archive");let saved=null;try{saved=JSON.parse(sessionStorage.getItem(key)||"null");sessionStorage.removeItem(key);}catch(_){}const fromGallery=!!(saved&&saved.path===path&&Date.now()-saved.time<30000&&ok(saved.hash)),hash=fromGallery?saved.hash:location.hash;if(!ok(hash))return;const nav=performance.getEntriesByType?.("navigation")?.[0];if(!fromGallery&&nav&&(nav.type==="back_forward"||(nav.type==="reload"&&hash!=="#archive")))return;try{const l=JSON.parse(sessionStorage.getItem("sss-language-scroll-v1")||"null");if(l&&l.path===path&&Date.now()-l.time<30000)return;}catch(_){}const internal=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin&&!/^\/(en\/)?(index\.html)?$/.test(u.pathname)&&(!nav||nav.type==="navigate");}catch(_){return false;}})(),animate=fromGallery||internal;if(fromGallery)history.replaceState(history.state,"",path+location.search+hash);const id=hash.slice(1),root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false,ro=null;const target=()=>{const s=document.getElementById(id);if(!s)return null;const h=document.querySelector(".site-header"),off=matchMedia("(max-width:680px)").matches?0:Math.ceil(h?.getBoundingClientRect().height||0);return Math.max(0,Math.min(Math.round(window.scrollY+s.getBoundingClientRect().top-off),root.scrollHeight-window.innerHeight));},jump=y=>{if(y!=null&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:"instant"});},evs=["wheel","touchstart","keydown","pointerdown"],stop=()=>{if(done)return;done=true;ro?.disconnect();evs.forEach(e=>removeEventListener(e,stop,true));};evs.forEach(e=>addEventListener(e,stop,{passive:true,capture:true}));const settle=()=>{if(done)return;jump(target());if("ResizeObserver" in window){ro=new ResizeObserver(()=>{if(!done)jump(target());});ro.observe(document.body);}addEventListener("load",()=>{if(!done)requestAnimationFrame(()=>jump(target()));},{once:true});setTimeout(stop,8000);};const run=()=>{if(done)return;const first=target();if(first==null)return stop();const startY=window.scrollY;if(!animate||reduce||Math.abs(first-startY)<4)return settle();const dur=Math.min(1100,Math.max(520,Math.abs(first-startY)*.35)),t0=performance.now(),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/dur),y=target();if(y==null)return stop();window.scrollTo({top:Math.round(startY+(y-startY)*ease(t)),behavior:"instant"});t<1?requestAnimationFrame(step):settle();};requestAnimationFrame(step);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(run),{once:true});else requestAnimationFrame(run);}catch(_){}})();
 </script>
-<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261228-neon-flicker-v1">
+<link rel="stylesheet" href="/css/home-ui.bundle.css?v=20261228-home-gallery-v1">
 <link rel="stylesheet" href="/css/home-performance.css?v=20261227-viewport-v1">
 <link rel="stylesheet" href="/css/button-glow.css?v=20261228-neon-tube-v1">
 
@@ -424,7 +424,7 @@ main #community > .sss-section-kicker-ko { display:flex; margin-bottom:12px; }
 
 </div>
 
-<div class="post-counter sss-project-counter"><strong id="home-project-count" aria-live="polite">—</strong><span>TOTAL<br>RECORDS<small id="home-project-mix">문서 — · 앨범 —</small></span></div>
+<div class="post-counter sss-project-counter"><strong id="home-project-count" aria-live="polite">8</strong><span>TOTAL<br>RECORDS<small id="home-project-mix">문서 4 · 앨범 4</small></span></div>
 
 </div>
 
@@ -482,10 +482,18 @@ main #community > .sss-section-kicker-ko { display:flex; margin-bottom:12px; }
 <div class="section-heading">
 <div><div class="section-kicker sss-section-kicker-ko"><span>03</span> <strong class="sss-section-name">갤러리</strong><span class="sss-section-separator" aria-hidden="true">/</span><span class="sss-section-en" lang="en">RESEARCH GALLERY</span></div>
 <h2 id="home-gallery-title">RESEARCH IN <span class="green">MOTION.</span></h2><p class="section-description">로봇 연구, 시뮬레이션 그리고 구현의 순간을 사진과 영상으로 만나보세요.</p></div>
-<div class="post-counter sss-gallery-counter"><strong id="home-gallery-photo-count" aria-live="polite">—</strong><span>TOTAL<br>MEDIA<small id="home-gallery-media-mix">사진 — · 영상 —</small></span></div>
+<div class="post-counter sss-gallery-counter"><strong id="home-gallery-photo-count" aria-live="polite">290</strong><span>TOTAL<br>MEDIA<small id="home-gallery-media-mix">사진 264 · 영상 26</small></span></div>
 </div>
-<p class="sss-gallery-note sss-gallery-status" role="status">연구 사진을 불러오는 중입니다…</p>
-<div id="home-gallery-track" aria-label="최근 연구 앨범"></div>
+<p class="sss-gallery-note sss-gallery-status" role="status" hidden></p>
+<div id="home-gallery-track" aria-label="최근 연구 앨범">
+<!-- HOME_GALLERY_START -->
+<a class="sss-design-card sss-gallery-photo-card" data-kind="mixed" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=0"><div class="sss-design-meta"><span class="sss-design-category">SIMULATION</span><span class="sss-design-status">2026.12.24</span><span class="sss-design-arrow" aria-hidden="true">↗</span></div><div class="sss-design-visual"><img src="/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 조이스틱으로 백구 시뮬레이션을 조종하는 화면" width="800" height="500" loading="lazy" decoding="async" draggable="false" style="-webkit-touch-callout:none"></div><div class="sss-design-body"><h3 class="sss-design-title">백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</h3><p class="sss-design-description">휴대폰 조이스틱과 MuJoCo 시뮬레이션 화면을 함께 담은 대표 이미지입니다.</p><div class="sss-design-tags"><span class="sss-design-chip">사진</span><span class="sss-design-chip">시뮬레이션</span></div></div></a>
+<a class="sss-design-card sss-gallery-photo-card" data-kind="photo" href="/gallery/?album=28cda03b-2402-4d2d-9b16-f8d8fccab7c6&amp;media=8"><div class="sss-design-meta"><span class="sss-design-category">SIMULATION</span><span class="sss-design-status">2026.12.23</span><span class="sss-design-arrow" aria-hidden="true">↗</span></div><div class="sss-design-visual"><img src="/api/gallery/media/9ffb430e-ae07-40c3-a1a5-b59ed0be19f2?variant=thumb&amp;v=wm2.tl.80.200" alt="Cosmos로 겉모습을 바꾼 장면입니다. 팔의 자세는 그대로입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" style="-webkit-touch-callout:none"></div><div class="sss-design-body"><h3 class="sss-design-title">DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</h3><p class="sss-design-description">Cosmos로 겉모습을 바꾼 장면입니다. 팔의 자세는 그대로입니다.</p><div class="sss-design-tags"><span class="sss-design-chip">사진</span><span class="sss-design-chip">시뮬레이션</span></div></div></a>
+<a class="sss-design-card sss-gallery-photo-card" data-kind="mixed" href="/gallery/?album=e644dbfd-db22-4c84-baef-5b4954cae256&amp;media=0"><div class="sss-design-meta"><span class="sss-design-category">RESEARCH</span><span class="sss-design-status">2026.12.23</span><span class="sss-design-arrow" aria-hidden="true">↗</span></div><div class="sss-design-visual"><img src="/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&amp;v=wm2.tl.80.200" alt="도착한 STS3215-C018 서보 12개와 버스 어댑터, 12V 5A 전원 어댑터, 케이블, 혼·나사를 한데 펼쳐 확인했습니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" style="-webkit-touch-callout:none"></div><div class="sss-design-body"><h3 class="sss-design-title">백구 1호기 개발일지 3 · 서보 도착과 회전 관성</h3><p class="sss-design-description">도착한 STS3215-C018 서보 12개와 버스 어댑터, 12V 5A 전원 어댑터, 케이블, 혼·나사를 한데 펼쳐 확인했습니다.</p><div class="sss-design-tags"><span class="sss-design-chip">사진</span><span class="sss-design-chip">연구</span></div></div></a>
+<a class="sss-design-card sss-gallery-photo-card" data-kind="photo" href="/gallery/?album=eb4251f8-a74b-492b-a0d3-1b7077c28e3f&amp;media=5"><div class="sss-design-meta"><span class="sss-design-category">SIMULATION</span><span class="sss-design-status">2026.12.22</span><span class="sss-design-arrow" aria-hidden="true">↗</span></div><div class="sss-design-visual"><img src="/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200" alt="놀이방에 놓인 오리 로봇과 공입니다" width="800" height="500" loading="lazy" decoding="async" draggable="false" style="-webkit-touch-callout:none"></div><div class="sss-design-body"><h3 class="sss-design-title">DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</h3><p class="sss-design-description">놀이방에 놓인 오리 로봇과 공입니다.</p><div class="sss-design-tags"><span class="sss-design-chip">사진</span><span class="sss-design-chip">시뮬레이션</span></div></div></a>
+<a class="sss-design-card sss-gallery-photo-card" data-kind="mixed" href="/gallery/?album=5059277f-b483-4c74-9549-22f6b952ed54&amp;media=6"><div class="sss-design-meta"><span class="sss-design-category">SIMULATION</span><span class="sss-design-status">2026.12.22</span><span class="sss-design-arrow" aria-hidden="true">↗</span></div><div class="sss-design-visual"><img src="/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&amp;v=wm2.tl.80.200" alt="휴대폰 조이스틱을 위로 밀어 시뮬레이션 속 백구에 전진 0.29 m/s 명령을 보내는 화면입니다." width="800" height="500" loading="lazy" decoding="async" draggable="false" style="-webkit-touch-callout:none"></div><div class="sss-design-body"><h3 class="sss-design-title">BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</h3><p class="sss-design-description">휴대폰 조이스틱을 위로 밀어 시뮬레이션 속 백구에 전진 0.29 m/s 명령을 보내는 화면입니다.</p><div class="sss-design-tags"><span class="sss-design-chip">사진</span><span class="sss-design-chip">시뮬레이션</span></div></div></a>
+<!-- HOME_GALLERY_END -->
+</div>
 <p class="blog-footnote">RESEARCH GALLERY · 시뮬레이션·로봇 실험 사진 기록을 모아봅니다.</p>
 <div class="blog-actions archive-cta-wrap"><a class="archive-cta" href="/gallery/" data-gallery-cta="true"><span class="archive-cta-label">갤러리 전체보기</span><span class="archive-cta-arrow" aria-hidden="true">↗</span></a></div>
 </section>
@@ -505,28 +513,6 @@ main #community > .sss-section-kicker-ko { display:flex; margin-bottom:12px; }
 </div>
 
 <div class="post-counter"><strong id="post-count">65</strong><span>TOTAL<br>ARCHIVES<small id="home-archive-mix">문서 65 · 분야 15</small></span></div>
-
-</div>
-
-<div class="blog-discovery" aria-label="게시글 검색 및 태그 필터">
-
-<label class="blog-search" for="post-search">
-
-<span class="search-icon" aria-hidden="true">⌕</span>
-
-<input id="post-search" type="search" placeholder="제목, 메모, 태그 검색..." autocomplete="off">
-
-<span class="search-hint">SEARCH</span>
-
-</label>
-
-<div class="tag-filter-heading"><span>TECHNICAL TOPICS</span><button class="tag-reset" id="tag-reset" type="button" disabled>RESET</button></div>
-
-<div class="tag-filter-list" id="tag-filters" aria-label="노션 태그 필터">
-
-<span class="tag-filter-loading">노션 태그를 불러오는 중입니다...</span>
-
-</div>
 
 </div>
 
@@ -726,7 +712,7 @@ addStylesheet("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/we
 
 window.setTimeout(() => {
 
-scheduleIdle(() => addScript("./js/main.js?v=20261220-perf-v1"), 900);
+scheduleIdle(() => addScript("./js/main.js?v=20261228-home-archive-v1"), 900);
 
 }, 180);
 
@@ -739,7 +725,7 @@ scheduleIdle(() => addScript("./js/main.js?v=20261220-perf-v1"), 900);
 </script> 
 <script src="/js/visitor-counter.js?v=20261214-archive-member-v1" defer data-sss-visitor-counter="true"></script>
 <script src="/js/project-covers.js?v=20261222-project-sync-v1" defer></script>
-<script src="/js/member-auth-ui.js?v=20261227-researcher-v1" defer></script>
+<script src="/js/member-auth-ui.js?v=20261228-home-gallery-v1" defer></script>
 
 
 <!-- Cloudflare Web Analytics -->

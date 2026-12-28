@@ -852,7 +852,7 @@
     button.addEventListener("click", () => setSortOrder(button.dataset.sort));
   });
 
-  if (!IS_ARCHIVE_PAGE && tagFilterList) {
+  if (!IS_ARCHIVE_PAGE && list) {
     const blogSection = document.getElementById("blog");
     if ("IntersectionObserver" in window && blogSection) {
       homeArchiveObserver = new IntersectionObserver((entries) => {

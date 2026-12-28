@@ -929,13 +929,20 @@
     head.append(make("span","sss-design-category",({simulation:"SIMULATION",robotics:"ROBOTICS",research:"RESEARCH",events:"EVENTS"})[cat]||"RESEARCH"));
     if(album.date)head.append(make("span","sss-design-status",String(album.date).replaceAll("-",".")));
     const arrow=make("span","sss-design-arrow","↗");arrow.setAttribute("aria-hidden","true");head.append(arrow);
-    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;img.style.webkitTouchCallout="none";visual.append(img);if(shieldOn){const sh=make("span","sss-gallery-shield");sh.setAttribute("aria-hidden","true");sh.style.cssText="position:absolute;inset:0;z-index:1;background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none";visual.style.position="relative";visual.append(sh);a.addEventListener("contextmenu",e=>{if(e.target===sh)e.preventDefault()});}
+    const visual=make("div","sss-design-visual"),img=document.createElement("img");img.src=safe(m.thumb)||safe(m.src);img.draggable=false;img.alt=loc(m.alt)||title;img.loading="lazy";img.decoding="async";img.width=800;img.height=500;img.style.webkitTouchCallout="none";visual.append(img);
     const body=make("div","sss-design-body"),tags=make("div","sss-design-tags");
     tags.append(make("span","sss-design-chip",en?"Photo":"사진"),make("span","sss-design-chip",({simulation:en?"Simulation":"시뮬레이션",robotics:en?"Robotics":"로봇",research:en?"Research":"연구",events:en?"Events":"행사"})[cat]||(en?"Research":"연구")));
     body.append(make("h3","sss-design-title",title),make("p","sss-design-description",loc(m.caption)||loc(album.description)||title),tags);a.append(head,visual,body);return a;
    });
-   grid.replaceChildren(...cards);if(status){status.hidden=cards.length>0;status.textContent=cards.length?"":en?"No published research photos yet.":"아직 공개된 연구 사진이 없습니다.";}
-  }).catch(()=>{if(status){status.hidden=false;status.textContent=en?"Research photos could not be loaded. View the gallery for details.":"연구 사진을 불러오지 못했습니다. 갤러리 전체보기에서 확인해 주세요.";}});
+   /* The HTML already holds the cards of the last daily sync (scripts/sync-gallery.mjs). Keep them when nothing has
+      changed, so the photos are not drawn twice. */
+   const signature=c=>[c.getAttribute("href"),c.dataset.kind,c.querySelector("img")?.src,c.querySelector("img")?.alt,c.textContent.replace(/\s+/g," ").trim()].join("|");
+   const shown=originals(),same=cards.length>0&&shown.length===cards.length&&cards.every((c,i)=>signature(c)===signature(shown[i]));
+   const protect=a=>{const visual=a.querySelector(".sss-design-visual");if(!shieldOn||!visual||visual.querySelector(".sss-gallery-shield"))return;const sh=make("span","sss-gallery-shield");sh.setAttribute("aria-hidden","true");sh.style.cssText="position:absolute;inset:0;z-index:1;background:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none";visual.style.position="relative";visual.append(sh);a.addEventListener("contextmenu",e=>{if(e.target===sh)e.preventDefault()});};
+   if(same)grid.querySelectorAll("a.sss-gallery-photo-card").forEach(protect);
+   else{cards.forEach(protect);grid.replaceChildren(...cards);}
+   if(status){status.hidden=cards.length>0;status.textContent=cards.length?"":en?"No published research photos yet.":"아직 공개된 연구 사진이 없습니다.";}
+  }).catch(()=>{if(status&&!originals().length){status.hidden=false;status.textContent=en?"Research photos could not be loaded. View the gallery for details.":"연구 사진을 불러오지 못했습니다. 갤러리 전체보기에서 확인해 주세요.";}});
  };
  /* Homepage projects follow the administrator's project collection. The cards in the HTML are the
     fallback, and are reused (with their edited copy) when the same record is still in the collection. */

@@ -1,7 +1,7 @@
 name: Sync gallery pages with published albums
 
 # The gallery albums live in the admin centre. Once a day (or on demand) refresh the static copy that search
-# crawlers read: album cards and totals, all album and video pages, static project records, and sitemap.xml.
+# crawlers read: homepage gallery cards and totals, album cards and totals, all album and video pages, static project records, and sitemap.xml.
 on:
   schedule:
     - cron: '17 18 * * *' # 03:17 KST
@@ -44,7 +44,7 @@ jobs:
             # Always work from the newest main so a push made meanwhile is never overwritten.
             git fetch --quiet origin main && git reset --quiet --hard origin/main && git clean -fdq gallery en/gallery projects en/projects
             node scripts/sync-gallery.mjs
-            git add -A gallery en/gallery projects en/projects sitemap.xml data/gallery-pages.json data/gallery-media-sizes.json
+            git add -A index.html en/index.html gallery en/gallery projects en/projects sitemap.xml data/gallery-pages.json data/gallery-media-sizes.json
             if git diff --cached --quiet; then echo "Nothing to update"; exit 0; fi
             git commit --quiet -m 'Sync gallery pages with published albums'
             if git push --quiet origin HEAD:main; then echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; fi

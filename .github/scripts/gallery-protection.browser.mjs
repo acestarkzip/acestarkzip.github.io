@@ -113,6 +113,8 @@ for (const name of wanted) {
         await page.goto(origin + (lang === 'ko' ? '/' : '/en/'));
         const card = page.locator('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy]) img').first();
         await card.waitFor({ state: 'attached', timeout: 20000 });
+        // The HTML already holds the last synced cards; wait until the live fixture data replaces them.
+        await page.waitForFunction((src) => document.querySelector('#home-gallery-track .sss-gallery-photo-card:not([data-loop-copy]) img')?.src === src, origin + photo.thumb, { timeout: 20000 });
         assert.equal(await card.getAttribute('src'), origin + photo.thumb);
         assert.equal(await card.getAttribute('loading'), 'lazy');
         await page.waitForFunction(() => document.querySelector('#home-gallery-track .sss-gallery-photo-card .sss-gallery-shield'));
