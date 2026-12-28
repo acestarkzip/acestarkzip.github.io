@@ -58,7 +58,7 @@ async function verifyNeon(page,path,{reduced=false,touch=false}={}){
   },{touch});
   if(reduced)assert.equal(result.name,'none','reduced motion should stop neon');
   else{
-   assert.equal(result.name,'sss-neon-power, sss-neon-breathe');
+   assert.equal(result.name,'sss-neon-power, sss-neon-flicker');
    assert.ok(result.states.every(s=>!s.includes('paused')),'visible neon paused');
    await page.evaluate(s=>window.scrollTo({top:s==='#about'?document.documentElement.scrollHeight:0,behavior:'instant'}),section);
    await page.waitForFunction(s=>document.querySelector(s).dataset.neon==='off',selector);
