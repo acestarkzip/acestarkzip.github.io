@@ -5,7 +5,7 @@
 // Usage: node scripts/sync-gallery.mjs [--check] [--from albums.json] [--allow-shrink]
 import {existsSync} from 'node:fs';
 import {readFile,writeFile,mkdir,rm,access,readdir} from 'node:fs/promises';
-import {baekguPage} from './baekgu-page.mjs';
+import {arrow,baekguPage} from './baekgu-page.mjs';
 const args=process.argv.slice(2),check=args.includes('--check'),from=args.includes('--from')?args[args.indexOf('--from')+1]:null;
 const SITE='https://www.sssrobotics.com',changed=[];
 const read=f=>readFile(f,'utf8'),exists=f=>access(f).then(()=>true,()=>false);
@@ -201,10 +201,10 @@ async function albumPage(shell,a,lang,watch=null){
     .replace(/<link rel="stylesheet" href="\/css\/stat-countup\.css[^>]*>\n?/,'')
     .replace(/<script src="\/js\/(project-collection|stat-countup)\.js[^>]*><\/script>\n?/g,'');
   h=once(h,/<script src="\/js\/gallery\.js[^"]*" defer><\/script>/,'<script src="/js/gallery-album.js?v=20261227-v2" defer></script>','gallery script');
-  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">\n</head>','album styles');
+  h=once(h,/<\/head>/,'<link rel="stylesheet" href="/css/gallery-album.css?v=20261228-v4">\n</head>','album styles');
   h=once(h,/(<body class="[^"]*\bgallery-page\b[^"]*)"/,(_,x)=>x+' gallery-album-page"','body');
   const linked=articleOf(a),archive=[text(linked,lang),lang==='en'&&typeof linked.ko==='string'?'/en'+linked.ko:''].find(p=>/^\/(en\/)?archive\/[a-z0-9-]+\/$/.test(p));
-  const button=(href,label,primary=false,attrs='')=>`<a class="ga-button${primary?' is-primary':''}" href="${href}"${attrs}>${label}</a>`;
+  const button=(href,label,primary=false,attrs='')=>`<a class="ga-button${primary?' is-primary':''}" href="${href}"${attrs}>${label} ${arrow('ga-arrow')}</a>`;
   const article=archive&&await exists(archive.slice(1)+'index.html')?button(archive,baekgu(a)?t.devlog:t.archive,!watch)
     :lang==='en'&&linked.ko?button(linked.ko,t.archive+' (Korean)',!watch,' hreflang="ko"'):''; // not translated yet
   const project=baekgu(a)?button(t.prefix+'/projects/baekgu/',t.project,!watch&&!article):'';
@@ -250,7 +250,7 @@ ${siblings.length?`<section class="ga-related" aria-labelledby="ga-siblings"><di
 ${head}
 </div></header>
 <div class="shell gx-body">
-${body}${more?`<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">${t.more}</h2><a href="${t.prefix}/gallery/">${t.all}</a></div><ul>\n${more}\n</ul></nav>\n`:`<p><a class="ga-button" href="${t.prefix}/gallery/">${t.all}</a></p>\n`}</div>
+${body}${more?`<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">${t.more}</h2><a href="${t.prefix}/gallery/">${t.all} ${arrow('ga-arrow')}</a></div><ul>\n${more}\n</ul></nav>\n`:`<p>${button(t.prefix+'/gallery/',t.all)}</p>\n`}</div>
 </main>`;
   return once(h,/<main class="gallery-main">[\s\S]*<\/main>/,()=>main,'main');
 }

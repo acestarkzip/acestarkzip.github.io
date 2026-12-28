@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261228-v4">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -83,7 +83,7 @@
 <header class="ph"><div class="shell ph-inner">
 <nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">시뮬레이션</span></nav>
 <span class="ph-kicker"><time datetime="2026-12-16">2026.12.16</time> · 시뮬레이션 · 사진 21</span><h1>DLI · 이동형 매니퓰레이터 도킹·물체 인식·집기 통합</h1><p class="ph-lead">이동형 매니퓰레이터의 도킹과 테이블 위 색상 컵 인식·집기 장면을 중심으로, 파란색·분홍색 원통에 접근하는 별도 조작 시도도 함께 담았습니다. 시뮬레이션 배치, RGB·깊이 카메라 화면, ROS 2 명령 실행 결과를 확인할 수 있습니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/archive/mobile-dock-cup-pick-integration/">관련 기술 글 읽기</a></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/archive/mobile-dock-cup-pick-integration/">관련 기술 글 읽기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
 </div></header>
 <div class="shell gx-body">
 <section class="ga-rows" aria-label="기록 사진과 영상">
@@ -131,7 +131,7 @@
 <figure data-toc="양팔을 뻗은 이동형 로봇이 작업대의 파란색·분홍색 원통에 접근해 집기 동작을 수행합니다" data-toc-note="사진 21" style="--r:1.603"><a class="gx-card-media is-ready is-zoom" href="/gallery/?album=fd85c2b1-f0c0-4b23-a69c-b5747e5cb266&amp;media=20" rel="nofollow" aria-label="크게 보기: 이동형 양팔 로봇이 작업대 위 파란색·분홍색 원통을 향해 팔을 뻗은 장면."><img src="/api/gallery/media/e26dd55f-4a8a-41c3-a136-03ef19e58e5f?v=wm2.tl.80.200" alt="이동형 양팔 로봇이 작업대 위 파란색·분홍색 원통을 향해 팔을 뻗은 장면." width="960" height="599" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption><span>양팔을 뻗은 이동형 로봇이 작업대의 파란색·분홍색 원통에 접근해 집기 동작을 수행합니다.</span></figcaption></figure>
 </div>
 </section>
-<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기</a></div><ul>
+<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><ul>
 <li><a href="/gallery/baekgu-mujoco-policy-walking-phone-control/"><i class="ga-thumb"><img src="/api/gallery/media/72e291fb-7a78-48f0-a358-aceb2156fc74?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-24">2026.12.24</time><span>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</span></a></li>
 <li><a href="/gallery/dli-cosmos-restyled-simulation-and-the-so-101-arm-28cda03b2402/"><i class="ga-thumb"><img src="/api/gallery/media/9ffb430e-ae07-40c3-a1a5-b59ed0be19f2?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-23">2026.12.23</time><span>DLI · Cosmos로 바꾼 시뮬레이션 영상과 SO-101 로봇팔</span></a></li>
 <li><a href="/gallery/dli-microduck-robot-and-playroom-synthetic-data-eb4251f8a74b/"><i class="ga-thumb"><img src="/api/gallery/media/9f4d4461-1323-4f05-ae2f-0b139b7ce6aa?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-22">2026.12.22</time><span>DLI · 오리 로봇 Microduck과 놀이방 합성 데이터</span></a></li>

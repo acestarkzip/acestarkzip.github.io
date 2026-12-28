@@ -17,6 +17,10 @@ const TEXT={
 };
 // Other ways people type the name. They belong in structured data only, not in the visible text.
 const ALIASES=['백구','백구 프로젝트','백구프로젝트','백구 로봇','백구로봇','백구 로봇개','백구 사족보행 로봇','BAEKGU 프로젝트','BAEKGU project','BAEKGU robot'];
+// Same arrow as the buttons on /about/. sync-gallery.mjs uses it for the album pages too.
+export const arrow=cls=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg>`;
+// Applied to the finished body, so records added later get the arrow as well.
+const arrows=s=>s.replace(/<(p|div) class="bk-(?:links|buttons)">[\s\S]*?<\/\1>/g,row=>row.replace(/<\/a>/g,' '+arrow('bk-arrow')+'</a>'));
 const swap=(s,re,to,what)=>{if(!re.test(s))throw Error('BAEKGU page: '+what+' not found');return s.replace(re,()=>to);};
 
 export async function baekguPage(lang,list,records){
@@ -24,6 +28,7 @@ export async function baekguPage(lang,list,records){
   let body=(await readFile(new URL(`./templates/baekgu.${lang}.html.tmpl`,import.meta.url),'utf8')).trim();
   const fresh=records.filter(r=>!body.includes(`href="${r.url}"`)).map(r=>`<article class="bk-log is-plain"><div><time datetime="${esc(r.date||'')}">${r.date?t.day(r.date):''}</time><h3>${esc(r.title.replace(/\s*·\s*(S급로봇연구소|SSS Robotics)$/,''))}</h3>${r.description?`<p>${esc(r.description)}</p>`:''}<p class="bk-links"><a href="${esc(r.url)}">${r.url.includes('/archive/')?t.devlog:t.album}</a></p></div></article>`).join('\n');
   body=swap(body,/<!-- new-records:[^>]*-->\n/,fresh&&fresh+'\n','record marker');
+  body=arrows(body);
   const crumbs=[[t.home,t.prefix+'/'],[t.projects,t.prefix+'/projects/'],[t.project,t.prefix+'/projects/baekgu/']];
   const data={'@context':'https://schema.org','@graph':[
     {'@type':'WebPage','@id':url+'#webpage',url,name:t.title,description:t.desc,inLanguage:t.locale,primaryImageOfPage:image,about:{'@id':SITE+'/projects/baekgu/#project'},breadcrumb:{'@id':url+'#breadcrumb'},
@@ -39,7 +44,7 @@ export async function baekguPage(lang,list,records){
     .replace(/<script src="\/js\/(?:project-collection|project-covers|stat-countup)\.js[^>]*><\/script>\n?/g,'')
     .replace(/<link rel="stylesheet" href="\/css\/(?:project-showcase|page-header|stat-countup)\.css[^>]*>\n?/g,'');
   h=swap(h,/<script type="application\/ld\+json">[\s\S]*?<\/script>/,`<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`,'structured data');
-  h=swap(h,/<\/head>/,'<link rel="stylesheet" href="/css/baekgu.css?v=20261227-v2">\n<script src="/js/baekgu.js?v=20261227-v1" defer></script>\n</head>','head');
+  h=swap(h,/<\/head>/,'<link rel="stylesheet" href="/css/baekgu.css?v=20261228-v3">\n<script src="/js/baekgu.js?v=20261227-v1" defer></script>\n</head>','head');
   return swap(h,/<main\b[\s\S]*<\/main>/,body,'main');
 }
 

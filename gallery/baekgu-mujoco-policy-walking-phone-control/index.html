@@ -38,7 +38,7 @@
 <script>
 (()=>{const isEnglish=document.documentElement.lang.toLowerCase().startsWith("en"),targetPath=isEnglish?"/en/":"/",targetHash="#archive";document.addEventListener("click",event=>{const link=event.target.closest?.("a[href]");if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const destination=new URL(link.href,location.href);if(destination.origin!==location.origin||destination.pathname!==targetPath||destination.hash!==targetHash)return;event.preventDefault();try{sessionStorage.setItem("sss-gallery-archive-transition-v1",JSON.stringify({path:targetPath,hash:targetHash,time:Date.now()}));}catch(_){}location.assign(targetPath+destination.search);});})();
 </script>
-<link rel="stylesheet" href="/css/gallery-album.css?v=20261227-v3">
+<link rel="stylesheet" href="/css/gallery-album.css?v=20261228-v4">
 </head><body class="gallery-page gallery-album-page">
 <header class="site-header">
 
@@ -83,7 +83,7 @@
 <header class="ph"><div class="shell ph-inner">
 <nav class="ph-crumb" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="/gallery/">갤러리</a><span aria-hidden="true">/</span><span aria-current="page">BAEKGU</span></nav>
 <span class="ph-kicker"><time datetime="2026-12-24">2026.12.24</time> · 시뮬레이션 · 사진 9 · 영상 6</span><h1>백구 1호기 · MuJoCo 정책 보행과 휴대폰 조종</h1><p class="ph-lead">2026년 12월 24일 MuJoCo 시뮬레이션 기록입니다. 휴대폰 조이스틱으로 정책 #6을 조종하는 장면, 12개 서보 상태, 반복 보행 자세, 장애물 접근과 접촉 뒤 정지 동작을 6개 핵심 구간으로 편집하고, 같은 시험의 화면 캡처를 함께 담았습니다. 모든 장면은 시뮬레이션이며 실물 로봇이 걷는 장면이 아닙니다. 화면의 서보 온도와 상태도 연습용 값입니다.</p>
-<div class="ga-actions"><a class="ga-button is-primary" href="/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">개발일지 읽기</a><a class="ga-button" href="/projects/baekgu/">백구 프로젝트 보기</a></div>
+<div class="ga-actions"><a class="ga-button is-primary" href="/archive/baekgu-rotor-inertia-policy-mujoco-sim2sim/">개발일지 읽기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="ga-button" href="/projects/baekgu/">백구 프로젝트 보기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
 </div></header>
 <div class="shell gx-body">
 <section class="ga-rows" aria-label="기록 사진과 영상">
@@ -119,7 +119,7 @@
 <figure data-toc="주황색 장애물 주변에서 MuJoCo 보행 시험을 진행하며 조이스틱과 서보 상태를 함께 기록했습니다" data-toc-note="사진 9" style="--r:1.576"><a class="gx-card-media is-ready is-zoom" href="/gallery/?album=e5cc8414-1817-4a01-980b-bd3568ac1def&amp;media=14" rel="nofollow" aria-label="크게 보기: 주황색 장애물 앞 MuJoCo 보행 시험 화면"><img src="/api/gallery/media/c48a751b-bfdd-4ad6-9db8-67c688c6a69d?v=wm2.tl.80.200" alt="주황색 장애물 앞 MuJoCo 보행 시험 화면" width="960" height="609" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"><span class="gx-shield" aria-hidden="true"></span></a><figcaption><span>주황색 장애물 주변에서 MuJoCo 보행 시험을 진행하며 조이스틱과 서보 상태를 함께 기록했습니다.</span></figcaption></figure>
 </div>
 </section>
-<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기</a></div><ul>
+<nav class="ga-related" aria-labelledby="ga-related"><div class="ga-heading"><h2 id="ga-related">관련 연구 앨범</h2><a href="/gallery/">갤러리 전체보기 <svg class="ga-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><ul>
 <li><a href="/gallery/baekgu-servo-arrival-rotor-inertia/"><i class="ga-thumb"><img src="/api/gallery/media/ffa8924e-85c8-47e8-b067-0636df017d32?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-23">2026.12.23</time><span>백구 1호기 개발일지 3 · 서보 도착과 회전 관성</span></a></li>
 <li><a href="/gallery/baekgu-sim-to-real-policy-phone-teleop/"><i class="ga-thumb"><img src="/api/gallery/media/aa59bc3d-c523-4553-a024-f2a36dede960?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-22">2026.12.22</time><span>BAEKGU · 실물용 정책 개발과 휴대폰 조종 시뮬레이션</span></a></li>
 <li><a href="/gallery/baekgu-gait-simulation-troubleshooting/"><i class="ga-thumb"><img src="/api/gallery/media/16aaf3bd-8569-4daa-aea7-e1b6ef139716?variant=thumb&amp;v=wm2.tl.80.200" alt="" width="800" height="500" loading="lazy" decoding="async" draggable="false" data-gx-protect="1"></i><time datetime="2026-12-21">2026.12.21</time><span>백구 1호기 보행 시뮬레이션과 원인 추적</span></a></li>
