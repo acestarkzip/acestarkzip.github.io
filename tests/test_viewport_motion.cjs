@@ -143,13 +143,13 @@ test('neon CTA lights once mostly visible and resets only after leaving the scre
 
 test('neon tube is used by both home CTAs and respects reduced motion', () => {
   const source=readFileSync(join(root,'css/home-community-cinematic-v2.css'),'utf8');
-  assert.match(source,/sss-neon-power \.9s linear both,sss-neon-breathe 4\.8s/);
+  assert.match(source,/sss-neon-power \.9s linear both,sss-neon-flicker 7s/);
   assert.match(source,/archive-cta-label\{animation:none!important;opacity:1!important\}/);
   for(const file of ['index.html','en/index.html']) {
     const html=readFileSync(join(root,file),'utf8');
     assert.equal((html.match(/class="sss-neon-tube"/g)||[]).length,2);
     assert.doesNotMatch(html,/sss-community-(?:aurora|orbit)/);
-    assert.match(html,/home-ui\.bundle\.css\?v=20261228-neon-tube-v1/);
+    assert.match(html,/home-ui\.bundle\.css\?v=20261228-neon-flicker-v1/);
     assert.match(html,/button-glow\.css\?v=20261228-neon-tube-v1/);
     assert.match(html,/home-performance\.js\?v=20261228-neon-tube-v1/);
   }

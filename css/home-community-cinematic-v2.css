@@ -81,7 +81,7 @@ main :is(#community.sss-home-community,#about) .sss-community-cta .archive-cta-a
 }
 /* Neon tube: the unlit glass stays in place and the lit tube fades over it.
    home-performance.js sets data-neon="off" before the button is in view and
-   "on" once most of it is visible, so the sign switches on once per visit.
+   "on" once most of it is visible: the sign switches on, then keeps flickering.
    Without that script the tube is simply lit. Only opacity is animated. */
 main :is(#community.sss-home-community,#about) .sss-neon-tube{
  position:absolute;inset:4px;border:3px solid #3c5230;border-radius:10px;pointer-events:none;z-index:0;
@@ -97,13 +97,18 @@ main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="off
 main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="off"] .sss-neon-tube::after{opacity:0}
 main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="off"] .archive-cta-label{opacity:.78}
 main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .sss-neon-tube::before{
- animation:sss-neon-power .9s linear both,sss-neon-breathe 4.8s ease-in-out .9s infinite;
+ animation:sss-neon-power .9s linear both,sss-neon-flicker 7s linear .9s infinite;
 }
-main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .sss-neon-tube::after{animation:sss-neon-power .9s linear both}
+main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .sss-neon-tube::after{animation:sss-neon-power .9s linear both,sss-neon-flicker 7s linear .9s infinite}
 main :is(#community.sss-home-community,#about) .sss-community-cta[data-neon="on"] .archive-cta-label{animation:sss-neon-label .9s linear both}
 /* Two short dips, then steady: stays under three flashes per second. */
 @keyframes sss-neon-power{0%{opacity:0}10%{opacity:.8}24%{opacity:.1}38%{opacity:.9}52%{opacity:.35}76%,100%{opacity:1}}
-@keyframes sss-neon-breathe{0%,100%{opacity:1}50%{opacity:.78}}
+/* Uneven flicker at about 1.5s, 3.7s and 5.7s of every 7s: never more than
+   two dips per second. The label stays steady so it remains readable. */
+@keyframes sss-neon-flicker{
+ 0%,20%{opacity:1}21%{opacity:.15}22.5%{opacity:.95}25%{opacity:.3}27%,52%{opacity:1}
+ 53%{opacity:.2}55.5%,80%{opacity:1}81%{opacity:.4}82.5%{opacity:.9}85%{opacity:.1}88%,100%{opacity:1}
+}
 @keyframes sss-neon-label{0%,38%{opacity:.78}76%,100%{opacity:1}}
 /* Hero: same button, aligned with the text column. */
 main #about .hero-actions .sss-community-cta.archive-cta{margin:34px 0 0!important}
