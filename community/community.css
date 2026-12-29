@@ -525,3 +525,8 @@ img.is-video-still { transform: scale(1.06); }
   /* The floating write button is hidden here, so the footer needs no room for it. */
   .member-community-page.community-detail-view .community-footer { padding-bottom: 20px; }
 }
+
+/* Links inside a post's text. */
+.community-body-link { color: #b9e77c; text-decoration: underline; text-decoration-color: rgba(185,231,124,.5); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.community-body-link:hover { color: #d4f2ad; text-decoration-color: currentColor; }
+.community-body-link:focus-visible { outline: 2px solid #c5ef82; outline-offset: 3px; border-radius: 3px; }

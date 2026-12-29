@@ -540,19 +540,56 @@
     return link;
   }
 
-  // Post text marks: **bold** and "> " callout lines.
+  // Post text marks: **bold**, [title](address), plain http(s) addresses and "> " callout lines.
   const BOLD = /\*\*(\S(?:.*?\S)?)\*\*/g;
+  const TITLE_LINK = /\[([^\[\]\n]+)\]\((https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))+)\)/gi;
+  // Plain addresses stop at the first non-ASCII character, so "https://a.com에서" links only the address.
+  const INLINE = new RegExp(BOLD.source + "|" + TITLE_LINK.source + "|(https?:\\/\\/[\\x21-\\x3b\\x3d\\x3f-\\x7e]+)", "gi");
+  // Punctuation that ends the sentence, and a closing bracket opened before the address, are not part of it.
+  function trimAddress(address) {
+    for (;;) {
+      const last = address.slice(-1);
+      const open = { ")": "(", "]": "[", "}": "{" }[last];
+      if (open ? address.split(last).length > address.split(open).length : /[.,;:!?'"*]/.test(last)) address = address.slice(0, -1);
+      else return address;
+    }
+  }
+  function textLink(label, address) {
+    const url = safeSourceUrl(address);
+    if (!url) return null;
+    // A title that is itself an address could hide where the link goes: show the real address instead.
+    const link = node("a", "community-body-link", /^\s*(?:https?:|www\.)/i.test(label) ? address : label);
+    link.href = url.href;
+    if (!/(?:^|\.)sssrobotics\.com$/i.test(url.hostname)) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer nofollow ugc";
+    }
+    return link;
+  }
   function appendInline(target, text) {
     let last = 0;
-    for (const match of text.matchAll(BOLD)) {
-      target.append(text.slice(last, match.index), node("strong", "community-body-bold", match[1]));
-      last = match.index + match[0].length;
+    for (const match of text.matchAll(INLINE)) {
+      const [whole, bold, title, titleAddress, address] = match;
+      let end = match.index + whole.length;
+      let element;
+      if (bold) {
+        element = node("strong", "community-body-bold");
+        appendInline(element, bold);
+      } else {
+        const plain = address && trimAddress(address);
+        element = textLink(title || plain, titleAddress || plain);
+        if (!element) continue;
+        if (plain) end = match.index + plain.length;
+      }
+      target.append(text.slice(last, match.index), element);
+      last = end;
     }
     target.append(text.slice(last));
   }
   function plainText(text, truncated) {
-    const plain = String(text || "").replace(/^> ?/gm, "").replace(BOLD, "$1");
-    return truncated ? plain.replace(/\*\*(?=[^*]*$)|\*$/, "") : plain; // a mark cut off by the preview length
+    let plain = String(text || "").replace(/^> ?/gm, "").replace(TITLE_LINK, "$1").replace(BOLD, "$1");
+    if (truncated) plain = plain.replace(/\[([^\[\]\n]+)\]\(h[^\s)]*$/i, "$1").replace(/\*\*(?=[^*]*$)|\*$/, ""); // a mark cut off by the preview length
+    return plain;
   }
   // A short line reads as a subheading when it is bold on its own or sits directly above a bullet list.
   function fillBody(body, text) {
@@ -567,12 +604,16 @@
         return;
       }
       const alone = /^\s*\*\*([^*]+)\*\*\s*$/.exec(line);
-      const plain = alone ? alone[1].trim() : line;
+      const marked = alone ? alone[1].trim() : line;
+      const plain = plainText(marked);
       const heading = plain.trim() && plain.length <= 40 && !(lines[i - 1] || "").trim() &&
         (alone || (!bullet.test(line) && bullet.test(lines[i + 1] || "")));
       const newline = i < lines.length - 1 ? "\n" : "";
-      if (heading) body.append(node("strong", "community-body-heading", plainText(plain)), newline);
-      else { appendInline(body, line); body.append(newline); }
+      if (heading) {
+        const strong = node("strong", "community-body-heading");
+        appendInline(strong, marked);
+        body.append(strong, newline);
+      } else { appendInline(body, line); body.append(newline); }
     });
   }
 
