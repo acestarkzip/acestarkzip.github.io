@@ -8,6 +8,7 @@ on:
       - "cloudflare/member-auth/**"
       - "cloudflare/visitor-counter-worker.js"
       - "cloudflare/visitor-stats.test.mjs"
+      - "tests/community-links.test.cjs"
       - "js/member-auth-ui.js"
       - "js/member-welcome.js"
       - "index.html"
@@ -53,6 +54,9 @@ jobs:
 
       - name: Test contact form limits and admin mail
         run: node --test cloudflare/member-auth/support.test.mjs cloudflare/member-auth/community-sources.test.mjs cloudflare/member-auth/community-social.test.mjs
+
+      - name: Test links in community posts
+        run: node --test tests/community-links.test.cjs
 
       - name: Test shared visitor statistics
         run: node --test cloudflare/visitor-stats.test.mjs
